@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
+import { LazyToaster } from "@/components/shell/lazy-toaster";
+import { OfflineBanner } from "@/components/shell/offline-banner";
 import { SkipLink } from "@/components/shell/skip-link";
 import { arabic } from "@/lib/fonts/arabic";
 import { latinFontVariables } from "@/lib/fonts/latin";
@@ -27,6 +29,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = await getLocale();
   const direction = getDirection(locale);
   const messages = await getMessages();
+  const t = await getTranslations("offline");
+  const tNavigation = await getTranslations("navigation");
 
   return (
     <html
@@ -42,7 +46,11 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             sent to the browser. The provider supplies the locale to navigation, and
             the few strings of the error boundaries, which receive no props. */}
         <NextIntlClientProvider messages={{ boundary: messages.boundary }}>
-          <DirectionProvider direction={direction}>{children}</DirectionProvider>
+          <DirectionProvider direction={direction}>
+            <OfflineBanner title={t("title")} message={t("message")} />
+            {children}
+            <LazyToaster containerAriaLabel={tNavigation("notifications")} />
+          </DirectionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

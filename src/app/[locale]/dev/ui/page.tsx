@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { PageHeader } from "@/components/page-header";
 import { MainContent } from "@/components/shell/main-content";
-import { Toaster } from "@/components/ui/sonner";
 import { serverEnv } from "@/lib/env";
 
 import { Controls } from "./_components/controls";
@@ -29,7 +28,6 @@ export default function DesignSystemPage() {
       <Foundations />
       <Controls />
       <Patterns />
-      <Toaster />
     </MainContent>
   );
 }

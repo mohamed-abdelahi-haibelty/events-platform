@@ -98,3 +98,14 @@ test.describe("on a desktop screen", () => {
     await expect(page.getByRole("link", { name: "Compte" })).toBeVisible();
   });
 });
+
+test("the served HTML already marks the current page and links languages to it", async ({
+  request,
+}) => {
+  // Before any JavaScript runs: a tap right after loading must not lose the page.
+  const html = await (await request.get("/fr/inscriptions")).text();
+  expect(html).toContain('href="/ar/registrations"');
+  expect(html).toMatch(
+    /aria-current="page"[^>]*href="\/fr\/inscriptions"|href="\/fr\/inscriptions"[^>]*aria-current="page"/,
+  );
+});

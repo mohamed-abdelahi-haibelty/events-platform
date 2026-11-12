@@ -50,6 +50,7 @@ export default async function SkeletonsPage() {
   if (serverEnv.APP_ENV === "production") notFound();
   const tNavigation = await getTranslations("navigation");
   const tPrivacy = await getTranslations("pages.privacy");
+  const tSignIn = await getTranslations("signInRequired");
 
   return (
     <MainContent className="gap-8 py-6 md:gap-8">
@@ -65,7 +66,7 @@ export default async function SkeletonsPage() {
         content={
           <>
             <PageHeader title={tNavigation("registrations")} />
-            <SignInRequired />
+            <SignInRequired message={tSignIn("message")} />
           </>
         }
       />

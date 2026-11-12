@@ -10,12 +10,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OrganizerDashboardPage() {
-  const t = await getTranslations("navigation");
+  const [t, tSignIn] = await Promise.all([
+    getTranslations("navigation"),
+    getTranslations("signInRequired"),
+  ]);
 
   return (
     <>
       <PageHeader title={t("dashboard")} />
-      <SignInRequired />
+      <SignInRequired message={tSignIn("message")} />
     </>
   );
 }

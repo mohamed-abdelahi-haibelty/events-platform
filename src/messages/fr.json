@@ -69,7 +69,8 @@
     "tooShort": "{min, plural, one {Au moins # caractère.} other {Au moins # caractères.}}",
     "tooLong": "{max, plural, one {Au plus # caractère.} other {Au plus # caractères.}}",
     "tooSmall": "La valeur doit être au moins {min, number, integer}.",
-    "tooLarge": "La valeur doit être au plus {max, number, integer}."
+    "tooLarge": "La valeur doit être au plus {max, number, integer}.",
+    "invalid": "Cette valeur n'est pas valide."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -131,5 +132,13 @@
     "title": "Page introuvable",
     "message": "Cette page n'existe pas ou n'est plus disponible.",
     "action": "Voir les événements"
+  },
+  "forms": {
+    "offline": "Vous êtes hors connexion. Vos réponses sont conservées : réessayez dès que le réseau revient.",
+    "unreachable": "Le serveur ne répond pas. Vos réponses sont conservées : réessayez dans un instant."
+  },
+  "offline": {
+    "title": "Hors connexion",
+    "message": "Pas de réseau pour le moment. Tout revient dès que la connexion est rétablie."
   }
 }

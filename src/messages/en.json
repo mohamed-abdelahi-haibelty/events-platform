@@ -69,7 +69,8 @@
     "tooShort": "{min, plural, one {At least # character.} other {At least # characters.}}",
     "tooLong": "{max, plural, one {At most # character.} other {At most # characters.}}",
     "tooSmall": "The value must be at least {min, number, integer}.",
-    "tooLarge": "The value must be at most {max, number, integer}."
+    "tooLarge": "The value must be at most {max, number, integer}.",
+    "invalid": "This value is not valid."
   },
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
@@ -131,5 +132,13 @@
     "title": "Page not found",
     "message": "This page does not exist or is no longer available.",
     "action": "See events"
+  },
+  "forms": {
+    "offline": "You are offline. Your answers are kept: try again once the network is back.",
+    "unreachable": "The server is not responding. Your answers are kept: try again in a moment."
+  },
+  "offline": {
+    "title": "Offline",
+    "message": "No network right now. Everything comes back as soon as you reconnect."
   }
 }

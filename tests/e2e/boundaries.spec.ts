@@ -31,8 +31,11 @@ for (const { path, title, link, calendar } of NOT_FOUND) {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     await expect(page.getByRole("link", { name: link })).toHaveAttribute("href", calendar);
-    // Inside the public layout: the navigation stays usable.
-    await expect(page.getByRole("navigation").first()).toBeVisible();
+    // The logo still leads home.
+    await expect(page.getByRole("banner").getByRole("link")).toHaveAttribute(
+      "href",
+      calendar.replace(/\/(evenements|events)$/, ""),
+    );
     await expectNoAccessibilityViolations(page);
   });
 }
