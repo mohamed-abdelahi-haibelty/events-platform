@@ -40,6 +40,39 @@ describe("logical Tailwind properties", () => {
   });
 });
 
+describe("raw colours outside globals.css", () => {
+  test.each([
+    'export const fill = "#18181B";',
+    'export const classes = "bg-[#fff] p-4";',
+    'export const shadow = "0 0 4px #c8f16980";',
+    'export const colour = "rgb(24 24 27 / 0.1)";',
+    'export const colour = "oklch(0.2 0 0)";',
+    "export const classes = `text-[#abc]`;",
+  ])("rejects %s", async (source) => {
+    expect(await getRuleIds(source, "src/components/example.tsx")).toContain(
+      "no-restricted-syntax",
+    );
+  });
+
+  test.each([
+    'export const classes = "bg-primary text-muted-foreground";',
+    'export const colour = "var(--accent)";',
+    'export const anchor = "#main-content";',
+    'export const anchor = "#faq";',
+  ])("accepts %s", async (source) => {
+    expect(await getRuleIds(source, "src/components/example.tsx")).toEqual([]);
+  });
+
+  test("checks JSX attribute values", async () => {
+    expect(
+      await getRuleIds(
+        'export const Dot = () => <circle fill="#FFFFFF" />;',
+        "src/components/example.tsx",
+      ),
+    ).toContain("no-restricted-syntax");
+  });
+});
+
 describe("dependency direction", () => {
   test.each([
     ["src/lib/example.ts", "@/app/page"],
