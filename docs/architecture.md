@@ -57,6 +57,11 @@ never imports from `features` or `app`.
 
 ## Built so far
 
+- Design system: tokens in `src/app/globals.css` (light theme), Latin fonts through
+  `next/font/google` and the Arabic font through `next/font/local`, applied only on Arabic
+  subtrees. shadcn/ui components restyled, shared components in `src/components/`, and
+  the `/dev/ui` reference page (404 in production). See [design system](design-system.md).
+
 - Deployment pipeline: Actions waits for quality gates, provisions schema-only Neon
   previews and scopes their URLs to Git branches. Vercel runs direct-URL migrations
   before serving code; mobile smoke validates readiness, the exact commit and preview

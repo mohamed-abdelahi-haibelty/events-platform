@@ -13,7 +13,16 @@ const PHYSICAL_CLASS =
 const PHYSICAL_CLASS_MESSAGE =
   "Use logical Tailwind classes (ms-/me-/ps-/pe-/start-/end-/text-start/text-end), never physical left/right ones.";
 
-const physicalClassRule = {
+// Raw colours are forbidden outside src/app/globals.css: components use the design tokens
+// (`bg-primary`, `var(--accent)`) so that changing a token changes every component.
+// Matches hex colours (`#18181B`, `bg-[#fff]`) and colour functions (`rgb(`, `oklch(`…).
+const RAW_COLOUR =
+  "#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})([^0-9a-zA-Z_-]|$)|(^|[^a-zA-Z-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\(";
+
+const RAW_COLOUR_MESSAGE =
+  "Use a design token (bg-primary, text-muted-foreground, var(--accent)…); raw colours live only in src/app/globals.css.";
+
+const sourceStyleRules = {
   "no-restricted-syntax": [
     "error",
     {
@@ -23,6 +32,14 @@ const physicalClassRule = {
     {
       selector: `TemplateElement[value.raw=/${PHYSICAL_CLASS}/]`,
       message: PHYSICAL_CLASS_MESSAGE,
+    },
+    {
+      selector: `Literal[value=/${RAW_COLOUR}/]`,
+      message: RAW_COLOUR_MESSAGE,
+    },
+    {
+      selector: `TemplateElement[value.raw=/${RAW_COLOUR}/]`,
+      message: RAW_COLOUR_MESSAGE,
     },
   ],
 };
@@ -69,7 +86,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx}"],
-    rules: physicalClassRule,
+    rules: sourceStyleRules,
   },
   {
     files: ["src/lib/**/*.{ts,tsx}", "src/db/**/*.{ts,tsx}"],

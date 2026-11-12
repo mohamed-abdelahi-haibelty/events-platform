@@ -48,8 +48,11 @@ Rules marked **(lint)** are enforced by ESLint or the TypeScript compiler and fa
 
 ## Styling
 
-- Use the design tokens through Tailwind theme variables. No hardcoded hex values, no
-  arbitrary pixel values where a scale step exists.
+- Use the design tokens through Tailwind theme variables (see
+  [design system](design-system.md)). No raw colour (hex, `rgb()`, `oklch()`…) outside
+  `src/app/globals.css` **(lint)**, and no arbitrary pixel value where a scale step exists.
+- Merge class names with `cn` from `@/lib/utils`, which knows the custom tokens.
+- Components take their visible text as props; they never hardcode a string.
 - Logical properties only: `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`,
   `text-start`, `text-end`. Never `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`,
   `text-left`, `text-right`, `border-l/r`, `rounded-l/r` **(lint)**.
@@ -57,7 +60,9 @@ Rules marked **(lint)** are enforced by ESLint or the TypeScript compiler and fa
 - Mobile first: style for a 360 px screen, then add breakpoints.
 - Touch targets are at least 44 × 44 px; focus states are always visible.
 - Respect `prefers-reduced-motion` for every animation.
-- Do not edit `src/components/ui/` by hand; change it through the shadcn CLI.
+- `src/components/ui/` is protected: add components through the shadcn CLI, then restyle
+  them to the design system deliberately. Prefer adding a variant there to overriding
+  styles in a feature.
 
 ## Internationalisation
 

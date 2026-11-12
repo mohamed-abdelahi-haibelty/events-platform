@@ -2,9 +2,53 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* shadcn/ui default theme (Task 001). Replaced by the design tokens in Task 005. */
+/*
+ * Design tokens: the "Bento" design system. This file is the only place where raw colour
+ * values may appear; everything else uses the semantic names below through Tailwind
+ * (`bg-primary`, `text-muted-foreground`, `rounded-lg`, `shadow-popover`…).
+ * Light theme only: the design system defines no dark theme in this version.
+ */
 
+/* No dark theme: the `dark:` variant only matches under an explicit `.dark` ancestor,
+   which the app never sets, so it cannot follow the operating-system preference. */
 @custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Semantic colours (shadcn/ui names). Ratios are WCAG 2.2 against their background. */
+  --background: #efeee9; /* canvas behind tiles */
+  --foreground: #18181b; /* ink: 15.2:1 on background */
+  --card: #ffffff; /* tile surface */
+  --card-foreground: #18181b; /* 17.7:1 */
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #18181b; /* ink pill buttons, active chips, bottom bar */
+  --primary-foreground: #ffffff; /* 17.7:1 */
+  --secondary: #ffffff; /* secondary buttons on the canvas */
+  --secondary-foreground: #18181b;
+  --muted: #f7f7f4; /* inner blocks and fields inside a white tile */
+  --muted-foreground: #52525b; /* 7.7:1 on white, 7.2:1 on muted, 6.6:1 on background */
+  --accent: #c8f169; /* lime: text on it is foreground, 13.7:1 */
+  --accent-foreground: #18181b;
+  --destructive: #b42318; /* errors, destructive actions, "Invalid" scan: white 6.6:1 */
+  --destructive-foreground: #ffffff;
+  --success: #1f5c45; /* confirmations, "Valid" scan, switches on: white 7.9:1 */
+  --success-foreground: #ffffff;
+  --warning: #b54708; /* "Already used" scan, cautions: white 5.4:1 */
+  --warning-foreground: #ffffff;
+  --border: #e4e4e7; /* hairlines inside tiles only; tiles have no border */
+  --input: #f7f7f4; /* field background (fields are borderless) */
+  --ring: #18181b; /* 2px focus ring, 2px offset */
+
+  /* Brand palette: accent tile backgrounds. Text on lime, peach and sky is always ink. */
+  --brand-lime: #c8f169; /* 13.7:1 with ink */
+  --brand-peach: #ffc2a1; /* 11.4:1 */
+  --brand-sky: #a9d8ff; /* 11.8:1 */
+  --brand-green: #1f5c45; /* dark tile, white text 7.9:1 */
+  --on-primary-muted: #d4d4d8; /* secondary text on ink tiles: 12.0:1; also off tracks */
+
+  /* Radius base (shadcn convention); the named steps live in @theme below. */
+  --radius: 20px; /* standard tile */
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -22,49 +66,239 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-heading: var(--font-sans);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-brand-lime: var(--brand-lime);
+  --color-brand-peach: var(--brand-peach);
+  --color-brand-sky: var(--brand-sky);
+  --color-brand-green: var(--brand-green);
+  --color-on-primary-muted: var(--on-primary-muted);
+
+  /* Radius */
+  --radius-xs: 10px; /* icon tiles, small thumbnails */
+  --radius-sm: 14px; /* fields, icon buttons, images inside tiles, inner blocks */
+  --radius-md: 16px; /* small tiles: info tiles, list rows */
+  --radius-lg: var(--radius); /* 20px: tiles */
+  --radius-xl: 24px; /* bottom bar, registration card, sheets */
+  --radius-full: 9999px; /* buttons, chips, search field, badges */
+
+  /* Elevation: tiles are flat; only floating bars and popovers get a shadow. */
+  --shadow-sticky: 0 -8px 20px rgb(24 24 27 / 0.06);
+  --shadow-popover: 0 8px 24px rgb(24 24 27 / 0.12);
+
+  /* Motion: fast 180ms (hover lift, press), base 550ms (entrances), slow 1000ms (bars). */
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Desktop content max width (lg and up). */
+  --container-content: 1120px;
+
+  /* Spacing additions; Tailwind's 4px scale stays. */
+  --spacing-gutter: 12px; /* screen side padding and gap between tiles on mobile */
+  --spacing-tile: 16px; /* padding inside a tile */
+
+  /* Animations */
+  --animate-tile-in: tile-in 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-nav-in: nav-in 600ms 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 800ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-bar-grow: bar-grow 1000ms 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pulse-ring: pulse-ring 2.4s ease-in-out infinite;
+  --animate-image-in: image-in 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes tile-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes nav-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.4) rotate(-12deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.12) rotate(4deg);
+    }
+    100% {
+      transform: scale(1) rotate(0);
+    }
+  }
+  @keyframes bar-grow {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes pulse-ring {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(169 216 255 / 0.9);
+    }
+    50% {
+      box-shadow: 0 0 0 12px rgb(169 216 255 / 0);
+    }
+  }
+  @keyframes image-in {
+    from {
+      transform: scale(1.12);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+/*
+ * Fonts and type scale. Declared without `inline` so utilities read the variables at use
+ * time, which lets the Arabic overrides below change family, line height, tracking and
+ * weight. --font-jakarta and --font-inter come from next/font/google (root layout);
+ * --font-arabic (Thmanyah Sans) is only defined on an Arabic subtree.
+ */
+@theme {
+  --font-display: var(--font-jakarta), var(--font-arabic, ui-sans-serif), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-arabic, ui-sans-serif), system-ui, sans-serif;
+
+  --text-display: 30px;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 800;
+  --text-h1: 26px;
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 800;
+  --text-h2: 20px;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 800;
+  --text-h3: 15px;
+  --text-h3--line-height: 1.2;
+  --text-h3--font-weight: 800;
+  --text-stat: 34px;
+  --text-stat--line-height: 1.05;
+  --text-stat--letter-spacing: -0.03em;
+  --text-stat--font-weight: 800;
+  --text-body: 15px;
+  --text-body--line-height: 1.5;
+  --text-small: 13px;
+  --text-small--line-height: 1.4;
+  --text-caption: 11px;
+  --text-caption--line-height: 1.3;
+}
+
+/* Arabic: Thmanyah Sans has weights 300/400/500/700/900 only. Display, h1 and stat ask
+   for 800 and get 900; h2 and h3 use 700. Taller line heights, no negative tracking. */
+:lang(ar) {
+  --font-display: var(--font-arabic), "Alexandria", system-ui, sans-serif;
+  --font-sans: var(--font-arabic), "Alexandria", system-ui, sans-serif;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: 0;
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: 0;
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: 0;
+  --text-h2--font-weight: 700;
+  --text-h3--line-height: 1.3;
+  --text-h3--font-weight: 700;
+  --text-stat--letter-spacing: 0;
+  --text-body--line-height: 1.6;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border outline-ring;
   }
   html {
-    @apply font-sans;
+    @apply bg-background font-sans text-body text-foreground;
+  }
+  /* An element that switches language re-resolves the family and body line height. */
+  [lang] {
+    font-family: var(--font-sans);
+    line-height: var(--text-body--line-height);
+  }
+}
+
+/* Logo mascot: the inline SVG keeps these class names from the design export. */
+@keyframes logo-wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(-18deg);
+  }
+  80% {
+    transform: rotate(8deg);
+  }
+  90% {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes logo-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes logo-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.logo-idle .logo-arm {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: logo-wave 3.2s ease-in-out infinite;
+}
+.logo-idle .logo-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-blink 4s infinite;
+}
+.logo-bob {
+  animation: logo-bob 2.6s ease-in-out infinite;
+}
+
+/* A horizontal chip row scrolls sideways without a visible scrollbar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
