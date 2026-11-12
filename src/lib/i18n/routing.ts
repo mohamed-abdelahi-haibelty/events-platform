@@ -34,5 +34,7 @@ export const routing = defineRouting({
     "/admin": "/admin",
     "/scan": "/scan",
     "/dev/ui": "/dev/ui",
+    "/dev/skeletons": "/dev/skeletons",
+    "/dev/error": "/dev/error",
   },
 });

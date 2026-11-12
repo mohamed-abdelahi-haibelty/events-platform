@@ -2,6 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { useParams } from "next/navigation";
+import { type ComponentProps, Suspense } from "react";
 
 import type { Locale } from "@/lib/config";
 import { Link, usePathname } from "@/lib/i18n/navigation";
@@ -27,15 +28,18 @@ const LINK_CLASSES =
 const CURRENT_CLASSES = "bg-accent text-accent-foreground";
 const OTHER_CLASSES = "hover:bg-muted";
 
-/**
- * One link per language to the current page in that language. Following a link stores
- * the choice in the locale cookie, so later visits to `/` open in that language.
- */
-export function LanguageLinks({ label, languages, className }: LanguageLinksProps) {
-  const currentLocale = useLocale();
-  const pathname = usePathname();
-  const params = useParams();
+type LinkTarget = ComponentProps<typeof Link>["href"];
 
+function LinkList({
+  label,
+  languages,
+  className,
+  href,
+  currentLocale,
+}: LanguageLinksProps & {
+  href: LinkTarget;
+  currentLocale: Locale;
+}) {
   return (
     <nav aria-label={label} className={className}>
       <ul className="flex gap-0.5 rounded-full bg-card p-1">
@@ -44,8 +48,7 @@ export function LanguageLinks({ label, languages, className }: LanguageLinksProp
           return (
             <li key={locale}>
               <Link
-                // @ts-expect-error -- `params` belong to the current route, so they always match `pathname`.
-                href={{ pathname, params }}
+                href={href}
                 locale={locale}
                 lang={locale}
                 aria-current={isCurrent ? "true" : undefined}
@@ -59,5 +62,31 @@ export function LanguageLinks({ label, languages, className }: LanguageLinksProp
         })}
       </ul>
     </nav>
+  );
+}
+
+function CurrentPageLinks(props: LanguageLinksProps) {
+  const currentLocale = useLocale();
+  const pathname = usePathname();
+  const params = useParams();
+  // @ts-expect-error -- `params` belong to the current route, so they always match `pathname`.
+  const href: LinkTarget = { pathname, params };
+  return <LinkList {...props} href={href} currentLocale={currentLocale} />;
+}
+
+/**
+ * One link per language to the current page in that language. Following a link stores
+ * the choice in the locale cookie, so later visits to `/` open in that language.
+ *
+ * Reading the URL is request data on pages with dynamic parameters, so it happens
+ * inside Suspense; until then (only in such pages' static shell) the links lead to
+ * each language's home page.
+ */
+export function LanguageLinks(props: LanguageLinksProps) {
+  const currentLocale = useLocale();
+  return (
+    <Suspense fallback={<LinkList {...props} href="/" currentLocale={currentLocale} />}>
+      <CurrentPageLinks {...props} />
+    </Suspense>
   );
 }

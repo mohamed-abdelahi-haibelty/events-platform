@@ -2,7 +2,7 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-import { MAIN_CONTENT_ID } from "./skip-link";
+import { MAIN_CONTENT_ID } from "./main-content-id";
 
 /**
  * The page's `<main>` landmark: target of the skip link (focusable from it, without

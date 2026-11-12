@@ -96,5 +96,15 @@
       "title": "Terms of use",
       "body": "The terms of use will be published here before launch."
     }
+  },
+  "boundary": {
+    "title": "Something went wrong",
+    "message": "Something unexpected happened. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "This page does not exist or is no longer available.",
+    "action": "See events"
   }
 }

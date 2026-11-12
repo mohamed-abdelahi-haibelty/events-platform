@@ -1,7 +1,7 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { SkipLink } from "@/components/shell/skip-link";
 import { arabic } from "@/lib/fonts/arabic";
@@ -26,6 +26,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   // Validates the root parameter: an unknown locale is a 404.
   const locale = await getLocale();
   const direction = getDirection(locale);
+  const messages = await getMessages();
 
   return (
     <html
@@ -37,9 +38,10 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     >
       <body className="flex min-h-full flex-col">
         <SkipLink />
-        {/* Client components receive translated text as props: no catalogue is sent
-            to the browser. The provider only supplies the locale to navigation. */}
-        <NextIntlClientProvider messages={null}>
+        {/* Client components receive translated text as props: the catalogue is not
+            sent to the browser. The provider supplies the locale to navigation, and
+            the few strings of the error boundaries, which receive no props. */}
+        <NextIntlClientProvider messages={{ boundary: messages.boundary }}>
           <DirectionProvider direction={direction}>{children}</DirectionProvider>
         </NextIntlClientProvider>
       </body>

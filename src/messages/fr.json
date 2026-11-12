@@ -96,5 +96,15 @@
       "title": "Conditions d'utilisation",
       "body": "Les conditions d'utilisation seront publiées ici avant le lancement."
     }
+  },
+  "boundary": {
+    "title": "Quelque chose n'a pas fonctionné",
+    "message": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+    "retry": "Réessayer"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "Cette page n'existe pas ou n'est plus disponible.",
+    "action": "Voir les événements"
   }
 }

@@ -1,0 +1,91 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import type * as React from "react";
+
+import { PageHeader } from "@/components/page-header";
+import { MainContent } from "@/components/shell/main-content";
+import { SignInRequired } from "@/components/shell/sign-in-required";
+import {
+  PageHeaderSkeleton,
+  SignInRequiredSkeleton,
+  TextTileSkeleton,
+} from "@/components/shell/skeletons";
+import { Card } from "@/components/ui/card";
+import { serverEnv } from "@/lib/env";
+
+export const metadata: Metadata = {
+  title: "Skeletons",
+  robots: { index: false, follow: false },
+};
+
+function Pair({
+  name,
+  skeleton,
+  content,
+}: {
+  name: string;
+  skeleton: React.ReactNode;
+  content: React.ReactNode;
+}) {
+  return (
+    <section data-pair={name} className="flex flex-col gap-gutter">
+      <h2 className="text-h2">{name}</h2>
+      <div data-role="skeleton" className="flex flex-col gap-gutter md:gap-4">
+        {skeleton}
+      </div>
+      <div data-role="content" className="flex flex-col gap-gutter md:gap-4">
+        {content}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Each loading skeleton above the content it stands for, at the same width, so an
+ * end-to-end test can check that the content takes the skeleton's place exactly.
+ * Not available in production.
+ */
+export default async function SkeletonsPage() {
+  if (serverEnv.APP_ENV === "production") notFound();
+  const tNavigation = await getTranslations("navigation");
+  const tPrivacy = await getTranslations("pages.privacy");
+
+  return (
+    <MainContent className="gap-8 py-6 md:gap-8">
+      <h1 className="text-h1">Skeletons</h1>
+      <Pair
+        name="sign-in-required"
+        skeleton={
+          <>
+            <PageHeaderSkeleton />
+            <SignInRequiredSkeleton />
+          </>
+        }
+        content={
+          <>
+            <PageHeader title={tNavigation("registrations")} />
+            <SignInRequired />
+          </>
+        }
+      />
+      <Pair
+        name="text-page"
+        skeleton={
+          <>
+            <PageHeaderSkeleton />
+            <TextTileSkeleton />
+          </>
+        }
+        content={
+          <>
+            <PageHeader title={tPrivacy("title")} />
+            <Card>
+              <p className="text-body">{tPrivacy("body")}</p>
+            </Card>
+          </>
+        }
+      />
+    </MainContent>
+  );
+}

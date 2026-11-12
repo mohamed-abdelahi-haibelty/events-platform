@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-/** Id of the `<main>` element of every page; the skip link moves focus there. */
-export const MAIN_CONTENT_ID = "main";
+import { MAIN_CONTENT_ID } from "./main-content-id";
 
 /** First focusable element of every page: hidden until focused by keyboard. */
 export async function SkipLink() {
