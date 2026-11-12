@@ -29,9 +29,6 @@ export type Database = typeof db;
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 /** Resolves only after commit; any callback failure rolls back the entire transaction. */
-export function withTransaction<T>(
-  callback: (tx: Transaction) => Promise<T>,
-  database: Database = db,
-): Promise<T> {
-  return database.transaction(callback);
+export function withTransaction<T>(callback: (tx: Transaction) => Promise<T>): Promise<T> {
+  return db.transaction(callback);
 }
