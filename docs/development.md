@@ -177,3 +177,16 @@ decision. CI still runs every gate on PRs and `main`; contributors must wait for
 checks on the current PR head to pass before squash-merging. GitHub does not enforce
 this policy or reject direct and force pushes. Never push directly or force-push to
 `main`. Squash-only merges and automatic branch cleanup are configured.
+
+## Database infrastructure
+
+The Neon project `events-platform` uses AWS Frankfurt (`aws-eu-central-1`) and
+Postgres 17. Its primary branch is `production`; local work uses `development`.
+Both use fixed 0.25 CU compute and automatic suspension after five idle minutes on
+the Free plan. Vercel functions must use `fra1` when hosting is configured.
+
+Keep the development branch's pooled `DATABASE_URL` and direct
+`DATABASE_URL_UNPOOLED` in ignored `.env.local`. Connection retrieval must write
+directly to that file without printing credentials. Never use production for local
+work, and never point `TEST_DATABASE_URL` at Neon. Production migrations and preview
+branch automation are planned with the deployment pipeline.
