@@ -98,3 +98,15 @@ import { notify } from "@/components/notify";
 notify.success(t("saved")); // from a prop or a scoped provider
 notify.actionError(result.error); // the action's translated message
 ```
+
+## Screens
+
+French and Arabic at 360 px, desktop at 1280 px:
+
+| Account area                                                        | Organizer workspace                                         | Not found                                                   | Error                                                                                 |
+| ------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![Registrations, French](images/app-shell/fr-inscriptions-360.png)  | ![Organizer, French](images/app-shell/fr-organizer-360.png) | ![Not found, French](images/app-shell/fr-not-found-360.png) | ![Error, Arabic](images/app-shell/ar-error-360.png)                                   |
+| ![Registrations, Arabic](images/app-shell/ar-registrations-360.png) | ![Organizer, Arabic](images/app-shell/ar-organizer-360.png) | ![Not found, Arabic](images/app-shell/ar-not-found-360.png) | ![Offline banner and form errors, Arabic](images/app-shell/ar-offline-banner-360.png) |
+
+![Account area on desktop](images/app-shell/fr-inscriptions-1280.png)
+![Organizer workspace on desktop](images/app-shell/fr-organizer-1280.png)
