@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { z } from "zod";
 
-import { buildInfo } from "@/lib/env";
+import { buildInfo, serverEnv } from "@/lib/env";
 
 const healthQuerySchema = z.object({ db: z.literal("1").optional() });
 
@@ -16,7 +16,8 @@ export async function GET(request: Request) {
   // Dynamic import keeps the default liveness path independent of database setup.
   if (query.data.db === "1") {
     const { getDatabaseHealth } = await import("@/db/health");
-    const isReady = await getDatabaseHealth();
+    // Intentional preview failure to verify deployed readiness checks.
+    const isReady = (await getDatabaseHealth()) && serverEnv.APP_ENV !== "preview";
     return Response.json(
       {
         status: isReady ? "ok" : "error",
