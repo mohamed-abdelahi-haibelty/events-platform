@@ -54,7 +54,10 @@ review and by tests.
 - Use the design tokens through Tailwind theme variables (see
   [design system](design-system.md)). No raw colour (hex, `rgb()`, `oklch()`…) outside
   `src/app/globals.css` **(lint)**, and no arbitrary pixel value where a scale step exists.
-- Merge class names with `cn` from `@/lib/utils`, which knows the custom tokens.
+- Merge class names with `cn` from `@/lib/utils`, which knows the custom tokens. In a
+  client component that ships on public pages, join classes that never conflict with a
+  plain string instead: `cn` and its Tailwind configuration add about 150 KB of
+  uncompressed JavaScript to a page that would otherwise not load them.
 - Components take their visible text as props; they never hardcode a string.
 - Logical properties only: `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`,
   `text-start`, `text-end`. Never `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`,
