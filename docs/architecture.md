@@ -1,0 +1,154 @@
+# Architecture
+
+## Stack
+
+| Layer          | Technology                                      | Role                                                 | Status  |
+| -------------- | ----------------------------------------------- | ---------------------------------------------------- | ------- |
+| Framework      | Next.js 16 (App Router) + React 19 + TypeScript | Rendering, routing, Server Actions, route handlers   | Built   |
+| Caching model  | Cache Components (`cacheComponents: true`)      | Partial prerendering, `use cache`, `cacheTag`        | Built   |
+| UI             | Tailwind CSS v4 + shadcn/ui                     | Components implementing the design system            | Built   |
+| Validation     | Zod                                             | Every external input: forms, actions, handlers, env  | Built   |
+| Dates          | date-fns + `@date-fns/tz`                       | UTC storage and computation, time zones at the edge  | Built   |
+| i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes   | Planned |
+| Database       | Neon Postgres + Drizzle ORM                     | All relational data                                  | Planned |
+| Auth           | Better Auth (Drizzle adapter)                   | Email-code sign-in, sessions, roles, suspension      | Planned |
+| Email          | Resend + React Email                            | Codes, cards, reminders, notifications               | Planned |
+| Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents | Planned |
+| PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner        | Planned |
+| Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue              | Planned |
+| Monitoring     | Sentry, PostHog                                 | Errors and performance; product analytics            | Planned |
+| Hosting        | Vercel (Fluid compute) behind Cloudflare        | Build, CDN, functions, cron; DNS, TLS, WAF           | Planned |
+| Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                        | Planned |
+
+Exact versions are pinned in `package.json` and `pnpm-lock.yaml`. Always check a
+library's documentation for the installed version; Next.js ships version-matched docs
+in `node_modules/next/dist/docs/`.
+
+Vercel functions and the database run in the same region (default: Frankfurt,
+`fra1` / `aws-eu-central-1`, the closest pairing to Mauritania).
+
+## Boundaries
+
+| Path                          | Contains                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `src/app/`                    | Routes only: layouts, pages, route handlers, metadata. No business rules or SQL.       |
+| `src/app/[locale]/(public)/`  | Anonymous, cacheable pages: home, calendar, event pages                                |
+| `src/app/[locale]/(account)/` | Signed-in participant area; never cached across users                                  |
+| `src/app/[locale]/organizer/` | Organizer workspace                                                                    |
+| `src/app/[locale]/admin/`     | Administrator console                                                                  |
+| `src/app/[locale]/scan/`      | Offline-capable scanner                                                                |
+| `src/app/api/`                | Route handlers: auth, cron, scanner sync, uploads, webhooks, health                    |
+| `src/features/<domain>/`      | One folder per domain: `queries.ts`, `actions.ts`, `schemas.ts`, `lib/`, `components/` |
+| `src/db/`                     | Drizzle schema, migrations, client, seed: the only place tables are defined            |
+| `src/lib/`                    | Cross-cutting infrastructure: env, config, auth, authorization, email, cache           |
+| `src/components/ui/`          | shadcn/ui generated components                                                         |
+| `src/components/`             | Shared presentational components                                                       |
+| `src/sw/`                     | Service worker and offline logic                                                       |
+| `src/messages/`               | Translation catalogues                                                                 |
+| `tests/`                      | Integration and end-to-end tests; unit tests sit beside the code                       |
+
+Domains: `events`, `registrations`, `checkin`, `organizers`, `taxonomy`, `cards`,
+`options`, `reports`, `support`, `privacy`, `admin`.
+
+**Dependency direction** (enforced by ESLint): `app → features → lib / db`. A feature may
+import another feature's `queries.ts` or `lib/`, never its components or actions. `lib`
+never imports from `features` or `app`.
+
+## Built so far
+
+- `src/lib/env.ts`: validates every environment variable with Zod when the app starts
+  (it is imported by `next.config.ts`). It exposes `publicEnv` (safe in the browser) and
+  `serverEnv` (throws if read in the browser), and reports every problem in one message
+  without printing values.
+- `src/lib/config.ts`: product constants (`APP_NAME`, locales, default time zone
+  `Africa/Nouakchott`, default country `MR`).
+- `GET /api/health`: returns `{ status: "ok", commit }`. It runs on every request
+  (`connection()`), so it is never served from a prerendered response. The commit comes
+  from `VERCEL_GIT_COMMIT_SHA` on Vercel, or `git rev-parse HEAD` locally, inlined at
+  build time by `next.config.ts`.
+
+## Rendering and caching model (planned)
+
+1. Public pages are prerendered shells with cached data. Their data functions use
+   `use cache` with `cacheTag` (e.g. `event:<id>`, `events:list`). An anonymous page view
+   performs no database query.
+2. Per-user content (session state, "you are registered") is a dynamic hole inside
+   `<Suspense>` or a small client fetch, never part of the cached shell.
+3. Mutations invalidate by tag in the same Server Action that commits the change. Tags are
+   built by helpers in `src/lib/cache/tags.ts`, never as string literals elsewhere.
+4. Fast-changing counters are cached briefly and invalidated at most once a minute per
+   event.
+5. Signed-in areas are dynamic and send `Cache-Control: private, no-store`.
+6. Cloudflare never caches HTML, so Next.js tag invalidation stays the single source of
+   cache truth.
+7. The service worker caches the app shell and static assets, and authenticated data only
+   for the two offline features (card and scanner).
+
+## Storage model (planned)
+
+- **Postgres**: all entities, relationships, consent snapshots, check-ins, audit log,
+  email outbox, rate-limit counters. Text only, no binaries.
+- **Cloudinary, public**: event covers, organizer logos, card artwork, served through a
+  fixed set of named transformations.
+- **Cloudinary, authenticated**: organizer documents and invoices, served only through
+  short-lived signed URLs after an authorization check.
+- **IndexedDB on the device**: scanner data for one event, pending check-ins, sync cursor.
+- **Not stored**: cards and reports are rendered on demand as HTML/CSS.
+
+## Access model (planned)
+
+- Every account signs in with a one-time email code. There are no passwords.
+- Platform role on the user: `user` or `admin`. Suspension revokes sessions.
+- An organizer is a record a user owns or belongs to; a scan agent is a per-event grant.
+- All authorization goes through `src/lib/authz` (`requireUser`, `requireAdmin`,
+  `requireOrganizerAccess`, `requireEventAccess`). Every Server Action and route handler
+  calls one first. `proxy.ts` only negotiates the locale and does a cheap session-cookie
+  redirect; it is never the security boundary.
+- Organizers read registrant data only through queries that return the consented
+  snapshot. Administrators have no bulk access to an organizer's registrants.
+
+## Key mechanisms (planned)
+
+- **Capacity-safe registration**: one transaction with a conditional counter update
+  (`… WHERE registered_count < capacity RETURNING …`); zero rows means full or closed. A
+  partial unique index prevents a second confirmed registration for the same user.
+- **Signed QR codes**: `v1.<kid>.<payload>.<signature>`, Ed25519-signed on the server and
+  verified on the scanning device with the public key, so verification works offline.
+  One check-in per registration per event day.
+- **Offline scanning**: the scanner downloads the event's registrations, validates scans
+  locally and queues them with client-generated IDs; sync is idempotent. If two devices
+  check in the same person offline, the earliest scan wins and the other is recorded as a
+  duplicate.
+- **Email outbox**: verification codes are sent immediately; everything else goes through
+  an `email_outbox` table with priority and deduplication, sent after the response or by
+  the daily cron within the daily sending budget.
+- **Audit log**: sensitive actions write an append-only `audit_log` row in the same
+  transaction as the action.
+
+## Invariants
+
+These must hold at all times. A change that breaks one is wrong, whatever else it fixes.
+
+1. Confirmed registrations never exceed an event's capacity, under any concurrency.
+2. A user has at most one confirmed registration per event.
+3. A registration is checked in at most once per event day; duplicates are recorded, not
+   counted.
+4. A QR code verifies only with the platform key, only for its own event, and never for a
+   cancelled registration once the device has synced.
+5. Organizers see only the fields a participant consented to share at registration time;
+   later profile edits never change that snapshot.
+6. Every Server Action and route handler validates input with Zod and authorizes through
+   `src/lib/authz` before touching data.
+7. Every sensitive action writes an audit-log row in the same transaction.
+8. Anonymous public pages are served from cache and perform no database query.
+9. No per-user data is written into a shared cache (Next.js cache, CDN, or a
+   service-worker cache shared between accounts).
+10. Private documents are never delivered through a public URL.
+11. Request handlers do no unbounded work: no loops over all rows, no synchronous bulk
+    email, no export without a row limit and streaming.
+12. No participant personal data is exposed to sponsors or attached to support requests.
+13. All user-visible text comes from the translation catalogues, and all layout uses
+    logical (start/end) properties so Arabic renders right-to-left without special cases.
+14. Schema changes happen only through committed migrations.
+15. Secrets exist only in environment variables and are never logged, committed or sent
+    to the browser.

@@ -7,6 +7,13 @@ A web platform for publishing events, registering participants and checking them
 > **Status:** project foundation. The app currently serves a placeholder home page and
 > a health endpoint. This README is kept up to date as features land.
 
+## Documentation
+
+Detailed documentation lives in [`docs/`](docs/README.md):
+[product](docs/product.md), [architecture](docs/architecture.md),
+[conventions](docs/conventions.md), [development workflow](docs/development.md) and
+[decisions](docs/decisions.md).
+
 ## Tech stack
 
 | Area       | Choice                                                                        |
