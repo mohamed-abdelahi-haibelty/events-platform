@@ -4,8 +4,9 @@ A web platform for publishing events, registering participants and checking them
 "Events Platform" is a working name; the product name lives in `APP_NAME` in
 `src/lib/config.ts`.
 
-> **Status:** project foundation with automated quality gates. The app currently serves
-> a placeholder home page and a health endpoint. This README is kept up to date as features land.
+> **Status:** project foundation with automated quality gates and Neon/Drizzle database
+> infrastructure. The app serves a placeholder home page and a health endpoint.
+> This README is kept up to date as features land.
 
 ## Documentation
 
@@ -22,6 +23,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready)          |
 | Language   | TypeScript 5.9 in strict mode                                                 |
 | Validation | Zod 4 (environment variables now; every external input as features are added) |
+| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle        |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                    |
 | Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)   |
 | Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot      |
@@ -36,8 +38,14 @@ cp .env.example .env.local   # fill in the values you have
 pnpm dev                     # http://localhost:3000
 ```
 
-Check that it is running: `GET /api/health` returns
-`{ "status": "ok", "commit": "<git sha>" }`.
+For database work, fill in both development URLs, then run `pnpm db:migrate` and
+`pnpm db:seed`. The database uses Frankfurt; see the
+[database workflow](docs/development.md#database-workflow) before changing a schema.
+
+`GET /api/health` returns `{ "status": "ok", "commit": "<git sha>" }` without loading
+the pool or querying Postgres. Post-deployment smoke checks explicitly use
+`GET /api/health?db=1`: 200 with `database: "ok"`, or a generic 503 when unavailable.
+Readiness wakes the database, so uptime polling must use the default URL.
 
 ## Environment variables
 
@@ -45,16 +53,18 @@ Application variables are declared and validated in `src/lib/env.ts`; `.env.exam
 lists them. Playwright additionally reads `BASE_URL` from the shell. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
 missing or malformed variables (names only, values are never printed).
 
-| Variable              | Required              | Purpose                                                       |
-| --------------------- | --------------------- | ------------------------------------------------------------- |
-| `APP_ENV`             | yes                   | `development`, `test`, `preview` or `production`              |
-| `NEXT_PUBLIC_APP_URL` | yes                   | Public base URL of the app, e.g. `http://localhost:3000`      |
-| `TEST_DATABASE_URL`   | for integration tests | Disposable Postgres database; never development or production |
-| `BASE_URL`            | optional              | Playwright target; unset starts the local production build    |
-| everything else       | not yet               | Optional but format-checked until its service is wired up     |
+| Variable                | Required              | Purpose                                                                |
+| ----------------------- | --------------------- | ---------------------------------------------------------------------- |
+| `APP_ENV`               | yes                   | `development`, `test`, `preview` or `production`                       |
+| `NEXT_PUBLIC_APP_URL`   | yes                   | Public base URL of the app, e.g. `http://localhost:3000`               |
+| `DATABASE_URL`          | for database access   | Pooled Neon URL for runtime queries; development branch locally        |
+| `DATABASE_URL_UNPOOLED` | for database commands | Direct development URL for migrations, Studio and seed                 |
+| `TEST_DATABASE_URL`     | for integration tests | Loopback Postgres database ending in `_test`, without query parameters |
+| `BASE_URL`              | optional              | Playwright target; unset starts the local production build             |
+| everything else         | not yet               | Optional but format-checked until its service is wired up              |
 
-- Read server values through `serverEnv` and browser-safe values through `publicEnv`.
-  Never read `process.env` directly elsewhere.
+- Application code reads server values through `serverEnv` and browser-safe values
+  through `publicEnv`. CLI and test setup validate their explicit target URLs before connecting.
 - Only variables prefixed `NEXT_PUBLIC_` may reach the browser.
 - Never commit a `.env` file; `.env.example` is the only one tracked.
 
@@ -69,6 +79,10 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm lint`             | ESLint with zero warnings, then Prettier check                                 |
 | `pnpm format`           | Format all files with Prettier                                                 |
 | `pnpm format:check`     | Check formatting                                                               |
+| `pnpm db:generate`      | Generate a reviewed SQL migration from the Drizzle schema                      |
+| `pnpm db:migrate`       | Apply committed migrations using the direct URL                                |
+| `pnpm db:studio`        | Open local Drizzle Studio against the direct development URL                   |
+| `pnpm db:seed`          | Idempotent foundation marker; domain seeds arrive with features                |
 | `pnpm test`             | Unit/component tests with v8 coverage                                          |
 | `pnpm test:integration` | Integration tests using `TEST_DATABASE_URL`                                    |
 | `pnpm test:e2e`         | Home and health smoke on mobile Chromium and WebKit                            |
@@ -96,7 +110,7 @@ src/
   features/<domain>/   Domain logic: queries.ts, actions.ts, schemas.ts, lib/, components/
   components/          Shared components; components/ui/ is generated by shadcn/ui
   lib/                 Shared infrastructure: env.ts, config.ts, utils.ts
-  db/                  Database schema and migrations
+  db/                  Server-only pool, transactions, schema helpers, migrations and seed
   messages/            Translation catalogues
   sw/                  Service worker
 tests/                 Integration (tests/integration) and end-to-end (tests/e2e) tests

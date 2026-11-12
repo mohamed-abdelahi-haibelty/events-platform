@@ -89,7 +89,7 @@ Change these only deliberately, and say why in the pull request:
 
 | Environment | Source    | Database                   | Email                  | Status  |
 | ----------- | --------- | -------------------------- | ---------------------- | ------- |
-| Development | local     | Neon `development` branch  | Console / test mailbox | Planned |
+| Development | local     | Neon `development` branch  | Console / test mailbox | Built   |
 | Test (CI)   | any PR    | Postgres service container | Not wired up           | Built   |
 | Preview     | PR branch | Neon `preview/<branch>`    | Allow-listed addresses | Planned |
 | Production  | `main`    | Neon `production` branch   | Real                   | Planned |
@@ -127,9 +127,16 @@ docker run --detach --name events-platform-test \
 Set `TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/events_platform_test`
 in your untracked `.env.local` or shell. The test runner loads `.env.local` without
 overriding shell values. Missing or malformed `TEST_DATABASE_URL` fails integration
-tests; there is no fallback to an application database. The connectivity smoke only
-runs `SELECT 1`. Future database tests must create isolated data and clean up after
-themselves. Integration files and tests run serially.
+tests; there is no fallback to an application database. The host must be loopback, the
+database name must end in `_test`, and connection query overrides are refused.
+`tests/setup-integration.ts` creates a randomly named local database once per run,
+applies all migrations and drops it afterward. The local test role needs CREATEDB permission. In integration files use
+`createTestDatabase(inject("databaseName"))` from `tests/helpers/db.ts`, call
+`reset()` in `beforeEach` and `close()` in `afterAll`. Reset truncates only application
+tables in that run's database. Files and tests run serially; separate runs use separate
+databases. Whole databases also isolate explicit public-qualified migration SQL.
+Application SQL goes through Drizzle. Pools close in teardown. The original connection
+smoke still runs `SELECT 1` on the disposable database.
 
 ```sh
 pnpm test                 # unit and component tests, with coverage
@@ -177,3 +184,51 @@ decision. CI still runs every gate on PRs and `main`; contributors must wait for
 checks on the current PR head to pass before squash-merging. GitHub does not enforce
 this policy or reject direct and force pushes. Never push directly or force-push to
 `main`. Squash-only merges and automatic branch cleanup are configured.
+
+## Database infrastructure
+
+The Neon project `events-platform` uses AWS Frankfurt (`aws-eu-central-1`) and
+Postgres 17. Its primary branch is `production`; local work uses `development`.
+Both use fixed 0.25 CU compute and automatic suspension after five idle minutes on
+the Free plan. Vercel functions must use `fra1` when hosting is configured.
+
+Keep the development branch's pooled `DATABASE_URL` and direct
+`DATABASE_URL_UNPOOLED` in ignored `.env.local`. Connection retrieval must write
+directly to that file without printing credentials. Never use production for local
+work, and never point `TEST_DATABASE_URL` at Neon. Production migrations and preview
+branch automation are planned with the deployment pipeline.
+
+## Database workflow
+
+Use the pooled development URL for the application and a direct URL for CLI commands.
+For Neon URLs set `sslmode=verify-full` to keep explicit certificate verification.
+The Drizzle config loads `.env.local`, then `.env`, preserving shell values. Build
+and default liveness need only the app variables; actual database access requires
+`DATABASE_URL`. Database commands require `DATABASE_URL_UNPOOLED` and reject pooler hosts.
+
+```sh
+pnpm db:migrate          # apply committed migrations to development
+pnpm db:seed             # safe to repeat; writes only the foundation metadata marker
+pnpm db:generate         # after a schema change; review the generated SQL
+pnpm db:studio           # local database browser; development only
+```
+
+The schema lives in `src/db/schema/`; committed SQL and snapshots live in
+`src/db/migrations/`. Never edit an existing committed migration. Add extensions with
+custom SQL in a new migration; the initial migration installs supported `pg_trgm`.
+Migration and seed failures report a generic message instead of driver errors that
+could contain credentials. Verify the direct URL, connectivity and SQL locally without
+printing the URL. Never use `drizzle-kit push` or run local commands against production.
+
+Runtime reads and writes use `db` from `src/db/index.ts`; multi-step writes use
+`withTransaction`. Do not create a new application pool in a route or feature.
+`GET /api/health` never queries Postgres. Post-deployment smoke explicitly calls
+`/api/health?db=1`, which reads the migrated metadata table and returns 200 or a generic
+503, always with `Cache-Control: no-store`; malformed database flags return 400.
+This readiness URL wakes Neon, so normal uptime checks use the default liveness URL.
+
+The driver is `pg` over TCP for Fluid compute. Drizzle Kit and `tsx` run only as
+development tools; esbuild installation is explicitly allowed for them.
+`@vercel/functions` is pinned to 3.11.1 because the next release was inside the
+package manager's release-age waiting period when selected. No age-policy exceptions
+are configured. Preview branches and production migration automation remain planned.

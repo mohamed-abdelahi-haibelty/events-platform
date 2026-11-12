@@ -10,7 +10,7 @@
 | Validation     | Zod                                             | Every external input: forms, actions, handlers, env  | Built   |
 | Dates          | date-fns + `@date-fns/tz`                       | UTC storage and computation, time zones at the edge  | Built   |
 | i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes   | Planned |
-| Database       | Neon Postgres + Drizzle ORM                     | All relational data                                  | Planned |
+| Database       | Neon Postgres + Drizzle ORM                     | All relational data                                  | Built   |
 | Auth           | Better Auth (Drizzle adapter)                   | Email-code sign-in, sessions, roles, suspension      | Planned |
 | Email          | Resend + React Email                            | Codes, cards, reminders, notifications               | Planned |
 | Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents | Planned |
@@ -66,6 +66,24 @@ never imports from `features` or `app`.
   (`connection()`), so it is never served from a prerendered response. The commit comes
   from `VERCEL_GIT_COMMIT_SHA` on Vercel, or `git rev-parse HEAD` locally, inlined at
   build time by `next.config.ts`.
+
+- Database foundation: Neon Free / Postgres 17 in Frankfurt, production and development
+  branches at fixed 0.25 CU with five-minute idle suspension. Production schema and
+  hosting remain unwired. Only `app_meta` and `pg_trgm` are migrated in development.
+- `src/db/index.ts` exports a server-only Drizzle `db` and `withTransaction`. One
+  five-connection pool per instance uses Neon's pooled URL and `attachDatabasePool`;
+  development hot reloads reuse it. Idle timeout is five seconds; connection, statement
+  and idle-transaction timeouts are ten seconds. No connection opens on import.
+- Direct `DATABASE_URL_UNPOOLED` is reserved for migrations, Studio and seed. Runtime
+  `DATABASE_URL` is required on first database access; a build and default liveness
+  check work without database configuration. The opt-in `?db=1` health probe reads
+  only a metadata key, with a generic 503 on failure and `no-store` on every response.
+  Health is a public infrastructure exception to feature authorization; it exposes no
+  account, configuration or schema details. Normal traffic must not poll readiness.
+- Generated migrations, a repeatable seed marker and shared UUID v7/timestamptz
+  helpers establish the schema workflow. Integration runs migrate a fresh disposable
+  database once, truncate between tests, close pools and drop the database at teardown. They
+  accept only an explicit loopback test database, never a Neon branch.
 
 - Test harnesses: Vitest unit/component and serial real-Postgres integration projects;
   v8 enforces 90% line and branch coverage for business rules and QR helpers. Playwright

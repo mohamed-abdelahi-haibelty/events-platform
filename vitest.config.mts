@@ -33,6 +33,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "integration",
+          globalSetup: ["./tests/setup-integration.ts"],
           environment: "node",
           include: ["tests/integration/**/*.test.ts"],
           fileParallelism: false,

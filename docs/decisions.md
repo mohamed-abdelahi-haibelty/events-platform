@@ -3,6 +3,33 @@
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.
 
+## 2026-11-12: Pooled TCP for Fluid compute, direct migrations
+
+Use Drizzle 0.45.4 with `pg` 8.23.1 over Neon's pooled URL and
+`attachDatabasePool` from `@vercel/functions` 3.11.1. This follows
+[Neon's elastic-platform guidance](https://neon.com/docs/guides/serverless-connection-pooling),
+[Drizzle's Neon guide](https://orm.drizzle.team/docs/connect-neon) and
+[Vercel's pool guidance](https://vercel.com/kb/guide/connection-pooling-with-functions).
+Interactive transactions and a five-connection pool support concurrent requests.
+Five-second idle cleanup allows suspension; ten-second timeouts bound database work.
+Avoid the HTTP-only driver because upcoming writes require interactive transactions.
+
+Migrations and seed use a short-lived direct connection, never PgBouncer. Production
+receives migrations only through the future deployment pipeline. The Free project
+uses Frankfurt, Postgres 17, fixed 0.25 CU per branch and default five-minute suspension.
+UUID v7 comes from the application (`uuid` 14.0.3), keeping Neon and disposable Postgres
+17 compatible without a UUID extension. Timestamps use database creation defaults and
+Drizzle update callbacks; direct SQL must supply IDs and update timestamps.
+
+Each integration run creates and migrates a fresh local database once and truncates its
+application tables between tests. Whole databases isolate public-qualified migration
+SQL and overlapping runs. The local test role needs CREATEDB; all pools close before
+the generated database is dropped.
+Explicit loopback-only `_test` URLs prevent tests from consuming Neon compute.
+Database environment variables are required at the access/command boundary, allowing
+static builds and default health checks to remain independent of database availability.
+Only explicit `?db=1` readiness checks import the pool and read metadata.
+
 ## 2026-11-12: One ordered CI gate with real Postgres and mobile browsers
 
 The `Quality gates` job runs types, lint/format, the i18n placeholder, unit coverage,

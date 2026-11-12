@@ -7,8 +7,9 @@
  * `next.config.ts` imports this module, so `next dev` and `next build` stop with a
  * readable message when a variable is missing or malformed.
  *
- * Variables for services that later tasks wire up are optional until that task makes
- * them required; when present they are still validated. Do not use `@/` imports here:
+ * Database URLs are required at the access/command boundary so static builds and
+ * liveness stay independent of database availability. Other service variables are
+ * optional until wired; present values are always validated. Do not use `@/` imports here:
  * this file is loaded by `next.config.ts` outside the bundler.
  */
 import { z } from "zod";
