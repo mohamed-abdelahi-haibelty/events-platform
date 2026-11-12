@@ -19,3 +19,12 @@ export const DEFAULT_TIME_ZONE = "Africa/Nouakchott";
 
 /** ISO 3166-1 alpha-2 country used as the default for phone numbers and addresses. */
 export const DEFAULT_COUNTRY_CODE = "MR";
+
+/** Bounded per-instance TCP pool; short idle timeout supports Fluid suspension. */
+export const DATABASE_POOL = {
+  max: 5,
+  idleTimeoutMillis: 5_000,
+  connectionTimeoutMillis: 10_000,
+  statement_timeout: 10_000,
+  idle_in_transaction_session_timeout: 10_000,
+} as const;
