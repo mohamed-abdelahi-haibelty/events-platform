@@ -33,3 +33,39 @@ test.describe("with a browser language the platform does not offer", () => {
     await expect(page).toHaveURL(/\/fr$/);
   });
 });
+
+test("switching to Arabic keeps the page, turns it right-to-left and is remembered", async ({
+  page,
+}) => {
+  await page.goto("/fr/dev/ui");
+  await expect(page.getByRole("link", { name: "Français" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+
+  await page.getByRole("link", { name: "العربية" }).click();
+
+  await expect(page).toHaveURL(/\/ar\/dev\/ui$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.getByRole("link", { name: "العربية" })).toHaveAttribute("aria-current", "true");
+
+  // The browser asks for English, but the stored choice wins.
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/ar$/);
+});
+
+test("the home page switches between all three languages", async ({ page }) => {
+  await page.goto("/fr");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  await page.getByRole("link", { name: "العربية" }).click();
+  await expect(page).toHaveURL(/\/ar$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("فعاليات HEC");
+
+  await page.getByRole("link", { name: "Français" }).click();
+  await expect(page).toHaveURL(/\/fr$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+});

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { PageHeader } from "@/components/page-header";
 import { Toaster } from "@/components/ui/sonner";
 import { serverEnv } from "@/lib/env";
@@ -23,7 +24,7 @@ export default function DesignSystemPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-gutter py-6 md:px-4">
-      <PageHeader title="Design system" />
+      <PageHeader title="Design system" action={<LanguageSwitcher />} />
       <Foundations />
       <Controls />
       <Patterns />
