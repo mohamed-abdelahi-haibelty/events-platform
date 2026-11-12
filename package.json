@@ -7,14 +7,15 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint --max-warnings 0",
+    "lint": "eslint --max-warnings 0 && pnpm format:check",
     "format": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --ignore-unknown --no-error-on-unmatched-pattern --write",
     "format:check": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --ignore-unknown --no-error-on-unmatched-pattern --check",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
+    "check": "pnpm typecheck && pnpm lint && pnpm i18n:check && pnpm test && pnpm test:integration && pnpm audit --audit-level high",
     "prepare": "husky",
     "test": "vitest run --project unit --coverage",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "i18n:check": "node --eval \"console.info('Translation catalogues are not configured yet.')\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

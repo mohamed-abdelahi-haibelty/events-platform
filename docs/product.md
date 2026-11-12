@@ -85,7 +85,8 @@ apps.
 
 ## Status
 
-| Area                                | Status  |
-| ----------------------------------- | ------- |
-| Project foundation and tooling      | Built   |
-| Everything else listed on this page | Planned |
+| Area                                      | Status  |
+| ----------------------------------------- | ------- |
+| Project foundation and tooling            | Built   |
+| Automated quality gates and browser smoke | Built   |
+| Everything else listed on this page       | Planned |
