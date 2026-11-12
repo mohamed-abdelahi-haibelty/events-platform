@@ -4,8 +4,8 @@ A web platform for publishing events, registering participants and checking them
 "Events Platform" is a working name; the product name lives in `APP_NAME` in
 `src/lib/config.ts`.
 
-> **Status:** project foundation with automated quality gates. The app currently serves a placeholder home page and
-> a health endpoint. This README is kept up to date as features land.
+> **Status:** project foundation with automated quality gates. The app currently serves
+> a placeholder home page and a health endpoint. This README is kept up to date as features land.
 
 ## Documentation
 
@@ -41,8 +41,8 @@ Check that it is running: `GET /api/health` returns
 
 ## Environment variables
 
-All variables are declared and validated in `src/lib/env.ts`; `.env.example` lists every
-one of them. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
+Application variables are declared and validated in `src/lib/env.ts`; `.env.example`
+lists them. Playwright additionally reads `BASE_URL` from the shell. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
 missing or malformed variables (names only, values are never printed).
 
 | Variable              | Required              | Purpose                                                       |
