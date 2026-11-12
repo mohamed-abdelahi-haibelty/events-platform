@@ -6,10 +6,11 @@ import { fail, ok } from "./errors/result";
 import { redirect } from "./i18n/navigation";
 import { allowAnyone, createSafeAction, type Guard } from "./safe-action";
 
-const schema = z.object({ email: z.email(), seats: z.number().min(1) });
+const schema = z.object({ email: z.email(), seats: z.number().min(1), note: z.string() });
 type Input = z.infer<typeof schema>;
 
-const VALID = { email: "sara@example.com", seats: 2 };
+/** `note` carries a value that only the "keys, never values" rule keeps out of reports. */
+const VALID = { email: "sara@example.com", seats: 2, note: "bring-a-friend" };
 
 /** Every line written to the error log, parsed. */
 function captureErrorLog() {
@@ -23,7 +24,7 @@ describe("createSafeAction", () => {
     const handler = vi.fn(async () => ok("done"));
     const action = createSafeAction({ name: "test", schema, guard: allowAnyone, handler });
 
-    const result = await action({ email: "nope", seats: 0 }, "fr");
+    const result = await action({ email: "nope", seats: 0, note: "" }, "fr");
 
     expect(result).toEqual({
       ok: false,
@@ -125,10 +126,13 @@ describe("createSafeAction", () => {
       event: "unexpected_error",
       action: "registrations.register",
       userId: "usr_1",
-      inputKeys: ["email", "seats"],
+      inputKeys: ["email", "seats", "note"],
       requestId: expect.any(String),
     });
-    expect(log[0]).not.toContain("sara@example.com");
+    expect(report).not.toHaveProperty("input");
+    for (const value of ["sara@example.com", "bring-a-friend"]) {
+      expect(log[0]).not.toContain(value);
+    }
   });
 
   it("reports an error thrown by the guard as unexpected too", async () => {
