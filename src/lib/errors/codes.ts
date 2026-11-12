@@ -1,0 +1,49 @@
+/**
+ * Every expected failure of the product, as a code. Each code has a translation
+ * (`errors.<CODE>`) in all three catalogues and an HTTP status (`http.ts`); tests
+ * enforce both. Add a code when a new expected failure appears; never reuse one for a
+ * different meaning. `UNEXPECTED` is the single answer for bugs and outages.
+ */
+export const ERROR_CODES = [
+  // Input
+  "VALIDATION_FAILED",
+  // Auth
+  "UNAUTHENTICATED",
+  "FORBIDDEN",
+  "ACCOUNT_SUSPENDED",
+  "CODE_INVALID",
+  "CODE_EXPIRED",
+  // Limits
+  "RATE_LIMITED",
+  "EMAIL_DELAYED",
+  // Not found
+  "NOT_FOUND",
+  "GONE",
+  // Registration
+  "EVENT_FULL",
+  "REGISTRATION_NOT_OPEN",
+  "REGISTRATION_CLOSED",
+  "ALREADY_REGISTERED",
+  "EVENT_CANCELLED",
+  // Check-in
+  "QR_INVALID",
+  "QR_WRONG_EVENT",
+  "QR_ALREADY_USED",
+  "REGISTRATION_CANCELLED",
+  "NOT_EVENT_DAY",
+  // Workflow
+  "INVALID_TRANSITION",
+  "OPTION_NOT_ACTIVE",
+  "ORGANIZER_NOT_APPROVED",
+  "CONFLICT",
+  // Upload
+  "FILE_TOO_LARGE",
+  "FILE_TYPE_NOT_ALLOWED",
+  // Bugs and outages
+  "UNEXPECTED",
+] as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+/** Codes a rule, a handler or a guard may return. `UNEXPECTED` comes only from catching. */
+export type ExpectedErrorCode = Exclude<ErrorCode, "UNEXPECTED">;

@@ -73,7 +73,32 @@
   },
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
-    "VALIDATION_FAILED": "Some fields need correcting."
+    "VALIDATION_FAILED": "Some fields need correcting.",
+    "UNAUTHENTICATED": "Sign in to continue.",
+    "FORBIDDEN": "You do not have access to this action.",
+    "ACCOUNT_SUSPENDED": "Your account is suspended. Contact the team to find out more.",
+    "CODE_INVALID": "This code is not the right one. Check it and try again.",
+    "CODE_EXPIRED": "This code has expired. Ask for a new one.",
+    "RATE_LIMITED": "Too many attempts. Wait a moment before trying again.",
+    "EMAIL_DELAYED": "The email will go out a little later. You will receive it soon.",
+    "NOT_FOUND": "Not found. It may have been deleted.",
+    "GONE": "This content is no longer available.",
+    "EVENT_FULL": "This event is full.",
+    "REGISTRATION_NOT_OPEN": "Registration is not open yet.",
+    "REGISTRATION_CLOSED": "Registration is closed.",
+    "ALREADY_REGISTERED": "You are already registered for this event.",
+    "EVENT_CANCELLED": "This event has been cancelled.",
+    "QR_INVALID": "This QR code is not valid.",
+    "QR_WRONG_EVENT": "This QR code is for another event.",
+    "QR_ALREADY_USED": "This QR code has already been scanned.",
+    "REGISTRATION_CANCELLED": "This registration has been cancelled.",
+    "NOT_EVENT_DAY": "This event does not take place today.",
+    "INVALID_TRANSITION": "This action is not possible right now.",
+    "OPTION_NOT_ACTIVE": "This option is not activated for this event.",
+    "ORGANIZER_NOT_APPROVED": "Your organizer workspace is not approved yet.",
+    "CONFLICT": "This information changed in the meantime. Reload the page and try again.",
+    "FILE_TOO_LARGE": "This file is too large.",
+    "FILE_TYPE_NOT_ALLOWED": "This type of file is not accepted."
   },
   "signInRequired": {
     "message": "Sign in to access this area."
