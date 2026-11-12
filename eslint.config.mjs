@@ -22,31 +22,75 @@ const RAW_COLOUR =
 const RAW_COLOUR_MESSAGE =
   "Use a design token (bg-primary, text-muted-foreground, var(--accent)…); raw colours live only in src/app/globals.css.";
 
-const sourceStyleRules = {
+const styleSelectors = [
+  {
+    selector: `Literal[value=/${PHYSICAL_CLASS}/]`,
+    message: PHYSICAL_CLASS_MESSAGE,
+  },
+  {
+    selector: `TemplateElement[value.raw=/${PHYSICAL_CLASS}/]`,
+    message: PHYSICAL_CLASS_MESSAGE,
+  },
+  {
+    selector: `Literal[value=/${RAW_COLOUR}/]`,
+    message: RAW_COLOUR_MESSAGE,
+  },
+  {
+    selector: `TemplateElement[value.raw=/${RAW_COLOUR}/]`,
+    message: RAW_COLOUR_MESSAGE,
+  },
+];
+
+const sourceStyleRules = { "no-restricted-syntax": ["error", ...styleSelectors] };
+
+// User-visible text comes from the translation catalogues (architecture invariant 13):
+// no text between JSX tags, and no literal in attributes that people read or hear.
+// Empty strings stay allowed (`alt=""` marks a decorative image).
+const TEXT_ATTRIBUTES =
+  "^(alt|title|placeholder|label|aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext)$";
+const TEXT_ATTRIBUTE_MESSAGE =
+  "User-visible text must come from the translation catalogues (useTranslations/getTranslations).";
+
+const uiTextRules = {
   "no-restricted-syntax": [
     "error",
+    ...styleSelectors,
     {
-      selector: `Literal[value=/${PHYSICAL_CLASS}/]`,
-      message: PHYSICAL_CLASS_MESSAGE,
+      selector: `JSXAttribute[name.name=/${TEXT_ATTRIBUTES}/] > Literal[value=/\\S/]`,
+      message: TEXT_ATTRIBUTE_MESSAGE,
     },
     {
-      selector: `TemplateElement[value.raw=/${PHYSICAL_CLASS}/]`,
-      message: PHYSICAL_CLASS_MESSAGE,
+      selector: `JSXAttribute[name.name=/${TEXT_ATTRIBUTES}/] > JSXExpressionContainer > Literal[value=/\\S/]`,
+      message: TEXT_ATTRIBUTE_MESSAGE,
     },
+  ],
+  "react/jsx-no-literals": [
+    "error",
     {
-      selector: `Literal[value=/${RAW_COLOUR}/]`,
-      message: RAW_COLOUR_MESSAGE,
-    },
-    {
-      selector: `TemplateElement[value.raw=/${RAW_COLOUR}/]`,
-      message: RAW_COLOUR_MESSAGE,
+      noStrings: true,
+      ignoreProps: true,
+      allowedStrings: ["·", "—", "–", "•", "/", "|", "×", "+", "%", ":", "(", ")"],
     },
   ],
 };
 
 // Dependency direction: app → features → lib / db. lib never imports features or app.
+// Navigation goes through the locale-aware helpers, so links keep the locale and the
+// localised pathnames (`/fr/evenements`). `notFound`, `useParams`… stay allowed.
+const NAVIGATION_MESSAGE =
+  "Use the locale-aware helpers from @/lib/i18n/navigation (Link, redirect, permanentRedirect, useRouter, usePathname).";
+const rawNavigation = [
+  { name: "next/link", message: NAVIGATION_MESSAGE },
+  {
+    name: "next/navigation",
+    importNames: ["redirect", "permanentRedirect", "useRouter", "usePathname"],
+    message: NAVIGATION_MESSAGE,
+  },
+];
+
+// One rule entry per file group: in flat config a later entry replaces an earlier one.
 const restrictImports = (groups) => ({
-  "no-restricted-imports": ["error", { patterns: groups }],
+  "no-restricted-imports": ["error", { paths: rawNavigation, patterns: groups }],
 });
 
 const noApp = {
@@ -86,7 +130,17 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx}"],
-    rules: sourceStyleRules,
+    rules: { ...sourceStyleRules, ...restrictImports([]) },
+  },
+  {
+    files: ["src/app/**/*.tsx", "src/components/**/*.tsx", "src/features/**/*.tsx"],
+    ignores: ["src/components/ui/**"],
+    rules: uiTextRules,
+  },
+  {
+    // The design-system reference shows sample content and is a 404 in production.
+    files: ["src/app/[[]locale]/dev/**/*.tsx"],
+    rules: { ...sourceStyleRules, "react/jsx-no-literals": "off" },
   },
   {
     files: ["src/lib/**/*.{ts,tsx}", "src/db/**/*.{ts,tsx}"],
@@ -97,7 +151,14 @@ const eslintConfig = defineConfig([
     rules: restrictImports([noApp, noCrossFeatureInternals]),
   },
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "coverage/**",
+    "next-env.d.ts",
+    "src/messages/*.d.json.ts",
+  ]),
 ]);
 
 export default eslintConfig;

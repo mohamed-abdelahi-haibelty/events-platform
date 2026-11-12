@@ -3,6 +3,34 @@
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.
 
+## 2026-11-12: next-intl with root parameters, static locale pages and checked catalogues
+
+next-intl reads the locale from the `[locale]` root parameter (`next/root-params`,
+stable since Next.js 16.3), its recommended setup with Cache Components. With
+`generateStaticParams` in the root layout, every locale page is fully prerendered and no
+page calls `setRequestLocale`. Server Actions and route handlers pass the locale
+explicitly. `localePrefix: "always"` gives every page one canonical URL per language.
+
+The locale cookie lasts a year, so a visitor's choice survives browser restarts; it
+records a preference, not an identity. Language links are real links (they work without
+JavaScript and are never prefetched, so a prefetch cannot change the stored choice).
+Client components receive translated text as props and the provider sends no catalogue
+to the browser.
+
+Western digits are pinned twice: every named format sets `numberingSystem: "latn"`,
+and `getAppFormatter` formats with the `ar-u-nu-latn` locale. Current runtimes already
+default Arabic to Western digits, but older browser builds do not.
+
+`pnpm i18n:check` parses the source with the TypeScript compiler to find the keys each
+translator reads, so unused keys are detected without a naming convention. The shared
+vocabularies (`navigation`, `actions`, `validation`, `errors`) are exempt from the
+unused-key rule: they are translated before the screens that use them and are looked up
+by error code or configuration. A computed key elsewhere fails the check.
+
+Lint rejects text between JSX tags (`react/jsx-no-literals`) and literal text in read
+attributes. The design-system reference page keeps French sample content: it is
+development-only and its strings are demonstration data, not interface text.
+
 ## 2026-11-12: Design system as tokens, with the Arabic font scoped to Arabic
 
 The design system's tokens live only in `src/app/globals.css` and reach components

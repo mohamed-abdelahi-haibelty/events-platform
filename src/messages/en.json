@@ -1,0 +1,69 @@
+{
+  "common": {
+    "appName": "HEC Événements"
+  },
+  "languageSwitcher": {
+    "label": "Language",
+    "fr": {
+      "short": "FR",
+      "name": "Français"
+    },
+    "ar": {
+      "short": "ع",
+      "name": "العربية"
+    },
+    "en": {
+      "short": "EN",
+      "name": "English"
+    }
+  },
+  "navigation": {
+    "mainLabel": "Main navigation",
+    "skipToContent": "Skip to content",
+    "home": "Home",
+    "events": "Events",
+    "forYou": "For you",
+    "organizers": "Organizers",
+    "registrations": "Registrations",
+    "profile": "Profile",
+    "dashboard": "Dashboard",
+    "create": "Create",
+    "account": "Account",
+    "signIn": "Sign in",
+    "search": "Search",
+    "notifications": "Notifications"
+  },
+  "actions": {
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "retry": "Try again",
+    "share": "Share",
+    "download": "Download",
+    "seeAll": "See all",
+    "loading": "Loading…"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidPhone": "Enter a valid phone number.",
+    "invalidUrl": "Enter a valid web address starting with https://.",
+    "invalidDate": "Enter a valid date.",
+    "mustAccept": "You must accept to continue.",
+    "tooShort": "{min, plural, one {At least # character.} other {At least # characters.}}",
+    "tooLong": "{max, plural, one {At most # character.} other {At most # characters.}}",
+    "tooSmall": "The value must be at least {min, number, integer}.",
+    "tooLarge": "The value must be at most {max, number, integer}."
+  },
+  "errors": {
+    "UNEXPECTED": "Something went wrong. Try again in a moment.",
+    "VALIDATION_FAILED": "Some fields need correcting."
+  }
+}

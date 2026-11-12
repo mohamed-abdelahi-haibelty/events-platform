@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
 
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 // Validates every environment variable at startup: `next dev` and `next build` stop
 // with a readable message when one is missing or malformed.
@@ -45,4 +46,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin({
+  requestConfig: "./src/lib/i18n/request.ts",
+  experimental: {
+    // Generates src/messages/fr.d.json.ts (ignored) so message arguments are typed.
+    createMessagesDeclaration: "./src/messages/fr.json",
+  },
+});
+
+export default withNextIntl(nextConfig);

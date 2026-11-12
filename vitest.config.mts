@@ -23,6 +23,9 @@ export default defineConfig({
           environment: "node",
           include: ["src/**/*.test.{ts,tsx}", "tests/helpers/**/*.test.ts"],
           setupFiles: ["./tests/setup-unit.ts"],
+          // next-intl imports `next/server` without an extension, which only a bundler
+          // resolves (Next.js has no exports map); let Vite process it.
+          server: { deps: { inline: ["next-intl"] } },
           env: { APP_ENV: "test", NEXT_PUBLIC_APP_URL: "http://localhost:3000" },
           allowOnly: false,
           restoreMocks: true,

@@ -9,7 +9,7 @@
 | UI             | Tailwind CSS v4 + shadcn/ui                     | Components implementing the design system                             | Built   |
 | Validation     | Zod                                             | Every external input: forms, actions, handlers, env                   | Built   |
 | Dates          | date-fns + `@date-fns/tz`                       | UTC storage and computation, time zones at the edge                   | Built   |
-| i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                    | Planned |
+| i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                    | Built   |
 | Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                   | Built   |
 | Auth           | Better Auth (Drizzle adapter)                   | Email-code sign-in, sessions, roles, suspension                       | Planned |
 | Email          | Resend + React Email                            | Codes, cards, reminders, notifications                                | Planned |
@@ -38,10 +38,12 @@ Vercel functions and the database run in the same region (default: Frankfurt,
 | `src/app/[locale]/organizer/` | Organizer workspace                                                                    |
 | `src/app/[locale]/admin/`     | Administrator console                                                                  |
 | `src/app/[locale]/scan/`      | Offline-capable scanner                                                                |
+| `src/app/[locale]/dev/`       | Development-only pages (design-system reference); 404 in production                    |
+| `src/proxy.ts`                | Locale negotiation only; never a security boundary, never a database call              |
 | `src/app/api/`                | Route handlers: auth, cron, scanner sync, uploads, webhooks, health                    |
 | `src/features/<domain>/`      | One folder per domain: `queries.ts`, `actions.ts`, `schemas.ts`, `lib/`, `components/` |
 | `src/db/`                     | Drizzle schema, migrations, client, seed: the only place tables are defined            |
-| `src/lib/`                    | Cross-cutting infrastructure: env, config, auth, authorization, email, cache           |
+| `src/lib/`                    | Cross-cutting infrastructure: env, config, i18n, auth, authorization, email, cache     |
 | `src/components/ui/`          | shadcn/ui generated components                                                         |
 | `src/components/`             | Shared presentational components                                                       |
 | `src/sw/`                     | Service worker and offline logic                                                       |
@@ -57,10 +59,17 @@ never imports from `features` or `app`.
 
 ## Built so far
 
+- Internationalisation: next-intl with French (default), Arabic and English.
+  `src/app/[locale]/layout.tsx` is the single root layout and sets `<html lang dir>`;
+  the locale is a root parameter, so locale pages are fully prerendered. `src/proxy.ts`
+  negotiates the locale (cookie, then `Accept-Language`, then French) and matches pages
+  only. Catalogues, typed navigation, formatters, `getLocalized`, the language switcher
+  and `pnpm i18n:check` are described in [internationalisation](i18n.md).
+
 - Design system: tokens in `src/app/globals.css` (light theme), Latin fonts through
   `next/font/google` and the Arabic font through `next/font/local`, applied only on Arabic
   subtrees. shadcn/ui components restyled, shared components in `src/components/`, and
-  the `/dev/ui` reference page (404 in production). See [design system](design-system.md).
+  the `/fr/dev/ui` reference page (404 in production). See [design system](design-system.md).
 
 - Deployment pipeline: Actions waits for quality gates, provisions schema-only Neon
   previews and scopes their URLs to Git branches. Vercel runs direct-URL migrations

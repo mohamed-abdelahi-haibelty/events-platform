@@ -1,7 +1,8 @@
 # Conventions
 
-Rules marked **(lint)** are enforced by ESLint or the TypeScript compiler and fail
-`pnpm check`. The rest are checked in review and by tests.
+Rules marked **(lint)** are enforced by ESLint or the TypeScript compiler, and rules
+marked **(check)** by `pnpm i18n:check`; both fail `pnpm check`. The rest are checked in
+review and by tests.
 
 ## General
 
@@ -43,7 +44,9 @@ Rules marked **(lint)** are enforced by ESLint or the TypeScript compiler and fa
 - `proxy.ts` stays tiny with a narrow matcher.
 - Every segment that fetches has a `loading.tsx` or a Suspense boundary; every section has
   an `error.tsx`.
-- Use `next/link`, `next/font`, and `next/image`; never a raw `<img>` for content images.
+- Navigate with `Link`, `redirect` and `useRouter` from `@/lib/i18n/navigation`, never
+  `next/link` or the `next/navigation` router helpers **(lint)**. Use `next/font` and
+  `next/image`; never a raw `<img>` for content images.
 - Use `after()` for work that must not delay the response.
 
 ## Styling
@@ -51,7 +54,10 @@ Rules marked **(lint)** are enforced by ESLint or the TypeScript compiler and fa
 - Use the design tokens through Tailwind theme variables (see
   [design system](design-system.md)). No raw colour (hex, `rgb()`, `oklch()`…) outside
   `src/app/globals.css` **(lint)**, and no arbitrary pixel value where a scale step exists.
-- Merge class names with `cn` from `@/lib/utils`, which knows the custom tokens.
+- Merge class names with `cn` from `@/lib/utils`, which knows the custom tokens. In a
+  client component that ships on public pages, join classes that never conflict with a
+  plain string instead: `cn` and its Tailwind configuration add about 150 KB of
+  uncompressed JavaScript to a page that would otherwise not load them.
 - Components take their visible text as props; they never hardcode a string.
 - Logical properties only: `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`,
   `text-start`, `text-end`. Never `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`,
@@ -67,12 +73,18 @@ Rules marked **(lint)** are enforced by ESLint or the TypeScript compiler and fa
 ## Internationalisation
 
 - No user-visible string in code: everything comes from `src/messages/*.json`, with keys
-  namespaced by feature (`registration.confirm.title`).
-- A new key is added to all three catalogues (fr, ar, en) in the same commit.
-- Dates, numbers and plurals go through the i18n formatters, never string concatenation.
+  namespaced by feature (`registration.confirm.title`). Text between JSX tags and
+  literals in `alt`, `title`, `placeholder`, `label` and `aria-*` text attributes fail
+  lint **(lint)**.
+- A new key is added to all three catalogues (fr, ar, en) in the same commit; missing,
+  empty and unused keys fail `pnpm i18n:check` **(check)**. Use literal keys
+  (`t("title")`); computed keys are allowed only in the shared namespaces.
+- Dates, numbers and relative times go through `getAppFormatter` with the event's time
+  zone; plurals are ICU messages. Never concatenate strings.
 - Arabic uses Western digits (0–9) in data such as dates, counts and phone numbers.
-- Translated database content is read through a helper that falls back fr → en → ar and
-  never returns an empty string.
+- Translated database content is read through `getLocalized`, which falls back
+  fr → en → ar and never returns an empty string.
+- Details and examples: [internationalisation](i18n.md).
 
 ## Server Actions and route handlers
 

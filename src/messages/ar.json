@@ -1,0 +1,69 @@
+{
+  "common": {
+    "appName": "فعاليات HEC"
+  },
+  "languageSwitcher": {
+    "label": "اللغة",
+    "fr": {
+      "short": "FR",
+      "name": "Français"
+    },
+    "ar": {
+      "short": "ع",
+      "name": "العربية"
+    },
+    "en": {
+      "short": "EN",
+      "name": "English"
+    }
+  },
+  "navigation": {
+    "mainLabel": "التنقل الرئيسي",
+    "skipToContent": "انتقل إلى المحتوى",
+    "home": "الرئيسية",
+    "events": "الفعاليات",
+    "forYou": "لك",
+    "organizers": "المنظّمون",
+    "registrations": "تسجيلاتي",
+    "profile": "حسابي",
+    "dashboard": "لوحة التحكم",
+    "create": "إنشاء",
+    "account": "الحساب",
+    "signIn": "تسجيل الدخول",
+    "search": "بحث",
+    "notifications": "الإشعارات"
+  },
+  "actions": {
+    "continue": "متابعة",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "close": "إغلاق",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "retry": "إعادة المحاولة",
+    "share": "مشاركة",
+    "download": "تنزيل",
+    "seeAll": "عرض الكل",
+    "loading": "جارٍ التحميل…"
+  },
+  "validation": {
+    "required": "هذا الحقل مطلوب.",
+    "invalidEmail": "أدخل بريدًا إلكترونيًا صالحًا.",
+    "invalidPhone": "أدخل رقم هاتف صالحًا.",
+    "invalidUrl": "أدخل عنوان ويب صالحًا يبدأ بـ https://.",
+    "invalidDate": "أدخل تاريخًا صالحًا.",
+    "mustAccept": "يجب الموافقة للمتابعة.",
+    "tooShort": "{min, plural, one {حرف واحد على الأقل.} two {حرفان على الأقل.} few {# أحرف على الأقل.} many {# حرفًا على الأقل.} other {# حرف على الأقل.}}",
+    "tooLong": "{max, plural, one {حرف واحد على الأكثر.} two {حرفان على الأكثر.} few {# أحرف على الأكثر.} many {# حرفًا على الأكثر.} other {# حرف على الأكثر.}}",
+    "tooSmall": "يجب ألا تقل القيمة عن {min, number, integer}.",
+    "tooLarge": "يجب ألا تزيد القيمة عن {max, number, integer}."
+  },
+  "errors": {
+    "UNEXPECTED": "حدث خطأ غير متوقع. أعد المحاولة بعد لحظات.",
+    "VALIDATION_FAILED": "بعض الحقول تحتاج إلى تصحيح."
+  }
+}

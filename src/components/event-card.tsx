@@ -1,7 +1,6 @@
+import { type Href, Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { ChevronRightIcon, MapPinIcon } from "lucide-react";
-import type { Route } from "next";
-import Link from "next/link";
 import type * as React from "react";
 
 import { DateBadge } from "@/components/date-badge";
@@ -9,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { cardVariants } from "@/components/ui/card";
 
 type EventCardBase = {
-  href: Route;
+  href: Href;
   title: string;
   /** The cover image element (next/image), cropped by the card. Decorative when the title says it all. */
   cover: React.ReactNode;

@@ -1,0 +1,69 @@
+{
+  "common": {
+    "appName": "HEC Événements"
+  },
+  "languageSwitcher": {
+    "label": "Langue",
+    "fr": {
+      "short": "FR",
+      "name": "Français"
+    },
+    "ar": {
+      "short": "ع",
+      "name": "العربية"
+    },
+    "en": {
+      "short": "EN",
+      "name": "English"
+    }
+  },
+  "navigation": {
+    "mainLabel": "Navigation principale",
+    "skipToContent": "Aller au contenu",
+    "home": "Accueil",
+    "events": "Événements",
+    "forYou": "Pour vous",
+    "organizers": "Organisateurs",
+    "registrations": "Inscriptions",
+    "profile": "Profil",
+    "dashboard": "Tableau",
+    "create": "Créer",
+    "account": "Compte",
+    "signIn": "Se connecter",
+    "search": "Rechercher",
+    "notifications": "Notifications"
+  },
+  "actions": {
+    "continue": "Continuer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "close": "Fermer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "retry": "Réessayer",
+    "share": "Partager",
+    "download": "Télécharger",
+    "seeAll": "Tout voir",
+    "loading": "Chargement…"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "invalidPhone": "Saisissez un numéro de téléphone valide.",
+    "invalidUrl": "Saisissez une adresse web valide, commençant par https://.",
+    "invalidDate": "Saisissez une date valide.",
+    "mustAccept": "Vous devez accepter pour continuer.",
+    "tooShort": "{min, plural, one {Au moins # caractère.} other {Au moins # caractères.}}",
+    "tooLong": "{max, plural, one {Au plus # caractère.} other {Au plus # caractères.}}",
+    "tooSmall": "La valeur doit être au moins {min, number, integer}.",
+    "tooLarge": "La valeur doit être au plus {max, number, integer}."
+  },
+  "errors": {
+    "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+    "VALIDATION_FAILED": "Certains champs sont à corriger."
+  }
+}

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-const REFERENCE_PAGE = "/dev/ui";
+const REFERENCE_PAGE = { fr: "/fr/dev/ui", ar: "/ar/dev/ui" } as const;
 const ARABIC_FONT_FILE = /thmanyah/i;
 const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -24,8 +24,8 @@ async function expectNoAccessibilityViolations(page: Page) {
 }
 
 /** Base UI links form controls to their labels when it hydrates; wait for it. */
-async function openReferencePage(page: Page) {
-  await page.goto(REFERENCE_PAGE);
+async function openReferencePage(page: Page, locale: keyof typeof REFERENCE_PAGE) {
+  await page.goto(REFERENCE_PAGE[locale]);
   await expect(page.getByRole("switch", { name: "Rappels par e-mail" })).toBeVisible();
 }
 
@@ -35,15 +35,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("the reference page has no accessibility violations in French (LTR)", async ({ page }) => {
-  await openReferencePage(page);
+  await openReferencePage(page, "fr");
   await expect(page.getByRole("heading", { level: 1, name: "Design system" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await expectNoAccessibilityViolations(page);
 });
 
 test("the reference page has no accessibility violations in Arabic (RTL)", async ({ page }) => {
-  await openReferencePage(page);
-  await page.getByRole("button", { name: "RTL · العربية" }).click();
+  await openReferencePage(page, "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expectNoAccessibilityViolations(page);
@@ -52,13 +51,13 @@ test("the reference page has no accessibility violations in Arabic (RTL)", async
 test("French pages never request the Arabic font; the Arabic view does", async ({ page }) => {
   const fonts = trackFontRequests(page);
 
-  await page.goto("/");
-  await openReferencePage(page);
+  await page.goto("/fr");
+  await openReferencePage(page, "fr");
   await page.evaluate(() => document.fonts.ready);
   expect(fonts.length).toBeGreaterThan(0);
   expect(fonts.filter((url) => ARABIC_FONT_FILE.test(url))).toEqual([]);
 
   const arabicFont = page.waitForRequest((request) => ARABIC_FONT_FILE.test(request.url()));
-  await page.getByRole("button", { name: "RTL · العربية" }).click();
+  await openReferencePage(page, "ar");
   await arabicFont;
 });

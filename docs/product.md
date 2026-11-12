@@ -86,11 +86,12 @@ apps.
 
 ## Status
 
-| Area                                      | Status  |
-| ----------------------------------------- | ------- |
-| Project foundation and tooling            | Built   |
-| Automated quality gates and browser smoke | Built   |
-| Database infrastructure                   | Built   |
-| Isolated previews and production delivery | Built   |
-| Design system and reference page          | Built   |
-| Everything else listed on this page       | Planned |
+| Area                                       | Status  |
+| ------------------------------------------ | ------- |
+| Project foundation and tooling             | Built   |
+| Automated quality gates and browser smoke  | Built   |
+| Database infrastructure                    | Built   |
+| Isolated previews and production delivery  | Built   |
+| Design system and reference page           | Built   |
+| French, Arabic (right-to-left) and English | Built   |
+| Everything else listed on this page        | Planned |

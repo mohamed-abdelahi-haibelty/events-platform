@@ -5,15 +5,16 @@ rounded white tile on a warm grey canvas. Tiles are flat (no border, no shadow),
 bright accent tiles stand out, and the main buttons are ink-coloured pills. Light theme
 only; there is no dark theme in this version.
 
-Everything below is **Built**. The living reference is the `/dev/ui` page.
+Everything below is **Built**. The living reference is the `/fr/dev/ui` page.
 
 ## Reference page
 
-Run the app and open <http://localhost:3000/dev/ui>. It shows every token and every
-component in every variant, with a toggle that switches the whole document between
-French left-to-right and Arabic right-to-left (dialogs and menus included). The page
-returns 404 when `APP_ENV=production` and is never indexed; it is available locally, in
-tests and on preview deployments.
+Run the app and open <http://localhost:3000/fr/dev/ui>. It shows every token and every
+component in every variant. The language switcher in its header opens the same page in
+Arabic (`/ar/dev/ui`), where the whole document is right-to-left, dialogs and menus
+included. Its sample content stays in French in every language: it is demonstration
+data, not interface text. The page returns 404 when `APP_ENV=production` and is never
+indexed; it is available locally, in tests and on preview deployments.
 
 | Mobile, left-to-right                                                        | Mobile, right-to-left                                                        |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -90,19 +91,22 @@ styles in a feature.
 
 Shared components in `src/components/`:
 
-| Component        | Use                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Logo`           | The ticket mascot as inline SVG. `size`, `withWordmark`, `variant` (`default`, `celebrate`), `motion` (`none`, `idle`, `bob`, `pop`), `label` (defaults to `APP_NAME`) |
-| `EventCard`      | `featured`, `tile` (half width, accent tone) and `row`. The whole card is one link; pass the cover image as `cover`                                                    |
-| `DateBadge`      | Lime day/month badge                                                                                                                                                   |
-| `EmptyState`     | Mascot, one sentence, one action                                                                                                                                       |
-| `PageHeader`     | The page's single `h1`, with an optional end-side action                                                                                                               |
-| `SectionHeading` | Section `h2` with an optional "see all" link                                                                                                                           |
-| `StatusBadge`    | `confirmed`, `present`, `absent`, `cancelled`, `pending`, `published`, `rejected`, always with a visible label                                                         |
-| `Stat`           | Key figure on an ink or lime tile                                                                                                                                      |
+| Component          | Use                                                                                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Logo`             | The ticket mascot as inline SVG. `size`, `withWordmark`, `variant` (`default`, `celebrate`), `motion` (`none`, `idle`, `bob`, `pop`), `label` (defaults to `APP_NAME`) |
+| `EventCard`        | `featured`, `tile` (half width, accent tone) and `row`. The whole card is one link; pass the cover image as `cover`                                                    |
+| `DateBadge`        | Lime day/month badge                                                                                                                                                   |
+| `EmptyState`       | Mascot, one sentence, one action                                                                                                                                       |
+| `PageHeader`       | The page's single `h1`, with an optional end-side action                                                                                                               |
+| `SectionHeading`   | Section `h2` with an optional "see all" link                                                                                                                           |
+| `LanguageSwitcher` | FR · ع · EN pill: links to the current page in each language, current one lime. Server Component; see [internationalisation](i18n.md#language-switcher)                |
+| `StatusBadge`      | `confirmed`, `present`, `absent`, `cancelled`, `pending`, `published`, `rejected`, always with a visible label                                                         |
+| `Stat`             | Key figure on an ink or lime tile                                                                                                                                      |
 
 Components never contain user-visible text of their own: labels arrive as props, so
-they can be translated.
+they can be translated (lint rejects text between JSX tags and in `aria-label`, `alt`,
+`title`, `placeholder` and `label`). `href` props take the typed `Href` from
+`@/lib/i18n/navigation`.
 
 ## Right-to-left
 
@@ -121,6 +125,6 @@ Never recolour the logo, never place it on a lime tile, and keep it at least 32 
 
 - Lint rejects raw colours (hex, `rgb()`, `oklch()`…) and physical direction classes in
   `src/`.
-- `tests/e2e/design-system.spec.ts` runs axe (WCAG 2.2 AA) on `/dev/ui` in both
-  directions, and checks that French pages never request the Arabic font while the
-  Arabic view does.
+- `tests/e2e/design-system.spec.ts` runs axe (WCAG 2.2 AA) on `/fr/dev/ui` and
+  `/ar/dev/ui`, and checks that French pages never request the Arabic font while the
+  Arabic page does.
