@@ -1,9 +1,8 @@
 # Deployment
 
 The deployment pipeline is configured for Vercel Hobby and Neon Free in Frankfurt.
-Activation still requires connecting the private GitHub repository to Vercel and adding
-`VERCEL_TOKEN` to the repository's Actions secrets. No production deployment has been
-verified yet. The assigned production domain is
+The private GitHub repository is connected and provider credentials are configured.
+Preview smoke is verified, including an intentional readiness failure. Production:
 <https://events-platform-theta-ten.vercel.app>.
 
 ## Pipeline
@@ -15,7 +14,8 @@ production build and the existing mobile browser smoke tests.
 For a PR from this repository, `Preview deployment and smoke` then:
 
 1. Creates `preview/<git-branch>` from production's schema using Neon schema-only
-   branching. It copies no application rows. A new `app_preview` role supplies separate
+   branching, waiting up to one minute for its schema-copy operation to finish.
+   It copies no application rows. A new `app_preview` role supplies separate
    preview credentials. Vercel development uses a separate `app_development` role;
    local runtime URLs use that role too. Direct migrations use each branch's owner;
    preview and development owner passwords differ from production.
@@ -76,8 +76,8 @@ and `PRODUCTION_URL`. Tokens are read from the environment, never command argume
 Provider command output and driver exceptions are captured to keep connection strings
 out of logs. Database URLs are stored in Vercel rather than GitHub outputs or artifacts.
 
-Dependabot PR workflows receive Dependabot secrets, so mirror the two provider secrets
-there before deploying dependency previews. Fork PRs run quality gates without provider
+Dependabot PR workflows receive Dependabot secrets. Both provider secrets are also
+configured there; keep them in sync when rotating credentials. Fork PRs run quality gates without provider
 credentials; maintainers must bring a reviewed change onto a repository branch for its
 preview. This private repository has no enforced branch protection: contributors must
 wait for both quality and preview checks on the current head before merging.

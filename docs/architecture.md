@@ -2,24 +2,24 @@
 
 ## Stack
 
-| Layer          | Technology                                      | Role                                                       | Status  |
-| -------------- | ----------------------------------------------- | ---------------------------------------------------------- | ------- |
-| Framework      | Next.js 16 (App Router) + React 19 + TypeScript | Rendering, routing, Server Actions, route handlers         | Built   |
-| Caching model  | Cache Components (`cacheComponents: true`)      | Partial prerendering, `use cache`, `cacheTag`              | Built   |
-| UI             | Tailwind CSS v4 + shadcn/ui                     | Components implementing the design system                  | Built   |
-| Validation     | Zod                                             | Every external input: forms, actions, handlers, env        | Built   |
-| Dates          | date-fns + `@date-fns/tz`                       | UTC storage and computation, time zones at the edge        | Built   |
-| i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes         | Planned |
-| Database       | Neon Postgres + Drizzle ORM                     | All relational data                                        | Built   |
-| Auth           | Better Auth (Drizzle adapter)                   | Email-code sign-in, sessions, roles, suspension            | Planned |
-| Email          | Resend + React Email                            | Codes, cards, reminders, notifications                     | Planned |
-| Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents       | Planned |
-| PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner              | Planned |
-| Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue                    | Planned |
-| Monitoring     | Sentry, PostHog                                 | Errors and performance; product analytics                  | Planned |
-| Hosting        | Vercel Fluid compute                            | Deployment pipeline configured; account activation pending | Built   |
-| Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                         | Planned |
-| Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                              | Built   |
+| Layer          | Technology                                      | Role                                                                  | Status  |
+| -------------- | ----------------------------------------------- | --------------------------------------------------------------------- | ------- |
+| Framework      | Next.js 16 (App Router) + React 19 + TypeScript | Rendering, routing, Server Actions, route handlers                    | Built   |
+| Caching model  | Cache Components (`cacheComponents: true`)      | Partial prerendering, `use cache`, `cacheTag`                         | Built   |
+| UI             | Tailwind CSS v4 + shadcn/ui                     | Components implementing the design system                             | Built   |
+| Validation     | Zod                                             | Every external input: forms, actions, handlers, env                   | Built   |
+| Dates          | date-fns + `@date-fns/tz`                       | UTC storage and computation, time zones at the edge                   | Built   |
+| i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                    | Planned |
+| Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                   | Built   |
+| Auth           | Better Auth (Drizzle adapter)                   | Email-code sign-in, sessions, roles, suspension                       | Planned |
+| Email          | Resend + React Email                            | Codes, cards, reminders, notifications                                | Planned |
+| Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                  | Planned |
+| PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner                         | Planned |
+| Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue                               | Planned |
+| Monitoring     | Sentry, PostHog                                 | Errors and performance; product analytics                             | Planned |
+| Hosting        | Vercel Fluid compute                            | Quality gates, isolated previews, migration/deploy/smoke and rollback | Built   |
+| Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                                    | Planned |
+| Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                                         | Built   |
 
 Exact versions are pinned in `package.json` and `pnpm-lock.yaml`. Always check a
 library's documentation for the installed version; Next.js ships version-matched docs
@@ -62,7 +62,7 @@ never imports from `features` or `app`.
   before serving code; mobile smoke validates readiness, the exact commit and preview
   noindex headers. Failed production smoke requests rollback. Preview close events
   delete the branch; seven-day Neon expiry is the backstop. Node 24, Fluid and Frankfurt
-  are configured. Account activation and live verification remain pending; see
+  are configured; see
   [deployment](deployment.md).
 
 - `src/lib/env.ts`: validates every environment variable with Zod when the app starts
@@ -77,8 +77,8 @@ never imports from `features` or `app`.
   build time by `next.config.ts`.
 
 - Database foundation: Neon Free / Postgres 17 in Frankfurt, production and development
-  branches at fixed 0.25 CU with five-minute idle suspension. Production schema and
-  hosting activation remains pending. Only `app_meta` and `pg_trgm` are migrated in development.
+  branches at fixed 0.25 CU with five-minute idle suspension. Only `app_meta` and
+  `pg_trgm` are migrated in each deployed environment.
 - `src/db/index.ts` exports a server-only Drizzle `db` and `withTransaction`. One
   five-connection pool per instance uses Neon's pooled URL and `attachDatabasePool`;
   development hot reloads reuse it. Idle timeout is five seconds; connection, statement

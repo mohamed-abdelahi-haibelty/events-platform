@@ -5,9 +5,8 @@ A web platform for publishing events, registering participants and checking them
 `src/lib/config.ts`.
 
 > **Status:** project foundation with automated quality gates and Neon/Drizzle database
-> infrastructure. A Vercel deployment pipeline is configured; account activation and
-> live deployment verification remain pending. The app serves a placeholder home page
-> and a health endpoint.
+> infrastructure. The Vercel pipeline provides isolated, smoke-tested previews and production
+> delivery after quality gates. The app serves a placeholder home page and a health endpoint.
 > This README is kept up to date as features land.
 
 ## Documentation
@@ -145,5 +144,4 @@ Merging to `main` triggers quality gates, direct-URL migrations, a Vercel deploy
 and mobile browser smoke. PRs receive schema-only Neon preview branches; closing a PR
 removes its branch. Failed production smoke requests instant rollback and leaves CI
 failed. Setup, free-plan limits and recovery steps are in [deployment](docs/deployment.md).
-The assigned production domain is <https://events-platform-theta-ten.vercel.app>;
-activation still requires Vercel GitHub access and a repository deployment token.
+Production: <https://events-platform-theta-ten.vercel.app>.

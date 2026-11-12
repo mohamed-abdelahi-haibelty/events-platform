@@ -20,7 +20,9 @@ with a separate preview role, to keep production application data and credential
 of previews. Restore only the validated Drizzle journal: schema-only cloning also omits
 migration rows, so blindly replaying applied SQL would fail on existing tables.
 A Postgres advisory lock serializes source-schema copying with production migrations.
-The CLI requests `--schema-only`; Neon reports the resulting `init_source` as
+The CLI returns before schema copying finishes, so poll the copy operation with a
+one-minute bound before initializing metadata or credentials. This avoids racing
+Neon's asynchronous schema restore. The CLI requests `--schema-only`; Neon reports the resulting `init_source` as
 `parent-schema`. PR closure deletes the branch and scoped variables; seven-day expiry
 handles missed cleanup. Free's three-root allowance permits two simultaneous previews
 beside production. No additional service, runtime dependency or cleanup cron is needed.

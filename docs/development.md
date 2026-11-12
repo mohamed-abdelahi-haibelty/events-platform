@@ -87,12 +87,12 @@ Change these only deliberately, and say why in the pull request:
 
 ## Environments
 
-| Environment | Source    | Database                   | Email                  | Status                         |
-| ----------- | --------- | -------------------------- | ---------------------- | ------------------------------ |
-| Development | local     | Neon `development` branch  | Console / test mailbox | Built                          |
-| Test (CI)   | any PR    | Postgres service container | Not wired up           | Built                          |
-| Preview     | PR branch | Neon `preview/<branch>`    | Allow-listed addresses | Configured; activation pending |
-| Production  | `main`    | Neon `production` branch   | Real                   | Configured; activation pending |
+| Environment | Source    | Database                   | Email                  | Status |
+| ----------- | --------- | -------------------------- | ---------------------- | ------ |
+| Development | local     | Neon `development` branch  | Console / test mailbox | Built  |
+| Test (CI)   | any PR    | Postgres service container | Not wired up           | Built  |
+| Preview     | PR branch | Neon `preview/<branch>`    | Allow-listed addresses | Built  |
+| Production  | `main`    | Neon `production` branch   | Real                   | Built  |
 
 Production changes reach users only by merging to `main`. Production receives schema
 changes only through the migration step of the deployment pipeline; nothing edits the
@@ -158,7 +158,8 @@ v8 coverage includes all code, including unimported files, under
 `src/features/*/lib/**` and `src/lib/qr/**`, excluding test and declaration files.
 Both lines and branches must reach 90%. Those directories have no implementation yet,
 so coverage is empty today. Unit tests currently cover environment validation, the
-fixed-clock helper and the ESLint configuration. Browser smoke covers home rendering
+fixed-clock helper, ESLint configuration, serving rollback target and asynchronous
+Neon schema-copy handling. Browser smoke covers home rendering
 and the health endpoint's status, commit SHA and cache headers on Pixel-class Chromium
 and iPhone-class WebKit. Traces and screenshots are retained on failure; there are no
 automatic retries. Generated reports stay out of version control.
@@ -171,7 +172,7 @@ it does not validate translation keys yet.
 `.github/workflows/ci.yml` runs on every PR and push to `main`. Superseded runs queue so production delivery cannot be interrupted. One `Quality gates` job installs the lockfile with pnpm caching, then runs types,
 lint/format, the i18n placeholder, unit coverage, Postgres integration, the high/critical
 dependency audit, a production build and both browser projects. It has a ten-minute
-timeout. Failed browser evidence is retained for seven days. The workflow needs no
+timeout. Failed browser evidence is retained for seven days. The quality job needs no
 service credentials: Postgres is an isolated service container, with local trust auth.
 Actions are pinned to commit SHAs. Dependabot groups npm and action updates weekly on
 Mondays at 06:00 UTC. Preview deployment checks are configured after quality gates; performance budgets remain planned. See [deployment](deployment.md).
@@ -195,8 +196,7 @@ Keep the development branch's pooled `DATABASE_URL` and direct
 `DATABASE_URL_UNPOOLED` in ignored `.env.local`. Connection retrieval must write
 directly to that file without printing credentials. Never use production for local
 work, and never point `TEST_DATABASE_URL` at Neon. Production migrations and preview
-branch automation are configured in the [deployment pipeline](deployment.md); account
-activation and live verification remain pending.
+branch automation are built into the [deployment pipeline](deployment.md).
 
 ## Database workflow
 

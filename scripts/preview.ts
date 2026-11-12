@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { withMigrationLock } from "../src/db/migration-lock";
 import { readMigrationHistory, restoreMigrationHistory } from "../src/db/preview-history";
+import { waitForSchemaClone } from "./neon-operations";
 import { ProviderCommandError, providerCommand } from "./provider-command";
 
 const settingsSchema = z.object({
@@ -121,10 +122,19 @@ async function main() {
           "--no-secrets",
         ]);
         try {
+          stage = "waiting for the Neon schema copy";
+          const created = branchesSchema
+            .parse(JSON.parse(await neon(["branches", "list"])))
+            .find((item) => item.name === name);
+          if (!created) throw new Error("The new preview branch is missing.");
+          await waitForSchemaClone(neon, created.id);
           // Role passwords are inherited by cloning; rotate only this disposable
           // branch's owner so its migration credential cannot target production.
+          stage = "resetting preview owner credentials";
           await neon(["roles", "reset-password", "neondb_owner", "--branch", name]);
+          stage = "creating preview runtime role";
           await neon(["roles", "create", "--branch", name, "--name", "app_preview"]);
+          stage = "restoring preview migration metadata";
           const target = new Pool({
             connectionString: await connection(name),
             max: 1,
@@ -136,9 +146,13 @@ async function main() {
           } finally {
             await target.end();
           }
-        } catch {
+        } catch (error: unknown) {
           // An uninitialised clone must not survive for a later run to reuse.
           await neon(["branches", "delete", name]);
+          if (error instanceof ProviderCommandError) throw error;
+          const cause = error instanceof Error ? error.cause : undefined;
+          const code = z.object({ code: z.string().regex(/^[A-Z0-9]{5}$/) }).safeParse(cause);
+          if (code.success) console.error(`Preview metadata SQLSTATE: ${code.data.code}`);
           throw new Error("Could not initialise preview migration metadata.");
         }
       });
