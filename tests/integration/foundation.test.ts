@@ -6,10 +6,10 @@ import { appMeta } from "@/db/schema/app-meta";
 import { seed } from "@/db/seed-data";
 
 vi.mock("server-only", () => ({}));
-const database = createTestDatabase(inject("databaseSchema"));
+const database = createTestDatabase(inject("databaseName"));
 // Keep the module's default pool on the disposable database too.
 const testUrl = new URL(getTestDatabaseUrl());
-testUrl.searchParams.set("options", `-c search_path=${inject("databaseSchema")},public`);
+testUrl.pathname = `/${inject("databaseName")}`;
 vi.stubEnv("DATABASE_URL", testUrl.toString());
 vi.stubEnv("APP_ENV", "test");
 const { db: applicationDb, withTransaction } = await import("@/db");
@@ -135,9 +135,11 @@ test("Drizzle updates mutable timestamps while preserving creation time", async 
   expect(row?.updatedAt.getTime()).toBeGreaterThan(old.getTime());
 });
 
-test("the application readiness probe can read the migrated test schema", async () => {
+test("the application readiness probe can read the migrated test database", async () => {
   const { getDatabaseHealth } = await import("@/db/health");
   expect(await getDatabaseHealth()).toBe(true);
-  const result = await database.db.execute<{ name: string }>(sql`select current_schema() as name`);
-  expect(result.rows[0]?.name).toBe(inject("databaseSchema"));
+  const result = await database.db.execute<{ name: string }>(
+    sql`select current_database() as name`,
+  );
+  expect(result.rows[0]?.name).toBe(inject("databaseName"));
 });

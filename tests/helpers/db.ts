@@ -22,15 +22,16 @@ export function getTestDatabaseUrl(): string {
   return parsed.data;
 }
 
-function validateSchema(name: string) {
-  if (!/^test_[a-f0-9]{32}$/.test(name)) throw new Error("Invalid disposable test schema.");
+function validateDatabase(name: string) {
+  if (!/^test_[a-f0-9]{32}_test$/.test(name)) throw new Error("Invalid disposable test database.");
 }
 
 export function createTestDatabase(name: string) {
-  validateSchema(name);
+  validateDatabase(name);
+  const url = new URL(getTestDatabaseUrl());
+  url.pathname = `/${name}`;
   const pool = new Pool({
-    connectionString: getTestDatabaseUrl(),
-    options: `-c search_path=${name},public`,
+    connectionString: url.toString(),
     max: 5,
     connectionTimeoutMillis: 5_000,
     statement_timeout: 5_000,
@@ -39,14 +40,14 @@ export function createTestDatabase(name: string) {
   return {
     db,
     async reset() {
-      // Discover only tables in this run's schema; preserve the migration journal.
+      // Only application tables in this run's database; the journal lives in drizzle.
       const tables = await db.execute<{ tablename: string }>(sql`
-        select tablename from pg_tables where schemaname = ${name}
+        select tablename from pg_tables where schemaname = 'public'
         and tablename <> '__drizzle_migrations' order by tablename
       `);
       if (tables.rows.length) {
         const identifiers = tables.rows.map(
-          ({ tablename }) => sql`${sql.identifier(name)}.${sql.identifier(tablename)}`,
+          ({ tablename }) => sql`${sql.identifier("public")}.${sql.identifier(tablename)}`,
         );
         await db.execute(sql`truncate table ${sql.join(identifiers, sql`, `)} cascade`);
       }
