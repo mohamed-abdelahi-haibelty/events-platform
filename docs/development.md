@@ -101,14 +101,14 @@ production database by hand.
 
 ## Testing
 
-| Level                       | Tool                                  | Covers                                   |
-| --------------------------- | ------------------------------------- | ---------------------------------------- |
-| Unit (built)                | Vitest                                | Pure business rules in `features/*/lib`  |
-| Component harness (built)   | Vitest + Testing Library              | Client components with real logic        |
-| Integration harness (built) | Vitest against a real Postgres        | Transactions, constraints, concurrency   |
-| Smoke tests (built)         | Playwright (mobile Chromium + WebKit) | Key user journeys                        |
-| Accessibility (built)       | axe via Playwright                    | `/dev/ui` in LTR and RTL; key pages next |
-| Performance (planned)       | Lighthouse CI                         | Performance and SEO budgets              |
+| Level                       | Tool                                  | Covers                                        |
+| --------------------------- | ------------------------------------- | --------------------------------------------- |
+| Unit (built)                | Vitest                                | Pure business rules in `features/*/lib`       |
+| Component harness (built)   | Vitest + Testing Library              | Client components with real logic             |
+| Integration harness (built) | Vitest against a real Postgres        | Transactions, constraints, concurrency        |
+| Smoke tests (built)         | Playwright (mobile Chromium + WebKit) | Key user journeys                             |
+| Accessibility (built)       | axe via Playwright                    | `/fr/dev/ui` and `/ar/dev/ui`; key pages next |
+| Performance (planned)       | Lighthouse CI                         | Performance and SEO budgets                   |
 
 Every test must protect a behaviour that matters and could realistically break.
 Integration tests use a real Postgres because transactions, constraints and concurrent
@@ -165,13 +165,13 @@ and the health endpoint's status, commit SHA and cache headers on Pixel-class Ch
 and iPhone-class WebKit. Traces and screenshots are retained on failure; there are no
 automatic retries. Generated reports stay out of version control.
 
-`i18n:check` is an explicit passing placeholder until translation catalogues exist;
-it does not validate translation keys yet.
+`pnpm i18n:check` compares the three catalogues (same keys, no empty value) and fails on
+keys the source never reads; see [internationalisation](i18n.md#checks).
 
 ### Continuous integration
 
 `.github/workflows/ci.yml` runs on every PR and push to `main`. Superseded runs queue so production delivery cannot be interrupted. One `Quality gates` job installs the lockfile with pnpm caching, then runs types,
-lint/format, the i18n placeholder, unit coverage, Postgres integration, the high/critical
+lint/format, the translation check, unit coverage, Postgres integration, the high/critical
 dependency audit, a production build and both browser projects. It has a ten-minute
 timeout. Failed browser evidence is retained for seven days. The quality job needs no
 service credentials: Postgres is an isolated service container, with local trust auth.

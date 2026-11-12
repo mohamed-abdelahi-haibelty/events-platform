@@ -9,6 +9,7 @@ root [README](../README.md) to get the app running, then read these in order.
 | [Architecture](architecture.md)   | How the system is built: boundaries, caching, data, access, rules      |
 | [Conventions](conventions.md)     | Coding rules every change must follow                                  |
 | [Design system](design-system.md) | Tokens, fonts, components, right-to-left rules and the reference page  |
+| [Internationalisation](i18n.md)   | Locales, URLs, messages, formatting, translated content and the checks |
 | [Development](development.md)     | Day-to-day workflow: branches, commits, pull requests, environments    |
 | [Deployment](deployment.md)       | Preview databases, production delivery, rollback and environment setup |
 | [Decisions](decisions.md)         | Why key technical choices were made, newest first                      |

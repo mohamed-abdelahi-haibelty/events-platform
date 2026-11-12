@@ -7,8 +7,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > **Status:** project foundation with automated quality gates and Neon/Drizzle database
 > infrastructure. The Vercel pipeline provides isolated, smoke-tested previews and production
 > delivery after quality gates. The design system (tokens, fonts, restyled components and a
-> `/dev/ui` reference page) is in place. The app serves a placeholder home page and a health
-> endpoint.
+> `/fr/dev/ui` reference page) is in place. The app speaks French, Arabic (right-to-left)
+> and English, with locale-prefixed URLs, a language switcher and checked translation
+> catalogues. It serves a placeholder home page and a health endpoint.
 > This README is kept up to date as features land.
 
 ## Documentation
@@ -16,6 +17,7 @@ else. The repository and deployment keep the technical name `events-platform`.
 Detailed documentation lives in [`docs/`](docs/README.md):
 [product](docs/product.md), [architecture](docs/architecture.md),
 [conventions](docs/conventions.md), [design system](docs/design-system.md),
+[internationalisation](docs/i18n.md),
 [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
@@ -26,6 +28,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)          |
 | UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner  |
 | Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar) |
+| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages             |
 | Language   | TypeScript 5.9 in strict mode                                                 |
 | Validation | Zod 4 (environment variables now; every external input as features are added) |
 | Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle        |
@@ -41,7 +44,7 @@ Requirements: Node.js 24 (see `.nvmrc`) and pnpm 11.
 ```sh
 pnpm install
 cp .env.example .env.local   # fill in the values you have
-pnpm dev                     # http://localhost:3000
+pnpm dev                     # http://localhost:3000 (redirects to /fr, /ar or /en)
 ```
 
 For database work, fill in both development URLs, then run `pnpm db:migrate` and
@@ -95,8 +98,8 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm db:seed`          | Idempotent foundation marker; domain seeds arrive with features                |
 | `pnpm test`             | Unit/component tests with v8 coverage                                          |
 | `pnpm test:integration` | Integration tests using `TEST_DATABASE_URL`                                    |
-| `pnpm test:e2e`         | Home and health smoke on mobile Chromium and WebKit                            |
-| `pnpm i18n:check`       | Passing placeholder until translation catalogues exist                         |
+| `pnpm test:e2e`         | Browser journeys and smoke on mobile Chromium and WebKit                       |
+| `pnpm i18n:check`       | Same keys in fr/ar/en catalogues, no empty value, no unused key                |
 | `pnpm check`            | Types, lint/format, i18n, unit, integration and high/critical dependency audit |
 
 A pre-commit hook lints and formats the staged files. `pnpm check` requires a disposable
@@ -115,17 +118,21 @@ Wait for all CI checks to pass before squash-merging a PR; see the
 ```
 src/
   app/                 Routes only: layouts, pages, route handlers, metadata
-    [locale]/          Locale-prefixed sections: (public), (account), organizer, admin, scan
+    [locale]/          Root layout (lang, dir) and locale-prefixed sections: (public),
+                       (account), organizer, admin, scan; dev/ui is the design-system
+                       reference page (not served in production)
     api/health/        Health endpoint
-    dev/ui/            Design-system reference page (not served in production)
+  proxy.ts             Locale negotiation and redirects (pages only)
   features/<domain>/   Domain logic: queries.ts, actions.ts, schemas.ts, lib/, components/
   components/          Shared components (Logo, EventCard…); components/ui/ holds shadcn/ui
   fonts/               Self-hosted Arabic font files (Thmanyah Sans)
-  lib/                 Shared infrastructure: env.ts, config.ts, utils.ts (cn), fonts/
+  lib/                 Shared infrastructure: env.ts, config.ts, utils.ts (cn), fonts/,
+                       i18n/ (routing, navigation, formatters, getLocalized)
   db/                  Server-only pool, transactions, schema helpers, migrations and seed
-  messages/            Translation catalogues
+  messages/            Translation catalogues: fr.json (source), ar.json, en.json
   sw/                  Service worker
 public/brand/          Logo, celebrate logo and icon
+scripts/               Deployment helpers and the translation check
 tests/                 Integration (tests/integration) and end-to-end (tests/e2e) tests
 ```
 
@@ -134,6 +141,10 @@ tests/                 Integration (tests/integration) and end-to-end (tests/e2e
 - **Dependency direction:** `app → features → lib / db`. `lib` never imports from
   `features` or `app`, and a feature never imports another feature's components or
   actions. ESLint enforces this.
+- **Translated text only:** user-visible text comes from `src/messages/*.json` through
+  next-intl, added to all three catalogues at once; links use `Link` from
+  `@/lib/i18n/navigation`. Lint and `pnpm i18n:check` enforce this. See
+  [internationalisation](docs/i18n.md).
 - **Right-to-left ready:** use logical Tailwind classes (`ms-*`, `pe-*`, `start-*`,
   `text-start`), never `ml-*`, `pr-*`, `left-*` or `text-left`. ESLint enforces this.
 - **Design tokens only:** colours, radii, shadows and fonts come from the tokens in
