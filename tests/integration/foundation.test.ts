@@ -17,7 +17,7 @@ const { db: applicationDb, withTransaction } = await import("@/db");
 beforeEach(() => database.reset());
 afterAll(() => Promise.all([database.close(), applicationDb.$client.end()]));
 
-test("migrates an empty schema with metadata constraints and pg_trgm", async () => {
+test("migrates an empty database with metadata constraints and pg_trgm", async () => {
   const [row] = await database.db
     .insert(appMeta)
     .values({ key: "probe", value: "ready" })

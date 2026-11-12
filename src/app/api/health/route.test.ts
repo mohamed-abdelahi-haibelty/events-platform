@@ -1,8 +1,14 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
-const { getDatabaseHealth } = vi.hoisted(() => ({ getDatabaseHealth: vi.fn() }));
+const { getDatabaseHealth, loadDatabaseHealth } = vi.hoisted(() => ({
+  getDatabaseHealth: vi.fn(),
+  loadDatabaseHealth: vi.fn(),
+}));
 vi.mock("next/server", () => ({ connection: vi.fn() }));
-vi.mock("@/db/health", () => ({ getDatabaseHealth }));
+vi.mock("@/db/health", () => {
+  loadDatabaseHealth();
+  return { getDatabaseHealth };
+});
 
 import { GET } from "./route";
 
@@ -14,6 +20,7 @@ test("default health never queries or loads the database", async () => {
   expect(await response.json()).toMatchObject({ status: "ok" });
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   expect(getDatabaseHealth).not.toHaveBeenCalled();
+  expect(loadDatabaseHealth).not.toHaveBeenCalled();
 });
 
 test("explicit db=1 runs the readiness probe", async () => {
