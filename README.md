@@ -1,8 +1,8 @@
-# Events Platform
+# HEC Événements
 
 A web platform for publishing events, registering participants and checking them in.
-"Events Platform" is a working name; the product name lives in `APP_NAME` in
-`src/lib/config.ts`.
+The product name lives in `APP_NAME` in `src/lib/config.ts`; never write it anywhere
+else. The repository and deployment keep the technical name `events-platform`.
 
 > **Status:** project foundation with automated quality gates and Neon/Drizzle database
 > infrastructure. The Vercel pipeline provides isolated, smoke-tested previews and production

@@ -3,8 +3,11 @@
  * Secrets and deployment-specific values live in `env.ts`, not here.
  */
 
-/** Product name. Open question 1 in the progress tracker; this is the recorded default. */
-export const APP_NAME = "Events Platform";
+/**
+ * Product name, confirmed by the owner. Shown in the logo wordmark and page titles.
+ * The Arabic name ("فعاليات HEC") comes from the translation catalogues.
+ */
+export const APP_NAME = "HEC Événements";
 
 export const LOCALES = ["fr", "ar", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
