@@ -63,8 +63,8 @@ missing or malformed variables (names only, values are never printed).
 | `BASE_URL`              | optional              | Playwright target; unset starts the local production build             |
 | everything else         | not yet               | Optional but format-checked until its service is wired up              |
 
-- Read server values through `serverEnv` and browser-safe values through `publicEnv`.
-  Never read `process.env` directly elsewhere.
+- Application code reads server values through `serverEnv` and browser-safe values
+  through `publicEnv`. CLI and test setup validate their explicit target URLs before connecting.
 - Only variables prefixed `NEXT_PUBLIC_` may reach the browser.
 - Never commit a `.env` file; `.env.example` is the only one tracked.
 
