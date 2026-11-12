@@ -3,6 +3,28 @@
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.
 
+## 2026-11-12: Actions owns deployment ordering and preview data isolation
+
+Disable automatic Git deployments in Vercel and deploy through Actions after quality
+checks. Branch-scoped environment variables still require a connected Git repository.
+The Vercel build command migrates through the direct URL before building, so a failed
+migration cannot replace serving code. Production smoke checks the stable domain and
+exact merged commit. A failure rolls back to the captured previous deployment and
+keeps CI failed; migrations are never reversed. Hobby supports only the immediately
+previous production deployment, and the first deployment has no rollback target.
+See [Vercel rollback](https://vercel.com/docs/cli/rollback) and
+[Git deployment configuration](https://vercel.com/docs/project-configuration/git-configuration).
+
+Use [Neon schema-only previews](https://neon.com/docs/guides/branching-schema-only),
+with a separate preview role, to keep production application data and credentials out
+of previews. Restore only the validated Drizzle journal: schema-only cloning also omits
+migration rows, so blindly replaying applied SQL would fail on existing tables.
+A Postgres advisory lock serializes source-schema copying with production migrations.
+The CLI requests `--schema-only`; Neon reports the resulting `init_source` as
+`parent-schema`. PR closure deletes the branch and scoped variables; seven-day expiry
+handles missed cleanup. Free's three-root allowance permits two simultaneous previews
+beside production. No additional service, runtime dependency or cleanup cron is needed.
+
 ## 2026-11-12: Pooled TCP for Fluid compute, direct migrations
 
 Use Drizzle 0.45.4 with `pg` 8.23.1 over Neon's pooled URL and
