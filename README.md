@@ -5,7 +5,8 @@ A web platform for publishing events, registering participants and checking them
 `src/lib/config.ts`.
 
 > **Status:** project foundation with automated quality gates and Neon/Drizzle database
-> infrastructure. The app serves a placeholder home page and a health endpoint.
+> infrastructure. The Vercel pipeline provides isolated, smoke-tested previews and production
+> delivery after quality gates. The app serves a placeholder home page and a health endpoint.
 > This README is kept up to date as features land.
 
 ## Documentation
@@ -13,7 +14,7 @@ A web platform for publishing events, registering participants and checking them
 Detailed documentation lives in [`docs/`](docs/README.md):
 [product](docs/product.md), [architecture](docs/architecture.md),
 [conventions](docs/conventions.md), [development workflow](docs/development.md) and
-[decisions](docs/decisions.md).
+[deployment](docs/deployment.md) and [decisions](docs/decisions.md).
 
 ## Tech stack
 
@@ -26,6 +27,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle        |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                    |
 | Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)   |
+| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases            |
 | Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot      |
 
 ## Getting started
@@ -61,11 +63,15 @@ missing or malformed variables (names only, values are never printed).
 | `DATABASE_URL_UNPOOLED` | for database commands | Direct development URL for migrations, Studio and seed                 |
 | `TEST_DATABASE_URL`     | for integration tests | Loopback Postgres database ending in `_test`, without query parameters |
 | `BASE_URL`              | optional              | Playwright target; unset starts the local production build             |
+| `DEPLOYMENT_ENV`        | deployment smoke      | `preview` or `production`; checks indexing policy                      |
+| `EXPECTED_COMMIT`       | deployment smoke      | Full commit SHA expected from the deployed readiness endpoint          |
 | everything else         | not yet               | Optional but format-checked until its service is wired up              |
 
 - Application code reads server values through `serverEnv` and browser-safe values
   through `publicEnv`. CLI and test setup validate their explicit target URLs before connecting.
 - Only variables prefixed `NEXT_PUBLIC_` may reach the browser.
+- Provider credentials are CI-only: `VERCEL_TOKEN` and project-scoped `NEON_API_KEY`.
+  See [deployment setup](docs/deployment.md#project-and-credentials) for repository variables.
 - Never commit a `.env` file; `.env.example` is the only one tracked.
 
 ## Scripts
@@ -131,3 +137,11 @@ tests/                 Integration (tests/integration) and end-to-end (tests/e2e
 - **Git:** one topic branch per change (`feat/…`, `fix/…`, `ci/…`, `docs/…`),
   Conventional Commit messages, squash-merged pull requests using the template in
   `.github/pull_request_template.md`.
+
+## Deployment
+
+Merging to `main` triggers quality gates, direct-URL migrations, a Vercel deployment
+and mobile browser smoke. PRs receive schema-only Neon preview branches; closing a PR
+removes its branch. Failed production smoke requests instant rollback and leaves CI
+failed. Setup, free-plan limits and recovery steps are in [deployment](docs/deployment.md).
+Production: <https://events-platform-theta-ten.vercel.app>.

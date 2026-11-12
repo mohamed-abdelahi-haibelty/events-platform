@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 
 // Validates every environment variable at startup: `next dev` and `next build` stop
 // with a readable message when one is missing or malformed.
-import "./src/lib/env";
+import { publicEnv, serverEnv } from "./src/lib/env";
 
 function resolveCommitSha(): string {
   if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
@@ -24,8 +24,16 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   agentRules: false,
+  headers: () =>
+    serverEnv.APP_ENV === "preview"
+      ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]
+      : [],
   env: {
     APP_COMMIT_SHA: resolveCommitSha(),
+    NEXT_PUBLIC_APP_URL:
+      serverEnv.APP_ENV === "preview" && process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : publicEnv.NEXT_PUBLIC_APP_URL,
   },
   turbopack: {
     rules: {

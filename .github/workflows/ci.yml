@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   quality-gates:
@@ -71,6 +71,124 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-failure-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  production:
+    name: Production deployment and smoke
+    needs: quality-gates
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: production-deployment
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+      HUSKY: "0"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js with dependency cache
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install provider CLI
+        run: npm install --global vercel@59.16.0
+      - name: Install mobile browser engines
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Migrate, build and deploy production
+        id: deploy
+        run: pnpm exec tsx scripts/deploy.ts
+      - name: Smoke test production
+        id: smoke
+        env:
+          BASE_URL: ${{ vars.PRODUCTION_URL }}
+          DEPLOYMENT_ENV: production
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: pnpm exec playwright test --config playwright.deployment.config.ts
+      - name: Roll back after a failed production smoke test
+        if: failure() && steps.deploy.outputs.deployment_url != ''
+        env:
+          PREVIOUS_DEPLOYMENT: ${{ steps.deploy.outputs.previous_deployment }}
+        run: |
+          if [ -z "$PREVIOUS_DEPLOYMENT" ]; then
+            echo "::error::The first deployment has no rollback target. Fix forward through a PR."
+            exit 1
+          fi
+          vercel rollback "$PREVIOUS_DEPLOYMENT" --yes --timeout 3m
+      - name: Upload deployment failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-failure-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  preview:
+    name: Preview deployment and smoke
+    needs: quality-gates
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+      PR_BRANCH: ${{ github.head_ref }}
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+      HUSKY: "0"
+    steps:
+      - name: Check out the PR commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js with dependency cache
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install provider CLIs
+        run: npm install --global vercel@59.16.0 neonctl@9.4.0
+      - name: Install mobile browser engines
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Create database, migrate and deploy preview
+        id: deploy
+        run: pnpm exec tsx scripts/preview.ts deploy
+      - name: Smoke test preview
+        env:
+          BASE_URL: ${{ steps.deploy.outputs.deployment_url }}
+          DEPLOYMENT_ENV: preview
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec playwright test --config playwright.deployment.config.ts
+      - name: Upload deployment failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-failure-${{ github.run_id }}
           path: |
             playwright-report/
             test-results/

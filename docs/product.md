@@ -90,4 +90,5 @@ apps.
 | Project foundation and tooling            | Built   |
 | Automated quality gates and browser smoke | Built   |
 | Database infrastructure                   | Built   |
+| Isolated previews and production delivery | Built   |
 | Everything else listed on this page       | Planned |

@@ -1,19 +1,20 @@
 import "./load-env";
 
-import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 
 import { getMigrationUrl } from "./migration-url";
+import { withMigrationLock } from "./migration-lock";
 
 async function main() {
   const pool = new Pool({
     connectionString: getMigrationUrl(),
     max: 1,
     connectionTimeoutMillis: 10_000,
+    statement_timeout: 60_000,
   });
   try {
-    await migrate(drizzle(pool), { migrationsFolder: "./src/db/migrations" });
+    await withMigrationLock(pool, (db) => migrate(db, { migrationsFolder: "./src/db/migrations" }));
     console.info("Database migrations applied.");
   } finally {
     await pool.end();
