@@ -1,0 +1,91 @@
+# Product
+
+A mobile-first, installable web platform that lists upcoming events in Mauritania, lets
+anyone register for free with a single reusable account, and offers organizers a paid
+QR-code ticketing option. It is built for and operated by Hamed Events & Communication
+(HEC), an events and communication agency.
+
+The product name is not final. It is defined once as `APP_NAME` in `src/lib/config.ts`;
+never write it anywhere else.
+
+## Goals
+
+1. **Catalogue**: every published event is publicly browsable, filterable, shareable on
+   WhatsApp, and indexable by search engines with Event rich-result markup.
+2. **One account, one-click registration**: a participant creates a profile once and
+   registers for any event without retyping it, seeing exactly which data is shared.
+3. **Free for organizers, paid options on top**: publishing, registrations, registrant
+   list and export, standard card, manual check-in and walk-ins are free. The QR card with
+   scanning and the custom-branded card are paid options, activated per event.
+4. **Reliable on event day**: QR scanning keeps working without a network and syncs later
+   without losing or double-counting a check-in.
+5. **Fast and cheap to run**: good Core Web Vitals on a mid-range Android phone over a
+   slow connection, on infrastructure that stays within free or low-cost plans.
+
+## Roles
+
+| Role          | Description                                                                  |
+| ------------- | ---------------------------------------------------------------------------- |
+| Visitor       | Browses the calendar without an account. Sponsors are visitors.              |
+| Participant   | Has one profile and registers for events.                                    |
+| Organizer     | Publishes events for free and can buy paid options.                          |
+| Scan agent    | Appointed by an organizer for one event; can only validate attendance.       |
+| Administrator | Runs the platform: catalogue seeding, moderation, accounts, paid activation. |
+
+"Organizer" and "scan agent" are relationships in the data, not account types: the same
+person can be a participant, run an organizer, and scan for someone else's event.
+
+## Organizer plans
+
+| Capability                                            | Free               | Paid                         |
+| ----------------------------------------------------- | ------------------ | ---------------------------- |
+| Publish an event and receive registrations            | Yes                | Yes                          |
+| Registrant list and export                            | Yes                | Yes                          |
+| Standard card (name, organizer logo, agency logo)     | Yes                | Replaced by the custom card  |
+| Manual attendance validation and on-site registration | Yes                | Yes                          |
+| Card with QR code, and scanning                       | No                 | Yes                          |
+| Custom card in the organizer's colours                | No                 | Yes                          |
+| Participation report                                  | Registrations only | Registrations and attendance |
+
+Paid options are sold per event. There is no online payment: the organizer requests an
+option, receives a quote, pays the agency offline, and an administrator activates it.
+
+## Core flows
+
+**Participant**: opens a shared link and lands on the event page → registers, creating an
+account with an email code the first time → reviews the profile data that will be shared,
+answers the event's questions, accepts the privacy policy → receives the registration
+card in the account and by email (the card opens offline) → gets reminders 3 days and
+1 day before → shows the card or QR code at the door.
+
+**Organizer**: applies for an organizer account, verified by an administrator → creates
+an event with custom questions, dates and optional capacity → after light moderation the
+event is public and registrations arrive live → optionally requests the QR option and
+appoints scan agents → on the day scans codes (offline-capable), validates manually and
+registers walk-ins → reads and exports the participation report.
+
+**Administrator**: seeds the catalogue with events that have no registered organizer →
+verifies organizers, moderates events, handles claims on seeded events → sends quotes,
+records payments and invoices, activates paid options → follows support and
+personal-data requests to closure.
+
+## Platform qualities
+
+- French (default), Arabic (right-to-left) and English.
+- Installable Progressive Web App.
+- Search-engine optimised, fast, usable on a weak connection.
+- Email is the only notification channel at launch.
+
+## Out of scope
+
+Not to be built or scaffolded: event certification or ranking, a sponsor workspace or
+matchmaking, ticket or any online payment, participant ratings or reviews, location
+tracking (exit detection, zones, heatmaps), WhatsApp or SMS notifications, native mobile
+apps.
+
+## Status
+
+| Area                                | Status  |
+| ----------------------------------- | ------- |
+| Project foundation and tooling      | Built   |
+| Everything else listed on this page | Planned |

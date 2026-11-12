@@ -1,0 +1,27 @@
+# Documentation
+
+Everything a developer needs to understand, run and extend the platform. Start with the
+root [README](../README.md) to get the app running, then read these in order.
+
+| Page                            | Read it to learn                                                    |
+| ------------------------------- | ------------------------------------------------------------------- |
+| [Product](product.md)           | What the platform does, for whom, and what is deliberately excluded |
+| [Architecture](architecture.md) | How the system is built: boundaries, caching, data, access, rules   |
+| [Conventions](conventions.md)   | Coding rules every change must follow                               |
+| [Development](development.md)   | Day-to-day workflow: branches, commits, pull requests, environments |
+| [Decisions](decisions.md)       | Why key technical choices were made, newest first                   |
+
+## Status markers
+
+Pages describe both what exists and what is planned, so the direction is clear before
+the code is:
+
+- **Built**: implemented on `main`.
+- **Planned**: designed and agreed, not implemented yet.
+
+## Keeping these pages current
+
+Documentation ships in the same pull request as the change it describes. When you add a
+feature, a route, an environment variable, a table, a dependency or a convention, update
+the page that covers it and move its status from Planned to Built. A pull request that
+changes behaviour without updating the docs is not finished.
