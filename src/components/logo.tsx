@@ -103,7 +103,9 @@ export function Logo({
         fontSize={13}
         className="fill-foreground [font-family:var(--font-jakarta),sans-serif]"
       >
+        {/* eslint-disable react/jsx-no-literals -- lettering drawn on the mascot's stub: artwork, identical in every language */}
         HEC
+        {/* eslint-enable react/jsx-no-literals */}
       </text>
     </svg>
   );

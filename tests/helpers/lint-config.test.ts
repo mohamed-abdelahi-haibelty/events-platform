@@ -95,3 +95,63 @@ describe("dependency direction", () => {
     },
   );
 });
+
+describe("user-visible text comes from the catalogues", () => {
+  const PAGE = "src/app/[locale]/(public)/example/page.tsx";
+
+  test.each([
+    ["src/components/example.tsx", "export const A = () => <p>Bienvenue</p>;"],
+    [PAGE, 'export const A = () => <h1>{"Accueil"}</h1>;'],
+    ["src/features/events/components/example.tsx", "export const A = () => <span>Gratuit</span>;"],
+  ])("rejects text between tags in %s", async (filePath, source) => {
+    expect(await getRuleIds(source, filePath)).toContain("react/jsx-no-literals");
+  });
+
+  test.each([
+    'export const A = () => <button aria-label="Fermer" />;',
+    'export const A = () => <input placeholder="Rechercher" />;',
+    'export const A = ({ Cover }) => <Cover alt={"Affiche"} />;',
+    'export const A = () => <PageHeader title="Mes inscriptions" />;',
+  ])("rejects a literal in a read attribute: %s", async (source) => {
+    expect(await getRuleIds(source, "src/components/example.tsx")).toContain(
+      "no-restricted-syntax",
+    );
+  });
+
+  test.each([
+    "export const A = ({ t }) => <p aria-label={t('label')}>{t('title')}</p>;",
+    'export const A = ({ Cover }) => <Cover alt="" />;',
+    'export const A = ({ a, b }) => <p className="text-small">{a} · {b}</p>;',
+  ])("accepts %s", async (source) => {
+    expect(await getRuleIds(source, "src/components/example.tsx")).toEqual([]);
+  });
+
+  test("the development-only design-system reference may show sample text", async () => {
+    expect(
+      await getRuleIds(
+        "export const A = () => <p>Exemple</p>;",
+        "src/app/[locale]/dev/ui/_components/example.tsx",
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("locale-aware navigation", () => {
+  test.each([
+    ["src/components/example.tsx", 'export { default } from "next/link";'],
+    ["src/app/[locale]/(public)/page.tsx", 'export { default } from "next/link";'],
+    ["src/features/events/components/card.tsx", 'export { default } from "next/link";'],
+    ["src/lib/example.ts", 'export { redirect } from "next/navigation";'],
+    ["src/components/example.tsx", 'export { useRouter } from "next/navigation";'],
+    ["src/components/example.tsx", 'export { usePathname } from "next/navigation";'],
+  ])("rejects raw navigation in %s: %s", async (filePath, source) => {
+    expect(await getRuleIds(source, filePath)).toContain("no-restricted-imports");
+  });
+
+  test.each([
+    'export { Link, useRouter } from "@/lib/i18n/navigation";',
+    'export { notFound, useParams } from "next/navigation";',
+  ])("accepts %s", async (source) => {
+    expect(await getRuleIds(source, "src/components/example.tsx")).toEqual([]);
+  });
+});

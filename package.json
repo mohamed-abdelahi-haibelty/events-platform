@@ -15,7 +15,7 @@
     "test": "vitest run --project unit --coverage",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
-    "i18n:check": "node --eval \"console.info('Translation catalogues are not configured yet.')\"",
+    "i18n:check": "tsx scripts/i18n-check.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:studio": "drizzle-kit studio",
