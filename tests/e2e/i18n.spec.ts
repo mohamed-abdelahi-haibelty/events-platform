@@ -10,6 +10,10 @@ for (const { path, lang, dir } of LOCALE_PAGES) {
   test(`${path} renders with lang="${lang}" and dir="${dir}"`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
+    // Served whole from the build-time prerender: i18n forces no dynamic rendering,
+    // not even a postponed (streamed per request) part.
+    expect(await response?.headerValues("x-nextjs-prerender")).toContain("1");
+    expect(await response?.headerValues("x-nextjs-postponed")).toEqual([]);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.locator("html")).toHaveAttribute("dir", dir);
   });
