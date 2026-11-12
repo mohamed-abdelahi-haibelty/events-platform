@@ -51,9 +51,8 @@ subject, no trailing period, at most 72 characters:
 - Fill in `.github/pull_request_template.md`: what changed, acceptance criteria with the
   check that proves each, evidence (check output, preview URL, screenshots in French and
   Arabic at 360 px for UI work), migrations, budget impact, self-check.
-- Merge with **squash** once every required check is green, then delete the branch.
-- A pull request that cannot go green is not merged. Never disable a check, skip a test or
-  bypass branch protection.
+- Merge with **squash** once every CI check is green, then delete the branch.
+- A pull request that cannot go green is not merged. Never disable a check or skip a test.
 
 ## Definition of done
 
@@ -171,23 +170,10 @@ service credentials: Postgres is an isolated service container, with local trust
 Actions are pinned to commit SHAs. Dependabot groups npm and action updates weekly on
 Mondays at 06:00 UTC. Preview deployment checks and performance budgets are planned.
 
-### Main branch protection
+### Merge policy
 
-Squash-only merges and automatic branch cleanup are configured. Branch protection is
-pending because GitHub rejects it for the repository's current private plan. Until
-protection is enabled, checks run but GitHub cannot enforce the merge or push restrictions.
-
-The desired protection settings are reviewable in `.github/main-protection.json`:
-PR required, `Quality gates` required against an up-to-date base, administrators included,
-linear history, resolved conversations, no force pushes and no branch deletion. No
-separate reviewer approval is required for a sole maintainer.
-
-After the owner enables an eligible GitHub plan, apply them with:
-
-```sh
-gh api repos/mohamed-abdelahi-haibelty/events-platform/branches/main/protection \
-  --method PUT --input .github/main-protection.json
-```
-
-Verify the returned settings and prove a direct push is rejected before merging the
-quality-gate change. Never attempt a direct push while protection is absent.
+The repository stays private on GitHub Free without branch protection, by owner
+decision. CI still runs every gate on PRs and `main`; contributors must wait for all
+checks on the current PR head to pass before squash-merging. GitHub does not enforce
+this policy or reject direct and force pushes. Never push directly or force-push to
+`main`. Squash-only merges and automatic branch cleanup are configured.

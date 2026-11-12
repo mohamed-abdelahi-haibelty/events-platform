@@ -7,7 +7,7 @@ would surprise a new developer or would be costly to reverse.
 
 The `Quality gates` job runs types, lint/format, the i18n placeholder, unit coverage,
 serial Postgres integration tests, dependency audit, production build and Chromium/WebKit
-smoke tests. A single required status covers the entire sequence and stops on failure.
+smoke tests. A single status covers the entire sequence and stops on failure.
 The service database uses no application credentials. Local integration tests require an
 explicit disposable `TEST_DATABASE_URL` and never fall back to `DATABASE_URL`.
 
@@ -15,10 +15,10 @@ Coverage includes unimported business-rule and QR code, with 90% lines and branc
 Component tests opt into jsdom; pure rules stay in Node. Browser tests use production
 builds, retain failure traces and never retry. Grouped dependency updates run weekly.
 
-GitHub currently refuses branch protection on the private repository without an eligible
-plan. The protection payload is committed for review and later application; changing
-billing or repository visibility requires the owner's decision. Squash-only merges are
-already configured.
+The owner chose to keep the repository private on GitHub Free and omit branch
+protection. No protection configuration is retained. Contributors must wait for all
+CI checks to pass before merging a PR; GitHub does not enforce that policy or reject
+direct pushes. Squash-only merges and automatic branch cleanup are configured.
 
 ## 2026-11-12: Format only files known to git
 

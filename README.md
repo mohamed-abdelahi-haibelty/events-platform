@@ -81,9 +81,10 @@ command. Browser tests need `pnpm exec playwright install chromium webkit`, then
 `pnpm build && pnpm test:e2e`. Set `BASE_URL` in the shell to test an existing deployment.
 
 CI runs these gates, a production build and browser smoke tests on every pull request
-and push to `main`. Dependabot groups dependency and workflow updates weekly. Branch
-protection is pending: GitHub currently requires an eligible plan for this private
-repository. See [protection setup](docs/development.md#main-branch-protection).
+and push to `main`. Dependabot groups dependency and workflow updates weekly. The
+repository stays private on GitHub Free without branch protection, by owner decision.
+Wait for all CI checks to pass before squash-merging a PR; see the
+[merge policy](docs/development.md#merge-policy).
 
 ## Project structure
 

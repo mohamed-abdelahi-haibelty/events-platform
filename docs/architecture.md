@@ -71,7 +71,8 @@ never imports from `features` or `app`.
   v8 enforces 90% line and branch coverage for business rules and QR helpers. Playwright
   exercises home and health on mobile Chromium and WebKit against a production build.
 - CI runs the quality gates, dependency audit, build and browser smoke. Weekly grouped
-  dependency updates are configured. Required-check enforcement awaits branch protection.
+  dependency updates are configured. Contributors wait for green CI before merging;
+  branch protection is omitted by owner decision.
 
 ## Rendering and caching model (planned)
 
