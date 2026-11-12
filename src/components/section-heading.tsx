@@ -1,11 +1,10 @@
+import { type Href, Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
-import type { Route } from "next";
-import Link from "next/link";
 
 type SectionHeadingProps = {
   title: string;
   /** "Tout voir" link on the end side. */
-  link?: { href: Route; label: string };
+  link?: { href: Href; label: string };
   /** Heading level; sections are h2, sections inside a tile can be h3. */
   as?: "h2" | "h3";
   className?: string;

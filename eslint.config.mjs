@@ -97,7 +97,14 @@ const eslintConfig = defineConfig([
     rules: restrictImports([noApp, noCrossFeatureInternals]),
   },
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "coverage/**",
+    "next-env.d.ts",
+    "src/messages/*.d.json.ts",
+  ]),
 ]);
 
 export default eslintConfig;
