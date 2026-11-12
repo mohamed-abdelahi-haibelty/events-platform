@@ -1,0 +1,100 @@
+# App shell
+
+The frames every page lives in: one layout per area, the navigation, the skip link, the
+loading and error states, the not-found page, the offline banner and the toast region.
+Error handling itself (codes, results, safe actions, forms, logging) is in
+[error handling](error-handling.md).
+
+## Areas and their layouts (Built)
+
+`src/app/[locale]/layout.tsx` is the single root layout (`<html lang dir>`, fonts). It
+renders, on every page and in this order: the skip link, the offline banner, the page,
+and the toast region.
+
+| Area                          | Layout                                                                                                                                    | Pages today                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `(public)`                    | Header (mobile: logo + account button; desktop `lg`: top bar with navigation, language switcher, account), footer, participant bottom bar | Home (placeholder), about, contact, privacy policy, terms (placeholders)       |
+| `(account)`                   | Same header and bottom bar, no footer                                                                                                     | Registrations, profile: "sign-in required" until sign-in exists                |
+| `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: the same items in a start-side sidebar                                   | Dashboard, create event: "sign-in required"                                    |
+| `admin`                       | Start-side sidebar (logo, "Administration" badge, sections); stacks above the content on a phone                                          | Dashboard: "sign-in required"                                                  |
+| `scan`                        | Full screen with a back button to the organizer workspace, no bars                                                                        | Scanner home: "sign-in required"                                               |
+| `[...rest]` + `not-found.tsx` | Logo row and the not-found tile                                                                                                           | Any unknown address under a locale (404)                                       |
+| `dev`                         | None (404 in production)                                                                                                                  | `/dev/ui` design system, `/dev/form` form demo, `/dev/skeletons`, `/dev/error` |
+
+Signed-in areas render a "sign-in required" state for now; the authentication work adds
+the guards to their layouts. Localised addresses are in `src/lib/i18n/routing.ts`:
+for example `/fr/inscriptions`, `/fr/profil`, `/fr/a-propos`, `/fr/confidentialite`,
+`/fr/conditions`; workspaces keep one address in every language (`/fr/organizer`).
+
+Only routes that exist are linked. Navigation items for pages that do not exist yet
+(For you, Organizers, the admin sections, notifications, search) are added with their
+pages. The exception is the calendar (`/events`, `/fr/evenements`), linked from the top
+bar and the not-found page as the design requires; it answers 404 until the public
+calendar is built.
+
+## Shell components (Built)
+
+All in `src/components/shell/`:
+
+- `SiteHeader`, `SiteFooter`, `ParticipantBottomBar`: the participant-facing frame.
+- `BottomBar`: the floating ink bar (68 px, radius 24, 12 px from the edges, current
+  item in a lime pill), hidden from `lg`. Content above it needs 100 px bottom padding
+  (`pb-25`), which the layouts apply.
+- `WorkspaceSidebar`: the organizer and admin sidebar of white tiles.
+- `NavLink`: marks itself `aria-current="page"` on its own page; style the current item
+  with `aria-[current=page]:` classes. Items are `NavItem`s (`href`, `label`, `icon`).
+- `SkipLink` and `MainContent`: the first focusable element of every page jumps to the
+  single `<main id="main">` landmark. Every page renders inside `MainContent` (or a
+  `<main id={MAIN_CONTENT_ID}>`), and has exactly one `h1`.
+- `SignInRequired`: the placeholder state of the signed-in areas.
+- `ErrorView`, `NotFoundView`, `StatusTile`: the error, 404 and status screens (the
+  design's offline screen pattern: mascot, title, one sentence, one ink action).
+- `OfflineBanner`: a warning strip at the top while `navigator.onLine` is false.
+- `LazyToaster`: the toast region, loaded after the page is interactive.
+
+`NavLink` and the language switcher read the URL (`usePathname`). On a route whose
+parameters are only known per request (the catch-all), Cache Components requires such a
+component to be inside `<Suspense>`, and a Suspense fallback would ship in the static
+HTML of every page until revealed. So the catch-all not-found route lives outside the
+area layouts and renders no URL-reading navigation. A future dynamic page that is not
+prerendered for every parameter must do the same or wrap its navigation in Suspense
+with a fallback identical to the final markup.
+
+## Loading states (Built)
+
+Each area has a `loading.tsx` built from `src/components/shell/skeletons.tsx`:
+`PageHeaderSkeleton`, `TextTileSkeleton`, `SignInRequiredSkeleton`, wrapped in
+`LoadingRegion` (announces "Loading…" once). Skeletons reuse the content's tiles and
+paddings, and every text line is exactly one line tall in the real text style
+(`h-[1lh]` with `text-h1`, `text-body`…), so the content takes their place without
+moving anything. `/fr/dev/skeletons` renders each skeleton above its content and an
+end-to-end test compares their positions and sizes in French and Arabic. When you add
+a skeleton, add its pair to that page.
+
+## Error and not-found pages (Built)
+
+- `error.tsx` in `[locale]`, `(public)`, `(account)`, `organizer`, `admin` and `scan`:
+  keeps the area's layout, shows a calm translated message and a retry, and reports the
+  error once. Their strings come from the `boundary` namespace, which the root layout's
+  client provider carries (error boundaries receive no props).
+- `src/app/global-error.tsx`: replaces the whole document if the root layout fails; it
+  has its own three-language dictionary and reports the error.
+- `[locale]/not-found.tsx`: the translated 404 with a link to the calendar, for unknown
+  addresses (through `[locale]/[...rest]/page.tsx`) and for `notFound()` anywhere.
+
+In production builds, Next.js replaces the message of an error thrown on the server
+with a generic one and a digest before it reaches the browser; the boundaries never
+display an error's message anyway. An end-to-end test throws an error containing SQL on
+`/fr/dev/error` and checks that neither the HTML nor the page contains it.
+
+## Toasts (Built)
+
+Use toasts for background actions; confirm foreground actions in place. Messages are
+already translated:
+
+```ts
+import { notify } from "@/components/notify";
+
+notify.success(t("saved")); // from a prop or a scoped provider
+notify.actionError(result.error); // the action's translated message
+```

@@ -9,7 +9,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > delivery after quality gates. The design system (tokens, fonts, restyled components and a
 > `/fr/dev/ui` reference page) is in place. The app speaks French, Arabic (right-to-left)
 > and English, with locale-prefixed URLs, a language switcher and checked translation
-> catalogues. It serves a placeholder home page and a health endpoint.
+> catalogues. Every area (public, account, organizer, admin, scanner) has its layout,
+> navigation, loading skeleton and error page; unknown addresses get a translated 404.
+> Server Actions and forms share one error-handling pipeline with translated error codes.
+> Signed-in areas show "sign-in required" until authentication lands. It serves a
+> placeholder home page, information-page placeholders and a health endpoint.
 > This README is kept up to date as features land.
 
 ## Documentation
@@ -17,7 +21,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 Detailed documentation lives in [`docs/`](docs/README.md):
 [product](docs/product.md), [architecture](docs/architecture.md),
 [conventions](docs/conventions.md), [design system](docs/design-system.md),
-[internationalisation](docs/i18n.md),
+[internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
+[error handling](docs/error-handling.md),
 [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
@@ -118,16 +123,22 @@ Wait for all CI checks to pass before squash-merging a PR; see the
 ```
 src/
   app/                 Routes only: layouts, pages, route handlers, metadata
-    [locale]/          Root layout (lang, dir) and locale-prefixed sections: (public),
-                       (account), organizer, admin, scan; dev/ui is the design-system
-                       reference page (not served in production)
+    [locale]/          Root layout (lang, dir) and locale-prefixed areas, each with its
+                       layout, loading and error files: (public), (account), organizer,
+                       admin, scan; [...rest] answers unknown addresses with the 404;
+                       dev/ holds development-only reference pages (404 in production)
+    global-error.tsx   Last-resort error page with its own small dictionary
     api/health/        Health endpoint
   proxy.ts             Locale negotiation and redirects (pages only)
   features/<domain>/   Domain logic: queries.ts, actions.ts, schemas.ts, lib/, components/
-  components/          Shared components (Logo, EventCard…); components/ui/ holds shadcn/ui
+  components/          Shared components (Logo, EventCard…); shell/ holds the layout parts
+                       (bars, header, skeletons, error views), forms/ the action-form hook;
+                       components/ui/ holds shadcn/ui
   fonts/               Self-hosted Arabic font files (Thmanyah Sans)
   lib/                 Shared infrastructure: env.ts, config.ts, utils.ts (cn), fonts/,
-                       i18n/ (routing, navigation, formatters, getLocalized)
+                       i18n/ (routing, navigation, formatters, getLocalized), errors/
+                       (codes, results, HTTP mapping, reportError), safe-action.ts,
+                       logger.ts
   db/                  Server-only pool, transactions, schema helpers, migrations and seed
   messages/            Translation catalogues: fr.json (source), ar.json, en.json
   sw/                  Service worker
@@ -150,6 +161,10 @@ tests/                 Integration (tests/integration) and end-to-end (tests/e2e
 - **Design tokens only:** colours, radii, shadows and fonts come from the tokens in
   `src/app/globals.css`; raw colours anywhere else fail lint. Merge classes with `cn`
   from `@/lib/utils`. See [design system](docs/design-system.md).
+- **Errors:** Server Actions use `createSafeAction` and forms use `useActionForm`;
+  expected failures are error codes returned as values, translated in all three
+  catalogues; unexpected ones go through `reportError`. Logs carry ids only. See
+  [error handling](docs/error-handling.md).
 - **TypeScript:** no `any`, no non-null `!`, no `@ts-ignore`; types come from Zod schemas
   via `z.infer` rather than being written by hand.
 - **No hardcoded product values:** names, URLs and limits live in `src/lib/config.ts`

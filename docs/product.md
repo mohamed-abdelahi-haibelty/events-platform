@@ -94,4 +94,5 @@ apps.
 | Isolated previews and production delivery  | Built   |
 | Design system and reference page           | Built   |
 | French, Arabic (right-to-left) and English | Built   |
+| App shell, error pages and error handling  | Built   |
 | Everything else listed on this page        | Planned |

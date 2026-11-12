@@ -3,6 +3,34 @@
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.
 
+## 2026-11-12: One error pipeline for actions, forms and boundaries
+
+Expected failures are codes, returned as values and translated on the server; the
+catalogue test ties every code to an HTTP status and three translations. Server Actions
+receive the locale from the client because root parameters do not exist in Server
+Actions; the safe-action wrapper translates with `loadMessages` and `createTranslator`,
+so it needs no request context and is unit-tested directly. It rethrows Next.js
+navigation errors (`unstable_rethrow`, the documented API in Next.js 16.4) so a guard
+may redirect to sign-in. Reports carry input keys and a per-call request id, never
+input values; the logger also redacts personal-data keys at any depth as a safety net.
+
+Error boundaries are client components without props, so the root layout's client
+provider carries the small `boundary` namespace; forms get `validation` and `forms`
+through `FormMessagesProvider`. Everything else still receives text as props.
+
+The offline banner follows `navigator.onLine` and the online/offline events, as
+specified. Next.js 16.4 also offers `useOffline` behind `experimental.useOffline`, which
+additionally retries blocked navigations and Server Actions; it was not adopted because
+it is experimental and changes request behaviour globally. Revisit with the PWA work.
+
+The toast library loads after the page is interactive (an effect-based import;
+`next/dynamic` added more code than it saved). Unknown addresses are served by a
+catch-all route outside the area layouts: their navigation reads the URL, which Cache
+Components only allows outside `<Suspense>` when the route's parameters are known at
+build time, and a Suspense fallback would ship in the static HTML of every page.
+Loading skeletons share their content's geometry (`h-[1lh]` lines in the real text
+style), checked by an end-to-end comparison page.
+
 ## 2026-11-12: next-intl with root parameters, static locale pages and checked catalogues
 
 next-intl reads the locale from the `[locale]` root parameter (`next/root-params`,

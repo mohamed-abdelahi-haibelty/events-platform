@@ -101,14 +101,14 @@ production database by hand.
 
 ## Testing
 
-| Level                       | Tool                                  | Covers                                        |
-| --------------------------- | ------------------------------------- | --------------------------------------------- |
-| Unit (built)                | Vitest                                | Pure business rules in `features/*/lib`       |
-| Component harness (built)   | Vitest + Testing Library              | Client components with real logic             |
-| Integration harness (built) | Vitest against a real Postgres        | Transactions, constraints, concurrency        |
-| Smoke tests (built)         | Playwright (mobile Chromium + WebKit) | Key user journeys                             |
-| Accessibility (built)       | axe via Playwright                    | `/fr/dev/ui` and `/ar/dev/ui`; key pages next |
-| Performance (planned)       | Lighthouse CI                         | Performance and SEO budgets                   |
+| Level                       | Tool                                  | Covers                                                           |
+| --------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| Unit (built)                | Vitest                                | Pure business rules in `features/*/lib`                          |
+| Component harness (built)   | Vitest + Testing Library              | Client components with real logic                                |
+| Integration harness (built) | Vitest against a real Postgres        | Transactions, constraints, concurrency                           |
+| Smoke tests (built)         | Playwright (mobile Chromium + WebKit) | Key user journeys                                                |
+| Accessibility (built)       | axe via Playwright                    | Design system, every area page and the 404, in French and Arabic |
+| Performance (planned)       | Lighthouse CI                         | Performance and SEO budgets                                      |
 
 Every test must protect a behaviour that matters and could realistically break.
 Integration tests use a real Postgres because transactions, constraints and concurrent
@@ -148,6 +148,14 @@ pnpm build
 pnpm test:e2e             # starts a fresh production server on port 3000
 BASE_URL=https://preview.example.com pnpm test:e2e
 ```
+
+The local end-to-end server listens on `localhost`, not `127.0.0.1`: Next.js builds the
+target of a localised-pathname rewrite (`/fr/inscriptions` → `/fr/registrations`) with
+`localhost`, so a server bound to `127.0.0.1` would redirect in a loop. Shared
+end-to-end helpers live in `tests/e2e/helpers/` (`expectNoAccessibilityViolations`). In
+WebKit, as in Safari, Tab skips links: use `Alt+Tab` to move between links. The
+development-only pages `/dev/form`, `/dev/skeletons` and `/dev/error` exist for these
+tests and as references; they answer 404 in production.
 
 Unit tests live beside source in `*.test.ts` or `*.test.tsx`. They default to Node;
 component tests opt into jsdom with `// @vitest-environment jsdom`. Testing Library
