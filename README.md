@@ -1,46 +1,96 @@
 # Events Platform
 
-Events platform (working name; see `APP_NAME` in `src/lib/config.ts`) built with
-Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS v4 and
-shadcn/ui.
+A web platform for publishing events, registering participants and checking them in.
+"Events Platform" is a working name; the product name lives in `APP_NAME` in
+`src/lib/config.ts`.
 
-## Run it locally
+> **Status:** project foundation. The app currently serves a placeholder home page and
+> a health endpoint. This README is kept up to date as features land.
 
-Requirements: Node 24 (see `.nvmrc`) and pnpm 11.
+## Tech stack
+
+| Area       | Choice                                                                        |
+| ---------- | ----------------------------------------------------------------------------- |
+| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)          |
+| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready)          |
+| Language   | TypeScript 5.9 in strict mode                                                 |
+| Validation | Zod 4 (environment variables now; every external input as features are added) |
+| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                    |
+| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged                                   |
+
+## Getting started
+
+Requirements: Node.js 24 (see `.nvmrc`) and pnpm 11.
 
 ```sh
 pnpm install
-cp .env.example .env.local   # then fill in the values you have
+cp .env.example .env.local   # fill in the values you have
 pnpm dev                     # http://localhost:3000
 ```
 
-`next dev` and `next build` stop with a list of problems if a required environment
-variable is missing or malformed. The variables and their rules are in
-`src/lib/env.ts`; `.env.example` lists them all. Never commit a `.env` file.
+Check that it is running: `GET /api/health` returns
+`{ "status": "ok", "commit": "<git sha>" }`.
 
-Health check: `GET /api/health` → `{ "status": "ok", "commit": "<sha>" }`.
+## Environment variables
+
+All variables are declared and validated in `src/lib/env.ts`; `.env.example` lists every
+one of them. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
+missing or malformed variables (names only, values are never printed).
+
+| Variable              | Required | Purpose                                                   |
+| --------------------- | -------- | --------------------------------------------------------- |
+| `APP_ENV`             | yes      | `development`, `test`, `preview` or `production`          |
+| `NEXT_PUBLIC_APP_URL` | yes      | Public base URL of the app, e.g. `http://localhost:3000`  |
+| everything else       | not yet  | Optional but format-checked until its service is wired up |
+
+- Read server values through `serverEnv` and browser-safe values through `publicEnv`.
+  Never read `process.env` directly elsewhere.
+- Only variables prefixed `NEXT_PUBLIC_` may reach the browser.
+- Never commit a `.env` file; `.env.example` is the only one tracked.
 
 ## Scripts
 
-| Script              | What it does                                                   |
-| ------------------- | -------------------------------------------------------------- |
-| `pnpm dev`          | Development server (Turbopack)                                 |
-| `pnpm build`        | Production build                                               |
-| `pnpm start`        | Serve the production build                                     |
-| `pnpm typecheck`    | Generate route types, then `tsc --noEmit`                      |
-| `pnpm lint`         | ESLint, zero warnings allowed                                  |
-| `pnpm format`       | Format everything with Prettier                                |
-| `pnpm format:check` | Check formatting                                               |
-| `pnpm check`        | Typecheck, lint and format check (tests are added in Task 002) |
+| Script              | What it does                                      |
+| ------------------- | ------------------------------------------------- |
+| `pnpm dev`          | Development server                                |
+| `pnpm build`        | Production build                                  |
+| `pnpm start`        | Serve the production build                        |
+| `pnpm typecheck`    | Generate route types, then run `tsc --noEmit`     |
+| `pnpm lint`         | ESLint with zero warnings allowed                 |
+| `pnpm format`       | Format all files with Prettier                    |
+| `pnpm format:check` | Check formatting                                  |
+| `pnpm check`        | Typecheck, lint and format check: run before a PR |
 
-A pre-commit hook (husky + lint-staged) lints and formats staged files.
+A pre-commit hook lints and formats the staged files.
 
-## Where things live
+## Project structure
 
-- `src/app/` — routes only; `src/features/<domain>/` — domain logic and components;
-  `src/lib/` — shared infrastructure; `src/db/` — schema and migrations;
-  `src/components/ui/` — shadcn/ui components; `tests/` — integration and e2e tests.
-- Dependency direction `app → features → lib/db` is enforced by ESLint, as is the use
-  of logical (start/end) Tailwind classes instead of left/right ones.
-- The specification (`context/`), task files (`tasks/`) and design export (`design/`)
-  are kept on the owner's machine and are not committed.
+```
+src/
+  app/                 Routes only: layouts, pages, route handlers, metadata
+    [locale]/          Locale-prefixed sections: (public), (account), organizer, admin, scan
+    api/health/        Health endpoint
+  features/<domain>/   Domain logic: queries.ts, actions.ts, schemas.ts, lib/, components/
+  components/          Shared components; components/ui/ is generated by shadcn/ui
+  lib/                 Shared infrastructure: env.ts, config.ts, utils.ts
+  db/                  Database schema and migrations
+  messages/            Translation catalogues
+  sw/                  Service worker
+tests/                 Integration (tests/integration) and end-to-end (tests/e2e) tests
+```
+
+## Conventions
+
+- **Dependency direction:** `app → features → lib / db`. `lib` never imports from
+  `features` or `app`, and a feature never imports another feature's components or
+  actions. ESLint enforces this.
+- **Right-to-left ready:** use logical Tailwind classes (`ms-*`, `pe-*`, `start-*`,
+  `text-start`), never `ml-*`, `pr-*`, `left-*` or `text-left`. ESLint enforces this.
+- **TypeScript:** no `any`, no non-null `!`, no `@ts-ignore`; types come from Zod schemas
+  via `z.infer` rather than being written by hand.
+- **No hardcoded product values:** names, URLs and limits live in `src/lib/config.ts`
+  and `src/lib/env.ts`.
+- **Do not edit `src/components/ui/` by hand**: change it through the shadcn CLI.
+- **Git:** one topic branch per change (`feat/…`, `fix/…`, `ci/…`, `docs/…`),
+  Conventional Commit messages, squash-merged pull requests using the template in
+  `.github/pull_request_template.md`.
