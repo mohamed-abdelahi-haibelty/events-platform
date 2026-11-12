@@ -3,6 +3,23 @@
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.
 
+## 2026-11-12: One ordered CI gate with real Postgres and mobile browsers
+
+The `Quality gates` job runs types, lint/format, the i18n placeholder, unit coverage,
+serial Postgres integration tests, dependency audit, production build and Chromium/WebKit
+smoke tests. A single status covers the entire sequence and stops on failure.
+The service database uses no application credentials. Local integration tests require an
+explicit disposable `TEST_DATABASE_URL` and never fall back to `DATABASE_URL`.
+
+Coverage includes unimported business-rule and QR code, with 90% lines and branches.
+Component tests opt into jsdom; pure rules stay in Node. Browser tests use production
+builds, retain failure traces and never retry. Grouped dependency updates run weekly.
+
+The owner chose to keep the repository private on GitHub Free and omit branch
+protection. No protection configuration is retained. Contributors must wait for all
+CI checks to pass before merging a PR; GitHub does not enforce that policy or reject
+direct pushes. Squash-only merges and automatic branch cleanup are configured.
+
 ## 2026-11-12: Format only files known to git
 
 Prettier receives its file list from `git ls-files` (tracked plus new files that are not

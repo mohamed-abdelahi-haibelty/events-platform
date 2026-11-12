@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
 
 # next.js
 /.next/
@@ -41,7 +43,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# spec kit and design export stay local (owner decision, Task 001)
+# local specifications and design export
 /context/
 /tasks/
 /design/

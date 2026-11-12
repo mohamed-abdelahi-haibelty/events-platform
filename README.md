@@ -4,8 +4,8 @@ A web platform for publishing events, registering participants and checking them
 "Events Platform" is a working name; the product name lives in `APP_NAME` in
 `src/lib/config.ts`.
 
-> **Status:** project foundation. The app currently serves a placeholder home page and
-> a health endpoint. This README is kept up to date as features land.
+> **Status:** project foundation with automated quality gates. The app currently serves
+> a placeholder home page and a health endpoint. This README is kept up to date as features land.
 
 ## Documentation
 
@@ -23,7 +23,8 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Language   | TypeScript 5.9 in strict mode                                                 |
 | Validation | Zod 4 (environment variables now; every external input as features are added) |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                    |
-| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged                                   |
+| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)   |
+| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot      |
 
 ## Getting started
 
@@ -40,15 +41,17 @@ Check that it is running: `GET /api/health` returns
 
 ## Environment variables
 
-All variables are declared and validated in `src/lib/env.ts`; `.env.example` lists every
-one of them. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
+Application variables are declared and validated in `src/lib/env.ts`; `.env.example`
+lists them. Playwright additionally reads `BASE_URL` from the shell. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
 missing or malformed variables (names only, values are never printed).
 
-| Variable              | Required | Purpose                                                   |
-| --------------------- | -------- | --------------------------------------------------------- |
-| `APP_ENV`             | yes      | `development`, `test`, `preview` or `production`          |
-| `NEXT_PUBLIC_APP_URL` | yes      | Public base URL of the app, e.g. `http://localhost:3000`  |
-| everything else       | not yet  | Optional but format-checked until its service is wired up |
+| Variable              | Required              | Purpose                                                       |
+| --------------------- | --------------------- | ------------------------------------------------------------- |
+| `APP_ENV`             | yes                   | `development`, `test`, `preview` or `production`              |
+| `NEXT_PUBLIC_APP_URL` | yes                   | Public base URL of the app, e.g. `http://localhost:3000`      |
+| `TEST_DATABASE_URL`   | for integration tests | Disposable Postgres database; never development or production |
+| `BASE_URL`            | optional              | Playwright target; unset starts the local production build    |
+| everything else       | not yet               | Optional but format-checked until its service is wired up     |
 
 - Read server values through `serverEnv` and browser-safe values through `publicEnv`.
   Never read `process.env` directly elsewhere.
@@ -57,18 +60,31 @@ missing or malformed variables (names only, values are never printed).
 
 ## Scripts
 
-| Script              | What it does                                      |
-| ------------------- | ------------------------------------------------- |
-| `pnpm dev`          | Development server                                |
-| `pnpm build`        | Production build                                  |
-| `pnpm start`        | Serve the production build                        |
-| `pnpm typecheck`    | Generate route types, then run `tsc --noEmit`     |
-| `pnpm lint`         | ESLint with zero warnings allowed                 |
-| `pnpm format`       | Format all files with Prettier                    |
-| `pnpm format:check` | Check formatting                                  |
-| `pnpm check`        | Typecheck, lint and format check: run before a PR |
+| Script                  | What it does                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `pnpm dev`              | Development server                                                             |
+| `pnpm build`            | Production build                                                               |
+| `pnpm start`            | Serve the production build                                                     |
+| `pnpm typecheck`        | Generate route types, then run `tsc --noEmit`                                  |
+| `pnpm lint`             | ESLint with zero warnings, then Prettier check                                 |
+| `pnpm format`           | Format all files with Prettier                                                 |
+| `pnpm format:check`     | Check formatting                                                               |
+| `pnpm test`             | Unit/component tests with v8 coverage                                          |
+| `pnpm test:integration` | Integration tests using `TEST_DATABASE_URL`                                    |
+| `pnpm test:e2e`         | Home and health smoke on mobile Chromium and WebKit                            |
+| `pnpm i18n:check`       | Passing placeholder until translation catalogues exist                         |
+| `pnpm check`            | Types, lint/format, i18n, unit, integration and high/critical dependency audit |
 
-A pre-commit hook lints and formats the staged files.
+A pre-commit hook lints and formats the staged files. `pnpm check` requires a disposable
+Postgres database; [testing setup](docs/development.md#testing) includes a local Docker
+command. Browser tests need `pnpm exec playwright install chromium webkit`, then
+`pnpm build && pnpm test:e2e`. Set `BASE_URL` in the shell to test an existing deployment.
+
+CI runs these gates, a production build and browser smoke tests on every pull request
+and push to `main`. Dependabot groups dependency and workflow updates weekly. The
+repository stays private on GitHub Free without branch protection, by owner decision.
+Wait for all CI checks to pass before squash-merging a PR; see the
+[merge policy](docs/development.md#merge-policy).
 
 ## Project structure
 

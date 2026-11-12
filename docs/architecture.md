@@ -18,7 +18,7 @@
 | Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue              | Planned |
 | Monitoring     | Sentry, PostHog                                 | Errors and performance; product analytics            | Planned |
 | Hosting        | Vercel (Fluid compute) behind Cloudflare        | Build, CDN, functions, cron; DNS, TLS, WAF           | Planned |
-| Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                        | Planned |
+| Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                        | Built   |
 
 Exact versions are pinned in `package.json` and `pnpm-lock.yaml`. Always check a
 library's documentation for the installed version; Next.js ships version-matched docs
@@ -66,6 +66,13 @@ never imports from `features` or `app`.
   (`connection()`), so it is never served from a prerendered response. The commit comes
   from `VERCEL_GIT_COMMIT_SHA` on Vercel, or `git rev-parse HEAD` locally, inlined at
   build time by `next.config.ts`.
+
+- Test harnesses: Vitest unit/component and serial real-Postgres integration projects;
+  v8 enforces 90% line and branch coverage for business rules and QR helpers. Playwright
+  exercises home and health on mobile Chromium and WebKit against a production build.
+- CI runs the quality gates, dependency audit, build and browser smoke. Weekly grouped
+  dependency updates are configured. Contributors wait for green CI before merging;
+  branch protection is omitted by owner decision.
 
 ## Rendering and caching model (planned)
 

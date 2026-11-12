@@ -7,11 +7,15 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint --max-warnings 0",
+    "lint": "eslint --max-warnings 0 && pnpm format:check",
     "format": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --ignore-unknown --no-error-on-unmatched-pattern --write",
     "format:check": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --ignore-unknown --no-error-on-unmatched-pattern --check",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
-    "prepare": "husky"
+    "check": "pnpm typecheck && pnpm lint && pnpm i18n:check && pnpm test && pnpm test:integration && pnpm audit --audit-level high",
+    "prepare": "husky",
+    "test": "vitest run --project unit --coverage",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "i18n:check": "node --eval \"console.info('Translation catalogues are not configured yet.')\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -28,20 +32,29 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.0",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
+    "jsdom": "^31.0.0",
     "lint-staged": "^17.6.0",
+    "pg": "^8.23.1",
     "prettier": "^3.10.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.0"
   },
   "packageManager": "pnpm@11.18.0",
   "engines": {

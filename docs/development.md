@@ -7,12 +7,12 @@ See the root [README](../README.md#getting-started). In short: Node.js 24, pnpm 
 
 ## Everyday commands
 
-| Command       | When                                                       |
-| ------------- | ---------------------------------------------------------- |
-| `pnpm dev`    | While developing                                           |
-| `pnpm check`  | Before every push: typecheck, lint, formatting             |
-| `pnpm build`  | Before opening a pull request that touches build or config |
-| `pnpm format` | To fix formatting across the project                       |
+| Command       | When                                                                 |
+| ------------- | -------------------------------------------------------------------- |
+| `pnpm dev`    | While developing                                                     |
+| `pnpm check`  | Before every push: types, lint/format, i18n, tests, dependency audit |
+| `pnpm build`  | Before opening a pull request that touches build or config           |
+| `pnpm format` | To fix formatting across the project                                 |
 
 The pre-commit hook lints and formats staged files automatically. Formatting covers only
 files known to git (tracked, or new and not ignored).
@@ -51,9 +51,8 @@ subject, no trailing period, at most 72 characters:
 - Fill in `.github/pull_request_template.md`: what changed, acceptance criteria with the
   check that proves each, evidence (check output, preview URL, screenshots in French and
   Arabic at 360 px for UI work), migrations, budget impact, self-check.
-- Merge with **squash** once every required check is green, then delete the branch.
-- A pull request that cannot go green is not merged. Never disable a check, skip a test or
-  bypass branch protection.
+- Merge with **squash** once every CI check is green, then delete the branch.
+- A pull request that cannot go green is not merged. Never disable a check or skip a test.
 
 ## Definition of done
 
@@ -91,7 +90,7 @@ Change these only deliberately, and say why in the pull request:
 | Environment | Source    | Database                   | Email                  | Status  |
 | ----------- | --------- | -------------------------- | ---------------------- | ------- |
 | Development | local     | Neon `development` branch  | Console / test mailbox | Planned |
-| Test (CI)   | any PR    | Postgres service container | Test mailbox table     | Planned |
+| Test (CI)   | any PR    | Postgres service container | Not wired up           | Built   |
 | Preview     | PR branch | Neon `preview/<branch>`    | Allow-listed addresses | Planned |
 | Production  | `main`    | Neon `production` branch   | Real                   | Planned |
 
@@ -99,17 +98,82 @@ Production changes reach users only by merging to `main`. Production receives sc
 changes only through the migration step of the deployment pipeline; nothing edits the
 production database by hand.
 
-## Testing (planned)
+## Testing
 
-| Level         | Tool                                  | Covers                                  |
-| ------------- | ------------------------------------- | --------------------------------------- |
-| Unit          | Vitest                                | Pure business rules in `features/*/lib` |
-| Component     | Vitest + Testing Library              | Client components with real logic       |
-| Integration   | Vitest against a real Postgres        | Transactions, constraints, concurrency  |
-| End-to-end    | Playwright (mobile Chromium + WebKit) | Key user journeys                       |
-| Accessibility | axe via Playwright                    | Key pages                               |
-| Performance   | Lighthouse CI                         | Performance and SEO budgets             |
+| Level                       | Tool                                  | Covers                                  |
+| --------------------------- | ------------------------------------- | --------------------------------------- |
+| Unit (built)                | Vitest                                | Pure business rules in `features/*/lib` |
+| Component harness (built)   | Vitest + Testing Library              | Client components with real logic       |
+| Integration harness (built) | Vitest against a real Postgres        | Transactions, constraints, concurrency  |
+| Smoke tests (built)         | Playwright (mobile Chromium + WebKit) | Key user journeys                       |
+| Accessibility (planned)     | axe via Playwright                    | Key pages                               |
+| Performance (planned)       | Lighthouse CI                         | Performance and SEO budgets             |
 
 Every test must protect a behaviour that matters and could realistically break.
 Integration tests use a real Postgres because transactions, constraints and concurrent
 updates cannot be tested against a mock.
+
+### Local test setup
+
+Use a disposable database, separate from development and production. For example:
+
+```sh
+docker run --detach --name events-platform-test \
+  --publish 127.0.0.1:54329:5432 \
+  --env POSTGRES_HOST_AUTH_METHOD=trust \
+  --env POSTGRES_DB=events_platform_test postgres:17
+```
+
+Set `TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/events_platform_test`
+in your untracked `.env.local` or shell. The test runner loads `.env.local` without
+overriding shell values. Missing or malformed `TEST_DATABASE_URL` fails integration
+tests; there is no fallback to an application database. The connectivity smoke only
+runs `SELECT 1`. Future database tests must create isolated data and clean up after
+themselves. Integration files and tests run serially.
+
+```sh
+pnpm test                 # unit and component tests, with coverage
+pnpm test:integration     # real Postgres
+pnpm check               # all local quality gates; stops at the first failure
+pnpm exec playwright install chromium webkit
+pnpm build
+pnpm test:e2e             # starts a fresh production server on port 3000
+BASE_URL=https://preview.example.com pnpm test:e2e
+```
+
+Unit tests live beside source in `*.test.ts` or `*.test.tsx`. They default to Node;
+component tests opt into jsdom with `// @vitest-environment jsdom`. Testing Library
+cleanup and jest-dom matchers are installed by the unit setup. Import test APIs from
+`vitest`; use `tests/helpers/clock.ts` to freeze Date and call the returned cleanup in
+`finally`. Add synthetic record factories to `tests/helpers/factories.ts` as needed.
+
+v8 coverage includes all code, including unimported files, under
+`src/features/*/lib/**` and `src/lib/qr/**`, excluding test and declaration files.
+Both lines and branches must reach 90%. Those directories have no implementation yet,
+so coverage is empty today. Unit tests currently cover environment validation, the
+fixed-clock helper and the ESLint configuration. Browser smoke covers home rendering
+and the health endpoint's status, commit SHA and cache headers on Pixel-class Chromium
+and iPhone-class WebKit. Traces and screenshots are retained on failure; there are no
+automatic retries. Generated reports stay out of version control.
+
+`i18n:check` is an explicit passing placeholder until translation catalogues exist;
+it does not validate translation keys yet.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every PR and push to `main`, cancelling superseded
+runs. One `Quality gates` job installs the lockfile with pnpm caching, then runs types,
+lint/format, the i18n placeholder, unit coverage, Postgres integration, the high/critical
+dependency audit, a production build and both browser projects. It has a ten-minute
+timeout. Failed browser evidence is retained for seven days. The workflow needs no
+service credentials: Postgres is an isolated service container, with local trust auth.
+Actions are pinned to commit SHAs. Dependabot groups npm and action updates weekly on
+Mondays at 06:00 UTC. Preview deployment checks and performance budgets are planned.
+
+### Merge policy
+
+The repository stays private on GitHub Free without branch protection, by owner
+decision. CI still runs every gate on PRs and `main`; contributors must wait for all
+checks on the current PR head to pass before squash-merging. GitHub does not enforce
+this policy or reject direct and force pushes. Never push directly or force-push to
+`main`. Squash-only merges and automatic branch cleanup are configured.
