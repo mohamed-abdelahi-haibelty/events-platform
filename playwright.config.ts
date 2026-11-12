@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = process.env.BASE_URL ?? "http://127.0.0.1:3000";
+// `localhost`, not 127.0.0.1: Next.js builds the URL of a localised-pathname rewrite
+// (`/fr/inscriptions` → `/fr/registrations`) with `localhost`, so a server bound to
+// 127.0.0.1 would redirect in a loop.
+const baseURL = process.env.BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -22,7 +25,7 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: "pnpm start --hostname 127.0.0.1",
+          command: "pnpm start --hostname localhost",
           url: baseURL,
           reuseExistingServer: false,
           timeout: 60_000,

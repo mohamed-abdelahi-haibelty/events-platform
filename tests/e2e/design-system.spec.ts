@@ -1,9 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+
+import { expectNoAccessibilityViolations } from "./helpers/axe";
 
 const REFERENCE_PAGE = { fr: "/fr/dev/ui", ar: "/ar/dev/ui" } as const;
 const ARABIC_FONT_FILE = /thmanyah/i;
-const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** Records every font file the page requests. */
 function trackFontRequests(page: Page) {
@@ -14,13 +14,6 @@ function trackFontRequests(page: Page) {
     }
   });
   return urls;
-}
-
-async function expectNoAccessibilityViolations(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_AA_TAGS).analyze();
-  expect(
-    results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) })),
-  ).toEqual([]);
 }
 
 /** Base UI links form controls to their labels when it hydrates; wait for it. */

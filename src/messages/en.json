@@ -31,7 +31,16 @@
     "account": "Account",
     "signIn": "Sign in",
     "search": "Search",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "about": "About",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "footerLabel": "Information",
+    "organizerLabel": "Organizer workspace",
+    "adminLabel": "Administration",
+    "adminDashboard": "Dashboard",
+    "scan": "Scanner"
   },
   "actions": {
     "continue": "Continue",
@@ -65,5 +74,27 @@
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
     "VALIDATION_FAILED": "Some fields need correcting."
+  },
+  "signInRequired": {
+    "message": "Sign in to access this area."
+  },
+  "pages": {
+    "about": {
+      "title": "About",
+      "body": "This page will present the platform and the team behind it. Its content will be published before launch."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "The team's contact details will be published here before launch."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "body": "The privacy policy will be published here before launch.",
+      "version": "Version {version}"
+    },
+    "terms": {
+      "title": "Terms of use",
+      "body": "The terms of use will be published here before launch."
+    }
   }
 }

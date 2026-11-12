@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { SkipLink } from "@/components/shell/skip-link";
 import { arabic } from "@/lib/fonts/arabic";
 import { latinFontVariables } from "@/lib/fonts/latin";
 import { getDirection } from "@/lib/i18n/direction";
@@ -18,7 +19,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
-  return { title: t("appName") };
+  return { title: { default: t("appName"), template: `%s · ${t("appName")}` } };
 }
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
@@ -35,6 +36,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       className={cn(latinFontVariables, locale === "ar" && arabic.variable, "h-full antialiased")}
     >
       <body className="flex min-h-full flex-col">
+        <SkipLink />
         {/* Client components receive translated text as props: no catalogue is sent
             to the browser. The provider only supplies the locale to navigation. */}
         <NextIntlClientProvider messages={null}>
