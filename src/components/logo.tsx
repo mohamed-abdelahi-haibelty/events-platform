@@ -1,6 +1,10 @@
-import { cn } from "@/lib/utils";
-
 import { APP_NAME } from "@/lib/config";
+
+/**
+ * Joins class names without the token-aware merger: the logo is also drawn by client
+ * components (error boundaries) shipped with every page, and its classes never conflict.
+ */
+const join = (...classes: (string | undefined)[]) => classes.filter(Boolean).join(" ");
 
 type LogoMotion = "none" | "idle" | "bob" | "pop";
 
@@ -49,7 +53,7 @@ export function Logo({
       viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
       width={width}
       height={height}
-      className={cn("shrink-0 overflow-visible", motionClasses[motion])}
+      className={join("shrink-0 overflow-visible", motionClasses[motion])}
       {...(withWordmark ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
       fill="none"
     >
@@ -111,10 +115,10 @@ export function Logo({
   );
 
   if (!withWordmark) {
-    return <span className={cn("inline-flex", className)}>{mascot}</span>;
+    return <span className={join("inline-flex", className)}>{mascot}</span>;
   }
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
+    <span className={join("inline-flex items-center gap-2", className)}>
       {mascot}
       <span className="font-display text-xl leading-none font-extrabold tracking-[-0.02em]">
         {label}

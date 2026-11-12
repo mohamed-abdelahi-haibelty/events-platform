@@ -31,7 +31,16 @@
     "account": "Compte",
     "signIn": "Se connecter",
     "search": "Rechercher",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "about": "À propos",
+    "contact": "Contact",
+    "privacy": "Confidentialité",
+    "terms": "Conditions d'utilisation",
+    "footerLabel": "Informations",
+    "organizerLabel": "Espace organisateur",
+    "adminLabel": "Administration",
+    "adminDashboard": "Tableau de bord",
+    "scan": "Scanner"
   },
   "actions": {
     "continue": "Continuer",
@@ -60,10 +69,76 @@
     "tooShort": "{min, plural, one {Au moins # caractère.} other {Au moins # caractères.}}",
     "tooLong": "{max, plural, one {Au plus # caractère.} other {Au plus # caractères.}}",
     "tooSmall": "La valeur doit être au moins {min, number, integer}.",
-    "tooLarge": "La valeur doit être au plus {max, number, integer}."
+    "tooLarge": "La valeur doit être au plus {max, number, integer}.",
+    "invalid": "Cette valeur n'est pas valide."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
-    "VALIDATION_FAILED": "Certains champs sont à corriger."
+    "VALIDATION_FAILED": "Certains champs sont à corriger.",
+    "UNAUTHENTICATED": "Connectez-vous pour continuer.",
+    "FORBIDDEN": "Vous n'avez pas accès à cette action.",
+    "ACCOUNT_SUSPENDED": "Votre compte est suspendu. Contactez l'équipe pour en savoir plus.",
+    "CODE_INVALID": "Ce code n'est pas le bon. Vérifiez-le et réessayez.",
+    "CODE_EXPIRED": "Ce code a expiré. Demandez-en un nouveau.",
+    "RATE_LIMITED": "Trop de tentatives. Patientez un moment avant de réessayer.",
+    "EMAIL_DELAYED": "L'e-mail partira un peu plus tard. Vous le recevrez bientôt.",
+    "NOT_FOUND": "Introuvable. Il a peut-être été supprimé.",
+    "GONE": "Ce contenu n'est plus disponible.",
+    "EVENT_FULL": "Cet événement est complet.",
+    "REGISTRATION_NOT_OPEN": "Les inscriptions ne sont pas encore ouvertes.",
+    "REGISTRATION_CLOSED": "Les inscriptions sont closes.",
+    "ALREADY_REGISTERED": "Vous avez déjà une inscription pour cet événement.",
+    "EVENT_CANCELLED": "Cet événement a été annulé.",
+    "QR_INVALID": "Ce code QR n'est pas valide.",
+    "QR_WRONG_EVENT": "Ce code QR est pour un autre événement.",
+    "QR_ALREADY_USED": "Ce code QR a déjà été scanné.",
+    "REGISTRATION_CANCELLED": "Cette inscription a été annulée.",
+    "NOT_EVENT_DAY": "Cet événement n'a pas lieu aujourd'hui.",
+    "INVALID_TRANSITION": "Cette action n'est pas possible pour le moment.",
+    "OPTION_NOT_ACTIVE": "Cette option n'est pas activée pour cet événement.",
+    "ORGANIZER_NOT_APPROVED": "Votre espace organisateur n'est pas encore validé.",
+    "CONFLICT": "Ces informations ont changé entre-temps. Rechargez la page et réessayez.",
+    "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
+    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté."
+  },
+  "signInRequired": {
+    "message": "Connectez-vous pour accéder à cet espace."
+  },
+  "pages": {
+    "about": {
+      "title": "À propos",
+      "body": "Cette page présentera la plateforme et l'équipe qui la fait vivre. Son contenu sera publié avant le lancement."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "Les coordonnées de l'équipe seront publiées ici avant le lancement."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "body": "Le texte de la politique de confidentialité sera publié ici avant le lancement.",
+      "version": "Version {version}"
+    },
+    "terms": {
+      "title": "Conditions d'utilisation",
+      "body": "Les conditions d'utilisation seront publiées ici avant le lancement."
+    }
+  },
+  "boundary": {
+    "title": "Quelque chose n'a pas fonctionné",
+    "message": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+    "retry": "Réessayer"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "Cette page n'existe pas ou n'est plus disponible.",
+    "action": "Voir les événements"
+  },
+  "forms": {
+    "offline": "Vous êtes hors connexion. Vos réponses sont conservées : réessayez dès que le réseau revient.",
+    "unreachable": "Le serveur ne répond pas. Vos réponses sont conservées : réessayez dans un instant."
+  },
+  "offline": {
+    "title": "Hors connexion",
+    "message": "Pas de réseau pour le moment. Tout revient dès que la connexion est rétablie."
   }
 }

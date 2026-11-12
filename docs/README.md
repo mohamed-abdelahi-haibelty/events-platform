@@ -3,16 +3,18 @@
 Everything a developer needs to understand, run and extend the platform. Start with the
 root [README](../README.md) to get the app running, then read these in order.
 
-| Page                              | Read it to learn                                                       |
-| --------------------------------- | ---------------------------------------------------------------------- |
-| [Product](product.md)             | What the platform does, for whom, and what is deliberately excluded    |
-| [Architecture](architecture.md)   | How the system is built: boundaries, caching, data, access, rules      |
-| [Conventions](conventions.md)     | Coding rules every change must follow                                  |
-| [Design system](design-system.md) | Tokens, fonts, components, right-to-left rules and the reference page  |
-| [Internationalisation](i18n.md)   | Locales, URLs, messages, formatting, translated content and the checks |
-| [Development](development.md)     | Day-to-day workflow: branches, commits, pull requests, environments    |
-| [Deployment](deployment.md)       | Preview databases, production delivery, rollback and environment setup |
-| [Decisions](decisions.md)         | Why key technical choices were made, newest first                      |
+| Page                                | Read it to learn                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| [Product](product.md)               | What the platform does, for whom, and what is deliberately excluded    |
+| [Architecture](architecture.md)     | How the system is built: boundaries, caching, data, access, rules      |
+| [Conventions](conventions.md)       | Coding rules every change must follow                                  |
+| [Design system](design-system.md)   | Tokens, fonts, components, right-to-left rules and the reference page  |
+| [Internationalisation](i18n.md)     | Locales, URLs, messages, formatting, translated content and the checks |
+| [App shell](app-shell.md)           | Area layouts, navigation, loading, error and not-found pages, toasts   |
+| [Error handling](error-handling.md) | Error codes, results, safe Server Actions, forms, logging              |
+| [Development](development.md)       | Day-to-day workflow: branches, commits, pull requests, environments    |
+| [Deployment](deployment.md)         | Preview databases, production delivery, rollback and environment setup |
+| [Decisions](decisions.md)           | Why key technical choices were made, newest first                      |
 
 ## Status markers
 

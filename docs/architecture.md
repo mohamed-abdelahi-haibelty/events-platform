@@ -30,25 +30,26 @@ Vercel functions and the database run in the same region (default: Frankfurt,
 
 ## Boundaries
 
-| Path                          | Contains                                                                               |
-| ----------------------------- | -------------------------------------------------------------------------------------- |
-| `src/app/`                    | Routes only: layouts, pages, route handlers, metadata. No business rules or SQL.       |
-| `src/app/[locale]/(public)/`  | Anonymous, cacheable pages: home, calendar, event pages                                |
-| `src/app/[locale]/(account)/` | Signed-in participant area; never cached across users                                  |
-| `src/app/[locale]/organizer/` | Organizer workspace                                                                    |
-| `src/app/[locale]/admin/`     | Administrator console                                                                  |
-| `src/app/[locale]/scan/`      | Offline-capable scanner                                                                |
-| `src/app/[locale]/dev/`       | Development-only pages (design-system reference); 404 in production                    |
-| `src/proxy.ts`                | Locale negotiation only; never a security boundary, never a database call              |
-| `src/app/api/`                | Route handlers: auth, cron, scanner sync, uploads, webhooks, health                    |
-| `src/features/<domain>/`      | One folder per domain: `queries.ts`, `actions.ts`, `schemas.ts`, `lib/`, `components/` |
-| `src/db/`                     | Drizzle schema, migrations, client, seed: the only place tables are defined            |
-| `src/lib/`                    | Cross-cutting infrastructure: env, config, i18n, auth, authorization, email, cache     |
-| `src/components/ui/`          | shadcn/ui generated components                                                         |
-| `src/components/`             | Shared presentational components                                                       |
-| `src/sw/`                     | Service worker and offline logic                                                       |
-| `src/messages/`               | Translation catalogues                                                                 |
-| `tests/`                      | Integration and end-to-end tests; unit tests sit beside the code                       |
+| Path                          | Contains                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/app/`                    | Routes only: layouts, pages, route handlers, metadata. No business rules or SQL.          |
+| `src/app/[locale]/(public)/`  | Anonymous, cacheable pages: home, calendar, event pages                                   |
+| `src/app/[locale]/(account)/` | Signed-in participant area; never cached across users                                     |
+| `src/app/[locale]/organizer/` | Organizer workspace                                                                       |
+| `src/app/[locale]/admin/`     | Administrator console                                                                     |
+| `src/app/[locale]/scan/`      | Offline-capable scanner                                                                   |
+| `src/app/[locale]/dev/`       | Development-only pages (design system, form, skeleton and error demos); 404 in production |
+| `src/app/[locale]/[...rest]/` | Unknown addresses: answers 404 with the translated not-found page                         |
+| `src/proxy.ts`                | Locale negotiation only; never a security boundary, never a database call                 |
+| `src/app/api/`                | Route handlers: auth, cron, scanner sync, uploads, webhooks, health                       |
+| `src/features/<domain>/`      | One folder per domain: `queries.ts`, `actions.ts`, `schemas.ts`, `lib/`, `components/`    |
+| `src/db/`                     | Drizzle schema, migrations, client, seed: the only place tables are defined               |
+| `src/lib/`                    | Cross-cutting infrastructure: env, config, i18n, auth, authorization, email, cache        |
+| `src/components/ui/`          | shadcn/ui generated components                                                            |
+| `src/components/`             | Shared presentational components                                                          |
+| `src/sw/`                     | Service worker and offline logic                                                          |
+| `src/messages/`               | Translation catalogues                                                                    |
+| `tests/`                      | Integration and end-to-end tests; unit tests sit beside the code                          |
 
 Domains: `events`, `registrations`, `checkin`, `organizers`, `taxonomy`, `cards`,
 `options`, `reports`, `support`, `privacy`, `admin`.
@@ -58,6 +59,18 @@ import another feature's `queries.ts` or `lib/`, never its components or actions
 never imports from `features` or `app`.
 
 ## Built so far
+
+- App shell: a layout per area (public, account, organizer, admin, scanner) with the
+  mobile bottom bar or desktop top bar / sidebar, a skip link, a footer on public pages,
+  an error boundary and a loading skeleton per area, a global error page and a
+  translated 404. Signed-in areas show a "sign-in required" state until authentication.
+  About, contact, privacy policy (`PRIVACY_POLICY_VERSION`) and terms are placeholders.
+  See [app shell](app-shell.md).
+- Error handling: the error catalogue with HTTP statuses and translations, `Result` and
+  `ActionResult`, `AppError`, `createSafeAction` (parse → guard → handler → typed,
+  translated result; unexpected errors reported with input keys only), `useActionForm`,
+  the HTTP error response, the structured logger with key redaction, `reportError`,
+  the offline banner and toasts. See [error handling](error-handling.md).
 
 - Internationalisation: next-intl with French (default), Arabic and English.
   `src/app/[locale]/layout.tsx` is the single root layout and sets `<html lang dir>`;

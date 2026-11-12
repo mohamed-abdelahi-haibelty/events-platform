@@ -17,6 +17,13 @@ export const DEFAULT_LOCALE: Locale = "fr";
 /** Locales written right-to-left. */
 export const RTL_LOCALES: readonly Locale[] = ["ar"];
 
+/**
+ * Version of the privacy policy shown on the privacy page. A participant accepts this
+ * version when registering, and it is stored with the registration: change it every
+ * time the policy text changes. The text is a placeholder until the client supplies it.
+ */
+export const PRIVACY_POLICY_VERSION = "0.1";
+
 /** IANA time zone used when an event does not specify one. Dates are stored in UTC. */
 export const DEFAULT_TIME_ZONE = "Africa/Nouakchott";
 

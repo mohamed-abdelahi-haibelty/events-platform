@@ -1,8 +1,11 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
+import { LazyToaster } from "@/components/shell/lazy-toaster";
+import { OfflineBanner } from "@/components/shell/offline-banner";
+import { SkipLink } from "@/components/shell/skip-link";
 import { arabic } from "@/lib/fonts/arabic";
 import { latinFontVariables } from "@/lib/fonts/latin";
 import { getDirection } from "@/lib/i18n/direction";
@@ -18,13 +21,16 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
-  return { title: t("appName") };
+  return { title: { default: t("appName"), template: `%s · ${t("appName")}` } };
 }
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   // Validates the root parameter: an unknown locale is a 404.
   const locale = await getLocale();
   const direction = getDirection(locale);
+  const messages = await getMessages();
+  const t = await getTranslations("offline");
+  const tNavigation = await getTranslations("navigation");
 
   return (
     <html
@@ -35,10 +41,16 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       className={cn(latinFontVariables, locale === "ar" && arabic.variable, "h-full antialiased")}
     >
       <body className="flex min-h-full flex-col">
-        {/* Client components receive translated text as props: no catalogue is sent
-            to the browser. The provider only supplies the locale to navigation. */}
-        <NextIntlClientProvider messages={null}>
-          <DirectionProvider direction={direction}>{children}</DirectionProvider>
+        <SkipLink />
+        {/* Client components receive translated text as props: the catalogue is not
+            sent to the browser. The provider supplies the locale to navigation, and
+            the few strings of the error boundaries, which receive no props. */}
+        <NextIntlClientProvider messages={{ boundary: messages.boundary }}>
+          <DirectionProvider direction={direction}>
+            <OfflineBanner title={t("title")} message={t("message")} />
+            {children}
+            <LazyToaster containerAriaLabel={tNavigation("notifications")} />
+          </DirectionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

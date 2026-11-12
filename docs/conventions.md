@@ -88,6 +88,13 @@ review and by tests.
 
 ## Server Actions and route handlers
 
+- Build every Server Action with `createSafeAction` (`src/lib/safe-action.ts`) and every
+  form on it with `useActionForm`; see [error handling](error-handling.md).
+- Expected failures are codes from `src/lib/errors/codes.ts`, returned with `fail(code)`,
+  never thrown (or thrown as `AppError` from deep code). A new expected failure gets a
+  code, an HTTP status, three translations and a test.
+- Report unexpected errors only through `reportError`, once, where they are caught.
+  Log with `logger` (ids only; never names, emails, phones, codes, tokens or bodies).
 - Parse and validate input before any logic.
 - Authenticate and authorize through `src/lib/authz` before any read or write.
 - Return `{ ok: true, data } | { ok: false, error: { code, message, fields? } }`.

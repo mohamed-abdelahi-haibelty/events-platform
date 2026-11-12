@@ -1,10 +1,11 @@
-import { hasLocale, type Messages } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { notFound } from "next/navigation";
 import * as rootParams from "next/root-params";
 
 import { DEFAULT_TIME_ZONE } from "../config";
 import { formats } from "./formats";
+import { loadMessages } from "./messages";
 import { routing } from "./routing";
 
 /**
@@ -18,11 +19,9 @@ export default getRequestConfig(async ({ locale: requested }) => {
   const locale = requested ?? (await rootParams.locale());
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  const messages = (await import(`../../messages/${locale}.json`)) as { default: Messages };
-
   return {
     locale,
-    messages: messages.default,
+    messages: await loadMessages(locale),
     timeZone: DEFAULT_TIME_ZONE,
     formats,
   };

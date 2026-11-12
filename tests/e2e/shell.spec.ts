@@ -1,0 +1,111 @@
+import { expect, test } from "@playwright/test";
+
+import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
+import { expectNoAccessibilityViolations } from "./helpers/axe";
+
+/** One page per area, as the address bar shows it in each language. */
+const AREA_PAGES = {
+  fr: ["/fr", "/fr/confidentialite", "/fr/inscriptions", "/fr/organizer", "/fr/admin", "/fr/scan"],
+  ar: ["/ar", "/ar/privacy", "/ar/registrations", "/ar/organizer", "/ar/admin", "/ar/scan"],
+} as const;
+
+test.beforeEach(async ({ page }) => {
+  // Entrance animations would otherwise be caught mid-fade by the contrast check.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+for (const [locale, paths] of Object.entries(AREA_PAGES)) {
+  for (const path of paths) {
+    test(`${path} has one main landmark, one h1 and no accessibility violations`, async ({
+      page,
+    }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+      await expect(page.getByRole("main")).toHaveCount(1);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      await expectNoAccessibilityViolations(page);
+    });
+  }
+}
+
+test("the skip link is the first stop of the keyboard and moves focus to the content", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto("/fr/inscriptions");
+  // Safari moves between links with Option+Tab; Tab alone only visits form controls.
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  const skipLink = page.getByRole("link", { name: "Aller au contenu" });
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeVisible();
+
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+});
+
+test("the bottom bar marks the current page and navigates by keyboard, in Arabic", async ({
+  page,
+}) => {
+  await page.goto("/ar/registrations");
+  const bar = page.getByRole("navigation", { name: "التنقل الرئيسي" });
+  await expect(bar.getByRole("link", { name: "تسجيلاتي" })).toHaveAttribute("aria-current", "page");
+
+  await bar.getByRole("link", { name: "حسابي" }).focus();
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/ar\/profile$/);
+  await expect(bar.getByRole("link", { name: "حسابي" })).toHaveAttribute("aria-current", "page");
+  await expect(bar.getByRole("link", { name: "تسجيلاتي" })).not.toHaveAttribute("aria-current");
+});
+
+test("the organizer workspace has its own bar: Tableau, Créer, Compte", async ({ page }) => {
+  await page.goto("/fr/organizer");
+  const bar = page.getByRole("navigation", { name: "Espace organisateur" });
+  await expect(bar.getByRole("link")).toHaveText(["Tableau", "Créer", "Compte"]);
+  await expect(bar.getByRole("link", { name: "Tableau" })).toHaveAttribute("aria-current", "page");
+});
+
+test("signed-in areas say that sign-in is required", async ({ page }) => {
+  await page.goto("/fr/profil");
+  await expect(page.getByText("Connectez-vous pour accéder à cet espace.")).toBeVisible();
+});
+
+test("the footer reaches the information pages; the privacy policy shows its version", async ({
+  page,
+}) => {
+  await page.goto("/fr");
+  await page
+    .getByRole("navigation", { name: "Informations" })
+    .getByRole("link", { name: "Confidentialité" })
+    .click();
+
+  await expect(page).toHaveURL(/\/fr\/confidentialite$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Politique de confidentialité");
+  await expect(page.getByText(`Version ${PRIVACY_POLICY_VERSION}`)).toBeVisible();
+});
+
+test.describe("on a desktop screen", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("the top bar replaces the bottom bar and holds the language switcher", async ({ page }) => {
+    await page.goto("/fr/inscriptions");
+    const nav = page.getByRole("navigation", { name: "Navigation principale" });
+    // Only the top bar's navigation is rendered: the bottom bar is hidden from `lg`.
+    await expect(nav).toHaveCount(1);
+    await expect(nav.getByRole("link", { name: "Événements" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Langue" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Compte" })).toBeVisible();
+  });
+});
+
+test("the served HTML already marks the current page and links languages to it", async ({
+  request,
+}) => {
+  // Before any JavaScript runs: a tap right after loading must not lose the page.
+  const html = await (await request.get("/fr/inscriptions")).text();
+  expect(html).toContain('href="/ar/registrations"');
+  expect(html).toMatch(
+    /aria-current="page"[^>]*href="\/fr\/inscriptions"|href="\/fr\/inscriptions"[^>]*aria-current="page"/,
+  );
+});
