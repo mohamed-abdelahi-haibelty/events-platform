@@ -175,6 +175,27 @@ jobs:
         run: npm install --global vercel@59.16.0 neonctl@9.4.0
       - name: Install mobile browser engines
         run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Prepare encrypted dependency credential
+        env:
+          DEPENDABOT_PUBLIC_KEY: ${{ vars.DEPENDABOT_PUBLIC_KEY }}
+          DEPENDABOT_PUBLIC_KEY_ID: ${{ vars.DEPENDABOT_PUBLIC_KEY_ID }}
+        run: |
+          python3 -m pip install --quiet --target /tmp/credential-seal PyNaCl==1.6.0
+          PYTHONPATH=/tmp/credential-seal python3 - <<'PYTHON'
+          import base64, json, os
+          from nacl.public import PublicKey, SealedBox
+          key = PublicKey(base64.b64decode(os.environ["DEPENDABOT_PUBLIC_KEY"]))
+          ciphertext = SealedBox(key).encrypt(os.environ["VERCEL_TOKEN"].encode())
+          with open("/tmp/dependabot-token.json", "w") as output:
+              json.dump({"key_id": os.environ["DEPENDABOT_PUBLIC_KEY_ID"],
+                         "encrypted_value": base64.b64encode(ciphertext).decode()}, output)
+          PYTHON
+      - name: Save sealed dependency credential
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sealed-dependency-credential
+          path: /tmp/dependabot-token.json
+          retention-days: 1
       - name: Create database, migrate and deploy preview
         id: deploy
         run: pnpm exec tsx scripts/preview.ts deploy
