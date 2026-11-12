@@ -91,4 +91,5 @@ apps.
 | Automated quality gates and browser smoke | Built   |
 | Database infrastructure                   | Built   |
 | Isolated previews and production delivery | Built   |
+| Design system and reference page          | Built   |
 | Everything else listed on this page       | Planned |

@@ -1,0 +1,126 @@
+# Design system
+
+The visual identity is called **Bento**: every piece of information sits in its own
+rounded white tile on a warm grey canvas. Tiles are flat (no border, no shadow), a few
+bright accent tiles stand out, and the main buttons are ink-coloured pills. Light theme
+only; there is no dark theme in this version.
+
+Everything below is **Built**. The living reference is the `/dev/ui` page.
+
+## Reference page
+
+Run the app and open <http://localhost:3000/dev/ui>. It shows every token and every
+component in every variant, with a toggle that switches the whole document between
+French left-to-right and Arabic right-to-left (dialogs and menus included). The page
+returns 404 when `APP_ENV=production` and is never indexed; it is available locally, in
+tests and on preview deployments.
+
+| Mobile, left-to-right                                                        | Mobile, right-to-left                                                        |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| ![Reference page at 360 px, LTR](images/design-system/reference-360-ltr.png) | ![Reference page at 360 px, RTL](images/design-system/reference-360-rtl.png) |
+
+Desktop captures: [LTR](images/design-system/reference-1280-ltr.png) ·
+[RTL](images/design-system/reference-1280-rtl.png).
+
+## Tokens
+
+All tokens are CSS custom properties in `src/app/globals.css`, the only file allowed to
+contain raw colour values. Tailwind exposes them as utilities, so components never
+mention a colour directly. Changing a value in `globals.css` changes every component
+that uses it.
+
+| Kind              | Utilities                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Surfaces and text | `bg-background` (canvas), `bg-card`, `bg-primary` (ink), `bg-muted`, `text-foreground`, `text-muted-foreground`, `text-primary-foreground`                               |
+| Accents           | `bg-accent` / `bg-brand-lime`, `bg-brand-peach`, `bg-brand-sky`, `bg-brand-green`, `text-on-primary-muted`                                                               |
+| Status            | `bg-success`, `bg-warning`, `bg-destructive` and their `-foreground`                                                                                                     |
+| Lines and focus   | `border-border` (hairlines inside tiles only), `bg-input` (fields), `ring-ring`                                                                                          |
+| Radius            | `rounded-xs` 10 · `rounded-sm` 14 · `rounded-md` 16 · `rounded-lg` 20 (tile) · `rounded-xl` 24 · `rounded-full`                                                          |
+| Elevation         | `shadow-sticky` (sticky action bar), `shadow-popover` (menus, sheets, dialogs)                                                                                           |
+| Spacing           | Tailwind's 4 px scale plus `gutter` (12 px) and `tile` (16 px): `px-gutter`, `p-tile`                                                                                    |
+| Width             | `max-w-content` (1120 px desktop content)                                                                                                                                |
+| Motion            | `ease-out-soft`; `animate-tile-in`, `animate-nav-in`, `animate-pop`, `animate-bar-grow`, `animate-pulse-ring`, `animate-image-in`                                        |
+| Type              | `text-display` 30, `text-h1` 26, `text-h2` 20, `text-h3` 15, `text-stat` 34, `text-body` 15, `text-small` 13, `text-caption` 11; families `font-display` and `font-sans` |
+
+Rules: text on lime, peach or sky is always ink; white text only goes on ink, green,
+warning or destructive; repeating accent tiles alternate peach → sky → lime
+(`ACCENT_TONES`); no gradients. Every text/background pair meets WCAG 2.2 AA. All
+animation stops under `prefers-reduced-motion`.
+
+When you add a token, also add it to the class merger in `src/lib/utils.ts` if it
+introduces a new name for an existing Tailwind group (a font size, spacing step,
+shadow…). Otherwise `cn()` cannot tell, for example, that `text-caption` is a size and
+drops it next to `text-foreground`.
+
+## Fonts
+
+| Font              | Loaded by                                                                     | Used for                                            |
+| ----------------- | ----------------------------------------------------------------------------- | --------------------------------------------------- |
+| Plus Jakarta Sans | `next/font/google`, `src/lib/fonts/latin.ts`                                  | Headings, primary buttons, figures (`font-display`) |
+| Inter             | `next/font/google`, `src/lib/fonts/latin.ts`                                  | Body and interface text (`font-sans`)               |
+| Thmanyah Sans     | `next/font/local`, `src/lib/fonts/arabic.ts` (files in `src/fonts/thmanyah/`) | All Arabic text                                     |
+
+The Latin fonts are self-hosted at build time; no request goes to Google. The Arabic
+font's CSS variable is applied only on an Arabic subtree (`lang="ar"`), so French and
+English pages never download it; a browser test checks this. Under `:lang(ar)` the
+tokens switch to Thmanyah Sans with taller line heights (body 1.6, headings ≥ 1.15), no
+negative letter spacing, and weights the font has (900 for display, h1 and figures; 700
+for h2 and h3). Digits stay Western in every language.
+
+## Components
+
+`src/components/ui/` holds the shadcn/ui components, restyled for this design (Base UI
+primitives underneath). Use them as they are; add a variant here rather than overriding
+styles in a feature.
+
+| Component                                                                       | Variants and notes                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                                                                        | `variant`: `default` (ink pill 54 px), `secondary` (white 48 px), `ghost` (44 px), `destructive` (48 px), `icon` (44 × 44, needs `aria-label`); `size="md"` gives the 48 px sans size; `width="full"`. Style a link with `buttonVariants()`; never nest a button in a link |
+| `Input`, `Textarea`, `Select`                                                   | One 48 px borderless style on `bg-input`                                                                                                                                                                                                                                   |
+| `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldRow`, `FieldSet` | Label above the control; `FieldError` is a polite live region; `FieldRow` puts two short fields side by side; `orientation="horizontal"` for switch and checkbox rows                                                                                                      |
+| `Checkbox`, `RadioGroup`, `Switch`                                              | 22 px boxes; 52 × 32 switch, green when on. Give them an `id` and a label with `htmlFor`                                                                                                                                                                                   |
+| `Card` (the design's Tile)                                                      | `tone`: `default`, `primary`, `lime`, `peach`, `sky`, `green`, `muted`; `span`: 1, 2, `full`; `padding`: `default`, `image`, `none`. `CardTitle` is an `h3`                                                                                                                |
+| `Badge`                                                                         | 22 px pill: `default`, `sponsor`, `featured`, `muted`, `success`, `warning`, `destructive`                                                                                                                                                                                 |
+| `ToggleGroup`, `Toggle` (chips)                                                 | 36 px pills. `surface`: `canvas` (white) or `tile` (muted); `multiple` shows lime with a check; `scroll` makes one sideways-scrolling row                                                                                                                                  |
+| `Tabs`                                                                          | Segmented: white pill track, active item ink                                                                                                                                                                                                                               |
+| `Dialog`                                                                        | Bottom sheet on mobile, centred from `md`. `closeLabel` shows the close button                                                                                                                                                                                             |
+| `Sheet`                                                                         | `side`: `bottom` (default, with grab handle), `start`, `end`                                                                                                                                                                                                               |
+| `DropdownMenu`, `Tooltip`, `Toaster` (sonner)                                   | Popover surfaces; ink tooltips and toasts                                                                                                                                                                                                                                  |
+| `Table`, `Skeleton`, `Avatar`, `Separator`, `Alert`                             | Table rows sit in a white tile; `Alert` variants `default`, `muted`, `tip`, `success`, `warning`, `destructive`                                                                                                                                                            |
+
+Shared components in `src/components/`:
+
+| Component        | Use                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Logo`           | The ticket mascot as inline SVG. `size`, `withWordmark`, `variant` (`default`, `celebrate`), `motion` (`none`, `idle`, `bob`, `pop`), `label` (defaults to `APP_NAME`) |
+| `EventCard`      | `featured`, `tile` (half width, accent tone) and `row`. The whole card is one link; pass the cover image as `cover`                                                    |
+| `DateBadge`      | Lime day/month badge                                                                                                                                                   |
+| `EmptyState`     | Mascot, one sentence, one action                                                                                                                                       |
+| `PageHeader`     | The page's single `h1`, with an optional end-side action                                                                                                               |
+| `SectionHeading` | Section `h2` with an optional "see all" link                                                                                                                           |
+| `StatusBadge`    | `confirmed`, `present`, `absent`, `cancelled`, `pending`, `published`, `rejected`, always with a visible label                                                         |
+| `Stat`           | Key figure on an ink or lime tile                                                                                                                                      |
+
+Components never contain user-visible text of their own: labels arrive as props, so
+they can be translated.
+
+## Right-to-left
+
+Every component uses logical properties (`ms-`, `pe-`, `start-`, `text-start`…), so the
+layout mirrors in Arabic without special variants. Back arrows, chevrons, arrows and
+"send" icons flip with `rtl:-scale-x-100`; the logo, QR codes, phone numbers and media
+do not.
+
+## Brand assets
+
+`public/brand/logo.svg`, `logo-celebrate.svg` (success moments only) and `icon.svg`
+(mascot head on a lime square, also used as the favicon through `src/app/icon.svg`).
+Never recolour the logo, never place it on a lime tile, and keep it at least 32 px wide.
+
+## Checks
+
+- Lint rejects raw colours (hex, `rgb()`, `oklch()`…) and physical direction classes in
+  `src/`.
+- `tests/e2e/design-system.spec.ts` runs axe (WCAG 2.2 AA) on `/dev/ui` in both
+  directions, and checks that French pages never request the Arabic font while the
+  Arabic view does.

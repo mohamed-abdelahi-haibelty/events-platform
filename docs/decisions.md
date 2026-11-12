@@ -3,6 +3,28 @@
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.
 
+## 2026-11-12: Design system as tokens, with the Arabic font scoped to Arabic
+
+The design system's tokens live only in `src/app/globals.css` and reach components
+through Tailwind utilities, so a token change propagates everywhere; lint rejects raw
+colours elsewhere. Font and type tokens use a non-inline `@theme` so that `:lang(ar)`
+can swap the family, line heights, tracking and weights for Arabic without separate
+components.
+
+The design uses three families (Plus Jakarta Sans, Inter, Thmanyah Sans) where the
+performance budget allows two. French and English pages load only the two Latin
+families: Thmanyah's CSS variable is applied only on an Arabic subtree and the font is
+not preloaded, so browsers never fetch it elsewhere (covered by a browser test).
+
+shadcn's class merger (`cn`) is configured with the custom token names; without it,
+`text-caption` is taken for a colour and silently dropped next to `text-foreground`.
+Base UI links switches, checkboxes and radios to their `<label htmlFor>` only after
+hydration, so accessibility tests wait for hydration before running axe.
+
+`EventCard` receives its cover as an element instead of an image URL, so the media
+pipeline can supply `next/image` with its own loader later. The mockups' sample posters
+carry other brands' logos and are not shipped.
+
 ## 2026-11-12: Actions owns deployment ordering and preview data isolation
 
 Disable automatic Git deployments in Vercel and deploy through Actions after quality
