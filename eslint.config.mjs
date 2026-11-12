@@ -1,18 +1,86 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import prettier from "eslint-config-prettier/flat";
+
+// Physical-direction Tailwind utilities are forbidden: layout must use logical
+// properties so Arabic renders right-to-left (architecture invariant 13).
+// Matches e.g. `ml-4`, `-mr-2`, `md:pl-6`, `left-0`, `border-r`, `rounded-l-lg`,
+// `text-left`, `float-right`, `scroll-ml-2`.
+const PHYSICAL_CLASS =
+  "(^|[\\s:!\\-])(m[lr]|p[lr]|left|right|border-[lr]|rounded-[lr]|rounded-[tb][lr]|scroll-m[lr]|scroll-p[lr])-|(^|[\\s:!])(border-[lr]|rounded-[lr]|rounded-[tb][lr])(\\s|$)|(^|[\\s:!])(text|float|clear)-(left|right)(\\s|$)";
+
+const PHYSICAL_CLASS_MESSAGE =
+  "Use logical Tailwind classes (ms-/me-/ps-/pe-/start-/end-/text-start/text-end), never physical left/right ones.";
+
+const physicalClassRule = {
+  "no-restricted-syntax": [
+    "error",
+    {
+      selector: `Literal[value=/${PHYSICAL_CLASS}/]`,
+      message: PHYSICAL_CLASS_MESSAGE,
+    },
+    {
+      selector: `TemplateElement[value.raw=/${PHYSICAL_CLASS}/]`,
+      message: PHYSICAL_CLASS_MESSAGE,
+    },
+  ],
+};
+
+// Dependency direction: app → features → lib / db. lib never imports features or app.
+const restrictImports = (groups) => ({
+  "no-restricted-imports": ["error", { patterns: groups }],
+});
+
+const noApp = {
+  group: ["@/app", "@/app/*", "**/app/*"],
+  message: "Only src/app may import from src/app (dependency direction app → features → lib/db).",
+};
+const noFeatures = {
+  group: ["@/features", "@/features/*"],
+  message:
+    "src/lib and src/db must not import from features (dependency direction app → features → lib/db).",
+};
+const noCrossFeatureInternals = {
+  group: ["@/features/*/components", "@/features/*/components/*", "@/features/*/actions"],
+  message:
+    "A feature may import another feature's queries.ts or lib/, never its components or actions. Inside a feature, use relative imports.",
+};
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  {
+    files: ["**/*.{ts,tsx,mts}"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/ban-ts-comment": [
+        "error",
+        {
+          "ts-expect-error": "allow-with-description",
+          "ts-ignore": true,
+          "ts-nocheck": true,
+          minimumDescriptionLength: 10,
+        },
+      ],
+      "@typescript-eslint/consistent-type-imports": "error",
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: physicalClassRule,
+  },
+  {
+    files: ["src/lib/**/*.{ts,tsx}", "src/db/**/*.{ts,tsx}"],
+    rules: restrictImports([noApp, noFeatures]),
+  },
+  {
+    files: ["src/features/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}", "src/sw/**/*.{ts,tsx}"],
+    rules: restrictImports([noApp, noCrossFeatureInternals]),
+  },
+  prettier,
+  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
 ]);
 
 export default eslintConfig;
