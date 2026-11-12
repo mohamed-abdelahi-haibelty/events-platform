@@ -1,0 +1,169 @@
+/**
+ * Typed, validated environment variables.
+ *
+ * - `publicEnv`: `NEXT_PUBLIC_*` values, safe on the server and in the browser.
+ * - `serverEnv`: server-only values. Reading it in the browser throws.
+ *
+ * `next.config.ts` imports this module, so `next dev` and `next build` stop with a
+ * readable message when a variable is missing or malformed.
+ *
+ * Variables for services that later tasks wire up are optional until that task makes
+ * them required; when present they are still validated. Do not use `@/` imports here:
+ * this file is loaded by `next.config.ts` outside the bundler.
+ */
+import { z } from "zod";
+
+/** Treat `KEY=` (empty string) in a .env file as "not set". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
+const postgresUrl = z.url({ protocol: /^postgres(ql)?$/, error: "must be a postgres:// URL" });
+const httpsOrLocalUrl = z.url({ protocol: /^https?$/, error: "must be an http(s) URL" });
+
+export const publicEnvSchema = z.object({
+  NEXT_PUBLIC_APP_URL: httpsOrLocalUrl,
+  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: optional(z.string().min(1)),
+  NEXT_PUBLIC_QR_PUBLIC_KEYS: optional(z.string().min(1)),
+  NEXT_PUBLIC_SENTRY_DSN: optional(httpsOrLocalUrl),
+  NEXT_PUBLIC_POSTHOG_KEY: optional(z.string().min(1)),
+  NEXT_PUBLIC_POSTHOG_HOST: optional(httpsOrLocalUrl),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(z.string().min(1)),
+});
+
+export const serverEnvSchema = z
+  .object({
+    APP_ENV: z.enum(["development", "test", "preview", "production"], {
+      error: "must be one of development, test, preview, production",
+    }),
+    // Set by Vercel on every deployment; absent locally.
+    VERCEL_GIT_COMMIT_SHA: optional(z.string().min(1)),
+
+    DATABASE_URL: optional(postgresUrl),
+    DATABASE_URL_UNPOOLED: optional(postgresUrl),
+    TEST_DATABASE_URL: optional(postgresUrl),
+
+    BETTER_AUTH_SECRET: optional(z.string().min(32, "must be at least 32 characters")),
+    BETTER_AUTH_URL: optional(httpsOrLocalUrl),
+
+    RESEND_API_KEY: optional(z.string().startsWith("re_", "must start with re_")),
+    EMAIL_FROM: optional(z.string().min(3)),
+    EMAIL_DAILY_LIMIT: optional(z.coerce.number().int().positive()),
+    EMAIL_ALLOWLIST: optional(
+      z
+        .string()
+        .transform((value) =>
+          value
+            .split(",")
+            .map((entry) => entry.trim())
+            .filter(Boolean),
+        )
+        .pipe(z.array(z.email())),
+    ),
+
+    CLOUDINARY_CLOUD_NAME: optional(z.string().min(1)),
+    CLOUDINARY_API_KEY: optional(z.string().min(1)),
+    CLOUDINARY_API_SECRET: optional(z.string().min(1)),
+
+    QR_SIGNING_PRIVATE_KEY: optional(z.string().min(1)),
+    QR_SIGNING_KEY_ID: optional(z.string().min(1)),
+
+    SENTRY_DSN: optional(httpsOrLocalUrl),
+    SENTRY_AUTH_TOKEN: optional(z.string().min(1)),
+    SENTRY_ORG: optional(z.string().min(1)),
+    SENTRY_PROJECT: optional(z.string().min(1)),
+
+    TURNSTILE_SECRET_KEY: optional(z.string().min(1)),
+    CRON_SECRET: optional(z.string().min(16, "must be at least 16 characters")),
+
+    E2E_TEST_MODE: optional(
+      z.enum(["true", "false"], { error: "must be true or false" }).transform((v) => v === "true"),
+    ),
+  })
+  .refine((env) => !(env.APP_ENV === "production" && env.E2E_TEST_MODE === true), {
+    path: ["E2E_TEST_MODE"],
+    error: "must never be enabled in production",
+  });
+
+export type PublicEnv = z.infer<typeof publicEnvSchema>;
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+export class EnvError extends Error {
+  override name = "EnvError";
+}
+
+type Source = Record<string, string | undefined>;
+
+type ParseResult<T> = { ok: true; data: T } | { ok: false; problems: string[] };
+
+function parseSource<T extends z.ZodType>(schema: T, source: Source): ParseResult<z.infer<T>> {
+  const result = schema.safeParse(source);
+  if (result.success) return { ok: true, data: result.data };
+
+  // Only variable names and rule messages are reported, never values (they may be secrets).
+  const problems = result.error.issues.map((issue) => {
+    const name = issue.path.join(".") || "(root)";
+    const key = issue.path[0];
+    const isMissing = typeof key === "string" && (source[key] ?? "") === "";
+    return `  - ${name}: ${isMissing ? "is required but not set" : issue.message}`;
+  });
+  return { ok: false, problems };
+}
+
+function toEnvError(problems: string[]): EnvError {
+  return new EnvError(
+    `Invalid environment variables:\n${problems.join("\n")}\n` +
+      "See .env.example for the full list.",
+  );
+}
+
+function parseOrThrow<T extends z.ZodType>(schema: T, source: Source): z.infer<T> {
+  const result = parseSource(schema, source);
+  if (!result.ok) throw toEnvError(result.problems);
+  return result.data;
+}
+
+export function parsePublicEnv(source: Source): PublicEnv {
+  return parseOrThrow(publicEnvSchema, source);
+}
+
+export function parseServerEnv(source: Source): ServerEnv {
+  return parseOrThrow(serverEnvSchema, source);
+}
+
+const isServer = typeof window === "undefined";
+
+// Each NEXT_PUBLIC_ variable is referenced literally so Next.js inlines it into the
+// browser bundle; `process.env` cannot be enumerated in the browser.
+const publicResult = parseSource(publicEnvSchema, {
+  NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+  NEXT_PUBLIC_QR_PUBLIC_KEYS: process.env.NEXT_PUBLIC_QR_PUBLIC_KEYS,
+  NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
+  NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+});
+const serverResult = isServer ? parseSource(serverEnvSchema, process.env) : null;
+
+// Report every problem at once, so one run lists everything that needs fixing.
+const problems = [
+  ...(publicResult.ok ? [] : publicResult.problems),
+  ...(serverResult && !serverResult.ok ? serverResult.problems : []),
+];
+if (!publicResult.ok || (serverResult && !serverResult.ok)) throw toEnvError(problems);
+
+export const publicEnv: PublicEnv = publicResult.data;
+
+export const serverEnv: ServerEnv =
+  serverResult?.ok === true
+    ? serverResult.data
+    : new Proxy({} as ServerEnv, {
+        get() {
+          throw new EnvError("serverEnv was read in the browser. Use publicEnv instead.");
+        },
+      });
+
+/** Build metadata inlined by `next.config.ts` (`env.APP_COMMIT_SHA`). Not a secret. */
+export const buildInfo = {
+  commitSha: process.env.APP_COMMIT_SHA ?? "unknown",
+} as const;

@@ -1,0 +1,21 @@
+/**
+ * Product-wide constants. Never hardcode these values elsewhere.
+ * Secrets and deployment-specific values live in `env.ts`, not here.
+ */
+
+/** Product name. Open question 1 in the progress tracker; this is the recorded default. */
+export const APP_NAME = "Events Platform";
+
+export const LOCALES = ["fr", "ar", "en"] as const;
+export type Locale = (typeof LOCALES)[number];
+
+export const DEFAULT_LOCALE: Locale = "fr";
+
+/** Locales written right-to-left. */
+export const RTL_LOCALES: readonly Locale[] = ["ar"];
+
+/** IANA time zone used when an event does not specify one. Dates are stored in UTC. */
+export const DEFAULT_TIME_ZONE = "Africa/Nouakchott";
+
+/** ISO 3166-1 alpha-2 country used as the default for phone numbers and addresses. */
+export const DEFAULT_COUNTRY_CODE = "MR";

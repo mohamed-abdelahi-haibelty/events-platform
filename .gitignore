@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# spec kit and design export stay local (owner decision, Task 001)
+/context/
+/tasks/
+/design/
