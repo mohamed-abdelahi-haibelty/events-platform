@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { z } from "zod";
 
-import * as schema from "@/db/schema/app-meta";
+import { schema } from "@/db/schema";
 
 export function getTestDatabaseUrl(): string {
   const parsed = z.url({ protocol: /^postgres(ql)?$/ }).safeParse(process.env.TEST_DATABASE_URL);

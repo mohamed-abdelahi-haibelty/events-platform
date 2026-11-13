@@ -6,6 +6,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import type { TestProject } from "vitest/node";
 
+import { ensureTestMailbox } from "../src/db/test-support/test-mailbox";
 import { createTestDatabase, getTestDatabaseUrl } from "./helpers/db";
 
 declare module "vitest" {
@@ -37,6 +38,7 @@ export default async function setup(project: TestProject) {
     try {
       // Once per run in a genuinely empty database, including public-qualified SQL.
       await migrate(database.db, { migrationsFolder: "./src/db/migrations" });
+      await ensureTestMailbox(database.db);
     } finally {
       await database.close();
     }

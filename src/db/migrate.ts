@@ -5,6 +5,7 @@ import { Pool } from "pg";
 
 import { getMigrationUrl } from "./migration-url";
 import { withMigrationLock } from "./migration-lock";
+import { ensureTestMailbox, hasTestMailbox } from "./test-support/test-mailbox";
 
 async function main() {
   const pool = new Pool({
@@ -14,7 +15,11 @@ async function main() {
     statement_timeout: 60_000,
   });
   try {
-    await withMigrationLock(pool, (db) => migrate(db, { migrationsFolder: "./src/db/migrations" }));
+    await withMigrationLock(pool, async (db) => {
+      await migrate(db, { migrationsFolder: "./src/db/migrations" });
+      // Outside production only: the table e2e runs read verification codes from.
+      if (hasTestMailbox(process.env.APP_ENV)) await ensureTestMailbox(db);
+    });
     console.info("Database migrations applied.");
   } finally {
     await pool.end();

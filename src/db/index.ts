@@ -7,7 +7,7 @@ import { Pool } from "pg";
 import { DATABASE_POOL } from "@/lib/config";
 import { serverEnv } from "@/lib/env";
 
-import * as schema from "./schema/app-meta";
+import { schema } from "./schema";
 
 function createDatabase() {
   if (!serverEnv.DATABASE_URL) throw new Error("DATABASE_URL is required for database access.");
