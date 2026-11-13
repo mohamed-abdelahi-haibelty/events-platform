@@ -88,7 +88,7 @@ for (const locale of ["fr", "ar"] as const) {
   });
 }
 
-test("early browser errors are delivered once and redacted before transmission", async ({
+test("early browser errors are delivered once, scrubbed and network noise filtered", async ({
   page,
 }) => {
   const { errors } = await prepare(page);
@@ -110,6 +110,24 @@ test("early browser errors are delivered once and redacted before transmission",
   for (const value of ["Sara", "sara@example.com", "+22212345678", "secret", '"request":']) {
     expect(errors[0]).not.toContain(value);
   }
+  await page.evaluate(() => {
+    for (const message of [
+      "Failed to fetch",
+      "Load failed",
+      "NetworkError when attempting to fetch resource.",
+    ]) {
+      setTimeout(() => {
+        throw new TypeError(message);
+      }, 0);
+    }
+    setTimeout(() => {
+      throw new ReferenceError("unexpected browser failure");
+    }, 0);
+  });
+  await expect
+    .poll(() => errors.filter((body) => body.includes('"type":"ReferenceError"')).length)
+    .toBe(1);
+  expect(errors).toHaveLength(2);
 });
 
 test("Do Not Track prevents every analytics request", async ({ page }) => {
