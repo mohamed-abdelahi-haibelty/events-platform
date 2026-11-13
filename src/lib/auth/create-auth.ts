@@ -1,0 +1,66 @@
+import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { betterAuth } from "better-auth";
+import { nextCookies } from "better-auth/next-js";
+import { admin } from "better-auth/plugins/admin";
+import { emailOTP } from "better-auth/plugins/email-otp";
+import { v7 as uuidv7 } from "uuid";
+
+import type { Database } from "@/db";
+import { APP_NAME, AUTH, DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/config";
+
+export type AuthOptions = {
+  secret: string;
+  baseURL: string;
+  sendCode: (email: string, code: string, locale: Locale) => Promise<void>;
+};
+
+/** Shared by runtime, schema generation and integration tests. */
+export function createAuth(db: Database, options: AuthOptions) {
+  const secure = new URL(options.baseURL).protocol === "https:";
+  return betterAuth({
+    appName: APP_NAME,
+    secret: options.secret,
+    baseURL: options.baseURL,
+    trustedOrigins: [new URL(options.baseURL).origin],
+    database: drizzleAdapter(db, { provider: "pg", transaction: true }),
+    // Library diagnostics can contain credentials or request data; use the app boundary.
+    logger: { disabled: true },
+    emailAndPassword: { enabled: false },
+    user: {
+      additionalFields: {
+        sessionsRevokedAt: { type: "date", required: false, input: false },
+      },
+    },
+    session: {
+      expiresIn: AUTH.sessionSeconds,
+      updateAge: AUTH.sessionUpdateSeconds,
+      cookieCache: { enabled: true, maxAge: AUTH.cacheSeconds, strategy: "jwe" },
+    },
+    rateLimit: { enabled: true, storage: "database", window: 60, max: 100 },
+    advanced: {
+      database: { generateId: () => uuidv7() },
+      useSecureCookies: secure,
+      cookies: {
+        session_token: { name: secure ? "__Host-hec.session_token" : "hec.session_token" },
+        session_data: { name: secure ? "__Host-hec.session_data" : "hec.session_data" },
+      },
+      defaultCookieAttributes: { httpOnly: true, sameSite: "lax", path: "/", secure },
+    },
+    plugins: [
+      emailOTP({
+        otpLength: AUTH.codeLength,
+        expiresIn: AUTH.codeSeconds,
+        allowedAttempts: AUTH.codeAttempts,
+        storeOTP: "hashed",
+        async sendVerificationOTP({ email, otp }, ctx) {
+          const requested = ctx?.headers?.get("x-auth-locale");
+          const locale = LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE;
+          await options.sendCode(email, otp, locale);
+        },
+      }),
+      admin({ defaultRole: "user", adminRoles: ["admin"], bannedUserMessage: "ACCOUNT_SUSPENDED" }),
+      nextCookies(),
+    ],
+  });
+}
+export type Auth = ReturnType<typeof createAuth>;

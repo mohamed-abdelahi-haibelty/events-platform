@@ -15,6 +15,13 @@
       "when": 1794566392998,
       "tag": "0001_email-outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794576493809,
+      "tag": "0002_icy_mikhail_rasputin",
+      "breakpoints": true
     }
   ]
 }
