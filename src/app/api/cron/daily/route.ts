@@ -3,7 +3,6 @@ import { connection } from "next/server";
 
 import { isCronAuthorized } from "@/lib/authz/cron";
 import { DEFAULT_LOCALE } from "@/lib/config";
-import { runDailyCron } from "@/lib/cron/daily";
 import { serverEnv } from "@/lib/env";
 import { errorResponse } from "@/lib/errors/http";
 import { loadMessages } from "@/lib/i18n/messages";
@@ -22,6 +21,8 @@ export async function GET(request: Request) {
     });
     return errorResponse("UNAUTHENTICATED", t("UNAUTHENTICATED"));
   }
+  // Loaded only once authorised: builds and refused calls never load the database client.
+  const { runDailyCron } = await import("@/lib/cron/daily");
   const result = await runDailyCron();
   return Response.json(result, {
     status: result.ok ? 200 : 500,
