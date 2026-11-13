@@ -54,4 +54,4 @@ export const domains = taxonomyTable("domains");
 export const eventTypes = taxonomyTable("event_types");
 export const cities = taxonomyTable("cities");
 
-export type TaxonomyTable = typeof domains;
+export type TaxonomyTable = typeof domains | typeof eventTypes | typeof cities;
