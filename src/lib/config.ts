@@ -88,3 +88,9 @@ export const AUTH = {
   retentionSeconds: 2 * 24 * 60 * 60,
   purgeBatchSize: 1000,
 } as const;
+
+/**
+ * Reference lists (domains, event types, cities). Each list is read in full and cached,
+ * so the bound keeps a cached read small; the seeded lists hold fewer than 20 entries.
+ */
+export const TAXONOMY = { maxEntriesPerList: 500 } as const;
