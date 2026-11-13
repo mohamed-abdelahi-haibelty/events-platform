@@ -4,7 +4,7 @@ import { setErrorReporter } from "../errors/report";
 import { routeContext } from "./route";
 
 /** withScope isolates user context between concurrent server requests. */
-export function installErrorReporter(): void {
+export function installErrorReporter(afterCapture?: () => void): void {
   setErrorReporter((error, context) => {
     Sentry.withScope((scope) => {
       const route = routeContext(
@@ -19,6 +19,7 @@ export function installErrorReporter(): void {
       });
       scope.setUser(context.userId ? { id: context.userId } : null);
       Sentry.captureException(error);
+      afterCapture?.();
     });
   });
 }

@@ -13,7 +13,7 @@ else. The repository and deployment keep the technical name `events-platform`.
 > navigation, loading skeleton and error page; unknown addresses get a translated 404.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
 > Error reports use Sentry with outbound data minimisation. Deferred PostHog analytics
-> records manual page views and sampled performance metrics. Live verification is in progress.
+> records manual page views and sampled performance metrics.
 > Signed-in areas show "sign-in required" until authentication lands. It serves a
 > placeholder home page, information-page placeholders and a health endpoint.
 > This README is kept up to date as features land.

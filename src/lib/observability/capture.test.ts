@@ -30,7 +30,8 @@ describe("Sentry SDK capture pipeline", () => {
       }),
     });
     expect(Sentry.getClient()?.getDataCollectionOptions().userInfo).toBe(false);
-    installErrorReporter();
+    const keepDeliveryAlive = vi.fn();
+    installErrorReporter(keepDeliveryAlive);
     reportError(new Error("Sara sara@example.com +22212345678 token=secret"), {
       route: "/fr/profil?token=secret",
       locale: "fr",
@@ -55,6 +56,7 @@ describe("Sentry SDK capture pipeline", () => {
       },
     );
     await Sentry.flush(2000);
+    expect(keepDeliveryAlive).toHaveBeenCalledTimes(1);
     const json = JSON.stringify(envelopes);
     expect(json).toContain('"release":"' + "a".repeat(40) + '"');
     expect(json).toContain('"route":"/profile"');

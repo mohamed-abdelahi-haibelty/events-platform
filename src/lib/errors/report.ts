@@ -17,20 +17,28 @@ export type ErrorContext = {
 };
 
 type Reporter = (error: unknown, context: ErrorContext) => void;
-let reporter: Reporter | undefined;
-const pending: { error: unknown; context: ErrorContext }[] = [];
-const reported = new WeakSet<object>();
+type ReportingState = {
+  reporter?: Reporter;
+  pending: { error: unknown; context: ErrorContext }[];
+  reported: WeakSet<object>;
+};
+// Instrumentation and route/action bundles can instantiate this module separately.
+// Only the adapter and bounded delivery buffer are shared; captures scope their user.
+const runtime = globalThis as typeof globalThis & {
+  __eventsPlatformErrorReporting?: ReportingState;
+};
+const state = (runtime.__eventsPlatformErrorReporting ??= { pending: [], reported: new WeakSet() });
 const MAX_PENDING_ERRORS = 20;
 
 /** Installed by the runtime SDK; keeps that dependency out of the initial browser bundle. */
 export function setErrorReporter(next: Reporter): void {
-  reporter = next;
-  for (const { error, context } of pending.splice(0)) deliver(error, context);
+  state.reporter = next;
+  for (const { error, context } of state.pending.splice(0)) deliver(error, context);
 }
 
 function deliver(error: unknown, context: ErrorContext): void {
   try {
-    reporter?.(error, context);
+    state.reporter?.(error, context);
   } catch {
     // Monitoring must never prevent recovery or mask the original failure.
     logger.warn("error_reporting_unavailable");
@@ -41,8 +49,8 @@ function deliver(error: unknown, context: ErrorContext): void {
 export function reportError(error: unknown, context: ErrorContext = {}): void {
   if (error instanceof AppError) return;
   if (typeof error === "object" && error !== null) {
-    if (reported.has(error)) return;
-    reported.add(error);
+    if (state.reported.has(error)) return;
+    state.reported.add(error);
     // Next has already captured server render failures in onRequestError. The client
     // boundary receives only a digest; a second report cannot add a useful stack.
     if (typeof window !== "undefined" && "digest" in error && error.digest) return;
@@ -57,6 +65,6 @@ export function reportError(error: unknown, context: ErrorContext = {}): void {
     locale: context.locale,
     role: context.role,
   });
-  if (reporter) deliver(error, context);
-  else if (pending.length < MAX_PENDING_ERRORS) pending.push({ error, context });
+  if (state.reporter) deliver(error, context);
+  else if (state.pending.length < MAX_PENDING_ERRORS) state.pending.push({ error, context });
 }

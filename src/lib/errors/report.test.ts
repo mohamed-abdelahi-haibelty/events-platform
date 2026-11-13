@@ -1,6 +1,22 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+beforeEach(() => {
+  Reflect.deleteProperty(globalThis, "__eventsPlatformErrorReporting");
+});
 
 describe("reportError", () => {
+  it("shares the runtime adapter across independently bundled module instances", async () => {
+    vi.resetModules();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const first = await import("./report");
+    const capture = vi.fn();
+    first.setErrorReporter(capture);
+    vi.resetModules();
+    const second = await import("./report");
+    const error = new Error("action bundle failure");
+    second.reportError(error, { boundary: "action" });
+    expect(capture).toHaveBeenCalledExactlyOnceWith(error, { boundary: "action" });
+  });
   it("queues early errors and reports the same object only once", async () => {
     vi.resetModules();
     vi.spyOn(console, "error").mockImplementation(() => {});

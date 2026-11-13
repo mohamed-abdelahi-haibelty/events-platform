@@ -9,15 +9,17 @@ load/interaction/idle. A small bootstrap buffers early errors; reportError dedup
 error objects and scopes each user context. Traces are disabled within the 5% ceiling.
 Messages are fully redacted because arbitrary names and tokens cannot reliably be
 recognised with patterns. Source-map frames, release and operational tags carry the
-debugging context. SDK user-info collection and provider-side IP storage are disabled.
+debugging context. Native Turbopack debug IDs plus the dedicated Sentry CLI upload
+preserve indexed source maps. The SDK build uploader adds a registration line without
+shifting indexed-map sections; live verification caught its invalid locations. SDK user-info collection and provider-side IP storage are disabled.
 
 PostHog uses the deferred slim SDK, direct ingestion, memory-only anonymous identifiers,
 manual page views and a strict event-schema registry. The final outbound allowlist
 removes automatic SDK metadata. DNT is enforced before loading and capture. Server
 capture posts from after() with a bounded timeout; it adds no ingestion function.
 Web Vitals are sampled once per document at 10%. Real SDK browser tests run with
-intercepted synthetic endpoints in CI. The enabled build added 926 bytes of initial
-compressed scripts in the first measurement; the SDKs and schemas load separately.
+intercepted synthetic endpoints in CI. The enabled build added about 3.5 kB of initial
+compressed scripts in measurement; the SDKs and schemas load separately.
 
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.

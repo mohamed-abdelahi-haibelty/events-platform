@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { waitUntil } from "@vercel/functions";
 
 import { buildInfo, serverEnv } from "./lib/env";
 import { installErrorReporter } from "./lib/observability/capture";
@@ -10,4 +11,4 @@ Sentry.init({
   environment: serverEnv.APP_ENV,
   release: buildInfo.commitSha,
 });
-installErrorReporter();
+installErrorReporter(() => waitUntil(Sentry.flush(2000)));

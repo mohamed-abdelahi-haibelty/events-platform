@@ -63,8 +63,8 @@ never imports from `features` or `app`.
 - Observability: Sentry server/edge hooks and a deferred browser SDK; outbound
   allowlists, expected-error filtering, source-map upload, release/environment tags.
   PostHog loads after interaction/idle for manual views and 10% sampled Web Vitals;
-  schema-validated events, DNT and after-response server capture. Live service
-  verification is in progress. See [observability](observability.md).
+  schema-validated events, DNT and after-response server capture. See
+  [observability](observability.md).
 
 - App shell: a layout per area (public, account, organizer, admin, scanner) with the
   mobile bottom bar or desktop top bar / sidebar, a skip link, a footer on public pages,

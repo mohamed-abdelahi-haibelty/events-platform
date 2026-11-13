@@ -1,7 +1,7 @@
 # Observability
 
-Sentry and PostHog adapters are implemented. Provider verification is in progress;
-local tests alone do not prove live delivery.
+Unexpected errors are captured in Sentry; manual page views and sampled performance
+metrics are captured in PostHog. Both integrations minimise the data they send.
 
 ## Error capture
 
@@ -10,6 +10,8 @@ when `SENTRY_DSN` is set. Its `onRequestError` captures framework failures with 
 route template. `src/instrumentation-client.ts` buffers early browser errors and loads
 the browser SDK after the load event, on interaction or idle. The existing boundaries
 use `reportError`, which deduplicates error objects and isolates SDK failures from recovery.
+The adapter is shared across independently bundled modules; server captures extend
+the request lifetime with a bounded flush. User context is still scoped per capture.
 
 `reportError(error, { route, locale, role, action, userId, boundary })` accepts operational
 context. Role means the platform role (`anonymous`, `user`, `admin`); organizer and
@@ -45,22 +47,27 @@ Vercel environment settings, never commit their values:
 - `SENTRY_ORG`, `SENTRY_PROJECT`: project slugs for source-map upload.
 - `SENTRY_AUTH_TOKEN`: build-time source-map/release credential; never public.
 
-The Next.js build wrapper uploads source maps when the token exists, assigns the full
-commit SHA as the release and deletes uploaded browser maps. It reports upload failure
+The Next.js compile hook uploads native Turbopack maps with Sentry CLI 3.8.2, assigns
+the full commit SHA as the release and deletes uploaded browser maps. The SDK build
+uploader is disabled because its extra ID injection shifts indexed-map locations.
+The dedicated uploader rewrites and validates maps without modifying bundles. It reports upload failure
 as a build failure. No analytics tunnel or monitoring rewrite is configured.
 `NEXT_PUBLIC_APP_ENV` is derived from validated `APP_ENV` by the build; do not set it
 separately. Local development and test environments do not initialise telemetry.
+Vercel preview/production builds refuse missing capture or source-map settings, so
+a deployment cannot silently ship with monitoring disabled.
 
 In Sentry Issues, filter by `environment:production`, release SHA and route tag.
 Verify both browser and server frames against the original source on a preview before
 enabling production. Use synthetic data only, remove temporary triggers, then verify
 that a synthetic email appears as `[redacted]` and no request data remains.
 
-## Verification status
+## Operational verification
 
 Local privacy, route and reporter tests cover filtering, outbound field minimisation,
-queueing, deduplication and SDK failure isolation. Live preview delivery, source-map
-symbolication, production alert email and uptime checks still need service access.
+queueing, deduplication and SDK failure isolation. Verify live delivery and source
+frames after changing SDK versions or build tooling; verify notification routing after
+changing alerts. Local tests do not prove provider receipt or email delivery.
 
 ## Product analytics and adding events
 
