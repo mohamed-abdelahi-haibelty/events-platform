@@ -1,0 +1,42 @@
+import "server-only";
+import { AUTH } from "@/lib/config";
+import { serverEnv } from "@/lib/env";
+import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
+
+/** Vercel owns this header; an absent address shares a restrictive fallback bucket. */
+function clientAddress(headers: Headers) {
+  return (
+    headers
+      .get(process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : "x-forwarded-for")
+      ?.split(",")[0]
+      ?.trim() || "unknown"
+  );
+}
+export async function allowCodeRequest(email: string, headers: Headers) {
+  const { db } = await import("@/db");
+  const secret = serverEnv.BETTER_AUTH_SECRET;
+  if (!secret) throw new Error("Authentication secret is required");
+  // IP first: random email addresses cannot create unbounded per-email rows.
+  const ip = await consumeRateLimit(
+    db,
+    rateLimitKey("otp-ip", clientAddress(headers), secret),
+    AUTH.ipRequestsPerHour,
+    3600,
+  );
+  if (!ip.allowed) return false;
+  const cooldown = await consumeRateLimit(
+    db,
+    rateLimitKey("otp-cooldown", email, secret),
+    1,
+    AUTH.resendSeconds,
+  );
+  if (!cooldown.allowed) return false;
+  return (
+    await consumeRateLimit(
+      db,
+      rateLimitKey("otp-email", email, secret),
+      AUTH.emailRequestsPerHour,
+      3600,
+    )
+  ).allowed;
+}

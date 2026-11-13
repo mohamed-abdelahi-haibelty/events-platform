@@ -6,15 +6,16 @@ import { db } from "@/db";
 import { AUTH } from "@/lib/config";
 import { serverEnv } from "@/lib/env";
 
+import { getAuthBaseURL } from "./base-url";
 import { createAuth } from "./create-auth";
 
-if (!serverEnv.BETTER_AUTH_SECRET || !serverEnv.BETTER_AUTH_URL) {
+if (!serverEnv.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET and BETTER_AUTH_URL are required for authentication.");
 }
 
 export const auth = createAuth(db, {
   secret: serverEnv.BETTER_AUTH_SECRET,
-  baseURL: serverEnv.BETTER_AUTH_URL,
+  baseURL: getAuthBaseURL(),
   async sendCode(email, code, locale) {
     const { sendNow } = await import("@/lib/email/send-now");
     const result = await sendNow(

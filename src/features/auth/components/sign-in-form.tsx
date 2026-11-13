@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics/track";
 import { AUTH, type Locale } from "@/lib/config";
-import { getPathname } from "@/lib/i18n/navigation";
+import { Turnstile } from "./turnstile";
 
 import { requestCodeAction, verifyCodeAction } from "../actions";
 import { requestCodeSchema, verifyCodeSchema } from "../schemas";
@@ -28,10 +28,20 @@ export type SignInLabels = {
   changeEmail: string;
 };
 
-export function SignInForm({ labels }: { labels: SignInLabels }) {
+export function SignInForm({
+  labels,
+  siteKey,
+  next,
+}: {
+  labels: SignInLabels;
+  siteKey: string;
+  next: string;
+}) {
   const locale = useLocale() as Locale;
   const format = useFormatter();
   const [email, setEmail] = useState<string>();
+  const [token, setToken] = useState("");
+  const [challenge, setChallenge] = useState(0);
   const [remaining, setRemaining] = useState(0);
   const started = useRef(false);
   useEffect(() => {
@@ -41,7 +51,12 @@ export function SignInForm({ labels }: { labels: SignInLabels }) {
   }, [remaining]);
   const request = useActionForm({
     schema: requestCodeSchema,
-    action: requestCodeAction,
+    action: async (input, locale) => {
+      const result = await requestCodeAction(input, locale);
+      setToken("");
+      setChallenge((value) => value + 1);
+      return result;
+    },
     onSuccess(data) {
       setEmail(data.email);
       setRemaining(AUTH.resendSeconds);
@@ -51,9 +66,7 @@ export function SignInForm({ labels }: { labels: SignInLabels }) {
     schema: verifyCodeSchema,
     action: verifyCodeAction,
     onSuccess(data) {
-      window.location.replace(
-        getPathname({ locale, href: data.isNewUser ? "/welcome" : "/profile" }),
-      );
+      window.location.replace(data.destination);
     },
   });
   return (
@@ -82,8 +95,14 @@ export function SignInForm({ labels }: { labels: SignInLabels }) {
         <p {...request.errorProps("email")} className="text-small text-destructive">
           {request.fieldError("email")}
         </p>
+        <input type="hidden" name="turnstileToken" value={token} />
+        <Turnstile key={challenge} siteKey={siteKey} locale={locale} onToken={setToken} />
         <FormAlert message={request.formError} />
-        <Button {...request.submitProps} disabled={request.pending || remaining > 0} size="md">
+        <Button
+          {...request.submitProps}
+          disabled={request.pending || remaining > 0 || !token}
+          size="md"
+        >
           {request.pending
             ? labels.sending
             : email
@@ -98,6 +117,7 @@ export function SignInForm({ labels }: { labels: SignInLabels }) {
           <h2 className="font-display text-h3 font-extrabold">{labels.codeTitle}</h2>
           <p className="text-small text-muted-foreground">{labels.sent}</p>
           <input type="hidden" name="email" value={email} />
+          <input type="hidden" name="next" value={next} />
           <label {...verify.labelProps("code")} className="text-small font-semibold">
             {labels.code}
           </label>

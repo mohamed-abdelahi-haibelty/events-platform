@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+import { z } from "zod";
+import { publicEnv, serverEnv } from "@/lib/env";
+import { TURNSTILE_TEST_SITE_KEY } from "@/lib/auth/turnstile";
 import { getTranslations } from "next-intl/server";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
@@ -7,7 +11,19 @@ export async function generateMetadata() {
   const t = await getTranslations("auth");
   return { title: t("title"), robots: { index: false, follow: false } };
 }
-export default async function SignInPage() {
+export default function SignInPage(props: PageProps<"/[locale]/sign-in">) {
+  return (
+    <Suspense>
+      <SignInScreen {...props} />
+    </Suspense>
+  );
+}
+async function SignInScreen({ searchParams }: PageProps<"/[locale]/sign-in">) {
+  const query = z.object({ next: z.string().max(2048).optional() }).safeParse(await searchParams);
+  const next = query.success ? (query.data.next ?? "") : "";
+  const siteKey =
+    publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ??
+    (serverEnv.APP_ENV === "production" ? "" : TURNSTILE_TEST_SITE_KEY);
   const t = await getTranslations("auth");
   return (
     <div className="flex flex-col gap-3">
@@ -17,6 +33,8 @@ export default async function SignInPage() {
       </div>
       <FormMessagesProvider>
         <SignInForm
+          siteKey={siteKey}
+          next={next}
           labels={{
             email: t("email"),
             send: t("send"),

@@ -99,7 +99,8 @@
     "ORGANIZER_NOT_APPROVED": "Votre espace organisateur n'est pas encore validé.",
     "CONFLICT": "Ces informations ont changé entre-temps. Rechargez la page et réessayez.",
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
-    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté."
+    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté.",
+    "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez."
   },
   "signInRequired": {
     "message": "Connectez-vous pour accéder à cet espace."

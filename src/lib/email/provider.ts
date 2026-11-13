@@ -43,7 +43,7 @@ export function selectTransportKind(env: EmailEnv): "resend" | "test-mailbox" {
 
 /** Preview never emails anyone outside `EMAIL_ALLOWLIST`; such sends are "suppressed". */
 export function isRecipientAllowed(env: EmailEnv, to: string): boolean {
-  if (env.APP_ENV !== "preview") return true;
+  if (env.APP_ENV !== "preview" || env.E2E_TEST_MODE === true) return true;
   const recipient = to.trim().toLowerCase();
   return (env.EMAIL_ALLOWLIST ?? []).some((entry) => entry.toLowerCase() === recipient);
 }

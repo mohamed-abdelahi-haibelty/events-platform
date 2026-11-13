@@ -8,7 +8,7 @@ import { testMailbox } from "../../../src/db/test-support/test-mailbox";
 /** Direct test-runner access only. No browser/server endpoint ever exposes codes. */
 export async function readSignInCode(email: string) {
   if (
-    (process.env.BASE_URL && !["1", "true"].includes(process.env.E2E_TEST_MODE ?? "")) ||
+    !["1", "true"].includes(process.env.E2E_TEST_MODE ?? "") ||
     process.env.APP_ENV === "production"
   ) {
     throw new Error("The mailbox helper requires non-production E2E_TEST_MODE=1");

@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+if (!process.env.BASE_URL) process.env.E2E_TEST_MODE = "1";
 
 // `localhost`, not 127.0.0.1: Next.js builds the URL of a localised-pathname rewrite
 // (`/fr/inscriptions` → `/fr/registrations`) with `localhost`, so a server bound to

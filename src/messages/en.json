@@ -99,7 +99,8 @@
     "ORGANIZER_NOT_APPROVED": "Your organizer workspace is not approved yet.",
     "CONFLICT": "This information changed in the meantime. Reload the page and try again.",
     "FILE_TOO_LARGE": "This file is too large.",
-    "FILE_TYPE_NOT_ALLOWED": "This type of file is not accepted."
+    "FILE_TYPE_NOT_ALLOWED": "This type of file is not accepted.",
+    "BOT_CHECK_FAILED": "Verification failed. Please try again."
   },
   "signInRequired": {
     "message": "Sign in to access this area."

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
@@ -15,6 +16,11 @@ async function main() {
     const db = drizzle(pool);
     await migrate(db, { migrationsFolder: "./src/db/migrations" });
     await ensureTestMailbox(db);
+    // This URL was validated as a disposable loopback _test database. Browser runs
+    // start with fresh fixtures; integration runs create separate databases.
+    await db.execute(
+      sql`truncate table "user", session, account, verification, rate_limit, rate_limits, email_daily_usage, test_mailbox cascade`,
+    );
   } finally {
     await pool.end();
   }

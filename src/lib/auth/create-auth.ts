@@ -36,7 +36,15 @@ export function createAuth(db: Database, options: AuthOptions) {
       updateAge: AUTH.sessionUpdateSeconds,
       cookieCache: { enabled: true, maxAge: AUTH.cacheSeconds, strategy: "jwe" },
     },
-    rateLimit: { enabled: true, storage: "database", window: 60, max: 100 },
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      window: 60,
+      max: 100,
+      customRules: {
+        "/email-otp/send-verification-otp": { window: 3600, max: AUTH.ipRequestsPerHour },
+      },
+    },
     advanced: {
       database: { generateId: () => uuidv7() },
       useSecureCookies: secure,
