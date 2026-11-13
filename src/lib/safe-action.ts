@@ -131,6 +131,7 @@ export function createSafeAction<Schema extends z.ZodType, Output>(
         userId,
         inputKeys: keysOf(input),
         requestId,
+        locale,
       });
       return failure("UNEXPECTED", locale);
     }

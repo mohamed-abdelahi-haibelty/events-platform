@@ -138,8 +138,11 @@ Log ids only. Keys that look like personal data or secrets are replaced by
 error message. Use `errorCode` rather than `code` for an error code field.
 
 `reportError(error, context)` (`src/lib/errors/report.ts`) is the single place
-unexpected errors are reported. For now it logs `unexpected_error`; error monitoring
-will replace its body without changing callers.
+unexpected errors are reported. It logs operational context without the error message
+or stack, deduplicates error objects, and sends to Sentry when its runtime adapter is
+configured. Early browser reports wait in a bounded queue while the SDK loads. Server
+render digests are reported by the server hook, rather than again by the client
+boundary. See [observability](observability.md) for the outbound privacy policy.
 
 ## Offline (Built)
 

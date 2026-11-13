@@ -12,6 +12,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > catalogues. Every area (public, account, organizer, admin, scanner) has its layout,
 > navigation, loading skeleton and error page; unknown addresses get a translated 404.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
+> Error reports have a Sentry adapter with outbound data minimisation; deployment
+> credentials and live verification are pending.
 > Signed-in areas show "sign-in required" until authentication lands. It serves a
 > placeholder home page, information-page placeholders and a health endpoint.
 > This README is kept up to date as features land.
@@ -22,25 +24,26 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [product](docs/product.md), [architecture](docs/architecture.md),
 [conventions](docs/conventions.md), [design system](docs/design-system.md),
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
-[error handling](docs/error-handling.md),
+[error handling](docs/error-handling.md), [observability](docs/observability.md),
 [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
 
-| Area       | Choice                                                                        |
-| ---------- | ----------------------------------------------------------------------------- |
-| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)          |
-| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner  |
-| Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar) |
-| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages             |
-| Language   | TypeScript 5.9 in strict mode                                                 |
-| Validation | Zod 4 (environment variables now; every external input as features are added) |
-| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle        |
-| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                    |
-| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)   |
-| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases            |
-| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot      |
+| Area       | Choice                                                                            |
+| ---------- | --------------------------------------------------------------------------------- |
+| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)              |
+| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner      |
+| Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar)     |
+| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages                 |
+| Language   | TypeScript 5.9 in strict mode                                                     |
+| Validation | Zod 4 (environment variables now; every external input as features are added)     |
+| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle            |
+| Monitoring | Sentry 11: deferred browser SDK, server/edge instrumentation, private source maps |
+| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                        |
+| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)       |
+| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases                |
+| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot          |
 
 ## Getting started
 

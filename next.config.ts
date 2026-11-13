@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -31,6 +32,7 @@ const nextConfig: NextConfig = {
       : [],
   env: {
     APP_COMMIT_SHA: resolveCommitSha(),
+    NEXT_PUBLIC_APP_ENV: serverEnv.APP_ENV,
     NEXT_PUBLIC_APP_URL:
       serverEnv.APP_ENV === "preview" && process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
@@ -54,4 +56,17 @@ const withNextIntl = createNextIntlPlugin({
   },
 });
 
-export default withNextIntl(nextConfig);
+export default withSentryConfig(withNextIntl(nextConfig), {
+  ...(serverEnv.SENTRY_ORG ? { org: serverEnv.SENTRY_ORG } : {}),
+  ...(serverEnv.SENTRY_PROJECT ? { project: serverEnv.SENTRY_PROJECT } : {}),
+  ...(serverEnv.SENTRY_AUTH_TOKEN ? { authToken: serverEnv.SENTRY_AUTH_TOKEN } : {}),
+  release: { name: resolveCommitSha() },
+  sourcemaps: {
+    disable: !serverEnv.SENTRY_AUTH_TOKEN,
+    deleteSourcemapsAfterUpload: true,
+  },
+  widenClientFileUpload: true,
+  telemetry: false,
+  silent: !process.env.CI,
+  bundleSizeOptimizations: { excludeDebugStatements: true, excludeTracing: true },
+});

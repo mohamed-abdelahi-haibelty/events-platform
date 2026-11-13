@@ -1,4 +1,5 @@
 import { logger } from "../logger";
+import { AppError } from "./app-error";
 
 /** What is known about an unexpected error. Ids and names only, never input values. */
 export type ErrorContext = {
@@ -10,13 +11,47 @@ export type ErrorContext = {
   requestId?: string;
   /** Where the error was caught: `segment` or `global` error boundary, `action`, `route`. */
   boundary?: "segment" | "global" | "action" | "route";
+  route?: string;
+  locale?: "fr" | "ar" | "en";
+  role?: "anonymous" | "user" | "admin";
 };
 
-/**
- * Reports an unexpected error (a bug or an outage) once, where it is caught. Expected
- * failures are results, not errors, and are never reported. For now the report is a
- * structured log line; error monitoring replaces this body without changing callers.
- */
+type Reporter = (error: unknown, context: ErrorContext) => void;
+let reporter: Reporter | undefined;
+const pending: { error: unknown; context: ErrorContext }[] = [];
+const reported = new WeakSet<object>();
+const MAX_PENDING_ERRORS = 20;
+
+/** Installed by the runtime SDK; keeps that dependency out of the initial browser bundle. */
+export function setErrorReporter(next: Reporter): void {
+  reporter = next;
+  for (const { error, context } of pending.splice(0)) deliver(error, context);
+}
+
+function deliver(error: unknown, context: ErrorContext): void {
+  try {
+    reporter?.(error, context);
+  } catch {
+    // Monitoring must never prevent recovery or mask the original failure.
+    logger.warn("error_reporting_unavailable");
+  }
+}
+
+/** Report each error object once, including React Strict Mode effect re-runs. */
 export function reportError(error: unknown, context: ErrorContext = {}): void {
-  logger.error("unexpected_error", { ...context, error });
+  if (error instanceof AppError) return;
+  if (typeof error === "object" && error !== null) {
+    if (reported.has(error)) return;
+    reported.add(error);
+    // Next has already captured server render failures in onRequestError. The client
+    // boundary receives only a digest; a second report cannot add a useful stack.
+    if (typeof window !== "undefined" && "digest" in error && error.digest) return;
+  }
+  logger.error("unexpected_error", {
+    ...context,
+    // Arbitrary messages/stacks can contain personal data; keep them out of stdout too.
+    errorType: error instanceof Error ? error.name : "Error",
+  });
+  if (reporter) deliver(error, context);
+  else if (pending.length < MAX_PENDING_ERRORS) pending.push({ error, context });
 }
