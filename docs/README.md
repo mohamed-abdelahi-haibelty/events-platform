@@ -13,6 +13,7 @@ root [README](../README.md) to get the app running, then read these in order.
 | [App shell](app-shell.md)           | Area layouts, navigation, loading, error and not-found pages, toasts   |
 | [Error handling](error-handling.md) | Error codes, results, safe Server Actions, forms, logging              |
 | [Observability](observability.md)   | Error capture, privacy, source maps and service verification           |
+| [Email](email.md)                   | Sending codes and queued email, budget, templates, cron, Resend setup  |
 | [Development](development.md)       | Day-to-day workflow: branches, commits, pull requests, environments    |
 | [Deployment](deployment.md)         | Preview databases, production delivery, rollback and environment setup |
 | [Decisions](decisions.md)           | Why key technical choices were made, newest first                      |

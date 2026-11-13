@@ -24,6 +24,36 @@ compressed scripts in measurement; the SDKs and schemas load separately.
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.
 
+## 2026-11-13: Email outbox with a leased claim and a counted budget
+
+Resend is called through its REST API with `fetch` rather than its SDK: one request
+type, an explicit timeout through `AbortSignal`, and full control over which errors are
+retried, with no extra runtime dependency. Templates use the `react-email` 6 package
+(components) and `@react-email/render`; the older `@react-email/components` package is
+marked unsupported on npm.
+
+`drainOutbox` claims rows with `FOR UPDATE SKIP LOCKED` in one `UPDATE … RETURNING` that
+also moves `send_after` five minutes ahead, and sends after that statement commits.
+Holding row locks across provider calls would hit the ten-second idle-transaction
+timeout and keep a connection busy; the lease frees the connection while still hiding
+the rows from other drains. A crash only delays a row until the lease ends, and Resend's
+idempotency key (`outbox-<id>`) stops a second delivery.
+
+The daily budget is a counter raised only by a conditional upsert up to a cap (the
+limit for codes, the limit minus a 30-send reserve for queued email), the same pattern
+as the capacity counter. Sends the provider certainly refused are given back; sends
+that timed out are kept, so the cap is never exceeded. The day is the UTC date because
+Resend's quota resets at midnight UTC.
+
+The `test_mailbox` table must not exist in production, but migrations run everywhere,
+so it is defined outside `src/db/schema/` and created idempotently by `pnpm db:migrate`
+only when `APP_ENV` is development, test or preview (and by the integration setup).
+Production's schema still changes only through committed Drizzle migrations.
+
+Until a domain is verified, the sender is Resend's test address, which delivers only to
+the account owner: preview's allow-list is that address and production cannot email
+participants yet (open product question on the domain).
+
 ## 2026-11-12: One error pipeline for actions, forms and boundaries
 
 Expected failures are codes, returned as values and translated on the server; the

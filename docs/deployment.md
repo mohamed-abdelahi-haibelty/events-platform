@@ -33,7 +33,8 @@ For a PR from this repository, `Preview deployment and smoke` then:
 Preview responses send `X-Robots-Tag: noindex, nofollow`. Their public app URL is the
 immutable deployment hostname supplied by Vercel. Previews are publicly accessible and
 contain no production application data; `noindex` is indexing policy, not authentication.
-Future services must use preview credentials and the email allow-list.
+Services use preview credentials; email from a preview goes only to `EMAIL_ALLOWLIST`
+(see [email](email.md)).
 
 A merge to `main` runs the same quality gates, then `Production deployment and smoke`:
 
@@ -56,7 +57,9 @@ Closing or merging a PR starts `Preview cleanup`. It checks out trusted `main`, 
 code from the closed PR, and deletes only the matching Neon preview branch and its
 branch-scoped database variables. Repeating cleanup is safe. Each deployment also sets
 or refreshes a seven-day Neon expiration as a backstop. An expired preview is recreated
-on its next deployment. Vercel's cron list is deliberately empty.
+on its next deployment. `vercel.json` declares one cron, `/api/cron/daily` at 03:00 UTC
+(see [email](email.md#daily-cron)); Vercel runs crons on production only, and preview
+needs no cleanup cron.
 
 ## Project and credentials
 
@@ -164,3 +167,13 @@ Keep `SENTRY_MANAGEMENT_TOKEN` and `POSTHOG_CLI_TOKEN` on the operator's machine
 they never belong in a deployment. The PostHog CLI can alternatively keep its own
 credentials under the operator's home directory. Direct ingestion avoids Vercel
 functions. See [observability](observability.md) for privacy, alerts and verification.
+
+## Email configuration
+
+Preview and production have their own send-only `RESEND_API_KEY` (Secret), `EMAIL_FROM`
+(Config) and `CRON_SECRET` (Secret); preview also has `EMAIL_ALLOWLIST` (Secret). Missing
+email values do not fail a build: queued email waits until they are set, and the cron
+route refuses every call without its secret. Keep `RESEND_MANAGEMENT_KEY` (full access:
+keys and domains) on the operator's machine only. Create or rotate a send-only key with
+the management key and pipe it straight into `vercel env add … --sensitive`, never
+through a shell argument or the terminal. See [email](email.md#configuration).

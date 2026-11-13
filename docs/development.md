@@ -90,8 +90,8 @@ Change these only deliberately, and say why in the pull request:
 
 | Environment | Source    | Database                   | Email                  | Status |
 | ----------- | --------- | -------------------------- | ---------------------- | ------ |
-| Development | local     | Neon `development` branch  | Console / test mailbox | Built  |
-| Test (CI)   | any PR    | Postgres service container | Not wired up           | Built  |
+| Development | local     | Neon `development` branch  | Test mailbox           | Built  |
+| Test (CI)   | any PR    | Postgres service container | Test mailbox           | Built  |
 | Preview     | PR branch | Neon `preview/<branch>`    | Allow-listed addresses | Built  |
 | Production  | `main`    | Neon `production` branch   | Real                   | Built  |
 

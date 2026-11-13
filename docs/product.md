@@ -96,4 +96,5 @@ apps.
 | French, Arabic (right-to-left) and English    | Built   |
 | App shell, error pages and error handling     | Built   |
 | Private error monitoring and manual analytics | Built   |
+| Email sending infrastructure (sign-in code)   | Built   |
 | Everything else listed on this page           | Planned |
