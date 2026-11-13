@@ -1,0 +1,220 @@
+# Email
+
+Status: **Built** (infrastructure and the sign-in code template). Feature emails
+(registration cards, reminders, workflow notices) are **Planned**; each feature adds its
+own template.
+
+Email is sent through [Resend](https://resend.com) and written with
+[React Email](https://react.email). Sending never blocks or fails a user's action, stays
+within the free plan's daily cap, and keeps verification codes ahead of everything else.
+Email is never the only path: anything we email (a card, for example) is also shown in
+the app.
+
+## Three ways an email leaves
+
+| Path                         | Used for                 | When it is sent                                        |
+| ---------------------------- | ------------------------ | ------------------------------------------------------ |
+| `sendNow()`                  | Verification codes only  | Immediately, in the request                            |
+| `enqueue()` + `kickOutbox()` | Everything else          | Right after the response (a few rows), budget allowing |
+| Daily cron                   | Whatever is still queued | Once a day (`/api/cron/daily`), budget allowing        |
+
+```ts
+// Verification code (sign-in): immediate, counted against the budget.
+const result = await sendNow("verification-code", email, { code, expiresInMinutes: 10 }, locale);
+// result.status: "sent" | "suppressed" | "budget_exhausted" | "failed"
+// "budget_exhausted" → answer EMAIL_DELAYED; never throw.
+
+// Any other email: inside the transaction of the action that causes it.
+await withTransaction(async (tx) => {
+  // …the registration itself…
+  // "registration-card" is an example: feature templates are added with their features.
+  await enqueue(tx, "registration-card", email, payload, {
+    locale,
+    priority: "card", // "card" | "notice" | "reminder"
+    dedupeKey: `card:${registrationId}`, // one email per purpose per person
+    sendAfter, // optional, e.g. a reminder date
+  });
+});
+kickOutbox(); // after the transaction: sends a few queued rows after the response
+```
+
+- `enqueue` writes to `email_outbox` with the caller's transaction: if the action rolls
+  back, no email exists. A repeated `dedupeKey` is ignored (`{ queued: false }`).
+- The payload is validated against the template's Zod schema when enqueued and again
+  when rendered.
+- `kickOutbox()` uses `after()`; it never delays or fails the response.
+
+Code lives in `src/lib/email/`:
+
+| File                    | Role                                                                   |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `provider.ts`           | Resend REST call (timeout, typed result), transport choice, allow-list |
+| `transport.ts`          | The transport for the current environment                              |
+| `test-mailbox.ts`       | Transport that stores email in `test_mailbox` (not production)         |
+| `budget.ts`, `retry.ts` | Pure rules: daily budget and code reserve; retry schedule              |
+| `usage.ts`              | Daily counter in `email_daily_usage` (conditional update)              |
+| `send-now.ts`           | `sendNow` for codes                                                    |
+| `outbox.ts`             | `enqueue` and `drainOutbox`                                            |
+| `kick.ts`               | `kickOutbox` (after-response sending)                                  |
+| `maintenance.ts`        | Purge and the admin numbers (`getEmailStats`)                          |
+| `templates/`            | Layout, templates, registry and `renderEmail`                          |
+
+## Daily budget and priority
+
+Resend's free plan allows 100 emails a day (quota resets at midnight UTC). The counter
+in `email_daily_usage` is keyed by UTC date and only ever raised by one conditional
+statement, so the limit holds under any concurrency.
+
+- The limit is `EMAIL_DAILY_LIMIT`, or 100 when unset (`EMAIL.defaultDailyLimit`).
+- 30 sends a day are reserved for verification codes (`EMAIL.codeReserve`): queued email
+  stops at 70, codes may continue to 100. Codes are never queued behind anything.
+- Queued email goes out by priority: cards (1), then workflow notices (2), then
+  reminders (3); within a priority, oldest first (`EMAIL_PRIORITY`).
+- A send the provider certainly refused is given back to the budget. After a timeout it
+  is kept, because the provider may have sent it.
+- Suppressed (preview) email does not use the budget.
+
+When the queue is delayed two days running, the plan is to move to Resend Pro; usage is
+visible through `getEmailStats()` (sent today, queued, age of the oldest queued email),
+which the admin dashboard will show.
+
+## Draining, retries and failures
+
+`drainOutbox({ limit })` sends due rows (`status = 'queued'`, `send_after <= now`):
+
+1. Works out how many queued sends today's budget still allows (minus the reserve).
+2. Claims that many rows, highest priority first, with `FOR UPDATE SKIP LOCKED`, and
+   moves their `send_after` five minutes ahead (a lease) while incrementing `attempts`.
+   Concurrent drains therefore pick different rows and never send one twice. If a
+   process dies mid-send, the row reappears after the lease; the provider's
+   idempotency key (`outbox-<id>`) prevents a second delivery.
+3. Renders each row in its locale and sends it.
+4. Settles each row: `sent`, retried later, or `failed`.
+
+| Outcome                                               | Kind      | What happens                                 |
+| ----------------------------------------------------- | --------- | -------------------------------------------- |
+| Timeout, network error, 5xx, 429 (rate or quota)      | retryable | Queued again after 1 min, 5 min, 30 min, 2 h |
+| 401 or a key problem (missing, restricted, suspended) | retryable | Same: a configuration problem is fixable     |
+| Missing `RESEND_API_KEY` / `EMAIL_FROM`               | retryable | Same (`not_configured`)                      |
+| Other 4xx (refused address, test-sender restriction)  | permanent | `failed` at once                             |
+| Unknown template or invalid payload                   | permanent | `failed` at once                             |
+| Fifth failed attempt                                  | —         | `failed`                                     |
+
+`last_error` stores a short reason code only (`timeout`, `http_503_service_unavailable`),
+never provider text, which can echo the recipient. A provider outage never throws into
+the caller; the rows simply stay queued.
+
+## Environments and transports
+
+| `APP_ENV` / mode      | Transport    | Recipients                                      |
+| --------------------- | ------------ | ----------------------------------------------- |
+| `development`, `test` | Test mailbox | Anyone (nothing leaves the database)            |
+| `E2E_TEST_MODE=true`  | Test mailbox | Anyone                                          |
+| `preview`             | Resend       | Only `EMAIL_ALLOWLIST`; others are `suppressed` |
+| `production`          | Resend       | Anyone                                          |
+
+The **test mailbox** is the `test_mailbox` table (`src/db/test-support/test-mailbox.ts`):
+recipient, template, subject, plain text and payload. End-to-end tests read sign-in
+codes from it. It exists only outside production: it is not part of `src/db/schema/`, so
+Drizzle migrations never create it. `pnpm db:migrate` creates it when `APP_ENV` is
+`development`, `test` or `preview`, and the integration test setup creates it in each
+disposable database. To read a code locally, open `pnpm db:studio` (or query
+`test_mailbox` ordered by `created_at desc`).
+
+## Templates
+
+Templates live in `src/lib/email/templates/` and are table-based React Email components,
+so Gmail, Outlook and Apple Mail render them alike. The shared `EmailLayout` follows the
+design reference `email-01-code`: logo row, one white tile, centred footer with links to
+the reminder settings and the privacy page.
+
+- **Locales and direction:** `<html>` and `<body>` both carry `lang` and `dir` (React
+  Email's `Body` defaults to `ltr`/`en`, so it must be set). Arabic reads right to left;
+  codes and other data stay left to right with `dir="ltr"` and Western digits.
+- **Text:** every string comes from the `email.*` namespace of the catalogues, read with
+  `createTranslator` and a literal namespace so `pnpm i18n:check` sees the keys.
+- **Plain text:** `renderEmail` produces the plain-text alternative from the HTML.
+- **Colours:** email clients cannot read CSS variables, so `templates/theme.ts` holds the
+  token values; `theme.test.ts` fails if they drift from `src/app/globals.css`.
+- **Images:** only the logo (`public/email/logo.png`, an absolute URL on the app domain).
+  Emails stay small: no other embedded images except, later, the QR code.
+
+### Adding a template
+
+1. Create `templates/<name>.tsx` with `defineTemplate({ payloadSchema, build })`: a Zod
+   schema for the payload and a `build` returning `{ subject, element }`, the element
+   wrapped in `EmailLayout`.
+2. Register it in `EMAIL_TEMPLATES` (`templates/index.ts`).
+3. Add `email.<name>.*` keys to `fr.json`, `ar.json` and `en.json`.
+4. Add a render test in French, Arabic and English.
+5. Enqueue it from the feature's action with a dedupe key and the right priority.
+
+## Daily cron
+
+`GET /api/cron/daily` (`src/app/api/cron/daily/route.ts`) is scheduled once a day at
+03:00 UTC in `vercel.json` (Hobby runs it within that hour; cron runs on production
+deployments only). Vercel sends `Authorization: Bearer <CRON_SECRET>`; anything else
+gets 401 `UNAUTHENTICATED`, and without a configured secret every call is refused.
+
+The job runs the steps in `src/lib/cron/daily.ts` in order:
+
+| Step           | Does                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `email-outbox` | `drainOutbox({ limit: 100 })`                                                                                     |
+| `email-purge`  | Deletes finished outbox rows and usage days older than 30 days, and test mail older than 2 days (bounded batches) |
+
+Each step is isolated: a failing step is reported to Sentry and the next still runs; the
+response is 500 if any step failed. One `cron_run_completed` log line summarises the run
+(steps, counts, durations; never addresses). To add a step, append `{ name, run }` to
+`DAILY_STEPS`; it must be bounded and return counts only.
+
+Calling it by hand (for example against a preview):
+
+```sh
+curl -H "Authorization: Bearer $CRON_SECRET" https://<deployment>/api/cron/daily
+```
+
+## Privacy
+
+- Logs and Sentry never receive a recipient, a code or an email body: log lines carry
+  the outbox id, template and reason code; the logger also redacts keys such as `email`.
+  An integration test asserts this.
+- Emails contain only what the recipient already knows about themselves.
+- Outbox rows (which hold the address and payload) are purged 30 days after they are
+  finished. Verification codes are never stored in the outbox.
+
+## Configuration
+
+| Variable            | Where                      | Purpose                                                   |
+| ------------------- | -------------------------- | --------------------------------------------------------- |
+| `RESEND_API_KEY`    | Vercel preview, production | Send-only key, a different one per environment            |
+| `EMAIL_FROM`        | Vercel preview, production | Sender, e.g. `HEC Événements <onboarding@resend.dev>`     |
+| `EMAIL_ALLOWLIST`   | Vercel preview             | Comma-separated addresses preview may email               |
+| `EMAIL_DAILY_LIMIT` | optional                   | Overrides the 100/day default (for example on Resend Pro) |
+| `CRON_SECRET`       | Vercel preview, production | Authorises `/api/cron/daily`; at least 16 characters      |
+
+Locally, leave `RESEND_API_KEY` empty: development uses the test mailbox. The
+full-access `RESEND_MANAGEMENT_KEY` (account administration: keys, domains) stays only
+in the owner's ignored `.env.local` and is never set on Vercel.
+
+### Resend account and sender domain
+
+The account is on the free plan. Until a domain is verified, the sender is Resend's test
+address `onboarding@resend.dev`, which **delivers only to the account owner's address**;
+any other recipient is refused (a permanent failure). Preview's allow-list is therefore
+the owner's address, and production cannot email participants until the domain exists.
+
+When the product domain is available, add it in Resend (region `eu-west-1`, Ireland) and
+publish the records Resend shows. They follow this shape for `example.org` with the
+default `send` subdomain:
+
+| Type | Name                            | Value                                                          |
+| ---- | ------------------------------- | -------------------------------------------------------------- |
+| MX   | `send.example.org`              | `feedback-smtp.eu-west-1.amazonses.com` (priority 10)          |
+| TXT  | `send.example.org` (SPF)        | `v=spf1 include:amazonses.com ~all`                            |
+| TXT  | `resend._domainkey.example.org` | DKIM public key generated by Resend for the domain             |
+| TXT  | `_dmarc.example.org` (DMARC)    | `v=DMARC1; p=none;` to start, tightened once reports are clean |
+
+Then set `EMAIL_FROM` to an address on that domain (for example
+`HEC Événements <no-reply@example.org>`) in preview and production, and widen nothing
+else: preview keeps its allow-list.

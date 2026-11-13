@@ -9,6 +9,9 @@
  */
 export const APP_NAME = "HEC Événements";
 
+/** The agency that runs the platform, credited in email footers. */
+export const AGENCY_NAME = "Hamed Events & Communication";
+
 export const LOCALES = ["fr", "ar", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
@@ -38,3 +41,34 @@ export const DATABASE_POOL = {
   statement_timeout: 10_000,
   idle_in_transaction_session_timeout: 10_000,
 } as const;
+
+/**
+ * Email sending (Resend). The daily limit is the provider plan's cap (free plan: 100 a
+ * day) unless `EMAIL_DAILY_LIMIT` overrides it; the reserve is kept for verification
+ * codes so that a busy day of queued email never delays a sign-in.
+ */
+export const EMAIL = {
+  defaultDailyLimit: 100,
+  codeReserve: 30,
+  /** Attempts before a queued email is marked as permanently failed. */
+  maxAttempts: 5,
+  /** Wait before attempt n + 1 after attempt n failed (index n - 1). */
+  retryDelaysSeconds: [60, 5 * 60, 30 * 60, 2 * 60 * 60],
+  /** How long a claimed row stays invisible to other drains while it is being sent. */
+  claimLeaseSeconds: 5 * 60,
+  providerTimeoutMs: 5_000,
+  /** Rows sent right after a response by `kickOutbox()`. */
+  kickBatchSize: 3,
+  /** Rows sent by one cron run. Bounded, whatever the queue length. */
+  cronBatchSize: 100,
+  /** Finished outbox rows (sent, failed, suppressed) are purged after this many days. */
+  retentionDays: 30,
+  /** Captured test emails are purged after this many days (non-production only). */
+  testMailboxRetentionDays: 2,
+  /** Rows deleted per purge statement, so one cron run never does unbounded work. */
+  purgeBatchSize: 1_000,
+} as const;
+
+/** Queue order: lower first. Verification codes are never queued (`sendNow`). */
+export const EMAIL_PRIORITY = { card: 1, notice: 2, reminder: 3 } as const;
+export type EmailPriority = keyof typeof EMAIL_PRIORITY;

@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
 import { getMigrationUrl } from "./migration-url";
-import * as schema from "./schema/app-meta";
+import { schema } from "./schema";
 import { seed } from "./seed-data";
 
 async function main() {

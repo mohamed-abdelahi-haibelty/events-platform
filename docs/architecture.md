@@ -12,7 +12,7 @@
 | i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                    | Built   |
 | Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                   | Built   |
 | Auth           | Better Auth (Drizzle adapter)                   | Email-code sign-in, sessions, roles, suspension                       | Planned |
-| Email          | Resend + React Email                            | Codes, cards, reminders, notifications                                | Planned |
+| Email          | Resend + React Email                            | Codes now; cards, reminders, notifications as features land           | Built   |
 | Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                  | Planned |
 | PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner                         | Planned |
 | Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue                               | Planned |
@@ -59,6 +59,15 @@ import another feature's `queries.ts` or `lib/`, never its components or actions
 never imports from `features` or `app`.
 
 ## Built so far
+
+- Email: Resend through its REST API (timeout, typed results) and React Email
+  templates with a shared right-to-left-aware layout; `sendNow` for verification codes,
+  `enqueue` into `email_outbox` inside the caller's transaction, `drainOutbox` with
+  `FOR UPDATE SKIP LOCKED`, a daily budget in `email_daily_usage` with 30 sends kept
+  for codes, priority, backoff and five attempts. `kickOutbox()` sends a few rows after
+  the response; `/api/cron/daily` (cron secret, once a day) drains and purges. Preview
+  emails only the allow-list; development and tests use the `test_mailbox` table, which
+  never exists in production. See [email](email.md).
 
 - Observability: Sentry server/edge hooks and a deferred browser SDK; outbound
   allowlists, expected-error filtering, source-map upload, release/environment tags.
@@ -186,9 +195,9 @@ never imports from `features` or `app`.
   locally and queues them with client-generated IDs; sync is idempotent. If two devices
   check in the same person offline, the earliest scan wins and the other is recorded as a
   duplicate.
-- **Email outbox**: verification codes are sent immediately; everything else goes through
-  an `email_outbox` table with priority and deduplication, sent after the response or by
-  the daily cron within the daily sending budget.
+- **Email outbox** (built): verification codes are sent immediately; everything else goes
+  through an `email_outbox` table with priority and deduplication, sent after the
+  response or by the daily cron within the daily sending budget. See [email](email.md).
 - **Audit log**: sensitive actions write an append-only `audit_log` row in the same
   transaction as the action.
 

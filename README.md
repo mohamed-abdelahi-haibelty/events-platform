@@ -13,7 +13,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > navigation, loading skeleton and error page; unknown addresses get a translated 404.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
 > Error reports use Sentry with outbound data minimisation. Deferred PostHog analytics
-> records manual page views and sampled performance metrics.
+> records manual page views and sampled performance metrics. Email goes through Resend
+> with translated React Email templates (the sign-in code so far), an outbox with a
+> daily budget and priorities, and a daily cron that drains and purges it.
 > Signed-in areas show "sign-in required" until authentication lands. It serves a
 > placeholder home page, information-page placeholders and a health endpoint.
 > This README is kept up to date as features land.
@@ -25,6 +27,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [conventions](docs/conventions.md), [design system](docs/design-system.md),
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
+[email](docs/email.md),
 [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
@@ -40,6 +43,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Validation | Zod 4 (environment variables now; every external input as features are added)  |
 | Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle         |
 | Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events |
+| Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron     |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                     |
 | Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)    |
 | Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases             |
@@ -83,6 +87,10 @@ missing or malformed variables (names only, values are never printed).
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                | deployed error capture | Server and browser project ingestion                                   |
 | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`   | source-map upload      | Build credential and project slugs                                     |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | deployed analytics     | Public project key and direct ingestion host                           |
+| `RESEND_API_KEY`, `EMAIL_FROM`                        | deployed email         | Send-only key and sender; leave empty locally (test mailbox)           |
+| `EMAIL_ALLOWLIST`                                     | preview email          | Comma-separated addresses a preview may email; others are suppressed   |
+| `EMAIL_DAILY_LIMIT`                                   | optional               | Daily send cap; 100 (Resend free plan) when unset                      |
+| `CRON_SECRET`                                         | deployed cron          | Bearer secret Vercel Cron sends to `/api/cron/daily`                   |
 | everything else                                       | not yet                | Optional but format-checked until its service is wired up              |
 
 - Application code reads server values through `serverEnv` and browser-safe values
@@ -136,6 +144,7 @@ src/
                        dev/ holds development-only reference pages (404 in production)
     global-error.tsx   Last-resort error page with its own small dictionary
     api/health/        Health endpoint
+    api/cron/daily/    Daily cron (secret-protected): email outbox and purge
   proxy.ts             Locale negotiation and redirects (pages only)
   features/<domain>/   Domain logic: queries.ts, actions.ts, schemas.ts, lib/, components/
   components/          Shared components (Logo, EventCard…); shell/ holds the layout parts
@@ -146,11 +155,15 @@ src/
                        i18n/ (routing, navigation, formatters, getLocalized), errors/
                        (codes, results, HTTP mapping, reportError), safe-action.ts,
                        logger.ts, observability/ (Sentry privacy/runtime), analytics/
-                       (closed event schemas, track, after-response server capture)
-  db/                  Server-only pool, transactions, schema helpers, migrations and seed
+                       (closed event schemas, track, after-response server capture),
+                       email/ (provider, outbox, budget, templates), cron/ (daily steps),
+                       authz/ (access checks; the cron secret so far)
+  db/                  Server-only pool, transactions, schema helpers, migrations and seed;
+                       test-support/ holds the non-production test mailbox table
   messages/            Translation catalogues: fr.json (source), ar.json, en.json
   sw/                  Service worker
 public/brand/          Logo, celebrate logo and icon
+public/email/          Raster logo used in emails
 scripts/               Deployment helpers and the translation check
 tests/                 Integration (tests/integration) and end-to-end (tests/e2e) tests
 ```

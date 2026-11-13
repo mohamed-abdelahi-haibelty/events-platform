@@ -1,0 +1,53 @@
+import { describe, expect, test } from "vitest";
+
+import { renderEmail } from ".";
+
+const payload = { code: "482913", expiresInMinutes: 10 };
+
+describe("verification-code email", () => {
+  test("renders in French, left to right, with the grouped code and a plain-text part", async () => {
+    const email = await renderEmail("verification-code", payload, "fr");
+    expect(email.subject).toBe("Votre code de connexion à HEC Événements");
+    expect(email.html).toMatch(
+      /<html[^>]*lang="fr"[^>]*dir="ltr"|<html[^>]*dir="ltr"[^>]*lang="fr"/,
+    );
+    expect(email.html).toContain("Votre code de connexion");
+    expect(email.html).toContain("Il est valable 10 minutes.");
+    expect(email.html).toMatch(/dir="ltr"[^>]*>482 913</);
+    expect(email.html).toContain("http://localhost:3000/fr/confidentialite");
+    expect(email.html).toContain("http://localhost:3000/email/logo.png");
+    expect(email.text).toContain("482 913");
+    expect(email.text).toContain("Ignorez simplement cet email");
+    expect(email.text).not.toMatch(/<[a-z]/i);
+  });
+
+  test("renders in Arabic, right to left, keeping the code and digits left to right", async () => {
+    const email = await renderEmail("verification-code", payload, "ar");
+    expect(email.subject).toBe("رمز الدخول إلى فعاليات HEC");
+    expect(email.html).toMatch(/<html[^>]*dir="rtl"/);
+    expect(email.html).toMatch(/<html[^>]*lang="ar"/);
+    expect(email.html).toMatch(/<body[^>]*dir="rtl"/);
+    expect(email.html).toMatch(/<body[^>]*lang="ar"/);
+    // Only the code itself is left to right.
+    expect(email.html.match(/dir="ltr"/g)).toHaveLength(1);
+    expect(email.html).toContain("10 دقائق");
+    expect(email.html).not.toMatch(/[٠-٩]/);
+    expect(email.html).toMatch(/dir="ltr"[^>]*>482 913</);
+    expect(email.html).toContain("text-align:right");
+    expect(email.html).toContain("http://localhost:3000/ar/privacy");
+    expect(email.text).toContain("482 913");
+  });
+
+  test("renders in English", async () => {
+    const email = await renderEmail("verification-code", payload, "en");
+    expect(email.subject).toBe("Your HEC Événements sign-in code");
+    expect(email.html).toMatch(/<html[^>]*lang="en"/);
+    expect(email.html).toMatch(/<body[^>]*lang="en"/);
+    expect(email.html).toContain("It is valid for 10 minutes.");
+    expect(email.text).toContain("Manage my reminders");
+  });
+
+  test("refuses a payload that does not match the template", async () => {
+    await expect(renderEmail("verification-code", { code: "12ab" }, "fr")).rejects.toThrow();
+  });
+});

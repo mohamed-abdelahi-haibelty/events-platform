@@ -140,5 +140,20 @@
   "offline": {
     "title": "Offline",
     "message": "No network right now. Everything comes back as soon as you reconnect."
+  },
+  "email": {
+    "layout": {
+      "credit": "{appName} · a platform built by {agency}",
+      "reminders": "Manage my reminders",
+      "privacy": "Privacy"
+    },
+    "verificationCode": {
+      "subject": "Your {appName} sign-in code",
+      "label": "Sign-in code",
+      "title": "Your sign-in code",
+      "preview": "It is valid for {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
+      "intro": "Hello, here is your code to sign in to {appName}. It is valid for {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
+      "ignore": "Didn’t ask for this? Just ignore this email; nobody can sign in without this code."
+    }
   }
 }

@@ -8,6 +8,13 @@
       "when": 1794509369492,
       "tag": "0000_app-meta",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794566392998,
+      "tag": "0001_email-outbox",
+      "breakpoints": true
     }
   ]
 }
