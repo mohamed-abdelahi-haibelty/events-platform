@@ -24,6 +24,22 @@ compressed scripts in measurement; the SDKs and schemas load separately.
 Key technical decisions and their reasons, newest first. Add an entry whenever a choice
 would surprise a new developer or would be costly to reverse.
 
+## 2026-11-13: Taxonomy seeded on deploy and cached with the longest lifetime
+
+The domain, event-type and city lists are reference data that every environment needs,
+so the idempotent seed runs in the Vercel build command after the migrations. It
+inserts missing slugs only (`ON CONFLICT DO NOTHING`), which makes it safe to repeat
+and keeps administrators' later edits. A data migration was not used: the lists are
+defaults the client may still replace, and a migration would freeze them in history.
+
+The queries are `use cache` functions tagged `taxonomy` with the `max` lifetime: the
+lists change only through administration actions, which will invalidate the tag. On
+Vercel a plain `use cache` entry lives in one instance's memory, so the guarantee that
+public pages make no database query comes from prerendering the data into the static
+shell; `use cache: remote` (paid runtime cache) is not needed. Queries import the
+database client lazily so a build still needs no database unless a prerendered page
+actually reads taxonomy.
+
 ## 2026-11-13: Email outbox with a leased claim and a counted budget
 
 Resend is called through its REST API with `fetch` rather than its SDK: one request

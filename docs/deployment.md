@@ -25,7 +25,8 @@ For a PR from this repository, `Preview deployment and smoke` then:
 3. Sets the pooled runtime URL and direct migration URL through `vercel env add`,
    scoped to that Git branch. Existing previews are reused on later pushes.
 4. Deploys with the pinned Vercel CLI. The Vercel build command runs `pnpm db:migrate`
-   with the direct URL, then `pnpm build`. A failed migration/build never serves new code.
+   with the direct URL, then `pnpm db:seed` (idempotent reference data, see
+   [taxonomy](taxonomy.md)), then `pnpm build`. A failed migration/build never serves new code.
 5. Runs mobile Chromium and WebKit against the resulting URL. Home rendering, health
    status/cache headers, exact commit, migrated database readiness and indexing policy
    must pass. The URL is recorded in the job summary.

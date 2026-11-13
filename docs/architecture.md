@@ -60,6 +60,11 @@ never imports from `features` or `app`.
 
 ## Built so far
 
+- Taxonomy: `domains`, `event_types` and `cities` with names in three languages, seeded
+  on every deployment; `use cache` list and slug-lookup queries tagged `taxonomy`
+  (first tag helper in `src/lib/cache/tags.ts`); slug, merge-resolution and merge rules.
+  See [taxonomy](taxonomy.md).
+
 - Email-code authentication, managed Turnstile, fixed-window database limits, encrypted
   session-cookie cache with fresh user authorization, protected layouts, audit log and
   administrator seed. See [authentication](authentication.md).
@@ -123,8 +128,7 @@ never imports from `features` or `app`.
   build time by `next.config.ts`.
 
 - Database foundation: Neon Free / Postgres 17 in Frankfurt, production and development
-  branches at fixed 0.25 CU with five-minute idle suspension. Only `app_meta` and
-  `pg_trgm` are migrated in each deployed environment.
+  branches at fixed 0.25 CU with five-minute idle suspension.
 - `src/db/index.ts` exports a server-only Drizzle `db` and `withTransaction`. One
   five-connection pool per instance uses Neon's pooled URL and `attachDatabasePool`;
   development hot reloads reuse it. Idle timeout is five seconds; connection, statement
@@ -155,7 +159,9 @@ never imports from `features` or `app`.
 2. Per-user content (session state, "you are registered") is a dynamic hole inside
    `<Suspense>` or a small client fetch, never part of the cached shell.
 3. Mutations invalidate by tag in the same Server Action that commits the change. Tags are
-   built by helpers in `src/lib/cache/tags.ts`, never as string literals elsewhere.
+   built by helpers in `src/lib/cache/tags.ts`, never as string literals elsewhere
+   (built: `taxonomyTag()`; on Vercel, plain `use cache` entries live in one instance's
+   memory, so public pages stay database-free by prerendering their cached data).
 4. Fast-changing counters are cached briefly and invalidated at most once a minute per
    event.
 5. Signed-in areas are dynamic and send `Cache-Control: private, no-store`.
