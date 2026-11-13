@@ -1,0 +1,198 @@
+import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
+
+import { createTestDatabase, getTestDatabaseUrl } from "../helpers/db";
+import { emailDailyUsage, emailOutbox } from "@/db/schema/email";
+import { testMailbox } from "@/db/test-support/test-mailbox";
+
+const { afterCallbacks } = vi.hoisted(() => ({ afterCallbacks: [] as (() => Promise<void>)[] }));
+vi.mock("server-only", () => ({}));
+vi.mock("next/server", () => ({
+  connection: vi.fn(),
+  after: (callback: () => Promise<void>) => afterCallbacks.push(callback),
+}));
+
+const database = createTestDatabase(inject("databaseName"));
+const testUrl = new URL(getTestDatabaseUrl());
+testUrl.pathname = `/${inject("databaseName")}`;
+const secret = "integration-cron-secret";
+vi.stubEnv("DATABASE_URL", testUrl.toString());
+vi.stubEnv("APP_ENV", "test");
+vi.stubEnv("CRON_SECRET", secret);
+const { db: applicationDb } = await import("@/db");
+const { enqueue } = await import("@/lib/email/outbox");
+const { kickOutbox } = await import("@/lib/email/kick");
+const { getEmailStats, purgeEmail } = await import("@/lib/email/maintenance");
+const { GET } = await import("@/app/api/cron/daily/route");
+
+beforeEach(async () => {
+  afterCallbacks.length = 0;
+  await database.reset();
+});
+afterAll(() => Promise.all([database.close(), applicationDb.$client.end()]));
+
+const code = { code: "482913", expiresInMinutes: 10 };
+const queue = (dedupeKey: string, sendAfter = new Date()) =>
+  enqueue(applicationDb, "verification-code", `${dedupeKey}@example.test`, code, {
+    locale: "fr",
+    priority: "notice",
+    dedupeKey,
+    sendAfter,
+  });
+const cronRequest = (authorization?: string) =>
+  new Request("http://localhost/api/cron/daily", {
+    headers: authorization ? { authorization } : {},
+  });
+
+describe("daily cron route", () => {
+  test("rejects a request without the secret, or with a wrong one, and does nothing", async () => {
+    await queue("notice:1");
+    for (const request of [
+      cronRequest(),
+      cronRequest("Bearer wrong-secret"),
+      cronRequest(secret),
+    ]) {
+      const response = await GET(request);
+      expect(response.status).toBe(401);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect(await response.json()).toMatchObject({ error: { code: "UNAUTHENTICATED" } });
+    }
+    const [row] = await database.db.select({ status: emailOutbox.status }).from(emailOutbox);
+    expect(row?.status).toBe("queued");
+  });
+
+  test("with the secret, drains the outbox and purges old rows", async () => {
+    await queue("notice:1");
+    const old = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
+    await database.db.insert(emailOutbox).values({
+      toAddress: "old@example.test",
+      template: "verification-code",
+      payload: code,
+      locale: "fr",
+      priority: 2,
+      status: "sent",
+      dedupeKey: "notice:old",
+      updatedAt: old,
+    });
+    const response = await GET(cronRequest(`Bearer ${secret}`));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { ok: boolean; steps: { step: string }[] };
+    expect(body).toMatchObject({
+      ok: true,
+      steps: [
+        { step: "email-outbox", ok: true, sent: 1 },
+        { step: "email-purge", ok: true, outbox: 1 },
+      ],
+    });
+    expect(JSON.stringify(body)).not.toContain("@example.test");
+    const rows = await database.db
+      .select({ key: emailOutbox.dedupeKey, status: emailOutbox.status })
+      .from(emailOutbox);
+    expect(rows).toEqual([{ key: "notice:1", status: "sent" }]);
+  });
+});
+
+describe("purge", () => {
+  test("keeps queued and recent rows, removes finished rows, usage days and test mail past retention", async () => {
+    const now = new Date("2026-03-31T12:00:00.000Z");
+    const days = (n: number) => new Date(now.getTime() - n * 24 * 60 * 60 * 1000);
+    const base = { template: "verification-code", payload: code, locale: "fr", priority: 2 };
+    await database.db.insert(emailOutbox).values([
+      {
+        ...base,
+        toAddress: "a@x.test",
+        dedupeKey: "old-sent",
+        status: "sent",
+        updatedAt: days(31),
+      },
+      {
+        ...base,
+        toAddress: "b@x.test",
+        dedupeKey: "old-failed",
+        status: "failed",
+        updatedAt: days(40),
+      },
+      {
+        ...base,
+        toAddress: "c@x.test",
+        dedupeKey: "old-queued",
+        status: "queued",
+        updatedAt: days(40),
+      },
+      {
+        ...base,
+        toAddress: "d@x.test",
+        dedupeKey: "recent-sent",
+        status: "sent",
+        updatedAt: days(29),
+      },
+    ]);
+    await database.db.insert(emailDailyUsage).values([
+      { day: "2026-02-28", sentCount: 3 },
+      { day: "2026-03-30", sentCount: 4 },
+    ]);
+    await database.db.insert(testMailbox).values([
+      {
+        id: crypto.randomUUID(),
+        toAddress: "a@x.test",
+        template: "t",
+        subject: "s",
+        textBody: "b",
+        payload: {},
+        createdAt: days(3),
+      },
+      {
+        id: crypto.randomUUID(),
+        toAddress: "b@x.test",
+        template: "t",
+        subject: "s",
+        textBody: "b",
+        payload: {},
+        createdAt: days(1),
+      },
+    ]);
+    expect(await purgeEmail(now)).toEqual({ outbox: 2, usage: 1, testMailbox: 1 });
+    const keys = await database.db.select({ key: emailOutbox.dedupeKey }).from(emailOutbox);
+    expect(keys.map((row) => row.key).sort()).toEqual(["old-queued", "recent-sent"]);
+  });
+});
+
+describe("admin numbers", () => {
+  test("sent today, queued and the age of the oldest queued email", async () => {
+    const now = new Date();
+    expect(await getEmailStats(now)).toEqual({
+      sentToday: 0,
+      queued: 0,
+      oldestQueuedAgeSeconds: null,
+    });
+    await database.db.insert(emailOutbox).values({
+      toAddress: "a@x.test",
+      template: "verification-code",
+      payload: code,
+      locale: "fr",
+      priority: 3,
+      dedupeKey: "reminder:1",
+      createdAt: new Date(now.getTime() - 90_000),
+    });
+    await queue("notice:2");
+    await database.db
+      .insert(emailDailyUsage)
+      .values({ day: now.toISOString().slice(0, 10), sentCount: 7 });
+    expect(await getEmailStats(now)).toEqual({
+      sentToday: 7,
+      queued: 2,
+      oldestQueuedAgeSeconds: 90,
+    });
+  });
+});
+
+describe("kickOutbox", () => {
+  test("sends a few queued emails after the response, never all of them", async () => {
+    for (let index = 0; index < 5; index++) await queue(`notice:${index}`);
+    kickOutbox();
+    const rowsBefore = await database.db.select({ s: emailOutbox.status }).from(emailOutbox);
+    expect(rowsBefore.every((row) => row.s === "queued")).toBe(true);
+    expect(afterCallbacks).toHaveLength(1);
+    await afterCallbacks[0]?.();
+    expect(await database.db.select().from(testMailbox)).toHaveLength(3);
+  });
+});

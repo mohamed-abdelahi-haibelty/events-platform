@@ -5,5 +5,5 @@
   "buildCommand": "pnpm db:migrate && pnpm build",
   "installCommand": "pnpm install --frozen-lockfile",
   "git": { "deploymentEnabled": false },
-  "crons": []
+  "crons": [{ "path": "/api/cron/daily", "schedule": "0 3 * * *" }]
 }
