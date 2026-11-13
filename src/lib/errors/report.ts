@@ -48,9 +48,14 @@ export function reportError(error: unknown, context: ErrorContext = {}): void {
     if (typeof window !== "undefined" && "digest" in error && error.digest) return;
   }
   logger.error("unexpected_error", {
-    ...context,
-    // Arbitrary messages/stacks can contain personal data; keep them out of stdout too.
-    errorType: error instanceof Error ? error.name : "Error",
+    // Raw URLs and custom error names can contain personal data, just like messages.
+    action: context.action,
+    userId: context.userId,
+    inputKeys: context.inputKeys,
+    requestId: context.requestId,
+    boundary: context.boundary,
+    locale: context.locale,
+    role: context.role,
   });
   if (reporter) deliver(error, context);
   else if (pending.length < MAX_PENDING_ERRORS) pending.push({ error, context });

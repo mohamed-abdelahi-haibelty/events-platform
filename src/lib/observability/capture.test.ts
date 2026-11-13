@@ -29,6 +29,7 @@ describe("Sentry SDK capture pipeline", () => {
         flush: async () => true,
       }),
     });
+    expect(Sentry.getClient()?.getDataCollectionOptions().userInfo).toBe(false);
     installErrorReporter();
     reportError(new Error("Sara sara@example.com +22212345678 token=secret"), {
       route: "/fr/profil?token=secret",
