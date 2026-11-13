@@ -12,6 +12,7 @@ export function isTelemetryRoute(value: unknown): value is TelemetryRoute {
 
 /** Return a known route template, never an identifier, query, hash or card token. */
 export function routeContext(path: string): { route: TelemetryRoute; locale?: Locale } {
+  if (!path.trim()) return { route: "unknown" };
   let pathname: string;
   try {
     pathname = new URL(path, "https://routing.invalid").pathname.replace(/\/$/, "") || "/";
