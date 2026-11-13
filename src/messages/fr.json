@@ -140,5 +140,20 @@
   "offline": {
     "title": "Hors connexion",
     "message": "Pas de réseau pour le moment. Tout revient dès que la connexion est rétablie."
+  },
+  "email": {
+    "layout": {
+      "credit": "{appName} · une plateforme conçue par {agency}",
+      "reminders": "Gérer mes rappels",
+      "privacy": "Confidentialité"
+    },
+    "verificationCode": {
+      "subject": "Votre code de connexion à {appName}",
+      "label": "Code de connexion",
+      "title": "Votre code de connexion",
+      "preview": "Il est valable {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
+      "intro": "Bonjour, voici votre code pour vous connecter à {appName}. Il est valable {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
+      "ignore": "Vous n’avez rien demandé ? Ignorez simplement cet email ; personne ne peut se connecter sans ce code."
+    }
   }
 }

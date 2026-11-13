@@ -140,5 +140,20 @@
   "offline": {
     "title": "غير متصل",
     "message": "لا توجد شبكة حاليًا. سيعود كل شيء فور استعادة الاتصال."
+  },
+  "email": {
+    "layout": {
+      "credit": "{appName} · منصة صمّمتها {agency}",
+      "reminders": "إدارة التذكيرات",
+      "privacy": "الخصوصية"
+    },
+    "verificationCode": {
+      "subject": "رمز الدخول إلى {appName}",
+      "label": "رمز الدخول",
+      "title": "رمز الدخول الخاص بك",
+      "preview": "وهو صالح لمدة {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, integer} دقائق} other {{minutes, number, integer} دقيقة}}.",
+      "intro": "مرحبًا، هذا رمزك لتسجيل الدخول إلى {appName}. وهو صالح لمدة {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, integer} دقائق} other {{minutes, number, integer} دقيقة}}.",
+      "ignore": "لم تطلب هذا الرمز؟ تجاهل هذه الرسالة ببساطة؛ لا يمكن لأي أحد الدخول بدون هذا الرمز."
+    }
   }
 }
