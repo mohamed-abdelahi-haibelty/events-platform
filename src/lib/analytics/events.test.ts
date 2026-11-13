@@ -50,3 +50,12 @@ describe("closed analytics contract", () => {
     expect(track("$pageview", { route: "/card/private-token", locale: "fr" })).toBe(false);
   });
 });
+
+it.each(["sign_in_started", "sign_in_code_sent", "sign_in_completed"])(
+  "%s allows only locale and rejects codes and addresses",
+  (event) => {
+    expect(parseEvent(event, { locale: "ar" })).not.toBeNull();
+    expect(parseEvent(event, { locale: "ar", code: "123456" })).toBeNull();
+    expect(parseEvent(event, { locale: "ar", email: "private@example.test" })).toBeNull();
+  },
+);

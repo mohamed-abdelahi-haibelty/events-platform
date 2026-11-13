@@ -14,15 +14,16 @@ and the toast region.
 | Area                          | Layout                                                                                                                                    | Pages today                                                                    |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `(public)`                    | Header (mobile: logo + account button; desktop `lg`: top bar with navigation, language switcher, account), footer, participant bottom bar | Home (placeholder), about, contact, privacy policy, terms (placeholders)       |
-| `(account)`                   | Same header and bottom bar, no footer                                                                                                     | Registrations, profile: "sign-in required" until sign-in exists                |
-| `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: the same items in a start-side sidebar                                   | Dashboard, create event: "sign-in required"                                    |
-| `admin`                       | Start-side sidebar (logo, "Administration" badge, sections); stacks above the content on a phone                                          | Dashboard: "sign-in required"                                                  |
-| `scan`                        | Full screen with a back button to the organizer workspace, no bars                                                                        | Scanner home: "sign-in required"                                               |
+| `(account)`                   | Same header and bottom bar, no footer                                                                                                     | Authenticated registrations placeholder and profile with sign-out controls     |
+| `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: the same items in a start-side sidebar                                   | Authenticated dashboard and create-event placeholders                          |
+| `admin`                       | Start-side sidebar (logo, "Administration" badge, sections); stacks above the content on a phone                                          | Administrator-only dashboard placeholder                                       |
+| `scan`                        | Full screen with a back button to the organizer workspace, no bars                                                                        | Authenticated scanner placeholder                                              |
 | `[...rest]` + `not-found.tsx` | Logo row and the not-found tile                                                                                                           | Any unknown address under a locale (404)                                       |
 | `dev`                         | None (404 in production)                                                                                                                  | `/dev/ui` design system, `/dev/form` form demo, `/dev/skeletons`, `/dev/error` |
 
-Signed-in areas render a "sign-in required" state for now; the authentication work adds
-the guards to their layouts. Localised addresses are in `src/lib/i18n/routing.ts`:
+Private layouts enforce the session; the administrator layout also checks the role.
+The `(auth)` layout holds email/code sign-in and the guarded welcome screen.
+See [authentication](authentication.md) for redirect and session behavior. Localised addresses are in `src/lib/i18n/routing.ts`:
 for example `/fr/inscriptions`, `/fr/profil`, `/fr/a-propos`, `/fr/confidentialite`,
 `/fr/conditions`; workspaces keep one address in every language (`/fr/organizer`).
 

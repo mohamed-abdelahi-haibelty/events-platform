@@ -144,3 +144,11 @@ early error queueing/deduplication, outbound scrubbing, disabled IP inference an
 It runs in CI after the existing browser suite. Its build replaces `.next`; run a
 normal build again before using the ordinary local server. Stop any existing server
 before rebuilding.
+
+## Authentication privacy
+
+The three authentication events (`sign_in_started`, `sign_in_code_sent`,
+`sign_in_completed`) accept locale only. No email, code or token is an allowed
+property. Better Auth logging is disabled; Next.js Server Function argument logging
+is disabled because action arguments contain verification codes. Shared logger
+redaction and Sentry's outbound allowlist remain in effect.

@@ -218,3 +218,12 @@ default `send` subdomain:
 Then set `EMAIL_FROM` to an address on that domain (for example
 `HEC Événements <no-reply@example.org>`) in preview and production, and widen nothing
 else: preview keeps its allow-list.
+
+## Authentication integration
+
+The email-code actions now call `sendNow` directly. Failed or exhausted delivery maps
+to `EMAIL_DELAYED`; new and existing addresses share the same response. Only an isolated
+non-production `E2E_TEST_MODE=1` preview bypasses the recipient allowlist, and its
+transport writes to the mailbox instead of sending mail. The daily cron also performs
+bounded authentication-code and rate-limit retention cleanup. See
+[authentication](authentication.md).

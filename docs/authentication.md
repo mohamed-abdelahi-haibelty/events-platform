@@ -1,0 +1,122 @@
+# Authentication and authorization
+
+Status: **Built**. One email-code flow creates an account or signs in an existing
+account in French, Arabic and English. Profile completion, organizer membership,
+event staff grants and account administration screens are planned.
+
+## Sign-in flow
+
+`/fr/connexion`, `/ar/sign-in` and `/en/sign-in` ask for an email and a managed
+Turnstile challenge. The next screen accepts a six-digit code, valid for ten minutes
+and three attempts. Codes are hashed in the verification table, single-use and sent
+immediately through `sendNow`. New accounts reach a minimal welcome screen before
+continuing; existing accounts go directly to their destination. Requests return the
+same result for new and existing addresses. Provider failures return `EMAIL_DELAYED`.
+
+The optional `next` accepts only local paths. Absolute URLs, protocol-relative URLs,
+backslashes, control characters and encoded variants are rejected. Account navigation
+keeps the neutral account label; visiting it while signed out opens sign-in. Successful
+sign-in and sign-out use a full navigation to clear retained form and router state.
+
+`src/features/auth/actions.ts` owns code requests and redemption through validated
+Server Actions. `/api/auth/[...all]` exposes only health and session reads; raw POST
+endpoints are closed, so callers cannot bypass Turnstile, rate limits or audited
+account operations. The Better Auth client lives in `src/lib/auth/client.ts`; use the
+application actions for mutations.
+
+## Configuration
+
+| Variable                         | Purpose                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`             | Random secret of at least 32 characters; separate per environment                |
+| `BETTER_AUTH_URL`                | Trusted origin locally and in production; production requires HTTPS              |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Browser widget key; real production widget restricted to the deployment hostname |
+| `TURNSTILE_SECRET_KEY`           | Server-side verification secret                                                  |
+| `INITIAL_ADMIN_EMAIL`            | Existing, verified, unsuspended account to promote with the seed command         |
+| `E2E_TEST_MODE=1`                | Test-mailbox transport for an isolated non-production deployment only            |
+
+Vercel previews derive their trusted origin from `VERCEL_URL`. Hosted builds require
+authentication and Turnstile secrets; production rejects test keys. Local development
+uses Cloudflare's published test keys when absent. Set a local authentication secret,
+run migrations, and use the development mailbox to read the email code. Never log or
+publish mailbox contents. Production refuses `E2E_TEST_MODE=1` or `true` at startup.
+
+The production sender must be verified in Resend. The temporary `onboarding@resend.dev`
+sender only delivers to the account owner; other recipients cannot sign in until a
+sender domain is verified. See [email setup](email.md).
+
+## Sessions and permissions
+
+Better Auth 1.7.22 uses the Drizzle adapter, email OTP, admin and Next.js cookies
+plugins. Sessions last seven days and refresh after one day. The encrypted cookie
+cache lasts five minutes. HTTPS cookies have `__Host-` names, `Secure`, `HttpOnly`,
+`SameSite=Lax`, path `/` and no Domain attribute. The library's automatic secure-name
+prefix is disabled because explicit `__Host-` names already supply it; the Secure
+attribute remains enabled on HTTPS.
+
+`getSession()` is memoized within the React request. Cached sessions avoid session-table
+queries, but an indexed user lookup reads the current role, suspension and revocation
+time. This makes bans, role changes and sign-out-everywhere effective immediately.
+A local sign-out clears this browser's cookies and deletes its session. Global sign-out
+records a user revocation time and deletes all sessions in one transaction.
+
+Use `requireUser()` or `requireAdmin()` in every private query and action. Layout
+checks protect account, organizer, administrator and scanner pages; proxy cookie
+presence redirects are only an optimization. Protected responses are private/no-store.
+The pure `can()` function contains the currently decidable permission cells. Organizer
+and event guards deliberately deny until their ownership/grant models are implemented.
+Administrators do not gain organizer registrant-export or check-in rights.
+
+`writeAudit(tx, entry)` requires the mutation's transaction. Metadata accepts bounded
+counts and related IDs only. Suspension and administrator promotion write audit records
+in the same transaction; suspension also revokes sessions. The audit API is append-only.
+Actor identifiers have no foreign key so future account anonymization can preserve the
+history. Phone verification has a disabled typed interface and no user-facing UI.
+
+## Limits and maintenance
+
+`consumeRateLimit` uses a conditional PostgreSQL upsert in UTC fixed windows. Keys
+contain HMAC hashes, never raw addresses. Code requests consume the IP budget first,
+verify Turnstile, then consume the email cooldown and hourly budget. Failed bot checks
+cannot exhaust someone else's email allowance. Defaults in `AUTH` are 20 requests per
+IP per hour, five per email per hour, and one per email per 60-second window. The UI
+waits a full 60 seconds; server fixed windows can cross a minute boundary sooner.
+Redemption has a separate 30-per-IP/minute budget in addition to three attempts per code.
+Better Auth's HTTP limiter is configured separately; internal API calls need the
+application limiter because they do not run HTTP middleware.
+
+The existing daily cron purges expired verification and rate-limit rows after two days,
+in batches of at most 1,000 per table. No additional schedule or service is required.
+
+## Schema and initial administrator
+
+Never edit `src/db/schema/auth.ts` manually. Regenerate with `pnpm db:auth-generate`,
+format, then run `pnpm db:generate` and review the migration. Library-owned tables use
+text IDs containing application UUID v7 values and UTC timestamps without time zone,
+an explicit exception to application UUID/timestamptz columns. Application `rate_limits`
+and `audit_log` follow the regular schema conventions.
+
+After the intended administrator has signed in and verified their email, set
+`INITIAL_ADMIN_EMAIL` and run `pnpm db:seed-admin` against development or preview.
+It is idempotent, refuses missing/unverified/suspended accounts, and audits promotion.
+Production invocation is permitted only in the merge pipeline, never from a laptop;
+configure the email and an explicit pipeline seed step when provisioning that account.
+The command does not invent an account or grant a role based on an unverified address.
+
+## Testing and privacy
+
+`pnpm test:e2e` starts the production build against the disposable loopback test database,
+migrates it and clears its fixtures. It never clears development or preview databases.
+The direct mailbox helper requires non-production test mode; no HTTP endpoint exposes
+codes. Shell fixtures create authenticated sessions; the dedicated authentication
+journeys exercise the real form, challenge and email-code exchange.
+
+For full preview journeys, use an isolated preview with `E2E_TEST_MODE=1`, its
+`DATABASE_URL`, its matching `BETTER_AUTH_SECRET`, and `BASE_URL`. Keep runner secrets
+in a private environment file. Remove branch-specific test settings when the preview
+is retired. Normal preview email remains allow-listed outside test mode.
+
+Authentication emits only `sign_in_started`, `sign_in_code_sent`, and
+`sign_in_completed`, each with locale only. Better Auth diagnostics and Next.js
+Server Function argument logging are disabled. The shared logger redacts credential
+keys, Sentry uses its outbound allowlist, and analytics rejects extra properties.

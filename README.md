@@ -16,7 +16,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > records manual page views and sampled performance metrics. Email goes through Resend
 > with translated React Email templates (the sign-in code so far), an outbox with a
 > daily budget and priorities, and a daily cron that drains and purges it.
-> Signed-in areas show "sign-in required" until authentication lands. It serves a
+> Email-code sign-in, protected areas, session revocation and audited authorization
+> helpers are built. Profile completion and workspace features remain planned. It serves a
 > placeholder home page, information-page placeholders and a health endpoint.
 > This README is kept up to date as features land.
 
@@ -27,27 +28,28 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [conventions](docs/conventions.md), [design system](docs/design-system.md),
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
-[email](docs/email.md),
+[email](docs/email.md), [authentication](docs/authentication.md),
 [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
 
-| Area       | Choice                                                                         |
-| ---------- | ------------------------------------------------------------------------------ |
-| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)           |
-| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner   |
-| Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar)  |
-| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages              |
-| Language   | TypeScript 5.9 in strict mode                                                  |
-| Validation | Zod 4 (environment variables now; every external input as features are added)  |
-| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle         |
-| Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events |
-| Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron     |
-| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                     |
-| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)    |
-| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases             |
-| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot       |
+| Area       | Choice                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------- |
+| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)                    |
+| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner            |
+| Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar)           |
+| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages                       |
+| Language   | TypeScript 5.9 in strict mode                                                           |
+| Validation | Zod 4 (environment variables now; every external input as features are added)           |
+| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle                  |
+| Auth       | Better Auth 1.7.22, Drizzle adapter, email OTP, Turnstile and encrypted session cookies |
+| Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events          |
+| Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron              |
+| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                              |
+| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)             |
+| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases                      |
+| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot                |
 
 ## Getting started
 
@@ -60,7 +62,9 @@ pnpm dev                     # http://localhost:3000 (redirects to /fr, /ar or /
 ```
 
 For database work, fill in both development URLs, then run `pnpm db:migrate` and
-`pnpm db:seed`. The database uses Frankfurt; see the
+`pnpm db:seed`. Set `BETTER_AUTH_SECRET` to a random secret (at least 32 characters)
+and `BETTER_AUTH_URL=http://localhost:3000` before signing in. Development emails go
+to the test mailbox. See [authentication](docs/authentication.md). The database uses Frankfurt; see the
 [database workflow](docs/development.md#database-workflow) before changing a schema.
 
 `GET /api/health` returns `{ "status": "ok", "commit": "<git sha>" }` without loading
@@ -74,24 +78,28 @@ Application variables are declared and validated in `src/lib/env.ts`; `.env.exam
 lists them. Playwright additionally reads `BASE_URL` from the shell. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
 missing or malformed variables (names only, values are never printed).
 
-| Variable                                              | Required               | Purpose                                                                |
-| ----------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------- |
-| `APP_ENV`                                             | yes                    | `development`, `test`, `preview` or `production`                       |
-| `NEXT_PUBLIC_APP_URL`                                 | yes                    | Public base URL of the app, e.g. `http://localhost:3000`               |
-| `DATABASE_URL`                                        | for database access    | Pooled Neon URL for runtime queries; development branch locally        |
-| `DATABASE_URL_UNPOOLED`                               | for database commands  | Direct development URL for migrations, Studio and seed                 |
-| `TEST_DATABASE_URL`                                   | for integration tests  | Loopback Postgres database ending in `_test`, without query parameters |
-| `BASE_URL`                                            | optional               | Playwright target; unset starts the local production build             |
-| `DEPLOYMENT_ENV`                                      | deployment smoke       | `preview` or `production`; checks indexing policy                      |
-| `EXPECTED_COMMIT`                                     | deployment smoke       | Full commit SHA expected from the deployed readiness endpoint          |
-| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                | deployed error capture | Server and browser project ingestion                                   |
-| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`   | source-map upload      | Build credential and project slugs                                     |
-| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | deployed analytics     | Public project key and direct ingestion host                           |
-| `RESEND_API_KEY`, `EMAIL_FROM`                        | deployed email         | Send-only key and sender; leave empty locally (test mailbox)           |
-| `EMAIL_ALLOWLIST`                                     | preview email          | Comma-separated addresses a preview may email; others are suppressed   |
-| `EMAIL_DAILY_LIMIT`                                   | optional               | Daily send cap; 100 (Resend free plan) when unset                      |
-| `CRON_SECRET`                                         | deployed cron          | Bearer secret Vercel Cron sends to `/api/cron/daily`                   |
-| everything else                                       | not yet                | Optional but format-checked until its service is wired up              |
+| Variable                                                 | Required               | Purpose                                                                |
+| -------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------- |
+| `APP_ENV`                                                | yes                    | `development`, `test`, `preview` or `production`                       |
+| `NEXT_PUBLIC_APP_URL`                                    | yes                    | Public base URL of the app, e.g. `http://localhost:3000`               |
+| `DATABASE_URL`                                           | for database access    | Pooled Neon URL for runtime queries; development branch locally        |
+| `DATABASE_URL_UNPOOLED`                                  | for database commands  | Direct development URL for migrations, Studio and seed                 |
+| `TEST_DATABASE_URL`                                      | for integration tests  | Loopback Postgres database ending in `_test`, without query parameters |
+| `BASE_URL`                                               | optional               | Playwright target; unset starts the local production build             |
+| `DEPLOYMENT_ENV`                                         | deployment smoke       | `preview` or `production`; checks indexing policy                      |
+| `EXPECTED_COMMIT`                                        | deployment smoke       | Full commit SHA expected from the deployed readiness endpoint          |
+| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                   | deployed error capture | Server and browser project ingestion                                   |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`      | source-map upload      | Build credential and project slugs                                     |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`    | deployed analytics     | Public project key and direct ingestion host                           |
+| `RESEND_API_KEY`, `EMAIL_FROM`                           | deployed email         | Send-only key and sender; leave empty locally (test mailbox)           |
+| `EMAIL_ALLOWLIST`                                        | preview email          | Comma-separated addresses a preview may email; others are suppressed   |
+| `EMAIL_DAILY_LIMIT`                                      | optional               | Daily send cap; 100 (Resend free plan) when unset                      |
+| `CRON_SECRET`                                            | deployed cron          | Bearer secret Vercel Cron sends to `/api/cron/daily`                   |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                  | authentication         | Signing secret and trusted origin; preview uses `VERCEL_URL`           |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | hosted authentication  | Bot protection; real keys required in production                       |
+| `INITIAL_ADMIN_EMAIL`                                    | administrator seed     | Existing verified account to promote                                   |
+| `E2E_TEST_MODE`                                          | isolated browser tests | `1` enables the mailbox; forbidden in production                       |
+| everything else                                          | not yet                | Optional but format-checked until its service is wired up              |
 
 - Application code reads server values through `serverEnv` and browser-safe values
   through `publicEnv`. CLI and test setup validate their explicit target URLs before connecting.
@@ -113,6 +121,8 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm format:check`       | Check formatting                                                               |
 | `pnpm db:generate`        | Generate a reviewed SQL migration from the Drizzle schema                      |
 | `pnpm db:migrate`         | Apply committed migrations using the direct URL                                |
+| `pnpm db:auth-generate`   | Regenerate the library-owned authentication schema                             |
+| `pnpm db:seed-admin`      | Promote the configured verified administrator account                          |
 | `pnpm db:studio`          | Open local Drizzle Studio against the direct development URL                   |
 | `pnpm db:seed`            | Idempotent foundation marker; domain seeds arrive with features                |
 | `pnpm test`               | Unit/component tests with v8 coverage                                          |
@@ -140,7 +150,7 @@ src/
   app/                 Routes only: layouts, pages, route handlers, metadata
     [locale]/          Root layout (lang, dir) and locale-prefixed areas, each with its
                        layout, loading and error files: (public), (account), organizer,
-                       admin, scan; [...rest] answers unknown addresses with the 404;
+                       (auth), admin, scan; [...rest] answers unknown addresses with the 404;
                        dev/ holds development-only reference pages (404 in production)
     global-error.tsx   Last-resort error page with its own small dictionary
     api/health/        Health endpoint
@@ -157,7 +167,8 @@ src/
                        logger.ts, observability/ (Sentry privacy/runtime), analytics/
                        (closed event schemas, track, after-response server capture),
                        email/ (provider, outbox, budget, templates), cron/ (daily steps),
-                       authz/ (access checks; the cron secret so far)
+                       auth/ (email codes, sessions, Turnstile), authz/ (guards and permissions),
+                       audit.ts and rate-limit.ts
   db/                  Server-only pool, transactions, schema helpers, migrations and seed;
                        test-support/ holds the non-production test mailbox table
   messages/            Translation catalogues: fr.json (source), ar.json, en.json

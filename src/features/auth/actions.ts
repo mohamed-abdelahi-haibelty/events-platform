@@ -7,7 +7,7 @@ import { user } from "@/db/schema/auth";
 import { trackServer } from "@/lib/analytics/server";
 import { authFailure } from "@/lib/auth/errors";
 import { getAuthBaseURL } from "@/lib/auth/base-url";
-import { allowCodeRequest } from "@/lib/auth/request-protection";
+import { allowCodeRequest, allowCodeVerification } from "@/lib/auth/request-protection";
 import { safeRedirect } from "@/lib/auth/safe-redirect";
 import { TURNSTILE_TEST_SECRET, validateTurnstile } from "@/lib/auth/turnstile";
 import { serverEnv } from "@/lib/env";
@@ -24,18 +24,18 @@ export const requestCodeAction = createSafeAction({
   async handler({ email, turnstileToken }, { locale }) {
     const requestHeaders = new Headers(await headers());
     requestHeaders.set("x-auth-locale", locale);
-    if (!(await allowCodeRequest(email, requestHeaders))) return fail("RATE_LIMITED");
     const testMode = serverEnv.APP_ENV !== "production";
     const secret = serverEnv.TURNSTILE_SECRET_KEY ?? (testMode ? TURNSTILE_TEST_SECRET : "");
-    if (
-      !secret ||
-      !(await validateTurnstile(turnstileToken, {
-        secret,
-        hostname: new URL(getAuthBaseURL()).hostname,
-        testMode,
-      }))
-    )
-      return fail("BOT_CHECK_FAILED");
+    const protection = await allowCodeRequest(email, requestHeaders, () =>
+      secret
+        ? validateTurnstile(turnstileToken, {
+            secret,
+            hostname: new URL(getAuthBaseURL()).hostname,
+            testMode,
+          })
+        : Promise.resolve(false),
+    );
+    if (!protection.ok) return protection;
     const { auth } = await import("@/lib/auth/server");
     try {
       await auth.api.sendVerificationOTP({
@@ -58,6 +58,7 @@ export const verifyCodeAction = createSafeAction({
     const { auth } = await import("@/lib/auth/server");
     const { db } = await import("@/db");
     const requestHeaders = await headers();
+    if (!(await allowCodeVerification(requestHeaders))) return fail("RATE_LIMITED");
     const [existing] = await db
       .select({ id: user.id })
       .from(user)

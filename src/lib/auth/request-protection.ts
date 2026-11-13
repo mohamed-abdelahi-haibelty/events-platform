@@ -1,4 +1,5 @@
 import "server-only";
+import { fail, ok } from "@/lib/errors/result";
 import { AUTH } from "@/lib/config";
 import { serverEnv } from "@/lib/env";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
@@ -12,7 +13,11 @@ function clientAddress(headers: Headers) {
       ?.trim() || "unknown"
   );
 }
-export async function allowCodeRequest(email: string, headers: Headers) {
+export async function allowCodeRequest(
+  email: string,
+  headers: Headers,
+  checkBot: () => Promise<boolean>,
+) {
   const { db } = await import("@/db");
   const secret = serverEnv.BETTER_AUTH_SECRET;
   if (!secret) throw new Error("Authentication secret is required");
@@ -23,20 +28,35 @@ export async function allowCodeRequest(email: string, headers: Headers) {
     AUTH.ipRequestsPerHour,
     3600,
   );
-  if (!ip.allowed) return false;
+  if (!ip.allowed) return fail("RATE_LIMITED");
+  if (!(await checkBot())) return fail("BOT_CHECK_FAILED");
   const cooldown = await consumeRateLimit(
     db,
     rateLimitKey("otp-cooldown", email, secret),
     1,
     AUTH.resendSeconds,
   );
-  if (!cooldown.allowed) return false;
+  if (!cooldown.allowed) return fail("RATE_LIMITED");
+  const emailBudget = await consumeRateLimit(
+    db,
+    rateLimitKey("otp-email", email, secret),
+    AUTH.emailRequestsPerHour,
+    3600,
+  );
+  return emailBudget.allowed ? ok(undefined) : fail("RATE_LIMITED");
+}
+
+/** Internal Better Auth API calls do not run its HTTP middleware limiter. */
+export async function allowCodeVerification(headers: Headers) {
+  const { db } = await import("@/db");
+  const secret = serverEnv.BETTER_AUTH_SECRET;
+  if (!secret) throw new Error("Authentication secret is required");
   return (
     await consumeRateLimit(
       db,
-      rateLimitKey("otp-email", email, secret),
-      AUTH.emailRequestsPerHour,
-      3600,
+      rateLimitKey("otp-verify-ip", clientAddress(headers), secret),
+      AUTH.verificationsPerMinute,
+      60,
     )
   ).allowed;
 }

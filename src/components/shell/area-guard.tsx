@@ -21,5 +21,10 @@ export async function AreaGuard({
     redirect({ locale, href: { pathname: "/sign-in", query: { next } } });
   }
   const t = await getTranslations("errors");
-  return <EmptyState message={t(result.code)} />;
+  return (
+    <>
+      <h1 className="sr-only">{t(result.code)}</h1>
+      <EmptyState message={t(result.code)} />
+    </>
+  );
 }

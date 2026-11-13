@@ -11,7 +11,7 @@
 | Dates          | date-fns + `@date-fns/tz`                       | UTC storage and computation, time zones at the edge                   | Built   |
 | i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                    | Built   |
 | Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                   | Built   |
-| Auth           | Better Auth (Drizzle adapter)                   | Email-code sign-in, sessions, roles, suspension                       | Planned |
+| Auth           | Better Auth 1.7.22 (Drizzle adapter)            | Email-code sign-in, sessions, roles, suspension                       | Built   |
 | Email          | Resend + React Email                            | Codes now; cards, reminders, notifications as features land           | Built   |
 | Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                  | Planned |
 | PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner                         | Planned |
@@ -60,6 +60,10 @@ never imports from `features` or `app`.
 
 ## Built so far
 
+- Email-code authentication, managed Turnstile, fixed-window database limits, encrypted
+  session-cookie cache with fresh user authorization, protected layouts, audit log and
+  administrator seed. See [authentication](authentication.md).
+
 - Email: Resend through its REST API (timeout, typed results) and React Email
   templates with a shared right-to-left-aware layout; `sendNow` for verification codes,
   `enqueue` into `email_outbox` inside the caller's transaction, `drainOutbox` with
@@ -78,7 +82,7 @@ never imports from `features` or `app`.
 - App shell: a layout per area (public, account, organizer, admin, scanner) with the
   mobile bottom bar or desktop top bar / sidebar, a skip link, a footer on public pages,
   an error boundary and a loading skeleton per area, a global error page and a
-  translated 404. Signed-in areas show a "sign-in required" state until authentication.
+  translated 404. Private areas require a session; the administrator area also requires the current admin role.
   About, contact, privacy policy (`PRIVACY_POLICY_VERSION`) and terms are placeholders.
   See [app shell](app-shell.md).
 - Error handling: the error catalogue with HTTP statuses and translations, `Result` and
@@ -171,11 +175,12 @@ never imports from `features` or `app`.
 - **IndexedDB on the device**: scanner data for one event, pending check-ins, sync cursor.
 - **Not stored**: cards and reports are rendered on demand as HTML/CSS.
 
-## Access model (planned)
+## Access model (core built)
 
 - Every account signs in with a one-time email code. There are no passwords.
 - Platform role on the user: `user` or `admin`. Suspension revokes sessions.
-- An organizer is a record a user owns or belongs to; a scan agent is a per-event grant.
+- Organizer ownership and per-event scan grants remain planned; their guards deny
+  until those models are implemented.
 - All authorization goes through `src/lib/authz` (`requireUser`, `requireAdmin`,
   `requireOrganizerAccess`, `requireEventAccess`). Every Server Action and route handler
   calls one first. `proxy.ts` only negotiates the locale and does a cheap session-cookie
