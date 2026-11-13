@@ -10,6 +10,7 @@ Sentry.init({
   environment: process.env.NEXT_PUBLIC_APP_ENV,
   release: buildInfo.commitSha,
   integrations: [
+    Sentry.eventFiltersIntegration(),
     Sentry.globalHandlersIntegration(),
     Sentry.browserApiErrorsIntegration(),
     Sentry.dedupeIntegration(),
