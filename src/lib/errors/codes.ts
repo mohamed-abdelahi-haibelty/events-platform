@@ -13,6 +13,7 @@ export const ERROR_CODES = [
   "ACCOUNT_SUSPENDED",
   "CODE_INVALID",
   "CODE_EXPIRED",
+  "BOT_CHECK_FAILED",
   // Limits
   "RATE_LIMITED",
   "EMAIL_DELAYED",

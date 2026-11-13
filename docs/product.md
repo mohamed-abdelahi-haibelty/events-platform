@@ -86,15 +86,17 @@ apps.
 
 ## Status
 
-| Area                                          | Status  |
-| --------------------------------------------- | ------- |
-| Project foundation and tooling                | Built   |
-| Automated quality gates and browser smoke     | Built   |
-| Database infrastructure                       | Built   |
-| Isolated previews and production delivery     | Built   |
-| Design system and reference page              | Built   |
-| French, Arabic (right-to-left) and English    | Built   |
-| App shell, error pages and error handling     | Built   |
-| Private error monitoring and manual analytics | Built   |
-| Email sending infrastructure (sign-in code)   | Built   |
-| Everything else listed on this page           | Planned |
+| Area                                             | Status  |
+| ------------------------------------------------ | ------- |
+| Project foundation and tooling                   | Built   |
+| Automated quality gates and browser smoke        | Built   |
+| Database infrastructure                          | Built   |
+| Isolated previews and production delivery        | Built   |
+| Design system and reference page                 | Built   |
+| French, Arabic (right-to-left) and English       | Built   |
+| App shell, error pages and error handling        | Built   |
+| Private error monitoring and manual analytics    | Built   |
+| Email sending infrastructure (sign-in code)      | Built   |
+| Email-code authentication and authorization core | Built   |
+| Profile completion and account administration UI | Planned |
+| Everything else listed on this page              | Planned |

@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { AreaGuard } from "@/components/shell/area-guard";
+import { TextTileSkeleton } from "@/components/shell/skeletons";
 import { MainContent } from "@/components/shell/main-content";
 import { ParticipantBottomBar } from "@/components/shell/participant-bottom-bar";
 import { SiteHeader } from "@/components/shell/site-header";
@@ -7,7 +10,11 @@ export default function AccountLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <>
       <SiteHeader />
-      <MainContent className="pb-25 lg:pb-8">{children}</MainContent>
+      <MainContent className="pb-25 lg:pb-8">
+        <Suspense fallback={<TextTileSkeleton />}>
+          <AreaGuard>{children}</AreaGuard>
+        </Suspense>
+      </MainContent>
       <ParticipantBottomBar />
     </>
   );

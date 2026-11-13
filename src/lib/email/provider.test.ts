@@ -142,3 +142,12 @@ describe("Resend transport", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
+
+test("preview E2E captures synthetic mail while ordinary preview still enforces its allowlist", () => {
+  expect(
+    isRecipientAllowed(
+      { APP_ENV: "preview", E2E_TEST_MODE: true, EMAIL_ALLOWLIST: [] },
+      "fixture@example.test",
+    ),
+  ).toBe(true);
+});

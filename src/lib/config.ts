@@ -72,3 +72,19 @@ export const EMAIL = {
 /** Queue order: lower first. Verification codes are never queued (`sendNow`). */
 export const EMAIL_PRIORITY = { card: 1, notice: 2, reminder: 3 } as const;
 export type EmailPriority = keyof typeof EMAIL_PRIORITY;
+
+/** Passwordless authentication policy. All durations are seconds. */
+export const AUTH = {
+  codeLength: 6,
+  codeSeconds: 600,
+  codeAttempts: 3,
+  cacheSeconds: 300,
+  sessionSeconds: 60 * 60 * 24 * 7,
+  sessionUpdateSeconds: 60 * 60 * 24,
+  resendSeconds: 60,
+  emailRequestsPerHour: 5,
+  ipRequestsPerHour: 20,
+  verificationsPerMinute: 30,
+  retentionSeconds: 2 * 24 * 60 * 60,
+  purgeBatchSize: 1000,
+} as const;

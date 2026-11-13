@@ -21,6 +21,8 @@ export const routing = defineRouting({
   alternateLinks: false,
   pathnames: {
     "/": "/",
+    "/sign-in": { fr: "/connexion", ar: "/sign-in", en: "/sign-in" },
+    "/welcome": { fr: "/bienvenue", ar: "/welcome", en: "/welcome" },
     "/events": { fr: "/evenements", ar: "/events", en: "/events" },
     "/about": { fr: "/a-propos", ar: "/about", en: "/about" },
     "/contact": "/contact",

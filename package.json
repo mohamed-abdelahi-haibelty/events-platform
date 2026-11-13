@@ -20,14 +20,18 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "db:auth-generate": "auth generate --config src/lib/auth/schema-config.ts --output src/db/schema/auth.ts --yes",
+    "db:seed-admin": "tsx src/db/seed-admin.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@better-auth/drizzle-adapter": "1.7.22",
     "@date-fns/tz": "^1.5.0",
     "@react-email/render": "2.3.1",
     "@sentry/nextjs": "11.12.0",
     "@vercel/functions": "3.11.1",
+    "better-auth": "1.7.22",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
@@ -60,6 +64,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^5.1.0",
+    "auth": "1.7.22",
     "babel-plugin-react-compiler": "1.0.0",
     "drizzle-kit": "0.31.11",
     "eslint": "^9",

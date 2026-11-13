@@ -251,3 +251,24 @@ layouts never need special cases, and imports must follow `app → features → 
   cache truth.
 - **No Redis or queue service**: a Postgres outbox plus a daily cron is enough at this
   scale and keeps costs down.
+
+## Email codes with cached sessions and fresh authorization
+
+Use Better Auth 1.7.22 with its Drizzle adapter, email OTP, admin and Next.js cookie
+plugins. Keep a five-minute encrypted session-cookie cache, then read the indexed user
+state once per request so bans, role changes and global revocation take effect
+immediately without reading the session table. HTTPS cookies use explicit host-prefixed
+names; Secure remains enabled while the library's extra name prefix is disabled.
+
+Generated library tables retain text UUID v7 IDs and UTC timestamps without time zone;
+this avoids manual edits that the generator would overwrite. Application tables retain
+UUID/timestamptz columns. Regenerate through the library CLI before migration generation.
+
+Expose authentication mutations only through validated application actions so Turnstile,
+rate limits and audit transactions cannot be bypassed by raw library endpoints. Limit
+requests by hashed IP before bot verification, then by hashed email. Verify codes with
+a separate IP limit because internal library API calls bypass HTTP middleware.
+
+Successful authentication uses full navigation to clear retained code forms and router
+state. Public navigation retains its neutral account label and stays database-free.
+Organizer ownership and event grants remain fail-closed until their models exist.

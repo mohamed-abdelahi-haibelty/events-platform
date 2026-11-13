@@ -251,3 +251,11 @@ This command rebuilds `.next`; stop any running Next.js server first. For a norm
 local build afterward, use `pnpm build`. Development and test telemetry remain off
 even when local service keys are present. Provider configuration and live delivery
 verification are described in [observability](observability.md).
+
+## Authentication development
+
+See [authentication](authentication.md) for secrets, test Turnstile keys, mailbox
+access, schema regeneration and administrator provisioning. Local browser tests now
+require `TEST_DATABASE_URL` and run against that disposable database; they do not use
+the development database. Full preview journeys require isolated test mode and matching
+preview credentials. Production rejects test mode at startup.

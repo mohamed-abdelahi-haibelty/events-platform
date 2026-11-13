@@ -60,6 +60,7 @@ export const serverEnvSchema = z
 
     BETTER_AUTH_SECRET: optional(z.string().min(32, "must be at least 32 characters")),
     BETTER_AUTH_URL: optional(httpsOrLocalUrl),
+    INITIAL_ADMIN_EMAIL: optional(z.email().max(254)),
 
     RESEND_API_KEY: optional(z.string().startsWith("re_", "must start with re_")),
     EMAIL_FROM: optional(z.string().min(3)),
@@ -92,7 +93,9 @@ export const serverEnvSchema = z
     CRON_SECRET: optional(z.string().min(16, "must be at least 16 characters")),
 
     E2E_TEST_MODE: optional(
-      z.enum(["true", "false"], { error: "must be true or false" }).transform((v) => v === "true"),
+      z
+        .enum(["1", "0", "true", "false"], { error: "must be 1, 0, true or false" })
+        .transform((v) => v === "1" || v === "true"),
     ),
   })
   .refine((env) => !(env.APP_ENV === "production" && env.E2E_TEST_MODE === true), {

@@ -99,10 +99,8 @@
     "ORGANIZER_NOT_APPROVED": "Votre espace organisateur n'est pas encore validé.",
     "CONFLICT": "Ces informations ont changé entre-temps. Rechargez la page et réessayez.",
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
-    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté."
-  },
-  "signInRequired": {
-    "message": "Connectez-vous pour accéder à cet espace."
+    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté.",
+    "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez."
   },
   "pages": {
     "about": {
@@ -155,5 +153,28 @@
       "intro": "Bonjour, voici votre code pour vous connecter à {appName}. Il est valable {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
       "ignore": "Vous n’avez rien demandé ? Ignorez simplement cet email ; personne ne peut se connecter sans ce code."
     }
+  },
+  "auth": {
+    "title": "Connexion",
+    "intro": "Un seul compte pour tous les événements. Pas de mot de passe.",
+    "email": "Adresse email",
+    "send": "Recevoir le code",
+    "sending": "Envoi en cours…",
+    "codeTitle": "Entrez le code",
+    "code": "Code à 6 chiffres",
+    "sent": "Un code vous a été envoyé. Il est valable 10 minutes.",
+    "verify": "Valider",
+    "verifying": "Vérification…",
+    "resend": "Renvoyer le code",
+    "cooldown": "Renvoyer dans {seconds} s",
+    "changeEmail": "Changer d’email",
+    "terms": "Conditions d’utilisation",
+    "privacy": "Politique de confidentialité",
+    "created": "Votre compte est créé !",
+    "createdHint": "Vous pouvez maintenant accéder à votre compte.",
+    "continue": "Continuer",
+    "signOut": "Se déconnecter",
+    "signOutAll": "Se déconnecter partout",
+    "ready": "Votre espace est prêt."
   }
 }

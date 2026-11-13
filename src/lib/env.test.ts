@@ -49,3 +49,10 @@ describe("environment validation", () => {
     );
   });
 });
+
+test("numeric E2E flag is supported and forbidden in production", () => {
+  expect(parseServerEnv({ APP_ENV: "test", E2E_TEST_MODE: "1" }).E2E_TEST_MODE).toBe(true);
+  expect(() => parseServerEnv({ APP_ENV: "production", E2E_TEST_MODE: "1" })).toThrow(
+    "must never be enabled in production",
+  );
+});

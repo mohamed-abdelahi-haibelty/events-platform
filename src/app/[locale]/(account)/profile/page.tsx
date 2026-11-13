@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/page-header";
-import { SignInRequired } from "@/components/shell/sign-in-required";
+import { SignOutButtons } from "@/features/auth/components/sign-out-buttons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("navigation");
@@ -10,15 +10,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProfilePage() {
-  const [t, tSignIn] = await Promise.all([
-    getTranslations("navigation"),
-    getTranslations("signInRequired"),
-  ]);
+  const t = await getTranslations("navigation");
+  const tSignIn = await getTranslations("auth");
 
   return (
     <>
       <PageHeader title={t("profile")} />
-      <SignInRequired message={tSignIn("message")} />
+      <p className="mb-4">{tSignIn("ready")}</p>
+      <SignOutButtons labels={{ one: tSignIn("signOut"), all: tSignIn("signOutAll") }} />
     </>
   );
 }
