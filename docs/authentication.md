@@ -17,6 +17,8 @@ The optional `next` accepts only local paths. Absolute URLs, protocol-relative U
 backslashes, control characters and encoded variants are rejected. Account navigation
 keeps the neutral account label; visiting it while signed out opens sign-in. Successful
 sign-in and sign-out use a full navigation to clear retained form and router state.
+Sign-out controls remain disabled until browser handlers are ready, so streamed HTML
+cannot accept a click that would be lost before hydration.
 
 `src/features/auth/actions.ts` owns code requests and redemption through validated
 Server Actions. `/api/auth/[...all]` exposes only health and session reads; raw POST
