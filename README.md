@@ -17,7 +17,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > with translated React Email templates (the sign-in code so far), an outbox with a
 > daily budget and priorities, and a daily cron that drains and purges it.
 > Email-code sign-in, protected areas, session revocation and audited authorization
-> helpers are built. Profile completion and workspace features remain planned. It serves a
+> helpers are built. The domain, event-type and city lists exist in three languages, are
+> seeded on every deployment and read through cached queries. Profile completion and
+> workspace features remain planned. It serves a
 > placeholder home page, information-page placeholders and a health endpoint.
 > This README is kept up to date as features land.
 
@@ -124,7 +126,7 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm db:auth-generate`   | Regenerate the library-owned authentication schema                             |
 | `pnpm db:seed-admin`      | Promote the configured verified administrator account                          |
 | `pnpm db:studio`          | Open local Drizzle Studio against the direct development URL                   |
-| `pnpm db:seed`            | Idempotent foundation marker; domain seeds arrive with features                |
+| `pnpm db:seed`            | Idempotent reference data (taxonomy lists); also runs on every deployment      |
 | `pnpm test`               | Unit/component tests with v8 coverage                                          |
 | `pnpm test:integration`   | Integration tests using `TEST_DATABASE_URL`                                    |
 | `pnpm test:e2e`           | Browser journeys and smoke on mobile Chromium and WebKit                       |
@@ -169,7 +171,8 @@ src/
                        email/ (provider, outbox, budget, templates), cron/ (daily steps),
                        auth/ (email codes, sessions, Turnstile), authz/ (guards and permissions),
                        audit.ts and rate-limit.ts
-  db/                  Server-only pool, transactions, schema helpers, migrations and seed;
+  db/                  Server-only pool, transactions, schema helpers, migrations and seed
+                       (taxonomy-seed-data.ts holds the default lists);
                        test-support/ holds the non-production test mailbox table
   messages/            Translation catalogues: fr.json (source), ar.json, en.json
   sw/                  Service worker

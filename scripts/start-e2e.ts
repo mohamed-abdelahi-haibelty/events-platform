@@ -4,6 +4,8 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
+import { schema } from "../src/db/schema";
+import { seed } from "../src/db/seed-data";
 import { ensureTestMailbox } from "../src/db/test-support/test-mailbox";
 import { getTestDatabaseUrl } from "../tests/helpers/db";
 
@@ -12,7 +14,7 @@ async function main() {
   const url = getTestDatabaseUrl();
   const pool = new Pool({ connectionString: url });
   try {
-    const db = drizzle(pool);
+    const db = drizzle({ client: pool, schema });
     await migrate(db, { migrationsFolder: "./src/db/migrations" });
     await ensureTestMailbox(db);
     // This URL was validated as a disposable loopback _test database. Browser runs
@@ -20,6 +22,8 @@ async function main() {
     await db.execute(
       sql`truncate table "user", session, account, verification, rate_limit, rate_limits, email_daily_usage, test_mailbox cascade`,
     );
+    // Reference data the pages read, as every deployment seeds it.
+    await seed(db);
   } finally {
     await pool.end();
   }

@@ -39,5 +39,6 @@ export const routing = defineRouting({
     "/dev/skeletons": "/dev/skeletons",
     "/dev/error": "/dev/error",
     "/dev/form": "/dev/form",
+    "/dev/taxonomy": "/dev/taxonomy",
   },
 });

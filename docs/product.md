@@ -98,5 +98,6 @@ apps.
 | Private error monitoring and manual analytics    | Built   |
 | Email sending infrastructure (sign-in code)      | Built   |
 | Email-code authentication and authorization core | Built   |
+| Domains, event types and cities (seeded, cached) | Built   |
 | Profile completion and account administration UI | Planned |
 | Everything else listed on this page              | Planned |

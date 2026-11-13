@@ -1,0 +1,96 @@
+# Taxonomy
+
+The three reference lists that events, filters and participant interests use: **domains**
+(Health, Technology & Digital, …), **event types** (Forum, Conference, …) and **cities**
+(Nouakchott, …, plus "Online"). Each entry has a name in French, Arabic and English.
+
+| Part                                       | Status  |
+| ------------------------------------------ | ------- |
+| Tables, constraints and migration          | Built   |
+| Seed lists in three languages              | Built   |
+| Cached list and slug-lookup queries        | Built   |
+| Slug, merge-resolution and merge rules     | Built   |
+| Administration screens and merge execution | Planned |
+| Use in events, filters and interests       | Planned |
+
+## Tables
+
+`domains`, `event_types` and `cities` (`src/db/schema/taxonomy.ts`) share one shape:
+
+| Column                          | Meaning                                                               |
+| ------------------------------- | --------------------------------------------------------------------- |
+| `slug`                          | Unique, lower-case ASCII words joined by hyphens; used in public URLs |
+| `name_fr`, `name_ar`, `name_en` | Required; the database rejects an empty or blank name                 |
+| `is_active`                     | Inactive entries are left out of the lists                            |
+| `position`                      | Display order (ties ordered by slug); the seed uses steps of 10       |
+| `merged_into_id`                | The entry that replaced this one, in the same table; never itself     |
+
+A merged entry keeps its row and slug, so old URLs keep working: its slug resolves to the
+entry it was merged into. An entry that others were merged into cannot be deleted.
+
+## Seed
+
+`pnpm db:seed` inserts the lists from `src/db/taxonomy-seed-data.ts` (14 domains, 9 event
+types, 14 cities), in one transaction. It adds only slugs that do not exist yet, so it is
+safe to repeat and never overwrites later edits (names, order, deactivation, merges).
+
+Every Vercel deployment runs it after the migrations (`vercel.json` build command:
+`pnpm db:migrate && pnpm db:seed && pnpm build`), so production and each preview database
+have the lists. The browser-test server seeds its disposable database the same way.
+
+The lists are the agreed defaults until the client confirms or replaces them. Slugs are
+permanent: change names freely, but do not rename a slug (the seed would add the
+original slug again).
+
+## Reading the lists
+
+`src/features/taxonomy/queries.ts`:
+
+| Function                | Returns                                                                     |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `listDomains()`         | Active, unmerged domains in display order: `{ id, slug, names }`            |
+| `listEventTypes()`      | Same, for event types                                                       |
+| `listCities()`          | Same, for cities                                                            |
+| `getBySlug(kind, slug)` | `{ entry, isRedirect }` or `null`; `kind` is `domain`, `event_type`, `city` |
+
+`getBySlug` follows merges: for a merged slug it returns the target with
+`isRedirect: true`, so the page redirects to the target's slug. Inactive entries are
+returned with `isActive: false`; the page decides how to show them.
+
+Show a name with `localizedName(entry, locale)` (`lib/names.ts`): the name in the page's
+locale, falling back French → English → Arabic, never an empty string.
+
+### Caching
+
+Every query is a `use cache` function tagged `taxonomy` (`taxonomyTag()` in
+`src/lib/cache/tags.ts`) with the `max` lifetime. The future administration actions
+invalidate that tag when they change an entry. The database client is imported on first
+use, so importing these queries never makes a build need a database.
+
+Two places hold the cached result:
+
+- **Prerendering.** A public page that reads taxonomy while it is prerendered stores the
+  names in its static HTML. Visitors are then served without any database query, on
+  every server instance. This is what keeps public pages database-free.
+- **Runtime memory.** A dynamic page fills the in-memory cache of the server instance that
+  renders it. On Vercel that cache belongs to one instance and does not survive a cold
+  start, so each new instance makes its own first query.
+
+The development page `/fr/dev/taxonomy` (404 in production) renders the three lists per
+request. The browser test `tests/e2e/taxonomy.spec.ts` loads it, changes a city's name
+directly in the database, reloads, and expects the original name: proof that the second
+request did not query the database.
+
+## Rules (`src/features/taxonomy/lib/`)
+
+- `slugify(name)` / `generateSlug(name, taken)`: removes accents, transliterates Arabic
+  letters and digits (`نواكشوط` → `nwakshwt`, `٢٠٢٦` → `2026`), keeps at most 60
+  characters, and adds the first free `-2`, `-3`, … suffix to a duplicate. `generateSlug`
+  returns `null` when the name has no letter or digit.
+- `resolveMerged(slug, entries)`: the entry a slug stands for, following successive
+  merges; a cycle in stored data throws instead of looping.
+- `planMerge(sourceId, targetId, entries)`: accepts a merge only between two different
+  existing entries of the same kind, neither already merged, without a cycle; otherwise
+  it returns the reason (`same_entry`, `not_found`, `different_kind`, `source_merged`,
+  `cycle`, `target_merged`). Executing a merge (repointing references in one
+  transaction) belongs to the planned administration screens.
