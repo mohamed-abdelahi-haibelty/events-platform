@@ -79,6 +79,7 @@ describe("daily cron route", () => {
     expect(body).toMatchObject({
       ok: true,
       steps: [
+        { step: "auth-purge", ok: true, codes: 0, limits: 0, libraryLimits: 0 },
         { step: "email-outbox", ok: true, sent: 1 },
         { step: "email-purge", ok: true, outbox: 1 },
       ],
@@ -195,4 +196,24 @@ describe("kickOutbox", () => {
     await afterCallbacks[0]?.();
     expect(await database.db.select().from(testMailbox)).toHaveLength(3);
   });
+});
+
+test("security cleanup removes expired verification and limiter records, keeping recent ones", async () => {
+  const { verification, rateLimit } = await import("@/db/schema/auth");
+  const { rateLimits } = await import("@/db/schema/rate-limits");
+  const { purgeAuth } = await import("@/lib/auth/maintenance");
+  const now = new Date();
+  const old = new Date(now.getTime() - 3 * 86400_000);
+  await database.db.insert(verification).values([
+    { id: "old", identifier: "old", value: "hashed", expiresAt: old },
+    { id: "recent", identifier: "recent", value: "hashed", expiresAt: now },
+  ]);
+  await database.db.insert(rateLimits).values({ key: "old", windowStart: old, count: 1 });
+  await database.db
+    .insert(rateLimit)
+    .values({ id: "old", key: "old", lastRequest: old.getTime(), count: 1 });
+  expect(await purgeAuth(now)).toEqual({ codes: 1, limits: 1, libraryLimits: 1 });
+  expect(await database.db.select({ id: verification.id }).from(verification)).toEqual([
+    { id: "recent" },
+  ]);
 });

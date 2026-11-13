@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { AreaGuard } from "@/components/shell/area-guard";
+import { TextTileSkeleton } from "@/components/shell/skeletons";
 import { LayoutGridIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
@@ -22,7 +25,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
         ]}
         className="lg:w-62 lg:shrink-0"
       />
-      <MainContent className="px-0 pb-8 md:px-0">{children}</MainContent>
+      <MainContent className="px-0 pb-8 md:px-0">
+        <Suspense fallback={<TextTileSkeleton />}>
+          <AreaGuard admin>{children}</AreaGuard>
+        </Suspense>
+      </MainContent>
     </div>
   );
 }

@@ -102,9 +102,6 @@
     "FILE_TYPE_NOT_ALLOWED": "نوع هذا الملف غير مقبول.",
     "BOT_CHECK_FAILED": "تعذّر التحقق. حاول مرة أخرى."
   },
-  "signInRequired": {
-    "message": "سجّل الدخول للوصول إلى هذه المساحة."
-  },
   "pages": {
     "about": {
       "title": "من نحن",

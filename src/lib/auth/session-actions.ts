@@ -6,19 +6,13 @@ import { z } from "zod";
 
 import { session, user } from "@/db/schema/auth";
 import { fail, ok } from "@/lib/errors/result";
+import { requireUser } from "@/lib/authz";
 import { createSafeAction } from "@/lib/safe-action";
 
 export const signOutAction = createSafeAction({
   name: "auth.signOut",
   schema: z.object({ everywhere: z.boolean().default(false) }),
-  async guard() {
-    const { auth } = await import("./server");
-    const current = await auth.api.getSession({
-      headers: await headers(),
-      query: { disableCookieCache: true },
-    });
-    return current ? ok({ userId: current.user.id }) : fail("UNAUTHENTICATED");
-  },
+  guard: requireUser,
   async handler({ everywhere }, { userId }) {
     const { auth } = await import("./server");
     const { db } = await import("@/db");

@@ -47,7 +47,8 @@ export function createAuth(db: Database, options: AuthOptions) {
     },
     advanced: {
       database: { generateId: () => uuidv7() },
-      useSecureCookies: secure,
+      // Custom __Host names below; the library otherwise prepends __Secure- again.
+      useSecureCookies: false,
       cookies: {
         session_token: { name: secure ? "__Host-hec.session_token" : "hec.session_token" },
         session_data: { name: secure ? "__Host-hec.session_data" : "hec.session_data" },

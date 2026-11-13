@@ -6,12 +6,14 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 // Validates every environment variable at startup: `next dev` and `next build` stop
 // with a readable message when one is missing or malformed.
+import { requireAuthEnv } from "./src/lib/auth/deployment-env";
 import { publicEnv, serverEnv } from "./src/lib/env";
 import { requireMonitoringEnv } from "./src/lib/observability/deployment-env";
 import { uploadSourceMaps } from "./src/lib/observability/source-maps";
 
 if (process.env.VERCEL === "1" && ["preview", "production"].includes(serverEnv.APP_ENV)) {
   requireMonitoringEnv(process.env);
+  requireAuthEnv(process.env);
 }
 
 function resolveCommitSha(): string {

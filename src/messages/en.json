@@ -102,9 +102,6 @@
     "FILE_TYPE_NOT_ALLOWED": "This type of file is not accepted.",
     "BOT_CHECK_FAILED": "Verification failed. Please try again."
   },
-  "signInRequired": {
-    "message": "Sign in to access this area."
-  },
   "pages": {
     "about": {
       "title": "About",

@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { sql } from "drizzle-orm";
@@ -31,7 +30,7 @@ async function main() {
       APP_ENV: "test",
       E2E_TEST_MODE: "1",
       DATABASE_URL: url,
-      BETTER_AUTH_SECRET: randomBytes(48).toString("base64url"),
+      BETTER_AUTH_SECRET: process.env.E2E_AUTH_SECRET ?? "",
       BETTER_AUTH_URL: "http://localhost:3000",
     },
   });

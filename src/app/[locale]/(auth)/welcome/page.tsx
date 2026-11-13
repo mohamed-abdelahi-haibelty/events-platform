@@ -1,3 +1,4 @@
+import { AreaGuard } from "@/components/shell/area-guard";
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Logo } from "@/components/logo";
@@ -9,7 +10,9 @@ import { z } from "zod";
 export default function WelcomePage(props: PageProps<"/[locale]/welcome">) {
   return (
     <Suspense>
-      <WelcomeScreen {...props} />
+      <AreaGuard>
+        <WelcomeScreen {...props} />
+      </AreaGuard>
     </Suspense>
   );
 }

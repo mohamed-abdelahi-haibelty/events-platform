@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { AreaGuard } from "@/components/shell/area-guard";
+import { TextTileSkeleton } from "@/components/shell/skeletons";
 import { ArrowLeftIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
@@ -20,7 +23,11 @@ export default async function ScanLayout({ children }: LayoutProps<"/[locale]/sc
           <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
         </Link>
       </header>
-      <MainContent className="pb-8">{children}</MainContent>
+      <MainContent className="pb-8">
+        <Suspense fallback={<TextTileSkeleton />}>
+          <AreaGuard>{children}</AreaGuard>
+        </Suspense>
+      </MainContent>
     </>
   );
 }

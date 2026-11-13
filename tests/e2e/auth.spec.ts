@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { readSignInCode } from "./helpers/auth";
+import { expireResendCooldown, readSignInCode } from "./helpers/auth";
 
 for (const locale of ["fr", "ar", "en"] as const) {
   test(`email-code sign-up and sign-in in ${locale}`, async ({ page }) => {
@@ -27,6 +27,7 @@ for (const locale of ["fr", "ar", "en"] as const) {
       })
       .click();
     await expect(page).toHaveURL(new RegExp(`/${route}`));
+    await expireResendCooldown(email);
     await page.locator('input[name="email"]').fill(email);
     await page.locator('form button[type="submit"]').click();
     await expect(page.locator('input[name="code"]')).toBeVisible();

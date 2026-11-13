@@ -84,4 +84,6 @@ export const AUTH = {
   resendSeconds: 60,
   emailRequestsPerHour: 5,
   ipRequestsPerHour: 20,
+  retentionSeconds: 2 * 24 * 60 * 60,
+  purgeBatchSize: 1000,
 } as const;

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { authenticate } from "./helpers/auth";
 import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 
@@ -19,6 +20,8 @@ for (const [locale, paths] of Object.entries(AREA_PAGES)) {
     test(`${path} has one main landmark, one h1 and no accessibility violations`, async ({
       page,
     }) => {
+      if (/registrations|inscriptions|organizer|admin|scan/.test(path))
+        await authenticate(page, path.includes("admin") ? "admin" : "user");
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
@@ -33,6 +36,7 @@ test("the skip link is the first stop of the keyboard and moves focus to the con
   page,
   browserName,
 }) => {
+  await authenticate(page);
   await page.goto("/fr/inscriptions");
   // Safari moves between links with Option+Tab; Tab alone only visits form controls.
   await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
@@ -47,6 +51,7 @@ test("the skip link is the first stop of the keyboard and moves focus to the con
 test("the bottom bar marks the current page and navigates by keyboard, in Arabic", async ({
   page,
 }) => {
+  await authenticate(page);
   await page.goto("/ar/registrations");
   const bar = page.getByRole("navigation", { name: "التنقل الرئيسي" });
   await expect(bar.getByRole("link", { name: "تسجيلاتي" })).toHaveAttribute("aria-current", "page");
@@ -60,15 +65,17 @@ test("the bottom bar marks the current page and navigates by keyboard, in Arabic
 });
 
 test("the organizer workspace has its own bar: Tableau, Créer, Compte", async ({ page }) => {
+  await authenticate(page);
   await page.goto("/fr/organizer");
   const bar = page.getByRole("navigation", { name: "Espace organisateur" });
   await expect(bar.getByRole("link")).toHaveText(["Tableau", "Créer", "Compte"]);
   await expect(bar.getByRole("link", { name: "Tableau" })).toHaveAttribute("aria-current", "page");
 });
 
-test("signed-in areas say that sign-in is required", async ({ page }) => {
+test("signed-out visitors are redirected to sign-in", async ({ page }) => {
   await page.goto("/fr/profil");
-  await expect(page.getByText("Connectez-vous pour accéder à cet espace.")).toBeVisible();
+  await expect(page).toHaveURL(/\/fr\/connexion\?next=/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion");
 });
 
 test("the footer reaches the information pages; the privacy policy shows its version", async ({
@@ -89,6 +96,7 @@ test.describe("on a desktop screen", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test("the top bar replaces the bottom bar and holds the language switcher", async ({ page }) => {
+    await authenticate(page);
     await page.goto("/fr/inscriptions");
     const nav = page.getByRole("navigation", { name: "Navigation principale" });
     // Only the top bar's navigation is rendered: the bottom bar is hidden from `lg`.
@@ -100,10 +108,11 @@ test.describe("on a desktop screen", () => {
 });
 
 test("the served HTML already marks the current page and links languages to it", async ({
-  request,
+  page,
 }) => {
+  await authenticate(page);
   // Before any JavaScript runs: a tap right after loading must not lose the page.
-  const html = await (await request.get("/fr/inscriptions")).text();
+  const html = await (await page.request.get("/fr/inscriptions")).text();
   expect(html).toContain('href="/ar/registrations"');
   expect(html).toMatch(
     /aria-current="page"[^>]*href="\/fr\/inscriptions"|href="\/fr\/inscriptions"[^>]*aria-current="page"/,
