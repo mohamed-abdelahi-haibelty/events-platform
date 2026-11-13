@@ -7,6 +7,12 @@ only; there is no dark theme in this version.
 
 Everything below is **Built**. The living reference is the `/fr/dev/ui` page.
 
+The refreshed visual specification includes a colour board, responsive references,
+loading patterns and a shared email system. Registration cards remain planned: the
+standard card uses A6 millimetre geometry; custom cards combine organiser artwork
+with a fixed information plate. Downloadable portrait and landscape templates will
+support that workflow. Template guide colours belong only in those files.
+
 ## Reference page
 
 Run the app and open <http://localhost:3000/fr/dev/ui>. It shows every token and every
