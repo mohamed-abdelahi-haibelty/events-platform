@@ -1,7 +1,7 @@
 # Observability
 
-The Sentry adapter is implemented. Live service verification and alert configuration
-are pending authenticated project access; do not treat local tests as proof of delivery.
+Sentry and PostHog adapters are implemented. Provider verification is in progress;
+local tests alone do not prove live delivery.
 
 ## Error capture
 
@@ -19,7 +19,8 @@ routes become `unknown`. Add future routes to the existing internationalised rou
 
 Expected error codes, navigation control flow and browser-extension noise are dropped.
 Browser network noise is ignored. Unexpected errors are sampled at 100%; traces are
-disabled (0%, within the 5% ceiling), as are replay, logs and breadcrumbs.
+disabled (0%, within the 5% ceiling), as are replay, logs and breadcrumbs. User-info
+collection is explicitly disabled so the SDK instructs ingestion never to infer IPs.
 
 ## Outbound privacy
 
@@ -60,3 +61,77 @@ that a synthetic email appears as `[redacted]` and no request data remains.
 Local privacy, route and reporter tests cover filtering, outbound field minimisation,
 queueing, deduplication and SDK failure isolation. Live preview delivery, source-map
 symbolication, production alert email and uptime checks still need service access.
+
+## Product analytics and adding events
+
+`LazyAnalytics` loads the PostHog slim SDK, schemas and Web Vitals hook only after the
+load event and interaction or idle. There is no render-blocking third-party request.
+The SDK uses direct ingestion, with no Next.js rewrite or tunnel. The host validator
+rejects same-origin ingestion and Vercel deployment domains.
+
+Autocapture, automatic page views/page leaves, dead clicks, heatmaps, performance
+capture, exceptions, recordings, surveys, external scripts and feature flags are off.
+`person_profiles: "identified_only"` is set; current events are anonymous and explicitly
+set `$process_person_profile: false`. Identity lives in memory, with no tracking cookie
+or local storage. The SDK adds no person properties. Do Not Track is checked before
+loading and on every capture. Configure the project's IP discard setting as well;
+`ip: false` in the current SDK has no effect. GeoIP enrichment is disabled.
+
+The closed contract in `src/lib/analytics/events.ts` currently permits:
+
+| Event       | Properties                                               |
+| ----------- | -------------------------------------------------------- |
+| `$pageview` | Known route template, locale                             |
+| `web_vital` | Route, locale, metric name, finite bounded value, rating |
+
+`AnalyticsRuntime` records one page view per committed pathname/locale change. Query
+strings, hashes, slugs, titles, referrers and campaign parameters never leave the app.
+Vitals use `useReportWebVitals`, sampled once per document at 10%. Performance entries,
+DOM elements and their text are never forwarded. Preview and production events carry
+an environment and commit release. Local development/test initialise neither SDK.
+
+Call `track` from `@/lib/analytics/track`:
+
+```ts
+track("$pageview", { route: "/contact", locale: "fr" });
+```
+
+Invalid event names or properties fail TypeScript checking, including objects held in
+variables. Runtime schemas reject them too. The SDK's final `before_send` allowlist
+removes its automatically added properties and drops every undeclared event.
+
+For a new feature event, add its schema to `eventSchemas`, with bounded enums, numbers
+and identifiers only. Add a test for valid properties and rejection of unknown
+properties and free text. Never accept arbitrary strings, names, emails, phone numbers,
+answers, tokens or entire objects. Feature events are added alongside their features.
+
+For a server event, call `trackServer(doNotTrackHeader, event, props)` from
+`@/lib/analytics/server` after authorization. Pass the request's `DNT` header explicitly.
+The helper validates before scheduling `after()`, then posts directly to PostHog with
+a fresh anonymous UUID and a three-second timeout. Delivery failure logs only a static
+event name/status and cannot fail the primary action. Never call analytics from a
+cached public read or add a public ingestion route.
+
+## Alerts and uptime
+
+In the dedicated Sentry project, production has a new-issue email alert to the owner,
+a global error-count monitor (at least 10 errors in five minutes) and an email alert
+when that monitor reaches high priority. Notification throttling is 30 minutes.
+
+One active uptime monitor checks the default `/api/health` every minute, with a
+10-second timeout, three consecutive failures before an outage and one success to
+recover. It emails the owner. Response capture and tracing are off. It never requests
+`?db=1`: normal monitoring must not wake Postgres. This is approximately 43,200 public
+function invocations in a 30-day month (4.32% of the starting one-million allowance).
+Only the included active monitor is used; additional monitors or paid features need
+approval. No plan or billing settings are changed.
+
+## Automated verification
+
+`pnpm test:observability` builds with synthetic monitoring keys and reserved hosts,
+then exercises both SDKs in Chromium and WebKit at 360 px in French and Arabic.
+Requests are intercepted. It verifies deferred loading, page views on navigation,
+early error queueing/deduplication, outbound scrubbing, disabled IP inference and DNT.
+It runs in CI after the existing browser suite. Its build replaces `.next`; run a
+normal build again before using the ordinary local server. Stop any existing server
+before rebuilding.

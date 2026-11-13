@@ -241,3 +241,13 @@ development tools; esbuild installation is explicitly allowed for them.
 `@vercel/functions` is pinned to 3.11.1 because the next release was inside the
 package manager's release-age waiting period when selected. No age-policy exceptions
 are configured. Preview branches and production migration automation are configured; see [deployment](deployment.md).
+
+## Monitoring checks
+
+Run `pnpm test:observability` to build with synthetic monitoring configuration and
+exercise the enabled SDKs against intercepted hosts in both mobile browser engines.
+The tests verify privacy and deferred loading without needing a service account.
+This command rebuilds `.next`; stop any running Next.js server first. For a normal
+local build afterward, use `pnpm build`. Development and test telemetry remain off
+even when local service keys are present. Provider configuration and live delivery
+verification are described in [observability](observability.md).

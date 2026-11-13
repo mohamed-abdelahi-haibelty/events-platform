@@ -86,7 +86,8 @@ export function beforeSend(event: ErrorEvent, hint: EventHint): ErrorEvent | nul
     tags.boundary = String(originalTags.boundary);
   if (
     typeof originalTags.action === "string" &&
-    /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)*$/.test(originalTags.action)
+    /^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z][a-zA-Z0-9]*)*$/.test(originalTags.action) &&
+    originalTags.action.length <= 100
   )
     tags.action = originalTags.action;
   const userId = event.user?.id;

@@ -16,7 +16,7 @@
 | Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                  | Planned |
 | PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner                         | Planned |
 | Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue                               | Planned |
-| Monitoring     | Sentry, PostHog                                 | Errors and performance; product analytics                             | Planned |
+| Monitoring     | Sentry, PostHog                                 | Deferred error capture, private source maps, typed manual analytics   | Built   |
 | Hosting        | Vercel Fluid compute                            | Quality gates, isolated previews, migration/deploy/smoke and rollback | Built   |
 | Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                                    | Planned |
 | Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                                         | Built   |
@@ -59,6 +59,12 @@ import another feature's `queries.ts` or `lib/`, never its components or actions
 never imports from `features` or `app`.
 
 ## Built so far
+
+- Observability: Sentry server/edge hooks and a deferred browser SDK; outbound
+  allowlists, expected-error filtering, source-map upload, release/environment tags.
+  PostHog loads after interaction/idle for manual views and 10% sampled Web Vitals;
+  schema-validated events, DNT and after-response server capture. Live service
+  verification is in progress. See [observability](observability.md).
 
 - App shell: a layout per area (public, account, organizer, admin, scanner) with the
   mobile bottom bar or desktop top bar / sidebar, a skip link, a footer on public pages,
