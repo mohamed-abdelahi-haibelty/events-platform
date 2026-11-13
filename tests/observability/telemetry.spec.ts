@@ -1,0 +1,123 @@
+import { gunzipSync } from "node:zlib";
+
+import { expect, type Page, test } from "@playwright/test";
+
+type CapturedEvent = { event: string; properties: Record<string, unknown> };
+
+async function prepare(page: Page, doNotTrack = false) {
+  await page.addInitScript((dnt) => {
+    // Simulate an ordinary user: the SDK deliberately ignores automated browsers.
+    Object.defineProperty(navigator, "webdriver", { get: () => false });
+    Object.defineProperty(navigator, "userAgentData", { value: undefined });
+    Object.defineProperty(navigator, "doNotTrack", { value: dnt ? "1" : null });
+    let idleRequests = 0;
+    window.requestIdleCallback = () => {
+      idleRequests++;
+      document.documentElement.dataset.idleRequests = String(idleRequests);
+      return idleRequests;
+    };
+    window.cancelIdleCallback = () => {};
+  }, doNotTrack);
+  const analytics: CapturedEvent[] = [];
+  const errors: string[] = [];
+  await page.route("https://telemetry.example.com/**", async (route) => {
+    let data = route.request().postDataBuffer();
+    if (!data) throw new Error("Expected a PostHog capture body");
+    if (data[0] === 0x1f && data[1] === 0x8b) data = gunzipSync(data);
+    const payload = JSON.parse(data.toString()) as { batch: CapturedEvent[] };
+    analytics.push(...payload.batch);
+    await route.fulfill({ status: 200, contentType: "application/json", body: '{"status":1}' });
+  });
+  await page.route("https://errors.example.com/**", async (route) => {
+    errors.push(route.request().postData() ?? "");
+    await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+  return { analytics, errors };
+}
+
+for (const locale of ["fr", "ar"] as const) {
+  test(`deferred SDKs capture private page views after interaction (${locale})`, async ({
+    page,
+  }) => {
+    const { analytics, errors } = await prepare(page);
+    await page.goto(`/${locale}?email=sara@example.com&token=secret`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+    await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "2");
+    expect(analytics).toEqual([]);
+    expect(errors).toEqual([]);
+    const initialScripts = await page
+      .locator("script[src]")
+      .evaluateAll((scripts) => scripts.map((script) => script.getAttribute("src")));
+    for (const script of initialScripts) {
+      if (!script) continue;
+      const content = await (await page.request.get(script)).text();
+      expect(content).not.toContain("person_profiles");
+    }
+    await page.keyboard.press("Tab");
+    await expect
+      .poll(() => analytics.filter((event) => event.event === "$pageview").length, {
+        timeout: 12_000,
+      })
+      .toBe(1);
+    await page.locator(`a[href="/${locale}/contact"]`).first().click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/contact$`));
+    await expect
+      .poll(() => analytics.filter((event) => event.event === "$pageview").length, {
+        timeout: 12_000,
+      })
+      .toBe(2);
+    expect(
+      analytics
+        .filter((event) => event.event === "$pageview")
+        .map((event) => ({ route: event.properties.route, locale: event.properties.locale })),
+    ).toEqual([
+      { route: "/", locale },
+      { route: "/contact", locale },
+    ]);
+    for (const value of [
+      "sara@example.com",
+      "secret",
+      "$current_url",
+      "$referrer",
+      "$title",
+      "$set",
+    ]) {
+      expect(JSON.stringify(analytics)).not.toContain(value);
+    }
+  });
+}
+
+test("early browser errors are delivered once and redacted before transmission", async ({
+  page,
+}) => {
+  const { errors } = await prepare(page);
+  await page.goto("/fr?token=secret");
+  await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "2");
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new TypeError("Sara sara@example.com +22212345678 token=secret");
+    }, 0);
+  });
+  // The bootstrap has queued the error; SDK loading still requires interaction.
+  await expect.poll(() => errors.length).toBe(0);
+  await page.keyboard.press("Tab");
+  await expect.poll(() => errors.length, { timeout: 10_000 }).toBe(1);
+  expect(errors[0]).toContain('"value":"[redacted]"');
+  expect(errors[0]).toContain('"route":"/"');
+  expect(errors[0]).toContain('"environment":"preview"');
+  expect(errors[0]).toContain('"infer_ip":"never"');
+  for (const value of ["Sara", "sara@example.com", "+22212345678", "secret", '"request":']) {
+    expect(errors[0]).not.toContain(value);
+  }
+});
+
+test("Do Not Track prevents every analytics request", async ({ page }) => {
+  const { analytics } = await prepare(page, true);
+  await page.goto("/ar");
+  await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "1");
+  await page.keyboard.press("Tab");
+  await page.locator('a[href="/ar/contact"]').first().click();
+  await expect(page).toHaveURL(/\/ar\/contact$/);
+  expect(analytics).toEqual([]);
+});

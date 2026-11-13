@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
+import { LazyAnalytics } from "@/components/observability/lazy-analytics";
 import { LazyToaster } from "@/components/shell/lazy-toaster";
 import { OfflineBanner } from "@/components/shell/offline-banner";
 import { SkipLink } from "@/components/shell/skip-link";
@@ -50,6 +51,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             <OfflineBanner title={t("title")} message={t("message")} />
             {children}
             <LazyToaster containerAriaLabel={tNavigation("notifications")} />
+            <LazyAnalytics />
           </DirectionProvider>
         </NextIntlClientProvider>
       </body>

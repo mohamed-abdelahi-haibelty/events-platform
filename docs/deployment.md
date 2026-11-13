@@ -150,3 +150,17 @@ screenshots are retained for seven days in failed CI runs. Ordinary uptime check
   Plus is $99/month monthly or $89/month billed yearly. Remain on Free.
 
 No paid resources or plan changes are part of this pipeline.
+
+## Monitoring configuration
+
+Preview and production environments need `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`,
+`SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `NEXT_PUBLIC_POSTHOG_KEY` and
+`NEXT_PUBLIC_POSTHOG_HOST`. Vercel builds reject missing values. Source maps upload
+with the build token and commit release; upload failures fail the build. Use explicit
+Config type for the public DSN/project key and Secret type for the upload credential.
+The public keys permit ingestion, not reading or managing a service account.
+
+Keep `SENTRY_MANAGEMENT_TOKEN` and `POSTHOG_CLI_TOKEN` on the operator's machine only;
+they never belong in a deployment. The PostHog CLI can alternatively keep its own
+credentials under the operator's home directory. Direct ingestion avoids Vercel
+functions. See [observability](observability.md) for privacy, alerts and verification.

@@ -21,15 +21,30 @@ const optional = <T extends z.ZodType>(schema: T) =>
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/, error: "must be a postgres:// URL" });
 const httpsOrLocalUrl = z.url({ protocol: /^https?$/, error: "must be an http(s) URL" });
 
-export const publicEnvSchema = z.object({
-  NEXT_PUBLIC_APP_URL: httpsOrLocalUrl,
-  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: optional(z.string().min(1)),
-  NEXT_PUBLIC_QR_PUBLIC_KEYS: optional(z.string().min(1)),
-  NEXT_PUBLIC_SENTRY_DSN: optional(httpsOrLocalUrl),
-  NEXT_PUBLIC_POSTHOG_KEY: optional(z.string().min(1)),
-  NEXT_PUBLIC_POSTHOG_HOST: optional(httpsOrLocalUrl),
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(z.string().min(1)),
-});
+export const publicEnvSchema = z
+  .object({
+    NEXT_PUBLIC_APP_URL: httpsOrLocalUrl,
+    NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: optional(z.string().min(1)),
+    NEXT_PUBLIC_QR_PUBLIC_KEYS: optional(z.string().min(1)),
+    NEXT_PUBLIC_SENTRY_DSN: optional(httpsOrLocalUrl),
+    NEXT_PUBLIC_POSTHOG_KEY: optional(z.string().min(1)),
+    NEXT_PUBLIC_POSTHOG_HOST: optional(httpsOrLocalUrl),
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(z.string().min(1)),
+  })
+  .superRefine((env, context) => {
+    if (!env.NEXT_PUBLIC_POSTHOG_HOST) return;
+    const host = new URL(env.NEXT_PUBLIC_POSTHOG_HOST);
+    if (
+      host.origin === new URL(env.NEXT_PUBLIC_APP_URL).origin ||
+      host.hostname.endsWith(".vercel.app")
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["NEXT_PUBLIC_POSTHOG_HOST"],
+        message: "must use direct PostHog ingestion or its managed proxy, outside Vercel",
+      });
+    }
+  });
 
 export const serverEnvSchema = z
   .object({

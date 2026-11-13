@@ -66,6 +66,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium webkit
       - name: End-to-end smoke against production build
         run: pnpm test:e2e
+      - name: Enabled monitoring privacy and deferred loading
+        run: pnpm test:observability
       - name: Upload browser failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,11 +1,18 @@
 import { execSync } from "node:child_process";
 
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 // Validates every environment variable at startup: `next dev` and `next build` stop
 // with a readable message when one is missing or malformed.
 import { publicEnv, serverEnv } from "./src/lib/env";
+import { requireMonitoringEnv } from "./src/lib/observability/deployment-env";
+import { uploadSourceMaps } from "./src/lib/observability/source-maps";
+
+if (process.env.VERCEL === "1" && ["preview", "production"].includes(serverEnv.APP_ENV)) {
+  requireMonitoringEnv(process.env);
+}
 
 function resolveCommitSha(): string {
   if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
@@ -31,17 +38,33 @@ const nextConfig: NextConfig = {
       : [],
   env: {
     APP_COMMIT_SHA: resolveCommitSha(),
+    NEXT_PUBLIC_APP_ENV: serverEnv.APP_ENV,
     NEXT_PUBLIC_APP_URL:
       serverEnv.APP_ENV === "preview" && process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
         : publicEnv.NEXT_PUBLIC_APP_URL,
   },
   turbopack: {
+    debugIds: true,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+    },
+  },
+  productionBrowserSourceMaps: !!serverEnv.SENTRY_AUTH_TOKEN,
+  compiler: {
+    async runAfterProductionCompile({ distDir }) {
+      if (!serverEnv.SENTRY_AUTH_TOKEN || !serverEnv.SENTRY_ORG || !serverEnv.SENTRY_PROJECT)
+        return;
+      await uploadSourceMaps({
+        distDir,
+        release: resolveCommitSha(),
+        authToken: serverEnv.SENTRY_AUTH_TOKEN,
+        org: serverEnv.SENTRY_ORG,
+        project: serverEnv.SENTRY_PROJECT,
+      });
     },
   },
 };
@@ -54,4 +77,17 @@ const withNextIntl = createNextIntlPlugin({
   },
 });
 
-export default withNextIntl(nextConfig);
+export default withSentryConfig(withNextIntl(nextConfig), {
+  ...(serverEnv.SENTRY_ORG ? { org: serverEnv.SENTRY_ORG } : {}),
+  ...(serverEnv.SENTRY_PROJECT ? { project: serverEnv.SENTRY_PROJECT } : {}),
+  ...(serverEnv.SENTRY_AUTH_TOKEN ? { authToken: serverEnv.SENTRY_AUTH_TOKEN } : {}),
+  release: { name: resolveCommitSha(), create: false, finalize: false },
+  // The SDK's uploader re-injects IDs without shifting indexed Turbopack maps.
+  // The compile hook above uploads native maps through the dedicated CLI instead.
+  sourcemaps: { disable: true },
+  useRunAfterProductionCompileHook: false,
+  widenClientFileUpload: true,
+  telemetry: false,
+  silent: !process.env.CI,
+  bundleSizeOptimizations: { excludeDebugStatements: true, excludeTracing: true },
+});

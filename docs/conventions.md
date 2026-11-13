@@ -156,3 +156,11 @@ after commit, and throwing rolls back every write.
 - Functions are verbs (`registerForEvent`); queries start with `get`, `list` or `count`;
   Server Actions end with `Action`; Zod schemas end with `Schema`.
 - Booleans read as questions: `isFull`, `hasQrOption`, `canCheckIn`.
+
+## Telemetry
+
+Use `reportError` for unexpected failures and `track` for the closed analytics
+contract. Add event schemas with their feature; all properties must be bounded and
+free of personal data. Forward no raw URL, form data, title, referrer or performance
+entry. Runtime SDKs stay deferred; do not import Sentry or PostHog directly into
+public components. See [observability](observability.md).

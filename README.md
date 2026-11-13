@@ -12,6 +12,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > catalogues. Every area (public, account, organizer, admin, scanner) has its layout,
 > navigation, loading skeleton and error page; unknown addresses get a translated 404.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
+> Error reports use Sentry with outbound data minimisation. Deferred PostHog analytics
+> records manual page views and sampled performance metrics.
 > Signed-in areas show "sign-in required" until authentication lands. It serves a
 > placeholder home page, information-page placeholders and a health endpoint.
 > This README is kept up to date as features land.
@@ -22,25 +24,26 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [product](docs/product.md), [architecture](docs/architecture.md),
 [conventions](docs/conventions.md), [design system](docs/design-system.md),
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
-[error handling](docs/error-handling.md),
+[error handling](docs/error-handling.md), [observability](docs/observability.md),
 [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
 
-| Area       | Choice                                                                        |
-| ---------- | ----------------------------------------------------------------------------- |
-| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)          |
-| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner  |
-| Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar) |
-| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages             |
-| Language   | TypeScript 5.9 in strict mode                                                 |
-| Validation | Zod 4 (environment variables now; every external input as features are added) |
-| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle        |
-| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                    |
-| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)   |
-| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases            |
-| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot      |
+| Area       | Choice                                                                         |
+| ---------- | ------------------------------------------------------------------------------ |
+| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)           |
+| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner   |
+| Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar)  |
+| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages              |
+| Language   | TypeScript 5.9 in strict mode                                                  |
+| Validation | Zod 4 (environment variables now; every external input as features are added)  |
+| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle         |
+| Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events |
+| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                     |
+| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)    |
+| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases             |
+| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot       |
 
 ## Getting started
 
@@ -67,17 +70,20 @@ Application variables are declared and validated in `src/lib/env.ts`; `.env.exam
 lists them. Playwright additionally reads `BASE_URL` from the shell. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
 missing or malformed variables (names only, values are never printed).
 
-| Variable                | Required              | Purpose                                                                |
-| ----------------------- | --------------------- | ---------------------------------------------------------------------- |
-| `APP_ENV`               | yes                   | `development`, `test`, `preview` or `production`                       |
-| `NEXT_PUBLIC_APP_URL`   | yes                   | Public base URL of the app, e.g. `http://localhost:3000`               |
-| `DATABASE_URL`          | for database access   | Pooled Neon URL for runtime queries; development branch locally        |
-| `DATABASE_URL_UNPOOLED` | for database commands | Direct development URL for migrations, Studio and seed                 |
-| `TEST_DATABASE_URL`     | for integration tests | Loopback Postgres database ending in `_test`, without query parameters |
-| `BASE_URL`              | optional              | Playwright target; unset starts the local production build             |
-| `DEPLOYMENT_ENV`        | deployment smoke      | `preview` or `production`; checks indexing policy                      |
-| `EXPECTED_COMMIT`       | deployment smoke      | Full commit SHA expected from the deployed readiness endpoint          |
-| everything else         | not yet               | Optional but format-checked until its service is wired up              |
+| Variable                                              | Required               | Purpose                                                                |
+| ----------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------- |
+| `APP_ENV`                                             | yes                    | `development`, `test`, `preview` or `production`                       |
+| `NEXT_PUBLIC_APP_URL`                                 | yes                    | Public base URL of the app, e.g. `http://localhost:3000`               |
+| `DATABASE_URL`                                        | for database access    | Pooled Neon URL for runtime queries; development branch locally        |
+| `DATABASE_URL_UNPOOLED`                               | for database commands  | Direct development URL for migrations, Studio and seed                 |
+| `TEST_DATABASE_URL`                                   | for integration tests  | Loopback Postgres database ending in `_test`, without query parameters |
+| `BASE_URL`                                            | optional               | Playwright target; unset starts the local production build             |
+| `DEPLOYMENT_ENV`                                      | deployment smoke       | `preview` or `production`; checks indexing policy                      |
+| `EXPECTED_COMMIT`                                     | deployment smoke       | Full commit SHA expected from the deployed readiness endpoint          |
+| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                | deployed error capture | Server and browser project ingestion                                   |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`   | source-map upload      | Build credential and project slugs                                     |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | deployed analytics     | Public project key and direct ingestion host                           |
+| everything else                                       | not yet                | Optional but format-checked until its service is wired up              |
 
 - Application code reads server values through `serverEnv` and browser-safe values
   through `publicEnv`. CLI and test setup validate their explicit target URLs before connecting.
@@ -88,24 +94,25 @@ missing or malformed variables (names only, values are never printed).
 
 ## Scripts
 
-| Script                  | What it does                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| `pnpm dev`              | Development server                                                             |
-| `pnpm build`            | Production build                                                               |
-| `pnpm start`            | Serve the production build                                                     |
-| `pnpm typecheck`        | Generate route types, then run `tsc --noEmit`                                  |
-| `pnpm lint`             | ESLint with zero warnings, then Prettier check                                 |
-| `pnpm format`           | Format all files with Prettier                                                 |
-| `pnpm format:check`     | Check formatting                                                               |
-| `pnpm db:generate`      | Generate a reviewed SQL migration from the Drizzle schema                      |
-| `pnpm db:migrate`       | Apply committed migrations using the direct URL                                |
-| `pnpm db:studio`        | Open local Drizzle Studio against the direct development URL                   |
-| `pnpm db:seed`          | Idempotent foundation marker; domain seeds arrive with features                |
-| `pnpm test`             | Unit/component tests with v8 coverage                                          |
-| `pnpm test:integration` | Integration tests using `TEST_DATABASE_URL`                                    |
-| `pnpm test:e2e`         | Browser journeys and smoke on mobile Chromium and WebKit                       |
-| `pnpm i18n:check`       | Same keys in fr/ar/en catalogues, no empty value, no unused key                |
-| `pnpm check`            | Types, lint/format, i18n, unit, integration and high/critical dependency audit |
+| Script                    | What it does                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `pnpm dev`                | Development server                                                             |
+| `pnpm build`              | Production build                                                               |
+| `pnpm start`              | Serve the production build                                                     |
+| `pnpm typecheck`          | Generate route types, then run `tsc --noEmit`                                  |
+| `pnpm lint`               | ESLint with zero warnings, then Prettier check                                 |
+| `pnpm format`             | Format all files with Prettier                                                 |
+| `pnpm format:check`       | Check formatting                                                               |
+| `pnpm db:generate`        | Generate a reviewed SQL migration from the Drizzle schema                      |
+| `pnpm db:migrate`         | Apply committed migrations using the direct URL                                |
+| `pnpm db:studio`          | Open local Drizzle Studio against the direct development URL                   |
+| `pnpm db:seed`            | Idempotent foundation marker; domain seeds arrive with features                |
+| `pnpm test`               | Unit/component tests with v8 coverage                                          |
+| `pnpm test:integration`   | Integration tests using `TEST_DATABASE_URL`                                    |
+| `pnpm test:e2e`           | Browser journeys and smoke on mobile Chromium and WebKit                       |
+| `pnpm test:observability` | Enabled SDK browser checks using intercepted synthetic endpoints               |
+| `pnpm i18n:check`         | Same keys in fr/ar/en catalogues, no empty value, no unused key                |
+| `pnpm check`              | Types, lint/format, i18n, unit, integration and high/critical dependency audit |
 
 A pre-commit hook lints and formats the staged files. `pnpm check` requires a disposable
 Postgres database; [testing setup](docs/development.md#testing) includes a local Docker
@@ -138,7 +145,8 @@ src/
   lib/                 Shared infrastructure: env.ts, config.ts, utils.ts (cn), fonts/,
                        i18n/ (routing, navigation, formatters, getLocalized), errors/
                        (codes, results, HTTP mapping, reportError), safe-action.ts,
-                       logger.ts
+                       logger.ts, observability/ (Sentry privacy/runtime), analytics/
+                       (closed event schemas, track, after-response server capture)
   db/                  Server-only pool, transactions, schema helpers, migrations and seed
   messages/            Translation catalogues: fr.json (source), ar.json, en.json
   sw/                  Service worker
