@@ -155,5 +155,28 @@
       "intro": "Hello, here is your code to sign in to {appName}. It is valid for {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
       "ignore": "Didn’t ask for this? Just ignore this email; nobody can sign in without this code."
     }
+  },
+  "auth": {
+    "title": "Sign in",
+    "intro": "One account for every event. No password.",
+    "email": "Email address",
+    "send": "Send me a code",
+    "sending": "Sending…",
+    "codeTitle": "Enter the code",
+    "code": "6-digit code",
+    "sent": "We sent you a code. It is valid for 10 minutes.",
+    "verify": "Verify",
+    "verifying": "Verifying…",
+    "resend": "Resend code",
+    "cooldown": "Resend in {seconds} s",
+    "changeEmail": "Change email",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "created": "Your account is ready!",
+    "createdHint": "You can now access your account.",
+    "continue": "Continue",
+    "signOut": "Sign out",
+    "signOutAll": "Sign out everywhere",
+    "ready": "Your workspace is ready."
   }
 }

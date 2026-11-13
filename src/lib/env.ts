@@ -92,7 +92,9 @@ export const serverEnvSchema = z
     CRON_SECRET: optional(z.string().min(16, "must be at least 16 characters")),
 
     E2E_TEST_MODE: optional(
-      z.enum(["true", "false"], { error: "must be true or false" }).transform((v) => v === "true"),
+      z
+        .enum(["1", "0", "true", "false"], { error: "must be 1, 0, true or false" })
+        .transform((v) => v === "1" || v === "true"),
     ),
   })
   .refine((env) => !(env.APP_ENV === "production" && env.E2E_TEST_MODE === true), {

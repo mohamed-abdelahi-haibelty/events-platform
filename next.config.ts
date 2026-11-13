@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   agentRules: false,
+  // Server Function arguments include sign-in codes and must never reach dev logs.
+  logging: { serverFunctions: false },
   headers: () =>
     serverEnv.APP_ENV === "preview"
       ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]

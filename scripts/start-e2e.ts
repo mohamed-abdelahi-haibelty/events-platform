@@ -1,0 +1,40 @@
+import { randomBytes } from "node:crypto";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { Pool } from "pg";
+import { ensureTestMailbox } from "../src/db/test-support/test-mailbox";
+import { getTestDatabaseUrl } from "../tests/helpers/db";
+
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+async function main() {
+  const url = getTestDatabaseUrl();
+  const pool = new Pool({ connectionString: url });
+  try {
+    const db = drizzle(pool);
+    await migrate(db, { migrationsFolder: "./src/db/migrations" });
+    await ensureTestMailbox(db);
+  } finally {
+    await pool.end();
+  }
+  const child = spawn("pnpm", ["start", "--hostname", "localhost"], {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      APP_ENV: "test",
+      E2E_TEST_MODE: "1",
+      DATABASE_URL: url,
+      BETTER_AUTH_SECRET: randomBytes(48).toString("base64url"),
+      BETTER_AUTH_URL: "http://localhost:3000",
+    },
+  });
+  for (const signal of ["SIGTERM", "SIGINT"] as const) process.on(signal, () => child.kill(signal));
+  child.on("exit", (code) => {
+    process.exitCode = code ?? 1;
+  });
+}
+main().catch(() => {
+  console.error("Local browser test server failed to start.");
+  process.exitCode = 1;
+});

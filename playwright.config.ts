@@ -1,4 +1,7 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 // `localhost`, not 127.0.0.1: Next.js builds the URL of a localised-pathname rewrite
 // (`/fr/inscriptions` → `/fr/registrations`) with `localhost`, so a server bound to
@@ -25,7 +28,7 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: "pnpm start --hostname localhost",
+          command: "pnpm exec tsx scripts/start-e2e.ts",
           url: baseURL,
           reuseExistingServer: false,
           timeout: 60_000,
