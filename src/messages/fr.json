@@ -455,5 +455,9 @@
     "past": "Passés",
     "noUpcoming": "Aucun événement à venir pour le moment.",
     "cancelled": "Annulé"
+  },
+  "seo": {
+    "homeTitle": "Événements en Mauritanie",
+    "homeDescription": "Découvrez les événements, rencontres et conférences en Mauritanie. Consultez le calendrier et trouvez votre prochain événement."
   }
 }

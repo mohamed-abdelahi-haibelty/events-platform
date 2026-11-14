@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { buildMetadata } from "@/lib/seo/metadata";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,6 +7,16 @@ import { HomeEvents } from "@/features/events/components/home-events";
 import { AGENCY_NAME } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+export async function generateMetadata() {
+  const t = await getTranslations("seo");
+  return buildMetadata({
+    title: t("homeTitle"),
+    description: t("homeDescription"),
+    path: "/",
+    locale: await getLocale(),
+  });
+}
 
 /** Allowed to block: the event data must be in the HTML (see the catalogue layout). */
 export const instant = false;

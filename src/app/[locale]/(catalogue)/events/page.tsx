@@ -1,12 +1,18 @@
+import { buildMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/page-header";
 import { Calendar } from "@/features/events/components/calendar";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("calendar");
-  return { title: t("title"), description: t("description") };
+  return buildMetadata({
+    title: t("title"),
+    description: t("description"),
+    path: "/events",
+    locale: await getLocale(),
+  });
 }
 
 /** Allowed to block: results must be in the HTML (see the catalogue layout). */

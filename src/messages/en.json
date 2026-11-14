@@ -455,5 +455,9 @@
     "past": "Past",
     "noUpcoming": "No upcoming events for now.",
     "cancelled": "Cancelled"
+  },
+  "seo": {
+    "homeTitle": "Events in Mauritania",
+    "homeDescription": "Discover events, meetups and conferences in Mauritania. Browse the calendar and find your next event."
   }
 }

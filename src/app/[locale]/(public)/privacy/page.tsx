@@ -1,5 +1,6 @@
+import { buildMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
@@ -7,7 +8,12 @@ import { PRIVACY_POLICY_VERSION } from "@/lib/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.privacy");
-  return { title: t("title") };
+  return buildMetadata({
+    title: t("title"),
+    description: t("body"),
+    path: "/privacy",
+    locale: await getLocale(),
+  });
 }
 
 /** Placeholder until the client supplies the text; the version is what registrations record. */
