@@ -184,7 +184,7 @@ dependency audit, a production build and both browser projects. It has a ten-min
 timeout. Failed browser evidence is retained for seven days. The quality job needs no
 service credentials: Postgres is an isolated service container, with local trust auth.
 Actions are pinned to commit SHAs. Dependabot groups npm and action updates weekly on
-Mondays at 06:00 UTC. Preview deployment checks are configured after quality gates; performance budgets remain planned. See [deployment](deployment.md).
+Mondays at 06:00 UTC. Major updates of `@types/node`, `typescript` and `eslint` are ignored because each needs a planned migration; upgrade them by hand on a dedicated branch. Preview deployment checks are configured after quality gates; performance budgets remain planned. See [deployment](deployment.md).
 
 ### Merge policy
 

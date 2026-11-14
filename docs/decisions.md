@@ -384,3 +384,15 @@ keeps reference data in the request-time part of the page, avoids embedding one
 environment's taxonomy IDs into a build used by another, and preserves database-free
 quality builds. Browser tests assert that a completed profile's city remains selected;
 an empty-database-URL build exercises the rendering boundary independently.
+
+## Dependency majors that need a planned migration stay pinned
+
+The weekly grouped Dependabot update is accepted for patch and minor releases. Three
+majors are ignored until a dedicated change migrates them. `@types/node` must match the
+Node 24 runtime required by `engines` and `.nvmrc`; newer types would allow APIs that do
+not exist in production. TypeScript 7 is the native compiler and does not ship the
+JavaScript compiler API that `scripts/i18n-catalogues.ts` uses to parse source files, so
+the translation check would fail. ESLint majors must be supported by the installed
+`eslint-config-next` before they are adopted. The phone validation library moved from
+libphonenumber-js 1.12.31 to 1.13.16 for refreshed numbering metadata; the existing phone
+tests cover the accepted and rejected formats.
