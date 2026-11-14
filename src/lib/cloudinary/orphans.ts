@@ -1,0 +1,82 @@
+import { inArray } from "drizzle-orm";
+
+import type { Database } from "@/db";
+import { events } from "@/db/schema/events";
+import { organizers } from "@/db/schema/organizers";
+
+import { MEDIA } from "../config";
+import type { CloudinaryAsset } from "./admin";
+import { MEDIA_KIND_RULES, mediaFolder, parsePublicId, type AppEnv, type MediaKind } from "./media";
+
+/**
+ * Where each kind's public IDs are stored. Only kinds listed here are cleaned: a kind
+ * whose table does not exist yet (card artwork, private documents) is never deleted
+ * by guesswork. Add the kind here in the task that adds its column.
+ */
+const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Promise<string[]>>> = {
+  event_cover: async (db, ids) =>
+    (
+      await db
+        .select({ id: events.coverPublicId })
+        .from(events)
+        .where(inArray(events.coverPublicId, ids))
+    ).flatMap((row) => (row.id ? [row.id] : [])),
+  organizer_logo: async (db, ids) =>
+    (
+      await db
+        .select({ id: organizers.logoPublicId })
+        .from(organizers)
+        .where(inArray(organizers.logoPublicId, ids))
+    ).flatMap((row) => (row.id ? [row.id] : [])),
+};
+
+type Deps = {
+  db: Database;
+  appEnv: AppEnv;
+  list: (
+    folder: string,
+    cursor: string | undefined,
+  ) => Promise<{ resources: CloudinaryAsset[]; next_cursor?: string | undefined }>;
+  remove: (publicIds: string[], type: "upload" | "authenticated") => Promise<number>;
+};
+
+/**
+ * Daily: deletes uploads that no row references and that are older than
+ * `MEDIA.orphanAgeHours` (abandoned forms, replaced or removed images). Production
+ * only: preview databases share one folder, so none of them can judge another's uploads.
+ * Bounded: a fixed number of pages per folder per run.
+ */
+export async function cleanOrphanedMedia(now: Date, deps: Deps) {
+  if (deps.appEnv !== "production") return { scanned: 0, deleted: 0, skipped: 1 };
+  const cutoff = now.getTime() - MEDIA.orphanAgeHours * 3_600_000;
+  let scanned = 0;
+  let deleted = 0;
+  for (const [kind, referenced] of Object.entries(REFERENCES) as [
+    MediaKind,
+    NonNullable<(typeof REFERENCES)[MediaKind]>,
+  ][]) {
+    const folder = mediaFolder(deps.appEnv, kind);
+    const type = MEDIA_KIND_RULES[kind].delivery;
+    let cursor: string | undefined;
+    for (let page = 0; page < MEDIA.cleanupPagesPerFolder; page += 1) {
+      const result = await deps.list(folder, cursor);
+      scanned += result.resources.length;
+      const old = result.resources
+        .filter(
+          (asset) =>
+            asset.type === type &&
+            parsePublicId(asset.public_id)?.kind === kind &&
+            asset.public_id.startsWith(`${folder}/`) &&
+            new Date(asset.created_at).getTime() < cutoff,
+        )
+        .map((asset) => asset.public_id);
+      const kept = new Set(old.length ? await referenced(deps.db, old) : []);
+      const orphans = old.filter((id) => !kept.has(id));
+      for (let i = 0; i < orphans.length; i += MEDIA.deleteBatchSize)
+        deleted += await deps.remove(orphans.slice(i, i + MEDIA.deleteBatchSize), type);
+      cursor = result.next_cursor;
+      if (!cursor) break;
+    }
+  }
+  return { scanned, deleted };
+}

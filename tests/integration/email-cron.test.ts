@@ -82,6 +82,7 @@ describe("daily cron route", () => {
         { step: "auth-purge", ok: true, codes: 0, limits: 0, libraryLimits: 0 },
         { step: "email-outbox", ok: true, sent: 1 },
         { step: "email-purge", ok: true, outbox: 1 },
+        { step: "media-orphans", ok: true, skipped: 1 },
       ],
     });
     expect(JSON.stringify(body)).not.toContain("@example.test");

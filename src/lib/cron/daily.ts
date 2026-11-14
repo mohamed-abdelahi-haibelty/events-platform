@@ -1,8 +1,11 @@
 import "server-only";
 
 import { purgeAuth } from "../auth/maintenance";
-import { EMAIL } from "../config";
+import { listAssetFolder, deleteAssets } from "../cloudinary/admin";
+import { cleanOrphanedMedia } from "../cloudinary/orphans";
+import { EMAIL, MEDIA } from "../config";
 import { purgeEmail } from "../email/maintenance";
+import { serverEnv } from "../env";
 import { drainOutbox } from "../email/outbox";
 import { runCronSteps, type CronStep } from "./run-steps";
 
@@ -14,6 +17,27 @@ export const DAILY_STEPS: CronStep[] = [
   { name: "auth-purge", run: (now) => purgeAuth(now) },
   { name: "email-outbox", run: (now) => drainOutbox({ limit: EMAIL.cronBatchSize, now }) },
   { name: "email-purge", run: (now) => purgeEmail(now) },
+  {
+    name: "media-orphans",
+    run: async (now) => {
+      if (serverEnv.APP_ENV !== "production") return { skipped: 1 };
+      const [{ db }, { serverCredentials }] = await Promise.all([
+        import("@/db"),
+        import("../cloudinary/server"),
+      ]);
+      const credentials = serverCredentials();
+      return cleanOrphanedMedia(now, {
+        db,
+        appEnv: serverEnv.APP_ENV,
+        list: (folder, cursor) =>
+          listAssetFolder(credentials, folder, {
+            maxResults: MEDIA.cleanupPageSize,
+            ...(cursor ? { cursor } : {}),
+          }),
+        remove: (ids, type) => deleteAssets(credentials, ids, type),
+      });
+    },
+  },
 ];
 
 export function runDailyCron(now: Date = new Date()) {
