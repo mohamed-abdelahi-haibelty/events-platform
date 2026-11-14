@@ -11,9 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
 import { useRouter } from "@/lib/i18n/navigation";
-import { cn } from "@/lib/utils";
 
 import { filterNamesInQuery, formEntriesToQuery } from "../lib/calendar-form";
 
@@ -28,6 +26,11 @@ type Props = {
   /** Where the sheet's close link lands without JavaScript. */
   closeHref: string;
   labels: { open: string; title: string; close: string; reset: string; apply: string };
+  /**
+   * Button classes, built on the server: the class helpers would add a class-merging
+   * library to this island's bundle on a public page.
+   */
+  buttonClasses: { toggle: string; close: string; apply: string };
   children: ReactNode;
 };
 
@@ -38,7 +41,14 @@ const subscribeNever = () => () => undefined;
  * `#filters` link). With it, the form navigates in place: on phones it is a bottom
  * sheet applied by its button, on desktop each change applies at once.
  */
-export function FilterSheet({ action, resetHref, closeHref, labels, children }: Props) {
+export function FilterSheet({
+  action,
+  resetHref,
+  closeHref,
+  labels,
+  buttonClasses,
+  children,
+}: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLAnchorElement>(null);
@@ -104,7 +114,7 @@ export function FilterSheet({ action, resetHref, closeHref, labels, children }: 
           event.preventDefault();
           show();
         }}
-        className={cn(buttonVariants({ size: "md" }), "self-start lg:hidden")}
+        className={`${buttonClasses.toggle} self-start lg:hidden`}
       >
         <SlidersHorizontalIcon aria-hidden />
         {labels.open}
@@ -151,7 +161,7 @@ export function FilterSheet({ action, resetHref, closeHref, labels, children }: 
               event.preventDefault();
               hide();
             }}
-            className={cn(buttonVariants({ variant: "icon" }), "bg-muted lg:hidden")}
+            className={`${buttonClasses.close} bg-muted lg:hidden`}
           >
             <XIcon aria-hidden />
           </a>
@@ -165,10 +175,7 @@ export function FilterSheet({ action, resetHref, closeHref, labels, children }: 
         >
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-5 lg:pb-5">{children}</div>
           <div
-            className={cn(
-              "flex items-center justify-between gap-3 border-t border-border px-4 py-3 lg:px-5",
-              hydrated && "lg:hidden",
-            )}
+            className={`flex items-center justify-between gap-3 border-t border-border px-4 py-3 lg:px-5${hydrated ? "lg:hidden" : ""}`}
           >
             <a
               href={resetHref}
@@ -176,7 +183,7 @@ export function FilterSheet({ action, resetHref, closeHref, labels, children }: 
             >
               {labels.reset}
             </a>
-            <button type="submit" className={cn(buttonVariants(), "flex-1 lg:flex-none")}>
+            <button type="submit" className={`${buttonClasses.apply} flex-1 lg:flex-none`}>
               {labels.apply}
             </button>
           </div>

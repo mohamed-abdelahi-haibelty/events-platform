@@ -110,6 +110,11 @@ export async function Calendar({ searchParams }: Props) {
         action={getPathname({ locale, href: "/events" })}
         resetHref={path(cleared)}
         closeHref={`${path(filters)}#${CALENDAR_RESULTS_ID}`}
+        buttonClasses={{
+          toggle: buttonVariants({ size: "md" }),
+          close: buttonVariants({ variant: "icon" }),
+          apply: buttonVariants(),
+        }}
         labels={{
           open: tFilters("open", { count: activeCount }),
           title: tFilters("title"),

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import type * as NextImage from "next/image";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("@/lib/env", () => ({ publicEnv: { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo" } }));
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME", "demo");
+});
 vi.mock("next/image", async () => {
   const { getImageProps } = await vi.importActual<typeof NextImage>("next/image");
   const { default: loader } = await import("@/lib/cloudinary/loader");

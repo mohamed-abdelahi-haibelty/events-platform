@@ -56,6 +56,7 @@ function renderForUrl(search: Record<string, string | string[]>) {
       action="/fr/evenements"
       resetHref="/fr/evenements"
       closeHref="/fr/evenements#calendar-results"
+      buttonClasses={{ toggle: "", close: "", apply: "" }}
       labels={{
         open: "Filtres",
         title: "Filtres",

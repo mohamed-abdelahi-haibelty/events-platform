@@ -1,4 +1,3 @@
-import { publicEnv } from "../env";
 import { parsePublicId } from "./media";
 import {
   deliveryChain,
@@ -7,8 +6,11 @@ import {
   type VariantFamily,
 } from "./variants";
 
+// Read as the inlined public variable, not through `publicEnv`: this module is in the
+// image loader of every page with an image, and the env schema would ship Zod to the
+// browser. `next.config.ts` validates the value at build time.
 function cloudName() {
-  const name = publicEnv.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  const name = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
   if (!name) throw new Error("NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME is not set");
   return name;
 }
