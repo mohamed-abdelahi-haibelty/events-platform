@@ -43,6 +43,7 @@ export async function renderEmail<N extends EmailTemplateName>(
   name: N,
   payload: unknown,
   locale: Locale,
+  delivery?: { recipient: string; requestedAt: Date },
 ): Promise<RenderedEmail> {
   const template = EMAIL_TEMPLATES[name];
   const parsed = template.payloadSchema.parse(payload);
@@ -50,13 +51,31 @@ export async function renderEmail<N extends EmailTemplateName>(
   const common = createTranslator({ locale, messages, formats, namespace: "common" });
   const layout = createTranslator({ locale, messages, formats, namespace: "email.layout" });
   const appName = common("appName");
-  const { subject, element } = template.build(parsed, {
+  const { subject, element, textLead } = template.build(parsed, {
     locale,
     messages,
+    ...(delivery
+      ? {
+          request: {
+            requestedAt: delivery.requestedAt,
+            maskedEmail: `${delivery.recipient.slice(0, 1)}•••@${delivery.recipient.split("@")[1] ?? ""}`,
+          },
+        }
+      : {}),
     chrome: {
       locale,
       appName,
       logoUrl: new URL("/email/logo.png", publicEnv.NEXT_PUBLIC_APP_URL).href,
+      accountLabel: layout("account"),
+      accountUrl: absoluteUrl(locale, "/profile"),
+      languages: {
+        fr: absoluteUrl("fr", "/profile"),
+        ar: absoluteUrl("ar", "/profile"),
+        en: absoluteUrl("en", "/profile"),
+      },
+      celebrateUrl: new URL("/email/logo-celebrate.png", publicEnv.NEXT_PUBLIC_APP_URL).href,
+      securityUrl: new URL("/email/security.png", publicEnv.NEXT_PUBLIC_APP_URL).href,
+      alertUrl: new URL("/email/alert.png", publicEnv.NEXT_PUBLIC_APP_URL).href,
       credit: layout("credit", { appName, agency: AGENCY_NAME }),
       remindersLabel: layout("reminders"),
       remindersUrl: absoluteUrl(locale, "/profile"),
@@ -69,6 +88,6 @@ export async function renderEmail<N extends EmailTemplateName>(
     subject,
     html,
     // Headings keep their case: upper-casing would garble Arabic and read as shouting.
-    text: toPlainText(html, { selectors: [{ selector: "h1", options: { uppercase: false } }] }),
+    text: `${textLead ? `${textLead}\n\n` : ""}${toPlainText(html, { selectors: [{ selector: "h1", options: { uppercase: false } }] })}`,
   };
 }

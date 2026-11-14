@@ -288,3 +288,31 @@ a separate IP limit because internal library API calls bypass HTTP middleware.
 Successful authentication uses full navigation to clear retained code forms and router
 state. Public navigation retains its neutral account label and stays database-free.
 Organizer ownership and event grants remain fail-closed until their models exist.
+
+## Tonal loading and reusable email content
+
+Loading placeholders follow the colour and geometry of the content they replace.
+A small client component reveals route progress after 300 ms and clears its timer on
+unmount; CSS alone controls the indeterminate bar and reduced motion. The developer
+colour board derives values from the stylesheet so hex labels cannot drift.
+
+Email uses the same palette as literal inline values, checked against the stylesheet,
+because mail clients cannot resolve application CSS variables. Five table-based content
+patterns share the shell, while each template supplies its own copy and delivery reason.
+The code email exposes only a masked recipient; its plain text starts with the code.
+
+The root font retains the browser default; 15 px body text is applied to the body.
+Applying that body size to the root had scaled all rem-based dimensions down by 6.25%,
+including buttons and touch targets. A browser regression checks the default button
+at 54 px in both languages.
+
+## Preserve code order when email direction markup is removed
+
+A received Arabic message showed its two code groups in reverse order despite the
+HTML carrying `dir="ltr"`. Use inline left-to-right direction and a nonbreaking space
+between groups: Unicode treats this as one numeric run even if a mail client removes
+the direction markup. Copying the displayed code remains ordinary digits and whitespace.
+Isolate the code in the Arabic subject with LRI/PDI, matching the inbox reference;
+the plain-text alternative still starts with digits separated by an ordinary space.
+A Chromium/WebKit regression strips direction attributes/styles and checks digit
+positions, so a future renderer change cannot silently reintroduce reversed groups.

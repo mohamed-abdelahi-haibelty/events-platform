@@ -4,6 +4,16 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { authenticate, expireResendCooldown, readSignInCode } from "./helpers/auth";
 
+for (const locale of ["fr", "ar"] as const) {
+  test(`desktop sign-in and its brand panel are accessible in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/${locale}/${locale === "fr" ? "connexion" : "sign-in"}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+}
+
 for (const locale of ["fr", "ar", "en"] as const) {
   test(`email-code sign-up and sign-in in ${locale}`, async ({ page }) => {
     const email = `auth-${randomUUID()}@example.test`;

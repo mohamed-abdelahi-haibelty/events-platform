@@ -7,16 +7,20 @@ import type { EmailChrome } from "./layout";
 
 export type TemplateContext = {
   locale: Locale;
+  request?: { requestedAt: Date; maskedEmail: string };
   /** The locale's whole catalogue: templates read their own `email.*` namespace. */
   messages: Messages;
   /** Header and footer text shared by every email; each template adds its label. */
-  chrome: Omit<EmailChrome, "headerLabel" | "preview">;
+  chrome: Omit<EmailChrome, "headerLabel" | "preview" | "reason">;
 };
 
 export type EmailTemplate<S extends z.ZodType> = {
   /** Validated when the email is enqueued and again when it is rendered. */
   payloadSchema: S;
-  build(payload: z.infer<S>, context: TemplateContext): { subject: string; element: ReactElement };
+  build(
+    payload: z.infer<S>,
+    context: TemplateContext,
+  ): { subject: string; element: ReactElement; textLead?: string };
 };
 
 /** Identity helper that keeps the payload type tied to the schema. */

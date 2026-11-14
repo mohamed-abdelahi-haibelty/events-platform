@@ -7,6 +7,12 @@ only; there is no dark theme in this version.
 
 Everything below is **Built**. The living reference is the `/fr/dev/ui` page.
 
+The refreshed visual specification includes a colour board, responsive references,
+loading patterns and a shared email system. Registration cards remain planned: the
+standard card uses A6 millimetre geometry; custom cards combine organiser artwork
+with a fixed information plate. Downloadable portrait and landscape templates
+are served under `/brand/card-template/gabarit-carte-{portrait,paysage}.{png,svg}`. Template guide colours belong only in those files.
+
 ## Reference page
 
 Run the app and open <http://localhost:3000/fr/dev/ui>. It shows every token and every
@@ -25,6 +31,10 @@ Desktop captures: [LTR](images/design-system/reference-1280-ltr.png) ·
 
 ## Tokens
 
+The root keeps the browser’s default font size (normally 16 px) so rem-based dimensions
+match the scale. The 15 px body size is applied to `body`, not `html`. This preserves
+the 54 px default button, 48 px fields and 44 px minimum controls.
+
 All tokens are CSS custom properties in `src/app/globals.css`, the only file allowed to
 contain raw colour values. Tailwind exposes them as utilities, so components never
 mention a colour directly. Changing a value in `globals.css` changes every component
@@ -39,13 +49,13 @@ that uses it.
 | Radius            | `rounded-xs` 10 · `rounded-sm` 14 · `rounded-md` 16 · `rounded-lg` 20 (tile) · `rounded-xl` 24 · `rounded-full`                                                          |
 | Elevation         | `shadow-sticky` (sticky action bar), `shadow-popover` (menus, sheets, dialogs)                                                                                           |
 | Spacing           | Tailwind's 4 px scale plus `gutter` (12 px) and `tile` (16 px): `px-gutter`, `p-tile`                                                                                    |
-| Width             | `max-w-content` (1120 px desktop content)                                                                                                                                |
+| Width             | `max-w-content` (1280 px outer, 1216 px content with 32 px side gutters)                                                                                                 |
 | Motion            | `ease-out-soft`; `animate-tile-in`, `animate-nav-in`, `animate-pop`, `animate-bar-grow`, `animate-pulse-ring`, `animate-image-in`                                        |
 | Type              | `text-display` 30, `text-h1` 26, `text-h2` 20, `text-h3` 15, `text-stat` 34, `text-body` 15, `text-small` 13, `text-caption` 11; families `font-display` and `font-sans` |
 
 Rules: text on lime, peach or sky is always ink; white text only goes on ink, green,
 warning or destructive; repeating accent tiles alternate peach → sky → lime
-(`ACCENT_TONES`); no gradients. Every text/background pair meets WCAG 2.2 AA. All
+(`ACCENT_TONES`); surfaces stay flat. The loading shimmer is the only gradient. Every text/background pair meets WCAG 2.2 AA. All
 animation stops under `prefers-reduced-motion`.
 
 When you add a token, also add it to the class merger in `src/lib/utils.ts` if it
@@ -128,3 +138,16 @@ Never recolour the logo, never place it on a lime tile, and keep it at least 32 
 - `tests/e2e/design-system.spec.ts` runs axe (WCAG 2.2 AA) on `/fr/dev/ui` and
   `/ar/dev/ui`, and checks that French pages never request the Arabic font while the
   Arabic page does.
+
+## Loading primitives
+
+`Skeleton` accepts `tone="card" | "ink" | "lime" | "peach" | "sky"` and hides itself
+from assistive technology. Match its size and radius to the content it replaces. It
+shimmers for 1.4 seconds in the reading direction and stays static under reduced
+motion. The `--sk-*` tokens define the five base/shine pairs.
+
+Mount `TopProgress` inside a pending region. It reveals a 3 px ink bar after 300 ms,
+clears its timer on unmount and remains static under reduced motion. The reference
+page demonstrates its timing, skeleton tones and fixed-width button states. Its colour
+board reads token values directly from the stylesheet, including each hex value.
+`--guide-*` values are listed as text only; they are reserved for card templates.

@@ -35,7 +35,10 @@ export async function sendNow(
       log.info("email_suppressed");
       return { status: "suppressed" };
     }
-    const rendered = await renderEmail(template, payload, locale);
+    const rendered = await renderEmail(template, payload, locale, {
+      recipient: to,
+      requestedAt: now,
+    });
     const day = usageDay(now);
     if (!(await reserveSend(db, "code", day))) {
       log.warn("email_budget_exhausted");

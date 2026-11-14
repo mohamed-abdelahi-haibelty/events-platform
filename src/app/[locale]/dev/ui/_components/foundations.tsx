@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { cn } from "@/lib/utils";
 import {
   ArrowLeftIcon,
@@ -13,27 +15,6 @@ import {
 import { Logo } from "@/components/logo";
 import { SectionHeading } from "@/components/section-heading";
 import { Card } from "@/components/ui/card";
-
-/** Each swatch's classes are written out in full so Tailwind can see them. */
-const COLOUR_TOKENS = [
-  { name: "background", classes: "bg-background text-foreground" },
-  { name: "foreground", classes: "bg-foreground text-background" },
-  { name: "card / popover", classes: "bg-card text-card-foreground" },
-  { name: "primary", classes: "bg-primary text-primary-foreground" },
-  { name: "secondary", classes: "bg-secondary text-secondary-foreground" },
-  { name: "muted", classes: "bg-muted text-foreground" },
-  { name: "muted-foreground", classes: "bg-muted-foreground text-primary-foreground" },
-  { name: "accent (lime)", classes: "bg-accent text-accent-foreground" },
-  { name: "destructive", classes: "bg-destructive text-destructive-foreground" },
-  { name: "success", classes: "bg-success text-success-foreground" },
-  { name: "warning", classes: "bg-warning text-warning-foreground" },
-  { name: "border", classes: "bg-border text-foreground" },
-  { name: "input", classes: "bg-input text-foreground" },
-  { name: "brand-peach", classes: "bg-brand-peach text-foreground" },
-  { name: "brand-sky", classes: "bg-brand-sky text-foreground" },
-  { name: "brand-green", classes: "bg-brand-green text-success-foreground" },
-  { name: "on-primary-muted", classes: "bg-on-primary-muted text-foreground" },
-] as const;
 
 const TYPE_SCALE = [
   { name: "display · 30", classes: "font-display text-display", sample: "Bonjour Sara" },
@@ -70,21 +51,32 @@ const ICONS = [
   { name: "send", Icon: SendIcon, flips: true },
 ] as const;
 
-export function Foundations() {
+export async function Foundations() {
+  "use cache";
+  const css = await readFile(join(process.cwd(), "src/app/globals.css"), "utf8");
+  const colours = [...css.matchAll(/--([\w-]+):\s*(#[\da-f]{6});/gi)].map(([, name, value]) => ({
+    name: name ?? "",
+    value: value?.toUpperCase() ?? "",
+  }));
   return (
     <>
       <section aria-label="Couleurs" className="flex flex-col gap-3">
         <SectionHeading title="Couleurs" />
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 lg:grid-cols-6">
-          {COLOUR_TOKENS.map((token) => (
+          {colours.map(({ name, value }) => (
             <div
-              key={token.name}
-              className={cn(
-                "flex h-20 items-end rounded-md p-3 text-xs font-semibold",
-                token.classes,
-              )}
+              key={name}
+              className="flex flex-col gap-2 rounded-md bg-card p-3 text-xs font-semibold"
             >
-              {token.name}
+              {!name.startsWith("guide-") ? (
+                <div
+                  aria-hidden
+                  className="h-12 rounded-xs"
+                  style={{ backgroundColor: `var(--${name})` }}
+                />
+              ) : null}
+              <span className="break-all">{name}</span>
+              <code>{value}</code>
             </div>
           ))}
         </div>

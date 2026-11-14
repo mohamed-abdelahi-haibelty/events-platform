@@ -96,7 +96,7 @@
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Desktop content max width (lg and up). */
-  --container-content: 1120px;
+  --container-content: 1280px; /* 1216px content plus 32px side gutters */
 
   /* Spacing additions; Tailwind's 4px scale stays. */
   --spacing-gutter: 12px; /* screen side padding and gap between tiles on mobile */
@@ -227,7 +227,11 @@
     @apply border-border outline-ring;
   }
   html {
-    @apply bg-background font-sans text-body text-foreground;
+    /* Keep the browser's root size for rem-based control and spacing dimensions. */
+    @apply bg-background font-sans text-foreground;
+  }
+  body {
+    @apply text-body;
   }
   /* An element that switches language re-resolves the family and body line height. */
   [lang] {
@@ -292,6 +296,132 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Loading and registration card (see components.md → Skeleton, RegistrationCard) ── */
+:root {
+  --sk-base: #e6e5df;
+  --sk-shine: #f7f7f4; /* on white tiles */
+  --sk-base-ink: #2a2a2f;
+  --sk-shine-ink: #3a3a40; /* on ink tiles */
+  --sk-base-lime: #d3ef8f;
+  --sk-shine-lime: #eefbd0;
+  --sk-base-peach: #ffd5be;
+  --sk-shine-peach: #ffe7da;
+  --sk-base-sky: #c7e5ff;
+  --sk-shine-sky: #dff0ff;
+  --guide-trim: #b42318;
+  --guide-safe: #1d6fd1; /* custom-card template guides only, never in the UI */
+}
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--sk-base) 0%, var(--sk-shine) 50%, var(--sk-base) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+[dir="rtl"] .skeleton {
+  animation-direction: reverse;
+}
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes card-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.8) rotate(-12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+@keyframes qr-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(200 241 105 / 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 22px rgb(200 241 105 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(200 241 105 / 0);
+  }
+}
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.skeleton[data-tone="ink"] {
+  --sk-base: var(--sk-base-ink);
+  --sk-shine: var(--sk-shine-ink);
+}
+.skeleton[data-tone="lime"] {
+  --sk-base: var(--sk-base-lime);
+  --sk-shine: var(--sk-shine-lime);
+}
+.skeleton[data-tone="peach"] {
+  --sk-base: var(--sk-base-peach);
+  --sk-shine: var(--sk-shine-peach);
+}
+.skeleton[data-tone="sky"] {
+  --sk-base: var(--sk-base-sky);
+  --sk-shine: var(--sk-shine-sky);
+}
+.top-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.top-progress::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--primary);
+  animation: progress-indeterminate 1.3s linear infinite;
+}
+[dir="rtl"] .top-progress::after {
+  animation-direction: reverse;
+}
+@theme inline {
+  --animate-card-in: card-in 550ms var(--ease-out-soft) both;
+  --animate-card-stamp: card-stamp 550ms var(--ease-out-soft) both;
+  --animate-qr-ring: qr-ring 2.4s ease-out infinite;
+  --animate-dot: dot 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

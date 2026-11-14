@@ -8,6 +8,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import { NavLink } from "./nav-link";
+import { HeaderHomeLink } from "./header-home-link";
 
 const NAV_PILL_CLASSES =
   "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors duration-180 ease-out-soft hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground motion-reduce:transition-none";
@@ -20,15 +21,13 @@ const NAV_PILL_CLASSES =
 export async function SiteHeader() {
   const t = await getTranslations("navigation");
   const tCommon = await getTranslations("common");
+  const actions = await getTranslations("actions");
 
   return (
-    <header className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pt-3.5 pb-2.5 lg:py-4">
-      <Link
-        href="/"
-        className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-      >
+    <header className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pt-3.5 pb-2.5 lg:px-8 lg:py-4">
+      <HeaderHomeLink backLabel={actions("back")}>
         <Logo withWordmark label={tCommon("appName")} />
-      </Link>
+      </HeaderHomeLink>
 
       <nav aria-label={t("mainLabel")} className="hidden lg:block">
         <ul className="flex gap-1 rounded-full bg-card p-1">

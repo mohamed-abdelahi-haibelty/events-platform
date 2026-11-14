@@ -10,17 +10,21 @@ else. The repository and deployment keep the technical name `events-platform`.
 > `/fr/dev/ui` reference page) is in place. The app speaks French, Arabic (right-to-left)
 > and English, with locale-prefixed URLs, a language switcher and checked translation
 > catalogues. Every area (public, account, organizer, admin, scanner) has its layout,
-> navigation, loading skeleton and error page; unknown addresses get a translated 404.
+> navigation, tonal loading skeletons, delayed top progress and an error page; unknown
+> addresses get a translated 404.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
 > Error reports use Sentry with outbound data minimisation. Deferred PostHog analytics
 > records manual page views and sampled performance metrics. Email goes through Resend
-> with translated React Email templates (the sign-in code so far), an outbox with a
+> with translated React Email templates (code-first subjects, a security note and digit order
+> preserved in Arabic mail), an outbox with a
 > daily budget and priorities, and a daily cron that drains and purges it.
 > Email-code sign-in, protected areas, session revocation and audited authorization
 > helpers are built. The domain, event-type and city lists exist in three languages, are
 > seeded on every deployment and read through cached queries. Profile completion and
 > workspace features remain planned. It serves a
-> placeholder home page, information-page placeholders and a health endpoint.
+> placeholder home page, a designed About page, contact/legal placeholders and a health endpoint.
+> Portrait and landscape card artwork templates are available under `/brand/card-template/`;
+> card rendering remains planned.
 > This README is kept up to date as features land.
 
 ## Documentation

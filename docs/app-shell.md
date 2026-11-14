@@ -61,16 +61,24 @@ area layouts and renders no URL-reading navigation. A future dynamic page that i
 prerendered for every parameter must do the same or wrap its navigation in Suspense
 with a fallback identical to the final markup.
 
+Information pages show a back icon on phones and the wordmark on desktop. The
+accessible name follows the visible variant.
+
 ## Loading states (Built)
 
 Each area has a `loading.tsx` built from `src/components/shell/skeletons.tsx`:
-`PageHeaderSkeleton`, `TextTileSkeleton`, `SignInRequiredSkeleton`, wrapped in
-`LoadingRegion` (announces "Loading…" once). Skeletons reuse the content's tiles and
+`PageHeaderSkeleton`, `TextTileSkeleton`, `SignInRequiredSkeleton`, `SignInSkeleton`, wrapped in
+`LoadingRegion` (`aria-busy`, one translated status and a `TopProgress` bar after 300 ms).
+The About route has a dedicated fallback for its ink hero, accent tiles and white
+agency tile. Skeletons use the tone of their tile and a 1.4 s shimmer, reversed in Arabic and
+static under reduced motion. Authorization fallbacks use the same region. Skeletons reuse the content's tiles and
 paddings, and every text line is exactly one line tall in the real text style
 (`h-[1lh]` with `text-h1`, `text-body`…), so the content takes their place without
 moving anything. `/fr/dev/skeletons` renders each skeleton above its content and an
 end-to-end test compares their positions and sizes in French and Arabic. When you add
-a skeleton, add its pair to that page.
+a skeleton, add its pair to that page. The reference page links to
+`/fr/dev/skeletons?slow=1`, a bounded streaming fixture for testing progress, skeletons
+and the eventual content with request latency. It is unavailable in production.
 
 ## Error and not-found pages (Built)
 

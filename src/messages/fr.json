@@ -105,7 +105,24 @@
   "pages": {
     "about": {
       "title": "À propos",
-      "body": "Cette page présentera la plateforme et l'équipe qui la fait vivre. Son contenu sera publié avant le lancement."
+      "headline": "Ne manquez plus aucun forum",
+      "intro": "HEC Événements réunit les événements à venir, avec un compte unique et une inscription en un clic.",
+      "participants": "Participants",
+      "participantsHint": "Un profil, toutes les inscriptions",
+      "organisers": "Organisateurs",
+      "organisersHint": "Publication gratuite",
+      "sponsors": "Sponsors",
+      "sponsorsHint": "Les événements qui cherchent un soutien",
+      "privacy": "Vie privée",
+      "privacyHint": "Aucune donnée vendue",
+      "agencyTitle": "Conçue par {agency}",
+      "agencyBody": "Agence de communication et de gestion événementielle. Nous accompagnons les organisateurs : communication, organisation, sponsoring.",
+      "contact": "Contacter l’agence",
+      "participantsDesktop": "Un profil, toutes les inscriptions, une carte sans connexion.",
+      "organisersDesktop": "Publication gratuite, inscrits en direct, options QR.",
+      "sponsorsDesktop": "Trouvez les événements qui cherchent un soutien.",
+      "privacyDesktop": "Aucune donnée vendue, rien transmis aux sponsors.",
+      "agencyDesktop": "Agence de communication et de gestion événementielle : communication, organisation, sponsoring."
     },
     "contact": {
       "title": "Contact",
@@ -127,9 +144,10 @@
     "retry": "Réessayer"
   },
   "notFound": {
-    "title": "Page introuvable",
-    "message": "Cette page n'existe pas ou n'est plus disponible.",
-    "action": "Voir les événements"
+    "title": "Cette page n’existe pas",
+    "message": "Le lien est peut-être ancien, ou l’événement a été retiré.",
+    "action": "Voir le calendrier",
+    "code": "404"
   },
   "forms": {
     "offline": "Vous êtes hors connexion. Vos réponses sont conservées : réessayez dès que le réseau revient.",
@@ -143,15 +161,22 @@
     "layout": {
       "credit": "{appName} · une plateforme conçue par {agency}",
       "reminders": "Gérer mes rappels",
-      "privacy": "Confidentialité"
+      "privacy": "Confidentialité",
+      "account": "Mon compte"
     },
     "verificationCode": {
-      "subject": "Votre code de connexion à {appName}",
+      "subject": "{code} est votre code {appName}",
       "label": "Code de connexion",
       "title": "Votre code de connexion",
-      "preview": "Il est valable {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
-      "intro": "Bonjour, voici votre code pour vous connecter à {appName}. Il est valable {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
-      "ignore": "Vous n’avez rien demandé ? Ignorez simplement cet email ; personne ne peut se connecter sans ce code."
+      "preview": "Valable {minutes, number, integer} minutes. Ne le partagez avec personne.",
+      "intro": "Recopiez-le dans l’application pour vous connecter.",
+      "ignore": "Vous n’avez rien demandé ? Ignorez simplement cet email : sans ce code, personne ne peut se connecter à votre compte.",
+      "validity": "Valable {minutes, number, integer} minutes",
+      "expires": "jusqu’à {time, time, emailTime}",
+      "securityTitle": "Ne partagez jamais ce code.",
+      "security": "L’équipe HEC ne vous le demandera jamais, ni par téléphone, ni par WhatsApp, ni par email.",
+      "requested": "Demandé le {date, date, emailDateTime} pour",
+      "reason": "Vous recevez cet email parce qu’un code de connexion a été demandé pour cette adresse."
     }
   },
   "auth": {
@@ -175,6 +200,14 @@
     "continue": "Continuer",
     "signOut": "Se déconnecter",
     "signOutAll": "Se déconnecter partout",
-    "ready": "Votre espace est prêt."
+    "ready": "Votre espace est prêt.",
+    "brandTitle": "Un seul compte.",
+    "brandSubtitle": "Tous les événements.",
+    "benefitRegistration": "Inscription en un clic, profil prérempli",
+    "benefitCard": "Votre carte d’entrée, même hors connexion",
+    "benefitPrivacy": "Pas de mot de passe, pas de données vendues",
+    "legalPrefix": "En continuant, vous acceptez les",
+    "legalJoin": "et la",
+    "desktopIntro": "Recevez un code à 6 chiffres par email."
   }
 }

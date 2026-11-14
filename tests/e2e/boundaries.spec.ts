@@ -10,17 +10,22 @@ test.beforeEach(async ({ page }) => {
 const NOT_FOUND = [
   {
     path: "/fr/cette-page-nexiste-pas",
-    title: "Page introuvable",
-    link: "Voir les événements",
+    title: "Cette page n’existe pas",
+    link: "Voir le calendrier",
     calendar: "/fr/evenements",
   },
   {
     path: "/ar/no-such-page/at-all",
-    title: "الصفحة غير موجودة",
-    link: "عرض الفعاليات",
+    title: "هذه الصفحة غير موجودة",
+    link: "عرض التقويم",
     calendar: "/ar/events",
   },
-  { path: "/en/missing", title: "Page not found", link: "See events", calendar: "/en/events" },
+  {
+    path: "/en/missing",
+    title: "This page doesn’t exist",
+    link: "View the calendar",
+    calendar: "/en/events",
+  },
 ] as const;
 
 for (const { path, title, link, calendar } of NOT_FOUND) {

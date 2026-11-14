@@ -9,6 +9,7 @@ import { serverEnv } from "@/lib/env";
 import { Controls } from "./_components/controls";
 import { Foundations } from "./_components/foundations";
 import { Patterns } from "./_components/patterns";
+import { LoadingPatterns } from "./_components/loading-patterns";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -26,6 +27,7 @@ export default function DesignSystemPage() {
     <MainContent className="gap-8 py-6 md:gap-8">
       <PageHeader title="Design system" action={<LanguageSwitcher />} />
       <Foundations />
+      <LoadingPatterns />
       <Controls />
       <Patterns />
     </MainContent>

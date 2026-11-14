@@ -1,3 +1,4 @@
+import { SignInSkeleton } from "@/components/shell/skeletons";
 import { Suspense } from "react";
 import { z } from "zod";
 import { publicEnv, serverEnv } from "@/lib/env";
@@ -13,7 +14,7 @@ export async function generateMetadata() {
 }
 export default function SignInPage(props: PageProps<"/[locale]/sign-in">) {
   return (
-    <Suspense>
+    <Suspense fallback={<SignInSkeleton />}>
       <SignInScreen {...props} />
     </Suspense>
   );
@@ -27,9 +28,10 @@ async function SignInScreen({ searchParams }: PageProps<"/[locale]/sign-in">) {
   const t = await getTranslations("auth");
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-md bg-accent p-5">
-        <h1 className="font-display text-h1 font-extrabold">{t("title")}</h1>
-        <p className="mt-2 text-small">{t("intro")}</p>
+      <div className="flex flex-col gap-2">
+        <h1 className="font-display text-h1 font-extrabold lg:text-stat">{t("title")}</h1>
+        <p className="text-small text-muted-foreground lg:hidden">{t("intro")}</p>
+        <p className="hidden text-body text-muted-foreground lg:block">{t("desktopIntro")}</p>
       </div>
       <FormMessagesProvider>
         <SignInForm
@@ -50,14 +52,16 @@ async function SignInScreen({ searchParams }: PageProps<"/[locale]/sign-in">) {
           }}
         />
       </FormMessagesProvider>
-      <div className="flex flex-wrap justify-center gap-3 text-small text-muted-foreground">
-        <Link href="/terms" className="underline">
+      <p className="px-4 text-center text-xs text-muted-foreground">
+        {t("legalPrefix")}{" "}
+        <Link href="/terms" className="font-bold underline">
           {t("terms")}
-        </Link>
-        <Link href="/privacy" className="underline">
+        </Link>{" "}
+        {t("legalJoin")}{" "}
+        <Link href="/privacy" className="font-bold underline">
           {t("privacy")}
         </Link>
-      </div>
+      </p>
     </div>
   );
 }

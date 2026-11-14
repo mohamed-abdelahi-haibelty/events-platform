@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { AreaGuard } from "@/components/shell/area-guard";
-import { TextTileSkeleton } from "@/components/shell/skeletons";
+import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import { LayoutGridIcon, PlusIcon, UserIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
@@ -37,10 +37,16 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
       <WorkspaceSidebar
         label={t("organizerLabel")}
         items={items}
-        className="hidden w-62 shrink-0 lg:flex"
+        className="hidden w-65 shrink-0 lg:flex"
       />
       <MainContent className="pb-25 lg:px-0 lg:pb-8">
-        <Suspense fallback={<TextTileSkeleton />}>
+        <Suspense
+          fallback={
+            <LoadingRegion>
+              <TextTileSkeleton />
+            </LoadingRegion>
+          }
+        >
           <AreaGuard>{children}</AreaGuard>
         </Suspense>
       </MainContent>

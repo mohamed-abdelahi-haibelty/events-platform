@@ -7,6 +7,16 @@ import type { Formats } from "next-intl";
  */
 export const formats = {
   dateTime: {
+    emailTime: { hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn" },
+    emailDateTime: {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      numberingSystem: "latn",
+    },
     /** "samedi 14 novembre 2026" */
     eventDate: {
       weekday: "long",
