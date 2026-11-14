@@ -285,3 +285,11 @@ including private interests, preference persistence and code-verified email chan
 The authentication suite covers onboarding from a real sign-up and safe return paths.
 Use the disposable local test database or isolated preview credentials. Screenshot
 fixtures must contain synthetic data only. No additional environment variables are needed.
+
+The local profile browser journeys use a separate synthetic client IP from the
+sign-in/code-entry journeys. The complete two-engine suite otherwise sends 22 codes
+from one test-runner address and correctly hits the 20-per-hour product limit.
+Production limits, rate-limit assertions and CI checks remain unchanged. Preview
+runs use Vercel's actual client address; run the affected authentication/profile
+journeys once per fresh preview, and avoid repeating a full email journey within
+its hourly window.

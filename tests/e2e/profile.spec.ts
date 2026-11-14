@@ -5,6 +5,12 @@ import { authenticate, readSignInCode } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/profile";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 
+// Local account fixtures represent clients separate from the sign-in/code-entry suite.
+// Vercel previews use the provider-owned address and keep the combined request budget.
+if (!process.env.BASE_URL) {
+  test.use({ extraHTTPHeaders: { "x-forwarded-for": "198.51.100.40" } });
+}
+
 for (const locale of ["fr", "ar"] as const) {
   test(`profile onboarding, private interests and editing in ${locale}`, async ({ page }) => {
     test.setTimeout(90_000);
