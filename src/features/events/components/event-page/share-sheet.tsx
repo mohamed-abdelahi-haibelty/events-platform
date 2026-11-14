@@ -1,7 +1,7 @@
 "use client";
 
 import { CopyIcon, Share2Icon, XIcon } from "lucide-react";
-import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 
 import { reportAnalyticsClick } from "./event-analytics";
 
@@ -44,6 +44,19 @@ export function ShareSheet({ title, nativeUrl, copyUrl, targets, labels, classes
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     triggerRef.current?.focus();
   }
+
+  // Opened through its `#share` link before this island hydrated (slow networks), or by
+  // a later hash change: adopt it, so Escape, the overlay and focus behave the same.
+  useEffect(() => {
+    function adopt() {
+      if (window.location.hash !== `#${SHARE_PANEL_ID}`) return;
+      setOpen(true);
+      requestAnimationFrame(() => titleRef.current?.focus());
+    }
+    adopt();
+    window.addEventListener("hashchange", adopt);
+    return () => window.removeEventListener("hashchange", adopt);
+  }, []);
 
   async function onTrigger(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();

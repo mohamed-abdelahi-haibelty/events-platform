@@ -99,6 +99,14 @@ test("without the Web Share API, sharing offers a WhatsApp link with the event U
   );
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
+
+  // Tapped before the page was interactive: the link opened it through `#share`.
+  await page.goto(`${MAIN}#share`);
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Partager l’événement" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`${F.main.slug}$`));
 });
 
 test("an event added by HEC shows its source, the claim link and the external button, with a language note", async ({
