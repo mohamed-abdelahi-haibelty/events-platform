@@ -54,3 +54,50 @@ test("French pages never request the Arabic font; the Arabic view does", async (
   await openReferencePage(page, "ar");
   await arabicFont;
 });
+
+for (const locale of ["fr", "ar"] as const) {
+  test(`loading tones shimmer in reading direction and become static (${locale})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await openReferencePage(page, locale);
+    const samples = page.locator('section[aria-label="Chargement"] [data-slot="skeleton"]');
+    for (const tone of ["card", "ink", "lime", "peach", "sky"]) {
+      const skeleton = page
+        .locator(`section[aria-label="Chargement"] [data-slot="skeleton"][data-tone="${tone}"]`)
+        .first();
+      await expect(skeleton).toHaveAttribute("aria-hidden", "true");
+      await expect(skeleton).toHaveCSS("animation-duration", "1.4s");
+      await expect(skeleton).toHaveCSS(
+        "animation-direction",
+        locale === "ar" ? "reverse" : "normal",
+      );
+      await expect(skeleton).toHaveCSS("background-size", "200% 100%");
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(samples.first()).toHaveCSS("animation-name", "none");
+  });
+}
+
+test("top progress waits 300 ms and cleans up when loading ends", async ({ page }) => {
+  await openReferencePage(page, "fr");
+  const now = new Date();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now);
+  await page
+    .getByRole("button", { name: "Afficher la progression" })
+    .evaluate((button) => (button as HTMLButtonElement).click());
+  await expect(page.getByRole("button", { name: "Masquer la progression" })).toBeVisible();
+  const bar = page.locator('[data-slot="top-progress"]');
+  await page.clock.runFor(299);
+  await expect(bar).toHaveCount(0);
+  await page.clock.runFor(1);
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveCSS("height", "3px");
+  await page.getByRole("button", { name: "Masquer la progression" }).click();
+  await expect(bar).toHaveCount(0);
+  await page.getByRole("button", { name: "Afficher la progression" }).click();
+  await page.getByRole("button", { name: "Masquer la progression" }).click();
+  await page.clock.runFor(500);
+  await expect(bar).toHaveCount(0);
+});

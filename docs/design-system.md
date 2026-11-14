@@ -51,7 +51,7 @@ that uses it.
 
 Rules: text on lime, peach or sky is always ink; white text only goes on ink, green,
 warning or destructive; repeating accent tiles alternate peach → sky → lime
-(`ACCENT_TONES`); no gradients. Every text/background pair meets WCAG 2.2 AA. All
+(`ACCENT_TONES`); surfaces stay flat. The loading shimmer is the only gradient. Every text/background pair meets WCAG 2.2 AA. All
 animation stops under `prefers-reduced-motion`.
 
 When you add a token, also add it to the class merger in `src/lib/utils.ts` if it
@@ -134,3 +134,16 @@ Never recolour the logo, never place it on a lime tile, and keep it at least 32 
 - `tests/e2e/design-system.spec.ts` runs axe (WCAG 2.2 AA) on `/fr/dev/ui` and
   `/ar/dev/ui`, and checks that French pages never request the Arabic font while the
   Arabic page does.
+
+## Loading primitives
+
+`Skeleton` accepts `tone="card" | "ink" | "lime" | "peach" | "sky"` and hides itself
+from assistive technology. Match its size and radius to the content it replaces. It
+shimmers for 1.4 seconds in the reading direction and stays static under reduced
+motion. The `--sk-*` tokens define the five base/shine pairs.
+
+Mount `TopProgress` inside a pending region. It reveals a 3 px ink bar after 300 ms,
+clears its timer on unmount and remains static under reduced motion. The reference
+page demonstrates its timing, skeleton tones and fixed-width button states. Its colour
+board reads token values directly from the stylesheet, including each hex value.
+`--guide-*` values are listed as text only; they are reserved for card templates.
