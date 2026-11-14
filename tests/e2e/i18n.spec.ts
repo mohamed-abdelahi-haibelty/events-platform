@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// The about page is static content; the home page renders its events per request.
 const LOCALE_PAGES = [
-  { path: "/fr", lang: "fr", dir: "ltr" },
-  { path: "/ar", lang: "ar", dir: "rtl" },
-  { path: "/en", lang: "en", dir: "ltr" },
+  { path: "/fr/a-propos", lang: "fr", dir: "ltr" },
+  { path: "/ar/about", lang: "ar", dir: "rtl" },
+  { path: "/en/about", lang: "en", dir: "ltr" },
 ] as const;
 
 for (const { path, lang, dir } of LOCALE_PAGES) {
@@ -69,7 +70,7 @@ test("the home page switches between all three languages", async ({ page }) => {
   await page.getByRole("banner").locator("summary").click();
   await page.getByRole("link", { name: "العربية" }).click();
   await expect(page).toHaveURL(/\/ar$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("فعاليات HEC");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("منك");
 
   await page.getByRole("banner").locator("summary").click();
   await page.getByRole("link", { name: "Français" }).click();

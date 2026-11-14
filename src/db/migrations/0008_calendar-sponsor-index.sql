@@ -1,0 +1,1 @@
+CREATE INDEX "events_published_sponsors_starts_idx" ON "events" USING btree ("starts_at","id") WHERE "events"."status" = 'published' and "events"."seeking_sponsors";

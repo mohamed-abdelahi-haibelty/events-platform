@@ -9,7 +9,9 @@ import fr from "@/messages/fr.json";
 
 import { ImageUploader } from "./image-uploader";
 
-vi.mock("@/lib/env", () => ({ publicEnv: { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo" } }));
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME", "demo");
+});
 
 const fetchSpy = vi.fn();
 const xhrSpy = vi.fn();

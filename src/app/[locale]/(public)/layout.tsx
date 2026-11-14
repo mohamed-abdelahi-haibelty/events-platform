@@ -1,18 +1,6 @@
-import { DeveloperCredit } from "@/components/shell/developer-credit";
-import { MainContent } from "@/components/shell/main-content";
-import { ParticipantBottomBar } from "@/components/shell/participant-bottom-bar";
-import { SiteHeader } from "@/components/shell/site-header";
+import { PublicShell } from "@/components/shell/public-shell";
 
-/** Public pages: header (top bar on desktop), content, and the mobile bottom bar. */
+/** Static public pages (about, contact, legal), with a route loading state. */
 export default function PublicLayout({ children }: LayoutProps<"/[locale]">) {
-  return (
-    <>
-      <SiteHeader />
-      <MainContent>{children}</MainContent>
-      <div className="pb-25 lg:pb-8">
-        <DeveloperCredit />
-      </div>
-      <ParticipantBottomBar />
-    </>
-  );
+  return <PublicShell>{children}</PublicShell>;
 }

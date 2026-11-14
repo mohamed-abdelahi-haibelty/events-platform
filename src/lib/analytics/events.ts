@@ -12,6 +12,14 @@ export const eventSchemas = {
   sign_in_started: z.strictObject({ locale: z.enum(LOCALES) }),
   sign_in_code_sent: z.strictObject({ locale: z.enum(LOCALES) }),
   sign_in_completed: z.strictObject({ locale: z.enum(LOCALES) }),
+  /** Filter names only; never the chosen values. */
+  events_filtered: z.strictObject({
+    filters: z.array(z.enum(["domain", "type", "city", "date", "sponsors"])).max(5),
+  }),
+  event_card_clicked: z.strictObject({
+    source: z.enum(["home", "calendar", "for_you"]),
+    position: z.number().int().min(0).max(1000),
+  }),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,

@@ -67,3 +67,14 @@ it("profile analytics accept no personal fields and interests accept only a boun
   expect(parseEvent("interests_saved", { count: 2, domainIds: ["private"] })).toBeNull();
   expect(parseEvent("interests_saved", { count: 501 })).toBeNull();
 });
+
+it("calendar analytics carry filter names and card positions, never values or identifiers", () => {
+  expect(parseEvent("events_filtered", { filters: ["domain", "city"] })).not.toBeNull();
+  expect(parseEvent("events_filtered", { filters: ["humour"] })).toBeNull();
+  expect(parseEvent("events_filtered", { filters: ["city"], city: "kiffa" })).toBeNull();
+  expect(parseEvent("event_card_clicked", { source: "calendar", position: 3 })).not.toBeNull();
+  expect(
+    parseEvent("event_card_clicked", { source: "home", position: 0, eventId: "x" }),
+  ).toBeNull();
+  expect(parseEvent("event_card_clicked", { source: "search", position: 1 })).toBeNull();
+});

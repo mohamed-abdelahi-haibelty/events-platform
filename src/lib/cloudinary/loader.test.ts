@@ -1,6 +1,8 @@
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("../env", () => ({ publicEnv: { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo" } }));
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME", "demo");
+});
 
 import cloudinaryLoader from "./loader";
 import { deliveryChain, NAMED_TRANSFORMATIONS, VARIANT_FAMILIES, IMAGE_WIDTHS } from "./variants";

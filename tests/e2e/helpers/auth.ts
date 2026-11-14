@@ -98,6 +98,7 @@ export async function authenticate(
       };
     });
     await page.context().addCookies(cookies);
+    return email;
   } finally {
     await pool.end();
   }

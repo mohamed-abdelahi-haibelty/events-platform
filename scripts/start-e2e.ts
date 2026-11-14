@@ -7,6 +7,7 @@ import { Pool } from "pg";
 import { schema } from "../src/db/schema";
 import { seed } from "../src/db/seed-data";
 import { ensureTestMailbox } from "../src/db/test-support/test-mailbox";
+import { seedCalendarFixtures } from "../tests/helpers/calendar-fixtures";
 import { getTestDatabaseUrl } from "../tests/helpers/db";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -24,6 +25,8 @@ async function main() {
     );
     // Reference data the pages read, as every deployment seeds it.
     await seed(db);
+    // Calendar events exist before the server caches its first list.
+    await seedCalendarFixtures(db);
   } finally {
     await pool.end();
   }

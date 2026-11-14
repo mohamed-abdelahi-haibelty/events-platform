@@ -28,8 +28,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > development/preview catalogue fixtures are built. The Cloudinary media pipeline is
 > built: signed direct uploads with browser resizing, save-time verification, a fixed
 > list of delivery variants under strict transformations, `<CloudImage>`, signed private
-> document links and daily orphan cleanup; seed events have cover images. It serves a
-> placeholder home page, a designed About page, contact/legal placeholders and a health endpoint.
+> document links and daily orphan cleanup; seed events have cover images. The home page
+> and the public calendar are built: combinable URL filters (domain, type, city, date,
+> sponsors) that work without JavaScript, a cached keyset list with "Load more", past
+> events and a "For you" view from the reader's interests. It also serves a designed
+> About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
 > card rendering remains planned.
 > This README is kept up to date as features land.
@@ -173,7 +176,8 @@ src/
   app/                 Routes only: layouts, pages, route handlers, metadata
     [locale]/          Root layout (lang, dir) and locale-prefixed areas, each with its
                        layout, loading and error files: (public), (account), organizer,
-                       (auth), admin, scan; [...rest] answers unknown addresses with the 404;
+                       (auth), admin, scan; (catalogue) holds home and calendar (no loading
+                       state, rendered per request); [...rest] answers unknown addresses with the 404;
                        dev/ holds development-only reference pages (404 in production)
     global-error.tsx   Last-resort error page with its own small dictionary
     api/health/        Health endpoint

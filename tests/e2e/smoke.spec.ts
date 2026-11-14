@@ -1,11 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { APP_NAME } from "../../src/lib/config";
-
-test("the placeholder home page renders", async ({ page }) => {
-  const response = await page.goto("/");
+test("the home page renders its upcoming-events heading", async ({ page }) => {
+  const response = await page.goto("/fr");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1, name: APP_NAME, exact: true })).toBeVisible();
+  // "N événements à venir près de vous", or the zero form, depending on the data.
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("près de vous");
 });
 
 test("the health endpoint is live and identifies the build", async ({ request }) => {

@@ -1,0 +1,41 @@
+import { getTranslations } from "next-intl/server";
+
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { HomeEvents } from "@/features/events/components/home-events";
+import { AGENCY_NAME } from "@/lib/config";
+import { Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
+
+/** Allowed to block: the event data must be in the HTML (see the catalogue layout). */
+export const instant = false;
+
+/** Home: the event data renders per request from cached reads. */
+export default async function HomePage() {
+  const t = await getTranslations("home");
+  return (
+    <div className="grid grid-cols-2 gap-2.5 lg:gap-4">
+      <HomeEvents />
+      <Card tone="green" span="full" className="gap-2 p-5 lg:col-span-1 lg:p-6">
+        <h2 className="font-display text-h2">{t("organizersTitle")}</h2>
+        <p className="text-small">{t("organizersBody")}</p>
+        <Link
+          href="/organizer"
+          className={cn(
+            buttonVariants({ size: "md" }),
+            "mt-2 self-start bg-brand-lime text-foreground",
+          )}
+        >
+          {t("organizersAction")}
+        </Link>
+      </Card>
+      <Card tone="peach" span="full" className="gap-2 p-5 lg:col-span-1 lg:p-6">
+        <h2 className="font-display text-h2">{t("agencyTitle")}</h2>
+        <p className="text-small">{t("agencyBody", { agency: AGENCY_NAME })}</p>
+        <Link href="/about" className={cn(buttonVariants({ size: "md" }), "mt-2 self-start")}>
+          {t("agencyAction")}
+        </Link>
+      </Card>
+    </div>
+  );
+}

@@ -414,3 +414,30 @@ referencing column exists. A non-production `/dev/media` page exercises the uplo
 until the organizer and authoring screens adopt it. The browser journeys upload real
 files to `dev/` in CI with repository secrets and delete them afterwards, rather than
 mocking the provider.
+
+## 2026-11-14: Calendar filters in the URL, rendered per request in full HTML
+
+The calendar's state is its query string, parsed with Zod and written back canonically,
+so every view can be shared and reloaded. The list is a `use cache` function keyed by a
+normalised `ListQuery` (taxonomy IDs sorted, dates resolved), tagged `events:list`.
+
+Home and calendar render per request instead of streaming a dynamic part behind
+Suspense. With Cache Components, streamed content is revealed by an inline script, so
+without JavaScript a calendar behind a loading boundary stayed on its skeleton. The two
+pages therefore live in a `(catalogue)` route group without `loading.tsx` and export
+`instant = false` (allowed to block); their reads are cached, so blocking costs little.
+The build still needs no database. Trade-off: each view is a short function invocation
+(no database query while the instance's cache holds) instead of a prerendered file, and
+client navigations to these pages show no skeleton. Prerendering the unfiltered views
+would need a database in the CI build and is not possible for filtered views.
+
+"Load more" is a plain link whose cursor means "everything up to here, then the next
+page" (bounded to 10 pages), anchored on the first new card, so it works for crawlers and
+without JavaScript and needs no client data fetching. Date presets use the platform time
+zone and compare against each event's local dates; weeks start on Monday.
+
+Bundle: the image loader now reads the build-inlined cloud name instead of the
+validated env object, which had shipped the schema library to every page with an image;
+the filter island receives server-built button classes instead of importing the class
+merger. Calendar first-load scripts: 222.7 kB gzip, home 220.9 kB, about 215.1 kB (the
+existing framework-cost exception applies).
