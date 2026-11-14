@@ -271,5 +271,72 @@
     "continue": "Continue",
     "accountNavigation": "Account settings",
     "changeAddress": "Use another address"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "description": "Upcoming events by date, city, field and type.",
+    "listLabel": "Events",
+    "views": {
+      "label": "View",
+      "all": "All",
+      "forYou": "For you"
+    },
+    "upcoming": "Upcoming events",
+    "past": "Past events",
+    "loadMore": "Show more events",
+    "filters": {
+      "title": "Filters",
+      "open": "{count, plural, =0 {Filters} other {Filters · #}}",
+      "close": "Close filters",
+      "reset": "Reset",
+      "apply": "Show events",
+      "date": "Date",
+      "today": "Today",
+      "thisWeek": "This week",
+      "thisMonth": "This month",
+      "custom": "Choose…",
+      "from": "From",
+      "to": "To",
+      "city": "City",
+      "domain": "Field",
+      "type": "Type",
+      "sponsors": "Seeking sponsors",
+      "sponsorsHint": "Only events looking for sponsors"
+    },
+    "chips": {
+      "label": "Active filters",
+      "remove": "Remove filter: {name}",
+      "clearAll": "Clear all",
+      "range": "{from} – {to}",
+      "rangeFrom": "From {from}",
+      "rangeTo": "Until {to}"
+    },
+    "empty": {
+      "filtered": "No event matches these filters.",
+      "clear": "Clear filters",
+      "none": "No upcoming events yet.",
+      "past": "No past events yet.",
+      "showPast": "See past events"
+    },
+    "forYou": {
+      "signIn": "Sign in to see events in your fields.",
+      "signInAction": "Sign in",
+      "noInterests": "Choose your fields to see events picked for you.",
+      "chooseAction": "Choose my fields",
+      "empty": "No upcoming events in your fields.",
+      "editAction": "Edit my fields"
+    }
+  },
+  "eventCard": {
+    "sponsors": "Seeking sponsors",
+    "free": "Free",
+    "paid": "Paid",
+    "registration": {
+      "open": "Registration open",
+      "notOpen": "Registration soon",
+      "full": "Full",
+      "closed": "Registration closed",
+      "external": "External registration"
+    }
   }
 }

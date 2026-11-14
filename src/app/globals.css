@@ -12,6 +12,8 @@
 /* No dark theme: the `dark:` variant only matches under an explicit `.dark` ancestor,
    which the app never sets, so it cannot follow the operating-system preference. */
 @custom-variant dark (&:is(.dark *));
+/* The calendar filter sheet: opened by its #filters link without JavaScript, by state with it. */
+@custom-variant sheet-open (&:target, &[data-open]);
 
 :root {
   /* Semantic colours (shadcn/ui names). Ratios are WCAG 2.2 against their background. */

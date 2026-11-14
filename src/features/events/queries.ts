@@ -28,7 +28,14 @@ const DAY_MS = 86_400_000;
 /** Postgres keeps microseconds; the cursor must too, or rows sharing a millisecond repeat. */
 const startsAtText = sql<string>`to_char(${events.startsAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
-function listConditions(query: ListQuery, cursor: CalendarCursor | null): SQL | undefined {
+/** "after": strictly past the cursor in list order; "through": up to and including it. */
+type CursorSide = "after" | "through";
+
+function listConditions(
+  query: ListQuery,
+  cursor: CalendarCursor | null,
+  side: CursorSide,
+): SQL | undefined {
   const conditions: (SQL | undefined)[] = [
     eq(events.status, "published"),
     query.past ? lt(events.endsAt, sql`now()`) : gte(events.endsAt, sql`now()`),
@@ -49,28 +56,24 @@ function listConditions(query: ListQuery, cursor: CalendarCursor | null): SQL | 
       sql`(${events.startsAt} at time zone ${events.timezone})::date <= ${query.to}::date`,
       lt(events.startsAt, new Date(Date.parse(`${query.to}T00:00:00Z`) + 2 * DAY_MS)),
     );
-  if (cursor)
-    conditions.push(
-      query.past
-        ? sql`(${events.startsAt}, ${events.id}) < (${cursor.startsAt}::timestamptz, ${cursor.id}::uuid)`
-        : sql`(${events.startsAt}, ${events.id}) > (${cursor.startsAt}::timestamptz, ${cursor.id}::uuid)`,
-    );
+  if (cursor) {
+    const row = sql`(${events.startsAt}, ${events.id})`;
+    const position = sql`(${cursor.startsAt}::timestamptz, ${cursor.id}::uuid)`;
+    // Upcoming lists run forwards in time, past lists backwards.
+    const forwards = !query.past;
+    const operator = side === "after" ? (forwards ? sql`>` : sql`<`) : forwards ? sql`<=` : sql`>=`;
+    conditions.push(sql`${row} ${operator} ${position}`);
+  }
   return and(...conditions);
 }
 
-/**
- * One page of the public calendar: published events that have not ended (or, with
- * `past`, that have, newest first), keyset-paginated by start and id. Only the columns
- * an event card needs. Cached per argument until the list tag is invalidated.
- */
-export async function listPublishedEvents(
+async function selectCards(
   query: ListQuery,
   cursor: CalendarCursor | null,
+  side: CursorSide,
   locale: Locale,
+  limit: number,
 ) {
-  "use cache";
-  cacheTag(eventsListTag());
-  cacheLife("hours");
   const { db } = await import("@/db");
   // The reader's language, else French, English, Arabic: never an empty title.
   const translation = db
@@ -82,9 +85,9 @@ export async function listPublishedEvents(
     )
     .limit(1)
     .as("translation");
-  const order = query.past
-    ? [desc(events.startsAt), desc(events.id)]
-    : [asc(events.startsAt), asc(events.id)];
+  // "through" reads backwards from the cursor, so the rows nearest to it are kept.
+  const inListOrder = side === "after";
+  const ascending = query.past !== inListOrder;
   const rows = await db
     .select({
       id: events.id,
@@ -111,23 +114,63 @@ export async function listPublishedEvents(
     })
     .from(events)
     .innerJoinLateral(translation, sql`true`)
-    .where(listConditions(query, cursor))
-    .orderBy(...order)
-    .limit(EVENTS.listPageSize + 1);
+    .where(listConditions(query, cursor, side))
+    .orderBy(
+      ...(ascending
+        ? [asc(events.startsAt), asc(events.id)]
+        : [desc(events.startsAt), desc(events.id)]),
+    )
+    .limit(limit);
+  return inListOrder ? rows : rows.reverse();
+}
+
+function withoutCursor<Row extends { cursorStartsAt: string }>(rows: Row[]) {
+  return rows.map((row) => {
+    const item: Partial<Row> = { ...row };
+    delete item.cursorStartsAt;
+    return item as Omit<Row, "cursorStartsAt">;
+  });
+}
+
+/**
+ * One page of the public calendar: published events that have not ended (or, with
+ * `past`, that have, newest first), keyset-paginated by start and id. Only the columns
+ * an event card needs. Cached per argument until the list tag is invalidated.
+ */
+export async function listPublishedEvents(
+  query: ListQuery,
+  cursor: CalendarCursor | null,
+  locale: Locale,
+) {
+  "use cache";
+  cacheTag(eventsListTag());
+  cacheLife("hours");
+  const rows = await selectCards(query, cursor, "after", locale, EVENTS.listPageSize + 1);
   const page = rows.slice(0, EVENTS.listPageSize);
   const last = page.at(-1);
-  const items = page.map((row) => {
-    const item: Partial<typeof row> = { ...row };
-    delete item.cursorStartsAt;
-    return item as Omit<typeof row, "cursorStartsAt">;
-  });
   return {
-    items,
+    items: withoutCursor(page),
     nextCursor:
       rows.length > EVENTS.listPageSize && last
         ? { startsAt: last.cursorStartsAt, id: last.id }
         : null,
   };
+}
+
+/**
+ * The events already shown before `cursor` (inclusive), in list order, so a "Load
+ * more" address can render everything up to it. Bounded: the nearest rows are kept.
+ */
+export async function listPublishedEventsThrough(
+  query: ListQuery,
+  cursor: CalendarCursor,
+  locale: Locale,
+) {
+  "use cache";
+  cacheTag(eventsListTag());
+  cacheLife("hours");
+  const limit = EVENTS.listPageSize * EVENTS.maxLoadedPages;
+  return withoutCursor(await selectCards(query, cursor, "through", locale, limit));
 }
 
 export type EventListItem = Awaited<ReturnType<typeof listPublishedEvents>>["items"][number];

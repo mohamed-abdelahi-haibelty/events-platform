@@ -1,0 +1,86 @@
+import { TZDate } from "@date-fns/tz";
+import { format } from "date-fns";
+
+import type { Locale } from "@/lib/config";
+import { getAppFormatter } from "@/lib/i18n/format";
+
+import type { EventListItem } from "../queries";
+import { CardClickTracker } from "./card-click-tracker";
+import { EventListCard, toneAt, type TaxonomyNameMaps } from "./event-list-card";
+
+/** Id of the first card added by "Load more", so its link can land on it. */
+export const NEXT_EVENTS_ANCHOR = "next-events";
+
+type Props = {
+  events: readonly EventListItem[];
+  /** Index of the first card added by "Load more", if any. */
+  firstNewIndex?: number;
+  locale: Locale;
+  now: Date;
+  names: TaxonomyNameMaps;
+  source: "calendar" | "for_you";
+  label: string;
+};
+
+type MonthGroup = {
+  key: string;
+  heading: string;
+  items: { event: EventListItem; index: number }[];
+};
+
+/** Consecutive events by month of their local start; the list is already in order. */
+function groupByMonth(events: readonly EventListItem[], locale: Locale): MonthGroup[] {
+  const groups: MonthGroup[] = [];
+  events.forEach((event, index) => {
+    const key = format(new TZDate(event.startsAt, event.timezone), "yyyy-MM");
+    const last = groups.at(-1);
+    if (last?.key === key) {
+      last.items.push({ event, index });
+      return;
+    }
+    const heading = getAppFormatter({ locale, timeZone: event.timezone }).dateTime(
+      event.startsAt,
+      "eventMonthYear",
+    );
+    groups.push({ key, heading, items: [{ event, index }] });
+  });
+  return groups;
+}
+
+/** Calendar results grouped by month, as a grid of cards. */
+export function EventList({ events, firstNewIndex, locale, now, names, source, label }: Props) {
+  return (
+    <CardClickTracker source={source} className="flex flex-col gap-6">
+      <h2 className="sr-only">{label}</h2>
+      {groupByMonth(events, locale).map((group) => (
+        <section key={group.key} aria-labelledby={`month-${group.key}`}>
+          <h3
+            id={`month-${group.key}`}
+            className="mb-2.5 font-display text-h2 first-letter:uppercase"
+          >
+            {group.heading}
+          </h3>
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:gap-4">
+            {group.items.map(({ event, index }) => (
+              <li
+                key={event.id}
+                data-card-position={index}
+                {...(index === firstNewIndex ? { id: NEXT_EVENTS_ANCHOR, tabIndex: -1 } : {})}
+                className="scroll-mt-4 outline-none"
+              >
+                <EventListCard
+                  event={event}
+                  locale={locale}
+                  now={now}
+                  names={names}
+                  tone={toneAt(index)}
+                  priority={index === 0}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </CardClickTracker>
+  );
+}

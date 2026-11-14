@@ -17,7 +17,8 @@ const testUrl = new URL(getTestDatabaseUrl());
 testUrl.pathname = `/${inject("databaseName")}`;
 vi.stubEnv("DATABASE_URL", testUrl.toString());
 vi.stubEnv("APP_ENV", "test");
-const { listPublishedEvents, countUpcomingEvents } = await import("@/features/events/queries");
+const { listPublishedEvents, listPublishedEventsThrough, countUpcomingEvents } =
+  await import("@/features/events/queries");
 const { db: applicationDb } = await import("@/db");
 const { EVENTS } = await import("@/lib/config");
 
@@ -225,6 +226,23 @@ describe("listPublishedEvents", () => {
     expect(second.nextCursor).toBeNull();
     const ids = [...first.items, ...second.items].map((item) => item.id);
     expect(new Set(ids).size).toBe(EVENTS.listPageSize + 2);
+  });
+
+  test("a load-more address shows everything through the cursor, then the next page", async () => {
+    for (let index = 0; index < EVENTS.listPageSize * 2 + 1; index++)
+      await published(`Événement ${String(index).padStart(2, "0")}`, {
+        startsAt: at(1 + Math.floor(index / 5)),
+      });
+    const first = await listPublishedEvents(ALL, null, "fr");
+    const second = await listPublishedEvents(ALL, first.nextCursor, "fr");
+    if (!second.nextCursor) throw new Error("Expected a third page");
+    const shown = await listPublishedEventsThrough(ALL, second.nextCursor, "fr");
+    expect(shown.map((item) => item.id)).toEqual(
+      [...first.items, ...second.items].map((item) => item.id),
+    );
+    const third = await listPublishedEvents(ALL, second.nextCursor, "fr");
+    expect(third.items).toHaveLength(1);
+    expect(third.nextCursor).toBeNull();
   });
 
   test("titles follow the locale, then French, English and Arabic", async () => {

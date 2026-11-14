@@ -271,5 +271,72 @@
     "continue": "Continuer",
     "accountNavigation": "Paramètres du compte",
     "changeAddress": "Utiliser une autre adresse"
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "description": "Les événements à venir, par date, ville, domaine et type.",
+    "listLabel": "Événements",
+    "views": {
+      "label": "Affichage",
+      "all": "Tous",
+      "forYou": "Pour vous"
+    },
+    "upcoming": "Événements à venir",
+    "past": "Événements passés",
+    "loadMore": "Voir plus d’événements",
+    "filters": {
+      "title": "Filtres",
+      "open": "{count, plural, =0 {Filtres} other {Filtres · #}}",
+      "close": "Fermer les filtres",
+      "reset": "Réinitialiser",
+      "apply": "Voir les événements",
+      "date": "Date",
+      "today": "Aujourd’hui",
+      "thisWeek": "Cette semaine",
+      "thisMonth": "Ce mois",
+      "custom": "Choisir…",
+      "from": "Du",
+      "to": "Au",
+      "city": "Ville",
+      "domain": "Domaine",
+      "type": "Type",
+      "sponsors": "Cherche des sponsors",
+      "sponsorsHint": "Seulement les événements qui cherchent des sponsors"
+    },
+    "chips": {
+      "label": "Filtres actifs",
+      "remove": "Retirer le filtre : {name}",
+      "clearAll": "Tout effacer",
+      "range": "{from} – {to}",
+      "rangeFrom": "À partir du {from}",
+      "rangeTo": "Jusqu’au {to}"
+    },
+    "empty": {
+      "filtered": "Aucun événement ne correspond à ces filtres.",
+      "clear": "Effacer les filtres",
+      "none": "Aucun événement à venir pour le moment.",
+      "past": "Aucun événement passé pour le moment.",
+      "showPast": "Voir les événements passés"
+    },
+    "forYou": {
+      "signIn": "Connectez-vous pour voir les événements de vos domaines.",
+      "signInAction": "Se connecter",
+      "noInterests": "Choisissez vos domaines pour voir les événements faits pour vous.",
+      "chooseAction": "Choisir mes domaines",
+      "empty": "Aucun événement à venir dans vos domaines.",
+      "editAction": "Modifier mes domaines"
+    }
+  },
+  "eventCard": {
+    "sponsors": "Cherche sponsors",
+    "free": "Gratuit",
+    "paid": "Payant",
+    "registration": {
+      "open": "Inscriptions ouvertes",
+      "notOpen": "Inscriptions bientôt",
+      "full": "Complet",
+      "closed": "Inscriptions closes",
+      "external": "Inscription externe"
+    }
   }
 }

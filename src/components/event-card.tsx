@@ -41,7 +41,23 @@ type RowEventCard = EventCardBase & {
   meta: string;
 };
 
-type EventCardProps = FeaturedEventCard | TileEventCard | RowEventCard;
+type ListingEventCard = EventCardBase & {
+  variant: "listing";
+  /** Surface; calendar grids rotate sky → lime → peach → default. */
+  tone: "default" | "peach" | "sky" | "lime";
+  day: string;
+  month: string;
+  /** Full date, already formatted in the event's time zone ("20 nov. 2026"). */
+  dateLabel: string;
+  summary?: string;
+  city?: string;
+  /** "Cherche sponsors" pill on the image. */
+  sponsorLabel?: string;
+  /** Short facts under the title: type, price, registration state. */
+  tags: readonly string[];
+};
+
+type EventCardProps = FeaturedEventCard | TileEventCard | RowEventCard | ListingEventCard;
 
 const linkClasses =
   "group/event transition-transform duration-180 ease-out-soft outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -128,6 +144,52 @@ export function EventCard(props: EventCardProps) {
             <p className="text-xs font-medium text-muted-foreground">{props.meta}</p>
           </div>
           <ChevronRightIcon aria-hidden className="me-1 size-4.5 shrink-0 rtl:-scale-x-100" />
+        </Link>
+      );
+    case "listing":
+      return (
+        <Link
+          href={props.href}
+          className={cn(
+            cardVariants({ tone: props.tone, span: 1, padding: "image" }),
+            "h-full gap-2",
+            linkClasses,
+            props.className,
+          )}
+        >
+          <div className={cn(coverClasses, "aspect-video")}>
+            {props.cover}
+            {props.sponsorLabel ? (
+              <Badge variant="sponsor" className="absolute start-2.5 top-2.5">
+                {props.sponsorLabel}
+              </Badge>
+            ) : null}
+          </div>
+          <div className="flex flex-1 items-start justify-between gap-3 px-1.5 pb-1.5">
+            <div className="flex min-w-0 flex-col gap-1">
+              <h3 className="font-display text-h3">{props.title}</h3>
+              {props.summary ? <p className="line-clamp-2 text-xs">{props.summary}</p> : null}
+              <p className="text-xs font-medium">
+                <time>{props.dateLabel}</time>
+              </p>
+              {props.city ? <Venue>{props.city}</Venue> : null}
+              {props.tags.length ? (
+                <ul className="mt-1 flex flex-wrap gap-1">
+                  {props.tags.map((tag) => (
+                    <li key={tag}>
+                      <Badge variant={props.tone === "default" ? "muted" : "featured"}>{tag}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+            <DateBadge
+              aria-hidden
+              day={props.day}
+              month={props.month}
+              {...(props.tone === "default" ? {} : { className: "bg-card" })}
+            />
+          </div>
         </Link>
       );
     default: {

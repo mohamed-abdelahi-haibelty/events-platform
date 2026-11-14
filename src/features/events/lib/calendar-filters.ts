@@ -99,7 +99,9 @@ function isPreset(value: string | null): value is CalendarDatePreset {
 
 function parseDate(date: string | null, from: string | null, to: string | null): CalendarDate {
   if (isPreset(date)) return { kind: "preset", preset: date };
-  if (date !== "custom" || (from === null && to === null)) return { kind: "any" };
+  // Dates without a preset are a custom range (a form filled in without JavaScript).
+  if ((date !== null && date !== "custom") || (from === null && to === null))
+    return { kind: "any" };
   if (from !== null && to !== null && to < from) return { kind: "custom", from: to, to: from };
   return { kind: "custom", from, to };
 }

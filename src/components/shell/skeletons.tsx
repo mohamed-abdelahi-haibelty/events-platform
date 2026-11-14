@@ -76,3 +76,41 @@ export function SignInRequiredSkeleton() {
     </Card>
   );
 }
+
+/** Stands for a grid of listing event cards: 16:9 cover, two text lines, date badge. */
+export function EventGridSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <ul aria-hidden className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:gap-4">
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index}>
+          <Card padding="image" className="gap-2">
+            <Skeleton className="aspect-video w-full rounded-sm" />
+            <div className="flex items-start justify-between gap-3 px-1.5 pb-1.5">
+              <div className="flex flex-1 flex-col gap-1">
+                <Skeleton className="h-[1lh] w-3/4 font-display text-h3" />
+                <Skeleton className="h-[1lh] w-1/2 text-xs" />
+              </div>
+              <Skeleton tone="lime" className="h-15 w-14 rounded-sm" />
+            </div>
+          </Card>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Stands for the calendar body: the filter sidebar on desktop and the card grid. */
+export function CalendarSkeleton() {
+  return (
+    <LoadingRegion>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+        <Skeleton tone="ink" className="h-12 w-32 rounded-full lg:hidden" />
+        <Card aria-hidden className="hidden h-150 lg:flex" />
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-12.5 w-52 rounded-full" />
+          <EventGridSkeleton />
+        </div>
+      </div>
+    </LoadingRegion>
+  );
+}

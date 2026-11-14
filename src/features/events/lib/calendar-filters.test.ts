@@ -71,9 +71,16 @@ describe("parseCalendarSearchParams", () => {
       from: null,
       to: "2026-12-01",
     });
-    // A custom range without any valid date, or dates without `date=custom`, filter nothing.
+    // A custom range without any valid date filters nothing; dates alone are a range.
     expect(parseCalendarSearchParams({ date: "custom", from: "x" }).date).toEqual({ kind: "any" });
-    expect(parseCalendarSearchParams({ from: "2026-12-10" }).date).toEqual({ kind: "any" });
+    expect(parseCalendarSearchParams({ from: "2026-12-10" }).date).toEqual({
+      kind: "custom",
+      from: "2026-12-10",
+      to: null,
+    });
+    expect(parseCalendarSearchParams({ date: "soon", from: "2026-12-10" }).date).toEqual({
+      kind: "any",
+    });
   });
 
   test("past, for-you view and a well-formed cursor", () => {

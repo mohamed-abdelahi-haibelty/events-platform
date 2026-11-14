@@ -24,6 +24,8 @@ export const routing = defineRouting({
     "/sign-in": { fr: "/connexion", ar: "/sign-in", en: "/sign-in" },
     "/welcome": { fr: "/bienvenue", ar: "/welcome", en: "/welcome" },
     "/events": { fr: "/evenements", ar: "/events", en: "/events" },
+    // The event page itself is built with the event page feature; cards already link to it.
+    "/events/[slug]": { fr: "/evenements/[slug]", ar: "/events/[slug]", en: "/events/[slug]" },
     "/about": { fr: "/a-propos", ar: "/about", en: "/about" },
     "/contact": "/contact",
     "/privacy": { fr: "/confidentialite", ar: "/privacy", en: "/privacy" },

@@ -1,0 +1,187 @@
+"use client";
+
+import { SlidersHorizontalIcon, XIcon } from "lucide-react";
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+
+import { buttonVariants } from "@/components/ui/button";
+import { useRouter } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
+
+import { filterNamesInQuery, formEntriesToQuery } from "../lib/calendar-form";
+
+export const FILTERS_PANEL_ID = "filters";
+const DESKTOP = "(min-width: 1024px)";
+
+type Props = {
+  /** The calendar's localised path: the form's GET target without JavaScript. */
+  action: string;
+  /** Localised calendar address without filters (keeps the view). */
+  resetHref: string;
+  /** Where the sheet's close link lands without JavaScript. */
+  closeHref: string;
+  labels: { open: string; title: string; close: string; reset: string; apply: string };
+  children: ReactNode;
+};
+
+const subscribeNever = () => () => undefined;
+
+/**
+ * The filter form. Without JavaScript it is a GET form (opened on phones by its
+ * `#filters` link). With it, the form navigates in place: on phones it is a bottom
+ * sheet applied by its button, on desktop each change applies at once.
+ */
+export function FilterSheet({ action, resetHref, closeHref, labels, children }: Props) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLAnchorElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+
+  function show() {
+    setOpen(true);
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => titleRef.current?.focus());
+  }
+
+  function hide(returnFocus = true) {
+    setOpen(false);
+    document.body.style.overflow = "";
+    if (window.location.hash === `#${FILTERS_PANEL_ID}`)
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (returnFocus) toggleRef.current?.focus();
+  }
+
+  function apply(form: HTMLFormElement) {
+    const query = formEntriesToQuery(new FormData(form).entries());
+    void import("@/lib/analytics/track").then(({ track }) =>
+      track("events_filtered", { filters: filterNamesInQuery(query) }),
+    );
+    const desktop = window.matchMedia(DESKTOP).matches;
+    hide(false);
+    router.push({ pathname: "/events", query }, { scroll: !desktop });
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    apply(event.currentTarget);
+  }
+
+  function onChange(event: ChangeEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const target = event.target;
+    // Picking a date means a custom range.
+    if (target instanceof HTMLInputElement && target.type === "date" && target.value) {
+      const custom = form.querySelector<HTMLInputElement>('input[name="date"][value="custom"]');
+      if (custom) custom.checked = true;
+    }
+    if (window.matchMedia(DESKTOP).matches) apply(form);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (open && event.key === "Escape") hide();
+  }
+
+  return (
+    <>
+      <a
+        ref={toggleRef}
+        href={`#${FILTERS_PANEL_ID}`}
+        aria-controls={FILTERS_PANEL_ID}
+        aria-expanded={hydrated ? open : undefined}
+        onClick={(event) => {
+          event.preventDefault();
+          show();
+        }}
+        className={cn(buttonVariants({ size: "md" }), "self-start lg:hidden")}
+      >
+        <SlidersHorizontalIcon aria-hidden />
+        {labels.open}
+      </a>
+      {open ? (
+        <div
+          aria-hidden
+          onClick={() => hide()}
+          className="fixed inset-0 z-40 bg-foreground/40 lg:hidden"
+        />
+      ) : null}
+      <div
+        id={FILTERS_PANEL_ID}
+        data-open={open ? "" : undefined}
+        role={open ? "dialog" : undefined}
+        aria-modal={open ? true : undefined}
+        aria-labelledby={`${FILTERS_PANEL_ID}-title`}
+        onKeyDown={onKeyDown}
+        className="hidden lg:sticky lg:top-4 lg:flex lg:flex-col lg:self-start lg:rounded-lg lg:bg-card max-lg:sheet-open:fixed max-lg:sheet-open:inset-x-0 max-lg:sheet-open:bottom-0 max-lg:sheet-open:z-50 max-lg:sheet-open:flex max-lg:sheet-open:max-h-[88dvh] max-lg:sheet-open:flex-col max-lg:sheet-open:rounded-t-xl max-lg:sheet-open:bg-card max-lg:sheet-open:shadow-popover"
+      >
+        <span
+          aria-hidden
+          className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-muted lg:hidden"
+        />
+        <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2 lg:px-5 lg:pt-5">
+          <h2
+            ref={titleRef}
+            id={`${FILTERS_PANEL_ID}-title`}
+            tabIndex={-1}
+            className="font-display text-h2 outline-none"
+          >
+            {labels.title}
+          </h2>
+          <a
+            href={resetHref}
+            className="hidden min-h-11 items-center text-small font-bold underline underline-offset-4 lg:inline-flex"
+          >
+            {labels.reset}
+          </a>
+          <a
+            href={closeHref}
+            aria-label={labels.close}
+            onClick={(event) => {
+              event.preventDefault();
+              hide();
+            }}
+            className={cn(buttonVariants({ variant: "icon" }), "bg-muted lg:hidden")}
+          >
+            <XIcon aria-hidden />
+          </a>
+        </div>
+        <form
+          method="get"
+          action={action}
+          onSubmit={onSubmit}
+          onChange={onChange}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-5 lg:pb-5">{children}</div>
+          <div
+            className={cn(
+              "flex items-center justify-between gap-3 border-t border-border px-4 py-3 lg:px-5",
+              hydrated && "lg:hidden",
+            )}
+          >
+            <a
+              href={resetHref}
+              className="inline-flex min-h-11 items-center text-small font-bold underline underline-offset-4 lg:hidden"
+            >
+              {labels.reset}
+            </a>
+            <button type="submit" className={cn(buttonVariants(), "flex-1 lg:flex-none")}>
+              {labels.apply}
+            </button>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+}
