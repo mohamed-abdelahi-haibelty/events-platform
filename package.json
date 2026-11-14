@@ -16,6 +16,7 @@
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
     "test:observability": "playwright test --config playwright.observability.config.ts",
+    "test:prepare-db": "tsx scripts/prepare-test-db.ts",
     "i18n:check": "tsx scripts/i18n-check.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",

@@ -12,17 +12,120 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+# Pull requests run every check once, in parallel jobs, while the preview deploys.
+# A push to main reuses those results when the merged files are exactly the pull
+# request head that passed; otherwise it runs every check again before production.
+
+env:
+  HUSKY: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
-  quality-gates:
-    name: Quality gates
+  reuse:
+    name: Reuse pull request checks
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      verified: ${{ steps.check.outputs.verified }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare with the pull request that passed
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          verified=false
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main")][0].number // empty')
+          if [ -n "$pr" ]; then
+            head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.sha)
+            git fetch --no-tags --depth=1 origin "refs/pull/$pr/head"
+            if [ "$(git rev-parse FETCH_HEAD)" = "$head" ] &&
+              [ "$(git rev-parse "$head^{tree}")" = "$(git rev-parse "$GITHUB_SHA^{tree}")" ]; then
+              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head&event=pull_request&status=success" \
+                --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")] | length')
+              if [ "$passed" -gt 0 ]; then verified=true; fi
+            fi
+          fi
+          echo "Pull request: ${pr:-none}; identical files with passing checks: $verified"
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+
+  static:
+    name: Static checks and unit tests
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       APP_ENV: test
       NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
       TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/events_platform_test
-      NEXT_TELEMETRY_DISABLED: "1"
-      HUSKY: "0"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Type check
+        run: pnpm typecheck
+      - name: Lint and format
+        run: pnpm lint
+      - name: Translation key parity
+        run: pnpm i18n:check
+      - name: Unit tests and coverage
+        run: pnpm test
+      - name: Dependency audit
+        run: pnpm audit --audit-level high
+
+  integration:
+    name: Integration tests
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: test
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/events_platform_test
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: events_platform_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d events_platform_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Integration tests
+        run: pnpm test:integration
+
+  browser:
+    name: Browser tests (${{ matrix.shard }}/3)
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      APP_ENV: test
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/events_platform_test
       # Development folder of the media account: the browser journeys upload real
       # images there and delete them afterwards.
       CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
@@ -45,50 +148,104 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - name: Set up Node.js with dependency cache
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: ./.github/actions/setup
+      - name: Restore the Next.js build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Type check
-        run: pnpm typecheck
-      - name: Lint and format
-        run: pnpm lint
-      - name: Translation key parity
-        run: pnpm i18n:check
-      - name: Unit tests and coverage
-        run: pnpm test
-      - name: Integration tests
-        run: pnpm test:integration
-      - name: Dependency audit
-        run: pnpm audit --audit-level high
+          path: .next/cache
+          key: nextjs-test-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts') }}
+          restore-keys: nextjs-test-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Production build
         run: pnpm build
-      - name: Install mobile browser engines
-        run: pnpm exec playwright install --with-deps chromium webkit
-      - name: End-to-end smoke against production build
-        run: pnpm test:e2e
-      - name: Enabled monitoring privacy and deferred loading
-        run: pnpm test:observability
+      - uses: ./.github/actions/browsers
+      - name: End-to-end tests against the production build
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/3
       - name: Upload browser failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-failure-${{ github.run_id }}
+          name: browser-failure-${{ github.run_id }}-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           if-no-files-found: ignore
           retention-days: 7
 
+  monitoring:
+    name: Enabled monitoring privacy and deferred loading
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: test
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/events_platform_test
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: events_platform_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d events_platform_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Restore the Next.js build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: nextjs-monitoring-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts') }}
+          restore-keys: nextjs-monitoring-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: Prepare the test database
+        run: pnpm test:prepare-db
+      - uses: ./.github/actions/browsers
+      - name: Monitoring privacy and deferred loading
+        run: pnpm test:observability
+      - name: Upload browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: monitoring-failure-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  quality-gates:
+    name: Quality gates
+    needs: [reuse, static, integration, browser, monitoring]
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every check passed
+        env:
+          STATIC: ${{ needs.static.result }}
+          INTEGRATION: ${{ needs.integration.result }}
+          BROWSER: ${{ needs.browser.result }}
+          MONITORING: ${{ needs.monitoring.result }}
+        run: |
+          echo "static=$STATIC integration=$INTEGRATION browser=$BROWSER monitoring=$MONITORING"
+          for result in "$STATIC" "$INTEGRATION" "$BROWSER" "$MONITORING"; do
+            [ "$result" = success ] || { echo "::error::A check did not pass"; exit 1; }
+          done
+
   production:
     name: Production deployment and smoke
-    needs: quality-gates
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [reuse, quality-gates]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      ((needs.reuse.result == 'success' && needs.reuse.outputs.verified == 'true') ||
+      needs.quality-gates.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -99,23 +256,13 @@ jobs:
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
-      HUSKY: "0"
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - name: Set up Node.js with dependency cache
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Install provider CLI
         run: npm install --global vercel@59.16.0
-      - name: Install mobile browser engines
-        run: pnpm exec playwright install --with-deps chromium webkit
+      - uses: ./.github/actions/browsers
       - name: Migrate, build and deploy production
         id: deploy
         run: pnpm exec tsx scripts/deploy.ts
@@ -149,7 +296,8 @@ jobs:
 
   preview:
     name: Preview deployment and smoke
-    needs: quality-gates
+    # Runs alongside the checks: a preview is isolated (own database branch, noindex),
+    # and the pull request still needs every check green before it is merged.
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -164,25 +312,15 @@ jobs:
       NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
       PR_BRANCH: ${{ github.head_ref }}
       SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
-      HUSKY: "0"
     steps:
       - name: Check out the PR commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - name: Set up Node.js with dependency cache
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Install provider CLIs
         run: npm install --global vercel@59.16.0 neonctl@9.4.0
-      - name: Install mobile browser engines
-        run: pnpm exec playwright install --with-deps chromium webkit
+      - uses: ./.github/actions/browsers
       - name: Create database, migrate and deploy preview
         id: deploy
         run: pnpm exec tsx scripts/preview.ts deploy

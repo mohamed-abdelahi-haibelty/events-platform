@@ -18,7 +18,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
-  workers: 2,
+  // CI runners have four cores; each shard runs its own server and database.
+  workers: process.env.CI ? 4 : 2,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,

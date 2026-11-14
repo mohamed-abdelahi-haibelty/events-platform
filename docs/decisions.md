@@ -441,3 +441,20 @@ validated env object, which had shipped the schema library to every page with an
 the filter island receives server-built button classes instead of importing the class
 merger. Calendar first-load scripts: 222.7 kB gzip, home 220.9 kB, about 215.1 kB (the
 existing framework-cost exception applies).
+
+## 2026-11-14: Run the checks once per change, in parallel
+
+CI took about 15 minutes on a PR and another 18 on `main`, repeating the same checks on
+identical code. The project has one contributor and merges one up-to-date PR at a time,
+so a squash-merge produces exactly the files the PR already tested. On `main`, a reuse
+job now compares the merged commit's tree with the PR head and requires that head's CI
+run to have succeeded; only then are the checks skipped. Any difference (or a failed
+lookup) runs every check again, so production never deploys untested files.
+
+On PRs the checks are split into parallel jobs, the browser suite into three shards
+(four workers each, separate build, database and server per shard), and the preview
+deploys alongside them instead of after: it is isolated (own database branch, `noindex`)
+and the PR still needs every check green to merge. Browsers and the Next.js build cache
+are cached. No test, engine or check was removed. Trade-off: parallel jobs repeat setup,
+so a PR uses somewhat more Actions minutes while waiting much less; the owner accepted
+this for this project.

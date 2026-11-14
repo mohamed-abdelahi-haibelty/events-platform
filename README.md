@@ -155,6 +155,7 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm test:integration`   | Integration tests using `TEST_DATABASE_URL`                                    |
 | `pnpm test:e2e`           | Browser journeys and smoke on mobile Chromium and WebKit                       |
 | `pnpm test:observability` | Enabled SDK browser checks using intercepted synthetic endpoints               |
+| `pnpm test:prepare-db`    | Migrate and reset the disposable test database with seed and calendar fixtures |
 | `pnpm i18n:check`         | Same keys in fr/ar/en catalogues, no empty value, no unused key                |
 | `pnpm check`              | Types, lint/format, i18n, unit, integration and high/critical dependency audit |
 
