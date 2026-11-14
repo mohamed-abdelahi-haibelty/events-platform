@@ -86,18 +86,19 @@ apps.
 
 ## Status
 
-| Area                                                                   | Status  |
-| ---------------------------------------------------------------------- | ------- |
-| Project foundation and tooling                                         | Built   |
-| Automated quality gates and browser smoke                              | Built   |
-| Database infrastructure                                                | Built   |
-| Isolated previews and production delivery                              | Built   |
-| Design system, colour board and tonal loading                          | Built   |
-| French, Arabic (right-to-left) and English                             | Built   |
-| App shell, information menu, optional developer credit, error handling | Built   |
-| Private error monitoring and manual analytics                          | Built   |
-| Email sending infrastructure (sign-in code)                            | Built   |
-| Email-code authentication and authorization core                       | Built   |
-| Domains, event types and cities (seeded, cached)                       | Built   |
-| Profile completion and account administration UI                       | Planned |
-| Everything else listed on this page                                    | Planned |
+| Area                                                                          | Status  |
+| ----------------------------------------------------------------------------- | ------- |
+| Project foundation and tooling                                                | Built   |
+| Automated quality gates and browser smoke                                     | Built   |
+| Database infrastructure                                                       | Built   |
+| Isolated previews and production delivery                                     | Built   |
+| Design system, colour board and tonal loading                                 | Built   |
+| French, Arabic (right-to-left) and English                                    | Built   |
+| App shell, information menu, optional developer credit, error handling        | Built   |
+| Private error monitoring and manual analytics                                 | Built   |
+| Email sending infrastructure (sign-in code)                                   | Built   |
+| Email-code authentication and authorization core                              | Built   |
+| Domains, event types and cities (seeded, cached)                              | Built   |
+| Profile onboarding, private interests, preferences and verified email changes | Built   |
+| Account administration UI                                                     | Planned |
+| Everything else listed on this page                                           | Planned |

@@ -270,3 +270,26 @@ remove generated `.next` output before rebuilding. Verify the actual browser res
 the reference page checks the default button's 54 px height. Preserve browser failure
 reports outside the checkout before rerunning lint, since reports may contain bundled
 JavaScript.
+
+## Profile development
+
+See [profiles](profile.md) for validation, account routes and data access. Profile
+and preference fields are generated from Better Auth additional fields; regenerate
+with `pnpm db:auth-generate`, then use `pnpm db:generate` for additive migrations.
+The code input shared by sign-in and email changes lives in
+`src/components/forms/verification-code-input.tsx`. Keep its single native input,
+grouped paste and explicit confirmation behavior.
+
+Run `pnpm test:e2e tests/e2e/profile.spec.ts` for the French/Arabic account journeys,
+including private interests, preference persistence and code-verified email changes.
+The authentication suite covers onboarding from a real sign-up and safe return paths.
+Use the disposable local test database or isolated preview credentials. Screenshot
+fixtures must contain synthetic data only. No additional environment variables are needed.
+
+The local profile browser journeys use a separate synthetic client IP from the
+sign-in/code-entry journeys. The complete two-engine suite otherwise sends 22 codes
+from one test-runner address and correctly hits the 20-per-hour product limit.
+Production limits, rate-limit assertions and CI checks remain unchanged. Preview
+runs use Vercel's actual client address; run the affected authentication/profile
+journeys once per fresh preview, and avoid repeating a full email journey within
+its hourly window.

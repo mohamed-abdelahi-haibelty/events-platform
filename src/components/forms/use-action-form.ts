@@ -12,6 +12,7 @@ type UseActionFormOptions<Output> = {
   /** The schema the action parses with, for instant feedback before the request. */
   schema: z.ZodType;
   action: SafeAction<Output>;
+  readValues?: (form: HTMLFormElement) => Record<string, unknown>;
   onSuccess?: (data: Output) => void;
 };
 
@@ -50,7 +51,12 @@ function readForm(form: HTMLFormElement): Record<string, unknown> {
  *
  * The form must be inside `FormMessagesProvider` (validation and network messages).
  */
-export function useActionForm<Output>({ schema, action, onSuccess }: UseActionFormOptions<Output>) {
+export function useActionForm<Output>({
+  schema,
+  action,
+  onSuccess,
+  readValues,
+}: UseActionFormOptions<Output>) {
   const locale = useLocale();
   const tValidation = useTranslations("validation");
   const tForms = useTranslations("forms");
@@ -81,7 +87,7 @@ export function useActionForm<Output>({ schema, action, onSuccess }: UseActionFo
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = readForm(event.currentTarget);
+    const values = (readValues ?? readForm)(event.currentTarget);
 
     const parsed = schema.safeParse(values);
     if (!parsed.success) {

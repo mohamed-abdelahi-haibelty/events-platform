@@ -1,3 +1,5 @@
+import { eq } from "drizzle-orm";
+import { user } from "@/db/schema/auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
@@ -29,6 +31,34 @@ export function createAuth(db: Database, options: AuthOptions) {
     user: {
       additionalFields: {
         sessionsRevokedAt: { type: "date", required: false, input: false },
+        firstName: { type: "string", required: false, input: false },
+        lastName: { type: "string", required: false, input: false },
+        birthDate: { type: "string", required: false, input: false },
+        phone: { type: "string", required: false, input: false },
+        cityId: { type: "string", required: false, input: false, index: true },
+        locale: {
+          type: ["fr", "ar", "en"],
+          required: true,
+          defaultValue: DEFAULT_LOCALE,
+          input: false,
+        },
+        remindersEnabled: { type: "boolean", required: true, defaultValue: true, input: false },
+        profileCompletedAt: { type: "date", required: false, input: false },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          async before(data, context) {
+            const requested = context?.headers?.get("x-auth-locale");
+            return {
+              data: {
+                ...data,
+                locale: LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE,
+              },
+            };
+          },
+        },
       },
     },
     session: {
@@ -57,13 +87,20 @@ export function createAuth(db: Database, options: AuthOptions) {
     },
     plugins: [
       emailOTP({
+        changeEmail: { enabled: true },
         otpLength: AUTH.codeLength,
         expiresIn: AUTH.codeSeconds,
         allowedAttempts: AUTH.codeAttempts,
         storeOTP: "hashed",
         async sendVerificationOTP({ email, otp }, ctx) {
           const requested = ctx?.headers?.get("x-auth-locale");
-          const locale = LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE;
+          const [recipient] = await db
+            .select({ locale: user.locale })
+            .from(user)
+            .where(eq(user.email, email))
+            .limit(1);
+          const locale =
+            recipient?.locale ?? LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE;
           await options.sendCode(email, otp, locale);
         },
       }),

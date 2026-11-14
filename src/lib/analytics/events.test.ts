@@ -59,3 +59,11 @@ it.each(["sign_in_started", "sign_in_code_sent", "sign_in_completed"])(
     expect(parseEvent(event, { locale: "ar", email: "private@example.test" })).toBeNull();
   },
 );
+
+it("profile analytics accept no personal fields and interests accept only a bounded count", () => {
+  expect(parseEvent("profile_completed", {})).not.toBeNull();
+  expect(parseEvent("profile_completed", { firstName: "Sara" })).toBeNull();
+  expect(parseEvent("interests_saved", { count: 0 })).not.toBeNull();
+  expect(parseEvent("interests_saved", { count: 2, domainIds: ["private"] })).toBeNull();
+  expect(parseEvent("interests_saved", { count: 501 })).toBeNull();
+});

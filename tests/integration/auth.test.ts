@@ -71,3 +71,76 @@ test("concurrent redemption creates only one session", async () => {
   const results = await Promise.allSettled([signIn(), signIn(), signIn()]);
   expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
 });
+
+test("email change requires a fresh code bound to the caller and new address", async () => {
+  await send();
+  const response = await auth.api.signInEmailOTP({
+    body: { email, otp: delivered.get(email) ?? "" },
+    asResponse: true,
+  });
+  const headers = new Headers({
+    cookie: response.headers
+      .getSetCookie()
+      .map((cookie) => cookie.split(";")[0])
+      .join("; "),
+  });
+  const newEmail = "new-address@example.test";
+  await auth.api.requestEmailChangeEmailOTP({ body: { newEmail }, headers });
+  expect(delivered.get(newEmail)).toMatch(/^\d{6}$/);
+  await expect(
+    auth.api.changeEmailEmailOTP({ body: { newEmail, otp: "wrong" }, headers }),
+  ).rejects.toMatchObject({ body: { code: "INVALID_OTP" } });
+  await expect(
+    auth.api.changeEmailEmailOTP({
+      body: { newEmail: "other-address@example.test", otp: delivered.get(newEmail) ?? "" },
+      headers,
+    }),
+  ).rejects.toMatchObject({ body: { code: "INVALID_OTP" } });
+  await auth.api.changeEmailEmailOTP({
+    body: { newEmail, otp: delivered.get(newEmail) ?? "" },
+    headers,
+  });
+  const current = await auth.api.getSession({ headers, query: { disableCookieCache: true } });
+  expect(current?.user.email).toBe(newEmail);
+  await expect(
+    auth.api.changeEmailEmailOTP({
+      body: { newEmail, otp: delivered.get(newEmail) ?? "" },
+      headers,
+    }),
+  ).rejects.toBeDefined();
+});
+
+test("authentication emails use an incomplete account's saved locale", async () => {
+  const locales: string[] = [];
+  const localized = createAuth(database.db, {
+    secret: "integration-auth-secret-with-at-least-32-characters",
+    baseURL: "http://localhost:3000",
+    sendCode: async (_email, _code, locale) => {
+      locales.push(locale);
+    },
+  });
+  await send();
+  const signedIn = await signIn();
+  const { user } = await import("@/db/schema/auth");
+  await database.db.update(user).set({ locale: "ar" }).where(eq(user.id, signedIn.user.id));
+  await localized.api.sendVerificationOTP({
+    body: { email, type: "sign-in" },
+    headers: new Headers({ "x-auth-locale": "en" }),
+  });
+  expect(locales).toEqual(["ar"]);
+});
+
+test("sign-up records the initial language in the account", async () => {
+  await send();
+  const created = await auth.api.signInEmailOTP({
+    body: { email, otp: delivered.get(email) ?? "" },
+    headers: new Headers({ "x-auth-locale": "ar" }),
+  });
+  const { user } = await import("@/db/schema/auth");
+  const [stored] = await database.db
+    .select({ locale: user.locale })
+    .from(user)
+    .where(eq(user.id, created.user.id))
+    .limit(1);
+  expect(stored?.locale).toBe("ar");
+});

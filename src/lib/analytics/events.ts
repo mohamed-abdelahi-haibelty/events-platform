@@ -7,6 +7,8 @@ const pageShape = { route: z.custom<TelemetryRoute>(isTelemetryRoute), locale: z
 
 /** Only events implemented by the current product belong here; no free-text properties. */
 export const eventSchemas = {
+  profile_completed: z.strictObject({}),
+  interests_saved: z.strictObject({ count: z.number().int().min(0).max(500) }),
   sign_in_started: z.strictObject({ locale: z.enum(LOCALES) }),
   sign_in_code_sent: z.strictObject({ locale: z.enum(LOCALES) }),
   sign_in_completed: z.strictObject({ locale: z.enum(LOCALES) }),

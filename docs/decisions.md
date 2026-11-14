@@ -339,3 +339,31 @@ The quality job allows fifteen minutes for the growing browser matrix and monito
 suite. The previous ten-minute envelope expired after all browser checks passed, as
 monitoring started. This extends execution time only; every check, assertion and
 performance threshold remains required before deployment.
+
+## Private profiles use generated fields and serialized interest replacement
+
+Profile fields remain on the Better Auth user, generated from server-owned
+additional fields so API types and the schema stay in sync. The generated city
+reference is indexed text, while taxonomy keys are UUIDs: the action checks an
+active, unmerged city inside the transaction rather than hand-editing the generated
+schema. Taxonomy merging must repoint those references. Birth dates are ISO calendar
+strings to avoid timezone shifts. Phone validation uses the small metadata build of
+libphonenumber-js 1.12.31; number-type detection and phone verification are unnecessary.
+The dependency reaches account forms only, avoiding phone-parser overhead on public pages.
+
+Interests use a private join table with a composite key. The user-row lock serializes
+set replacement even when the previous set is empty, and a failed insert rolls back
+the deletion. Only the caller's identity from requireUser selects the row. Profile
+edits never cascade into registration snapshots. Analytics records completion without
+properties and interest saves as a count, with no domain identifiers or personal data.
+
+Email changes use Better Auth's account-and-address-bound OTP flow with the existing
+request and verification budgets. Saved language selects authentication and email-change
+messages. The ordinary language switcher changes the current view; only the preference
+form updates the email language. No additional service or paid resource is introduced.
+
+Account pages await their private query before starting cached taxonomy reads. This
+keeps reference data in the request-time part of the page, avoids embedding one
+environment's taxonomy IDs into a build used by another, and preserves database-free
+quality builds. Browser tests assert that a completed profile's city remains selected;
+an empty-database-URL build exercises the rendering boundary independently.

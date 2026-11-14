@@ -22,8 +22,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > Email-code sign-in with borderless code entry and grouped-code paste, protected areas,
 > session revocation and audited authorization
 > helpers are built. The domain, event-type and city lists exist in three languages, are
-> seeded on every deployment and read through cached queries. Profile completion and
-> workspace features remain planned. It serves a
+> seeded on every deployment and read through cached queries. Profile onboarding,
+> private interests, preferences and verified email changes are built; workspace
+> features remain planned. It serves a
 > placeholder home page, a designed About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
 > card rendering remains planned.
@@ -36,7 +37,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [conventions](docs/conventions.md), [design system](docs/design-system.md),
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
-[email](docs/email.md), [authentication](docs/authentication.md),
+[email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
 [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
@@ -49,7 +50,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar)           |
 | i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages                       |
 | Language   | TypeScript 5.9 in strict mode                                                           |
-| Validation | Zod 4 (environment variables now; every external input as features are added)           |
+| Validation | Zod 4 schemas; libphonenumber-js/min for E.164 phones                                   |
 | Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle                  |
 | Auth       | Better Auth 1.7.22, Drizzle adapter, email OTP, Turnstile and encrypted session cookies |
 | Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events          |

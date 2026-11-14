@@ -30,6 +30,16 @@ export const routing = defineRouting({
     "/terms": { fr: "/conditions", ar: "/terms", en: "/terms" },
     "/registrations": { fr: "/inscriptions", ar: "/registrations", en: "/registrations" },
     "/profile": { fr: "/profil", ar: "/profile", en: "/profile" },
+    "/profile/interests": {
+      fr: "/profil/interets",
+      ar: "/profile/interests",
+      en: "/profile/interests",
+    },
+    "/profile/preferences": {
+      fr: "/profil/preferences",
+      ar: "/profile/preferences",
+      en: "/profile/preferences",
+    },
     // Workspaces are never indexed: one address in every language.
     "/organizer": "/organizer",
     "/organizer/events/new": "/organizer/events/new",

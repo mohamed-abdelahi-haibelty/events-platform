@@ -1,3 +1,4 @@
+import type { Locale } from "../../../src/lib/config";
 import type { Page } from "@playwright/test";
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -34,7 +35,11 @@ export async function readSignInCode(email: string) {
 }
 
 /** Shell-test precondition. The dedicated browser journeys exercise the actual form. */
-export async function authenticate(page: Page, role: "user" | "admin" = "user") {
+export async function authenticate(
+  page: Page,
+  role: "user" | "admin" = "user",
+  locale: Locale = "fr",
+) {
   if (
     !["1", "true"].includes(process.env.E2E_TEST_MODE ?? "") ||
     process.env.APP_ENV === "production"
@@ -75,6 +80,7 @@ export async function authenticate(page: Page, role: "user" | "admin" = "user") 
     await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
     const response = await auth.api.signInEmailOTP({
       body: { email, otp: await readSignInCode(email) },
+      headers: new Headers({ "x-auth-locale": locale }),
       asResponse: true,
     });
     if (!response.ok) throw new Error("Fixture sign-in failed");
