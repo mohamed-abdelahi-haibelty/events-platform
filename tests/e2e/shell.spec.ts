@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import { authenticate } from "./helpers/auth";
 import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
+import fr from "../../src/messages/fr.json";
+import ar from "../../src/messages/ar.json";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 
 /** One page per area, as the address bar shows it in each language. */
@@ -105,7 +107,34 @@ test.describe("on a desktop screen", () => {
     await expect(page.getByRole("navigation", { name: "Langue" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Compte" })).toBeVisible();
   });
+
+  for (const { path, label } of [
+    { path: "/fr/a-propos", label: fr.common.appName },
+    { path: "/ar/about", label: ar.common.appName },
+  ]) {
+    test(`the information-page logo keeps its visible name (${path})`, async ({ page }) => {
+      await page.goto(path);
+      await expect(
+        page.getByRole("banner").getByRole("link", { name: label, exact: true }),
+      ).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+    });
+  }
 });
+
+for (const { path, label } of [
+  { path: "/fr/a-propos", label: fr.actions.back },
+  { path: "/ar/about", label: ar.actions.back },
+]) {
+  test(`the information-page back icon has its mobile name (${path})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(path);
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: label, exact: true }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+}
 
 test("the served HTML already marks the current page and links languages to it", async ({
   page,

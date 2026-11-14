@@ -61,6 +61,9 @@ area layouts and renders no URL-reading navigation. A future dynamic page that i
 prerendered for every parameter must do the same or wrap its navigation in Suspense
 with a fallback identical to the final markup.
 
+Information pages show a back icon on phones and the wordmark on desktop. The
+accessible name follows the visible variant.
+
 ## Loading states (Built)
 
 Each area has a `loading.tsx` built from `src/components/shell/skeletons.tsx`:
