@@ -8,7 +8,12 @@ import * as taxonomy from "./schema/taxonomy";
 
 import * as interests from "./schema/user-interests";
 
+import * as organizers from "./schema/organizers";
+import * as events from "./schema/events";
+
 export const schema = {
+  ...organizers,
+  ...events,
   ...rateLimits,
   ...audit,
   ...appMeta,
