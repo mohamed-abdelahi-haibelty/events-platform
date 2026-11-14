@@ -98,9 +98,15 @@ export const TAXONOMY = { maxEntriesPerList: 500 } as const;
 /**
  * Bounded keyset pages: an event's day editor (long events use nextDayCursor) and the
  * public calendar (cards per "Load more"; a "Load more" address shows at most
- * `maxLoadedPages` pages, the most recent ones).
+ * `maxLoadedPages` pages, the most recent ones) and an organizer's public page.
  */
-export const EVENTS = { daysPageSize: 100, listPageSize: 12, maxLoadedPages: 10 } as const;
+export const EVENTS = {
+  daysPageSize: 100,
+  listPageSize: 12,
+  maxLoadedPages: 10,
+  /** Upcoming and past events listed on an organizer's public page (each). */
+  organizerPageSize: 12,
+} as const;
 
 /**
  * Media (Cloudinary). Uploads are checked against these limits in the browser, when
