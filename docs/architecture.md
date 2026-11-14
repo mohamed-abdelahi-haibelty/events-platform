@@ -13,7 +13,7 @@
 | Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                   | Built   |
 | Auth           | Better Auth 1.7.22 (Drizzle adapter)            | Email-code sign-in, sessions, roles, suspension                       | Built   |
 | Email          | Resend + React Email                            | Codes now; cards, reminders, notifications as features land           | Built   |
-| Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                  | Planned |
+| Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                  | Built   |
 | PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner                         | Planned |
 | Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue                               | Planned |
 | Monitoring     | Sentry, PostHog                                 | Deferred error capture, private source maps, typed manual analytics   | Built   |
@@ -166,6 +166,12 @@ actor-specific status rules, one registration-state helper, timezone-aware days 
 private ownership queries. Synthetic fixtures run only in development and preview.
 See [events and organizers](events.md). Public catalogue and authoring UI remain planned.
 
+The media pipeline is built: Cloudinary folders per environment, signed presets, a
+fixed list of named variants under strict transformations, browser-side resizing with
+direct signed uploads, save-time verification of public IDs, a custom next/image loader
+(no Vercel image optimization), `<CloudImage>`, expiring private-document links and a
+production-only daily orphan cleanup. See [media](media.md).
+
 ## Rendering and caching model (planned)
 
 1. Public pages are prerendered shells with cached data. Their data functions use
@@ -189,9 +195,9 @@ See [events and organizers](events.md). Public catalogue and authoring UI remain
 
 - **Postgres**: all entities, relationships, consent snapshots, check-ins, audit log,
   email outbox, rate-limit counters. Text only, no binaries.
-- **Cloudinary, public**: event covers, organizer logos, card artwork, served through a
+- **Cloudinary, public** (built): event covers, organizer logos, card artwork, served through a
   fixed set of named transformations.
-- **Cloudinary, authenticated**: organizer documents and invoices, served only through
+- **Cloudinary, authenticated** (built): organizer documents and invoices, served only through
   short-lived signed URLs after an authorization check.
 - **IndexedDB on the device**: scanner data for one event, pending check-ins, sync cursor.
 - **Not stored**: cards and reports are rendered on demand as HTML/CSS.

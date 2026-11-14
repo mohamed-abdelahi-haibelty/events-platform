@@ -169,6 +169,15 @@ they never belong in a deployment. The PostHog CLI can alternatively keep its ow
 credentials under the operator's home directory. Direct ingestion avoids Vercel
 functions. See [observability](observability.md) for privacy, alerts and verification.
 
+## Media configuration
+
+Preview and production have `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+`CLOUDINARY_API_SECRET` (Secret) and `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (Config; read at
+build time). One Cloudinary account serves every environment through its `prod/`,
+`preview/` and `dev/` folders. Account configuration is `pnpm cloudinary:setup` from an
+operator machine; strict transformations are switched on in the console. See
+[media](media.md).
+
 ## Email configuration
 
 Preview and production have their own send-only `RESEND_API_KEY` (Secret), `EMAIL_FROM`

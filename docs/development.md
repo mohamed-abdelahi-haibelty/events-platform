@@ -181,8 +181,10 @@ keys the source never reads; see [internationalisation](i18n.md#checks).
 `.github/workflows/ci.yml` runs on every PR and push to `main`. Superseded runs queue so production delivery cannot be interrupted. One `Quality gates` job installs the lockfile with pnpm caching, then runs types,
 lint/format, the translation check, unit coverage, Postgres integration, the high/critical
 dependency audit, a production build and both browser projects. It has a ten-minute
-timeout. Failed browser evidence is retained for seven days. The quality job needs no
-service credentials: Postgres is an isolated service container, with local trust auth.
+timeout. Failed browser evidence is retained for seven days. Postgres is an isolated service container, with local trust auth. The only service
+credentials are the Cloudinary development keys (Actions and Dependabot secrets
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`): the media
+browser journeys upload to the `dev/` folder and delete what they create.
 Actions are pinned to commit SHAs. Dependabot groups npm and action updates weekly on
 Mondays at 06:00 UTC. Major updates of `@types/node`, `typescript` and `eslint` are ignored because each needs a planned migration; upgrade them by hand on a dedicated branch. Preview deployment checks are configured after quality gates; performance budgets remain planned. See [deployment](deployment.md).
 

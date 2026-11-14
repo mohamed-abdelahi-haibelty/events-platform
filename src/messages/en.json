@@ -154,6 +154,26 @@
     "offline": "You are offline. Your answers are kept: try again once the network is back.",
     "unreachable": "The server is not responding. Your answers are kept: try again in a moment."
   },
+  "media": {
+    "uploader": {
+      "choose": "Choose an image",
+      "camera": "Take a photo",
+      "replace": "Replace",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "retry": "Try again",
+      "hint": "JPEG, PNG or WebP, up to {maxMegabytes} MB.",
+      "preparing": "Preparing the image…",
+      "uploading": "Uploading: {percent}%",
+      "progressLabel": "Upload progress",
+      "uploaded": "Image uploaded.",
+      "removed": "Image removed.",
+      "cancelled": "Upload cancelled.",
+      "networkFailed": "The upload did not finish. Check your connection and try again.",
+      "previewAlt": "Preview of the uploaded image",
+      "empty": "No image"
+    }
+  },
   "offline": {
     "title": "Offline",
     "message": "No network right now. Everything comes back as soon as you reconnect."

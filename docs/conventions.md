@@ -46,7 +46,8 @@ review and by tests.
   an `error.tsx`.
 - Navigate with `Link`, `redirect` and `useRouter` from `@/lib/i18n/navigation`, never
   `next/link` or the `next/navigation` router helpers **(lint)**. Use `next/font` and
-  `next/image`; never a raw `<img>` for content images.
+  `next/image` through `<CloudImage>` (Cloudinary loader, fixed widths); never a raw
+  `<img>` for content images. Saving a public ID always goes through `verifyUpload`.
 - Use `after()` for work that must not delay the response.
 
 ## Styling

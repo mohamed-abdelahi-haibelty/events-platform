@@ -52,6 +52,31 @@ for (const environment of ["development", "preview"])
       if (days.length > 1) multiDay = true;
     }
     expect(multiDay).toBe(true);
+    const folder = environment === "preview" ? "preview" : "dev";
+    for (const event of list)
+      expect(event.coverPublicId).toMatch(new RegExp(`^${folder}/event_cover/seed-cover-[1-6]$`));
+    expect(new Set(list.map((e) => e.coverPublicId)).size).toBe(6);
+    const [withoutCover, editedCover] = list;
+    if (!withoutCover || !editedCover) throw new Error("Missing seed events");
+    await database.db
+      .update(events)
+      .set({ coverPublicId: null })
+      .where(eq(events.id, withoutCover.id));
+    await database.db
+      .update(events)
+      .set({ coverPublicId: `${folder}/event_cover/owner-choice` })
+      .where(eq(events.id, editedCover.id));
+    await seed(database.db);
+    const covers = new Map(
+      (
+        await database.db
+          .select({ id: events.id, cover: events.coverPublicId })
+          .from(events)
+          .limit(20)
+      ).map((row) => [row.id, row.cover]),
+    );
+    expect(covers.get(withoutCover.id)).toBe(withoutCover.coverPublicId);
+    expect(covers.get(editedCover.id)).toBe(`${folder}/event_cover/owner-choice`);
     const first = list[0];
     if (!first) throw new Error("Missing seed event");
     await database.db
