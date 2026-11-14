@@ -80,10 +80,11 @@ test("signed-out visitors are redirected to sign-in", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion");
 });
 
-test("the footer reaches the information pages; the privacy policy shows its version", async ({
+test("the header menu reaches the information pages; the privacy policy shows its version", async ({
   page,
 }) => {
   await page.goto("/fr");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page
     .getByRole("navigation", { name: "Informations" })
     .getByRole("link", { name: "Confidentialité" })

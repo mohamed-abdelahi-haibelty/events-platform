@@ -36,11 +36,12 @@
     "contact": "Contact",
     "privacy": "Privacy",
     "terms": "Terms of use",
-    "footerLabel": "Information",
     "organizerLabel": "Organizer workspace",
     "adminLabel": "Administration",
     "adminDashboard": "Dashboard",
-    "scan": "Scanner"
+    "scan": "Scanner",
+    "informationLabel": "Information",
+    "menuLabel": "Menu"
   },
   "actions": {
     "continue": "Continue",

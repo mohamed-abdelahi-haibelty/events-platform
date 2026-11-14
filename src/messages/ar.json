@@ -36,11 +36,12 @@
     "contact": "اتصل بنا",
     "privacy": "الخصوصية",
     "terms": "شروط الاستخدام",
-    "footerLabel": "معلومات",
     "organizerLabel": "مساحة المنظّم",
     "adminLabel": "الإدارة",
     "adminDashboard": "لوحة التحكم",
-    "scan": "المسح الضوئي"
+    "scan": "المسح الضوئي",
+    "informationLabel": "معلومات",
+    "menuLabel": "القائمة"
   },
   "actions": {
     "continue": "متابعة",

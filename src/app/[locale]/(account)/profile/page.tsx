@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { PageHeader } from "@/components/page-header";
 import { SignOutButtons } from "@/features/auth/components/sign-out-buttons";
 
@@ -17,6 +18,7 @@ export default async function ProfilePage() {
     <>
       <PageHeader title={t("profile")} />
       <p className="mb-4">{tSignIn("ready")}</p>
+      <LanguageSwitcher className="self-start" />
       <SignOutButtons labels={{ one: tSignIn("signOut"), all: tSignIn("signOutAll") }} />
     </>
   );
