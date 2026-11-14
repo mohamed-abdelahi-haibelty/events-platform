@@ -19,11 +19,11 @@ export default async function AboutPage() {
     <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-6 lg:gap-4">
       <Card
         tone="primary"
-        className="col-span-2 gap-3 p-5 lg:col-span-6 lg:min-h-64 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-10 lg:p-10"
+        className="col-span-2 gap-3 p-5 lg:col-span-6 lg:min-h-68 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-10 lg:rounded-xl lg:p-10"
       >
-        <Logo size={64} motion="idle" className="lg:h-auto lg:w-40" />
+        <Logo size={64} motion="idle" className="shrink-0 lg:[&_svg]:h-auto lg:[&_svg]:w-40" />
         <div className="flex flex-col gap-3">
-          <h1 className="max-w-xl font-display text-h1 lg:text-5xl">{t("headline")}</h1>
+          <h1 className="max-w-xl font-display text-h1 lg:max-w-lg lg:text-5xl">{t("headline")}</h1>
           <p className="text-sm text-on-primary-muted lg:text-lg">{t("intro")}</p>
         </div>
       </Card>

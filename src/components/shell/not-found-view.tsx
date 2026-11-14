@@ -4,6 +4,7 @@ import { CalendarIcon, HomeIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { STATUS_TILE_ACTION_CLASSES } from "@/components/status-tile";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Link } from "@/lib/i18n/navigation";
 
 /** Same not-found content, stacked on phones and split into two desktop tiles. */
@@ -29,7 +30,10 @@ export async function NotFoundView() {
           </Link>
           <Link
             href="/"
-            className={`${buttonVariants({ variant: "secondary", size: "md" })} hidden bg-muted lg:inline-flex`}
+            className={cn(
+              buttonVariants({ variant: "secondary", size: "md" }),
+              "hidden bg-muted lg:inline-flex",
+            )}
           >
             <HomeIcon aria-hidden />
             {nav("home")}
