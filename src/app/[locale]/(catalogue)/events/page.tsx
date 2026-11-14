@@ -1,3 +1,7 @@
+import { parseCalendarSearchParams } from "@/features/events/lib/calendar-filters";
+import { resolveCalendarCanonical } from "@/features/events/lib/seo-canonical";
+import { getLanding } from "@/features/events/landing";
+import { connection } from "next/server";
 import { buildMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -5,12 +9,38 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { Calendar } from "@/features/events/components/calendar";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/[locale]/events">): Promise<Metadata> {
   const t = await getTranslations("calendar");
+  const filters = parseCalendarSearchParams(await searchParams);
+  const locale = await getLocale();
+  const resolved = resolveCalendarCanonical(filters);
+  if (resolved.path !== "/events") {
+    await connection();
+    const kind = filters.cities.length
+      ? "city"
+      : filters.domains.length
+        ? "domain"
+        : filters.types.length
+          ? "type"
+          : "month";
+    const data = await getLanding(
+      kind,
+      filters.cities[0] ?? filters.domains[0] ?? filters.types[0] ?? "",
+      locale,
+      new Date().toISOString().slice(0, 10),
+    );
+    if (!data) {
+      resolved.path = "/events";
+      resolved.noindex = true;
+    } else if (data.page.items.length === 0) resolved.noindex = true;
+  }
   return buildMetadata({
     title: t("title"),
     description: t("description"),
-    path: "/events",
+    path: resolved.path,
+    noindex: resolved.noindex,
     locale: await getLocale(),
   });
 }

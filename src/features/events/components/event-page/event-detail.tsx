@@ -140,7 +140,7 @@ export async function EventDetail({ event, locale, now }: Props) {
           {
             key: "domain",
             label: localizedName(domain, locale),
-            href: { pathname: "/events", query: { domain: domain.slug } } as Href,
+            href: { pathname: "/events/domain/[slug]", params: { slug: domain.slug } } as Href,
             tone: "bg-brand-lime",
           },
         ]
@@ -150,7 +150,7 @@ export async function EventDetail({ event, locale, now }: Props) {
           {
             key: "type",
             label: localizedName(type, locale),
-            href: { pathname: "/events", query: { type: type.slug } } as Href,
+            href: { pathname: "/events/type/[slug]", params: { slug: type.slug } } as Href,
           },
         ]
       : []),
@@ -159,7 +159,7 @@ export async function EventDetail({ event, locale, now }: Props) {
           {
             key: "city",
             label: cityName,
-            href: { pathname: "/events", query: { city: city.slug } } as Href,
+            href: { pathname: "/events/city/[slug]", params: { slug: city.slug } } as Href,
           },
         ]
       : []),
