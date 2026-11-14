@@ -1,7 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
-import { HomeSkeleton } from "@/components/shell/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { HomeEvents } from "@/features/events/components/home-events";
@@ -9,17 +7,15 @@ import { AGENCY_NAME } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-/**
- * Home: the event data streams in per request from cached reads; the organizer and
- * agency tiles are part of the static shell.
- */
+/** Allowed to block: the event data must be in the HTML (see the catalogue layout). */
+export const instant = false;
+
+/** Home: the event data renders per request from cached reads. */
 export default async function HomePage() {
   const t = await getTranslations("home");
   return (
     <div className="grid grid-cols-2 gap-2.5 lg:gap-4">
-      <Suspense fallback={<HomeSkeleton />}>
-        <HomeEvents />
-      </Suspense>
+      <HomeEvents />
       <Card tone="green" span="full" className="gap-2 p-5 lg:col-span-1 lg:p-6">
         <h2 className="font-display text-h2">{t("organizersTitle")}</h2>
         <p className="text-small">{t("organizersBody")}</p>
