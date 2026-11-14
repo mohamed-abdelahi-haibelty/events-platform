@@ -97,6 +97,7 @@ styles in a feature.
 | `Dialog`                                                                        | Bottom sheet on mobile, centred from `md`. `closeLabel` shows the close button                                                                                                                                                                                             |
 | `Sheet`                                                                         | `side`: `bottom` (default, with grab handle), `start`, `end`                                                                                                                                                                                                               |
 | `DropdownMenu`, `Tooltip`, `Toaster` (sonner)                                   | Popover surfaces; ink tooltips and toasts                                                                                                                                                                                                                                  |
+| `Popover`, `Calendar` (react-day-picker)                                        | The shadcn date picker's parts. Use them through `DateField`, not directly                                                                                                                                                                                                 |
 | `Table`, `Skeleton`, `Avatar`, `Separator`, `Alert`                             | Table rows sit in a white tile; `Alert` variants `default`, `muted`, `tip`, `success`, `warning`, `destructive`                                                                                                                                                            |
 
 Shared components in `src/components/`:
@@ -112,6 +113,7 @@ Shared components in `src/components/`:
 | `LanguageSwitcher` | FR · ع · EN pill: links to the current page in each language, current one lime. Server Component; see [internationalisation](i18n.md#language-switcher)                |
 | `StatusBadge`      | `confirmed`, `present`, `absent`, `cancelled`, `pending`, `published`, `rejected`, always with a visible label                                                         |
 | `Stat`             | Key figure on an ink or lime tile                                                                                                                                      |
+| `DateField`        | The date field everywhere: native date input until hydration, then a 44 px trigger opening the shadcn date picker (44 px days, Western digits, mirrored in Arabic)     |
 
 Components never contain user-visible text of their own: labels arrive as props, so
 they can be translated (lint rejects text between JSX tags and in `aria-label`, `alt`,

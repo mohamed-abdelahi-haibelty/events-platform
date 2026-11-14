@@ -459,3 +459,24 @@ and the PR still needs every check green to merge. Browsers and the Next.js buil
 are cached. No test, engine or check was removed. Trade-off: parallel jobs repeat setup,
 so a PR uses somewhat more Actions minutes while waiting much less; the owner accepted
 this for this project.
+
+## 2026-11-14: The shadcn date picker for every date field
+
+The owner asked for the shadcn date picker instead of the browser's date input, in the
+calendar filters and in every later date field. `DateField` (`src/components/`) wraps it:
+before hydration, and without JavaScript, it is a native date input with the same name,
+so the calendar's GET form keeps working; after hydration it is a trigger styled like the
+field. The picker itself (Base UI popover, react-day-picker 10, the class merger) is a
+separate chunk fetched on the first hover, focus or tap, so a page's first load grows only
+by the trigger: calendar scripts +1.3 kB gzip measured on the same machine, home unchanged.
+
+The picker writes to a hidden native date input and fires `input`/`change` on it, so form
+handlers treat it as any date field. Day cells are 44 px (touch targets) without the pill
+buttons' side padding, so seven columns fit a 360 px screen. The grid's day names and
+accessible labels come translated with react-day-picker's French, Arabic and English
+locales; digits are Western (`numerals="latn"`); Arabic mirrors the grid and navigation.
+The shadcn generator's `button.tsx` overwrite was declined (ours is restyled); the
+generated files were adapted to strict optional types, our button sizes and logical
+classes. On WebKit, Base UI deliberately gives its hidden focus guards `role="button"`
+(VoiceOver needs it to keep focus inside a popup), which axe reports as unnamed buttons;
+only the audit taken with the picker open excludes `[data-base-ui-focus-guard]`.

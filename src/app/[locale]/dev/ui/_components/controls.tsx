@@ -46,6 +46,7 @@ import {
   FieldSet,
   FieldTitle,
 } from "@/components/ui/field";
+import { DateField } from "@/components/date-field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -144,7 +145,13 @@ export function Controls() {
             <FieldRow>
               <Field>
                 <FieldLabel htmlFor="ui-start">Début</FieldLabel>
-                <Input id="ui-start" type="date" defaultValue="2026-11-14" />
+                <DateField
+                  id="ui-start"
+                  name="start"
+                  defaultValue="2026-11-14"
+                  locale="fr"
+                  placeholder="Choisir une date"
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor="ui-city">Ville</FieldLabel>

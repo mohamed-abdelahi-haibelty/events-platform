@@ -3,9 +3,21 @@ import { expect, type Page } from "@playwright/test";
 
 const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+/**
+ * Base UI's visually hidden focus guards around an open popup. On WebKit they take
+ * `role="button"` without a name on purpose (VoiceOver's cursor must hit them to stay
+ * in the focus trap). Exclude them only where a Base UI popup is open.
+ */
+export const BASE_UI_FOCUS_GUARDS = "[data-base-ui-focus-guard]";
+
 /** Fails with the rule ids and targets of every WCAG 2.2 AA violation on the page. */
-export async function expectNoAccessibilityViolations(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_AA_TAGS).analyze();
+export async function expectNoAccessibilityViolations(
+  page: Page,
+  options: { exclude?: string } = {},
+) {
+  const builder = new AxeBuilder({ page }).withTags(WCAG_AA_TAGS);
+  if (options.exclude) builder.exclude(options.exclude);
+  const results = await builder.analyze();
   expect(
     results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) })),
   ).toEqual([]);

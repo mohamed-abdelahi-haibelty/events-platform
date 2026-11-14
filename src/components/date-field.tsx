@@ -1,0 +1,115 @@
+"use client";
+
+import { CalendarIcon } from "lucide-react";
+import { lazy, Suspense, useState, useSyncExternalStore } from "react";
+
+import { RTL_LOCALES, type Locale } from "@/lib/config";
+
+/** Same look for the native input, the trigger and the picker, so swaps do not shift. */
+export const DATE_FIELD_CLASS =
+  "flex h-11 w-full items-center gap-2 rounded-sm bg-input px-3 text-start text-small font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+// The picker (popover, calendar grid, class helpers) is fetched on the first tap only,
+// so it never weighs on a public page's load.
+const loadPicker = () => import("./date-picker");
+const DatePicker = lazy(loadPicker);
+
+const subscribeNever = () => () => undefined;
+
+/** "14 nov. 2026" for an ISO date, read as a calendar date (no time zone shift). */
+export function formatDateLabel(value: string, locale: Locale) {
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  return new Intl.DateTimeFormat(`${locale}-u-nu-latn`, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, day));
+}
+
+export function DateFieldLabel({
+  value,
+  locale,
+  placeholder,
+}: {
+  value: string;
+  locale: Locale;
+  placeholder: string;
+}) {
+  const label = value ? formatDateLabel(value, locale) : null;
+  return (
+    <>
+      <CalendarIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      <span className={label ? "truncate" : "truncate text-muted-foreground"}>
+        {label ?? placeholder}
+      </span>
+    </>
+  );
+}
+
+type Props = {
+  /** Labels point at this id (`<label htmlFor>`). */
+  id: string;
+  /** Form field name; the value is an ISO date (`YYYY-MM-DD`) or empty. */
+  name: string;
+  defaultValue?: string;
+  locale: Locale;
+  /** Trigger text while no date is chosen. */
+  placeholder: string;
+};
+
+/**
+ * The project's date field: the shadcn date picker. Before hydration (and without
+ * JavaScript) it is a native date input with the same name, so GET forms keep working.
+ * The picker writes to a hidden native date input and fires `input`/`change` on it,
+ * so form-level change handlers see a date field changing either way.
+ */
+export function DateField({ id, name, defaultValue = "", locale, placeholder }: Props) {
+  const [value, setValue] = useState(defaultValue);
+  const [wanted, setWanted] = useState(false);
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  if (!hydrated)
+    return (
+      <input
+        id={id}
+        type="date"
+        name={name}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        className={DATE_FIELD_CLASS}
+      />
+    );
+  const trigger = (
+    <>
+      <input type="date" name={name} value={value} readOnly hidden />
+      <button
+        id={id}
+        type="button"
+        aria-haspopup="dialog"
+        onPointerEnter={() => void loadPicker()}
+        onFocus={() => void loadPicker()}
+        onClick={() => setWanted(true)}
+        className={DATE_FIELD_CLASS}
+      >
+        <DateFieldLabel value={value} locale={locale} placeholder={placeholder} />
+      </button>
+    </>
+  );
+  if (!wanted) return trigger;
+  return (
+    <Suspense fallback={trigger}>
+      <DatePicker
+        id={id}
+        name={name}
+        value={value}
+        onValueChange={setValue}
+        locale={locale}
+        dir={RTL_LOCALES.includes(locale) ? "rtl" : "ltr"}
+        placeholder={placeholder}
+      />
+    </Suspense>
+  );
+}

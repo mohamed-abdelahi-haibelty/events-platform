@@ -296,6 +296,7 @@
       "custom": "Choose…",
       "from": "From",
       "to": "To",
+      "pickDate": "Pick a date",
       "city": "City",
       "domain": "Field",
       "type": "Type",

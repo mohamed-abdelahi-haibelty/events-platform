@@ -1,6 +1,8 @@
 import { CalendarIcon, CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { DateField } from "@/components/date-field";
+import type { Locale } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 import type { CalendarFilters } from "../lib/calendar-filters";
@@ -13,6 +15,7 @@ export type FilterFieldsLabels = {
   presets: Record<CalendarDatePreset | "custom", string>;
   from: string;
   to: string;
+  pickDate: string;
   city: string;
   domain: string;
   type: string;
@@ -24,6 +27,7 @@ type Props = {
   filters: CalendarFilters;
   options: { domains: FilterOption[]; types: FilterOption[]; cities: FilterOption[] };
   labels: FilterFieldsLabels;
+  locale: Locale;
 };
 
 // A 36px pill with a 44px tap area; the native input stays focusable and announced.
@@ -70,10 +74,10 @@ function MultiChoice({
 }
 
 /**
- * The filter form's fields. Plain inputs, so the form works without JavaScript; the
- * labels look like chips. Text comes from the caller (catalogues).
+ * The filter form's fields. Plain inputs, so the form works without JavaScript (the
+ * date picker starts as a native date input); the labels look like chips. Text comes from the caller (catalogues).
  */
-export function FilterFields({ filters, options, labels }: Props) {
+export function FilterFields({ filters, options, labels, locale }: Props) {
   const preset = filters.date.kind === "preset" ? filters.date.preset : null;
   const custom = filters.date.kind === "custom" ? filters.date : null;
   return (
@@ -106,15 +110,18 @@ export function FilterFields({ filters, options, labels }: Props) {
         </div>
         <div className="hidden grid-cols-2 gap-2 [fieldset:has(input[value=custom]:checked)_&]:grid">
           {(["from", "to"] as const).map((bound) => (
-            <label key={bound} className="flex flex-col gap-1.5 text-xs font-semibold">
-              {labels[bound]}
-              <input
-                type="date"
+            <div key={bound} className="flex flex-col gap-1.5">
+              <label htmlFor={`filter-${bound}`} className="text-xs font-semibold">
+                {labels[bound]}
+              </label>
+              <DateField
+                id={`filter-${bound}`}
                 name={bound}
                 defaultValue={custom?.[bound] ?? ""}
-                className="h-11 rounded-sm bg-input px-3 text-small font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                locale={locale}
+                placeholder={labels.pickDate}
               />
-            </label>
+            </div>
           ))}
         </div>
       </Section>

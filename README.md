@@ -50,23 +50,23 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 
 ## Tech stack
 
-| Area       | Choice                                                                                  |
-| ---------- | --------------------------------------------------------------------------------------- |
-| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)                    |
-| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner            |
-| Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar)           |
-| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages                       |
-| Language   | TypeScript 5.9 in strict mode                                                           |
-| Validation | Zod 4 schemas; libphonenumber-js/min for E.164 phones                                   |
-| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle                  |
-| Auth       | Better Auth 1.7.22, Drizzle adapter, email OTP, Turnstile and encrypted session cookies |
-| Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events          |
-| Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron              |
-| Media      | Cloudinary (REST API, no SDK): signed uploads, named variants, custom next/image loader |
-| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                              |
-| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)             |
-| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases                      |
-| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot                |
+| Area       | Choice                                                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Framework  | Next.js 16 (App Router, Turbopack, Cache Components, React Compiler)                           |
+| UI         | React 19, Tailwind CSS v4, shadcn/ui (Base UI primitives, RTL-ready), sonner, react-day-picker |
+| Design     | "Bento" tokens in `globals.css`; Plus Jakarta Sans, Inter, Thmanyah Sans (ar)                  |
+| i18n       | next-intl 4: fr (default), ar (right-to-left), en; typed messages                              |
+| Language   | TypeScript 5.9 in strict mode                                                                  |
+| Validation | Zod 4 schemas; libphonenumber-js/min for E.164 phones                                          |
+| Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle                         |
+| Auth       | Better Auth 1.7.22, Drizzle adapter, email OTP, Turnstile and encrypted session cookies        |
+| Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events                 |
+| Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron                     |
+| Media      | Cloudinary (REST API, no SDK): signed uploads, named variants, custom next/image loader        |
+| Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                                     |
+| Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)                    |
+| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases                             |
+| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot                       |
 
 The optional `NEXT_PUBLIC_DEVELOPER_URL` accepts an HTTPS contact URL. Set it before
 building to display the translated developer credit on public and account pages; leave

@@ -6,7 +6,7 @@ import { Pool } from "pg";
 import { getTestDatabaseUrl } from "../helpers/db";
 import { CALENDAR_FIXTURES as F } from "../helpers/calendar-fixtures";
 import { authenticate } from "./helpers/auth";
-import { expectNoAccessibilityViolations } from "./helpers/axe";
+import { BASE_UI_FOCUS_GUARDS, expectNoAccessibilityViolations } from "./helpers/axe";
 import { eventTranslations } from "../../src/db/schema/events";
 import { user } from "../../src/db/schema/auth";
 import { domains } from "../../src/db/schema/taxonomy";
@@ -56,6 +56,47 @@ test("three filters combine, survive a reload and a shared URL", async ({ page, 
   await page.getByRole("link", { name: "Retirer le filtre : Cherche des sponsors" }).click();
   await expect(cardTitles(page)).toHaveText([F.match, F.noSponsors]);
 });
+
+for (const { locale, path, filters, custom, from, apply } of [
+  {
+    locale: "fr",
+    path: "/fr/evenements",
+    filters: /^Filtres/,
+    custom: "Choisir…",
+    from: "Du",
+    apply: "Voir les événements",
+  },
+  {
+    locale: "ar",
+    path: "/ar/events",
+    filters: /^التصفية/,
+    custom: "اختيار…",
+    from: "من",
+    apply: "عرض الفعاليات",
+  },
+] as const)
+  test(`the date picker sets a custom range in ${locale} at 360px`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(path);
+    await page.getByRole("link", { name: filters }).click();
+    const sheet = page.getByRole("dialog");
+    await sheet.getByText(custom, { exact: true }).click();
+    await sheet.getByRole("button", { name: new RegExp(`^${from}`) }).click();
+    const grid = page.getByRole("grid");
+    await expect(grid).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    await page.screenshot({ path: `test-results/date-picker-${locale}.png` });
+    await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
+    await grid.getByRole("button", { name: /\b15\b/ }).click();
+    await expect(grid).toBeHidden();
+    // The sheet stays open on a phone until the filters are applied.
+    await sheet.getByRole("button", { name: apply }).click();
+    await expect(page).toHaveURL(/date=custom/);
+    await expect(page).toHaveURL(/from=\d{4}-\d{2}-15/);
+  });
 
 test("filters work without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
