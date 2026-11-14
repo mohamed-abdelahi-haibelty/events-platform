@@ -8,7 +8,6 @@ type StatusTileProps = {
   message: string;
   /** One action: a link or a button styled with `STATUS_TILE_ACTION_CLASSES`. */
   action: React.ReactNode;
-  code?: string;
 };
 
 /** The ink 48px pill of the status tile, for a link or a button. */
@@ -20,14 +19,9 @@ export const STATUS_TILE_ACTION_CLASSES =
  * screen): the mascot, a title, one sentence and one action. No class merger, so error
  * boundaries can render it without shipping it to every page.
  */
-export function StatusTile({ title, message, action, code }: StatusTileProps) {
+export function StatusTile({ title, message, action }: StatusTileProps) {
   return (
     <section className="flex flex-col items-center gap-3 rounded-lg bg-card px-5 py-7 text-center">
-      {code ? (
-        <p aria-hidden="true" className="font-display text-6xl font-extrabold">
-          {code}
-        </p>
-      ) : null}
       <Logo size={92} motion="bob" />
       <h1 className="font-display text-h1">{title}</h1>
       <p className="max-w-sm text-sm font-medium text-muted-foreground">{message}</p>

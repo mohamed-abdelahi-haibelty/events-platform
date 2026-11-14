@@ -29,8 +29,9 @@ async function SignInScreen({ searchParams }: PageProps<"/[locale]/sign-in">) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-h1 font-extrabold">{t("title")}</h1>
-        <p className="text-body text-muted-foreground">{t("intro")}</p>
+        <h1 className="font-display text-h1 font-extrabold lg:text-stat">{t("title")}</h1>
+        <p className="text-body text-muted-foreground lg:hidden">{t("intro")}</p>
+        <p className="hidden text-body text-muted-foreground lg:block">{t("desktopIntro")}</p>
       </div>
       <FormMessagesProvider>
         <SignInForm

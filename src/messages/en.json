@@ -117,7 +117,12 @@
       "privacyHint": "No data sold",
       "agencyTitle": "Created by {agency}",
       "agencyBody": "A communication and event management agency. We support organisers with communication, organisation and sponsorship.",
-      "contact": "Contact the agency"
+      "contact": "Contact the agency",
+      "participantsDesktop": "One profile, every registration, an offline card.",
+      "organisersDesktop": "Free publishing, live registrations and QR options.",
+      "sponsorsDesktop": "Find events looking for support.",
+      "privacyDesktop": "No data sold or shared with sponsors.",
+      "agencyDesktop": "A communication and event management agency: communication, organisation and sponsorship."
     },
     "contact": {
       "title": "Contact",
@@ -141,7 +146,8 @@
   "notFound": {
     "title": "This page doesn’t exist",
     "message": "The link may be old, or the event may have been removed.",
-    "action": "View the calendar"
+    "action": "View the calendar",
+    "code": "404"
   },
   "forms": {
     "offline": "You are offline. Your answers are kept: try again once the network is back.",
@@ -201,6 +207,7 @@
     "benefitCard": "Your entry card, even offline",
     "benefitPrivacy": "No password, no data sold",
     "legalPrefix": "By continuing, you accept the",
-    "legalJoin": "and the"
+    "legalJoin": "and the",
+    "desktopIntro": "Receive a 6-digit code by email."
   }
 }

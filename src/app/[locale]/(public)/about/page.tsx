@@ -17,36 +17,52 @@ export default async function AboutPage() {
   const t = await getTranslations("pages.about");
   return (
     <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-6 lg:gap-4">
-      <Card tone="primary" className="col-span-2 gap-3 p-5 lg:col-span-6">
-        <Logo size={64} motion="idle" />
-        <h1 className="font-display text-h1">{t("headline")}</h1>
-        <p className="max-w-xl text-sm text-on-primary-muted">{t("intro")}</p>
+      <Card
+        tone="primary"
+        className="col-span-2 gap-3 p-5 lg:col-span-6 lg:min-h-64 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-10 lg:p-10"
+      >
+        <Logo size={64} motion="idle" className="lg:h-auto lg:w-40" />
+        <div className="flex flex-col gap-3">
+          <h1 className="max-w-xl font-display text-h1 lg:text-5xl">{t("headline")}</h1>
+          <p className="text-sm text-on-primary-muted lg:text-lg">{t("intro")}</p>
+        </div>
       </Card>
-      <div className="col-span-2 grid grid-cols-2 gap-2.5 lg:col-span-4 lg:gap-4">
+      <div className="col-span-2 grid grid-cols-2 gap-2.5 lg:col-span-6 lg:grid-cols-4 lg:gap-4">
         <Card tone="lime">
           <UserIcon aria-hidden className="size-5" />
-          <h2 className="text-h3">{t("participants")}</h2>
-          <p className="text-xs">{t("participantsHint")}</p>
+          <h2 className="font-display text-h3 lg:text-lg lg:leading-tight">{t("participants")}</h2>
+          <p className="text-xs lg:hidden">{t("participantsHint")}</p>
+          <p className="hidden text-sm lg:block">{t("participantsDesktop")}</p>
         </Card>
         <Card tone="peach">
           <MicIcon aria-hidden className="size-5" />
-          <h2 className="text-h3">{t("organisers")}</h2>
-          <p className="text-xs">{t("organisersHint")}</p>
+          <h2 className="font-display text-h3 lg:text-lg lg:leading-tight">{t("organisers")}</h2>
+          <p className="text-xs lg:hidden">{t("organisersHint")}</p>
+          <p className="hidden text-sm lg:block">{t("organisersDesktop")}</p>
         </Card>
         <Card tone="sky">
           <StarIcon aria-hidden className="size-5" />
-          <h2 className="text-h3">{t("sponsors")}</h2>
-          <p className="text-xs">{t("sponsorsHint")}</p>
+          <h2 className="font-display text-h3 lg:text-lg lg:leading-tight">{t("sponsors")}</h2>
+          <p className="text-xs lg:hidden">{t("sponsorsHint")}</p>
+          <p className="hidden text-sm lg:block">{t("sponsorsDesktop")}</p>
         </Card>
         <Card>
           <ShieldCheckIcon aria-hidden className="size-5" />
-          <h2 className="text-h3">{t("privacy")}</h2>
-          <p className="text-xs">{t("privacyHint")}</p>
+          <h2 className="font-display text-h3 lg:text-lg lg:leading-tight">{t("privacy")}</h2>
+          <p className="text-xs lg:hidden">{t("privacyHint")}</p>
+          <p className="hidden text-sm lg:block">{t("privacyDesktop")}</p>
         </Card>
       </div>
-      <Card className="col-span-2">
-        <h2 className="text-h3">{t("agencyTitle", { agency: AGENCY_NAME })}</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t("agencyBody")}</p>
+      <Card className="col-span-2 lg:col-span-6 lg:flex-row lg:items-center lg:justify-between lg:p-7">
+        <div className="flex flex-col gap-2">
+          <h2 className="font-display text-h3 lg:text-h2">
+            {t("agencyTitle", { agency: AGENCY_NAME })}
+          </h2>
+          <p className="text-sm leading-relaxed text-muted-foreground lg:hidden">
+            {t("agencyBody")}
+          </p>
+          <p className="hidden text-sm text-muted-foreground lg:block">{t("agencyDesktop")}</p>
+        </div>
         <Link href="/contact" className={buttonVariants({ size: "md" })}>
           <MailIcon aria-hidden />
           {t("contact")}
