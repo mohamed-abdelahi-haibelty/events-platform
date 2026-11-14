@@ -18,7 +18,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > with translated React Email templates (code-first subjects, a security note and digit order
 > preserved in Arabic mail), an outbox with a
 > daily budget and priorities, and a daily cron that drains and purges it.
-> Email-code sign-in, protected areas, session revocation and audited authorization
+> Email-code sign-in with borderless code entry and grouped-code paste, protected areas,
+> session revocation and audited authorization
 > helpers are built. The domain, event-type and city lists exist in three languages, are
 > seeded on every deployment and read through cached queries. Profile completion and
 > workspace features remain planned. It serves a

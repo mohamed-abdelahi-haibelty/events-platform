@@ -316,3 +316,12 @@ Isolate the code in the Arabic subject with LRI/PDI, matching the inbox referenc
 the plain-text alternative still starts with digits separated by an ordinary space.
 A Chromium/WebKit regression strips direction attributes/styles and checks digit
 positions, so a future renderer change cannot silently reintroduce reversed groups.
+
+## Borderless code entry with native editing
+
+Keep one native text input behind six visual digit boxes, so the code remains one
+accessible field and selection, keyboard navigation, deletion and autofill stay native.
+Only the active box receives a background/caret cue; filled boxes and the group have
+no focus outline. Normalize pasted email formatting before applying the length limit
+to prevent a separator from consuming one of the six digits. Server-side validation
+and explicit confirmation remain unchanged.
