@@ -65,6 +65,11 @@ rendering is still planned.
 
 ## Built so far
 
+- Private profile onboarding and editing, optional interests, preferences and code-verified
+  email changes. Server-owned generated user fields and a foreign-keyed interests table;
+  safe actions authorize the caller, replace interests atomically and never rewrite
+  registration snapshots. Profile reads remain request-only. See [profiles](profile.md).
+
 - Taxonomy: `domains`, `event_types` and `cities` with names in three languages, seeded
   on every deployment; `use cache` list and slug-lookup queries tagged `taxonomy`
   (first tag helper in `src/lib/cache/tags.ts`); slug, merge-resolution and merge rules.

@@ -214,6 +214,7 @@
     "label": "Designed & built by {name} (opens in a new tab)"
   },
   "profile": {
+    "title": "My profile",
     "firstName": "First name",
     "lastName": "Last name",
     "birthDate": "Date of birth",
@@ -232,6 +233,23 @@
     "interestsHint": "Optional. Choose domains for the “For you” filter. These choices stay private.",
     "skip": "Skip for now",
     "finish": "Finish",
-    "continue": "Continue"
+    "snapshotNote": "Changes apply to future registrations only. Information already shared with organizers stays unchanged.",
+    "preferences": "Preferences",
+    "language": "Preferred language",
+    "reminders": "Email reminders",
+    "remindersHint": "Receive reminders before your registered events.",
+    "changeEmail": "Change email",
+    "newEmail": "New email address",
+    "sendCode": "Send a code",
+    "code": "Verification code",
+    "confirmEmail": "Confirm new email",
+    "codeSent": "Enter the code sent to your new address. It expires in 10 minutes.",
+    "emailChanged": "Email address updated.",
+    "profileLink": "Profile",
+    "interestsLink": "Interests",
+    "preferencesLink": "Preferences",
+    "continue": "Continue",
+    "accountNavigation": "Account settings",
+    "changeAddress": "Use another address"
   }
 }

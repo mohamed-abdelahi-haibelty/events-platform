@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics/track";
 import { AUTH, type Locale } from "@/lib/config";
 import { Turnstile } from "./turnstile";
-import { VerificationCodeInput } from "./verification-code-input";
+import { VerificationCodeInput } from "@/components/forms/verification-code-input";
 
 import { requestCodeAction, verifyCodeAction } from "../actions";
 import { requestCodeSchema, verifyCodeSchema } from "../schemas";

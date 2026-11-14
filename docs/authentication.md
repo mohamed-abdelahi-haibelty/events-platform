@@ -1,7 +1,8 @@
 # Authentication and authorization
 
 Status: **Built**. One email-code flow creates an account or signs in an existing
-account in French, Arabic and English. Profile completion, organizer membership,
+account in French, Arabic and English. Profile completion and account preferences are
+built; organizer membership,
 event staff grants and account administration screens are planned.
 
 ## Sign-in flow
@@ -9,8 +10,11 @@ event staff grants and account administration screens are planned.
 `/fr/connexion`, `/ar/sign-in` and `/en/sign-in` ask for an email and a managed
 Turnstile challenge. The next screen accepts a six-digit code, valid for ten minutes
 and three attempts. Codes are hashed in the verification table, single-use and sent
-immediately through `sendNow`. New accounts reach a minimal welcome screen before
-continuing; existing accounts go directly to their destination. Requests return the
+immediately through `sendNow`. New or incomplete accounts complete a profile and then
+choose optional private interests before returning to their destination. Completed
+accounts go directly to their destination. See [profiles](profile.md) for onboarding,
+preferences, email changes and validation. Authentication emails for completed
+accounts use the saved language. Requests return the
 same result for new and existing addresses. Provider failures return `EMAIL_DELAYED`.
 
 Code entry uses six borderless boxes driven by one accessible text input. The active

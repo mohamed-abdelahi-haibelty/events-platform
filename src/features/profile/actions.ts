@@ -1,7 +1,8 @@
 "use server";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { LOCALE_COOKIE_MAX_AGE_SECONDS } from "@/lib/i18n/routing";
 import { user } from "@/db/schema/auth";
 import { cities, domains } from "@/db/schema/taxonomy";
 import { userInterests } from "@/db/schema/user-interests";
@@ -9,7 +10,7 @@ import { trackServer } from "@/lib/analytics/server";
 import { requireUser } from "@/lib/authz";
 import { createSafeAction } from "@/lib/safe-action";
 import { fail, ok } from "@/lib/errors/result";
-import { interestsSchema, profileSchema } from "./schemas";
+import { preferencesSchema, interestsSchema, profileSchema } from "./schemas";
 
 export const saveProfileAction = createSafeAction({
   name: "profile.save",
@@ -96,5 +97,23 @@ export const saveInterestsAction = createSafeAction({
       refresh();
     }
     return result;
+  },
+});
+
+export const savePreferencesAction = createSafeAction({
+  name: "profile.savePreferences",
+  schema: preferencesSchema,
+  guard: requireUser,
+  async handler(input, { userId }) {
+    if (!userId) return fail("UNAUTHENTICATED");
+    const { db } = await import("@/db");
+    await db.update(user).set(input).where(eq(user.id, userId));
+    (await cookies()).set("NEXT_LOCALE", input.locale, {
+      path: "/",
+      sameSite: "lax",
+      maxAge: LOCALE_COOKIE_MAX_AGE_SECONDS,
+    });
+    refresh();
+    return ok({ locale: input.locale });
   },
 });

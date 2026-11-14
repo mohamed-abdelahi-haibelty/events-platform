@@ -34,3 +34,5 @@ Documentation ships in the same pull request as the change it describes. When yo
 feature, a route, an environment variable, a table, a dependency or a convention, update
 the page that covers it and move its status from Planned to Built. A pull request that
 changes behaviour without updating the docs is not finished.
+
+- [Profiles, private interests and preferences](profile.md)

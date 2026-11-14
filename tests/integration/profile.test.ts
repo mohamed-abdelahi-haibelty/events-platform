@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 import { createTestDatabase } from "../helpers/db";
 import { user } from "@/db/schema/auth";
@@ -10,7 +10,10 @@ const actor = vi.hoisted(() => ({ userId: "", allowed: true }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/i18n/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ dnt: "1" }) }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ dnt: "1" }),
+  cookies: async () => ({ set: vi.fn() }),
+}));
 vi.mock("@/lib/analytics/server", () => ({ trackServer: vi.fn() }));
 vi.mock("@/lib/authz", () => ({
   requireUser: async () =>
@@ -159,4 +162,77 @@ test("unauthenticated actions/queries cannot access personal data", async () => 
   });
   await expect(queries.getOwnProfile()).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
   await expect(queries.listOwnInterests()).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+});
+
+test("preferences update only the caller and profile edits preserve the saved language", async () => {
+  expect(
+    await actions.savePreferencesAction(
+      { locale: "ar", remindersEnabled: false, userId: otherId },
+      "fr",
+    ),
+  ).toMatchObject({ ok: true });
+  expect(await queries.getOwnProfile()).toMatchObject({ locale: "ar", remindersEnabled: false });
+  expect(
+    await database.db
+      .select({ locale: user.locale, reminders: user.remindersEnabled })
+      .from(user)
+      .where(eq(user.id, otherId)),
+  ).toEqual([{ locale: "fr", reminders: true }]);
+  await actions.saveProfileAction(profile, "ar");
+  await actions.savePreferencesAction({ locale: "en", remindersEnabled: true }, "ar");
+  await actions.saveProfileAction({ ...profile, firstName: "Amina" }, "ar");
+  expect((await queries.getOwnProfile())?.locale).toBe("en");
+  actor.allowed = false;
+  expect(
+    await actions.savePreferencesAction({ locale: "fr", remindersEnabled: true }, "fr"),
+  ).toMatchObject({ ok: false, error: { code: "UNAUTHENTICATED" } });
+});
+
+test("a failed insert rolls back the deleted interests", async () => {
+  await actions.saveInterestsAction({ domainIds: [domainIds[0]] }, "fr");
+  await database.db.execute(
+    sql`create function fail_interest_insert() returns trigger language plpgsql as $$ begin raise exception 'fixture insertion failure'; end $$`,
+  );
+  await database.db.execute(
+    sql`create trigger fail_interest_insert before insert on user_interests for each row execute function fail_interest_insert()`,
+  );
+  try {
+    expect(await actions.saveInterestsAction({ domainIds: [domainIds[1]] }, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "UNEXPECTED" },
+    });
+    expect(await queries.listOwnInterests()).toEqual([domainIds[0]]);
+  } finally {
+    await database.db.execute(sql`drop trigger fail_interest_insert on user_interests`);
+    await database.db.execute(sql`drop function fail_interest_insert()`);
+  }
+});
+
+test("the registration guard returns completed profiles and routes incomplete users back through onboarding", async () => {
+  const { redirect } = await import("@/lib/i18n/navigation");
+  vi.mocked(redirect).mockImplementationOnce(() => {
+    throw new Error("onboarding redirect");
+  });
+  await expect(
+    queries.requireCompletedProfile("/en/registrations?from=event", "en"),
+  ).rejects.toThrow("onboarding redirect");
+  expect(redirect).toHaveBeenLastCalledWith({
+    locale: "en",
+    href: { pathname: "/welcome", query: { next: "/en/registrations?from=event" } },
+  });
+  await actions.saveProfileAction(profile, "en");
+  expect(await queries.requireCompletedProfile("/en/registrations?from=event", "en")).toMatchObject(
+    { firstName: "Sara" },
+  );
+  actor.allowed = false;
+  vi.mocked(redirect).mockImplementationOnce(() => {
+    throw new Error("sign-in redirect");
+  });
+  await expect(queries.requireCompletedProfile("/en/registrations", "en")).rejects.toThrow(
+    "sign-in redirect",
+  );
+  expect(redirect).toHaveBeenLastCalledWith({
+    locale: "en",
+    href: { pathname: "/sign-in", query: { next: "/en/registrations" } },
+  });
 });

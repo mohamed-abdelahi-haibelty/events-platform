@@ -1,3 +1,5 @@
+import { eq } from "drizzle-orm";
+import { user } from "@/db/schema/auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
@@ -70,13 +72,21 @@ export function createAuth(db: Database, options: AuthOptions) {
     },
     plugins: [
       emailOTP({
+        changeEmail: { enabled: true },
         otpLength: AUTH.codeLength,
         expiresIn: AUTH.codeSeconds,
         allowedAttempts: AUTH.codeAttempts,
         storeOTP: "hashed",
         async sendVerificationOTP({ email, otp }, ctx) {
           const requested = ctx?.headers?.get("x-auth-locale");
-          const locale = LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE;
+          const [recipient] = await db
+            .select({ locale: user.locale, completed: user.profileCompletedAt })
+            .from(user)
+            .where(eq(user.email, email))
+            .limit(1);
+          const locale = recipient?.completed
+            ? recipient.locale
+            : (LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE);
           await options.sendCode(email, otp, locale);
         },
       }),

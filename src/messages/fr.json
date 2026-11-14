@@ -214,6 +214,7 @@
     "label": "Conçu et développé par {name} (s’ouvre dans un nouvel onglet)"
   },
   "profile": {
+    "title": "Mon profil",
     "firstName": "Prénom",
     "lastName": "Nom",
     "birthDate": "Date de naissance",
@@ -232,6 +233,23 @@
     "interestsHint": "Facultatif. Choisissez des domaines pour le filtre « Pour vous ». Vos choix restent privés.",
     "skip": "Passer pour le moment",
     "finish": "Terminer",
-    "continue": "Continuer"
+    "snapshotNote": "Les changements s’appliquent aux futures inscriptions uniquement. Les informations déjà partagées avec les organisateurs restent inchangées.",
+    "preferences": "Préférences",
+    "language": "Langue préférée",
+    "reminders": "Rappels par email",
+    "remindersHint": "Recevoir des rappels avant les événements auxquels vous êtes inscrit.",
+    "changeEmail": "Changer d’email",
+    "newEmail": "Nouvelle adresse email",
+    "sendCode": "Envoyer un code",
+    "code": "Code de vérification",
+    "confirmEmail": "Confirmer le nouvel email",
+    "codeSent": "Saisissez le code envoyé à votre nouvelle adresse. Il expire dans 10 minutes.",
+    "emailChanged": "Adresse email mise à jour.",
+    "profileLink": "Profil",
+    "interestsLink": "Centres d’intérêt",
+    "preferencesLink": "Préférences",
+    "continue": "Continuer",
+    "accountNavigation": "Paramètres du compte",
+    "changeAddress": "Utiliser une autre adresse"
   }
 }
