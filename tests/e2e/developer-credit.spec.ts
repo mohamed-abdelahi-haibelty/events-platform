@@ -38,10 +38,20 @@ for (const locale of ["fr", "ar", "en"] as const) {
         } else {
           await expect(credit).toHaveCount(0);
         }
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        if (width === 360 && developerUrl) {
+          const line = await page
+            .getByRole("link", { name: /M\. Abdellahi Haibelty/ })
+            .boundingBox();
+          const bar = await page.locator("nav.fixed").boundingBox();
+          expect(line).not.toBeNull();
+          expect(bar).not.toBeNull();
+          if (line && bar) expect(line.y + line.height).toBeLessThanOrEqual(bar.y);
+        }
         if (process.env.CREDIT_SCREENSHOTS) {
           await page.screenshot({
             path: `${process.env.CREDIT_SCREENSHOTS}/${locale}-${width}-${path.split("/").pop() || "home"}.png`,
-            fullPage: true,
+            fullPage: false,
           });
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -98,10 +108,20 @@ for (const locale of ["fr", "ar"] as const) {
           await expect(languages.getByRole("link")).toHaveCount(3);
         }
         await expectNoAccessibilityViolations(page);
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        if (width === 360 && developerUrl) {
+          const line = await page
+            .getByRole("link", { name: /M\. Abdellahi Haibelty/ })
+            .boundingBox();
+          const bar = await page.locator("nav.fixed").boundingBox();
+          expect(line).not.toBeNull();
+          expect(bar).not.toBeNull();
+          if (line && bar) expect(line.y + line.height).toBeLessThanOrEqual(bar.y);
+        }
         if (process.env.CREDIT_SCREENSHOTS) {
           await page.screenshot({
             path: `${process.env.CREDIT_SCREENSHOTS}/${locale}-${width}-${path.split("/").pop()}.png`,
-            fullPage: true,
+            fullPage: false,
           });
         }
       }

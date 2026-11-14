@@ -325,3 +325,12 @@ Only the active box receives a background/caret cue; filled boxes and the group 
 no focus outline. Normalize pasted email formatting before applying the length limit
 to prevent a separator from consuming one of the six digits. Server-side validation
 and explicit confirmation remain unchanged.
+
+## Optional developer credit replaces the site footer
+
+Public and participant account layouts use one static, translated credit line. Its HTTPS
+contact destination comes from `NEXT_PUBLIC_DEVELOPER_URL` at build time; an empty value
+hides it. Information links move to a native disclosure menu in the header so anonymous
+visitors can still reach them on phones. Profile also provides language switching.
+The menu needs no new client component or dependency. The install guide is linked when
+its page exists, keeping navigation limited to available destinations.

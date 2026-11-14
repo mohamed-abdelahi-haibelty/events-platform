@@ -1,5 +1,6 @@
-import { DeveloperCredit } from "@/components/shell/developer-credit";
 import { Suspense } from "react";
+
+import { DeveloperCredit } from "@/components/shell/developer-credit";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import { MainContent } from "@/components/shell/main-content";
