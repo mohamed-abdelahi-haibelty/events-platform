@@ -14,8 +14,15 @@ export type Capability =
   | "manage_taxonomy_accounts_requests"
   | "read_audit_dashboard";
 
-/** Platform access only. Object-scoped capabilities fail closed until grants exist. */
-export function can(role: PlatformRole, capability: Capability): boolean {
+export type PermissionScope = {
+  organizer?: { isOwner: boolean; status: "pending" | "approved" | "rejected" | "suspended" };
+};
+/** An object scope must be derived from the database, never from client input. */
+export function can(
+  role: PlatformRole,
+  capability: Capability,
+  scope: PermissionScope = {},
+): boolean {
   switch (capability) {
     case "browse_events":
     case "send_sponsor_inquiry":
@@ -33,6 +40,10 @@ export function can(role: PlatformRole, capability: Capability): boolean {
     case "check_in":
     case "manage_scan_agents":
     case "request_options_support":
-      return false;
+      return (
+        role !== "visitor" &&
+        scope.organizer?.isOwner === true &&
+        scope.organizer.status === "approved"
+      );
   }
 }
