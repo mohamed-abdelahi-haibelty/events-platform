@@ -238,7 +238,7 @@ absolute URLs; all essential information remains text when images are blocked.
 `templates/patterns.tsx` exports `CodeContent`, `CardReminderContent`,
 `GoodNewsContent`, `ActionRequiredContent` and `BadNewsContent`. Each takes translated
 `title`, `intro`, optional `label` and child content, plus the email chrome. Use
-`EmailAction` for a table-based main action. Feature templates supply their own reason
+`EmailAction` for a table-based action (`variant="primary"` or `"secondary"`). Feature templates supply their own reason
 for delivery; future emails are not registered or sent until their feature is built.
 
 The sign-in subject begins with the grouped code. The lime hero includes a white code

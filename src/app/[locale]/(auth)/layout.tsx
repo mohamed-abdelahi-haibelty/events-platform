@@ -26,7 +26,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/[locale]">)
             <br />
             {auth("brandSubtitle")}
           </h2>
-          <ul className="flex flex-col gap-4 text-sm">
+          <ul className="flex flex-col gap-4 text-body">
             <li className="flex items-center gap-3">
               <span className="rounded-xs bg-accent p-2 text-foreground">
                 <CheckIcon aria-hidden className="size-5" />

@@ -66,7 +66,8 @@ with a fallback identical to the final markup.
 Each area has a `loading.tsx` built from `src/components/shell/skeletons.tsx`:
 `PageHeaderSkeleton`, `TextTileSkeleton`, `SignInRequiredSkeleton`, `SignInSkeleton`, wrapped in
 `LoadingRegion` (`aria-busy`, one translated status and a `TopProgress` bar after 300 ms).
-Skeletons use the tone of their tile and a 1.4 s shimmer, reversed in Arabic and
+The About route has a dedicated fallback for its ink hero, accent tiles and white
+agency tile. Skeletons use the tone of their tile and a 1.4 s shimmer, reversed in Arabic and
 static under reduced motion. Authorization fallbacks use the same region. Skeletons reuse the content's tiles and
 paddings, and every text line is exactly one line tall in the real text style
 (`h-[1lh]` with `text-h1`, `text-body`…), so the content takes their place without

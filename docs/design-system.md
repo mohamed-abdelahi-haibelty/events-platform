@@ -31,6 +31,10 @@ Desktop captures: [LTR](images/design-system/reference-1280-ltr.png) ·
 
 ## Tokens
 
+The root keeps the browser’s default font size (normally 16 px) so rem-based dimensions
+match the scale. The 15 px body size is applied to `body`, not `html`. This preserves
+the 54 px default button, 48 px fields and 44 px minimum controls.
+
 All tokens are CSS custom properties in `src/app/globals.css`, the only file allowed to
 contain raw colour values. Tailwind exposes them as utilities, so components never
 mention a colour directly. Changing a value in `globals.css` changes every component

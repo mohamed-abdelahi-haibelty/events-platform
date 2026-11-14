@@ -44,7 +44,7 @@ export async function NotFoundView() {
         aria-hidden="true"
         className="hidden items-center justify-center rounded-lg bg-brand-peach lg:col-span-5 lg:flex"
       >
-        <Logo size={192} motion="bob" />
+        <Logo size={210} motion="bob" />
       </aside>
     </div>
   );

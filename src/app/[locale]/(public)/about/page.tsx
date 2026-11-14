@@ -21,33 +21,33 @@ export default async function AboutPage() {
         tone="primary"
         className="col-span-2 gap-3 p-5 lg:col-span-6 lg:min-h-68 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-10 lg:rounded-xl lg:p-10"
       >
-        <Logo size={64} motion="idle" className="shrink-0 lg:[&_svg]:h-auto lg:[&_svg]:w-40" />
+        <Logo size={68} motion="idle" className="shrink-0 lg:[&_svg]:h-auto lg:[&_svg]:w-42.5" />
         <div className="flex flex-col gap-3">
           <h1 className="max-w-xl font-display text-h1 lg:max-w-lg lg:text-5xl">{t("headline")}</h1>
           <p className="text-sm text-on-primary-muted lg:text-lg">{t("intro")}</p>
         </div>
       </Card>
       <div className="col-span-2 grid grid-cols-2 gap-2.5 lg:col-span-6 lg:grid-cols-4 lg:gap-4">
-        <Card tone="lime">
-          <UserIcon aria-hidden className="size-5" />
+        <Card tone="lime" className="lg:gap-2 lg:p-5">
+          <UserIcon aria-hidden className="size-5.5 lg:size-6.5" />
           <h2 className="font-display text-h3 lg:text-lg lg:leading-tight">{t("participants")}</h2>
           <p className="text-xs lg:hidden">{t("participantsHint")}</p>
           <p className="hidden text-sm lg:block">{t("participantsDesktop")}</p>
         </Card>
-        <Card tone="peach">
-          <MicIcon aria-hidden className="size-5" />
+        <Card tone="peach" className="lg:gap-2 lg:p-5">
+          <MicIcon aria-hidden className="size-5.5 lg:size-6.5" />
           <h2 className="font-display text-h3 lg:text-lg lg:leading-tight">{t("organisers")}</h2>
           <p className="text-xs lg:hidden">{t("organisersHint")}</p>
           <p className="hidden text-sm lg:block">{t("organisersDesktop")}</p>
         </Card>
-        <Card tone="sky">
-          <StarIcon aria-hidden className="size-5" />
+        <Card tone="sky" className="lg:gap-2 lg:p-5">
+          <StarIcon aria-hidden className="size-5.5 lg:size-6.5" />
           <h2 className="font-display text-h3 lg:text-lg lg:leading-tight">{t("sponsors")}</h2>
           <p className="text-xs lg:hidden">{t("sponsorsHint")}</p>
           <p className="hidden text-sm lg:block">{t("sponsorsDesktop")}</p>
         </Card>
-        <Card>
-          <ShieldCheckIcon aria-hidden className="size-5" />
+        <Card className="lg:gap-2 lg:p-5">
+          <ShieldCheckIcon aria-hidden className="size-5.5 lg:size-6.5" />
           <h2 className="font-display text-h3 lg:text-lg lg:leading-tight">{t("privacy")}</h2>
           <p className="text-xs lg:hidden">{t("privacyHint")}</p>
           <p className="hidden text-sm lg:block">{t("privacyDesktop")}</p>
@@ -63,7 +63,7 @@ export default async function AboutPage() {
           </p>
           <p className="hidden text-sm text-muted-foreground lg:block">{t("agencyDesktop")}</p>
         </div>
-        <Link href="/contact" className={buttonVariants({ size: "md" })}>
+        <Link href="/contact" className={`${buttonVariants({ size: "md" })} lg:h-11`}>
           <MailIcon aria-hidden />
           {t("contact")}
         </Link>

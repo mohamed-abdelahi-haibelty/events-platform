@@ -227,7 +227,11 @@
     @apply border-border outline-ring;
   }
   html {
-    @apply bg-background font-sans text-body text-foreground;
+    /* Keep the browser's root size for rem-based control and spacing dimensions. */
+    @apply bg-background font-sans text-foreground;
+  }
+  body {
+    @apply text-body;
   }
   /* An element that switches language re-resolves the family and body line height. */
   [lang] {

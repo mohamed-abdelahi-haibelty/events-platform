@@ -116,7 +116,7 @@ function Content({
           style={{
             marginTop: "20px",
             padding: "18px",
-            backgroundColor: emailTheme.canvas,
+            backgroundColor: emailTheme.surface,
             borderRadius: emailTheme.blockRadius,
             ...(dir === "rtl"
               ? { borderRight: `4px solid ${emailTheme.ink}` }
@@ -150,15 +150,23 @@ export const ActionRequiredContent = (props: ContentProps) => (
 export const BadNewsContent = (props: ContentProps) => <Content {...props} pattern="bad-news" />;
 
 /** Table-based button: readable with images off and Outlook's rounded corners absent. */
-export function EmailAction({ href, children }: { href: string; children: ReactNode }) {
+export function EmailAction({
+  href,
+  children,
+  variant = "primary",
+}: {
+  href: string;
+  children: ReactNode;
+  variant?: "primary" | "secondary";
+}) {
   return (
     <Section style={{ marginTop: "20px", textAlign: "center" }}>
       <Button
         href={href}
         style={{
           boxSizing: "border-box",
-          backgroundColor: emailTheme.ink,
-          color: emailTheme.tile,
+          backgroundColor: variant === "primary" ? emailTheme.ink : emailTheme.surface,
+          color: variant === "primary" ? emailTheme.tile : emailTheme.ink,
           borderRadius: "9999px",
           padding: "16px 24px",
           fontSize: "15px",

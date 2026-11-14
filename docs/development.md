@@ -264,3 +264,9 @@ For local machines with limited RAM, `VITEST_MAX_WORKERS=1 pnpm check` bounds wo
 without changing tests or timeouts. Use one worker for the full command so integration
 fixtures remain serial. Browser loading checks use the existing developer skeleton
 page with `?slow=1`; all developer pages return 404 in production.
+
+When a CSS change does not appear in the production build, stop the local server and
+remove generated `.next` output before rebuilding. Verify the actual browser result;
+the reference page checks the default button's 54 px height. Preserve browser failure
+reports outside the checkout before rerunning lint, since reports may contain bundled
+JavaScript.

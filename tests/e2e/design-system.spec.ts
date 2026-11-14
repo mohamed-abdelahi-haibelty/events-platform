@@ -27,6 +27,10 @@ function trackFontRequests(page: Page) {
 async function openReferencePage(page: Page, locale: keyof typeof REFERENCE_PAGE) {
   await page.goto(REFERENCE_PAGE[locale]);
   await expect(page.getByRole("switch", { name: "Rappels par e-mail" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "S’inscrire en un clic", exact: true })).toHaveCSS(
+    "height",
+    "54px",
+  );
 }
 
 test.beforeEach(async ({ page }) => {
