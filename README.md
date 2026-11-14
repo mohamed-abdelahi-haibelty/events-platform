@@ -31,7 +31,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > document links and daily orphan cleanup; seed events have cover images. The home page
 > and the public calendar are built: combinable URL filters (domain, type, city, date,
 > sponsors) that work without JavaScript, a cached keyset list with "Load more", past
-> events and a "For you" view from the reader's interests. It also serves a designed
+> events and a "For you" view from the reader's interests. Event pages are built
+> (content, call to action by registration state, sharing with WhatsApp fallback, `.ics`
+> and Google/Outlook calendar links, cancelled/past states) with public organizer pages.
+> It also serves a designed
 > About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
 > card rendering remains planned.

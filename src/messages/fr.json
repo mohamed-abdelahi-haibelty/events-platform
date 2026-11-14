@@ -357,5 +357,103 @@
     "agencyTitle": "Besoin d’un accompagnement ?",
     "agencyBody": "{agency} accompagne les organisateurs : communication, organisation, sponsoring.",
     "agencyAction": "Découvrir l’agence"
+  },
+  "eventPage": {
+    "languages": {
+      "fr": "français",
+      "ar": "arabe",
+      "en": "anglais"
+    },
+    "translationNote": "Cette fiche n’existe qu’en {language} : elle est affichée dans cette langue.",
+    "free": "Gratuit",
+    "paid": "Payant",
+    "info": {
+      "dates": "Dates",
+      "venue": "Lieu",
+      "audience": "Public cible",
+      "organizer": "Organisateur",
+      "source": "Source"
+    },
+    "timeRange": "{start} – {end}",
+    "dayLine": "{date} · {start} – {end}",
+    "openInMaps": "Ouvrir dans Plans",
+    "about": "À propos",
+    "programme": "Programme",
+    "schedule": "Jours et horaires",
+    "organizedBy": "Organisé par",
+    "organizerWebsite": "Site de l’organisateur",
+    "organizerPage": "Page de l’organisateur",
+    "newTab": "(nouvel onglet)",
+    "source": {
+      "text": "Fiche ajoutée par HEC d’après : {source}.",
+      "link": "Voir la source"
+    },
+    "claim": {
+      "title": "Vous êtes l’organisateur ?",
+      "text": "Revendiquez cette fiche pour la gérer et recevoir les inscriptions.",
+      "link": "Revendiquer cette fiche"
+    },
+    "sponsors": {
+      "title": "Cet événement cherche des sponsors",
+      "contactName": "Contact : {name}",
+      "button": "Contacter l’organisateur"
+    },
+    "cancelled": {
+      "title": "Événement annulé",
+      "text": "Cet événement n’aura pas lieu. La fiche reste en ligne pour information."
+    },
+    "past": {
+      "title": "Cet événement est terminé",
+      "organizerLink": "Voir les prochains événements de {organizer}",
+      "calendarLink": "Voir les prochains événements"
+    },
+    "registered": "{count, plural, =0 {Aucun inscrit pour l’instant} one {# inscrit} other {# inscrits}}",
+    "cta": {
+      "register": "S’inscrire",
+      "registerNote": "Inscriptions jusqu’au {date}",
+      "notOpen": "Inscriptions bientôt ouvertes",
+      "notOpenNote": "Ouverture le {date}",
+      "full": "Complet",
+      "fullNote": "Toutes les places sont prises.",
+      "closed": "Inscriptions fermées",
+      "closedNote": "Fermées depuis le {date}.",
+      "past": "Événement terminé",
+      "cancelled": "Événement annulé",
+      "cancelledNote": "Cet événement n’aura pas lieu.",
+      "external": "Continuer sur le site de l’organisateur",
+      "externalNote": "Inscription et billetterie sur le site de l’organisateur.",
+      "contact": "Contacter l’organisateur",
+      "contactNote": "Écrivez ou appelez l’organisateur pour participer."
+    },
+    "dateAt": "{date} à {time}",
+    "share": {
+      "button": "Partager",
+      "title": "Partager l’événement",
+      "whatsapp": "Partager sur WhatsApp",
+      "whatsappShort": "WhatsApp",
+      "telegram": "Telegram",
+      "facebook": "Facebook",
+      "x": "X",
+      "email": "E-mail",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "close": "Fermer"
+    },
+    "calendar": {
+      "button": "Agenda",
+      "ics": "Fichier agenda (.ics)",
+      "google": "Google Agenda",
+      "outlook": "Outlook.com"
+    }
+  },
+  "organizerPage": {
+    "verified": "Organisateur vérifié",
+    "website": "Site web",
+    "contact": "Contacter",
+    "call": "Appeler",
+    "upcoming": "À venir",
+    "past": "Passés",
+    "noUpcoming": "Aucun événement à venir pour le moment.",
+    "cancelled": "Annulé"
   }
 }

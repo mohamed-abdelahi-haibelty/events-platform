@@ -1,6 +1,6 @@
 # Events and organizers
 
-Status: **Built foundation and public catalogue**. Tables, pure rules, private queries, development fixtures, the home page and the public calendar (filters, "For you") exist. Event pages, organizer applications, editing, moderation actions and registrations remain planned.
+Status: **Built foundation and public catalogue**. Tables, pure rules, private queries, development fixtures, the home page, the public calendar (filters, "For you"), event pages and public organizer pages exist. Organizer applications, editing, moderation actions, registrations, the claim flow and the sponsor form remain planned.
 
 ## Database contract
 
@@ -73,8 +73,7 @@ JavaScript too) and applies each change at once on desktop. The custom range use
 selects the custom range like a typed one. Active filters are links that
 remove themselves. Cards show cover, title, date in the event's time zone, city, type,
 price text, sponsor badge and the registration hint from `getRegistrationState` (computed
-at request time, outside the cache). Card links point to `/events/[slug]`, which the
-event page feature builds.
+at request time, outside the cache). Card links point to the event page.
 
 **For you.** `view=for-you` reads the session and `listOwnInterests()` at request time,
 then calls the same cached list with the reader's domain IDs (no user data in the key or
@@ -97,3 +96,61 @@ database with a known calendar (filter matches, a draft, a past event, enough ev
 `tests/helpers/factories.ts` exports `createUser`, `createOrganizer` and transactional `createEvent`, with overrides and optional translation/day children. All data is synthetic. The seed uses the same pure validation/day/slug rules; factories support isolated ownership fixtures. Integration tests run in disposable local databases and never use Neon production data.
 
 The CLI composition root is `scripts/seed.ts` with `scripts/seed-data.ts`; catalogue insertion lives in `src/features/events/seed.ts`. Infrastructure seed code stays independent of feature imports. The existing `pnpm db:seed` command is unchanged.
+
+## Event page (Built)
+
+`/[locale]/events/[slug]` (`/fr/evenements/…`), in the `(event)` route group.
+
+**Reads.** `getPublishedEventBySlug(slug, locale)` (`use cache`, `cacheLife("max")`, tags
+`event-slug:<slug>`, `event:<id>` and `organizer:<id>`) returns published and cancelled
+events only; drafts, submissions, rejected and archived events are `null`. It projects
+the page's columns, one translation (requested locale, else fr → en → ar; the result says
+which), the days in order (bounded) and the organizer only while it is approved
+(name, slug, logo, website, public contact email/phone). The sponsor contact email is
+never read. `getRegisteredCount(id)` has its own entry (`event-count:<id>`,
+`cacheLife("minutes")`); registrations must invalidate it at most once a minute.
+
+**Rendering.** Per request from those cached reads, like the calendar (`instant = false`,
+complete HTML without JavaScript, no query while the instance cache holds), because the
+call to action depends on the current time. Unknown or non-public slugs render the
+not-found page with `noindex`; with Cache Components the status stays 200 (see
+decisions). Sections: cover (LCP, `priority`), chips linking to the calendar filtered by
+domain, type and city, price, title and summary, a note when the text is in another
+language, info tiles (dates in the event time zone, venue with an "Open in Maps" link,
+audience, organizer or source), every day's hours for multi-day events, the
+sponsors banner (contact name; button to the contact page until the sponsor form),
+description, programme, the source line and claim link for events added by HEC
+(claim → contact page until the claim flow), and the organizer block (website in a new
+tab with `noopener noreferrer`, link to the organizer page).
+
+**Call to action.** `getEventCta(event, now)` (pure, `lib/event-cta.ts`) turns
+`getRegistrationState` and `cta_mode` into one of: register (link to sign-in with
+`next` back to the page until registration exists), not open, closed, full, external
+(https only), contact (organizer's public email or phone), past, cancelled or none.
+Cancelled wins, then "ended". `EventCtaRegion` renders it as the sticky bar on phones and
+in the side column on desktop, with one explanatory note.
+
+**Registered count.** Shown when the organizer allows it, in its own Suspense boundary;
+a failing read is reported and the widget renders nothing.
+
+**Sharing.** `ShareSheet` uses the Web Share API where available, else (and without
+JavaScript, through `#share`) a sheet with WhatsApp, Telegram, Facebook, X, email and a
+copy field. Shared links are the canonical URL plus `utm_source=<channel>`
+(`lib/share.ts`); the page's own address never includes it. A plain WhatsApp link is
+also on the page.
+
+**Add to calendar.** `GET /api/events/[slug]/ics?locale=fr` (public, Zod-validated, reads
+the cached event) returns a `.ics` with one VEVENT per day in UTC instants (correct local
+time in Google, Apple and Outlook calendars), RFC 5545 escaping and 75-octet folding
+(`lib/calendar-export.ts`). Google Calendar and Outlook.com links span the whole event.
+
+**Analytics.** `event_viewed`, `event_shared` (channel), `event_added_to_calendar`
+(method) and `organizer_website_clicked` (source), with no other properties.
+
+## Organizer page (Built)
+
+`/[locale]/organizers/[slug]` (`/fr/organisateurs/…`), in the catalogue group.
+`getPublicOrganizerBySlug` (`organizer-slug:<slug>`, `organizer:<id>`) returns approved
+organizers only. `listOrganizerEvents(id, past, locale)` (`organizer:<id>` and
+`events:list`) lists up to 12 upcoming (soonest first; cancelled ones are tagged) and 12
+past events (latest first). The page shows the profile, website and contact buttons.

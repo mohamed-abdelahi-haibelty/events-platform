@@ -1,14 +1,7 @@
-/** Where an event was shared; also the `utm_source` of the shared link. */
-export const SHARE_CHANNELS = [
-  "native",
-  "whatsapp",
-  "copy",
-  "telegram",
-  "facebook",
-  "x",
-  "email",
-] as const;
-export type ShareChannel = (typeof SHARE_CHANNELS)[number];
+import type { EventProperties } from "@/lib/analytics/events";
+
+/** Where an event was shared (the analytics channel); also the link's `utm_source`. */
+export type ShareChannel = EventProperties<"event_shared">["channel"];
 
 /**
  * The canonical event URL with only `utm_source` added. The page's canonical link stays
