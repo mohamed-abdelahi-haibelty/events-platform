@@ -14,9 +14,16 @@ export function eventTag(id: string) {
 export function eventSlugTag(slug: string) {
   return `event-slug:${slug}`;
 }
+/** The registered-count widget's short-lived entry (refreshed at most once a minute). */
+export function eventCountTag(id: string) {
+  return `event-count:${id}`;
+}
 export function eventsListTag() {
   return "events:list";
 }
 export function organizerTag(id: string) {
   return `organizer:${id}`;
+}
+export function organizerSlugTag(slug: string) {
+  return `organizer-slug:${slug}`;
 }

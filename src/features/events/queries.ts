@@ -17,7 +17,13 @@ import { cacheLife, cacheTag } from "next/cache";
 import { events, eventDays, eventTranslations } from "@/db/schema/events";
 import { requireEventAccess } from "@/lib/authz";
 import { organizers } from "@/db/schema/organizers";
-import { eventsListTag } from "@/lib/cache/tags";
+import {
+  eventCountTag,
+  eventSlugTag,
+  eventsListTag,
+  eventTag,
+  organizerTag,
+} from "@/lib/cache/tags";
 import { EVENTS, type Locale } from "@/lib/config";
 import { z } from "zod";
 import { AppError } from "@/lib/errors/app-error";
@@ -287,4 +293,167 @@ export async function getEventForOwner(eventId: string, afterDay?: string) {
     days: page,
     nextDayCursor: days.length > EVENTS.daysPageSize ? (page.at(-1)?.dayDate ?? null) : null,
   };
+}
+
+const PUBLIC_STATUSES = ["published", "cancelled"] as const;
+
+/**
+ * One public event by slug, in `locale` with the fr → en → ar fallback (the returned
+ * translation says which language it is in). Published and cancelled events only;
+ * drafts, submissions, rejected and archived events are `null` (the page answers 404).
+ * Cached until its event, slug or organizer tag is invalidated.
+ */
+export async function getPublishedEventBySlug(slug: string, locale: Locale) {
+  "use cache";
+  cacheTag(eventSlugTag(slug));
+  cacheLife("max");
+  const { db } = await import("@/db");
+  const [event] = await db
+    .select({
+      id: events.id,
+      slug: events.slug,
+      status: events.status,
+      organizerId: events.organizerId,
+      sourceLabel: events.sourceLabel,
+      sourceUrl: events.sourceUrl,
+      domainId: events.domainId,
+      eventTypeId: events.eventTypeId,
+      cityId: events.cityId,
+      venueName: events.venueName,
+      venueAddress: events.venueAddress,
+      latitude: events.latitude,
+      longitude: events.longitude,
+      timezone: events.timezone,
+      startsAt: events.startsAt,
+      endsAt: events.endsAt,
+      coverPublicId: events.coverPublicId,
+      websiteUrl: events.websiteUrl,
+      entryType: events.entryType,
+      priceText: events.priceText,
+      capacity: events.capacity,
+      registeredCount: events.registeredCount,
+      showRegisteredCount: events.showRegisteredCount,
+      registrationOpensAt: events.registrationOpensAt,
+      registrationClosesAt: events.registrationClosesAt,
+      ctaMode: events.ctaMode,
+      ctaUrl: events.ctaUrl,
+      seekingSponsors: events.seekingSponsors,
+      sponsorContactName: events.sponsorContactName,
+      organizer: {
+        id: organizers.id,
+        name: organizers.name,
+        slug: organizers.slug,
+        logoPublicId: organizers.logoPublicId,
+        websiteUrl: organizers.websiteUrl,
+        contactEmail: organizers.contactEmail,
+        contactPhone: organizers.contactPhone,
+      },
+    })
+    .from(events)
+    .leftJoin(
+      organizers,
+      and(eq(events.organizerId, organizers.id), eq(organizers.status, "approved")),
+    )
+    .where(and(eq(events.slug, slug), inArray(events.status, [...PUBLIC_STATUSES])))
+    .limit(1);
+  if (!event) return null;
+  cacheTag(eventTag(event.id));
+  if (event.organizerId) cacheTag(organizerTag(event.organizerId));
+  const [translations, days] = await Promise.all([
+    db
+      .select({
+        locale: eventTranslations.locale,
+        title: eventTranslations.title,
+        summary: eventTranslations.summary,
+        description: eventTranslations.description,
+        program: eventTranslations.program,
+        targetAudience: eventTranslations.targetAudience,
+      })
+      .from(eventTranslations)
+      .where(eq(eventTranslations.eventId, event.id))
+      .orderBy(
+        sql`case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end`,
+      )
+      .limit(1),
+    db
+      .select({ startsAt: eventDays.startsAt, endsAt: eventDays.endsAt, label: eventDays.label })
+      .from(eventDays)
+      .where(eq(eventDays.eventId, event.id))
+      .orderBy(asc(eventDays.dayDate))
+      .limit(EVENTS.daysPageSize),
+  ]);
+  const translation = translations[0];
+  if (!translation) return null;
+  return {
+    ...event,
+    // An organizer that is not approved is not shown (the join found no row).
+    organizer: event.organizer?.id ? event.organizer : null,
+    translation,
+    days,
+  };
+}
+
+export type PublicEvent = NonNullable<Awaited<ReturnType<typeof getPublishedEventBySlug>>>;
+
+/**
+ * The registered count of a public event, for the widget organizers can turn on. Short
+ * lifetime: the count changes often and is refreshed at most every minute.
+ */
+export async function getRegisteredCount(eventId: string) {
+  "use cache";
+  cacheTag(eventCountTag(eventId));
+  cacheLife("minutes");
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({ count: events.registeredCount })
+    .from(events)
+    .where(and(eq(events.id, eventId), inArray(events.status, [...PUBLIC_STATUSES])))
+    .limit(1);
+  return row?.count ?? null;
+}
+
+/**
+ * An organizer's public events: upcoming (soonest first) or past (latest first),
+ * bounded. Cached with the organizer and the event list.
+ */
+export async function listOrganizerEvents(organizerId: string, past: boolean, locale: Locale) {
+  "use cache";
+  cacheTag(organizerTag(organizerId), eventsListTag());
+  cacheLife("hours");
+  const { db } = await import("@/db");
+  const translation = db
+    .select({ title: eventTranslations.title })
+    .from(eventTranslations)
+    .where(eq(eventTranslations.eventId, events.id))
+    .orderBy(
+      sql`case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end`,
+    )
+    .limit(1)
+    .as("translation");
+  return db
+    .select({
+      id: events.id,
+      slug: events.slug,
+      title: translation.title,
+      startsAt: events.startsAt,
+      timezone: events.timezone,
+      cityId: events.cityId,
+      coverPublicId: events.coverPublicId,
+      entryType: events.entryType,
+      priceText: events.priceText,
+      status: events.status,
+    })
+    .from(events)
+    .innerJoinLateral(translation, sql`true`)
+    .where(
+      and(
+        eq(events.organizerId, organizerId),
+        inArray(events.status, [...PUBLIC_STATUSES]),
+        past ? lt(events.endsAt, sql`now()`) : gte(events.endsAt, sql`now()`),
+      ),
+    )
+    .orderBy(
+      ...(past ? [desc(events.startsAt), desc(events.id)] : [asc(events.startsAt), asc(events.id)]),
+    )
+    .limit(EVENTS.organizerPageSize);
 }

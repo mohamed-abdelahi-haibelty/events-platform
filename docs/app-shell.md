@@ -32,7 +32,10 @@ for example `/fr/inscriptions`, `/fr/profil`, `/fr/a-propos`, `/fr/confidentiali
 Only routes that exist are linked. Navigation items for pages that do not exist yet
 (For you, Organizers, the admin sections, notifications, search) are added with their
 pages. The calendar (`/events`, `/fr/evenements`) is linked from the top bar and the
-not-found page. Event cards link to `/events/[slug]`, which the event page feature adds.
+not-found page. Event cards link to the event page (`/events/[slug]`), which links to the
+organizer page (`/organizers/[slug]`, `/fr/organisateurs/…`). The event page has its own
+route group, `(event)`: the public shell without the mobile bottom bar
+(`PublicShell bottomBar={false}`), whose place its sticky action bar takes.
 
 ## Shell components (Built)
 
@@ -78,7 +81,7 @@ render this component.
 
 The header's native disclosure menu holds About, Contact, privacy and terms. Mobile
 language switching is in that menu; desktop keeps its top-bar switcher, and profile has
-its own switcher. The install guide and event pages remain planned; add their navigation
+its own switcher. The install guide remains planned; add its navigation
 with their implementation. No placeholder install destination is published.
 
 ## Loading states (Built)

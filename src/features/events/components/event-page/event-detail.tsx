@@ -1,0 +1,568 @@
+import {
+  CalendarIcon,
+  CalendarPlusIcon,
+  ExternalLinkIcon,
+  GlobeIcon,
+  HandshakeIcon,
+  InfoIcon,
+  MapPinIcon,
+  MessageCircleIcon,
+  UsersIcon,
+} from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { Suspense, type ReactNode } from "react";
+
+import { DateBadge } from "@/components/date-badge";
+import { CloudImage } from "@/components/media/cloud-image";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
+import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
+import { localizedName } from "@/features/taxonomy/lib/names";
+import type { Locale } from "@/lib/config";
+import { getAppFormatter } from "@/lib/i18n/format";
+import { Link, type Href } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
+
+import { calendarEntryFor, eventCanonicalUrl } from "../../calendar-entry";
+import { googleCalendarUrl, outlookCalendarUrl } from "../../lib/calendar-export";
+import { getEventCta } from "../../lib/event-cta";
+import { shareTargets, withShareSource } from "../../lib/share";
+import type { PublicEvent } from "../../queries";
+import { AnalyticsClicks, EventViewTracker } from "./event-analytics";
+import { EventCtaRegion } from "./event-cta-region";
+import { RegisteredCount } from "./registered-count";
+import { ShareSheet } from "./share-sheet";
+
+type Props = { event: PublicEvent; locale: Locale; now: Date };
+
+const CHIP =
+  "inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-small font-semibold hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:hover:translate-y-0";
+const LINK = "font-semibold underline underline-offset-4";
+
+function httpsUrl(value: string | null) {
+  if (!value) return null;
+  try {
+    return new URL(value).protocol === "https:" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function InfoTile({
+  tone,
+  icon,
+  label,
+  children,
+}: {
+  tone: "lime" | "peach" | "sky" | "default";
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card tone={tone} span={1} className="gap-1.5 rounded-md p-3 [&_svg]:size-5">
+      {icon}
+      <h2 className="text-[11px] font-bold tracking-[0.04em] uppercase">{label}</h2>
+      <div className="font-display text-sm leading-tight font-extrabold">{children}</div>
+    </Card>
+  );
+}
+
+/** Address search on the reader's maps app; no map is embedded. */
+function mapsUrl(event: PublicEvent, city: string | undefined) {
+  const url = new URL("https://www.google.com/maps/search/");
+  url.searchParams.set("api", "1");
+  const place = [event.venueName, event.venueAddress, city].filter(Boolean).join(", ");
+  url.searchParams.set(
+    "query",
+    event.latitude !== null && event.longitude !== null
+      ? `${event.latitude},${event.longitude}`
+      : place,
+  );
+  return place || event.latitude !== null ? url.toString() : null;
+}
+
+/**
+ * The public event page: everything about one event, from cached reads. Only the call
+ * to action and the past/cancelled marks depend on `now` (request time).
+ */
+export async function EventDetail({ event, locale, now }: Props) {
+  const t = await getTranslations("eventPage");
+  const [domains, types, cities] = await Promise.all([
+    listDomains(),
+    listEventTypes(),
+    listCities(),
+  ]);
+  const domain = domains.find((entry) => entry.id === event.domainId);
+  const type = types.find((entry) => entry.id === event.eventTypeId);
+  const city = cities.find((entry) => entry.id === event.cityId);
+  const cityName = city ? localizedName(city, locale) : undefined;
+  const format = getAppFormatter({ locale, timeZone: event.timezone });
+  const time = (date: Date) => format.dateTime(date, "eventTime");
+  const formatInstant = (date: Date) =>
+    t("dateAt", { date: format.dateTime(date, "eventDayMonth"), time: time(date) });
+  const { translation, organizer } = event;
+  const cta = getEventCta(
+    {
+      ...event,
+      contact: { email: organizer?.contactEmail ?? null, phone: organizer?.contactPhone ?? null },
+    },
+    now,
+  );
+  const isPast = event.status === "published" && now > event.endsAt;
+  const multiDay = event.days.length > 1;
+
+  const canonical = eventCanonicalUrl(event.slug, locale);
+  const share = shareTargets(translation.title, canonical);
+  const exportEvent = await calendarEntryFor(event, locale);
+  const location = exportEvent.location;
+  const icsHref = `/api/events/${encodeURIComponent(event.slug)}/ics?locale=${locale}`;
+  const maps = mapsUrl(event, cityName);
+  const organizerWebsite = httpsUrl(organizer?.websiteUrl ?? null);
+  const sourceUrl = httpsUrl(event.sourceUrl);
+  const price = event.entryType === "free" ? t("free") : event.priceText?.trim() || t("paid");
+  const secondary = buttonVariants({ variant: "secondary", width: "full" });
+  const languages: Record<Locale, string> = {
+    fr: t("languages.fr"),
+    ar: t("languages.ar"),
+    en: t("languages.en"),
+  };
+
+  const chips: { key: string; label: string; href?: Href; tone?: string }[] = [
+    ...(domain
+      ? [
+          {
+            key: "domain",
+            label: localizedName(domain, locale),
+            href: { pathname: "/events", query: { domain: domain.slug } } as Href,
+            tone: "bg-brand-lime",
+          },
+        ]
+      : []),
+    ...(type
+      ? [
+          {
+            key: "type",
+            label: localizedName(type, locale),
+            href: { pathname: "/events", query: { type: type.slug } } as Href,
+          },
+        ]
+      : []),
+    ...(city && cityName
+      ? [
+          {
+            key: "city",
+            label: cityName,
+            href: { pathname: "/events", query: { city: city.slug } } as Href,
+          },
+        ]
+      : []),
+    { key: "price", label: price },
+  ];
+
+  const calendarMenu = (
+    <AnalyticsClicks className="contents">
+      <details className="group relative">
+        <summary className={cn(secondary, "list-none [&::-webkit-details-marker]:hidden")}>
+          <CalendarPlusIcon aria-hidden />
+          {t("calendar.button")}
+        </summary>
+        <ul className="absolute end-0 bottom-full z-20 mb-2 flex w-64 flex-col rounded-md bg-popover p-1.5 shadow-popover lg:top-full lg:bottom-auto lg:mt-2 lg:mb-0">
+          {(
+            [
+              ["ics", icsHref, t("calendar.ics")],
+              ["google", googleCalendarUrl(exportEvent), t("calendar.google")],
+              ["outlook", outlookCalendarUrl(exportEvent), t("calendar.outlook")],
+            ] as const
+          ).map(([method, url, label]) => (
+            <li key={method}>
+              <a
+                href={url}
+                data-analytics={`calendar:${method}`}
+                {...(method === "ics"
+                  ? { download: `${event.slug}.ics` }
+                  : { target: "_blank", rel: "noopener noreferrer" })}
+                className="flex min-h-11 items-center rounded-sm px-3 text-small font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </AnalyticsClicks>
+  );
+
+  const shareRow = (
+    <div className="grid grid-cols-2 gap-2">
+      <AnalyticsClicks className="contents">
+        <a
+          href={share.whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="share:whatsapp"
+          aria-label={t("share.whatsapp")}
+          className={secondary}
+        >
+          <MessageCircleIcon aria-hidden />
+          {t("share.whatsappShort")}
+        </a>
+      </AnalyticsClicks>
+      {calendarMenu}
+    </div>
+  );
+
+  return (
+    <article className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-4">
+      <EventViewTracker />
+      <div className="flex min-w-0 flex-col gap-2.5 lg:gap-4">
+        {event.status === "cancelled" ? (
+          <div
+            role="status"
+            className="flex gap-3 rounded-md bg-destructive p-4 text-destructive-foreground"
+          >
+            <InfoIcon aria-hidden className="size-5 shrink-0" />
+            <div>
+              <p className="font-bold">{t("cancelled.title")}</p>
+              <p className="text-small">{t("cancelled.text")}</p>
+            </div>
+          </div>
+        ) : isPast ? (
+          <div role="status" className="flex gap-3 rounded-md bg-muted p-4">
+            <InfoIcon aria-hidden className="size-5 shrink-0" />
+            <div className="flex flex-col gap-1">
+              <p className="font-bold">{t("past.title")}</p>
+              {organizer ? (
+                <Link
+                  href={{ pathname: "/organizers/[slug]", params: { slug: organizer.slug } }}
+                  className={cn(LINK, "text-small")}
+                >
+                  {t("past.organizerLink", { organizer: organizer.name })}
+                </Link>
+              ) : (
+                <Link href="/events" className={cn(LINK, "text-small")}>
+                  {t("past.calendarLink")}
+                </Link>
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {event.coverPublicId ? (
+          <Card padding="image" span="full">
+            <CloudImage
+              family="cover"
+              publicId={event.coverPublicId}
+              alt=""
+              sizes="(min-width: 1280px) 800px, (min-width: 1024px) 60vw, 100vw"
+              priority
+              className="w-full overflow-hidden rounded-sm"
+            />
+          </Card>
+        ) : null}
+
+        <Card span="full" className="gap-3 lg:p-7">
+          <ul className="flex flex-wrap gap-2">
+            {chips.map((chip) => (
+              <li key={chip.key}>
+                {chip.href ? (
+                  <Link href={chip.href} className={cn(CHIP, chip.tone)}>
+                    {chip.label}
+                  </Link>
+                ) : (
+                  <span className={cn(CHIP, "hover:translate-y-0")}>{chip.label}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-start justify-between gap-3">
+            <h1
+              lang={translation.locale}
+              className="min-w-0 font-display text-h1 font-extrabold break-words lg:text-[44px] lg:leading-tight"
+            >
+              {translation.title}
+            </h1>
+          </div>
+          {translation.summary ? (
+            <p lang={translation.locale} className="text-muted-foreground">
+              {translation.summary}
+            </p>
+          ) : null}
+          {translation.locale !== locale ? (
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <GlobeIcon aria-hidden className="size-4 shrink-0" />
+              {t("translationNote", { language: languages[translation.locale] })}
+            </p>
+          ) : null}
+        </Card>
+
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
+          <InfoTile tone="lime" icon={<CalendarIcon aria-hidden />} label={t("info.dates")}>
+            {multiDay ? (
+              <p>{format.dateTimeRange(event.startsAt, event.endsAt, "eventCardDate")}</p>
+            ) : (
+              <>
+                <p>{format.dateTime(event.startsAt, "eventCardDate")}</p>
+                <p dir="ltr" className="text-start">
+                  {t("timeRange", { start: time(event.startsAt), end: time(event.endsAt) })}
+                </p>
+              </>
+            )}
+          </InfoTile>
+          {location || maps ? (
+            <InfoTile tone="peach" icon={<MapPinIcon aria-hidden />} label={t("info.venue")}>
+              {event.venueName ? <p>{event.venueName}</p> : null}
+              {event.venueAddress ? (
+                <p className="font-sans text-xs font-semibold">{event.venueAddress}</p>
+              ) : null}
+              {cityName ? <p>{cityName}</p> : null}
+              {maps ? (
+                <a
+                  href={maps}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    LINK,
+                    "mt-1 inline-flex min-h-6 items-center gap-1 font-sans text-xs",
+                  )}
+                >
+                  {t("openInMaps")}
+                  <ExternalLinkIcon aria-hidden className="size-3.5! rtl:-scale-x-100" />
+                </a>
+              ) : null}
+            </InfoTile>
+          ) : null}
+          {translation.targetAudience ? (
+            <InfoTile tone="sky" icon={<UsersIcon aria-hidden />} label={t("info.audience")}>
+              <p lang={translation.locale}>{translation.targetAudience}</p>
+            </InfoTile>
+          ) : null}
+          <InfoTile
+            tone="default"
+            icon={<HandshakeIcon aria-hidden />}
+            label={organizer ? t("info.organizer") : t("info.source")}
+          >
+            <p>{organizer ? organizer.name : event.sourceLabel}</p>
+          </InfoTile>
+        </div>
+
+        {multiDay ? (
+          <Card span="full" className="gap-2 lg:p-7">
+            <CardTitle className="text-h2">{t("schedule")}</CardTitle>
+            <ul className="divide-y divide-border">
+              {event.days.map((day) => (
+                <li key={day.startsAt.toISOString()} className="flex flex-col py-2.5">
+                  <span className="text-sm font-medium">
+                    {t("dayLine", {
+                      date: format.dateTime(day.startsAt, "eventDate"),
+                      start: time(day.startsAt),
+                      end: time(day.endsAt),
+                    })}
+                  </span>
+                  {day.label ? (
+                    <span className="text-xs text-muted-foreground">{day.label}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+
+        {event.seekingSponsors ? (
+          <Card tone="green" span="full" className="gap-2">
+            <CardTitle className="text-h3">{t("sponsors.title")}</CardTitle>
+            {event.sponsorContactName ? (
+              <p className="text-small">
+                {t("sponsors.contactName", { name: event.sponsorContactName })}
+              </p>
+            ) : null}
+            {/* The sponsor contact form comes with sponsor requests; until then, the agency contact page. */}
+            <Link
+              href="/contact"
+              className={cn(buttonVariants({ variant: "secondary" }), "self-start")}
+            >
+              {t("sponsors.button")}
+            </Link>
+          </Card>
+        ) : null}
+
+        {translation.description ? (
+          <Card span="full" className="gap-2 lg:p-7">
+            <CardTitle className="text-h2">{t("about")}</CardTitle>
+            <p lang={translation.locale} className="whitespace-pre-line text-muted-foreground">
+              {translation.description}
+            </p>
+          </Card>
+        ) : null}
+
+        {translation.program.length ? (
+          <Card span="full" className="gap-1 lg:p-7">
+            <CardTitle className="text-h2">{t("programme")}</CardTitle>
+            <ol lang={translation.locale} className="divide-y divide-border">
+              {translation.program.map((item, index) => (
+                <li key={`${item.time}-${index}`} className="flex gap-3 py-2.5">
+                  <span dir="ltr" className="w-13 shrink-0 font-display text-sm font-extrabold">
+                    {item.time}
+                  </span>
+                  <span className="flex flex-col text-sm font-medium">
+                    {item.title}
+                    {item.speaker ? (
+                      <span className="text-xs text-muted-foreground">{item.speaker}</span>
+                    ) : null}
+                    {item.description ? (
+                      <span className="text-xs text-muted-foreground">{item.description}</span>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        ) : null}
+
+        {organizer ? null : (
+          <>
+            <Card tone="muted" span="full" className="flex-row items-start gap-3 text-small">
+              <GlobeIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <p>
+                {t("source.text", { source: event.sourceLabel ?? "" })}{" "}
+                {sourceUrl ? (
+                  <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
+                    {t("source.link")}
+                  </a>
+                ) : null}
+              </p>
+            </Card>
+            <Card span="full" className="gap-1.5">
+              <CardTitle className="text-h3">{t("claim.title")}</CardTitle>
+              <p className="text-small text-muted-foreground">{t("claim.text")}</p>
+              {/* The claim flow is built with event claims; until then, the contact page. */}
+              <Link href="/contact" className={cn(LINK, "self-start text-small")}>
+                {t("claim.link")}
+              </Link>
+            </Card>
+          </>
+        )}
+
+        <div className="lg:hidden">{shareRow}</div>
+      </div>
+
+      <aside className="flex flex-col gap-2.5 lg:sticky lg:top-4 lg:gap-4">
+        <Card span="full" className="gap-3 lg:p-5">
+          <div className="hidden items-center gap-3 lg:flex">
+            <DateBadge
+              day={format.dateTime(event.startsAt, "eventDayNumber")}
+              month={format.dateTime(event.startsAt, "eventMonthShort")}
+              aria-hidden
+            />
+            <p className="flex flex-col">
+              <span className="font-display text-lg font-extrabold">
+                {format.dateTime(event.startsAt, "eventDate")}
+              </span>
+              <span className="text-small text-muted-foreground">
+                {[
+                  t("timeRange", { start: time(event.startsAt), end: time(event.endsAt) }),
+                  cityName,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </p>
+          </div>
+          <EventCtaRegion
+            cta={cta}
+            locale={locale}
+            slug={event.slug}
+            organizer={organizer ? { name: organizer.name, slug: organizer.slug } : null}
+            formatInstant={formatInstant}
+          />
+          {event.showRegisteredCount && event.status === "published" ? (
+            <Suspense fallback={<span aria-hidden className="block h-5" />}>
+              <RegisteredCount eventId={event.id} />
+            </Suspense>
+          ) : null}
+          <div className="flex flex-col gap-2">
+            <ShareSheet
+              title={translation.title}
+              nativeUrl={withShareSource(canonical, "native")}
+              copyUrl={withShareSource(canonical, "copy")}
+              targets={[
+                { channel: "whatsapp", href: share.whatsapp, label: t("share.whatsappShort") },
+                { channel: "telegram", href: share.telegram, label: t("share.telegram") },
+                { channel: "facebook", href: share.facebook, label: t("share.facebook") },
+                { channel: "x", href: share.x, label: t("share.x") },
+                { channel: "email", href: share.email, label: t("share.email") },
+              ]}
+              labels={{
+                button: t("share.button"),
+                title: t("share.title"),
+                copy: t("share.copy"),
+                copied: t("share.copied"),
+                close: t("share.close"),
+              }}
+              classes={{
+                trigger: buttonVariants({ variant: "ghost", width: "full" }),
+                target: secondary,
+                copy: buttonVariants({ variant: "ghost", size: "md" }),
+                close: cn(buttonVariants({ variant: "icon" }), "bg-muted"),
+              }}
+            />
+            <div className="hidden lg:block">{shareRow}</div>
+          </div>
+        </Card>
+
+        {organizer ? (
+          <Card span="full" className="gap-3 lg:p-5">
+            <CardTitle className="text-h3">{t("organizedBy")}</CardTitle>
+            <div className="flex items-center gap-3">
+              {organizer.logoPublicId ? (
+                <CloudImage
+                  family="logo"
+                  publicId={organizer.logoPublicId}
+                  alt=""
+                  sizes="48px"
+                  className="size-12 shrink-0 rounded-sm"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex size-12 shrink-0 items-center justify-center rounded-sm bg-primary font-display text-lg font-extrabold text-brand-lime"
+                >
+                  {organizer.name.slice(0, 2).toUpperCase()}
+                </span>
+              )}
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <Link
+                  href={{ pathname: "/organizers/[slug]", params: { slug: organizer.slug } }}
+                  className="font-display font-extrabold hover:underline"
+                >
+                  {organizer.name}
+                </Link>
+                {organizerWebsite ? (
+                  <AnalyticsClicks>
+                    <a
+                      href={organizerWebsite}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-analytics="website:event"
+                      className={cn(LINK, "inline-flex items-center gap-1 text-xs")}
+                    >
+                      {t("organizerWebsite")}
+                      <span className="sr-only">{t("newTab")}</span>
+                      <ExternalLinkIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
+                    </a>
+                  </AnalyticsClicks>
+                ) : null}
+              </div>
+            </div>
+            <Link
+              href={{ pathname: "/organizers/[slug]", params: { slug: organizer.slug } }}
+              className={cn(LINK, "text-small")}
+            >
+              {t("organizerPage")}
+            </Link>
+          </Card>
+        ) : null}
+      </aside>
+    </article>
+  );
+}

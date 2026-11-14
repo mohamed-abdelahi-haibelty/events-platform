@@ -8,12 +8,13 @@ import { schema } from "../src/db/schema";
 import { seed } from "../src/db/seed-data";
 import { ensureTestMailbox } from "../src/db/test-support/test-mailbox";
 import { seedCalendarFixtures } from "../tests/helpers/calendar-fixtures";
+import { seedEventPageFixtures } from "../tests/helpers/event-page-fixtures";
 import { getTestDatabaseUrl } from "../tests/helpers/db";
 
 /**
  * Migrates and resets the disposable loopback `_test` database for browser runs:
  * fresh accounts and limits, reference data as every deployment seeds it, and the
- * synthetic calendar (created before any server caches its first list).
+ * synthetic calendar and event pages (created before any server caches its first list).
  */
 export async function prepareTestDatabase() {
   const url = getTestDatabaseUrl();
@@ -27,6 +28,7 @@ export async function prepareTestDatabase() {
     );
     await seed(db);
     await seedCalendarFixtures(db);
+    await seedEventPageFixtures(db);
   } finally {
     await pool.end();
   }

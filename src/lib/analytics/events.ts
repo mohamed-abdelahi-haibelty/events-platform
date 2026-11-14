@@ -20,6 +20,13 @@ export const eventSchemas = {
     source: z.enum(["home", "calendar", "for_you"]),
     position: z.number().int().min(0).max(1000),
   }),
+  /** Event page analytics: channel or method names only; never the event or the reader. */
+  event_viewed: z.strictObject({}),
+  event_shared: z.strictObject({
+    channel: z.enum(["native", "whatsapp", "copy", "telegram", "facebook", "x", "email"]),
+  }),
+  event_added_to_calendar: z.strictObject({ method: z.enum(["ics", "google", "outlook"]) }),
+  organizer_website_clicked: z.strictObject({ source: z.enum(["event", "organizer"]) }),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,

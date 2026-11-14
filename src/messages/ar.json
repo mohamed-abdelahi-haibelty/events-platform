@@ -357,5 +357,103 @@
     "agencyTitle": "هل تحتاج إلى مرافقة؟",
     "agencyBody": "ترافق {agency} المنظمين: التواصل والتنظيم والرعاية.",
     "agencyAction": "اكتشف الوكالة"
+  },
+  "eventPage": {
+    "languages": {
+      "fr": "الفرنسية",
+      "ar": "العربية",
+      "en": "الإنجليزية"
+    },
+    "translationNote": "هذه الصفحة متوفرة باللغة {language} فقط، لذلك تُعرض بها.",
+    "free": "مجاني",
+    "paid": "مدفوع",
+    "info": {
+      "dates": "التواريخ",
+      "venue": "المكان",
+      "audience": "الفئة المستهدفة",
+      "organizer": "المنظِّم",
+      "source": "المصدر"
+    },
+    "timeRange": "{start} – {end}",
+    "dayLine": "{date} · {start} – {end}",
+    "openInMaps": "فتح في الخرائط",
+    "about": "نبذة",
+    "programme": "البرنامج",
+    "schedule": "الأيام والمواعيد",
+    "organizedBy": "من تنظيم",
+    "organizerWebsite": "موقع المنظِّم",
+    "organizerPage": "صفحة المنظِّم",
+    "newTab": "(علامة تبويب جديدة)",
+    "source": {
+      "text": "أضاف فريق HEC هذه الصفحة استنادًا إلى: {source}.",
+      "link": "عرض المصدر"
+    },
+    "claim": {
+      "title": "هل أنت المنظِّم؟",
+      "text": "اطلب ملكية هذه الصفحة لإدارتها واستقبال التسجيلات.",
+      "link": "المطالبة بهذه الصفحة"
+    },
+    "sponsors": {
+      "title": "هذه الفعالية تبحث عن رعاة",
+      "contactName": "جهة الاتصال: {name}",
+      "button": "تواصل مع المنظِّم"
+    },
+    "cancelled": {
+      "title": "أُلغيت الفعالية",
+      "text": "لن تُقام هذه الفعالية. تبقى الصفحة متاحة للاطلاع."
+    },
+    "past": {
+      "title": "انتهت هذه الفعالية",
+      "organizerLink": "عرض الفعاليات القادمة لـ {organizer}",
+      "calendarLink": "عرض الفعاليات القادمة"
+    },
+    "registered": "{count, plural, =0 {لا يوجد مسجلون بعد} one {مسجل واحد} two {مسجلان} few {# مسجلين} many {# مسجلًا} other {# مسجل}}",
+    "cta": {
+      "register": "سجّل الآن",
+      "registerNote": "التسجيل مفتوح حتى {date}",
+      "notOpen": "يفتح التسجيل قريبًا",
+      "notOpenNote": "يفتح في {date}",
+      "full": "اكتمل العدد",
+      "fullNote": "تم حجز جميع الأماكن.",
+      "closed": "التسجيل مغلق",
+      "closedNote": "أُغلق منذ {date}.",
+      "past": "انتهت الفعالية",
+      "cancelled": "أُلغيت الفعالية",
+      "cancelledNote": "لن تُقام هذه الفعالية.",
+      "external": "المتابعة على موقع المنظِّم",
+      "externalNote": "التسجيل والتذاكر على موقع المنظِّم.",
+      "contact": "تواصل مع المنظِّم",
+      "contactNote": "راسل المنظِّم أو اتصل به للمشاركة."
+    },
+    "dateAt": "{date} الساعة {time}",
+    "share": {
+      "button": "مشاركة",
+      "title": "مشاركة الفعالية",
+      "whatsapp": "المشاركة عبر واتساب",
+      "whatsappShort": "واتساب",
+      "telegram": "تيليغرام",
+      "facebook": "فيسبوك",
+      "x": "X",
+      "email": "البريد الإلكتروني",
+      "copy": "نسخ الرابط",
+      "copied": "تم نسخ الرابط",
+      "close": "إغلاق"
+    },
+    "calendar": {
+      "button": "التقويم",
+      "ics": "ملف تقويم (.ics)",
+      "google": "تقويم Google",
+      "outlook": "Outlook.com"
+    }
+  },
+  "organizerPage": {
+    "verified": "منظِّم موثَّق",
+    "website": "الموقع",
+    "contact": "مراسلة",
+    "call": "اتصال",
+    "upcoming": "القادمة",
+    "past": "السابقة",
+    "noUpcoming": "لا توجد فعاليات قادمة حاليًا.",
+    "cancelled": "ملغاة"
   }
 }

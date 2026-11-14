@@ -35,8 +35,8 @@ export const formats = {
     eventMonthShort: { month: "short", numberingSystem: "latn" },
     /** "novembre 2026" (calendar month headings) */
     eventMonthYear: { month: "long", year: "numeric", numberingSystem: "latn" },
-    /** "09:30" */
-    eventTime: { hour: "2-digit", minute: "2-digit", numberingSystem: "latn" },
+    /** "09:30", 24-hour in every language (the design never uses AM/PM). */
+    eventTime: { hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn" },
     /** "sam. 14 nov., 09:30" */
     eventDateTime: {
       weekday: "short",
@@ -44,6 +44,7 @@ export const formats = {
       month: "short",
       hour: "2-digit",
       minute: "2-digit",
+      hourCycle: "h23",
       numberingSystem: "latn",
     },
   },

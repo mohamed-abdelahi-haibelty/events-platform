@@ -480,3 +480,26 @@ generated files were adapted to strict optional types, our button sizes and logi
 classes. On WebKit, Base UI deliberately gives its hidden focus guards `role="button"`
 (VoiceOver needs it to keep focus inside a popup), which axe reports as unnamed buttons;
 only the audit taken with the picker open excludes `[data-base-ui-focus-guard]`.
+
+## 2026-11-14: Event pages render per request from cached data
+
+The event page reads only cached data (`use cache` with event, slug and organizer tags)
+but renders per request, like the home page and calendar, instead of prerendering
+popular events with `generateStaticParams`. Two reasons: the call to action depends on
+the current time (opening, closing, ended), and it must be in the HTML without
+JavaScript; and the CI build has no database, while `generateStaticParams` must return
+at least one real event under Cache Components. A repeat view on the same instance runs
+no query; as with the calendar, a new instance queries once per event (open question on a
+shared cache).
+
+Consequence: an unknown or non-public slug renders the not-found page with `noindex`,
+but with status 200. Under Cache Components a request-time `notFound()` runs after the
+shell is sent. A real 404 needs either a slug check in the proxy (a lookup on every
+request) or prerendering through ISR with a call to action cached until its next time
+transition; this is left to the SEO work as an open question.
+
+Placeholders until their features exist: "Register" links to sign-in and back; the
+sponsor "Contact the organizer" button and the claim link go to the contact page (the
+sponsor email is never on the page). Organizer contact email and phone are public by
+design (the organizer application collects a public contact). Times use a 24-hour clock
+in every language, as in the design.

@@ -357,5 +357,103 @@
     "agencyTitle": "Need support?",
     "agencyBody": "{agency} supports organisers: communication, organisation, sponsorship.",
     "agencyAction": "Discover the agency"
+  },
+  "eventPage": {
+    "languages": {
+      "fr": "French",
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "translationNote": "This page is only available in {language}, so it is shown in that language.",
+    "free": "Free",
+    "paid": "Paid",
+    "info": {
+      "dates": "Dates",
+      "venue": "Venue",
+      "audience": "Audience",
+      "organizer": "Organizer",
+      "source": "Source"
+    },
+    "timeRange": "{start} – {end}",
+    "dayLine": "{date} · {start} – {end}",
+    "openInMaps": "Open in Maps",
+    "about": "About",
+    "programme": "Programme",
+    "schedule": "Days and times",
+    "organizedBy": "Organized by",
+    "organizerWebsite": "Organizer’s website",
+    "organizerPage": "Organizer’s page",
+    "newTab": "(new tab)",
+    "source": {
+      "text": "Listed by HEC from: {source}.",
+      "link": "View the source"
+    },
+    "claim": {
+      "title": "Are you the organizer?",
+      "text": "Claim this page to manage it and receive registrations.",
+      "link": "Claim this page"
+    },
+    "sponsors": {
+      "title": "This event is looking for sponsors",
+      "contactName": "Contact: {name}",
+      "button": "Contact the organizer"
+    },
+    "cancelled": {
+      "title": "Event cancelled",
+      "text": "This event will not take place. The page stays online for reference."
+    },
+    "past": {
+      "title": "This event has ended",
+      "organizerLink": "See {organizer}’s upcoming events",
+      "calendarLink": "See upcoming events"
+    },
+    "registered": "{count, plural, =0 {No one registered yet} one {# registered} other {# registered}}",
+    "cta": {
+      "register": "Register",
+      "registerNote": "Registration open until {date}",
+      "notOpen": "Registration opens soon",
+      "notOpenNote": "Opens on {date}",
+      "full": "Full",
+      "fullNote": "All places are taken.",
+      "closed": "Registration closed",
+      "closedNote": "Closed since {date}.",
+      "past": "Event ended",
+      "cancelled": "Event cancelled",
+      "cancelledNote": "This event will not take place.",
+      "external": "Continue on the organizer’s website",
+      "externalNote": "Registration and tickets on the organizer’s website.",
+      "contact": "Contact the organizer",
+      "contactNote": "Write to or call the organizer to take part."
+    },
+    "dateAt": "{date} at {time}",
+    "share": {
+      "button": "Share",
+      "title": "Share this event",
+      "whatsapp": "Share on WhatsApp",
+      "whatsappShort": "WhatsApp",
+      "telegram": "Telegram",
+      "facebook": "Facebook",
+      "x": "X",
+      "email": "Email",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "close": "Close"
+    },
+    "calendar": {
+      "button": "Calendar",
+      "ics": "Calendar file (.ics)",
+      "google": "Google Calendar",
+      "outlook": "Outlook.com"
+    }
+  },
+  "organizerPage": {
+    "verified": "Verified organizer",
+    "website": "Website",
+    "contact": "Contact",
+    "call": "Call",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "noUpcoming": "No upcoming events for now.",
+    "cancelled": "Cancelled"
   }
 }

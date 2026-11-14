@@ -78,3 +78,17 @@ it("calendar analytics carry filter names and card positions, never values or id
   ).toBeNull();
   expect(parseEvent("event_card_clicked", { source: "search", position: 1 })).toBeNull();
 });
+
+it("event page analytics carry a channel or method name only, never the event or a URL", () => {
+  expect(parseEvent("event_viewed", {})).not.toBeNull();
+  expect(parseEvent("event_viewed", { slug: "forum" })).toBeNull();
+  expect(parseEvent("event_shared", { channel: "whatsapp" })).not.toBeNull();
+  expect(parseEvent("event_shared", { channel: "sms" })).toBeNull();
+  expect(parseEvent("event_shared", { channel: "copy", url: "https://hec.example/x" })).toBeNull();
+  expect(parseEvent("event_added_to_calendar", { method: "ics" })).not.toBeNull();
+  expect(parseEvent("event_added_to_calendar", { method: "yahoo" })).toBeNull();
+  expect(parseEvent("organizer_website_clicked", { source: "event" })).not.toBeNull();
+  expect(
+    parseEvent("organizer_website_clicked", { source: "event", href: "https://x.example" }),
+  ).toBeNull();
+});
