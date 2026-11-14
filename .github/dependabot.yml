@@ -10,6 +10,16 @@ updates:
     groups:
       dependencies:
         patterns: ["*"]
+    # Majors that need a deliberate migration (see docs/decisions.md):
+    # @types/node follows the Node 24 runtime, TypeScript 7 has no compiler
+    # API for scripts/i18n-catalogues.ts, ESLint must match eslint-config-next.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
