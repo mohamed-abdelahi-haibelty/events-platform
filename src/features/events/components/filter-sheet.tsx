@@ -91,7 +91,7 @@ export function FilterSheet({
   function onChange(event: ChangeEvent<HTMLFormElement>) {
     const form = event.currentTarget;
     const target = event.target;
-    // Picking a date means a custom range.
+    // Picking a date (typed, or from the date picker's hidden input) means a custom range.
     if (target instanceof HTMLInputElement && target.type === "date" && target.value) {
       const custom = form.querySelector<HTMLInputElement>('input[name="date"][value="custom"]');
       if (custom) custom.checked = true;
@@ -100,6 +100,9 @@ export function FilterSheet({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    // Keys from a popover rendered in a portal (the date picker) bubble here through
+    // React; Escape there closes the popover only.
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
     if (open && event.key === "Escape") hide();
   }
 

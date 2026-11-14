@@ -68,7 +68,9 @@ published sponsor-seeking events.
 state) from those cached reads, so the HTML is complete without JavaScript and a repeat
 visit served by the same instance runs no query. The filter form is a GET form; the
 `FilterSheet` island turns it into a bottom sheet on phones (`#filters` opens it without
-JavaScript too) and applies each change at once on desktop. Active filters are links that
+JavaScript too) and applies each change at once on desktop. The custom range uses
+`DateField` (shadcn date picker; a native date input without JavaScript); a picked date
+selects the custom range like a typed one. Active filters are links that
 remove themselves. Cards show cover, title, date in the event's time zone, city, type,
 price text, sponsor badge and the registration hint from `getRegistrationState` (computed
 at request time, outside the cache). Card links point to `/events/[slug]`, which the

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { calendarQuery, parseCalendarSearchParams } from "../lib/calendar-filters";
 import { FilterFields, type FilterFieldsLabels } from "./filter-fields";
@@ -10,6 +10,12 @@ const push = vi.fn();
 const track = vi.fn();
 vi.mock("@/lib/i18n/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/analytics/track", () => ({ track }));
+
+// The date picker is a lazily loaded chunk; transform it once up front so its first
+// tap in a test does not wait for the module to compile.
+beforeAll(async () => {
+  await import("@/components/date-picker");
+}, 30_000);
 
 let desktop = false;
 beforeEach(() => {
@@ -31,6 +37,7 @@ const LABELS: FilterFieldsLabels = {
   },
   from: "Du",
   to: "Au",
+  pickDate: "Choisir une date",
   city: "Ville",
   domain: "Domaine",
   type: "Type",
@@ -65,7 +72,7 @@ function renderForUrl(search: Record<string, string | string[]>) {
         apply: "Voir",
       }}
     >
-      <FilterFields filters={filters} options={OPTIONS} labels={LABELS} />
+      <FilterFields filters={filters} options={OPTIONS} labels={LABELS} locale="fr" />
     </FilterSheet>,
   );
 }
@@ -106,15 +113,25 @@ describe("filter bar and URL", () => {
     );
   });
 
-  test("on desktop each change applies at once; a typed date selects the custom range", () => {
+  test("on desktop a date picked in the picker selects the custom range and applies", async () => {
     desktop = true;
-    renderForUrl({});
-    fireEvent.change(screen.getByLabelText("Du"), { target: { value: "2026-12-01" } });
+    renderForUrl({ date: "custom", from: "2026-12-01" });
+    const trigger = screen.getByRole("button", { name: /^Du/ });
+    expect(trigger.textContent).toContain("1 déc. 2026");
+    fireEvent.click(radio("Aujourd’hui"));
+    // The picker is loaded by this first tap and opens on the chosen date's month.
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole("button", { name: /15 décembre 2026/ }));
     expect(radio("Choisir…").checked).toBe(true);
     expect(push).toHaveBeenLastCalledWith(
-      { pathname: "/events", query: { date: "custom", from: "2026-12-01" } },
+      { pathname: "/events", query: { date: "custom", from: "2026-12-15" } },
       { scroll: false },
     );
+    // Escape inside the picker closes the picker, not the filter panel.
+    fireEvent.click(screen.getByRole("button", { name: /^Au/ }));
+    const grid = await screen.findByRole("grid");
+    fireEvent.keyDown(grid, { key: "Escape" });
+    expect(screen.getByRole("heading", { name: "Filtres" })).toBeTruthy();
   });
 
   test("without filters in the form, applying returns to the unfiltered calendar", () => {

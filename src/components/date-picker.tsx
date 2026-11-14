@@ -1,0 +1,84 @@
+"use client";
+
+import { format as formatDate, isValid, parseISO } from "date-fns";
+import { useRef, useState } from "react";
+import { ar, enUS, fr } from "react-day-picker/locale";
+
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import type { Locale } from "@/lib/config";
+
+import { DATE_FIELD_CLASS, DateFieldLabel } from "./date-field";
+
+// Day names and the grid's accessible labels come translated with the picker's locales.
+const PICKER_LOCALES = { fr, ar, en: enUS } as const;
+const ISO_DATE = "yyyy-MM-dd";
+
+type Props = {
+  id: string;
+  name: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  locale: Locale;
+  dir: "ltr" | "rtl";
+  placeholder: string;
+};
+
+/** Sets a native input's value the way typing does, so React and form handlers notice. */
+function setNativeValue(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  setter?.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+/** The shadcn date picker (popover + calendar), loaded by `DateField` on the first tap. */
+export default function DatePicker({
+  id,
+  name,
+  value,
+  onValueChange,
+  locale,
+  dir,
+  placeholder,
+}: Props) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Mounted by the first tap on the field, so it opens straight away.
+  const [open, setOpen] = useState(true);
+  const parsed = value ? parseISO(value) : undefined;
+  const selected = parsed && isValid(parsed) ? parsed : undefined;
+
+  function pick(date: Date | undefined) {
+    const next = date ? formatDate(date, ISO_DATE) : "";
+    onValueChange(next);
+    if (inputRef.current) setNativeValue(inputRef.current, next);
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <input ref={inputRef} type="date" name={name} defaultValue={value} hidden />
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger id={id} className={DATE_FIELD_CLASS}>
+          <DateFieldLabel value={value} locale={locale} placeholder={placeholder} />
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto rounded-md p-1 shadow-popover ring-0">
+          <Calendar
+            mode="single"
+            selected={selected}
+            onSelect={pick}
+            {...(selected ? { defaultMonth: selected } : {})}
+            locale={PICKER_LOCALES[locale]}
+            numerals="latn"
+            dir={dir}
+            autoFocus
+            // 44px day cells (touch targets) without the pill buttons' side padding:
+            // seven columns then fit a 360px screen.
+            classNames={{ day_button: "px-0 hover:translate-y-0 hover:bg-muted" }}
+            className="[--cell-radius:var(--radius-sm)] [--cell-size:--spacing(11)]"
+          />
+        </PopoverContent>
+      </Popover>
+    </>
+  );
+}

@@ -67,6 +67,9 @@ review and by tests.
 - Mobile first: style for a 360 px screen, then add breakpoints.
 - Touch targets are at least 44 × 44 px; focus states are always visible.
 - Respect `prefers-reduced-motion` for every animation.
+- Every date field uses `DateField` from `src/components/date-field.tsx` (the shadcn date
+  picker), never a bare `<input type="date">`. It submits an ISO `YYYY-MM-DD` value under
+  its `name`, works without JavaScript, and loads the picker code only on the first tap.
 - `src/components/ui/` is protected: add components through the shadcn CLI, then restyle
   them to the design system deliberately. Prefer adding a variant there to overriding
   styles in a feature.

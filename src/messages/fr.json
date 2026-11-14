@@ -296,6 +296,7 @@
       "custom": "Choisir…",
       "from": "Du",
       "to": "Au",
+      "pickDate": "Choisir une date",
       "city": "Ville",
       "domain": "Domaine",
       "type": "Type",

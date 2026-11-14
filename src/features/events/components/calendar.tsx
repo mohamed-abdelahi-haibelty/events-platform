@@ -87,6 +87,7 @@ export async function Calendar({ searchParams }: Props) {
     },
     from: tFilters("from"),
     to: tFilters("to"),
+    pickDate: tFilters("pickDate"),
     city: tFilters("city"),
     domain: tFilters("domain"),
     type: tFilters("type"),
@@ -123,7 +124,7 @@ export async function Calendar({ searchParams }: Props) {
           apply: tFilters("apply"),
         }}
       >
-        <FilterFields filters={filters} options={options} labels={labels} />
+        <FilterFields filters={filters} options={options} labels={labels} locale={locale} />
       </FilterSheet>
       <div id={CALENDAR_RESULTS_ID} className="flex min-w-0 scroll-mt-4 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
