@@ -2,8 +2,8 @@
 
 Status: **Built**. One email-code flow creates an account or signs in an existing
 account in French, Arabic and English. Profile completion and account preferences are
-built; organizer membership,
-event staff grants and account administration screens are planned.
+built; approved organizer ownership and event management checks are built.
+Event staff grants and account administration screens are planned.
 
 ## Sign-in flow
 
@@ -82,8 +82,9 @@ records a user revocation time and deletes all sessions in one transaction.
 Use `requireUser()` or `requireAdmin()` in every private query and action. Layout
 checks protect account, organizer, administrator and scanner pages; proxy cookie
 presence redirects are only an optimization. Protected responses are private/no-store.
-The pure `can()` function contains the currently decidable permission cells. Organizer
-and event guards deliberately deny until their ownership/grant models are implemented.
+The pure `can()` function contains the currently decidable permission cells. Organizer ownership and event-management guards now enforce approved ownership;
+admins may manage organizer-less seeded events. Scan capabilities remain denied.
+See [event authorization](events.md#authorization-and-reads).
 Administrators do not gain organizer registrant-export or check-in rights.
 
 `writeAudit(tx, entry)` requires the mutation's transaction. Metadata accepts bounded

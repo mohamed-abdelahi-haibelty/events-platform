@@ -26,3 +26,23 @@ for (const [capability, visitor, participant, admin] of matrix) {
       expect(can(role, capability)).toBe(expected));
   }
 }
+
+const organizerCapabilities: Capability[] = [
+  "edit_organizer_events",
+  "read_registrants",
+  "export_registrants",
+  "check_in",
+  "manage_scan_agents",
+  "request_options_support",
+];
+for (const capability of organizerCapabilities) {
+  for (const role of ["visitor", "user", "admin"] as const) {
+    for (const status of ["pending", "approved", "rejected", "suspended"] as const) {
+      for (const isOwner of [true, false])
+        test(`${role} ${capability} owner=${isOwner} status=${status}`, () =>
+          expect(can(role, capability, { organizer: { isOwner, status } })).toBe(
+            role !== "visitor" && isOwner && status === "approved",
+          ));
+    }
+  }
+}

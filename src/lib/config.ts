@@ -94,3 +94,6 @@ export const AUTH = {
  * so the bound keeps a cached read small; the seeded lists hold fewer than 20 entries.
  */
 export const TAXONOMY = { maxEntriesPerList: 500 } as const;
+
+/** Bounded keyset page for an event's day editor; long events use nextDayCursor. */
+export const EVENTS = { daysPageSize: 100 } as const;

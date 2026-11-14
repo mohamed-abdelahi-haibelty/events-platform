@@ -7,3 +7,16 @@
 export function taxonomyTag() {
   return "taxonomy";
 }
+
+export function eventTag(id: string) {
+  return `event:${id}`;
+}
+export function eventSlugTag(slug: string) {
+  return `event-slug:${slug}`;
+}
+export function eventsListTag() {
+  return "events:list";
+}
+export function organizerTag(id: string) {
+  return `organizer:${id}`;
+}

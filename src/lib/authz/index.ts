@@ -1,6 +1,8 @@
 import "server-only";
 import { headers } from "next/headers";
 import { cache } from "react";
+import { z } from "zod";
+import { organizerAccess, eventAccess } from "./scopes";
 import { fail } from "@/lib/errors/result";
 import { adminAccess, readSession } from "./session";
 
@@ -18,11 +20,22 @@ export async function requireAdmin() {
   return result.ok ? adminAccess(result.value) : result;
 }
 
-/** TODO: enable only after organizer ownership/status checks are implemented. */
-export async function requireOrganizerAccess() {
-  return fail("FORBIDDEN");
+/** Approved ownership is required even for an administrator acting as an owner. */
+export async function requireOrganizerAccess(organizerId: string) {
+  const actor = await requireUser();
+  if (!actor.ok) return actor;
+  if (!z.uuid().safeParse(organizerId).success) return fail("FORBIDDEN");
+  const { db } = await import("@/db");
+  return organizerAccess(db, actor.value, organizerId);
 }
-/** TODO: enable only after per-event staff grants are implemented. */
-export async function requireEventAccess() {
-  return fail("FORBIDDEN");
+/** Staff/scanning grants remain closed until their schema and policy exist. */
+export async function requireEventAccess(
+  eventId: string,
+  capability: "manage" | "scan" | "check_in",
+) {
+  const actor = await requireUser();
+  if (!actor.ok) return actor;
+  if (capability !== "manage" || !z.uuid().safeParse(eventId).success) return fail("FORBIDDEN");
+  const { db } = await import("@/db");
+  return eventAccess(db, actor.value, eventId);
 }

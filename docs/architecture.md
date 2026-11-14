@@ -161,6 +161,11 @@ rendering is still planned.
   dependency updates are configured. Contributors wait for green CI before merging;
   branch protection is omitted by owner decision.
 
+Organizer/event foundations are built: constrained tables, immutable published URLs,
+actor-specific status rules, one registration-state helper, timezone-aware days and
+private ownership queries. Synthetic fixtures run only in development and preview.
+See [events and organizers](events.md). Public catalogue and authoring UI remain planned.
+
 ## Rendering and caching model (planned)
 
 1. Public pages are prerendered shells with cached data. Their data functions use
@@ -170,7 +175,7 @@ rendering is still planned.
    `<Suspense>` or a small client fetch, never part of the cached shell.
 3. Mutations invalidate by tag in the same Server Action that commits the change. Tags are
    built by helpers in `src/lib/cache/tags.ts`, never as string literals elsewhere
-   (built: `taxonomyTag()`; on Vercel, plain `use cache` entries live in one instance's
+   (built: `taxonomyTag()`, `eventTag()`, `eventSlugTag()`, `eventsListTag()`, `organizerTag()`; on Vercel, plain `use cache` entries live in one instance's
    memory, so public pages stay database-free by prerendering their cached data).
 4. Fast-changing counters are cached briefly and invalidated at most once a minute per
    event.
@@ -195,8 +200,8 @@ rendering is still planned.
 
 - Every account signs in with a one-time email code. There are no passwords.
 - Platform role on the user: `user` or `admin`. Suspension revokes sessions.
-- Organizer ownership and per-event scan grants remain planned; their guards deny
-  until those models are implemented.
+- Approved organizer ownership and event management checks are built; admins manage
+  organizer-less seeded events only. Per-event scan grants remain planned and denied.
 - All authorization goes through `src/lib/authz` (`requireUser`, `requireAdmin`,
   `requireOrganizerAccess`, `requireEventAccess`). Every Server Action and route handler
   calls one first. `proxy.ts` only negotiates the locale and does a cheap session-cookie

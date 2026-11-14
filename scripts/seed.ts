@@ -1,10 +1,10 @@
-import "./load-env";
+import "../src/db/load-env";
 
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
-import { getMigrationUrl } from "./migration-url";
-import { schema } from "./schema";
+import { getMigrationUrl } from "../src/db/migration-url";
+import { schema } from "../src/db/schema";
 import { seed } from "./seed-data";
 
 async function main() {

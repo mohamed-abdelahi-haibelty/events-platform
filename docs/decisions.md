@@ -1,5 +1,22 @@
 # Decisions
 
+## Database-enforced event structure and stable publication identity
+
+**Date:** 2026-11-14
+
+Capacity, count, source and date checks live in Postgres as well as pure validation.
+Deferred child checks require a translation and day at commit while permitting atomic
+creation/replacement. Drafts retain an initial title/date/day. A publication trigger
+records the first publication and freezes that timestamp and slug permanently, so
+archival or a direct database update cannot break public URLs. Calendar days use
+local midnight arithmetic across DST; registration window endpoints are inclusive.
+
+Private queries require approved ownership; admin privileges apply to organizer-less
+seeded events and never imply access to another organizer's registrants. Scanning
+remains denied pending explicit per-event grants. The sample catalogue is allowlisted
+to development/preview, inserts missing fixtures only and never sends email. Production
+continues to seed taxonomy only. See [events and organizers](events.md).
+
 ## Deferred telemetry with outbound allowlists
 
 **Date:** 2026-11-13
