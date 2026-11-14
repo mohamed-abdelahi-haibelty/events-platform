@@ -337,5 +337,24 @@
       "closed": "Inscriptions closes",
       "external": "Inscription externe"
     }
+  },
+  "home": {
+    "title": "{count, plural, =0 {Les événements près de vous} one {# événement à venir près de vous} other {# événements à venir près de vous}}",
+    "shortcuts": "Raccourcis",
+    "forYou": "Pour vous",
+    "thisWeek": "Cette semaine",
+    "sponsors": "Cherche sponsors",
+    "allFilters": "Tous les filtres",
+    "upcoming": "Prochains événements",
+    "seeAll": "Tout voir",
+    "byCity": "Par ville",
+    "byDomain": "Par domaine",
+    "empty": "Aucun événement à venir pour le moment.",
+    "organizersTitle": "Vous organisez un événement ?",
+    "organizersBody": "Publiez-le gratuitement et recevez les inscriptions en ligne.",
+    "organizersAction": "Devenir organisateur",
+    "agencyTitle": "Besoin d’un accompagnement ?",
+    "agencyBody": "{agency} accompagne les organisateurs : communication, organisation, sponsoring.",
+    "agencyAction": "Découvrir l’agence"
   }
 }

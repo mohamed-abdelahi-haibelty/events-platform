@@ -337,5 +337,24 @@
       "closed": "Registration closed",
       "external": "External registration"
     }
+  },
+  "home": {
+    "title": "{count, plural, =0 {Events near you} one {# upcoming event near you} other {# upcoming events near you}}",
+    "shortcuts": "Shortcuts",
+    "forYou": "For you",
+    "thisWeek": "This week",
+    "sponsors": "Seeking sponsors",
+    "allFilters": "All filters",
+    "upcoming": "Upcoming events",
+    "seeAll": "See all",
+    "byCity": "By city",
+    "byDomain": "By field",
+    "empty": "No upcoming events yet.",
+    "organizersTitle": "Organising an event?",
+    "organizersBody": "Publish it for free and receive registrations online.",
+    "organizersAction": "Become an organiser",
+    "agencyTitle": "Need support?",
+    "agencyBody": "{agency} supports organisers: communication, organisation, sponsorship.",
+    "agencyAction": "Discover the agency"
   }
 }

@@ -114,3 +114,16 @@ export function CalendarSkeleton() {
     </LoadingRegion>
   );
 }
+
+/** Stands for the home page's data: the ink hero, the shortcut row and the card grid. */
+export function HomeSkeleton() {
+  return (
+    <LoadingRegion>
+      <Skeleton tone="ink" className="col-span-full h-32 rounded-lg lg:h-52" />
+      <Skeleton className="col-span-full h-11 w-full rounded-full" />
+      <div className="col-span-full">
+        <EventGridSkeleton count={3} />
+      </div>
+    </LoadingRegion>
+  );
+}

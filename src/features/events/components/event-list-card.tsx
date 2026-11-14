@@ -29,10 +29,19 @@ type Props = {
   tone: (typeof TONES)[number];
   /** The page's LCP image. */
   priority?: boolean;
+  className?: string;
 };
 
 /** An event of the calendar or the home page, in the event's own time zone. */
-export async function EventListCard({ event, locale, now, names, tone, priority = false }: Props) {
+export async function EventListCard({
+  event,
+  locale,
+  now,
+  names,
+  tone,
+  priority = false,
+  className,
+}: Props) {
   const t = await getTranslations("eventCard");
   const format = getAppFormatter({ locale, timeZone: event.timezone });
   const state = getRegistrationState(event, now);
@@ -76,6 +85,7 @@ export async function EventListCard({ event, locale, now, names, tone, priority 
           <span aria-hidden className="block size-full bg-muted" />
         )
       }
+      {...(className ? { className } : {})}
       {...(event.summary ? { summary: event.summary } : {})}
       {...(city ? { city } : {})}
       {...(event.seekingSponsors ? { sponsorLabel: t("sponsors") } : {})}
