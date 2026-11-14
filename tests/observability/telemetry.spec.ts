@@ -60,6 +60,7 @@ for (const locale of ["fr", "ar"] as const) {
         timeout: 12_000,
       })
       .toBe(1);
+    await page.getByRole("banner").locator("summary").click();
     await page.locator(`a[href="/${locale}/contact"]`).first().click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/contact$`));
     await expect
@@ -135,6 +136,7 @@ test("Do Not Track prevents every analytics request", async ({ page }) => {
   await page.goto("/ar");
   await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "1");
   await page.keyboard.press("Tab");
+  await page.getByRole("banner").locator("summary").click();
   await page.locator('a[href="/ar/contact"]').first().click();
   await expect(page).toHaveURL(/\/ar\/contact$/);
   expect(analytics).toEqual([]);
