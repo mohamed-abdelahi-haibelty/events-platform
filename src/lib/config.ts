@@ -97,3 +97,34 @@ export const TAXONOMY = { maxEntriesPerList: 500 } as const;
 
 /** Bounded keyset page for an event's day editor; long events use nextDayCursor. */
 export const EVENTS = { daysPageSize: 100 } as const;
+
+/**
+ * Media (Cloudinary). Uploads are checked against these limits in the browser, when
+ * signing, and again when an uploaded asset is saved. Free plan: 25 credits a month.
+ */
+export const MEDIA = {
+  /** Largest file accepted before the browser resizes it, and the stored-size cap. */
+  maxUploadBytes: 5 * 1024 * 1024,
+  /** Longest edge after the browser resize; the upload preset caps it again. */
+  maxEdgePx: 1600,
+  /** Signatures granted per user per hour (each upload attempt asks for one). */
+  signaturesPerHour: 30,
+  /** Upload attempts on a network failure before the uploader shows an error. */
+  uploadAttempts: 3,
+  /** Weak networks: one attempt may take this long before it is abandoned. */
+  uploadTimeoutMs: 120_000,
+  /** Lifetime of a private document link; the issuing route authorizes first. */
+  privateUrlMaxSeconds: 600,
+  /** Unreferenced uploads older than this are deleted by the daily cron. */
+  orphanAgeHours: 48,
+  /** Admin API pages read per folder per cron run (bounded work). */
+  cleanupPagesPerFolder: 4,
+  cleanupPageSize: 500,
+  /** Cloudinary deletes at most 100 public IDs per call. */
+  deleteBatchSize: 100,
+  /** Admin and upload API calls from the server. */
+  apiTimeoutMs: 10_000,
+} as const;
+
+/** Default Open Graph image (1200 × 630 JPEG, under 300 kB), served from `public/`. */
+export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";
