@@ -180,8 +180,8 @@ keys the source never reads; see [internationalisation](i18n.md#checks).
 
 `.github/workflows/ci.yml` runs on every PR and push to `main`. Superseded runs queue so production delivery cannot be interrupted. On a PR the checks run once, in parallel jobs:
 `Static checks and unit tests` (types, lint/format, translations, unit coverage,
-high/critical dependency audit), `Integration tests` (Postgres), `Browser tests (n/3)`
-(three Playwright shards, each with its own build, database and server, four workers) and
+high/critical dependency audit), `Integration tests` (Postgres), `Browser tests (n/4)`
+(four Playwright shards, each with its own build, database and server, two workers) and
 the monitoring suite. `Quality gates` passes only when all of them pass. The preview
 deploys alongside them. Shared setup lives in `.github/actions/setup` (pnpm, Node, frozen
 install) and `.github/actions/browsers` (cached Playwright browsers); the Next.js build

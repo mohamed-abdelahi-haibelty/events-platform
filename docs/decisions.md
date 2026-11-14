@@ -451,8 +451,9 @@ job now compares the merged commit's tree with the PR head and requires that hea
 run to have succeeded; only then are the checks skipped. Any difference (or a failed
 lookup) runs every check again, so production never deploys untested files.
 
-On PRs the checks are split into parallel jobs, the browser suite into three shards
-(four workers each, separate build, database and server per shard), and the preview
+On PRs the checks are split into parallel jobs, the browser suite into four shards
+(two workers each, separate build, database and server per shard; four workers overloaded
+WebKit on a 4-core runner), and the preview
 deploys alongside them instead of after: it is isolated (own database branch, `noindex`)
 and the PR still needs every check green to merge. Browsers and the Next.js build cache
 are cached. No test, engine or check was removed. Trade-off: parallel jobs repeat setup,

@@ -18,8 +18,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
-  // CI runners have four cores; each shard runs its own server and database.
-  workers: process.env.CI ? 4 : 2,
+  // Two workers: more WebKit instances beside the server overload a 4-core CI runner.
+  // CI gains speed from shards (each with its own server and database) instead.
+  workers: 2,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
