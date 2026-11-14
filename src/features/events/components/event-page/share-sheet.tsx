@@ -1,7 +1,7 @@
 "use client";
 
 import { CopyIcon, Share2Icon, XIcon } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type MouseEvent } from "react";
 
 import { reportAnalyticsClick } from "./event-analytics";
 
@@ -86,9 +86,15 @@ export function ShareSheet({ title, nativeUrl, copyUrl, targets, labels, classes
     }
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (open && event.key === "Escape") hide();
-  }
+  // Escape closes the open sheet wherever focus is (it may not have reached the panel).
+  const onEscape = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.key === "Escape") hide();
+  });
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [open]);
 
   return (
     <>
@@ -111,7 +117,6 @@ export function ShareSheet({ title, nativeUrl, copyUrl, targets, labels, classes
         role={open ? "dialog" : undefined}
         aria-modal={open ? true : undefined}
         aria-labelledby={`${SHARE_PANEL_ID}-title`}
-        onKeyDown={onKeyDown}
         className="fixed inset-x-0 bottom-0 z-50 hidden max-h-[88dvh] flex-col gap-3 overflow-y-auto rounded-t-xl bg-card p-4 pb-6 shadow-popover target:flex md:inset-x-auto md:start-1/2 md:top-1/2 md:bottom-auto md:w-md md:-translate-y-1/2 md:rounded-xl md:ltr:-translate-x-1/2 md:rtl:translate-x-1/2 data-open:flex"
       >
         <span aria-hidden className="mx-auto h-1 w-9 shrink-0 rounded-full bg-muted md:hidden" />
