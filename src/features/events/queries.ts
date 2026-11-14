@@ -1,11 +1,149 @@
 import "server-only";
-import { and, asc, eq, gt, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  sql,
+  type SQL,
+} from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
 import { events, eventDays, eventTranslations } from "@/db/schema/events";
 import { requireEventAccess } from "@/lib/authz";
 import { organizers } from "@/db/schema/organizers";
-import { EVENTS } from "@/lib/config";
+import { eventsListTag } from "@/lib/cache/tags";
+import { EVENTS, type Locale } from "@/lib/config";
 import { z } from "zod";
 import { AppError } from "@/lib/errors/app-error";
+import type { CalendarCursor, ListQuery } from "./lib/calendar-filters";
+
+const DAY_MS = 86_400_000;
+
+/** Postgres keeps microseconds; the cursor must too, or rows sharing a millisecond repeat. */
+const startsAtText = sql<string>`to_char(${events.startsAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+function listConditions(query: ListQuery, cursor: CalendarCursor | null): SQL | undefined {
+  const conditions: (SQL | undefined)[] = [
+    eq(events.status, "published"),
+    query.past ? lt(events.endsAt, sql`now()`) : gte(events.endsAt, sql`now()`),
+    query.domainIds.length ? inArray(events.domainId, query.domainIds) : undefined,
+    query.typeIds.length ? inArray(events.eventTypeId, query.typeIds) : undefined,
+    query.cityIds.length ? inArray(events.cityId, query.cityIds) : undefined,
+    query.sponsors ? eq(events.seekingSponsors, true) : undefined,
+  ];
+  // Local dates are compared in each event's own time zone. The instant bounds are
+  // looser by more than any UTC offset and only let the start-date index narrow rows.
+  if (query.from !== null)
+    conditions.push(
+      sql`(${events.endsAt} at time zone ${events.timezone})::date >= ${query.from}::date`,
+      gte(events.endsAt, new Date(Date.parse(`${query.from}T00:00:00Z`) - DAY_MS)),
+    );
+  if (query.to !== null)
+    conditions.push(
+      sql`(${events.startsAt} at time zone ${events.timezone})::date <= ${query.to}::date`,
+      lt(events.startsAt, new Date(Date.parse(`${query.to}T00:00:00Z`) + 2 * DAY_MS)),
+    );
+  if (cursor)
+    conditions.push(
+      query.past
+        ? sql`(${events.startsAt}, ${events.id}) < (${cursor.startsAt}::timestamptz, ${cursor.id}::uuid)`
+        : sql`(${events.startsAt}, ${events.id}) > (${cursor.startsAt}::timestamptz, ${cursor.id}::uuid)`,
+    );
+  return and(...conditions);
+}
+
+/**
+ * One page of the public calendar: published events that have not ended (or, with
+ * `past`, that have, newest first), keyset-paginated by start and id. Only the columns
+ * an event card needs. Cached per argument until the list tag is invalidated.
+ */
+export async function listPublishedEvents(
+  query: ListQuery,
+  cursor: CalendarCursor | null,
+  locale: Locale,
+) {
+  "use cache";
+  cacheTag(eventsListTag());
+  cacheLife("hours");
+  const { db } = await import("@/db");
+  // The reader's language, else French, English, Arabic: never an empty title.
+  const translation = db
+    .select({ title: eventTranslations.title, summary: eventTranslations.summary })
+    .from(eventTranslations)
+    .where(eq(eventTranslations.eventId, events.id))
+    .orderBy(
+      sql`case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end`,
+    )
+    .limit(1)
+    .as("translation");
+  const order = query.past
+    ? [desc(events.startsAt), desc(events.id)]
+    : [asc(events.startsAt), asc(events.id)];
+  const rows = await db
+    .select({
+      id: events.id,
+      slug: events.slug,
+      title: translation.title,
+      summary: translation.summary,
+      startsAt: events.startsAt,
+      endsAt: events.endsAt,
+      timezone: events.timezone,
+      domainId: events.domainId,
+      eventTypeId: events.eventTypeId,
+      cityId: events.cityId,
+      coverPublicId: events.coverPublicId,
+      seekingSponsors: events.seekingSponsors,
+      entryType: events.entryType,
+      priceText: events.priceText,
+      status: events.status,
+      ctaMode: events.ctaMode,
+      capacity: events.capacity,
+      registeredCount: events.registeredCount,
+      registrationOpensAt: events.registrationOpensAt,
+      registrationClosesAt: events.registrationClosesAt,
+      cursorStartsAt: startsAtText,
+    })
+    .from(events)
+    .innerJoinLateral(translation, sql`true`)
+    .where(listConditions(query, cursor))
+    .orderBy(...order)
+    .limit(EVENTS.listPageSize + 1);
+  const page = rows.slice(0, EVENTS.listPageSize);
+  const last = page.at(-1);
+  const items = page.map((row) => {
+    const item: Partial<typeof row> = { ...row };
+    delete item.cursorStartsAt;
+    return item as Omit<typeof row, "cursorStartsAt">;
+  });
+  return {
+    items,
+    nextCursor:
+      rows.length > EVENTS.listPageSize && last
+        ? { startsAt: last.cursorStartsAt, id: last.id }
+        : null,
+  };
+}
+
+export type EventListItem = Awaited<ReturnType<typeof listPublishedEvents>>["items"][number];
+
+/** Published events that have not ended. Cached with the list. */
+export async function countUpcomingEvents() {
+  "use cache";
+  cacheTag(eventsListTag());
+  cacheLife("hours");
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({ total: count() })
+    .from(events)
+    .where(and(eq(events.status, "published"), gte(events.endsAt, sql`now()`)));
+  return row?.total ?? 0;
+}
 
 /** Internal editor read, uncached and authorized for each call. */
 export async function getEventForOwner(eventId: string, afterDay?: string) {

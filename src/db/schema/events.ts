@@ -86,6 +86,10 @@ export const events = pgTable(
     index("events_domain_starts_idx").on(t.domainId, t.startsAt, t.id),
     index("events_type_starts_idx").on(t.eventTypeId, t.startsAt, t.id),
     index("events_city_starts_idx").on(t.cityId, t.startsAt, t.id),
+    // Calendar "seeking sponsors" filter: a small subset of published events.
+    index("events_published_sponsors_starts_idx")
+      .on(t.startsAt, t.id)
+      .where(sql`${t.status} = 'published' and ${t.seekingSponsors}`),
     index("events_card_template_idx").on(t.cardTemplateId),
     check("events_slug_check", sql`${t.slug} ~ '^[[:alnum:]]+(-[[:alnum:]]+)*$'`),
     check("events_paid_capacity_check", sql`${t.entryType} <> 'paid' or ${t.capacity} is not null`),
