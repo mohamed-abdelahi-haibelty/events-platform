@@ -18,7 +18,7 @@ and the toast region.
 | `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: the same items in a start-side sidebar                                                                        | Authenticated dashboard and create-event placeholders                          |
 | `admin`                       | Start-side sidebar (logo, "Administration" badge, sections); stacks above the content on a phone                                                                               | Administrator-only dashboard placeholder                                       |
 | `scan`                        | Full screen with a back button to the organizer workspace, no bars                                                                                                             | Authenticated scanner placeholder                                              |
-| `[...rest]` + `not-found.tsx` | Logo row and the not-found tile                                                                                                                                                | Any unknown address under a locale (404)                                       |
+| `[...rest]` + `not-found.tsx` | Logo row, not-found tile and optional developer credit                                                                                                                         | Any unknown address under a locale (404)                                       |
 | `dev`                         | None (404 in production)                                                                                                                                                       | `/dev/ui` design system, `/dev/form` form demo, `/dev/skeletons`, `/dev/error` |
 
 Private layouts enforce the session; the administrator layout also checks the role.
@@ -71,7 +71,8 @@ The name stays Latin in Arabic, with a lime underline and a mirrored directional
 The optional HTTPS `NEXT_PUBLIC_DEVELOPER_URL` is read at build time; empty means no
 credit. Its link opens a new tab with `rel="noopener"` and a translated accessible
 announcement. Layout padding clears the mobile bottom bar even when the credit is hidden.
-There is no site footer. Workspaces, sign-in/welcome, dialogs, emails and cards do not
+The standalone public 404 also renders the credit directly, keeping URL-reading
+navigation outside its request-time route. There is no site footer. Workspaces, sign-in/welcome, dialogs, emails and cards do not
 render this component.
 
 The header's native disclosure menu holds About, Contact, privacy and terms. Mobile
@@ -137,9 +138,10 @@ French and Arabic at 360 px, desktop at 1280 px:
 
 ## Developer credit comparisons
 
-Each board compares the reference credit area with all seven existing public/account
+Each board compares the reference credit area with all eight existing public/account
 pages. Existing home, contact/legal and account placeholders remain intentional; their
-full feature layouts are still planned. Shared French references stand in where a
+full feature layouts are still planned. The standalone 404 retains its existing
+logo/home navigation rather than adding URL-reading navigation to a dynamic route. Shared French references stand in where a
 separate Arabic page reference is unavailable. The link keeps a 44 px touch target for
 accessibility while matching the specified typography and underline.
 

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { Logo } from "@/components/logo";
+import { DeveloperCredit } from "@/components/shell/developer-credit";
 import { MainContent } from "@/components/shell/main-content";
 import { NotFoundView } from "@/components/shell/not-found-view";
 import { Link } from "@/lib/i18n/navigation";
@@ -22,9 +23,12 @@ export default async function LocaleNotFound() {
           <Logo withWordmark label={tCommon("appName")} />
         </Link>
       </header>
-      <MainContent className="pb-8">
+      <MainContent>
         <NotFoundView />
       </MainContent>
+      <div className="pb-25 lg:pb-8">
+        <DeveloperCredit />
+      </div>
     </>
   );
 }

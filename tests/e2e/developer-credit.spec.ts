@@ -128,3 +128,30 @@ for (const locale of ["fr", "ar"] as const) {
     });
   }
 }
+
+for (const locale of ["fr", "ar"] as const) {
+  for (const width of [360, 1280]) {
+    test(`${locale} standalone public 404 credit at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      expect((await page.goto(`/${locale}/unknown-credit-page`))?.status()).toBe(404);
+      const credit = page.getByRole("link", { name: /M\. Abdellahi Haibelty/ });
+      await expect(credit).toHaveCount(developerUrl ? 1 : 0);
+      if (developerUrl) {
+        await expect(credit).toHaveAttribute("target", "_blank");
+        await expect(credit).toHaveAttribute("rel", "noopener");
+      }
+      await expect(page.locator("footer")).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      await expectNoAccessibilityViolations(page);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      if (process.env.CREDIT_SCREENSHOTS) {
+        await page.screenshot({
+          path: `${process.env.CREDIT_SCREENSHOTS}/${locale}-${width}-404.png`,
+        });
+      }
+    });
+  }
+}
