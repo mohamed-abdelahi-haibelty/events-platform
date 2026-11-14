@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type FileChooser, type Page } from "@playwright/test";
 
 import { deleteAssets, getAsset, uploadFixedAsset } from "../../src/lib/cloudinary/admin";
 import { signedPrivateUrl } from "../../src/lib/cloudinary/signature";
@@ -75,7 +75,23 @@ async function verifiedId(page: Page, kind: string, previous?: string) {
   return publicId;
 }
 
+/**
+ * Picks a file through the visible button. Retried until the file chooser opens, which
+ * also proves the page is hydrated (a change event before hydration would be lost).
+ */
+async function pickThroughButton(page: Page, button: ReturnType<Page["getByRole"]>, file: string) {
+  let chooser: FileChooser | undefined;
+  await expect(async () => {
+    const opened = page.waitForEvent("filechooser", { timeout: 2_000 });
+    await button.click();
+    chooser = await opened;
+  }).toPass({ timeout: 20_000 });
+  await chooser?.setFiles(file);
+}
+
 test.beforeEach(async ({ page }) => {
+  // Real uploads from loaded CI machines: longer than the 45 s verification wait.
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 360, height: 780 });
 });
 
@@ -88,9 +104,11 @@ test("a cover is resized, uploaded from a phone, verified, replaced and removed"
   await page.goto("/fr/dev/media");
   const cover = page.getByRole("group", { name: "Cover" });
 
-  await cover
-    .locator('input[type="file"]:not([capture])')
-    .setInputFiles("tests/e2e/fixtures/large-photo.jpg");
+  await pickThroughButton(
+    page,
+    cover.getByRole("button", { name: t.choose }),
+    "tests/e2e/fixtures/large-photo.jpg",
+  );
   const first = await verifiedId(page, "event_cover");
   await expect(cover.getByRole("status")).toHaveText(t.uploaded);
   const stored = await getAsset(credentials(), first, "upload");
@@ -106,9 +124,11 @@ test("a cover is resized, uploaded from a phone, verified, replaced and removed"
     .poll(() => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
     .toBeGreaterThan(0);
 
-  const chooser = page.waitForEvent("filechooser");
-  await cover.getByRole("button", { name: t.replace }).click();
-  await (await chooser).setFiles("tests/e2e/fixtures/large-photo.jpg");
+  await pickThroughButton(
+    page,
+    cover.getByRole("button", { name: t.replace }),
+    "tests/e2e/fixtures/large-photo.jpg",
+  );
   await verifiedId(page, "event_cover", first);
 
   await cover.getByRole("button", { name: t.remove }).click();
@@ -137,9 +157,11 @@ test("a transparent logo is uploaded in Arabic (RTL) and keeps an alpha format",
   await page.goto("/ar/dev/media");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const logo = page.getByRole("group", { name: "Logo" });
-  await logo
-    .locator('input[type="file"]:not([capture])')
-    .setInputFiles("tests/e2e/fixtures/logo.png");
+  await pickThroughButton(
+    page,
+    logo.getByRole("button", { name: ar.media.uploader.choose }),
+    "tests/e2e/fixtures/logo.png",
+  );
   const publicId = await verifiedId(page, "organizer_logo");
   await expect(logo.getByRole("status")).toHaveText(ar.media.uploader.uploaded);
   expect((await getAsset(credentials(), publicId, "upload"))?.format).toMatch(/^(webp|png)$/);
