@@ -178,15 +178,25 @@ keys the source never reads; see [internationalisation](i18n.md#checks).
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every PR and push to `main`. Superseded runs queue so production delivery cannot be interrupted. One `Quality gates` job installs the lockfile with pnpm caching, then runs types,
-lint/format, the translation check, unit coverage, Postgres integration, the high/critical
-dependency audit, a production build and both browser projects. It has a ten-minute
-timeout. Failed browser evidence is retained for seven days. Postgres is an isolated service container, with local trust auth. The only service
+`.github/workflows/ci.yml` runs on every PR and push to `main`. Superseded runs queue so production delivery cannot be interrupted. On a PR the checks run once, in parallel jobs:
+`Static checks and unit tests` (types, lint/format, translations, unit coverage,
+high/critical dependency audit), `Integration tests` (Postgres), `Browser tests (n/4)`
+(four Playwright shards, each with its own build, database and server, two workers) and
+the monitoring suite. `Quality gates` passes only when all of them pass. The preview
+deploys alongside them. Shared setup lives in `.github/actions/setup` (pnpm, Node, frozen
+install) and `.github/actions/browsers` (cached Playwright browsers); the Next.js build
+cache is restored between runs. `pnpm test:prepare-db` migrates and seeds the disposable
+test database (the browser server does this itself).
+
+On a push to `main`, `Reuse pull request checks` looks up the merged PR: when the merged
+commit's file tree is identical to the PR head and that head's CI run succeeded, the
+checks are not repeated and production deploys directly. Otherwise every check runs again
+first. Failed browser evidence is retained for seven days. Postgres is an isolated service container, with local trust auth. The only service
 credentials are the Cloudinary development keys (Actions and Dependabot secrets
 `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`): the media
 browser journeys upload to the `dev/` folder and delete what they create.
 Actions are pinned to commit SHAs. Dependabot groups npm and action updates weekly on
-Mondays at 06:00 UTC. Major updates of `@types/node`, `typescript` and `eslint` are ignored because each needs a planned migration; upgrade them by hand on a dedicated branch. Preview deployment checks are configured after quality gates; performance budgets remain planned. See [deployment](deployment.md).
+Mondays at 06:00 UTC. Major updates of `@types/node`, `typescript` and `eslint` are ignored because each needs a planned migration; upgrade them by hand on a dedicated branch. The preview deploys in parallel with the checks; performance budgets remain planned. See [deployment](deployment.md).
 
 ### Merge policy
 

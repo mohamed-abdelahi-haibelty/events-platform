@@ -7,11 +7,12 @@ Preview smoke is verified, including an intentional readiness failure. Productio
 
 ## Pipeline
 
-The `Quality gates` job remains the first gate on every PR and merge to `main`: types,
-lint/format, translations, unit coverage, real Postgres integration, dependency audit,
-production build and the existing mobile browser smoke tests.
+`Quality gates` (static checks, integration, sharded browser tests and monitoring, run in
+parallel) must pass on every PR. Production deploys from `main` only after them: either
+they pass on the merged commit, or `Reuse pull request checks` proves the merged files are
+identical to a PR head whose run passed.
 
-For a PR from this repository, `Preview deployment and smoke` then:
+For a PR from this repository, `Preview deployment and smoke` runs alongside the checks:
 
 1. Creates `preview/<git-branch>` from production's schema using Neon schema-only
    branching, waiting up to one minute for its schema-copy operation to finish.
