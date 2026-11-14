@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1311" height="1819" viewBox="0 0 111 154">
+<defs><pattern id="h" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#C8F169" fill-opacity="0.55"/><rect width="0.6" height="3" fill="#18181B" fill-opacity="0.35"/></pattern></defs>
+<g id="fond-a-remplacer"><rect width="111" height="154" fill="#FFFFFF"/></g>
+<g id="reperes-a-masquer" font-family="Inter, Arial, sans-serif" font-weight="700">
+<path d="M0 0H111V154H0Z M3 3V151H108V3Z" fill="#B42318" fill-opacity="0.22" fill-rule="evenodd"/>
+<rect x="3" y="3" width="105" height="148" fill="none" stroke="#B42318" stroke-width="0.35"/>
+<rect x="8" y="8" width="95" height="138" fill="none" stroke="#1D6FD1" stroke-width="0.35" stroke-dasharray="1.6 1.2"/>
+<rect x="8" y="99" width="95" height="47" rx="4" fill="url(#h)" stroke="#18181B" stroke-width="0.4"/>
+<text x="55.5" y="120.5" text-anchor="middle" font-size="3.2" fill="#18181B">ZONE RÉSERVÉE</text>
+<text x="55.5" y="125.1" text-anchor="middle" font-size="2.3" fill="#18181B">QR + nom + date + référence</text>
+<text x="55.5" y="128.7" text-anchor="middle" font-size="2" fill="#18181B" font-weight="500">95 × 47 mm · posée par l’application</text>
+<text x="10" y="12.5" font-size="2.4" fill="#1D6FD1">Zone de sécurité · 5 mm</text>
+<text x="4" y="2.1" font-size="1.6" fill="#B42318">Fond perdu 3 mm · coupe au trait rouge</text>
+<text x="10" y="17" font-size="2.2" fill="#52525B" font-weight="500">HEC Événements · gabarit carte personnalisée</text><text x="10" y="20.2" font-size="2.2" fill="#52525B" font-weight="500">Portrait A6 105 × 148 mm · 1311 × 1819 px à 300 dpi</text>
+</g></svg>

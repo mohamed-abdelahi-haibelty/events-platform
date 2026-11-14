@@ -3,6 +3,7 @@ import type * as React from "react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TopProgress } from "@/components/top-progress";
 
 /**
  * Loading placeholders shaped like the content they stand for: the same tiles, the
@@ -18,11 +19,26 @@ export async function LoadingRegion({ children }: { children: React.ReactNode })
   const t = await getTranslations("actions");
   return (
     <div aria-busy="true" className="contents">
+      <TopProgress />
       <p role="status" className="sr-only">
         {t("loading")}
       </p>
       {children}
     </div>
+  );
+}
+
+/** Email field and action within the same white form tile as the sign-in screen. */
+export function SignInSkeleton() {
+  return (
+    <LoadingRegion>
+      <PageHeaderSkeleton />
+      <Card aria-hidden className="gap-3 p-5">
+        <Skeleton className="h-4 w-24 rounded-full" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton tone="ink" className="h-12 w-full rounded-full" />
+      </Card>
+    </LoadingRegion>
   );
 }
 

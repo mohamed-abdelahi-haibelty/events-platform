@@ -227,3 +227,26 @@ non-production `E2E_TEST_MODE=1` preview bypasses the recipient allowlist, and i
 transport writes to the mailbox instead of sending mail. The daily cron also performs
 bounded authentication-code and rate-limit retention cleanup. See
 [authentication](authentication.md).
+
+## Layout and content patterns
+
+The shared layout is a 600 px table shell with 560 px content, inline colours, light
+colour-scheme metadata, localized direction on its tables and system font fallbacks.
+Rounded corners may appear square in Outlook. Header/footer images are PNGs with
+absolute URLs; all essential information remains text when images are blocked.
+
+`templates/patterns.tsx` exports `CodeContent`, `CardReminderContent`,
+`GoodNewsContent`, `ActionRequiredContent` and `BadNewsContent`. Each takes translated
+`title`, `intro`, optional `label` and child content, plus the email chrome. Use
+`EmailAction` for a table-based main action. Feature templates supply their own reason
+for delivery; future emails are not registered or sent until their feature is built.
+
+The sign-in subject begins with the grouped code. The lime hero includes a white code
+panel, followed by the sky security note and a footer explaining the request, with
+account, reminder, privacy and language links. `sendNow` supplies a UTC request time
+and recipient for rendering only: the email shows a masked address and computed expiry.
+The original payload remains unchanged. Plain text starts with the code. Integration
+tests verify subjects and text in the mailbox in French, Arabic and English.
+
+Browser previews prove HTML layout only. Gmail, Outlook and Apple Mail (light and dark)
+require reviewing received messages; those checks remain pending until recorded.

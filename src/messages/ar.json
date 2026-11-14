@@ -105,7 +105,19 @@
   "pages": {
     "about": {
       "title": "من نحن",
-      "body": "ستعرّف هذه الصفحة بالمنصة وبالفريق الذي يقف وراءها. سيُنشر محتواها قبل الإطلاق."
+      "headline": "لا تفوّت أي ملتقى",
+      "intro": "تجمع فعاليات HEC الفعاليات القادمة، بحساب واحد وتسجيل بنقرة واحدة.",
+      "participants": "المشاركون",
+      "participantsHint": "ملف واحد لكل التسجيلات",
+      "organisers": "المنظّمون",
+      "organisersHint": "نشر مجاني",
+      "sponsors": "الرعاة",
+      "sponsorsHint": "فعاليات تبحث عن الدعم",
+      "privacy": "الخصوصية",
+      "privacyHint": "لا تُباع بياناتك",
+      "agencyTitle": "من تصميم {agency}",
+      "agencyBody": "وكالة للتواصل وإدارة الفعاليات. نرافق المنظّمين في التواصل والتنظيم والرعاية.",
+      "contact": "تواصل مع الوكالة"
     },
     "contact": {
       "title": "اتصل بنا",
@@ -127,9 +139,9 @@
     "retry": "إعادة المحاولة"
   },
   "notFound": {
-    "title": "الصفحة غير موجودة",
-    "message": "هذه الصفحة غير موجودة أو لم تعد متاحة.",
-    "action": "عرض الفعاليات"
+    "title": "هذه الصفحة غير موجودة",
+    "message": "قد يكون الرابط قديمًا، أو تمت إزالة الفعالية.",
+    "action": "عرض التقويم"
   },
   "forms": {
     "offline": "أنت غير متصل بالإنترنت. إجاباتك محفوظة: أعد المحاولة عند عودة الاتصال.",
@@ -143,15 +155,22 @@
     "layout": {
       "credit": "{appName} · منصة صمّمتها {agency}",
       "reminders": "إدارة التذكيرات",
-      "privacy": "الخصوصية"
+      "privacy": "الخصوصية",
+      "account": "حسابي"
     },
     "verificationCode": {
-      "subject": "رمز الدخول إلى {appName}",
+      "subject": "{code} هو رمز دخولك إلى {appName}",
       "label": "رمز الدخول",
       "title": "رمز الدخول الخاص بك",
-      "preview": "وهو صالح لمدة {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, integer} دقائق} other {{minutes, number, integer} دقيقة}}.",
-      "intro": "مرحبًا، هذا رمزك لتسجيل الدخول إلى {appName}. وهو صالح لمدة {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, integer} دقائق} other {{minutes, number, integer} دقيقة}}.",
-      "ignore": "لم تطلب هذا الرمز؟ تجاهل هذه الرسالة ببساطة؛ لا يمكن لأي أحد الدخول بدون هذا الرمز."
+      "preview": "صالح لمدة {minutes, number, integer} دقائق. لا تشاركه مع أحد.",
+      "intro": "انسخه في التطبيق لتسجيل الدخول.",
+      "ignore": "لم تطلب شيئًا؟ تجاهل هذه الرسالة: لا يمكن لأحد الدخول إلى حسابك دون هذا الرمز.",
+      "validity": "صالح لمدة {minutes, number, integer} دقائق",
+      "expires": "حتى {time, time, emailTime}",
+      "securityTitle": "لا تشارك هذا الرمز أبدًا.",
+      "security": "لن يطلبه منك فريق HEC أبدًا، لا عبر الهاتف ولا واتساب ولا البريد.",
+      "requested": "طُلب في {date, date, emailDateTime} لـ",
+      "reason": "تصلك هذه الرسالة لأن رمز دخول طُلب لهذا العنوان."
     }
   },
   "auth": {
@@ -175,6 +194,13 @@
     "continue": "متابعة",
     "signOut": "تسجيل الخروج",
     "signOutAll": "تسجيل الخروج من جميع الأجهزة",
-    "ready": "مساحتك جاهزة."
+    "ready": "مساحتك جاهزة.",
+    "brandTitle": "حساب واحد.",
+    "brandSubtitle": "كل الفعاليات.",
+    "benefitRegistration": "تسجيل بنقرة واحدة، وملف مُعبّأ مسبقًا",
+    "benefitCard": "بطاقة دخولك، حتى دون اتصال",
+    "benefitPrivacy": "بلا كلمة مرور، ولا بيع لبياناتك",
+    "legalPrefix": "بالمتابعة، أنت توافق على",
+    "legalJoin": "و"
   }
 }

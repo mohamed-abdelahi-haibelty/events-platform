@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon, MailIcon } from "lucide-react";
 import { useFormatter, useLocale } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
@@ -43,6 +44,7 @@ export function SignInForm({
   const [token, setToken] = useState("");
   const [challenge, setChallenge] = useState(0);
   const [remaining, setRemaining] = useState(0);
+  const [digits, setDigits] = useState("");
   const started = useRef(false);
   useEffect(() => {
     if (!remaining) return;
@@ -73,7 +75,7 @@ export function SignInForm({
     <div className="flex flex-col gap-3">
       <form
         {...request.formProps}
-        className="flex flex-col gap-3 rounded-md bg-card p-4"
+        className="flex flex-col gap-3 rounded-lg bg-card p-5"
         onFocus={() => {
           if (!started.current) {
             track("sign_in_started", { locale });
@@ -103,6 +105,7 @@ export function SignInForm({
           disabled={request.pending || remaining > 0 || !token}
           size="md"
         >
+          <MailIcon aria-hidden />
           {request.pending
             ? labels.sending
             : email
@@ -113,27 +116,44 @@ export function SignInForm({
         </Button>
       </form>
       {email ? (
-        <form {...verify.formProps} className="flex flex-col gap-3 rounded-md bg-card p-4">
+        <form {...verify.formProps} className="flex flex-col gap-3 rounded-lg bg-card p-5">
           <h2 className="font-display text-h3 font-extrabold">{labels.codeTitle}</h2>
           <p className="text-small text-muted-foreground">{labels.sent}</p>
           <input type="hidden" name="email" value={email} />
           <input type="hidden" name="next" value={next} />
-          <label {...verify.labelProps("code")} className="text-small font-semibold">
+          <label {...verify.labelProps("code")} className="sr-only">
             {labels.code}
           </label>
-          <Input
-            {...verify.controlProps("code")}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
+          <div
+            className="relative rounded-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
             dir="ltr"
-            className="text-center font-display text-h2 tracking-widest"
-          />
+          >
+            <div aria-hidden="true" className="grid grid-cols-6 gap-2">
+              {Array.from({ length: 6 }, (_, index) => (
+                <span
+                  key={index}
+                  className={`flex h-16 items-center justify-center rounded-sm bg-input font-display text-h1 ${digits[index] ? "ring-2 ring-primary ring-inset" : ""}`}
+                >
+                  {digits[index]}
+                </span>
+              ))}
+            </div>
+            <Input
+              {...verify.controlProps("code")}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              dir="ltr"
+              onChange={(event) => setDigits(event.target.value)}
+              className="absolute inset-0 h-full opacity-0"
+            />
+          </div>
           <p {...verify.errorProps("code")} className="text-small text-destructive">
             {verify.fieldError("code")}
           </p>
           <FormAlert message={verify.formError} />
           <Button {...verify.submitProps}>
+            <CheckIcon aria-hidden />
             {verify.pending ? labels.verifying : labels.verify}
           </Button>
           <Button
@@ -142,6 +162,7 @@ export function SignInForm({
             onClick={() => {
               setEmail(undefined);
               setRemaining(0);
+              setDigits("");
             }}
           >
             {labels.changeEmail}

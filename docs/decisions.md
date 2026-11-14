@@ -288,3 +288,15 @@ a separate IP limit because internal library API calls bypass HTTP middleware.
 Successful authentication uses full navigation to clear retained code forms and router
 state. Public navigation retains its neutral account label and stays database-free.
 Organizer ownership and event grants remain fail-closed until their models exist.
+
+## Tonal loading and reusable email content
+
+Loading placeholders follow the colour and geometry of the content they replace.
+A small client component reveals route progress after 300 ms and clears its timer on
+unmount; CSS alone controls the indeterminate bar and reduced motion. The developer
+colour board derives values from the stylesheet so hex labels cannot drift.
+
+Email uses the same palette as literal inline values, checked against the stylesheet,
+because mail clients cannot resolve application CSS variables. Five table-based content
+patterns share the shell, while each template supplies its own copy and delivery reason.
+The code email exposes only a masked recipient; its plain text starts with the code.

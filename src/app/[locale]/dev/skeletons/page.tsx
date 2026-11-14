@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type * as React from "react";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
 import { PageHeader } from "@/components/page-header";
 import { MainContent } from "@/components/shell/main-content";
@@ -10,6 +12,7 @@ import {
   PageHeaderSkeleton,
   SignInRequiredSkeleton,
   TextTileSkeleton,
+  LoadingRegion,
 } from "@/components/shell/skeletons";
 import { Card } from "@/components/ui/card";
 import { serverEnv } from "@/lib/env";
@@ -46,7 +49,9 @@ function Pair({
  * end-to-end test can check that the content takes the skeleton's place exactly.
  * Not available in production.
  */
-export default async function SkeletonsPage() {
+export default async function SkeletonsPage({
+  searchParams,
+}: PageProps<"/[locale]/dev/skeletons">) {
   if (serverEnv.APP_ENV === "production") notFound();
   const tNavigation = await getTranslations("navigation");
   const tPrivacy = await getTranslations("pages.privacy");
@@ -55,6 +60,15 @@ export default async function SkeletonsPage() {
   return (
     <MainContent className="gap-8 py-6 md:gap-8">
       <h1 className="text-h1">Skeletons</h1>
+      <Suspense
+        fallback={
+          <LoadingRegion>
+            <TextTileSkeleton />
+          </LoadingRegion>
+        }
+      >
+        <SlowExample searchParams={searchParams} />
+      </Suspense>
       <Pair
         name="sign-in-required"
         skeleton={
@@ -89,4 +103,15 @@ export default async function SkeletonsPage() {
       />
     </MainContent>
   );
+}
+
+/** A bounded slow response for exercising streaming, without a new public route. */
+async function SlowExample({
+  searchParams,
+}: Pick<PageProps<"/[locale]/dev/skeletons">, "searchParams">) {
+  await connection();
+  if ((await searchParams).slow === "1") {
+    await new Promise((resolve) => setTimeout(resolve, 1800));
+  }
+  return <Card data-loaded="true">Contenu chargé</Card>;
 }

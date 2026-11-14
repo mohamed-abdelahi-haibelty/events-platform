@@ -96,7 +96,7 @@
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Desktop content max width (lg and up). */
-  --container-content: 1120px;
+  --container-content: 1280px; /* 1216px content plus 32px side gutters */
 
   /* Spacing additions; Tailwind's 4px scale stays. */
   --spacing-gutter: 12px; /* screen side padding and gap between tiles on mobile */

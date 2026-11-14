@@ -1,4 +1,4 @@
-import { TextTileSkeleton } from "@/components/shell/skeletons";
+import { SignInSkeleton } from "@/components/shell/skeletons";
 export default function Loading() {
-  return <TextTileSkeleton />;
+  return <SignInSkeleton />;
 }

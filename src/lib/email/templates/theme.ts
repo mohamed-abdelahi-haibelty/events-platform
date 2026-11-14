@@ -9,6 +9,10 @@ export const emailTheme = {
   tile: "#ffffff",
   muted: "#52525b",
   accent: "#c8f169",
+  sky: "#a9d8ff",
+  peach: "#ffc2a1",
+  line: "#e4e4e7",
+  onInk: "#d4d4d8",
   tileRadius: "24px",
   blockRadius: "18px",
   /** Web fonts are not loaded in email; these are the closest widely installed stacks. */
@@ -27,4 +31,8 @@ export const EMAIL_THEME_TOKENS = {
   tile: "--card",
   muted: "--muted-foreground",
   accent: "--accent",
+  sky: "--brand-sky",
+  peach: "--brand-peach",
+  line: "--border",
+  onInk: "--on-primary-muted",
 } as const satisfies Partial<Record<keyof typeof emailTheme, string>>;

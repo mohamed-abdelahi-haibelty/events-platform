@@ -10,8 +10,8 @@ Everything below is **Built**. The living reference is the `/fr/dev/ui` page.
 The refreshed visual specification includes a colour board, responsive references,
 loading patterns and a shared email system. Registration cards remain planned: the
 standard card uses A6 millimetre geometry; custom cards combine organiser artwork
-with a fixed information plate. Downloadable portrait and landscape templates will
-support that workflow. Template guide colours belong only in those files.
+with a fixed information plate. Downloadable portrait and landscape templates
+are served under `/brand/card-template/gabarit-carte-{portrait,paysage}.{png,svg}`. Template guide colours belong only in those files.
 
 ## Reference page
 
@@ -45,7 +45,7 @@ that uses it.
 | Radius            | `rounded-xs` 10 · `rounded-sm` 14 · `rounded-md` 16 · `rounded-lg` 20 (tile) · `rounded-xl` 24 · `rounded-full`                                                          |
 | Elevation         | `shadow-sticky` (sticky action bar), `shadow-popover` (menus, sheets, dialogs)                                                                                           |
 | Spacing           | Tailwind's 4 px scale plus `gutter` (12 px) and `tile` (16 px): `px-gutter`, `p-tile`                                                                                    |
-| Width             | `max-w-content` (1120 px desktop content)                                                                                                                                |
+| Width             | `max-w-content` (1280 px outer, 1216 px content with 32 px side gutters)                                                                                                 |
 | Motion            | `ease-out-soft`; `animate-tile-in`, `animate-nav-in`, `animate-pop`, `animate-bar-grow`, `animate-pulse-ring`, `animate-image-in`                                        |
 | Type              | `text-display` 30, `text-h1` 26, `text-h2` 20, `text-h3` 15, `text-stat` 34, `text-body` 15, `text-small` 13, `text-caption` 11; families `font-display` and `font-sans` |
 

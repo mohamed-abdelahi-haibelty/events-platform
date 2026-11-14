@@ -58,6 +58,11 @@ Domains: `events`, `registrations`, `checkin`, `organizers`, `taxonomy`, `cards`
 import another feature's `queries.ts` or `lib/`, never its components or actions. `lib`
 never imports from `features` or `app`.
 
+The visual system includes five skeleton tones, delayed route progress, a responsive
+sign-in brand panel and shared table-based email patterns. Public pages remain
+prerendered without database access. Card artwork templates are static files; card
+rendering is still planned.
+
 ## Built so far
 
 - Taxonomy: `domains`, `event_types` and `cities` with names in three languages, seeded

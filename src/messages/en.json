@@ -105,7 +105,19 @@
   "pages": {
     "about": {
       "title": "About",
-      "body": "This page will present the platform and the team behind it. Its content will be published before launch."
+      "headline": "Never miss another forum",
+      "intro": "HEC Événements brings upcoming events together, with one account and one-click registration.",
+      "participants": "Participants",
+      "participantsHint": "One profile, every registration",
+      "organisers": "Organisers",
+      "organisersHint": "Free publishing",
+      "sponsors": "Sponsors",
+      "sponsorsHint": "Events looking for support",
+      "privacy": "Privacy",
+      "privacyHint": "No data sold",
+      "agencyTitle": "Created by {agency}",
+      "agencyBody": "A communication and event management agency. We support organisers with communication, organisation and sponsorship.",
+      "contact": "Contact the agency"
     },
     "contact": {
       "title": "Contact",
@@ -127,9 +139,9 @@
     "retry": "Try again"
   },
   "notFound": {
-    "title": "Page not found",
-    "message": "This page does not exist or is no longer available.",
-    "action": "See events"
+    "title": "This page doesn’t exist",
+    "message": "The link may be old, or the event may have been removed.",
+    "action": "View the calendar"
   },
   "forms": {
     "offline": "You are offline. Your answers are kept: try again once the network is back.",
@@ -143,15 +155,22 @@
     "layout": {
       "credit": "{appName} · a platform built by {agency}",
       "reminders": "Manage my reminders",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "account": "My account"
     },
     "verificationCode": {
-      "subject": "Your {appName} sign-in code",
+      "subject": "{code} is your {appName} code",
       "label": "Sign-in code",
       "title": "Your sign-in code",
-      "preview": "It is valid for {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
-      "intro": "Hello, here is your code to sign in to {appName}. It is valid for {minutes, plural, one {{minutes, number, integer} minute} other {{minutes, number, integer} minutes}}.",
-      "ignore": "Didn’t ask for this? Just ignore this email; nobody can sign in without this code."
+      "preview": "Valid for {minutes, number, integer} minutes. Don’t share it with anyone.",
+      "intro": "Copy it into the app to sign in.",
+      "ignore": "Didn’t ask for this? Just ignore this email: nobody can sign in to your account without this code.",
+      "validity": "Valid for {minutes, number, integer} minutes",
+      "expires": "until {time, time, emailTime}",
+      "securityTitle": "Never share this code.",
+      "security": "The HEC team will never ask for it by phone, WhatsApp or email.",
+      "requested": "Requested on {date, date, emailDateTime} for",
+      "reason": "You received this email because a sign-in code was requested for this address."
     }
   },
   "auth": {
@@ -175,6 +194,13 @@
     "continue": "Continue",
     "signOut": "Sign out",
     "signOutAll": "Sign out everywhere",
-    "ready": "Your workspace is ready."
+    "ready": "Your workspace is ready.",
+    "brandTitle": "One account.",
+    "brandSubtitle": "Every event.",
+    "benefitRegistration": "One-click registration, prefilled profile",
+    "benefitCard": "Your entry card, even offline",
+    "benefitPrivacy": "No password, no data sold",
+    "legalPrefix": "By continuing, you accept the",
+    "legalJoin": "and the"
   }
 }

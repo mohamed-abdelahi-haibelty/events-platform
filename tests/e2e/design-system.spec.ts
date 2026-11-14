@@ -4,6 +4,13 @@ import { expectNoAccessibilityViolations } from "./helpers/axe";
 
 const REFERENCE_PAGE = { fr: "/fr/dev/ui", ar: "/ar/dev/ui" } as const;
 const ARABIC_FONT_FILE = /thmanyah/i;
+const SKELETON_COLOURS = {
+  card: ["rgb(230, 229, 223)", "rgb(247, 247, 244)"],
+  ink: ["rgb(42, 42, 47)", "rgb(58, 58, 64)"],
+  lime: ["rgb(211, 239, 143)", "rgb(238, 251, 208)"],
+  peach: ["rgb(255, 213, 190)", "rgb(255, 231, 218)"],
+  sky: ["rgb(199, 229, 255)", "rgb(223, 240, 255)"],
+};
 
 /** Records every font file the page requests. */
 function trackFontRequests(page: Page) {
@@ -62,7 +69,7 @@ for (const locale of ["fr", "ar"] as const) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await openReferencePage(page, locale);
     const samples = page.locator('section[aria-label="Chargement"] [data-slot="skeleton"]');
-    for (const tone of ["card", "ink", "lime", "peach", "sky"]) {
+    for (const tone of ["card", "ink", "lime", "peach", "sky"] as const) {
       const skeleton = page
         .locator(`section[aria-label="Chargement"] [data-slot="skeleton"][data-tone="${tone}"]`)
         .first();
@@ -73,6 +80,10 @@ for (const locale of ["fr", "ar"] as const) {
         locale === "ar" ? "reverse" : "normal",
       );
       await expect(skeleton).toHaveCSS("background-size", "200% 100%");
+      const background = await skeleton.evaluate(
+        (element) => getComputedStyle(element).backgroundImage,
+      );
+      for (const colour of SKELETON_COLOURS[tone]) expect(background).toContain(colour);
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(samples.first()).toHaveCSS("animation-name", "none");
@@ -100,4 +111,33 @@ test("top progress waits 300 ms and cleans up when loading ends", async ({ page 
   await page.getByRole("button", { name: "Masquer la progression" }).click();
   await page.clock.runFor(500);
   await expect(bar).toHaveCount(0);
+});
+
+test("a slow streamed route shows progress and skeletons before content", async ({ page }) => {
+  await openReferencePage(page, "fr");
+  // Add request latency, disable the browser's HTTP cache, and keep streaming intact.
+  await page.route("**/dev/skeletons?slow=1*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await route.continue();
+  });
+  await page.getByRole("link", { name: "Tester une route lente" }).click();
+  await expect(page.locator('[aria-busy="true"] [data-slot="skeleton"]').first()).toBeVisible();
+  await expect(page.locator('[data-slot="top-progress"]')).toBeVisible();
+  await expect(page.locator('[data-loaded="true"]')).toBeVisible();
+  await expect(page.locator('[data-slot="top-progress"]')).toHaveCount(0);
+});
+
+test("all downloadable card templates are served", async ({ request }) => {
+  for (const direction of ["portrait", "paysage"]) {
+    for (const format of ["png", "svg"]) {
+      const response = await request.get(
+        `/brand/card-template/gabarit-carte-${direction}.${format}`,
+      );
+      expect(response.ok()).toBe(true);
+      expect(response.headers()["content-type"]).toContain(
+        format === "png" ? "image/png" : "image/svg+xml",
+      );
+      expect((await response.body()).length).toBeGreaterThan(1000);
+    }
+  }
 });

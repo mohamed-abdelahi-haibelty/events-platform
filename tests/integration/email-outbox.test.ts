@@ -264,11 +264,23 @@ describe("sendNow and the test mailbox", () => {
     expect(captured).toMatchObject({
       toAddress: "person@example.test",
       template: "verification-code",
-      subject: "Votre code de connexion à HEC Événements",
+      subject: "482 913 est votre code HEC Événements",
       payload: code,
     });
     expect(captured?.textBody).toContain("482 913");
   });
+  for (const locale of ["fr", "ar", "en"] as const) {
+    test(`captures the localized code subject and body in the mailbox (${locale})`, async () => {
+      expect(
+        await sendNow("verification-code", "person@example.test", code, locale, { now }),
+      ).toEqual({ status: "sent" });
+      const [captured] = await database.db.select().from(testMailbox);
+      expect(captured?.subject).toContain("482 913");
+      expect(captured?.textBody).toContain("482 913");
+      expect(captured?.textBody.trimStart().startsWith("482 913")).toBe(true);
+      expect(captured?.textBody).not.toMatch(/[٠-٩]/);
+    });
+  }
 });
 
 describe("logs", () => {

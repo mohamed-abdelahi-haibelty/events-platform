@@ -8,6 +8,7 @@ import { TopProgress } from "@/components/top-progress";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "@/lib/i18n/navigation";
 
 export function LoadingPatterns() {
   const [progress, setProgress] = useState(false);
@@ -24,6 +25,13 @@ export function LoadingPatterns() {
         ))}
       </div>
       <Card>
+        <Link
+          prefetch={false}
+          href={{ pathname: "/dev/skeletons", query: { slow: "1" } }}
+          className="underline"
+        >
+          Tester une route lente
+        </Link>
         <Button variant="secondary" onClick={() => setProgress((value) => !value)}>
           {progress ? "Masquer la progression" : "Afficher la progression"}
         </Button>
