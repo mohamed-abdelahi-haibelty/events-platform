@@ -16,7 +16,7 @@ export const saveProfileAction = createSafeAction({
   name: "profile.save",
   schema: profileSchema,
   guard: requireUser,
-  async handler(input, { userId, locale }) {
+  async handler(input, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
     const { db } = await import("@/db");
     const result = await db.transaction(async (tx) => {
@@ -42,7 +42,6 @@ export const saveProfileAction = createSafeAction({
           ...input,
           name: `${input.firstName} ${input.lastName}`,
           profileCompletedAt: current.completed ?? new Date(),
-          ...(current.completed ? {} : { locale }),
         })
         .where(eq(user.id, userId));
       return ok({ firstCompletion: !current.completed });

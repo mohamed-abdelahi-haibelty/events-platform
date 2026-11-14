@@ -8,7 +8,7 @@ import { expectNoAccessibilityViolations } from "./helpers/axe";
 for (const locale of ["fr", "ar"] as const) {
   test(`profile onboarding, private interests and editing in ${locale}`, async ({ page }) => {
     test.setTimeout(90_000);
-    await authenticate(page);
+    await authenticate(page, "user", locale);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     const welcome = locale === "fr" ? "bienvenue" : "welcome";

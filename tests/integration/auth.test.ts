@@ -110,7 +110,7 @@ test("email change requires a fresh code bound to the caller and new address", a
   ).rejects.toBeDefined();
 });
 
-test("authentication emails use a completed account's saved locale", async () => {
+test("authentication emails use an incomplete account's saved locale", async () => {
   const locales: string[] = [];
   const localized = createAuth(database.db, {
     secret: "integration-auth-secret-with-at-least-32-characters",
@@ -122,13 +122,25 @@ test("authentication emails use a completed account's saved locale", async () =>
   await send();
   const signedIn = await signIn();
   const { user } = await import("@/db/schema/auth");
-  await database.db
-    .update(user)
-    .set({ locale: "ar", profileCompletedAt: new Date() })
-    .where(eq(user.id, signedIn.user.id));
+  await database.db.update(user).set({ locale: "ar" }).where(eq(user.id, signedIn.user.id));
   await localized.api.sendVerificationOTP({
     body: { email, type: "sign-in" },
     headers: new Headers({ "x-auth-locale": "en" }),
   });
   expect(locales).toEqual(["ar"]);
+});
+
+test("sign-up records the initial language in the account", async () => {
+  await send();
+  const created = await auth.api.signInEmailOTP({
+    body: { email, otp: delivered.get(email) ?? "" },
+    headers: new Headers({ "x-auth-locale": "ar" }),
+  });
+  const { user } = await import("@/db/schema/auth");
+  const [stored] = await database.db
+    .select({ locale: user.locale })
+    .from(user)
+    .where(eq(user.id, created.user.id))
+    .limit(1);
+  expect(stored?.locale).toBe("ar");
 });

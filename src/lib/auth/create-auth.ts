@@ -46,6 +46,21 @@ export function createAuth(db: Database, options: AuthOptions) {
         profileCompletedAt: { type: "date", required: false, input: false },
       },
     },
+    databaseHooks: {
+      user: {
+        create: {
+          async before(data, context) {
+            const requested = context?.headers?.get("x-auth-locale");
+            return {
+              data: {
+                ...data,
+                locale: LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE,
+              },
+            };
+          },
+        },
+      },
+    },
     session: {
       expiresIn: AUTH.sessionSeconds,
       updateAge: AUTH.sessionUpdateSeconds,
@@ -80,13 +95,12 @@ export function createAuth(db: Database, options: AuthOptions) {
         async sendVerificationOTP({ email, otp }, ctx) {
           const requested = ctx?.headers?.get("x-auth-locale");
           const [recipient] = await db
-            .select({ locale: user.locale, completed: user.profileCompletedAt })
+            .select({ locale: user.locale })
             .from(user)
             .where(eq(user.email, email))
             .limit(1);
-          const locale = recipient?.completed
-            ? recipient.locale
-            : (LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE);
+          const locale =
+            recipient?.locale ?? LOCALES.find((value) => value === requested) ?? DEFAULT_LOCALE;
           await options.sendCode(email, otp, locale);
         },
       }),

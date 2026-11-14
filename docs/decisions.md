@@ -349,7 +349,7 @@ active, unmerged city inside the transaction rather than hand-editing the genera
 schema. Taxonomy merging must repoint those references. Birth dates are ISO calendar
 strings to avoid timezone shifts. Phone validation uses the small metadata build of
 libphonenumber-js 1.12.31; number-type detection and phone verification are unnecessary.
-The dependency reaches account forms only, keeping public-page JavaScript unchanged.
+The dependency reaches account forms only, avoiding phone-parser overhead on public pages.
 
 Interests use a private join table with a composite key. The user-row lock serializes
 set replacement even when the previous set is empty, and a failed insert rolls back

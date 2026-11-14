@@ -13,8 +13,8 @@ and three attempts. Codes are hashed in the verification table, single-use and s
 immediately through `sendNow`. New or incomplete accounts complete a profile and then
 choose optional private interests before returning to their destination. Completed
 accounts go directly to their destination. See [profiles](profile.md) for onboarding,
-preferences, email changes and validation. Authentication emails for completed
-accounts use the saved language. Requests return the
+preferences, email changes and validation. Authentication emails use the saved account language, including before profile
+completion. Sign-up records the initial language. Requests return the
 same result for new and existing addresses. Provider failures return `EMAIL_DELAYED`.
 
 Code entry uses six borderless boxes driven by one accessible text input. The active

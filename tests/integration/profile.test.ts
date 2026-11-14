@@ -78,7 +78,7 @@ test("profile writes and reads use only the caller; payload identity/email/role 
   expect(rows.find((row) => row.id === actor.userId)).toMatchObject({
     firstName: "Sara",
     phone: "+22222123456",
-    locale: "ar",
+    locale: "fr",
     role: null,
   });
   expect(await queries.getOwnProfile()).toMatchObject({
@@ -178,7 +178,8 @@ test("preferences update only the caller and profile edits preserve the saved la
       .from(user)
       .where(eq(user.id, otherId)),
   ).toEqual([{ locale: "fr", reminders: true }]);
-  await actions.saveProfileAction(profile, "ar");
+  await actions.saveProfileAction(profile, "en");
+  expect((await queries.getOwnProfile())?.locale).toBe("ar");
   await actions.savePreferencesAction({ locale: "en", remindersEnabled: true }, "ar");
   await actions.saveProfileAction({ ...profile, firstName: "Amina" }, "ar");
   expect((await queries.getOwnProfile())?.locale).toBe("en");

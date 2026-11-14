@@ -43,8 +43,8 @@ native editing and grouped-code paste; entry never submits automatically.
   locale cookie, then opens preferences in that language. Changing a viewing language
   through the ordinary switcher does not overwrite the email preference.
 
-The first profile completion records its viewing language. Later profile edits keep
-the saved preference. Authentication emails for completed profiles use the stored
+Sign-up records the initial viewing language. Profile edits always keep the saved
+preference, including before completion. Authentication emails use the stored
 language; email-change codes also use it. Future email-producing features must read
 this preference and `remindersEnabled` when selecting recipients.
 

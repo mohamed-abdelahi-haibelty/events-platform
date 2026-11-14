@@ -57,7 +57,8 @@ export const verifyCodeAction = createSafeAction({
   async handler({ email, code, next }, { locale }) {
     const { auth } = await import("@/lib/auth/server");
     const { db } = await import("@/db");
-    const requestHeaders = await headers();
+    const requestHeaders = new Headers(await headers());
+    requestHeaders.set("x-auth-locale", locale);
     if (!(await allowCodeVerification(requestHeaders))) return fail("RATE_LIMITED");
     const [existing] = await db
       .select({ id: user.id, profileCompletedAt: user.profileCompletedAt })
