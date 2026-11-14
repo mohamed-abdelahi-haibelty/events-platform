@@ -249,6 +249,9 @@ are configured. Preview branches and production migration automation are configu
 Run `pnpm test:observability` to build with synthetic monitoring configuration and
 exercise the enabled SDKs against intercepted hosts in both mobile browser engines.
 The tests verify privacy and deferred loading without needing a service account.
+The home page reads cached events at request time, so the server uses
+`TEST_DATABASE_URL`; migrate and seed it first (running `pnpm test:e2e` does both, as CI
+does in the preceding step).
 This command rebuilds `.next`; stop any running Next.js server first. For a normal
 local build afterward, use `pnpm build`. Development and test telemetry remain off
 even when local service keys are present. Provider configuration and live delivery

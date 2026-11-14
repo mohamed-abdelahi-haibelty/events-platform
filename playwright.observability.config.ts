@@ -1,4 +1,9 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+import { getTestDatabaseUrl } from "./tests/helpers/db";
+
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 export default defineConfig({
   testDir: "./tests/observability",
@@ -31,6 +36,9 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       APP_ENV: "preview",
+      // The home page reads its events (cached) at request time: point it at the
+      // disposable test database, which the browser suite migrates and seeds first.
+      DATABASE_URL: getTestDatabaseUrl(),
       SENTRY_AUTH_TOKEN: "",
       SENTRY_DSN: "",
       NEXT_PUBLIC_APP_URL: "http://localhost:3100",
