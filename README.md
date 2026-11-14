@@ -25,7 +25,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > seeded on every deployment and read through cached queries. Profile onboarding,
 > private interests, preferences and verified email changes are built; workspace
 > features remain planned. Organizer/event tables, pure rules, ownership guards and
-> development/preview catalogue fixtures are built. It serves a
+> development/preview catalogue fixtures are built. The Cloudinary media pipeline is
+> built: signed direct uploads with browser resizing, save-time verification, a fixed
+> list of delivery variants under strict transformations, `<CloudImage>`, signed private
+> document links and daily orphan cleanup; seed events have cover images. It serves a
 > placeholder home page, a designed About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
 > card rendering remains planned.
@@ -39,7 +42,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
-[event foundation](docs/events.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[event foundation](docs/events.md), [media](docs/media.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
@@ -56,6 +59,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Auth       | Better Auth 1.7.22, Drizzle adapter, email OTP, Turnstile and encrypted session cookies |
 | Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events          |
 | Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron              |
+| Media      | Cloudinary (REST API, no SDK): signed uploads, named variants, custom next/image loader |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                              |
 | Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)             |
 | Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases                      |
@@ -93,28 +97,30 @@ Application variables are declared and validated in `src/lib/env.ts`; `.env.exam
 lists them. Playwright additionally reads `BASE_URL` from the shell. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
 missing or malformed variables (names only, values are never printed).
 
-| Variable                                                 | Required               | Purpose                                                                |
-| -------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------- |
-| `APP_ENV`                                                | yes                    | `development`, `test`, `preview` or `production`                       |
-| `NEXT_PUBLIC_APP_URL`                                    | yes                    | Public base URL of the app, e.g. `http://localhost:3000`               |
-| `DATABASE_URL`                                           | for database access    | Pooled Neon URL for runtime queries; development branch locally        |
-| `DATABASE_URL_UNPOOLED`                                  | for database commands  | Direct development URL for migrations, Studio and seed                 |
-| `TEST_DATABASE_URL`                                      | for integration tests  | Loopback Postgres database ending in `_test`, without query parameters |
-| `BASE_URL`                                               | optional               | Playwright target; unset starts the local production build             |
-| `DEPLOYMENT_ENV`                                         | deployment smoke       | `preview` or `production`; checks indexing policy                      |
-| `EXPECTED_COMMIT`                                        | deployment smoke       | Full commit SHA expected from the deployed readiness endpoint          |
-| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                   | deployed error capture | Server and browser project ingestion                                   |
-| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`      | source-map upload      | Build credential and project slugs                                     |
-| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`    | deployed analytics     | Public project key and direct ingestion host                           |
-| `RESEND_API_KEY`, `EMAIL_FROM`                           | deployed email         | Send-only key and sender; leave empty locally (test mailbox)           |
-| `EMAIL_ALLOWLIST`                                        | preview email          | Comma-separated addresses a preview may email; others are suppressed   |
-| `EMAIL_DAILY_LIMIT`                                      | optional               | Daily send cap; 100 (Resend free plan) when unset                      |
-| `CRON_SECRET`                                            | deployed cron          | Bearer secret Vercel Cron sends to `/api/cron/daily`                   |
-| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                  | authentication         | Signing secret and trusted origin; preview uses `VERCEL_URL`           |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | hosted authentication  | Bot protection; real keys required in production                       |
-| `INITIAL_ADMIN_EMAIL`                                    | administrator seed     | Existing verified account to promote                                   |
-| `E2E_TEST_MODE`                                          | isolated browser tests | `1` enables the mailbox; forbidden in production                       |
-| everything else                                          | not yet                | Optional but format-checked until its service is wired up              |
+| Variable                                                               | Required               | Purpose                                                                     |
+| ---------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------- |
+| `APP_ENV`                                                              | yes                    | `development`, `test`, `preview` or `production`                            |
+| `NEXT_PUBLIC_APP_URL`                                                  | yes                    | Public base URL of the app, e.g. `http://localhost:3000`                    |
+| `DATABASE_URL`                                                         | for database access    | Pooled Neon URL for runtime queries; development branch locally             |
+| `DATABASE_URL_UNPOOLED`                                                | for database commands  | Direct development URL for migrations, Studio and seed                      |
+| `TEST_DATABASE_URL`                                                    | for integration tests  | Loopback Postgres database ending in `_test`, without query parameters      |
+| `BASE_URL`                                                             | optional               | Playwright target; unset starts the local production build                  |
+| `DEPLOYMENT_ENV`                                                       | deployment smoke       | `preview` or `production`; checks indexing policy                           |
+| `EXPECTED_COMMIT`                                                      | deployment smoke       | Full commit SHA expected from the deployed readiness endpoint               |
+| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                                 | deployed error capture | Server and browser project ingestion                                        |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`                    | source-map upload      | Build credential and project slugs                                          |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`                  | deployed analytics     | Public project key and direct ingestion host                                |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                         | deployed email         | Send-only key and sender; leave empty locally (test mailbox)                |
+| `EMAIL_ALLOWLIST`                                                      | preview email          | Comma-separated addresses a preview may email; others are suppressed        |
+| `EMAIL_DAILY_LIMIT`                                                    | optional               | Daily send cap; 100 (Resend free plan) when unset                           |
+| `CRON_SECRET`                                                          | deployed cron          | Bearer secret Vercel Cron sends to `/api/cron/daily`                        |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                | authentication         | Signing secret and trusted origin; preview uses `VERCEL_URL`                |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`               | hosted authentication  | Bot protection; real keys required in production                            |
+| `INITIAL_ADMIN_EMAIL`                                                  | administrator seed     | Existing verified account to promote                                        |
+| `E2E_TEST_MODE`                                                        | isolated browser tests | `1` enables the mailbox; forbidden in production                            |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | media                  | Server credentials (signing, verification, cleanup, scripts, browser tests) |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`                                    | media (build time)     | Cloud name used in image URLs                                               |
+| everything else                                                        | not yet                | Optional but format-checked until its service is wired up                   |
 
 - Application code reads server values through `serverEnv` and browser-safe values
   through `publicEnv`. CLI and test setup validate their explicit target URLs before connecting.
@@ -140,6 +146,8 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm db:seed-admin`      | Promote the configured verified administrator account                          |
 | `pnpm db:studio`          | Open local Drizzle Studio against the direct development URL                   |
 | `pnpm db:seed`            | Idempotent taxonomy; demo catalogue only in development/preview                |
+| `pnpm cloudinary:setup`   | Idempotent Cloudinary presets, variants, folders and seed covers               |
+| `pnpm cloudinary:usage`   | This month's Cloudinary credits against the free plan                          |
 | `pnpm test`               | Unit/component tests with v8 coverage                                          |
 | `pnpm test:integration`   | Integration tests using `TEST_DATABASE_URL`                                    |
 | `pnpm test:e2e`           | Browser journeys and smoke on mobile Chromium and WebKit                       |
@@ -169,11 +177,13 @@ src/
                        dev/ holds development-only reference pages (404 in production)
     global-error.tsx   Last-resort error page with its own small dictionary
     api/health/        Health endpoint
-    api/cron/daily/    Daily cron (secret-protected): email outbox and purge
+    api/cron/daily/    Daily cron (secret-protected): email outbox and purge, media orphans
+    api/uploads/sign/  Signed direct-upload parameters for signed-in users
   proxy.ts             Locale negotiation and redirects (pages only)
   features/<domain>/   Domain logic: queries.ts, actions.ts, schemas.ts, lib/, components/
   components/          Shared components (Logo, EventCard…); shell/ holds the layout parts
-                       (bars, header, skeletons, error views), forms/ the action-form hook;
+                       (bars, header, skeletons, error views), forms/ the action-form hook,
+                       media/ the ImageUploader and CloudImage;
                        components/ui/ holds shadcn/ui
   fonts/               Self-hosted Arabic font files (Thmanyah Sans)
   lib/                 Shared infrastructure: env.ts, config.ts, utils.ts (cn), fonts/,
@@ -183,6 +193,7 @@ src/
                        (closed event schemas, track, after-response server capture),
                        email/ (provider, outbox, budget, templates), cron/ (daily steps),
                        auth/ (email codes, sessions, Turnstile), authz/ (guards and permissions),
+                       cloudinary/ (variants, loader, signatures, verification, cleanup),
                        audit.ts and rate-limit.ts
   db/                  Server-only pool, transactions, schema helpers, migrations and seed
                        (taxonomy-seed-data.ts holds the default lists);
@@ -191,7 +202,8 @@ src/
   sw/                  Service worker
 public/brand/          Logo, celebrate logo and icon
 public/email/          Raster logo used in emails
-scripts/               Deployment helpers and the translation check
+public/og-default.jpg  Default link-preview image (1200 × 630)
+scripts/               Deployment helpers, the translation check and Cloudinary setup/usage
 tests/                 Integration (tests/integration) and end-to-end (tests/e2e) tests
 ```
 

@@ -396,3 +396,21 @@ the translation check would fail. ESLint majors must be supported by the install
 `eslint-config-next` before they are adopted. The phone validation library moved from
 libphonenumber-js 1.12.31 to 1.13.16 for refreshed numbering metadata; the existing phone
 tests cover the accepted and rejected formats.
+
+## Media pipeline: REST client, URL-level `f_auto`, production-only cleanup
+
+Cloudinary is called with `fetch` (Admin, Upload and signed download APIs), like Resend:
+the few calls needed do not justify the SDK. Delivery URLs put `f_auto` after the named
+transformation (`t_cover_card/f_auto`) because inside a named transformation the CDN
+does not vary on the browser and serves JPEG to everyone; each exact chain is allowed
+under strict transformations by the setup script. Upload presets cannot cap the incoming
+byte size, so the 5 MB limit is enforced three times: in the browser, when signing (the
+declared size) and when saving (`verifyUpload` reads the stored asset). Cloudinary's
+signature lifetime is fixed at one hour. Private documents use the signed download API
+with `expires_at`, which works on the free plan without enabling PDF delivery; the token
+URL feature is paid. Orphan cleanup runs only in production, since preview databases
+share one folder and cannot judge each other's uploads, and only for kinds whose
+referencing column exists. A non-production `/dev/media` page exercises the uploader
+until the organizer and authoring screens adopt it. The browser journeys upload real
+files to `dev/` in CI with repository secrets and delete them afterwards, rather than
+mocking the provider.
