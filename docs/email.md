@@ -124,20 +124,26 @@ disposable database. To read a code locally, open `pnpm db:studio` (or query
 ## Templates
 
 Templates live in `src/lib/email/templates/` and are table-based React Email components,
-so Gmail, Outlook and Apple Mail render them alike. The shared `EmailLayout` follows the
-design reference `email-01-code`: logo row, one white tile, centred footer with links to
-the reminder settings and the privacy page.
+for compatibility with Gmail, Outlook and Apple Mail. The shared `EmailLayout` provides
+the logo row and centred footer; each content pattern supplies its coloured tiles.
 
 - **Locales and direction:** `<html>` and `<body>` both carry `lang` and `dir` (React
   Email's `Body` defaults to `ltr`/`en`, so it must be set). Arabic reads right to left;
-  codes and other data stay left to right with `dir="ltr"` and Western digits.
+  codes and other data stay left to right with Western digits. The code has both
+  `dir="ltr"` and inline direction styling. Its groups use a nonbreaking space so they
+  remain in one numeric run even if a client removes direction markup. Arabic subjects
+  isolate the grouped code with Unicode LRI/PDI, as in the reference. Plain text starts
+  with ordinary spaced digits; copying the visible code introduces no hidden controls.
 - **Text:** every string comes from the `email.*` namespace of the catalogues, read with
   `createTranslator` and a literal namespace so `pnpm i18n:check` sees the keys.
 - **Plain text:** `renderEmail` produces the plain-text alternative from the HTML.
 - **Colours:** email clients cannot read CSS variables, so `templates/theme.ts` holds the
   token values; `theme.test.ts` fails if they drift from `src/app/globals.css`.
-- **Images:** only the logo (`public/email/logo.png`, an absolute URL on the app domain).
-  Emails stay small: no other embedded images except, later, the QR code.
+- **Images:** the logo, celebrating mascot and security/alert icons are PNGs under
+  `public/email/`, with absolute URLs on the app domain. The code and security text
+  remain readable with images blocked. Mailbox spam filtering can suppress external
+  images even when their public URLs return valid PNGs; this is separate from delivery
+  confirmation. Only a future QR code is intended as an attached image.
 
 ### Adding a template
 
@@ -250,3 +256,7 @@ tests verify subjects and text in the mailbox in French, Arabic and English.
 
 Browser previews prove HTML layout only. Gmail, Outlook and Apple Mail (light and dark)
 require reviewing received messages; those checks remain pending until recorded.
+Gmail screenshots of the French and Arabic messages exposed reversed Arabic code groups;
+the browser regression removes direction markup and checks the digits' physical order
+in Chromium and WebKit. Image URLs from those delivered messages returned valid PNGs,
+but Gmail image display still needs confirmation outside the blocked-image state.

@@ -15,7 +15,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
 > Error reports use Sentry with outbound data minimisation. Deferred PostHog analytics
 > records manual page views and sampled performance metrics. Email goes through Resend
-> with translated React Email templates (code-first subjects and a security note), an outbox with a
+> with translated React Email templates (code-first subjects, a security note and digit order
+> preserved in Arabic mail), an outbox with a
 > daily budget and priorities, and a daily cron that drains and purges it.
 > Email-code sign-in, protected areas, session revocation and audited authorization
 > helpers are built. The domain, event-type and city lists exist in three languages, are

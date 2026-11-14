@@ -305,3 +305,14 @@ The root font retains the browser default; 15 px body text is applied to the bod
 Applying that body size to the root had scaled all rem-based dimensions down by 6.25%,
 including buttons and touch targets. A browser regression checks the default button
 at 54 px in both languages.
+
+## Preserve code order when email direction markup is removed
+
+A received Arabic message showed its two code groups in reverse order despite the
+HTML carrying `dir="ltr"`. Use inline left-to-right direction and a nonbreaking space
+between groups: Unicode treats this as one numeric run even if a mail client removes
+the direction markup. Copying the displayed code remains ordinary digits and whitespace.
+Isolate the code in the Arabic subject with LRI/PDI, matching the inbox reference;
+the plain-text alternative still starts with digits separated by an ordinary space.
+A Chromium/WebKit regression strips direction attributes/styles and checks digit
+positions, so a future renderer change cannot silently reintroduce reversed groups.

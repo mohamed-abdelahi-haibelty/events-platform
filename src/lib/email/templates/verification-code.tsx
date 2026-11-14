@@ -35,7 +35,10 @@ export const verificationCodeTemplate = defineTemplate({
     };
     const dir = getDirection(locale);
     return {
-      subject: t("subject", values),
+      subject: t("subject", {
+        ...values,
+        code: locale === "ar" ? `\u2066${code}\u2069` : code,
+      }),
       textLead: code,
       element: (
         <EmailLayout chrome={shared}>
@@ -62,9 +65,13 @@ export const verificationCodeTemplate = defineTemplate({
                   letterSpacing: "0.08em",
                   textIndent: "0.08em",
                   color: emailTheme.ink,
+                  direction: "ltr",
+                  unicodeBidi: "isolate",
                 }}
               >
-                {code}
+                {/* A nonbreaking space keeps both numeric groups in one bidi run
+                    even when a mail client discards the direction markup. */}
+                {code.replace(" ", "\u00a0")}
               </Text>
               <Text
                 style={{

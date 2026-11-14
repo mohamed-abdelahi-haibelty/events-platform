@@ -13,7 +13,7 @@ describe("verification-code email", () => {
     );
     expect(email.html).toContain("Votre code de connexion");
     expect(email.html).toContain("Valable 10 minutes. Ne le partagez avec personne.");
-    expect(email.html).toMatch(/dir="ltr"[^>]*>482 913</);
+    expect(email.html).toMatch(/dir="ltr"[^>]*>482\u00a0913</);
     expect(email.html).toContain("http://localhost:3000/fr/confidentialite");
     expect(email.html).toContain("http://localhost:3000/email/logo.png");
     expect(email.text).toContain("482 913");
@@ -23,7 +23,7 @@ describe("verification-code email", () => {
 
   test("renders in Arabic, right to left, keeping the code and digits left to right", async () => {
     const email = await renderEmail("verification-code", payload, "ar");
-    expect(email.subject).toBe("482 913 هو رمز دخولك إلى فعاليات HEC");
+    expect(email.subject).toBe("\u2066482 913\u2069 هو رمز دخولك إلى فعاليات HEC");
     expect(email.html).toMatch(/<html[^>]*dir="rtl"/);
     expect(email.html).toMatch(/<html[^>]*lang="ar"/);
     expect(email.html).toMatch(/<body[^>]*dir="rtl"/);
@@ -32,7 +32,7 @@ describe("verification-code email", () => {
     expect(email.html.match(/dir="ltr"/g)).toHaveLength(1);
     expect(email.html).toContain("10 دقائق");
     expect(email.html).not.toMatch(/[٠-٩]/);
-    expect(email.html).toMatch(/dir="ltr"[^>]*>482 913</);
+    expect(email.html).toMatch(/dir="ltr"[^>]*>482\u00a0913</);
     expect(email.html).toContain("text-align:right");
     expect(email.html).toContain("http://localhost:3000/ar/privacy");
     expect(email.text).toContain("482 913");
