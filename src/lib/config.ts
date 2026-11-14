@@ -138,3 +138,6 @@ export const MEDIA = {
 
 /** Default Open Graph image (1200 × 630 JPEG, under 300 kB), served from `public/`. */
 export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";
+
+/** Default currency for free-admission search offers. */
+export const DEFAULT_CURRENCY = "MRU";

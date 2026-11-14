@@ -1,3 +1,9 @@
+import { Breadcrumbs, breadcrumbItem } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl } from "@/lib/seo/metadata";
+import { buildEvent } from "@/lib/seo/structured-data";
+import { DEFAULT_COUNTRY_CODE, DEFAULT_OG_IMAGE_PATH } from "@/lib/config";
+import { ogImageUrl, deliveryUrl } from "@/lib/cloudinary/url";
 import {
   CalendarIcon,
   CalendarPlusIcon,
@@ -212,8 +218,65 @@ export async function EventDetail({ event, locale, now }: Props) {
     </div>
   );
 
+  const navigation = await getTranslations("navigation");
+  const crumbs = [
+    breadcrumbItem(navigation("home"), "/", locale),
+    breadcrumbItem(navigation("events"), "/events", locale),
+    breadcrumbItem(
+      translation.title,
+      { pathname: "/events/[slug]", params: { slug: event.slug } },
+      locale,
+    ),
+  ];
+  const structured = buildEvent({
+    name: translation.title,
+    description: translation.description ?? translation.summary ?? translation.title,
+    url: canonical,
+    startsAt: event.startsAt,
+    endsAt: event.endsAt,
+    timezone: event.timezone,
+    status: event.status === "cancelled" ? "cancelled" : "published",
+    images: event.coverPublicId
+      ? [ogImageUrl(event.coverPublicId), deliveryUrl("cover_wide", event.coverPublicId)]
+      : [absoluteUrl(DEFAULT_OG_IMAGE_PATH)],
+    location: {
+      name: event.venueName,
+      address: event.venueAddress,
+      ...(cityName ? { city: cityName } : {}),
+      country: DEFAULT_COUNTRY_CODE,
+    },
+    ...(organizer
+      ? {
+          organizer: {
+            name: organizer.name,
+            url: absoluteUrl(
+              breadcrumbItem(
+                organizer.name,
+                { pathname: "/organizers/[slug]", params: { slug: organizer.slug } },
+                locale,
+              ).url,
+            ),
+          },
+        }
+      : {}),
+    free: event.entryType === "free",
+    availability:
+      cta.kind === "full" ||
+      cta.kind === "closed" ||
+      cta.kind === "cancelled" ||
+      cta.kind === "past"
+        ? "SoldOut"
+        : cta.kind === "not_open"
+          ? "PreOrder"
+          : "InStock",
+    registrationOpensAt: event.registrationOpensAt,
+  });
   return (
     <article className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-4">
+      <JsonLd data={structured} />
+      <div className="lg:col-span-2">
+        <Breadcrumbs items={crumbs} locale={locale} />
+      </div>
       <EventViewTracker />
       <div className="flex min-w-0 flex-col gap-2.5 lg:gap-4">
         {event.status === "cancelled" ? (

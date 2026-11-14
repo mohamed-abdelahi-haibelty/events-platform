@@ -1,3 +1,7 @@
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl } from "@/lib/seo/metadata";
+import { buildOrganization, buildWebSite } from "@/lib/seo/structured-data";
+import { APP_NAME } from "@/lib/config";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -26,6 +30,8 @@ export default async function HomePage() {
   const t = await getTranslations("home");
   return (
     <div className="grid grid-cols-2 gap-2.5 lg:gap-4">
+      <JsonLd data={buildOrganization({ name: AGENCY_NAME, url: absoluteUrl("/") })} />
+      <JsonLd data={buildWebSite({ name: APP_NAME, url: absoluteUrl("/") })} />
       <HomeEvents />
       <Card tone="green" span="full" className="gap-2 p-5 lg:col-span-1 lg:p-6">
         <h2 className="font-display text-h2">{t("organizersTitle")}</h2>

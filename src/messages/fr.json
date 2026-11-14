@@ -458,6 +458,7 @@
   },
   "seo": {
     "homeTitle": "Événements en Mauritanie",
-    "homeDescription": "Découvrez les événements, rencontres et conférences en Mauritanie. Consultez le calendrier et trouvez votre prochain événement."
+    "homeDescription": "Découvrez les événements, rencontres et conférences en Mauritanie. Consultez le calendrier et trouvez votre prochain événement.",
+    "breadcrumbs": "Fil d’Ariane"
   }
 }

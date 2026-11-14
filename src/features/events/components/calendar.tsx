@@ -1,3 +1,6 @@
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl } from "@/lib/seo/metadata";
+import { buildBreadcrumbs, buildItemList } from "@/lib/seo/structured-data";
 import { HistoryIcon, SparklesIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
@@ -284,6 +287,28 @@ async function CalendarResults({
 
   return (
     <>
+      <JsonLd
+        data={buildItemList(
+          events.map((event) => ({
+            name: event.title,
+            url: absoluteUrl(
+              getPathname({
+                locale,
+                href: { pathname: "/events/[slug]", params: { slug: event.slug } },
+              }),
+            ),
+          })),
+        )}
+      />
+      <JsonLd
+        data={buildBreadcrumbs([
+          {
+            name: (await getTranslations("navigation"))("home"),
+            url: absoluteUrl(getPathname({ locale, href: "/" })),
+          },
+          { name: t("title"), url: absoluteUrl(getPathname({ locale, href: "/events" })) },
+        ])}
+      />
       <EventList
         events={events}
         {...(filters.cursor ? { firstNewIndex: shown.length } : {})}
