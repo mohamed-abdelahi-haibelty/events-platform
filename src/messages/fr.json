@@ -275,7 +275,6 @@
   "calendar": {
     "title": "Calendrier",
     "description": "Les événements à venir, par date, ville, domaine et type.",
-    "listLabel": "Événements",
     "views": {
       "label": "Affichage",
       "all": "Tous",

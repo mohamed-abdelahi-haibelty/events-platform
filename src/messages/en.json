@@ -275,7 +275,6 @@
   "calendar": {
     "title": "Calendar",
     "description": "Upcoming events by date, city, field and type.",
-    "listLabel": "Events",
     "views": {
       "label": "View",
       "all": "All",

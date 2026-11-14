@@ -58,9 +58,9 @@ export async function Calendar({ searchParams }: Props) {
   // Request time: date presets and registration hints depend on the current instant.
   await connection();
   const now = new Date();
-  const [t, tFilters, domains, types, cities, interests] = await Promise.all([
-    getTranslations("calendar"),
-    getTranslations("calendar.filters"),
+  const t = await getTranslations("calendar");
+  const tFilters = await getTranslations("calendar.filters");
+  const [domains, types, cities, interests] = await Promise.all([
     listDomains(),
     listEventTypes(),
     listCities(),

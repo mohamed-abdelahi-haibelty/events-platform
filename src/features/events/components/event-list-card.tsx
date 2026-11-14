@@ -20,14 +20,6 @@ export function toneAt(index: number) {
   return TONES[index % TONES.length] ?? "default";
 }
 
-const HINT_KEYS = {
-  open: "open",
-  not_open: "notOpen",
-  full: "full",
-  closed: "closed",
-  external: "external",
-} as const satisfies Partial<Record<RegistrationState, string>>;
-
 type Props = {
   event: EventListItem;
   locale: Locale;
@@ -44,14 +36,22 @@ export async function EventListCard({ event, locale, now, names, tone, priority 
   const t = await getTranslations("eventCard");
   const format = getAppFormatter({ locale, timeZone: event.timezone });
   const state = getRegistrationState(event, now);
-  const hint = state in HINT_KEYS ? HINT_KEYS[state as keyof typeof HINT_KEYS] : null;
   const type = event.eventTypeId ? names.types.get(event.eventTypeId) : undefined;
   const city = event.cityId ? names.cities.get(event.cityId) : undefined;
   const priceText = event.priceText?.trim();
   const price = event.entryType === "free" ? t("free") : priceText ? priceText : t("paid");
-  const tags = [type, price, hint ? t(`registration.${hint}`) : undefined].filter(
-    (tag): tag is string => Boolean(tag),
-  );
+  // Literal keys, one per state (the catalogue check reads them).
+  const hints: Record<RegistrationState, string | undefined> = {
+    open: t("registration.open"),
+    not_open: t("registration.notOpen"),
+    full: t("registration.full"),
+    closed: t("registration.closed"),
+    external: t("registration.external"),
+    cancelled: undefined,
+    none: undefined,
+  };
+  const hint = hints[state];
+  const tags = [type, price, hint].filter((tag): tag is string => Boolean(tag));
   return (
     <EventCard
       variant="listing"
