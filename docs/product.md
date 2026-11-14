@@ -100,5 +100,6 @@ apps.
 | Email-code authentication and authorization core                              | Built   |
 | Domains, event types and cities (seeded, cached)                              | Built   |
 | Profile onboarding, private interests, preferences and verified email changes | Built   |
+| Organizer/event schema, pure rules, ownership guards and demo fixtures        | Built   |
 | Account administration UI                                                     | Planned |
 | Everything else listed on this page                                           | Planned |

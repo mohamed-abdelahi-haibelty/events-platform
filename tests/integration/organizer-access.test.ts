@@ -135,3 +135,21 @@ test("missing and malformed identifiers fail closed; owner scanning also remains
     code: "FORBIDDEN",
   });
 });
+
+test("long events page days by stable local date without dropping the tail", async () => {
+  const long = await createEvent(database.db, {
+    createdBy: actor.userId,
+    organizerId: owner.id,
+    endsAt: new Date("2027-04-20T18:00Z"),
+  });
+  const first = await eventQueries.getEventForOwner(long.id);
+  expect(first?.days).toHaveLength(100);
+  expect(first?.nextDayCursor).toBe(first?.days.at(-1)?.dayDate);
+  const second = await eventQueries.getEventForOwner(long.id, first?.nextDayCursor ?? undefined);
+  expect(second?.days.length).toBeGreaterThan(0);
+  expect((second?.days[0]?.dayDate ?? "") > (first?.nextDayCursor ?? "")).toBe(true);
+  expect(second?.nextDayCursor).toBeNull();
+  await expect(eventQueries.getEventForOwner(long.id, "invalid")).rejects.toMatchObject({
+    code: "VALIDATION_FAILED",
+  });
+});

@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from "@/lib/config";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -54,7 +55,7 @@ export const events = pgTable(
     venueAddress: text("venue_address"),
     latitude: doublePrecision("latitude"),
     longitude: doublePrecision("longitude"),
-    timezone: text("timezone").notNull().default("Africa/Nouakchott"),
+    timezone: text("timezone").notNull().default(DEFAULT_TIME_ZONE),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
     coverPublicId: text("cover_public_id"),

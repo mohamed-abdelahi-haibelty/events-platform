@@ -217,7 +217,7 @@ and default liveness need only the app variables; actual database access require
 
 ```sh
 pnpm db:migrate          # apply committed migrations to development
-pnpm db:seed             # safe to repeat; foundation marker and taxonomy lists (missing slugs only)
+pnpm db:seed             # safe to repeat; taxonomy everywhere, demo catalogue only in development/preview
 pnpm db:generate         # after a schema change; review the generated SQL
 pnpm db:studio           # local database browser; development only
 ```

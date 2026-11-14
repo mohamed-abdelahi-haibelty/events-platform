@@ -15,6 +15,7 @@ root [README](../README.md) to get the app running, then read these in order.
 | [Observability](observability.md)   | Error capture, privacy, source maps and service verification                    |
 | [Authentication](authentication.md) | Email-code flow, sessions, Turnstile, permissions, audit and administrator seed |
 | [Email](email.md)                   | Sending codes and queued email, budget, templates, cron, Resend setup           |
+| [Events and organizers](events.md)  | Schema, pure rules, ownership guards and development/preview fixtures           |
 | [Taxonomy](taxonomy.md)             | Domains, event types and cities: tables, seed, cached queries, slugs and merges |
 | [Development](development.md)       | Day-to-day workflow: branches, commits, pull requests, environments             |
 | [Deployment](deployment.md)         | Preview databases, production delivery, rollback and environment setup          |

@@ -67,6 +67,7 @@ for (const [constraint, patch] of [
 
 test("accepts unlimited free, exact capacity and paid capacity rows", async () => {
   await insertEvent();
+  await insertEvent({ slug: "منتدى-الأعمال-a12bc3" });
   await insertEvent({ capacity: 2, registeredCount: 2, entryType: "paid" });
   await insertEvent({ ctaMode: "external_link", ctaUrl: "https://example.test" });
 });
@@ -173,4 +174,49 @@ test("organizer ownership is unique and review/owner references and names are co
   await expect(
     database.db.insert(organizers).values({ ...base, slug: "second" }),
   ).rejects.toThrow();
+});
+
+test("deferred child requirements allow atomic replacement but prevent orphaning by reassignment", async () => {
+  const first = await insertEvent();
+  const second = await insertEvent();
+  await database.db.transaction(async (tx) => {
+    await tx.delete(eventTranslations).where(eq(eventTranslations.eventId, first));
+    await tx
+      .insert(eventTranslations)
+      .values({ eventId: first, locale: "en", title: "Replacement" });
+  });
+  await expect(
+    database.db
+      .update(eventTranslations)
+      .set({ eventId: second, locale: "ar" })
+      .where(eq(eventTranslations.eventId, first)),
+  ).rejects.toMatchObject({ cause: { constraint: "events_translation_required" } });
+  await expect(
+    database.db
+      .update(eventDays)
+      .set({ eventId: second, dayDate: "2026-11-21" })
+      .where(eq(eventDays.eventId, first)),
+  ).rejects.toMatchObject({ cause: { constraint: "events_day_required" } });
+});
+
+test("concurrent removal cannot commit an event with zero translations", async () => {
+  const id = await insertEvent();
+  await database.db.insert(eventTranslations).values({ eventId: id, locale: "ar", title: "مثال" });
+  const results = await Promise.allSettled(
+    ["fr", "ar"].map((locale) =>
+      database.db
+        .delete(eventTranslations)
+        .where(
+          sql`${eventTranslations.eventId} = ${id} and ${eventTranslations.locale} = ${locale}`,
+        ),
+    ),
+  );
+  expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+  expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+  expect(
+    await database.db
+      .select({ id: eventTranslations.id })
+      .from(eventTranslations)
+      .where(eq(eventTranslations.eventId, id)),
+  ).toHaveLength(1);
 });

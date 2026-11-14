@@ -24,7 +24,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > helpers are built. The domain, event-type and city lists exist in three languages, are
 > seeded on every deployment and read through cached queries. Profile onboarding,
 > private interests, preferences and verified email changes are built; workspace
-> features remain planned. It serves a
+> features remain planned. Organizer/event tables, pure rules, ownership guards and
+> development/preview catalogue fixtures are built. It serves a
 > placeholder home page, a designed About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
 > card rendering remains planned.
@@ -38,7 +39,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
-[development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[event foundation](docs/events.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
@@ -138,7 +139,7 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm db:auth-generate`   | Regenerate the library-owned authentication schema                             |
 | `pnpm db:seed-admin`      | Promote the configured verified administrator account                          |
 | `pnpm db:studio`          | Open local Drizzle Studio against the direct development URL                   |
-| `pnpm db:seed`            | Idempotent reference data (taxonomy lists); also runs on every deployment      |
+| `pnpm db:seed`            | Idempotent taxonomy; demo catalogue only in development/preview                |
 | `pnpm test`               | Unit/component tests with v8 coverage                                          |
 | `pnpm test:integration`   | Integration tests using `TEST_DATABASE_URL`                                    |
 | `pnpm test:e2e`           | Browser journeys and smoke on mobile Chromium and WebKit                       |
