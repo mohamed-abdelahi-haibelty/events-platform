@@ -11,15 +11,15 @@ Error handling itself (codes, results, safe actions, forms, logging) is in
 renders, on every page and in this order: the skip link, the offline banner, the page,
 and the toast region.
 
-| Area                          | Layout                                                                                                                                    | Pages today                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `(public)`                    | Header (mobile: logo + account button; desktop `lg`: top bar with navigation, language switcher, account), footer, participant bottom bar | Home (placeholder), about, contact, privacy policy, terms (placeholders)       |
-| `(account)`                   | Same header and bottom bar, no footer                                                                                                     | Authenticated registrations placeholder and profile with sign-out controls     |
-| `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: the same items in a start-side sidebar                                   | Authenticated dashboard and create-event placeholders                          |
-| `admin`                       | Start-side sidebar (logo, "Administration" badge, sections); stacks above the content on a phone                                          | Administrator-only dashboard placeholder                                       |
-| `scan`                        | Full screen with a back button to the organizer workspace, no bars                                                                        | Authenticated scanner placeholder                                              |
-| `[...rest]` + `not-found.tsx` | Logo row and the not-found tile                                                                                                           | Any unknown address under a locale (404)                                       |
-| `dev`                         | None (404 in production)                                                                                                                  | `/dev/ui` design system, `/dev/form` form demo, `/dev/skeletons`, `/dev/error` |
+| Area                          | Layout                                                                                                                                                                         | Pages today                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `(public)`                    | Header (mobile: logo + account button; desktop `lg`: top bar with navigation, language switcher, account), information menu, optional developer credit, participant bottom bar | Home (placeholder), about, contact, privacy policy, terms (placeholders)       |
+| `(account)`                   | Same header, information menu, optional developer credit and bottom bar                                                                                                        | Authenticated registrations placeholder and profile with sign-out controls     |
+| `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: the same items in a start-side sidebar                                                                        | Authenticated dashboard and create-event placeholders                          |
+| `admin`                       | Start-side sidebar (logo, "Administration" badge, sections); stacks above the content on a phone                                                                               | Administrator-only dashboard placeholder                                       |
+| `scan`                        | Full screen with a back button to the organizer workspace, no bars                                                                                                             | Authenticated scanner placeholder                                              |
+| `[...rest]` + `not-found.tsx` | Logo row, not-found tile and optional developer credit                                                                                                                         | Any unknown address under a locale (404)                                       |
+| `dev`                         | None (404 in production)                                                                                                                                                       | `/dev/ui` design system, `/dev/form` form demo, `/dev/skeletons`, `/dev/error` |
 
 Private layouts enforce the session; the administrator layout also checks the role.
 The `(auth)` layout holds email/code sign-in and the guarded welcome screen.
@@ -37,7 +37,7 @@ calendar is built.
 
 All in `src/components/shell/`:
 
-- `SiteHeader`, `SiteFooter`, `ParticipantBottomBar`: the participant-facing frame.
+- `SiteHeader`, `DeveloperCredit`, `ParticipantBottomBar`: the participant-facing frame.
 - `BottomBar`: the floating ink bar (68 px, radius 24, 12 px from the edges, current
   item in a lime pill), hidden from `lg`. Content above it needs 100 px bottom padding
   (`pb-25`), which the layouts apply.
@@ -63,6 +63,22 @@ with a fallback identical to the final markup.
 
 Information pages show a back icon on phones and the wordmark on desktop. The
 accessible name follows the visible variant.
+
+## Developer credit and information menu (Built)
+
+Public and account pages end with a centred 13 px credit, 24 px below the content.
+The name stays Latin in Arabic, with a lime underline and a mirrored directional arrow.
+The optional HTTPS `NEXT_PUBLIC_DEVELOPER_URL` is read at build time; empty means no
+credit. Its link opens a new tab with `rel="noopener"` and a translated accessible
+announcement. Layout padding clears the mobile bottom bar even when the credit is hidden.
+The standalone public 404 also renders the credit directly, keeping URL-reading
+navigation outside its request-time route. There is no site footer. Workspaces, sign-in/welcome, dialogs, emails and cards do not
+render this component.
+
+The header's native disclosure menu holds About, Contact, privacy and terms. Mobile
+language switching is in that menu; desktop keeps its top-bar switcher, and profile has
+its own switcher. The install guide and event pages remain planned; add their navigation
+with their implementation. No placeholder install destination is published.
 
 ## Loading states (Built)
 
@@ -119,3 +135,17 @@ French and Arabic at 360 px, desktop at 1280 px:
 
 ![Account area on desktop](images/app-shell/fr-inscriptions-1280.png)
 ![Organizer workspace on desktop](images/app-shell/fr-organizer-1280.png)
+
+## Developer credit comparisons
+
+Each board compares the reference credit area with all eight existing public/account
+pages. Existing home, contact/legal and account placeholders remain intentional; their
+full feature layouts are still planned. The standalone 404 retains its existing
+logo/home navigation rather than adding URL-reading navigation to a dynamic route. Shared French references stand in where a
+separate Arabic page reference is unavailable. The link keeps a 44 px touch target for
+accessibility while matching the specified typography and underline.
+
+![French mobile comparison](images/developer-credit/fr-360-comparison.png)
+![Arabic mobile comparison](images/developer-credit/ar-360-comparison.png)
+![French desktop comparison](images/developer-credit/fr-1280-comparison.png)
+![Arabic desktop comparison](images/developer-credit/ar-1280-comparison.png)

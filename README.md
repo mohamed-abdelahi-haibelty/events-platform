@@ -11,7 +11,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > and English, with locale-prefixed URLs, a language switcher and checked translation
 > catalogues. Every area (public, account, organizer, admin, scanner) has its layout,
 > navigation, tonal loading skeletons, delayed top progress and an error page; unknown
-> addresses get a translated 404.
+> addresses get a translated 404. Public and account pages have an optional developer
+> credit line; information links live in the header menu.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
 > Error reports use Sentry with outbound data minimisation. Deferred PostHog analytics
 > records manual page views and sampled performance metrics. Email goes through Resend
@@ -57,6 +58,11 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)             |
 | Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases                      |
 | Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot                |
+
+The optional `NEXT_PUBLIC_DEVELOPER_URL` accepts an HTTPS contact URL. Set it before
+building to display the translated developer credit on public and account pages; leave
+it empty to hide the line. The menu contains About, Contact, privacy and terms. Language
+switching is available in the header (mobile menu) and profile.
 
 ## Getting started
 

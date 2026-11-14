@@ -24,6 +24,9 @@ const httpsOrLocalUrl = z.url({ protocol: /^https?$/, error: "must be an http(s)
 export const publicEnvSchema = z
   .object({
     NEXT_PUBLIC_APP_URL: httpsOrLocalUrl,
+    NEXT_PUBLIC_DEVELOPER_URL: optional(
+      z.url({ protocol: /^https$/, error: "must be an https URL" }),
+    ),
     NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: optional(z.string().min(1)),
     NEXT_PUBLIC_QR_PUBLIC_KEYS: optional(z.string().min(1)),
     NEXT_PUBLIC_SENTRY_DSN: optional(httpsOrLocalUrl),
@@ -155,6 +158,7 @@ const isServer = typeof window === "undefined";
 // browser bundle; `process.env` cannot be enumerated in the browser.
 const publicResult = parseSource(publicEnvSchema, {
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  NEXT_PUBLIC_DEVELOPER_URL: process.env.NEXT_PUBLIC_DEVELOPER_URL,
   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
   NEXT_PUBLIC_QR_PUBLIC_KEYS: process.env.NEXT_PUBLIC_QR_PUBLIC_KEYS,
   NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,

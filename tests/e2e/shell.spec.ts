@@ -29,6 +29,12 @@ for (const [locale, paths] of Object.entries(AREA_PAGES)) {
       await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
       await expect(page.getByRole("main")).toHaveCount(1);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const credit = page.getByRole("link", { name: /M\. Abdellahi Haibelty/ });
+      if (/organizer|admin|scan/.test(path)) {
+        await expect(credit).toHaveCount(0);
+      } else {
+        await expect(credit).toHaveCount(process.env.NEXT_PUBLIC_DEVELOPER_URL ? 1 : 0);
+      }
       await expectNoAccessibilityViolations(page);
     });
   }
@@ -80,10 +86,11 @@ test("signed-out visitors are redirected to sign-in", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion");
 });
 
-test("the footer reaches the information pages; the privacy policy shows its version", async ({
+test("the header menu reaches the information pages; the privacy policy shows its version", async ({
   page,
 }) => {
   await page.goto("/fr");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page
     .getByRole("navigation", { name: "Informations" })
     .getByRole("link", { name: "Confidentialité" })

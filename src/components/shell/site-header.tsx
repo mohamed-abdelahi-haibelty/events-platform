@@ -1,4 +1,4 @@
-import { UserIcon } from "lucide-react";
+import { MenuIcon, UserIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -41,6 +41,32 @@ export async function SiteHeader() {
 
       <div className="flex items-center gap-2">
         <LanguageSwitcher className="hidden lg:block" />
+        <details className="group relative">
+          <summary
+            role="button"
+            aria-label={t("menuLabel")}
+            className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+          >
+            <MenuIcon aria-hidden className="size-5" />
+          </summary>
+          <div className="absolute end-0 z-40 mt-2 w-64 rounded-lg bg-card p-4 shadow-popover">
+            <nav aria-label={t("informationLabel")}>
+              <ul>
+                {(["about", "contact", "privacy", "terms"] as const).map((page) => (
+                  <li key={page}>
+                    <Link
+                      href={`/${page}`}
+                      className="flex min-h-11 items-center rounded-sm text-small font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      {t(page)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <LanguageSwitcher className="mt-2 lg:hidden" />
+          </div>
+        </details>
         <Link
           href="/profile"
           aria-label={t("account")}
