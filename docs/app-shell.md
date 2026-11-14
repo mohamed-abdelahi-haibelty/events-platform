@@ -13,7 +13,8 @@ and the toast region.
 
 | Area                          | Layout                                                                                                                                                                         | Pages today                                                                         |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `(public)`                    | Header (mobile: logo + account button; desktop `lg`: top bar with navigation, language switcher, account), information menu, optional developer credit, participant bottom bar | Home (placeholder), about, contact, privacy policy, terms (placeholders)            |
+| `(public)`                    | Header (mobile: logo + account button; desktop `lg`: top bar with navigation, language switcher, account), information menu, optional developer credit, participant bottom bar | About, contact, privacy policy, terms (placeholders)                                |
+| `(catalogue)`                 | The same public shell (`PublicShell`), without a route loading state so per-request content arrives in the HTML                                                                | Home, calendar                                                                      |
 | `(account)`                   | Same header, information menu, optional developer credit and bottom bar                                                                                                        | Authenticated registrations placeholder, profile, private interests and preferences |
 | `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: the same items in a start-side sidebar                                                                        | Authenticated dashboard and create-event placeholders                               |
 | `admin`                       | Start-side sidebar (logo, "Administration" badge, sections); stacks above the content on a phone                                                                               | Administrator-only dashboard placeholder                                            |
@@ -30,9 +31,8 @@ for example `/fr/inscriptions`, `/fr/profil`, `/fr/a-propos`, `/fr/confidentiali
 
 Only routes that exist are linked. Navigation items for pages that do not exist yet
 (For you, Organizers, the admin sections, notifications, search) are added with their
-pages. The exception is the calendar (`/events`, `/fr/evenements`), linked from the top
-bar and the not-found page as the design requires; it answers 404 until the public
-calendar is built.
+pages. The calendar (`/events`, `/fr/evenements`) is linked from the top bar and the
+not-found page. Event cards link to `/events/[slug]`, which the event page feature adds.
 
 ## Shell components (Built)
 
@@ -99,7 +99,7 @@ and the eventual content with request latency. It is unavailable in production.
 
 ## Error and not-found pages (Built)
 
-- `error.tsx` in `[locale]`, `(public)`, `(account)`, `organizer`, `admin` and `scan`:
+- `error.tsx` in `[locale]`, `(public)`, `(catalogue)`, `(account)`, `organizer`, `admin` and `scan`:
   keeps the area's layout, shows a calm translated message and a retry, and reports the
   error once. Their strings come from the `boundary` namespace, which the root layout's
   client provider carries (error boundaries receive no props).

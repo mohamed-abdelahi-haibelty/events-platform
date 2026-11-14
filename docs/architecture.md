@@ -30,26 +30,27 @@ Vercel functions and the database run in the same region (default: Frankfurt,
 
 ## Boundaries
 
-| Path                          | Contains                                                                                  |
-| ----------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/app/`                    | Routes only: layouts, pages, route handlers, metadata. No business rules or SQL.          |
-| `src/app/[locale]/(public)/`  | Anonymous, cacheable pages: home, calendar, event pages                                   |
-| `src/app/[locale]/(account)/` | Signed-in participant area; never cached across users                                     |
-| `src/app/[locale]/organizer/` | Organizer workspace                                                                       |
-| `src/app/[locale]/admin/`     | Administrator console                                                                     |
-| `src/app/[locale]/scan/`      | Offline-capable scanner                                                                   |
-| `src/app/[locale]/dev/`       | Development-only pages (design system, form, skeleton and error demos); 404 in production |
-| `src/app/[locale]/[...rest]/` | Unknown addresses: answers 404 with the translated not-found page                         |
-| `src/proxy.ts`                | Locale negotiation only; never a security boundary, never a database call                 |
-| `src/app/api/`                | Route handlers: auth, cron, scanner sync, uploads, webhooks, health                       |
-| `src/features/<domain>/`      | One folder per domain: `queries.ts`, `actions.ts`, `schemas.ts`, `lib/`, `components/`    |
-| `src/db/`                     | Drizzle schema, migrations, client, seed: the only place tables are defined               |
-| `src/lib/`                    | Cross-cutting infrastructure: env, config, i18n, auth, authorization, email, cache        |
-| `src/components/ui/`          | shadcn/ui generated components                                                            |
-| `src/components/`             | Shared presentational components                                                          |
-| `src/sw/`                     | Service worker and offline logic                                                          |
-| `src/messages/`               | Translation catalogues                                                                    |
-| `tests/`                      | Integration and end-to-end tests; unit tests sit beside the code                          |
+| Path                            | Contains                                                                                       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/app/`                      | Routes only: layouts, pages, route handlers, metadata. No business rules or SQL.               |
+| `src/app/[locale]/(public)/`    | Anonymous static pages (about, contact, legal) with a route loading state                      |
+| `src/app/[locale]/(catalogue)/` | Home and calendar: same public shell, rendered per request from cached reads, no loading state |
+| `src/app/[locale]/(account)/`   | Signed-in participant area; never cached across users                                          |
+| `src/app/[locale]/organizer/`   | Organizer workspace                                                                            |
+| `src/app/[locale]/admin/`       | Administrator console                                                                          |
+| `src/app/[locale]/scan/`        | Offline-capable scanner                                                                        |
+| `src/app/[locale]/dev/`         | Development-only pages (design system, form, skeleton and error demos); 404 in production      |
+| `src/app/[locale]/[...rest]/`   | Unknown addresses: answers 404 with the translated not-found page                              |
+| `src/proxy.ts`                  | Locale negotiation only; never a security boundary, never a database call                      |
+| `src/app/api/`                  | Route handlers: auth, cron, scanner sync, uploads, webhooks, health                            |
+| `src/features/<domain>/`        | One folder per domain: `queries.ts`, `actions.ts`, `schemas.ts`, `lib/`, `components/`         |
+| `src/db/`                       | Drizzle schema, migrations, client, seed: the only place tables are defined                    |
+| `src/lib/`                      | Cross-cutting infrastructure: env, config, i18n, auth, authorization, email, cache             |
+| `src/components/ui/`            | shadcn/ui generated components                                                                 |
+| `src/components/`               | Shared presentational components                                                               |
+| `src/sw/`                       | Service worker and offline logic                                                               |
+| `src/messages/`                 | Translation catalogues                                                                         |
+| `tests/`                        | Integration and end-to-end tests; unit tests sit beside the code                               |
 
 Domains: `events`, `registrations`, `checkin`, `organizers`, `taxonomy`, `cards`,
 `options`, `reports`, `support`, `privacy`, `admin`.
@@ -60,7 +61,7 @@ never imports from `features` or `app`.
 
 The visual system includes five skeleton tones, delayed route progress, a responsive
 sign-in brand panel and shared table-based email patterns. Public pages remain
-prerendered without database access. Card artwork templates are static files; card
+prerendered without database access; home and calendar render per request from cached reads. Card artwork templates are static files; card
 rendering is still planned.
 
 ## Built so far
@@ -164,7 +165,8 @@ rendering is still planned.
 Organizer/event foundations are built: constrained tables, immutable published URLs,
 actor-specific status rules, one registration-state helper, timezone-aware days and
 private ownership queries. Synthetic fixtures run only in development and preview.
-See [events and organizers](events.md). Public catalogue and authoring UI remain planned.
+See [events and organizers](events.md). The public home and calendar are built (URL
+filters, cached keyset list, "For you"); event pages and authoring UI remain planned.
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with
@@ -172,7 +174,15 @@ direct signed uploads, save-time verification of public IDs, a custom next/image
 (no Vercel image optimization), `<CloudImage>`, expiring private-document links and a
 production-only daily orphan cleanup. See [media](media.md).
 
-## Rendering and caching model (planned)
+## Rendering and caching model
+
+Built for taxonomy, the home page and the calendar. Static public pages (about, contact,
+legal) are prerendered. Home and calendar depend on the request (query string, current
+time, the reader for "For you"), so they render per request, blocking rather than
+streaming so the HTML is complete without JavaScript; their data comes from `use cache`
+reads (`events:list`, `taxonomy`). On Vercel those entries live in each instance's memory:
+a repeat visit served by a warm instance runs no query, a new instance queries once per
+cache key. A shared remote cache is a paid option (see decisions).
 
 1. Public pages are prerendered shells with cached data. Their data functions use
    `use cache` with `cacheTag` (e.g. `event:<id>`, `events:list`). An anonymous page view

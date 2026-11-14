@@ -1,6 +1,6 @@
 # Events and organizers
 
-Status: **Built foundation**. Tables, pure rules, private queries and development fixtures exist. Catalogue pages, organizer applications, editing, moderation actions and registrations remain planned.
+Status: **Built foundation and public catalogue**. Tables, pure rules, private queries, development fixtures, the home page and the public calendar (filters, "For you") exist. Event pages, organizer applications, editing, moderation actions and registrations remain planned.
 
 ## Database contract
 
@@ -36,11 +36,61 @@ The pure `can()` permission matrix accepts a server-derived ownership/status sco
 
 Use `eventTag(id)`, `eventSlugTag(slug)`, `eventsListTag()` and `organizerTag(id)` from `src/lib/cache/tags.ts` for future cache reads/invalidation. This foundation adds no cache entries or mutation endpoints.
 
+## Public catalogue (home and calendar)
+
+Routes: `src/app/[locale]/(catalogue)/page.tsx` (home) and `(catalogue)/events/page.tsx`
+(calendar, `/fr/evenements`, `/ar/events`, `/en/events`). Components live in
+`src/features/events/components/`.
+
+**URL filters.** The calendar is described entirely by its query string:
+`domain`, `type`, `city` (slugs, repeatable or comma-separated, at most 20 each),
+`date=today|this-week|this-month|custom` with `from`/`to` (`YYYY-MM-DD`; dates without a
+preset count as a custom range), `sponsors=1`, `past=1`, `view=for-you` and `cursor`.
+`parseCalendarSearchParams` (Zod) ignores anything malformed or unknown; `calendarQuery`
+writes the canonical query back. Presets are resolved with `resolveDateRange` in the
+platform time zone (`DEFAULT_TIME_ZONE`, weeks start on Monday) and compared with each
+event's own local dates; an event matches when its local start/end dates overlap the
+range, so ongoing multi-day events are included.
+
+**Cached list.** `listPublishedEvents(query, cursor, locale)` is a `use cache` function
+tagged `events:list` (`cacheLife("hours")`). Its argument is a `ListQuery` built by
+`toListQuery`: taxonomy slugs mapped to IDs, unknown slugs dropped, IDs sorted, keys in a
+fixed order, so equal filters always hit the same cache entry. It returns only the card
+columns, keyset-paginated on `(starts_at, id)` (12 per page, microsecond cursor). Only
+`published` events appear; upcoming means `ends_at >= now()`, past (`past=1`) means ended,
+newest first. `listPublishedEventsThrough` returns the cards before a cursor (bounded to
+10 pages) so a "Load more" address shows everything loaded so far plus the next page and
+lands on the first new card (`#next-events`). `countUpcomingEvents()` feeds the home
+heading. Indexes: status/start, domain/type/city with start, and a partial index for
+published sponsor-seeking events.
+
+**Rendering.** Home and calendar render per request (`instant = false`, no route loading
+state) from those cached reads, so the HTML is complete without JavaScript and a repeat
+visit served by the same instance runs no query. The filter form is a GET form; the
+`FilterSheet` island turns it into a bottom sheet on phones (`#filters` opens it without
+JavaScript too) and applies each change at once on desktop. Active filters are links that
+remove themselves. Cards show cover, title, date in the event's time zone, city, type,
+price text, sponsor badge and the registration hint from `getRegistrationState` (computed
+at request time, outside the cache). Card links point to `/events/[slug]`, which the
+event page feature builds.
+
+**For you.** `view=for-you` reads the session and `listOwnInterests()` at request time,
+then calls the same cached list with the reader's domain IDs (no user data in the key or
+the cached value). Signed out → sign-in prompt (returns to the same view); no interests →
+link to choose them.
+
+**Analytics.** `events_filtered` (filter names only) and `event_card_clicked` (source and
+position only); the analytics module loads on first use.
+
 ## Seed and test fixtures
 
 Run `pnpm db:migrate && pnpm db:seed` with development connection variables. Taxonomy and the foundation marker remain available in every environment. Synthetic catalogue insertion runs only for exact `APP_ENV=development` or `preview`; production, test, missing and unknown values exclude it.
 
 The catalogue adds two approved organizers, three synthetic accounts (including a fixture admin) and 15 published events. It covers past/today/future dates, cities/domains/types, single/multi-day ranges, free/paid entry, optional capacity, sponsor seeking, contact/no-button modes and an organizer-less external-link event. Every event has French text, with partial Arabic/English. Addresses and URLs use `example.test`; no emails are sent. Missing slugs are inserted; reruns preserve edits, dates, statuses and ownership. Existing example dates are not rolled forward on each deployment.
+
+`tests/helpers/calendar-fixtures.ts` replaces all events in the disposable browser-test
+database with a known calendar (filter matches, a draft, a past event, enough events for
+"Load more"); `scripts/start-e2e.ts` seeds it before the test server starts.
 
 `tests/helpers/factories.ts` exports `createUser`, `createOrganizer` and transactional `createEvent`, with overrides and optional translation/day children. All data is synthetic. The seed uses the same pure validation/day/slug rules; factories support isolated ownership fixtures. Integration tests run in disposable local databases and never use Neon production data.
 
