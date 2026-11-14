@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type * as React from "react";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { z } from "zod";
 
 import { PageHeader } from "@/components/page-header";
 import { MainContent } from "@/components/shell/main-content";
@@ -110,7 +111,8 @@ async function SlowExample({
   searchParams,
 }: Pick<PageProps<"/[locale]/dev/skeletons">, "searchParams">) {
   await connection();
-  if ((await searchParams).slow === "1") {
+  const query = z.object({ slow: z.literal("1").optional() }).safeParse(await searchParams);
+  if (query.success && query.data.slow === "1") {
     await new Promise((resolve) => setTimeout(resolve, 1800));
   }
   return <Card data-loaded="true">Contenu chargé</Card>;
