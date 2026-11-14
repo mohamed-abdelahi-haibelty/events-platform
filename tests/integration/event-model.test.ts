@@ -20,13 +20,13 @@ afterAll(() => database.close());
 
 function eventValues(patch: Partial<typeof events.$inferInsert> = {}) {
   return {
-    id: v7(),
     slug: `event-${v7()}`,
     createdBy: creatorId,
     sourceLabel: "Synthetic source",
     startsAt: start,
     endsAt: end,
     ...patch,
+    id: patch.id ?? v7(),
   };
 }
 async function insertEvent(patch: Partial<typeof events.$inferInsert> = {}) {
