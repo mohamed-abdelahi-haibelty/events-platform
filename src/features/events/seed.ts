@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { addDays, setHours, startOfDay } from "date-fns";
 import { TZDate } from "@date-fns/tz";
 import type { Database, Transaction } from "@/db";
@@ -6,6 +6,8 @@ import { user } from "@/db/schema/auth";
 import { organizers } from "@/db/schema/organizers";
 import { events, eventDays, eventTranslations } from "@/db/schema/events";
 import { cities, domains, eventTypes } from "@/db/schema/taxonomy";
+import { mediaFolder } from "@/lib/cloudinary/media";
+import { seedCoverId } from "@/lib/cloudinary/setup";
 import { DEFAULT_TIME_ZONE } from "@/lib/config";
 import { deriveEventDays } from "@/features/events/lib/days";
 import { generateEventSlug } from "@/features/events/lib/slug";
@@ -82,7 +84,10 @@ async function seedOrganizers(tx: Transaction) {
 
 /** Fail closed: the demo catalogue must never run on production, test or an unset environment. */
 export async function seedCatalogue(db: Database, now = new Date()) {
-  if (process.env.APP_ENV !== "development" && process.env.APP_ENV !== "preview") return;
+  const appEnv = process.env.APP_ENV;
+  if (appEnv !== "development" && appEnv !== "preview") return;
+  // Covers uploaded once per environment folder by `pnpm cloudinary:setup`.
+  const coverFolder = mediaFolder(appEnv, "event_cover");
   await db.transaction(async (tx) => {
     const ownerIds = await seedOrganizers(tx);
     const cityList = await tx
@@ -139,6 +144,7 @@ export async function seedCatalogue(db: Database, now = new Date()) {
         eventTypeId: typeList[i % typeList.length]?.id,
         cityId: cityList[i % cityList.length]?.id,
         venueName: "Lieu de démonstration",
+        coverPublicId: `${coverFolder}/${seedCoverId(i)}`,
         timezone: DEFAULT_TIME_ZONE,
         startsAt,
         endsAt,
@@ -169,7 +175,14 @@ export async function seedCatalogue(db: Database, now = new Date()) {
         .values(values)
         .onConflictDoNothing({ target: events.slug })
         .returning({ id: events.id });
-      if (!event) continue;
+      if (!event) {
+        // Catalogues seeded before covers existed get one; a chosen cover is kept.
+        await tx
+          .update(events)
+          .set({ coverPublicId: values.coverPublicId })
+          .where(and(eq(events.slug, values.slug), isNull(events.coverPublicId)));
+        continue;
+      }
       await tx
         .insert(eventTranslations)
         .values(translations.map((t) => ({ ...t, eventId: event.id })));
