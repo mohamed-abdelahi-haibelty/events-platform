@@ -141,3 +141,6 @@ export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";
 
 /** Default currency for free-admission search offers. */
 export const DEFAULT_CURRENCY = "MRU";
+
+/** One sitemap stays under 50,000 localized URLs; fail closed before needing shards. */
+export const SEO = { maxEvents: 5000, maxOrganizers: 5000 } as const;

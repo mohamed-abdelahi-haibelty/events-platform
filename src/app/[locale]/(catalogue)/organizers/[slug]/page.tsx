@@ -19,7 +19,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/organizers/[slug]">): Promise<Metadata> {
   const organizer = await readOrganizer(params);
-  if (!organizer) return { robots: { index: false } };
+  if (!organizer) notFound();
   return buildMetadata({
     title: organizer.name,
     description: organizer.description ?? organizer.name,

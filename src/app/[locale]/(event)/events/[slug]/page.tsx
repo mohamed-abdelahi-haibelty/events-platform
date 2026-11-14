@@ -24,7 +24,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/events/[slug]">): Promise<Metadata> {
   const event = await readEvent(params);
-  if (!event) return { robots: { index: false } };
+  if (!event) notFound();
   return buildMetadata({
     title: event.translation.title,
     description:

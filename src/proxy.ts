@@ -17,10 +17,14 @@ export default function proxy(request: NextRequest) {
   ) {
     const url = new URL(`/${locale}${routing.pathnames["/sign-in"][locale]}`, request.url);
     url.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
-    return NextResponse.redirect(url);
+    const response = NextResponse.redirect(url);
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
   }
   const response = localize(new NextRequest(request, { headers: requestHeaders }));
   if (locale) response.headers.set("Cache-Control", "private, no-store");
+  if (locale || /\/(sign-in|connexion|dev|cards)(\/|$)/.test(request.nextUrl.pathname))
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 export const config = {

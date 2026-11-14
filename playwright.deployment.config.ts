@@ -17,7 +17,11 @@ if (!environment.success) {
 
 export default defineConfig(smoke, {
   testDir: "./tests",
-  testMatch: ["e2e/smoke.spec.ts", "deployment/*.spec.ts"],
+  testMatch: [
+    "e2e/smoke.spec.ts",
+    ...(environment.data.DEPLOYMENT_ENV === "preview" ? ["e2e/seo.spec.ts"] : []),
+    "deployment/*.spec.ts",
+  ],
   webServer: [],
   use: { baseURL: environment.data.BASE_URL },
 });

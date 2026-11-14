@@ -1,5 +1,5 @@
 import { parseCalendarSearchParams } from "@/features/events/lib/calendar-filters";
-import { resolveCalendarCanonical } from "@/features/events/lib/seo-canonical";
+import { landingPath, resolveCalendarCanonical } from "@/features/events/lib/seo-canonical";
 import { getLanding } from "@/features/events/landing";
 import { connection } from "next/server";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -34,7 +34,10 @@ export async function generateMetadata({
     if (!data) {
       resolved.path = "/events";
       resolved.noindex = true;
-    } else if (data.page.items.length === 0) resolved.noindex = true;
+    } else {
+      resolved.path = landingPath(kind, data.slug);
+      if (data.page.items.length === 0) resolved.noindex = true;
+    }
   }
   return buildMetadata({
     title: t("title"),

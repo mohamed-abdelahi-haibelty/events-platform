@@ -27,3 +27,8 @@ export function organizerTag(id: string) {
 export function organizerSlugTag(slug: string) {
   return `organizer-slug:${slug}`;
 }
+
+/** Public organizer index, including the sitemap. Approval/name edits invalidate it. */
+export function organizersListTag() {
+  return "organizers:list";
+}

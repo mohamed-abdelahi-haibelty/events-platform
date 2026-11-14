@@ -1,4 +1,5 @@
 import "server-only";
+import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { eventsListTag, taxonomyTag } from "@/lib/cache/tags";
@@ -51,7 +52,7 @@ export async function landingMetadata(
   day: string,
 ) {
   const data = await getLanding(kind, slug, locale, day);
-  if (!data) return { robots: { index: false, follow: true } };
+  if (!data) notFound();
   const t = await getTranslations({ locale, namespace: "seo" });
   return buildMetadata({
     title: t(`${kind}Title`, { name: data.name }),
