@@ -256,7 +256,6 @@ tests verify subjects and text in the mailbox in French, Arabic and English.
 
 Browser previews prove HTML layout only. Gmail, Outlook and Apple Mail (light and dark)
 require reviewing received messages; those checks remain pending until recorded.
-Gmail screenshots of the French and Arabic messages exposed reversed Arabic code groups;
-the browser regression removes direction markup and checks the digits' physical order
-in Chromium and WebKit. Image URLs from those delivered messages returned valid PNGs,
-but Gmail image display still needs confirmation outside the blocked-image state.
+The browser regression removes direction markup and checks the digits' physical order
+in Chromium and WebKit. Public-image availability and mailbox image blocking are
+separate checks: enable external-image display before comparing the complete design.
