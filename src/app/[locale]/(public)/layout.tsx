@@ -1,3 +1,4 @@
+import { DeveloperCredit } from "@/components/shell/developer-credit";
 import { MainContent } from "@/components/shell/main-content";
 import { ParticipantBottomBar } from "@/components/shell/participant-bottom-bar";
 import { SiteHeader } from "@/components/shell/site-header";
@@ -7,7 +8,10 @@ export default function PublicLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <>
       <SiteHeader />
-      <MainContent className="pb-25 lg:pb-8">{children}</MainContent>
+      <MainContent>{children}</MainContent>
+      <div className="pb-25 lg:pb-8">
+        <DeveloperCredit />
+      </div>
       <ParticipantBottomBar />
     </>
   );

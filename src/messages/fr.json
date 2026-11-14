@@ -210,5 +210,10 @@
     "legalPrefix": "En continuant, vous acceptez les",
     "legalJoin": "et la",
     "desktopIntro": "Recevez un code à 6 chiffres par email."
+  },
+  "developerCredit": {
+    "prefix": "Conçu et développé par",
+    "name": "M. Abdellahi Haibelty",
+    "label": "Conçu et développé par {name} (s’ouvre dans un nouvel onglet)"
   }
 }

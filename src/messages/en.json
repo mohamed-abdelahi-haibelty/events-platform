@@ -210,5 +210,10 @@
     "legalPrefix": "By continuing, you accept the",
     "legalJoin": "and the",
     "desktopIntro": "Receive a 6-digit code by email."
+  },
+  "developerCredit": {
+    "prefix": "Designed & built by",
+    "name": "M. Abdellahi Haibelty",
+    "label": "Designed & built by {name} (opens in a new tab)"
   }
 }

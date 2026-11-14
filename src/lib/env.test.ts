@@ -56,3 +56,17 @@ test("numeric E2E flag is supported and forbidden in production", () => {
     "must never be enabled in production",
   );
 });
+
+test("developer credit accepts HTTPS, hides on empty, and rejects unsafe protocols", () => {
+  const base = { NEXT_PUBLIC_APP_URL: "https://example.com" };
+  expect(
+    parsePublicEnv({ ...base, NEXT_PUBLIC_DEVELOPER_URL: "" }).NEXT_PUBLIC_DEVELOPER_URL,
+  ).toBeUndefined();
+  expect(
+    parsePublicEnv({ ...base, NEXT_PUBLIC_DEVELOPER_URL: "https://developer.example.com" })
+      .NEXT_PUBLIC_DEVELOPER_URL,
+  ).toBe("https://developer.example.com");
+  for (const url of ["javascript:alert(1)", "http://developer.example.com", "not-a-url"]) {
+    expect(() => parsePublicEnv({ ...base, NEXT_PUBLIC_DEVELOPER_URL: url })).toThrow(EnvError);
+  }
+});

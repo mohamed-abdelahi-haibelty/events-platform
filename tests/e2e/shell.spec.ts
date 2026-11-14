@@ -29,6 +29,12 @@ for (const [locale, paths] of Object.entries(AREA_PAGES)) {
       await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
       await expect(page.getByRole("main")).toHaveCount(1);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const credit = page.getByRole("link", { name: /M\. Abdellahi Haibelty/ });
+      if (/organizer|admin|scan/.test(path)) {
+        await expect(credit).toHaveCount(0);
+      } else {
+        await expect(credit).toHaveCount(process.env.NEXT_PUBLIC_DEVELOPER_URL ? 1 : 0);
+      }
       await expectNoAccessibilityViolations(page);
     });
   }

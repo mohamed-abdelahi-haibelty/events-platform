@@ -210,5 +210,10 @@
     "legalPrefix": "بالمتابعة، أنت توافق على",
     "legalJoin": "و",
     "desktopIntro": "يصلك رمز من 6 أرقام عبر البريد الإلكتروني."
+  },
+  "developerCredit": {
+    "prefix": "تصميم وتطوير",
+    "name": "M. Abdellahi Haibelty",
+    "label": "تصميم وتطوير {name} (يفتح في علامة تبويب جديدة)"
   }
 }

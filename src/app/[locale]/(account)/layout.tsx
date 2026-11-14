@@ -1,3 +1,4 @@
+import { DeveloperCredit } from "@/components/shell/developer-credit";
 import { Suspense } from "react";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
@@ -10,7 +11,7 @@ export default function AccountLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <>
       <SiteHeader />
-      <MainContent className="pb-25 lg:pb-8">
+      <MainContent>
         <Suspense
           fallback={
             <LoadingRegion>
@@ -21,6 +22,9 @@ export default function AccountLayout({ children }: LayoutProps<"/[locale]">) {
           <AreaGuard>{children}</AreaGuard>
         </Suspense>
       </MainContent>
+      <div className="pb-25 lg:pb-8">
+        <DeveloperCredit />
+      </div>
       <ParticipantBottomBar />
     </>
   );
