@@ -130,14 +130,12 @@ export async function seedCalendarFixtures<Schema extends Record<string, unknown
       await tx
         .insert(eventTranslations)
         .values({ eventId: row.id, locale: "fr", title: fixture.title });
-      await tx
-        .insert(eventDays)
-        .values(
-          deriveEventDays(startsAt, endsAt, DEFAULT_TIME_ZONE).map((day) => ({
-            ...day,
-            eventId: row.id,
-          })),
-        );
+      await tx.insert(eventDays).values(
+        deriveEventDays(startsAt, endsAt, DEFAULT_TIME_ZONE).map((day) => ({
+          ...day,
+          eventId: row.id,
+        })),
+      );
     });
   }
 }
