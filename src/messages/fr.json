@@ -154,6 +154,26 @@
     "offline": "Vous êtes hors connexion. Vos réponses sont conservées : réessayez dès que le réseau revient.",
     "unreachable": "Le serveur ne répond pas. Vos réponses sont conservées : réessayez dans un instant."
   },
+  "media": {
+    "uploader": {
+      "choose": "Choisir une image",
+      "camera": "Prendre une photo",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "cancel": "Annuler",
+      "retry": "Réessayer",
+      "hint": "JPEG, PNG ou WebP, {maxMegabytes} Mo maximum.",
+      "preparing": "Préparation de l'image…",
+      "uploading": "Envoi en cours : {percent} %",
+      "progressLabel": "Progression de l'envoi",
+      "uploaded": "Image envoyée.",
+      "removed": "Image retirée.",
+      "cancelled": "Envoi annulé.",
+      "networkFailed": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez.",
+      "previewAlt": "Aperçu de l'image envoyée",
+      "empty": "Aucune image"
+    }
+  },
   "offline": {
     "title": "Hors connexion",
     "message": "Pas de réseau pour le moment. Tout revient dès que la connexion est rétablie."

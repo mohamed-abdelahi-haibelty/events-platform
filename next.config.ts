@@ -8,6 +8,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 // with a readable message when one is missing or malformed.
 import { requireAuthEnv } from "./src/lib/auth/deployment-env";
 import { publicEnv, serverEnv } from "./src/lib/env";
+import { IMAGE_WIDTHS } from "./src/lib/cloudinary/variants";
 import { requireMonitoringEnv } from "./src/lib/observability/deployment-env";
 import { uploadSourceMaps } from "./src/lib/observability/source-maps";
 
@@ -34,6 +35,15 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   agentRules: false,
+  // Every image goes through Cloudinary's fixed variants; Vercel image optimization is
+  // never used. Only the variant widths can be requested.
+  images: {
+    loader: "custom",
+    loaderFile: "./src/lib/cloudinary/loader.ts",
+    deviceSizes: [...IMAGE_WIDTHS.deviceSizes],
+    imageSizes: [...IMAGE_WIDTHS.imageSizes],
+    qualities: [75],
+  },
   // Server Function arguments include sign-in codes and must never reach dev logs.
   logging: { serverFunctions: false },
   headers: () =>

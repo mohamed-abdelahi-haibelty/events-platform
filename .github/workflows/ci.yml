@@ -23,6 +23,12 @@ jobs:
       TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/events_platform_test
       NEXT_TELEMETRY_DISABLED: "1"
       HUSKY: "0"
+      # Development folder of the media account: the browser journeys upload real
+      # images there and delete them afterwards.
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
     services:
       postgres:
         image: postgres:17
