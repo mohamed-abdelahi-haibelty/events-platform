@@ -1,3 +1,4 @@
+import { completeOnboarding } from "./helpers/profile";
 import { mkdir } from "node:fs/promises";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 import { randomUUID } from "node:crypto";
@@ -34,12 +35,7 @@ for (const locale of ["fr", "ar", "en"] as const) {
     await expect(page).toHaveURL(new RegExp(locale === "fr" ? "/bienvenue" : "/welcome"));
     await expectNoAccessibilityViolations(page);
     await page.screenshot({ path: `/tmp/hec-auth-screens/${locale}-welcome.png` });
-    await page
-      .getByRole("link", {
-        name: locale === "fr" ? "Continuer" : locale === "ar" ? "متابعة" : "Continue",
-        exact: true,
-      })
-      .click();
+    await completeOnboarding(page);
     await expect(page).toHaveURL(new RegExp(locale === "fr" ? "/profil" : "/profile"));
     await page
       .getByRole("button", {
@@ -118,6 +114,6 @@ test("sign-in returns a new account to its intended protected page", async ({ pa
   await page.locator('input[name="code"]').fill(await readSignInCode(email));
   await page.locator("form").last().locator('button[type="submit"]').click();
   await expect(page).toHaveURL(/\/en\/welcome/);
-  await page.getByRole("link", { name: "Continue", exact: true }).click();
+  await completeOnboarding(page);
   await expect(page).toHaveURL(/\/en\/registrations\?source=direct$/);
 });

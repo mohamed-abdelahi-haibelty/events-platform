@@ -60,7 +60,7 @@ export const verifyCodeAction = createSafeAction({
     const requestHeaders = await headers();
     if (!(await allowCodeVerification(requestHeaders))) return fail("RATE_LIMITED");
     const [existing] = await db
-      .select({ id: user.id })
+      .select({ id: user.id, profileCompletedAt: user.profileCompletedAt })
       .from(user)
       .where(eq(user.email, email))
       .limit(1);
@@ -69,7 +69,7 @@ export const verifyCodeAction = createSafeAction({
       trackServer(requestHeaders.get("dnt"), "sign_in_completed", { locale });
       const destination = safeRedirect(next, getPathname({ locale, href: "/profile" }));
       return ok({
-        destination: existing
+        destination: existing?.profileCompletedAt
           ? destination
           : `${getPathname({ locale, href: "/welcome" })}?next=${encodeURIComponent(destination)}`,
       });

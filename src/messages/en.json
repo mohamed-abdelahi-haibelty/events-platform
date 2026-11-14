@@ -196,9 +196,6 @@
     "changeEmail": "Change email",
     "terms": "Terms of use",
     "privacy": "Privacy policy",
-    "created": "Your account is ready!",
-    "createdHint": "You can now access your account.",
-    "continue": "Continue",
     "signOut": "Sign out",
     "signOutAll": "Sign out everywhere",
     "ready": "Your workspace is ready.",
@@ -215,5 +212,26 @@
     "prefix": "Designed & built by",
     "name": "M. Abdellahi Haibelty",
     "label": "Designed & built by {name} (opens in a new tab)"
+  },
+  "profile": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "birthDate": "Date of birth",
+    "phone": "Phone",
+    "city": "City",
+    "email": "Verified email",
+    "chooseCity": "Choose a city",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "welcome": "Welcome!",
+    "welcomeHint": "Complete your profile once to prefill future registrations.",
+    "stepOne": "Step 1 of 2 · Your profile",
+    "stepTwo": "Step 2 of 2 · Your interests",
+    "interests": "Your interests",
+    "interestsHint": "Optional. Choose domains for the “For you” filter. These choices stay private.",
+    "skip": "Skip for now",
+    "finish": "Finish",
+    "continue": "Continue"
   }
 }
