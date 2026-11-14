@@ -503,3 +503,34 @@ sponsor "Contact the organizer" button and the claim link go to the contact page
 sponsor email is never on the page). Organizer contact email and phone are public by
 design (the organizer application collects a public contact). Times use a 24-hour clock
 in every language, as in the design.
+
+## 2026-11-14: Explicit search facts and bounded discovery
+
+Public metadata uses the shared routing map instead of middleware Link headers so
+filtered URLs can canonicalize to their matching landing. Landings reuse cached public
+lists; empty landings remain usable but are noindex. Merged slugs redirect permanently.
+Sitemap reads aggregate non-empty taxonomy groups in SQL, project only public URL data,
+and have explicit capacity guards. At the current volume one sitemap suffices; shards
+are required before reaching the guards. Static pages omit invented modification dates.
+
+Event markup describes known data only: free offers use zero MRU, while free-text paid
+prices and absent performers are not fabricated. There is no attendance-mode field yet,
+so current records use physical locations. The generic builder supports virtual locations
+for an explicit future data source. Blocking metadata resolves missing slugs before the shell is sent, returning real
+HTTP 404 with noindex under Cache Components without per-view proxy database queries.
+
+Preview Lighthouse uses a warmed, seeded preview with three mobile measurements per URL.
+Preview noindex is independently verified and excluded from the SEO score. Lab TBT is
+reported alongside field INP monitoring because a navigation audit cannot measure INP.
+Reports stay in CI artifacts; no paid reporting service or client dependency is added.
+
+Metadata streaming is disabled for all user agents, keeping document titles and social
+tags in the initial head and avoiding a transient missing title during form refreshes.
+The Lighthouse proxy dependency uses a narrowly scoped patched FTP parser override,
+retaining the repository's high-severity audit gate. First-load JavaScript is measured
+from the initial HTML script references with gzip, rather than Lighthouse's resource
+summary, which also includes deferred SDKs and speculative route prefetches.
+
+The owner approved temporary Lighthouse warnings for the existing first-load JavaScript
+and LCP baseline on 2026-11-14, until the performance audit. Performance score, CLS,
+TTFB, accessibility, best practices and SEO budgets remain enforced.

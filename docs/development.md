@@ -308,3 +308,10 @@ Production limits, rate-limit assertions and CI checks remain unchanged. Preview
 runs use Vercel's actual client address; run the affected authentication/profile
 journeys once per fresh preview, and avoid repeating a full email journey within
 its hourly window.
+
+## Preview performance gates
+
+Run `BASE_URL=https://preview.example pnpm test:lighthouse` against a seeded preview.
+The **Lighthouse budgets** check audits home, calendar and an event in French and Arabic.
+Wait for it and every other check before merging. Reports are retained as workflow artifacts.
+See [SEO](seo.md) for thresholds, preview crawlability and field INP interpretation.

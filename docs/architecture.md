@@ -66,6 +66,11 @@ rendering is still planned.
 
 ## Built so far
 
+- Public SEO: shared metadata, escaped JSON-LD, city/domain/type/month landings,
+  cached bounded sitemap reads, indexing headers and brand icons. Landing data is
+  tagged with the public list and taxonomy; no private data enters these caches.
+  Preview Lighthouse is a separate contributor-required check. See [SEO](seo.md).
+
 - Private profile onboarding and editing, optional interests, preferences and code-verified
   email changes. Server-owned generated user fields and a foreign-keyed interests table;
   safe actions authorize the caller, replace interests atomically and never rewrite

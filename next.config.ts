@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   typedRoutes: true,
   poweredByHeader: false,
+  // Keep titles/social metadata in the initial head, including after form refreshes.
+  htmlLimitedBots: /.*/,
   agentRules: false,
   // Every image goes through Cloudinary's fixed variants; Vercel image optimization is
   // never used. Only the variant widths can be requested.

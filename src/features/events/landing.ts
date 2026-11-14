@@ -53,12 +53,26 @@ export async function landingMetadata(
 ) {
   const data = await getLanding(kind, slug, locale, day);
   if (!data) notFound();
-  const t = await getTranslations({ locale, namespace: "seo" });
+  const copy = await getLandingCopy(kind, data.name, locale);
   return buildMetadata({
-    title: t(`${kind}Title`, { name: data.name }),
-    description: t(`${kind}Intro`, { name: data.name }),
+    title: copy.title,
+    description: copy.intro,
     path: landingPath(kind, data.slug),
     locale,
     noindex: data.page.items.length === 0,
   });
+}
+
+export async function getLandingCopy(kind: LandingKind, name: string, locale: Locale) {
+  const t = await getTranslations({ locale, namespace: "seo" });
+  switch (kind) {
+    case "city":
+      return { title: t("cityTitle", { name }), intro: t("cityIntro", { name }) };
+    case "domain":
+      return { title: t("domainTitle", { name }), intro: t("domainIntro", { name }) };
+    case "type":
+      return { title: t("typeTitle", { name }), intro: t("typeIntro", { name }) };
+    case "month":
+      return { title: t("monthTitle"), intro: t("monthIntro") };
+  }
 }

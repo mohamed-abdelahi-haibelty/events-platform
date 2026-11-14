@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/config";
 import { Link, permanentRedirect, getPathname } from "@/lib/i18n/navigation";
 import { absoluteUrl } from "@/lib/seo/metadata";
 import { buildItemList } from "@/lib/seo/structured-data";
-import { getLanding } from "../landing";
+import { getLanding, getLandingCopy } from "../landing";
 import { calendarQuery } from "../lib/calendar-filters";
 import { landingPath, type LandingKind } from "../lib/seo-canonical";
 import { EventList } from "./event-list";
@@ -30,7 +30,7 @@ export async function LandingPage({
   if (data.isRedirect) permanentRedirect({ href: path, locale });
   const t = await getTranslations("seo");
   const nav = await getTranslations("navigation");
-  const title = t(`${kind}Title`, { name: data.name });
+  const { title, intro } = await getLandingCopy(kind, data.name, locale);
   const names = {
     types: new Map(data.taxonomy.types.map((entry) => [entry.id, localizedName(entry, locale)])),
     cities: new Map(data.taxonomy.cities.map((entry) => [entry.id, localizedName(entry, locale)])),
@@ -58,7 +58,7 @@ export async function LandingPage({
         ]}
       />
       <PageHeader title={title} />
-      <p className="text-body text-muted-foreground">{t(`${kind}Intro`, { name: data.name })}</p>
+      <p className="text-body text-muted-foreground">{intro}</p>
       <JsonLd
         data={buildItemList(
           data.page.items.map((event) => ({

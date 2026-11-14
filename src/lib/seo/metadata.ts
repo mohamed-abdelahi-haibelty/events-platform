@@ -42,7 +42,9 @@ export function buildMetadata({
     { url: image ?? absoluteUrl(DEFAULT_OG_IMAGE_PATH), width: 1200, height: 630, alt: title },
   ];
   return {
-    title,
+    title: Array.from(title)
+      .slice(0, 60 - APP_NAME.length - 3)
+      .join(""),
     description: description.slice(0, 155),
     metadataBase: new URL(absoluteUrl("/")),
     alternates: { canonical: url, languages },

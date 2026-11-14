@@ -91,3 +91,35 @@ test("private routes exclude indexing even when redirected to sign in", async ({
   const response = await request.get("/fr/profil", { maxRedirects: 0 });
   expect(response.headers()["x-robots-tag"]).toContain("noindex");
 });
+
+for (const locale of ["fr", "ar", "en"] as const) {
+  test(`all static public pages have distinct complete metadata (${locale})`, async ({
+    request,
+  }) => {
+    const paths =
+      locale === "fr"
+        ? ["", "/evenements", "/a-propos", "/contact", "/confidentialite", "/conditions"]
+        : ["", "/events", "/about", "/contact", "/privacy", "/terms"];
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const path of paths) {
+      const response = await request.get(`/${locale}${path}`, {
+        headers: { "User-Agent": "WhatsApp/2.24" },
+      });
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      const title = /<title>([^<]+)<\/title>/.exec(html)?.[1];
+      const description = /<meta name="description" content="([^"]+)"/.exec(html)?.[1];
+      expect(title).toBeTruthy();
+      expect(description).toBeTruthy();
+      expect(titles.has(title ?? "")).toBe(false);
+      expect(descriptions.has(description ?? "")).toBe(false);
+      titles.add(title ?? "");
+      descriptions.add(description ?? "");
+      expect([...html.matchAll(/rel="canonical"/g)]).toHaveLength(1);
+      for (const lang of ["fr", "ar", "en", "x-default"])
+        expect(html).toContain(`hrefLang="${lang}"`);
+      expect(html).toContain('property="og:image"');
+    }
+  });
+}

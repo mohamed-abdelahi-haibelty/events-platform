@@ -170,3 +170,10 @@ contract. Add event schemas with their feature; all properties must be bounded a
 free of personal data. Forward no raw URL, form data, title, referrer or performance
 entry. Runtime SDKs stay deferred; do not import Sentry or PostHog directly into
 public components. See [observability](observability.md).
+
+## Public search output
+
+Use `buildMetadata` for public page metadata, the structured-data builders for JSON-LD,
+and `JsonLd` for serialization. Keep metadata and markup consistent with visible facts.
+Use localized landing links for taxonomy navigation and invalidate the public sitemap
+tags with publication, taxonomy or organizer changes. See [SEO](seo.md).

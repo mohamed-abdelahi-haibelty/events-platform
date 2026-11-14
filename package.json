@@ -15,6 +15,7 @@
     "test": "vitest run --project unit --coverage",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
+    "test:lighthouse": "tsx scripts/lighthouse.ts",
     "test:observability": "playwright test --config playwright.observability.config.ts",
     "test:prepare-db": "tsx scripts/prepare-test-db.ts",
     "i18n:check": "tsx scripts/i18n-check.ts",
@@ -58,6 +59,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "^1.65.0",
     "@sentry/cli": "3.8.2",
     "@tailwindcss/turbopack": "4.3.5",

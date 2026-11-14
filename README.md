@@ -34,6 +34,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > events and a "For you" view from the reader's interests. Event pages are built
 > (content, call to action by registration state, sharing with WhatsApp fallback, `.ics`
 > and Google/Outlook calendar links, cancelled/past states) with public organizer pages.
+> Search metadata, structured data, localized search landings, sitemaps, indexing controls
+> and brand icons are built. Preview Lighthouse checks enforce public performance budgets.
+> See [search and discovery](docs/seo.md) for thresholds and launch checks.
 > It also serves a designed
 > About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
@@ -48,7 +51,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
-[event foundation](docs/events.md), [media](docs/media.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[event foundation](docs/events.md), [search and discovery](docs/seo.md), [media](docs/media.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack

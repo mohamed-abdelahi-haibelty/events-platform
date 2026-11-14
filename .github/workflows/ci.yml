@@ -296,6 +296,8 @@ jobs:
 
   preview:
     name: Preview deployment and smoke
+    outputs:
+      deployment_url: ${{ steps.deploy.outputs.deployment_url }}
     # Runs alongside the checks: a preview is isolated (own database branch, noindex),
     # and the pull request still needs every check green before it is merged.
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -330,6 +332,14 @@ jobs:
           DEPLOYMENT_ENV: preview
           EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec playwright test --config playwright.deployment.config.ts
+      - name: Upload SEO browser evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seo-preview-${{ github.run_id }}
+          path: test-results/seo-*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload deployment failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -338,5 +348,32 @@ jobs:
           path: |
             playwright-report/
             test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse budgets
+    needs: preview
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the PR commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: ./.github/actions/setup
+      - name: Lighthouse budgets on French and Arabic public pages
+        env:
+          BASE_URL: ${{ needs.preview.outputs.deployment_url }}
+        run: pnpm test:lighthouse
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-${{ github.run_id }}
+          path: |
+            lighthouse-reports/
+            .lighthouseci/
           if-no-files-found: ignore
           retention-days: 7

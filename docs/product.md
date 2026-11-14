@@ -103,4 +103,5 @@ apps.
 | Organizer/event schema, pure rules, ownership guards and demo fixtures        | Built   |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
+| Public search metadata, structured data, search landings and sitemaps         | Built   |
 | Everything else listed on this page                                           | Planned |

@@ -6,3 +6,8 @@ allowBuilds:
   esbuild: true
   sharp: false
   unrs-resolver: false
+
+# Lighthouse's proxy stack pins an FTP parser with a high-severity advisory.
+# The patched release retains the Client methods used by get-uri.
+overrides:
+  "get-uri>basic-ftp": "6.2.6"
