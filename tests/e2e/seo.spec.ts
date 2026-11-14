@@ -123,3 +123,17 @@ for (const locale of ["fr", "ar", "en"] as const) {
     }
   });
 }
+
+test("limited crawlers receive a real 404 for missing public records", async ({ request }) => {
+  for (const path of [
+    "/fr/evenements/missing-event",
+    "/fr/organisateurs/missing-organizer",
+    "/fr/evenements/ville/missing-city",
+  ]) {
+    const response = await request.get(path, {
+      headers: { "User-Agent": "Google-InspectionTool" },
+    });
+    expect(response.status()).toBe(404);
+    expect(await response.text()).toContain('name="robots" content="noindex"');
+  }
+});

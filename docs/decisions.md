@@ -516,16 +516,18 @@ are required before reaching the guards. Static pages omit invented modification
 Event markup describes known data only: free offers use zero MRU, while free-text paid
 prices and absent performers are not fabricated. There is no attendance-mode field yet,
 so current records use physical locations. The generic builder supports virtual locations
-for an explicit future data source. Blocking metadata resolves missing slugs before the shell is sent, returning real
-HTTP 404 with noindex under Cache Components without per-view proxy database queries.
+for an explicit future data source. Missing slugs retain the recorded noindex soft-404 default for browsers under Cache
+Components. HTML-limited crawlers receive HTTP 404 through the metadata notFound call.
+There are no per-view proxy database queries.
 
 Preview Lighthouse uses a warmed, seeded preview with three mobile measurements per URL.
 Preview noindex is independently verified and excluded from the SEO score. Lab TBT is
 reported alongside field INP monitoring because a navigation audit cannot measure INP.
 Reports stay in CI artifacts; no paid reporting service or client dependency is added.
 
-Metadata streaming is disabled for all user agents, keeping document titles and social
-tags in the initial head and avoiding a transient missing title during form refreshes.
+MetadataBase is set on public pages by the shared helper. The shared locale layout
+keeps its existing title-only metadata so private form refreshes retain their behavior.
+Framework-default crawler metadata handling preserves build-time static public pages.
 The Lighthouse proxy dependency uses a narrowly scoped patched FTP parser override,
 retaining the repository's high-severity audit gate. First-load JavaScript is measured
 from the initial HTML script references with gzip, rather than Lighthouse's resource

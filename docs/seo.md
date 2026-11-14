@@ -2,8 +2,8 @@
 
 Public pages use `buildMetadata` in `src/lib/seo/metadata.ts`. It generates a localized
 canonical, reciprocal French/Arabic/English alternates and French `x-default`, descriptions,
-Open Graph and Twitter cards. The root layout owns the title template and `metadataBase`. Metadata streaming is disabled
-for all user agents so titles and link-preview tags resolve in the initial head.
+Open Graph and Twitter cards. The locale layout owns the title template; the helper sets `metadataBase` on public pages. Next.js blocks metadata for its known HTML-limited crawlers (including WhatsApp and
+Google Inspection Tool). Normal browsers keep the default streaming and static caching.
 `NEXT_PUBLIC_APP_URL` must be the canonical origin before a production build. Preview builds
 use their own deployment origin. There are no additional runtime environment variables.
 
@@ -44,8 +44,9 @@ An exact single taxonomy filter or the single “this month” filter canonicali
 landing. Combinations, other date ranges, sponsor searches, past views, personalization
 and pagination canonicalize to the calendar with `noindex, follow`. Unknown taxonomy
 filters also use the calendar and `noindex`. Tracking parameters do not change the canonical.
-Blocking metadata calls `notFound()` before the shell is sent, so missing/non-public
-events, organizers and taxonomy landings return HTTP 404 with one noindex tag. No
+Missing/non-public records call `notFound()` in metadata and page rendering. Known
+HTML-limited crawlers receive HTTP 404 with noindex. Normal browsers retain the recorded
+Cache Components soft-404 default (HTTP 200 with the not-found view and noindex). No
 database lookup was introduced into the proxy.
 
 ## Crawling

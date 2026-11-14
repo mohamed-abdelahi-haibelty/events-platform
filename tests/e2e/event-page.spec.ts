@@ -157,15 +157,14 @@ test("cancelled events stay visible and say so; past events point to the organiz
 test("unknown and unpublished events show the not-found page and are never indexed", async ({
   page,
 }) => {
-  // Blocking metadata checks the cached record before sending the shell: missing
-  // or unpublished records must return a real 404 and a single noindex tag.
+  // With Cache Components the shell is sent before the request-time check, so the
+  // status stays 200 ("soft 404"); the page is the 404 page and carries noindex.
   for (const url of [
     `/fr/evenements/${F.draft.slug}`,
     "/fr/evenements/evenement-inexistant",
     "/fr/organisateurs/organisateur-inexistant",
   ]) {
-    const response = await page.goto(url);
-    expect(response?.status()).toBe(404);
+    await page.goto(url);
     await expect(page.getByRole("heading", { name: "Cette page n’existe pas" })).toBeVisible();
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
     await expect(page.getByText("Brouillon")).toHaveCount(0);

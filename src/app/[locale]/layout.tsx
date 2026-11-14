@@ -11,7 +11,6 @@ import { arabic } from "@/lib/fonts/arabic";
 import { latinFontVariables } from "@/lib/fonts/latin";
 import { getDirection } from "@/lib/i18n/direction";
 import { routing } from "@/lib/i18n/routing";
-import { publicEnv } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 import "../globals.css";
@@ -23,10 +22,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
-  return {
-    metadataBase: new URL(publicEnv.NEXT_PUBLIC_APP_URL),
-    title: { default: t("appName"), template: `%s · ${t("appName")}` },
-  };
+  return { title: { default: t("appName"), template: `%s · ${t("appName")}` } };
 }
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
