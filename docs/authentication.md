@@ -13,6 +13,19 @@ immediately through `sendNow`. New accounts reach a minimal welcome screen befor
 continuing; existing accounts go directly to their destination. Requests return the
 same result for new and existing addresses. Provider failures return `EMAIL_DELAYED`.
 
+Code entry uses six borderless boxes driven by one accessible text input. The active
+box has a lime background and an ink caret; filled boxes have no outline. Focus moves
+to this field after a successful code request. Native selection, arrows, deletion,
+numeric keyboards and one-time-code autofill stay available, including in Arabic.
+Pasting a grouped email code removes spacing and direction marks before the six-digit
+limit is applied. A complete code replaces the field; a partial paste edits the current
+selection. Entry does not submit automatically: the user still confirms the code.
+
+Examples with sample digits: [French mobile](images/authentication/code-entry-360-fr.png),
+[Arabic mobile](images/authentication/code-entry-360-ar.png),
+[French desktop](images/authentication/code-entry-1280-fr.png) and
+[Arabic desktop](images/authentication/code-entry-1280-ar.png).
+
 The optional `next` accepts only local paths. Absolute URLs, protocol-relative URLs,
 backslashes, control characters and encoded variants are rejected. Account navigation
 keeps the neutral account label; visiting it while signed out opens sign-in. Successful

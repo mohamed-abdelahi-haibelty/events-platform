@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics/track";
 import { AUTH, type Locale } from "@/lib/config";
 import { Turnstile } from "./turnstile";
+import { VerificationCodeInput } from "./verification-code-input";
 
 import { requestCodeAction, verifyCodeAction } from "../actions";
 import { requestCodeSchema, verifyCodeSchema } from "../schemas";
@@ -44,7 +45,6 @@ export function SignInForm({
   const [token, setToken] = useState("");
   const [challenge, setChallenge] = useState(0);
   const [remaining, setRemaining] = useState(0);
-  const [digits, setDigits] = useState("");
   const started = useRef(false);
   useEffect(() => {
     if (!remaining) return;
@@ -124,30 +124,7 @@ export function SignInForm({
           <label {...verify.labelProps("code")} className="sr-only">
             {labels.code}
           </label>
-          <div
-            className="relative rounded-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
-            dir="ltr"
-          >
-            <div aria-hidden="true" className="grid grid-cols-6 gap-2">
-              {Array.from({ length: 6 }, (_, index) => (
-                <span
-                  key={index}
-                  className={`flex h-16 items-center justify-center rounded-sm bg-input font-display text-h1 ${digits[index] ? "ring-2 ring-primary ring-inset" : ""}`}
-                >
-                  {digits[index]}
-                </span>
-              ))}
-            </div>
-            <Input
-              {...verify.controlProps("code")}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              dir="ltr"
-              onChange={(event) => setDigits(event.target.value)}
-              className="absolute inset-0 h-full opacity-0"
-            />
-          </div>
+          <VerificationCodeInput {...verify.controlProps("code")} />
           <p {...verify.errorProps("code")} className="text-small text-destructive">
             {verify.fieldError("code")}
           </p>
@@ -162,7 +139,6 @@ export function SignInForm({
             onClick={() => {
               setEmail(undefined);
               setRemaining(0);
-              setDigits("");
             }}
           >
             {labels.changeEmail}
