@@ -1,23 +1,37 @@
 import { relations } from "drizzle-orm";
 import { pgTable, text, bigint, timestamp, boolean, integer, index } from "drizzle-orm/pg-core";
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
-  image: text("image"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-  role: text("role"),
-  banned: boolean("banned").default(false),
-  banReason: text("ban_reason"),
-  banExpires: timestamp("ban_expires"),
-  sessionsRevokedAt: timestamp("sessions_revoked_at"),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    image: text("image"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+    role: text("role"),
+    banned: boolean("banned").default(false),
+    banReason: text("ban_reason"),
+    banExpires: timestamp("ban_expires"),
+    sessionsRevokedAt: timestamp("sessions_revoked_at"),
+    firstName: text("first_name"),
+    lastName: text("last_name"),
+    birthDate: text("birth_date"),
+    phone: text("phone"),
+    cityId: text("city_id"),
+    locale: text("locale", { enum: ["fr", "ar", "en"] })
+      .default("fr")
+      .notNull(),
+    remindersEnabled: boolean("reminders_enabled").default(true).notNull(),
+    profileCompletedAt: timestamp("profile_completed_at"),
+  },
+  (table) => [index("user_cityId_idx").on(table.cityId)],
+);
 
 export const session = pgTable(
   "session",

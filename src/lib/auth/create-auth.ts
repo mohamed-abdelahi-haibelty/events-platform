@@ -29,6 +29,19 @@ export function createAuth(db: Database, options: AuthOptions) {
     user: {
       additionalFields: {
         sessionsRevokedAt: { type: "date", required: false, input: false },
+        firstName: { type: "string", required: false, input: false },
+        lastName: { type: "string", required: false, input: false },
+        birthDate: { type: "string", required: false, input: false },
+        phone: { type: "string", required: false, input: false },
+        cityId: { type: "string", required: false, input: false, index: true },
+        locale: {
+          type: ["fr", "ar", "en"],
+          required: true,
+          defaultValue: DEFAULT_LOCALE,
+          input: false,
+        },
+        remindersEnabled: { type: "boolean", required: true, defaultValue: true, input: false },
+        profileCompletedAt: { type: "date", required: false, input: false },
       },
     },
     session: {
