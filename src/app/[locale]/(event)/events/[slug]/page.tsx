@@ -1,3 +1,5 @@
+import { buildMetadata } from "@/lib/seo/metadata";
+import { ogImageUrl } from "@/lib/cloudinary/url";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -22,7 +24,15 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/events/[slug]">): Promise<Metadata> {
   const event = await readEvent(params);
-  return event ? { title: event.translation.title } : {};
+  if (!event) notFound();
+  return buildMetadata({
+    title: event.translation.title,
+    description:
+      event.translation.summary ?? event.translation.description ?? event.translation.title,
+    path: { pathname: "/events/[slug]", params: { slug: event.slug } },
+    locale: await getLocale(),
+    ...(event.coverPublicId ? { image: ogImageUrl(event.coverPublicId) } : {}),
+  });
 }
 
 /** Allowed to block: the content must be in the HTML (see the event layout). */

@@ -1,4 +1,5 @@
-import { z } from "zod";
+// zod/mini keeps the deferred analytics chunk small (see browser-bundle.test.ts).
+import * as z from "zod/mini";
 
 import { LOCALES } from "../config";
 import { isTelemetryRoute, type TelemetryRoute } from "../observability/route";
@@ -8,17 +9,17 @@ const pageShape = { route: z.custom<TelemetryRoute>(isTelemetryRoute), locale: z
 /** Only events implemented by the current product belong here; no free-text properties. */
 export const eventSchemas = {
   profile_completed: z.strictObject({}),
-  interests_saved: z.strictObject({ count: z.number().int().min(0).max(500) }),
+  interests_saved: z.strictObject({ count: z.int().check(z.minimum(0), z.maximum(500)) }),
   sign_in_started: z.strictObject({ locale: z.enum(LOCALES) }),
   sign_in_code_sent: z.strictObject({ locale: z.enum(LOCALES) }),
   sign_in_completed: z.strictObject({ locale: z.enum(LOCALES) }),
   /** Filter names only; never the chosen values. */
   events_filtered: z.strictObject({
-    filters: z.array(z.enum(["domain", "type", "city", "date", "sponsors"])).max(5),
+    filters: z.array(z.enum(["domain", "type", "city", "date", "sponsors"])).check(z.maxLength(5)),
   }),
   event_card_clicked: z.strictObject({
     source: z.enum(["home", "calendar", "for_you"]),
-    position: z.number().int().min(0).max(1000),
+    position: z.int().check(z.minimum(0), z.maximum(1000)),
   }),
   /** Event page analytics: channel or method names only; never the event or the reader. */
   event_viewed: z.strictObject({}),
@@ -31,7 +32,7 @@ export const eventSchemas = {
   web_vital: z.strictObject({
     ...pageShape,
     name: z.enum(["CLS", "FCP", "INP", "LCP", "TTFB"]),
-    value: z.number().finite().min(0).max(100_000_000),
+    value: z.number().check(z.minimum(0), z.maximum(100_000_000)),
     rating: z.enum(["good", "needs-improvement", "poor"]),
   }),
 };

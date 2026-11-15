@@ -503,3 +503,63 @@ sponsor "Contact the organizer" button and the claim link go to the contact page
 sponsor email is never on the page). Organizer contact email and phone are public by
 design (the organizer application collects a public contact). Times use a 24-hour clock
 in every language, as in the design.
+
+## 2026-11-14: Explicit search facts and bounded discovery
+
+Public metadata uses the shared routing map instead of middleware Link headers so
+filtered URLs can canonicalize to their matching landing. Landings reuse cached public
+lists; empty landings remain usable but are noindex. Merged slugs redirect permanently.
+Sitemap reads aggregate non-empty taxonomy groups in SQL, project only public URL data,
+and have explicit capacity guards. At the current volume one sitemap suffices; shards
+are required before reaching the guards. Static pages omit invented modification dates.
+
+Event markup describes known data only: free offers use zero MRU, while free-text paid
+prices and absent performers are not fabricated. There is no attendance-mode field yet,
+so current records use physical locations. The generic builder supports virtual locations
+for an explicit future data source. Missing slugs retain the recorded noindex soft-404 default for browsers under Cache
+Components. HTML-limited crawlers receive HTTP 404 through the metadata notFound call.
+There are no per-view proxy database queries.
+
+Preview Lighthouse uses a warmed, seeded preview with three mobile measurements per URL.
+Preview noindex is independently verified and excluded from the SEO score. Lab TBT is
+reported alongside field INP monitoring because a navigation audit cannot measure INP.
+Reports stay in CI artifacts; no paid reporting service or client dependency is added.
+
+MetadataBase is set on public pages by the shared helper. The shared locale layout
+keeps its existing title-only metadata so private form refreshes retain their behavior.
+Framework-default crawler metadata handling preserves build-time static public pages.
+The Lighthouse proxy dependency uses a narrowly scoped patched FTP parser override,
+retaining the repository's high-severity audit gate. First-load JavaScript is measured
+from the initial HTML script references with gzip, rather than Lighthouse's resource
+summary, which also includes deferred SDKs and speculative route prefetches.
+
+The owner approved temporary Lighthouse warnings for the existing first-load JavaScript
+and LCP baseline on 2026-11-14, until the performance audit. Performance score, CLS,
+TTFB, accessibility, best practices and SEO budgets remain enforced.
+
+## Public page performance on slow 4G (2026-11-15)
+
+Lighthouse's simulated LCP charges every request that starts before the real LCP, so on
+Arabic pages the four Thmanyah weights (~314 kB) shared the link with the cover image.
+With the owner's approval the Thmanyah files are subset (Latin-1, the Arabic block,
+punctuation; default OpenType features; no CFF hinting), rendering pixel-identical in
+Chromium. The font licence prohibits modifying the files; the owner accepted that risk
+for performance on 2026-11-15 (copyright name records are kept). The owner delegated the
+weight choice: Medium (500) is dropped and renders in Regular, keeping Black for headings,
+the most visible Arabic design trait. Inter is no longer preloaded (unused on Arabic
+pages) and the footer credit defers rendering with `content-visibility`.
+
+JavaScript: next-intl precompiles messages at build time (no ICU parser in the browser);
+Server Components import `buttonVariants` from `ui/button-variants.ts` so links styled as
+buttons do not ship the Base UI Button; the deferred PostHog/Sentry chunks use
+`zod/mini` and build-inlined public values instead of `env.ts` and full zod.
+
+Cached TTFB is measured as Lighthouse's observed server response time (owner decision,
+2026-11-15). The ≤600 ms limit is unchanged; the simulated metric only modeled slow-4G
+connection setup (~620 ms on every page while the server answered in 2–10 ms).
+
+Monitoring after load: the PostHog SDK (~45 kB gzip, one long main-thread task on every
+public page) is replaced by a small client for PostHog's public capture API; the
+product only sends closed, anonymous manual events, so no SDK feature was in use. The
+browser Sentry SDK is fetched only once an error is queued and the page is interactive;
+early errors are still buffered and delivered once, as before.

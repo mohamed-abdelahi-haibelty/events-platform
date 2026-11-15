@@ -455,5 +455,19 @@
     "past": "Passés",
     "noUpcoming": "Aucun événement à venir pour le moment.",
     "cancelled": "Annulé"
+  },
+  "seo": {
+    "homeTitle": "Événements en Mauritanie",
+    "homeDescription": "Découvrez les événements, rencontres et conférences en Mauritanie. Consultez le calendrier et trouvez votre prochain événement.",
+    "breadcrumbs": "Fil d’Ariane",
+    "cityTitle": "Événements à {name}",
+    "cityIntro": "Découvrez les prochains événements à {name} et trouvez une rencontre à rejoindre.",
+    "domainTitle": "Événements : {name}",
+    "domainIntro": "Explorez les événements du domaine {name}, les rencontres et les conférences à venir.",
+    "typeTitle": "{name} : événements à venir",
+    "typeIntro": "Retrouvez les événements de type {name} et préparez votre prochaine sortie.",
+    "monthTitle": "Les événements de ce mois",
+    "monthIntro": "Découvrez les événements organisés ce mois-ci en Mauritanie.",
+    "explore": "Explorer les événements"
   }
 }

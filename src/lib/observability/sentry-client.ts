@@ -1,14 +1,15 @@
 import * as Sentry from "@sentry/nextjs";
 
-import { buildInfo, publicEnv } from "../env";
 import { installErrorReporter } from "./capture";
 import { sentryOptions } from "./sentry-options";
 
+// Inlined at build time and validated by `next.config.ts`; `env.ts` and its zod
+// dependency stay out of this deferred chunk (see browser-bundle.test.ts).
 Sentry.init({
   ...sentryOptions,
-  dsn: publicEnv.NEXT_PUBLIC_SENTRY_DSN,
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN || undefined,
   environment: process.env.NEXT_PUBLIC_APP_ENV,
-  release: buildInfo.commitSha,
+  release: process.env.APP_COMMIT_SHA ?? "unknown",
   integrations: [
     Sentry.eventFiltersIntegration(),
     Sentry.globalHandlersIntegration(),

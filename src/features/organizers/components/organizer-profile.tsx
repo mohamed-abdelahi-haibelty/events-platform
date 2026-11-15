@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { EventCard } from "@/components/event-card";
 import { CloudImage } from "@/components/media/cloud-image";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { listOrganizerEvents } from "@/features/events/queries";
 import { listCities } from "@/features/taxonomy/queries";

@@ -78,6 +78,21 @@ tokens switch to Thmanyah Sans with taller line heights (body 1.6, headings ≥ 
 negative letter spacing, and weights the font has (900 for display, h1 and figures; 700
 for h2 and h3). Digits stay Western in every language.
 
+Performance choices (slow 4G, see `docs/seo.md`):
+
+- Thmanyah files are subsets of the originals: Basic Latin, Latin-1, the Arabic block
+  and punctuation, with the default OpenType features (Arabic shaping, required and
+  contextual ligatures, marks, kerning), inlined CFF subroutines and no CFF hinting.
+  Arabic UI text renders pixel-identical to the original files in Chromium; hinting only
+  matters to hinting rasterizers (Windows at small sizes). About 43 kB per weight instead
+  of 78 kB. `scripts/subset-arabic-font.sh` rebuilds them from the originals in git
+  history (requires `fonttools` and `brotli`). Do not add the original files back.
+- Medium (500) is not loaded: Arabic text set at 500 (dates, captions) renders in
+  Regular. Arabic pages fetch three Thmanyah files at first paint (Regular, Bold, Black).
+- Inter is not preloaded, because Arabic pages never use it; French and English pages
+  request it as soon as the stylesheet applies. The developer credit (Inter in every
+  locale) uses `content-visibility: auto`, so its font is fetched only near the credit.
+
 ## Components
 
 `src/components/ui/` holds the shadcn/ui components, restyled for this design (Base UI

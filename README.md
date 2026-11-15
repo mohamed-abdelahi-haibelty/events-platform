@@ -34,6 +34,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > events and a "For you" view from the reader's interests. Event pages are built
 > (content, call to action by registration state, sharing with WhatsApp fallback, `.ics`
 > and Google/Outlook calendar links, cancelled/past states) with public organizer pages.
+> Search metadata, structured data, localized search landings, sitemaps, indexing controls
+> and brand icons are built. Preview Lighthouse checks enforce public performance budgets.
+> See [search and discovery](docs/seo.md) for thresholds and launch checks.
 > It also serves a designed
 > About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
@@ -48,7 +51,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
-[event foundation](docs/events.md), [media](docs/media.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[event foundation](docs/events.md), [search and discovery](docs/seo.md), [media](docs/media.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
@@ -63,7 +66,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Validation | Zod 4 schemas; libphonenumber-js/min for E.164 phones                                          |
 | Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle                         |
 | Auth       | Better Auth 1.7.22, Drizzle adapter, email OTP, Turnstile and encrypted session cookies        |
-| Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events                 |
+| Monitoring | Sentry 11 (loaded on first error) and PostHog capture API: private source maps, typed events   |
 | Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron                     |
 | Media      | Cloudinary (REST API, no SDK): signed uploads, named variants, custom next/image loader        |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                                     |

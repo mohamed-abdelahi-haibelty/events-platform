@@ -1,0 +1,28 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import robots from "./robots";
+
+const env = vi.hoisted(() => ({ APP_ENV: "production" }));
+vi.mock("@/lib/env", () => ({ serverEnv: env }));
+beforeEach(() => {
+  env.APP_ENV = "production";
+});
+it("blocks private routes without blocking similarly named public organizers", () => {
+  const rules = robots().rules;
+  expect(Array.isArray(rules)).toBe(false);
+  if (Array.isArray(rules)) throw new Error("Expected one robots rule");
+  expect(rules.disallow).toEqual(
+    expect.arrayContaining([
+      "/api/",
+      "/fr/profil$",
+      "/fr/profil/",
+      "/ar/organizer$",
+      "/ar/organizer/",
+    ]),
+  );
+  expect(rules.disallow).not.toContain("/ar/organizer");
+  expect(robots().sitemap).toMatch(/\/sitemap.xml$/);
+});
+it("disallows the entire preview", () => {
+  env.APP_ENV = "preview";
+  expect(robots().rules).toEqual({ userAgent: "*", disallow: "/" });
+});

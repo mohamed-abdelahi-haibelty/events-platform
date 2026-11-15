@@ -1,3 +1,4 @@
+import { buildMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -18,7 +19,13 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/organizers/[slug]">): Promise<Metadata> {
   const organizer = await readOrganizer(params);
-  return organizer ? { title: organizer.name } : {};
+  if (!organizer) notFound();
+  return buildMetadata({
+    title: organizer.name,
+    description: organizer.description ?? organizer.name,
+    path: { pathname: "/organizers/[slug]", params: { slug: organizer.slug } },
+    locale: await getLocale(),
+  });
 }
 
 /** Allowed to block: the content must be in the HTML (see the catalogue layout). */

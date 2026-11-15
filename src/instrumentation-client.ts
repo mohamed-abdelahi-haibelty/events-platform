@@ -1,4 +1,4 @@
-import { reportError } from "./lib/errors/report";
+import { hasQueuedErrors, onErrorQueued, reportError } from "./lib/errors/report";
 import { afterInteractive } from "./lib/observability/after-interactive";
 
 if (
@@ -9,7 +9,13 @@ if (
   const onRejection = (event: PromiseRejectionEvent) => reportError(event.reason);
   window.addEventListener("error", onError);
   window.addEventListener("unhandledrejection", onRejection);
-  afterInteractive(() => {
+  // The SDK is fetched only once an error is waiting and the page is interactive, so
+  // error-free page views never download or evaluate it on a slow phone.
+  let interactive = false;
+  let requested = false;
+  const load = () => {
+    if (requested) return;
+    requested = true;
     void import("./lib/observability/sentry-client")
       .then(() => {
         window.removeEventListener("error", onError);
@@ -18,5 +24,12 @@ if (
       .catch(() => {
         console.warn("error_reporting_unavailable");
       });
+  };
+  onErrorQueued(() => {
+    if (interactive) load();
+  });
+  afterInteractive(() => {
+    interactive = true;
+    if (hasQueuedErrors()) load();
   });
 }

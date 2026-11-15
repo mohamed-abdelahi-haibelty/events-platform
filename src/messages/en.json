@@ -455,5 +455,19 @@
     "past": "Past",
     "noUpcoming": "No upcoming events for now.",
     "cancelled": "Cancelled"
+  },
+  "seo": {
+    "homeTitle": "Events in Mauritania",
+    "homeDescription": "Discover events, meetups and conferences in Mauritania. Browse the calendar and find your next event.",
+    "breadcrumbs": "Breadcrumbs",
+    "cityTitle": "Events in {name}",
+    "cityIntro": "Discover upcoming events in {name} and find a meetup to join.",
+    "domainTitle": "Events: {name}",
+    "domainIntro": "Explore upcoming events, meetups and conferences in {name}.",
+    "typeTitle": "Upcoming {name} events",
+    "typeIntro": "Find upcoming {name} events and plan your next outing.",
+    "monthTitle": "Events this month",
+    "monthIntro": "Discover events taking place this month in Mauritania.",
+    "explore": "Explore events"
   }
 }

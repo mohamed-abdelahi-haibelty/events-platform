@@ -48,4 +48,22 @@ describe("reportError", () => {
       expect.stringContaining("error_reporting_unavailable"),
     );
   });
+
+  it("tells the loader when an error waits for the SDK, from any module instance", async () => {
+    vi.resetModules();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const loader = await import("./report");
+    const onQueued = vi.fn();
+    expect(loader.hasQueuedErrors()).toBe(false);
+    loader.onErrorQueued(onQueued);
+    vi.resetModules();
+    const boundary = await import("./report");
+    boundary.reportError(new Error("first"), { boundary: "segment" });
+    expect(onQueued).toHaveBeenCalledOnce();
+    expect(loader.hasQueuedErrors()).toBe(true);
+    loader.setErrorReporter(vi.fn());
+    expect(loader.hasQueuedErrors()).toBe(false);
+    boundary.reportError(new Error("delivered directly"));
+    expect(onQueued).toHaveBeenCalledOnce();
+  });
 });

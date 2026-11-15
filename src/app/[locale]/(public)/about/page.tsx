@@ -1,16 +1,22 @@
+import { buildMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { MailIcon, MicIcon, ShieldCheckIcon, StarIcon, UserIcon } from "lucide-react";
 
 import { Logo } from "@/components/logo";
 import { Card } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { AGENCY_NAME } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.about");
-  return { title: t("title") };
+  return buildMetadata({
+    title: t("title"),
+    description: t("intro"),
+    path: "/about",
+    locale: await getLocale(),
+  });
 }
 
 export default async function AboutPage() {

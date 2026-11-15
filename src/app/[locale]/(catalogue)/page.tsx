@@ -1,11 +1,26 @@
-import { getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl } from "@/lib/seo/metadata";
+import { buildOrganization, buildWebSite } from "@/lib/seo/structured-data";
+import { APP_NAME } from "@/lib/config";
+import { buildMetadata } from "@/lib/seo/metadata";
+import { getLocale, getTranslations } from "next-intl/server";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { HomeEvents } from "@/features/events/components/home-events";
 import { AGENCY_NAME } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+export async function generateMetadata() {
+  const t = await getTranslations("seo");
+  return buildMetadata({
+    title: t("homeTitle"),
+    description: t("homeDescription"),
+    path: "/",
+    locale: await getLocale(),
+  });
+}
 
 /** Allowed to block: the event data must be in the HTML (see the catalogue layout). */
 export const instant = false;
@@ -15,6 +30,8 @@ export default async function HomePage() {
   const t = await getTranslations("home");
   return (
     <div className="grid grid-cols-2 gap-2.5 lg:gap-4">
+      <JsonLd data={buildOrganization({ name: AGENCY_NAME, url: absoluteUrl("/") })} />
+      <JsonLd data={buildWebSite({ name: APP_NAME, url: absoluteUrl("/") })} />
       <HomeEvents />
       <Card tone="green" span="full" className="gap-2 p-5 lg:col-span-1 lg:p-6">
         <h2 className="font-display text-h2">{t("organizersTitle")}</h2>

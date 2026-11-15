@@ -7,8 +7,9 @@ metrics are captured in PostHog. Both integrations minimise the data they send.
 
 `src/instrumentation.ts` loads the server or edge SDK only for preview and production
 when `SENTRY_DSN` is set. Its `onRequestError` captures framework failures with a known
-route template. `src/instrumentation-client.ts` buffers early browser errors and loads
-the browser SDK after the load event, on interaction or idle. The existing boundaries
+route template. `src/instrumentation-client.ts` buffers browser errors and loads
+the browser SDK only once an error is queued and the page is interactive (after the load
+event, on interaction or idle): error-free page views never download it. The existing boundaries
 use `reportError`, which deduplicates error objects and isolates SDK failures from recovery.
 The adapter is shared across independently bundled modules; server captures extend
 the request lifetime with a bounded flush. User context is still scoped per capture.
@@ -73,18 +74,19 @@ changing alerts. Local tests do not prove provider receipt or email delivery.
 
 ## Product analytics and adding events
 
-`LazyAnalytics` loads the PostHog slim SDK, schemas and Web Vitals hook only after the
-load event and interaction or idle. There is no render-blocking third-party request.
-The SDK uses direct ingestion, with no Next.js rewrite or tunnel. The host validator
+`LazyAnalytics` loads the analytics runtime (schemas, Web Vitals hook and a small PostHog
+transport in `src/lib/analytics/posthog.ts`) only after the load event and interaction or
+idle. There is no render-blocking third-party request and no PostHog SDK: events are
+posted to PostHog's public capture API (`/batch/`, `text/plain`, `keepalive`, no
+credentials), with direct ingestion and no Next.js rewrite or tunnel. The host validator
 rejects same-origin ingestion and Vercel deployment domains.
 
-Autocapture, automatic page views/page leaves, dead clicks, heatmaps, performance
-capture, exceptions, recordings, surveys, external scripts and feature flags are off.
-`person_profiles: "identified_only"` is set; current events are anonymous and explicitly
-set `$process_person_profile: false`. Identity lives in memory, with no tracking cookie
-or local storage. The SDK adds no person properties. Do Not Track is checked before
-loading and on every capture. Configure the project's IP discard setting as well;
-`ip: false` in the current SDK has no effect. GeoIP enrichment is disabled.
+Nothing is captured automatically: no autocapture, automatic page views or page leaves,
+dead clicks, heatmaps, performance capture, exceptions, recordings, surveys, external
+scripts or feature flags. Events are anonymous and set `$process_person_profile: false`;
+the identity is a random UUID per document, held in memory, with no cookie or local
+storage. Do Not Track is checked before loading and on every capture. Configure the
+project's IP discard setting as well. GeoIP enrichment is disabled.
 
 The closed contract in `src/lib/analytics/events.ts` currently permits:
 
@@ -106,8 +108,8 @@ track("$pageview", { route: "/contact", locale: "fr" });
 ```
 
 Invalid event names or properties fail TypeScript checking, including objects held in
-variables. Runtime schemas reject them too. The SDK's final `before_send` allowlist
-removes its automatically added properties and drops every undeclared event.
+variables. Runtime schemas reject them too. The transport's final allowlist
+(`beforeSendAnalytics`) keeps only declared properties and drops every undeclared event.
 
 For a new feature event, add its schema to `eventSchemas`, with bounded enums, numbers
 and identifiers only. Add a test for valid properties and rejection of unknown

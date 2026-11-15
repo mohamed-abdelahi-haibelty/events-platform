@@ -17,13 +17,33 @@ export const routing = defineRouting({
   defaultLocale: DEFAULT_LOCALE,
   localePrefix: "always",
   localeCookie: { maxAge: LOCALE_COOKIE_MAX_AGE_SECONDS },
-  // hreflang alternates belong to the SEO foundation; no Link header until then.
+  // Page metadata supplies reciprocal alternates; avoid duplicate Link headers.
   alternateLinks: false,
   pathnames: {
     "/": "/",
     "/sign-in": { fr: "/connexion", ar: "/sign-in", en: "/sign-in" },
     "/welcome": { fr: "/bienvenue", ar: "/welcome", en: "/welcome" },
     "/events": { fr: "/evenements", ar: "/events", en: "/events" },
+    "/events/city/[slug]": {
+      fr: "/evenements/ville/[slug]",
+      ar: "/events/city/[slug]",
+      en: "/events/city/[slug]",
+    },
+    "/events/domain/[slug]": {
+      fr: "/evenements/domaine/[slug]",
+      ar: "/events/domain/[slug]",
+      en: "/events/domain/[slug]",
+    },
+    "/events/type/[slug]": {
+      fr: "/evenements/type/[slug]",
+      ar: "/events/type/[slug]",
+      en: "/events/type/[slug]",
+    },
+    "/events/this-month": {
+      fr: "/evenements/ce-mois",
+      ar: "/events/this-month",
+      en: "/events/this-month",
+    },
     "/events/[slug]": { fr: "/evenements/[slug]", ar: "/events/[slug]", en: "/events/[slug]" },
     "/organizers/[slug]": {
       fr: "/organisateurs/[slug]",

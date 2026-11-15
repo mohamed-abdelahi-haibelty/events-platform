@@ -1,0 +1,52 @@
+import { getTranslations } from "next-intl/server";
+import { Link, type Href } from "@/lib/i18n/navigation";
+import type { Locale } from "@/lib/config";
+import { absoluteUrl } from "@/lib/seo/metadata";
+import { buildBreadcrumbs } from "@/lib/seo/structured-data";
+import { JsonLd } from "./json-ld";
+import { getPathname } from "@/lib/i18n/navigation";
+
+export async function Breadcrumbs({
+  items,
+  locale,
+}: {
+  items: readonly { name: string; href: Href; url: string }[];
+  locale: Locale;
+}) {
+  const t = await getTranslations("seo");
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbs(items.map(({ name, url }) => ({ name, url: absoluteUrl(url) })))}
+      />
+      <nav aria-label={t("breadcrumbs")} className="mb-3 text-small text-muted-foreground">
+        <ol className="flex flex-wrap items-center gap-2">
+          {items.map((item, index) => (
+            <li key={item.url} className="flex items-center gap-2">
+              {index > 0 ? <span aria-hidden>/</span> : null}
+              {index === items.length - 1 ? (
+                <span aria-current="page">{item.name}</span>
+              ) : (
+                <Link
+                  locale={locale}
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                >
+                  {item.name}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </>
+  );
+}
+
+export function breadcrumbItem(
+  name: string,
+  href: Parameters<typeof getPathname>[0]["href"],
+  locale: Locale,
+) {
+  return { name, href, url: getPathname({ locale, href }) };
+}
