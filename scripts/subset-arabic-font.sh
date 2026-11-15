@@ -5,8 +5,12 @@
 # Kept: Basic Latin, Latin-1, the Arabic block, general punctuation, euro/minus signs,
 # and pyftsubset's default OpenType features (Arabic shaping, required and contextual
 # ligatures, marks, kerning). Dropped: stylistic sets, swashes and alternates the
-# browser never applies by default, and other scripts. Rendered Arabic UI text is
-# pixel-identical to the original files (see docs/design-system.md).
+# browser never applies by default, other scripts and CFF hinting instructions (used
+# only by hinting rasterizers such as Windows at small sizes; Android, iOS and macOS
+# ignore them). Subroutines are inlined, which compresses better and keeps outlines
+# unchanged. Rendered Arabic UI text is pixel-identical to the original files in
+# Chromium (see docs/design-system.md). Medium (500) is not shipped: 500 renders in
+# Regular, so Arabic pages need three files at first paint instead of four.
 #
 # Requires: python3 -m pip install fonttools brotli
 set -euo pipefail
@@ -17,10 +21,10 @@ dir="src/fonts/thmanyah"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-for weight in Light Regular Medium Bold Black; do
+for weight in Light Regular Bold Black; do
   file="thmanyahsans-${weight}.woff2"
   git show "${ORIGINAL_COMMIT}:${dir}/${file}" > "${tmp}/${file}"
-  pyftsubset "${tmp}/${file}" --unicodes="${UNICODES}" --flavor=woff2 \
+  pyftsubset "${tmp}/${file}" --unicodes="${UNICODES}" --desubroutinize --no-hinting --flavor=woff2 \
     --output-file="${dir}/${file}"
   echo "${file}: $(wc -c < "${tmp}/${file}") -> $(wc -c < "${dir}/${file}") bytes"
 done
