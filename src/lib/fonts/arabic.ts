@@ -1,7 +1,9 @@
 import localFont from "next/font/local";
 
 /**
- * Thmanyah Sans, the Arabic font. The files are used unchanged (no subsetting).
+ * Thmanyah Sans, the Arabic font. The files are subset to Latin-1, the Arabic block
+ * and punctuation with the default OpenType features (~31% smaller, rendering
+ * pixel-identical); `scripts/subset-arabic-font.sh` rebuilds them from the originals.
  *
  * Apply `arabic.variable` only on an Arabic subtree (`lang="ar"`): the browser downloads
  * a face only when text uses it, and `--font-arabic` exists nowhere else, so French and
