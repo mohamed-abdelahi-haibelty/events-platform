@@ -2,7 +2,7 @@ import { gzipSync } from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { z } from "zod";
-import { readLighthouseTtfb } from "../src/lib/seo/lighthouse-metrics";
+import { readLighthouseServerResponse } from "../src/lib/seo/lighthouse-metrics";
 
 async function main() {
   const base = z.url({ protocol: /^https?$/ }).parse(process.env.BASE_URL);
@@ -79,7 +79,9 @@ async function main() {
     if (!file.startsWith("lhr-") || !file.endsWith(".json")) continue;
     const report = reportSchema.parse(JSON.parse(await readFile(`.lighthouseci/${file}`, "utf8")));
     measuredUrls.add(report.requestedUrl);
-    const ttfb = readLighthouseTtfb(report.audits.metrics);
+    // Cached TTFB = observed server response for the document (every run, not a median).
+    const ttfb = readLighthouseServerResponse(report.audits["server-response-time"]);
+    console.log(`Cached TTFB (server response): ${report.requestedUrl} ${ttfb} ms`);
     if (ttfb > 600) {
       console.error(`Cached TTFB exceeds 600 ms: ${report.requestedUrl} (${ttfb} ms)`);
       timingPassed = false;

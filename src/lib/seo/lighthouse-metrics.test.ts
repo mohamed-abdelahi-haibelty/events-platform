@@ -1,22 +1,18 @@
 import { expect, it } from "vitest";
-import { readLighthouseTtfb } from "./lighthouse-metrics";
+import { readLighthouseServerResponse } from "./lighthouse-metrics";
 
-it("reads the timing row while retaining Lighthouse's following diagnostic rows", () => {
+it("reads the observed server response time of the document request", () => {
   expect(
-    readLighthouseTtfb({
-      details: {
-        type: "table",
-        items: [{ firstContentfulPaint: 1204, timeToFirstByte: 517 }, { lcpInvalidated: false }],
-      },
+    readLighthouseServerResponse({
+      id: "server-response-time",
+      score: 1,
+      numericValue: 3,
+      numericUnit: "millisecond",
     }),
-  ).toBe(517);
+  ).toBe(3);
 });
-it("rejects missing or invalid first-row timing instead of passing the budget", () => {
-  for (const items of [
-    [],
-    [{ lcpInvalidated: false }],
-    [{ timeToFirstByte: -1 }],
-    [{ timeToFirstByte: "517" }],
-  ])
-    expect(() => readLighthouseTtfb({ details: { items } })).toThrow();
+
+it("rejects a missing or invalid server response time instead of passing the budget", () => {
+  for (const audit of [undefined, {}, { numericValue: -1 }, { numericValue: "3" }, { score: null }])
+    expect(() => readLighthouseServerResponse(audit)).toThrow();
 });

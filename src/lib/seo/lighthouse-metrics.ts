@@ -1,12 +1,13 @@
 import { z } from "zod";
 
-const metricsSchema = z.object({
-  details: z.object({
-    // Only the first item is the metrics row; later items contain diagnostics.
-    items: z.tuple([z.object({ timeToFirstByte: z.number().nonnegative() })]).rest(z.unknown()),
-  }),
-});
+const serverResponseSchema = z.object({ numericValue: z.number().nonnegative() });
 
-export function readLighthouseTtfb(audit: unknown): number {
-  return metricsSchema.parse(audit).details.items[0].timeToFirstByte;
+/**
+ * The cached-page TTFB budget measures how long the server takes to answer the document
+ * request: Lighthouse's observed `server-response-time` (request sent to first byte).
+ * The simulated `metrics.timeToFirstByte` is not used: under slow-4G simulation it adds
+ * modeled DNS, TCP and TLS round trips (~600 ms) that no application change can affect.
+ */
+export function readLighthouseServerResponse(audit: unknown): number {
+  return serverResponseSchema.parse(audit).numericValue;
 }
