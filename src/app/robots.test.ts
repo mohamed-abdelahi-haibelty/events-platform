@@ -17,6 +17,7 @@ it("blocks private routes without blocking similarly named public organizers", (
       "/fr/profil/",
       "/ar/organizer$",
       "/ar/organizer/",
+      "/fr/devenir-organisateur$",
     ]),
   );
   expect(rules.disallow).not.toContain("/ar/organizer");

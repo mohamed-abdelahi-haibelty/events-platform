@@ -1,5 +1,5 @@
 import { MEDIA } from "@/lib/config";
-import { MEDIA_KIND_RULES, type ImageKind } from "@/lib/cloudinary/media";
+import { MEDIA_KIND_RULES, type ImageKind, type MediaKind } from "@/lib/cloudinary/media";
 import type { ErrorCode } from "@/lib/errors/codes";
 
 /** A failed step; `retry` marks failures worth another attempt (network, outage). */
@@ -16,7 +16,7 @@ export class UploadFailure extends Error {
 /** Checked before anything is sent: allowed type and the size before resizing. */
 export function checkFile(
   file: File,
-  kind: ImageKind,
+  kind: MediaKind,
 ): "FILE_TYPE_NOT_ALLOWED" | "FILE_TOO_LARGE" | null {
   if (!MEDIA_KIND_RULES[kind].mimeTypes.includes(file.type)) return "FILE_TYPE_NOT_ALLOWED";
   if (file.size > MEDIA.maxUploadBytes) return "FILE_TOO_LARGE";
@@ -28,10 +28,14 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
 }
 
 /**
- * Resizes to at most `MEDIA.maxEdgePx` on the long edge and re-encodes: photos as JPEG,
- * logos as WebP (PNG where the browser cannot encode WebP) to keep transparency.
+ * Resizes to at most `MEDIA.maxEdgePx` on the long edge and re-encodes: photos (and
+ * photographed documents) as JPEG, logos as WebP (PNG where the browser cannot encode
+ * WebP) to keep transparency. Re-encoding also drops location metadata.
  */
-export async function prepareImage(file: File, kind: ImageKind): Promise<Blob> {
+export async function prepareImage(
+  file: File,
+  kind: ImageKind | "private_document",
+): Promise<Blob> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -68,7 +72,7 @@ type Signed = {
 };
 
 export async function requestSignature(
-  kind: ImageKind,
+  kind: MediaKind,
   blob: Blob,
   signal: AbortSignal,
 ): Promise<Signed> {
@@ -125,4 +129,37 @@ export function uploadToCloudinary(
     signal.addEventListener("abort", () => xhr.abort(), { once: true });
     xhr.send(form);
   });
+}
+
+const RETRY_DELAYS_MS = [1_000, 3_000];
+
+/**
+ * Signs and uploads one prepared file, retrying network failures and outages up to
+ * `MEDIA.uploadAttempts` times with a growing delay. Resolves with the public ID.
+ */
+export async function uploadWithRetry(
+  kind: MediaKind,
+  blob: Blob,
+  onUploading: (percent: number) => void,
+  signal: AbortSignal,
+): Promise<string> {
+  let signed: Signed | null = null;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      signed ??= await requestSignature(kind, blob, signal);
+      onUploading(0);
+      return await uploadToCloudinary(signed, blob, onUploading, signal);
+    } catch (error) {
+      const delay = RETRY_DELAYS_MS[attempt];
+      if (
+        !(error instanceof UploadFailure) ||
+        !error.retry ||
+        delay === undefined ||
+        attempt + 1 >= MEDIA.uploadAttempts
+      )
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      if (signal.aborted) throw new UploadFailure("ABORTED");
+    }
+  }
 }

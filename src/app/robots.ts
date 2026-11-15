@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
                     "/profile",
                     "/registrations",
                     "/welcome",
+                    "/become-organizer",
                     "/organizer",
                     "/admin",
                     "/scan",

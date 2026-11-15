@@ -41,7 +41,8 @@
     "adminDashboard": "لوحة التحكم",
     "scan": "المسح الضوئي",
     "informationLabel": "معلومات",
-    "menuLabel": "القائمة"
+    "menuLabel": "القائمة",
+    "publishEvent": "انشر فعاليتك"
   },
   "actions": {
     "continue": "متابعة",
@@ -173,6 +174,19 @@
       "networkFailed": "تعذر إكمال الرفع. تحقق من اتصالك وأعد المحاولة.",
       "previewAlt": "معاينة الصورة المرفوعة",
       "empty": "لا توجد صورة"
+    },
+    "documents": {
+      "add": "إضافة وثيقة",
+      "addedBadge": "أُضيفت",
+      "added": "أُضيفت الوثيقة.",
+      "removed": "أُزيلت الوثيقة.",
+      "cancelled": "أُلغي الإرسال.",
+      "cancel": "إلغاء",
+      "uploading": "جارٍ إرسال الوثيقة…",
+      "progressLabel": "تقدّم الإرسال",
+      "networkFailed": "انقطع الاتصال. حاول إضافة الوثيقة مجددًا.",
+      "remove": "إزالة {name}",
+      "limitReached": "{max, plural, one {وثيقة واحدة كحد أقصى.} two {وثيقتان كحد أقصى.} few {# وثائق كحد أقصى.} many {# وثيقة كحد أقصى.} other {# وثيقة كحد أقصى.}}"
     }
   },
   "offline": {
@@ -281,7 +295,8 @@
     "preferencesLink": "التفضيلات",
     "continue": "متابعة",
     "accountNavigation": "إعدادات الحساب",
-    "changeAddress": "استخدام عنوان آخر"
+    "changeAddress": "استخدام عنوان آخر",
+    "organizerLink": "المنظّم"
   },
   "calendar": {
     "title": "التقويم",
@@ -364,7 +379,7 @@
     "empty": "لا توجد فعاليات قادمة حاليًا.",
     "organizersTitle": "هل تنظم فعالية؟",
     "organizersBody": "انشرها مجانًا واستقبل التسجيلات عبر الإنترنت.",
-    "organizersAction": "كن منظمًا",
+    "organizersAction": "انشر فعاليتك",
     "agencyTitle": "هل تحتاج إلى مرافقة؟",
     "agencyBody": "ترافق {agency} المنظمين: التواصل والتنظيم والرعاية.",
     "agencyAction": "اكتشف الوكالة"
@@ -504,5 +519,43 @@
       "waiting": "سيُطبَّق التحديث فور انتهاء العملية الجارية."
     },
     "stale": "نسخة محفوظة: قد لا يكون هذا المحتوى محدّثًا."
+  },
+  "organizerApplication": {
+    "title": "كن منظّمًا",
+    "pitchTitle": "انشر فعالياتك مجانًا",
+    "pitch": "نشر فعالياتك مجاني. يصبح حسابك نشطًا بعد تحقّق فريقنا منه.",
+    "rejectedTitle": "سبب الرفض",
+    "stepOne": "جهتك",
+    "stepTwo": "التواصل والوثائق الداعمة",
+    "stepProgress": "الخطوة {step, number} من {total, number} · {title}",
+    "name": "اسم الجهة",
+    "organizationType": "نوع الجهة",
+    "chooseType": "اختر نوعًا",
+    "types": {
+      "company": "شركة",
+      "association": "جمعية",
+      "public_body": "هيئة عمومية",
+      "school": "مدرسة أو جامعة",
+      "individual": "فرد",
+      "other": "أخرى"
+    },
+    "city": "المدينة",
+    "chooseCity": "اختر مدينة",
+    "description": "التعريف",
+    "descriptionHint": "ما تقوم به جهتك والفعاليات التي تنظّمها ({min, number} حرفًا على الأقل).",
+    "website": "الموقع الإلكتروني (اختياري)",
+    "websiteHint": "عنوان يبدأ بـ https://.",
+    "logo": "شعار الجهة (اختياري)",
+    "contactEmail": "البريد الإلكتروني العام للتواصل",
+    "contactPhone": "الهاتف العام للتواصل",
+    "contactHint": "يظهران في صفحة المنظّم وفي فعالياتك بعد اعتماد حسابك.",
+    "documents": "الوثائق الداعمة",
+    "documentsHint": "أضف من 1 إلى {max, number} وثائق تُثبت وجود جهتك: وصل أو نظام أساسي لجمعية، أو مستخرج من السجل التجاري، أو رسالة رسمية من مؤسستك، أو بطاقة هوية المسؤول إذا كنت فردًا. صورة أو PDF، بحد أقصى {megabytes, number} ميغابايت لكل منها. لا يطّلع عليها سوى فريق التحقق.",
+    "attachedDocument": "الوثيقة {number, number} ({format})",
+    "declaration": "أشهد بأن هذه المعلومات صحيحة وبأنني مخوّل بتمثيل هذه الجهة.",
+    "next": "متابعة",
+    "back": "رجوع",
+    "submit": "إرسال الطلب",
+    "pending": "جارٍ الإرسال…"
   }
 }

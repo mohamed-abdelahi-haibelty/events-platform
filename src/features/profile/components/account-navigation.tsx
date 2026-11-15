@@ -23,6 +23,12 @@ export async function AccountNavigation() {
       >
         {t("preferencesLink")}
       </NavLink>
+      <NavLink
+        href="/profile/organizer"
+        className="inline-flex min-h-11 items-center rounded-full bg-card px-4 text-small font-semibold focus-visible:ring-2 aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+      >
+        {t("organizerLink")}
+      </NavLink>
     </nav>
   );
 }

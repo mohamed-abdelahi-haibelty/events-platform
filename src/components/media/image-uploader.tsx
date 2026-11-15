@@ -11,13 +11,7 @@ import { MEDIA_KIND_RULES, type ImageKind } from "@/lib/cloudinary/media";
 import type { ErrorCode } from "@/lib/errors/codes";
 
 import { CloudImage } from "./cloud-image";
-import {
-  checkFile,
-  prepareImage,
-  requestSignature,
-  UploadFailure,
-  uploadToCloudinary,
-} from "./upload-client";
+import { checkFile, prepareImage, UploadFailure, uploadWithRetry } from "./upload-client";
 
 type State =
   | { status: "idle" }
@@ -26,7 +20,6 @@ type State =
   | { status: "error"; code: ErrorCode | "NETWORK"; file: File | null };
 
 const PREVIEW = { event_cover: "cover", organizer_logo: "logo", card_artwork: null } as const;
-const RETRY_DELAYS_MS = [1_000, 3_000];
 
 type Props = {
   kind: ImageKind;
@@ -70,34 +63,15 @@ export function ImageUploader({ kind, label, value, onChange, name }: Props) {
     setState({ status: "preparing" });
     try {
       const blob = await prepareImage(file, kind);
-      let signed: Awaited<ReturnType<typeof requestSignature>> | null = null;
-      for (let attempt = 0; ; attempt += 1) {
-        try {
-          signed ??= await requestSignature(kind, blob, abort.signal);
-          setState({ status: "uploading", progress: 0 });
-          const publicId = await uploadToCloudinary(
-            signed,
-            blob,
-            (progress) => setState({ status: "uploading", progress }),
-            abort.signal,
-          );
-          setState({ status: "idle" });
-          setAnnouncement(t("uploaded"));
-          onChange(publicId);
-          return;
-        } catch (error) {
-          const delay = RETRY_DELAYS_MS[attempt];
-          if (
-            !(error instanceof UploadFailure) ||
-            !error.retry ||
-            delay === undefined ||
-            attempt + 1 >= MEDIA.uploadAttempts
-          )
-            throw error;
-          await new Promise((resolve) => setTimeout(resolve, delay));
-          if (abort.signal.aborted) throw new UploadFailure("ABORTED");
-        }
-      }
+      const publicId = await uploadWithRetry(
+        kind,
+        blob,
+        (progress) => setState({ status: "uploading", progress }),
+        abort.signal,
+      );
+      setState({ status: "idle" });
+      setAnnouncement(t("uploaded"));
+      onChange(publicId);
     } catch (error) {
       if (error instanceof UploadFailure && error.code === "ABORTED") {
         setState({ status: "idle" });

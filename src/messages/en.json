@@ -41,7 +41,8 @@
     "adminDashboard": "Dashboard",
     "scan": "Scanner",
     "informationLabel": "Information",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "publishEvent": "Publish your event"
   },
   "actions": {
     "continue": "Continue",
@@ -173,6 +174,19 @@
       "networkFailed": "The upload did not finish. Check your connection and try again.",
       "previewAlt": "Preview of the uploaded image",
       "empty": "No image"
+    },
+    "documents": {
+      "add": "Add a document",
+      "addedBadge": "Added",
+      "added": "Document added.",
+      "removed": "Document removed.",
+      "cancelled": "Upload cancelled.",
+      "cancel": "Cancel",
+      "uploading": "Uploading the document…",
+      "progressLabel": "Upload progress",
+      "networkFailed": "The connection was interrupted. Try adding the document again.",
+      "remove": "Remove {name}",
+      "limitReached": "{max, plural, one {# document at most.} other {# documents at most.}}"
     }
   },
   "offline": {
@@ -281,7 +295,8 @@
     "preferencesLink": "Preferences",
     "continue": "Continue",
     "accountNavigation": "Account settings",
-    "changeAddress": "Use another address"
+    "changeAddress": "Use another address",
+    "organizerLink": "Organizer"
   },
   "calendar": {
     "title": "Calendar",
@@ -364,7 +379,7 @@
     "empty": "No upcoming events yet.",
     "organizersTitle": "Organising an event?",
     "organizersBody": "Publish it for free and receive registrations online.",
-    "organizersAction": "Become an organiser",
+    "organizersAction": "Publish your event",
     "agencyTitle": "Need support?",
     "agencyBody": "{agency} supports organisers: communication, organisation, sponsorship.",
     "agencyAction": "Discover the agency"
@@ -504,5 +519,43 @@
       "waiting": "The update will apply as soon as the current action is finished."
     },
     "stale": "Saved copy: this content may be out of date."
+  },
+  "organizerApplication": {
+    "title": "Become an organizer",
+    "pitchTitle": "Publish your events for free",
+    "pitch": "Publishing your events is free. Your account becomes active once our team has checked it.",
+    "rejectedTitle": "Reason for the refusal",
+    "stepOne": "Your organization",
+    "stepTwo": "Contact and supporting documents",
+    "stepProgress": "Step {step, number} of {total, number} · {title}",
+    "name": "Organization name",
+    "organizationType": "Type of organization",
+    "chooseType": "Choose a type",
+    "types": {
+      "company": "Company",
+      "association": "Association",
+      "public_body": "Public body",
+      "school": "School or university",
+      "individual": "Individual",
+      "other": "Other"
+    },
+    "city": "City",
+    "chooseCity": "Choose a city",
+    "description": "Description",
+    "descriptionHint": "What your organization does and the events you organize (at least {min, number} characters).",
+    "website": "Website (optional)",
+    "websiteHint": "An address starting with https://.",
+    "logo": "Organization logo (optional)",
+    "contactEmail": "Public contact email",
+    "contactPhone": "Public contact phone",
+    "contactHint": "Shown on your organizer page and your events once your account is approved.",
+    "documents": "Supporting documents",
+    "documentsHint": "Add 1 to {max, number} documents showing that your organization exists: association receipt or statutes, trade register extract, official letter from your institution, or the ID of the person in charge if you are an individual. Photo or PDF, up to {megabytes, number} MB each. Only the review team sees them.",
+    "attachedDocument": "Document {number, number} ({format})",
+    "declaration": "I certify that this information is accurate and that I am authorized to represent this organization.",
+    "next": "Continue",
+    "back": "Back",
+    "submit": "Send the application",
+    "pending": "Sending…"
   }
 }
