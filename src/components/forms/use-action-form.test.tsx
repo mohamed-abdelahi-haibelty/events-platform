@@ -150,3 +150,45 @@ describe("useActionForm", () => {
     expect(screen.getByLabelText("Nom")).toHaveValue("Sara");
   });
 });
+
+const STEP_LABELS = { name: "Nom", email: "E-mail", next: "Suivant" };
+
+function StepForm({ onInvalid }: { onInvalid: (fields: string[]) => void }) {
+  const form = useActionForm({ schema, action: vi.fn<SafeAction<string>>(), onInvalid });
+  return (
+    <form {...form.formProps}>
+      <label {...form.labelProps("name")}>{STEP_LABELS.name}</label>
+      <input {...form.controlProps("name")} />
+      <p {...form.errorProps("name")}>{form.fieldError("name")}</p>
+      <label {...form.labelProps("email")}>{STEP_LABELS.email}</label>
+      <input {...form.controlProps("email")} />
+      <p {...form.errorProps("email")}>{form.fieldError("email")}</p>
+      <button type="button" onClick={() => form.validateFields(["name"]) && onInvalid([])}>
+        {STEP_LABELS.next}
+      </button>
+    </form>
+  );
+}
+
+describe("multi-step forms", () => {
+  it("validates one step's fields only and reports the invalid ones", () => {
+    const onInvalid = vi.fn();
+    render(
+      <NextIntlClientProvider
+        locale="fr"
+        messages={{ validation: fr.validation, forms: fr.forms }}
+        timeZone="Africa/Nouakchott"
+      >
+        <StepForm onInvalid={onInvalid} />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+    expect(onInvalid).toHaveBeenLastCalledWith(["name"]);
+    expect(screen.getByLabelText("Nom")).toHaveFocus();
+    expect(screen.getByLabelText("E-mail")).not.toHaveAttribute("aria-invalid");
+    fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Sara" } });
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+    expect(onInvalid).toHaveBeenLastCalledWith([]);
+    expect(screen.getByLabelText("Nom")).not.toHaveAttribute("aria-invalid");
+  });
+});

@@ -15,10 +15,15 @@ type UseActionFormOptions<Output> = {
   action: SafeAction<Output>;
   readValues?: (form: HTMLFormElement) => Record<string, unknown>;
   onSuccess?: (data: Output) => void;
+  /**
+   * Called with the invalid field names before focus moves to the first one, so a
+   * multi-step form can show the step holding it (update the DOM synchronously).
+   */
+  onInvalid?: (fields: string[]) => void;
 };
 
 /** Reads the named controls of a form: text as strings, checkboxes as booleans. */
-function readForm(form: HTMLFormElement): Record<string, unknown> {
+export function readForm(form: HTMLFormElement): Record<string, unknown> {
   const values: Record<string, unknown> = {};
   for (const element of Array.from(form.elements)) {
     if (
@@ -56,6 +61,7 @@ export function useActionForm<Output>({
   schema,
   action,
   onSuccess,
+  onInvalid,
   readValues,
 }: UseActionFormOptions<Output>) {
   const locale = useLocale();
@@ -83,7 +89,36 @@ export function useActionForm<Output>({
   function showErrors(fields: Record<string, string>, message?: string) {
     setFieldErrors(fields);
     setFormError(message);
+    const invalid = Object.keys(fields);
+    if (invalid.length) onInvalid?.(invalid);
     focusFirstInvalid(fields);
+  }
+
+  function translateErrors(error: z.ZodError): Record<string, string> {
+    // Each message takes only its own argument (`min` or `max`).
+    const translate = tValidation as unknown as (
+      key: string,
+      values?: Record<string, number>,
+    ) => string;
+    return Object.fromEntries(
+      Object.entries(fieldMessages(error)).map(([field, { key, values: args }]) => [
+        field,
+        translate(key, args),
+      ]),
+    );
+  }
+
+  /** Checks only `names` (one step of a multi-step form); true when they are valid. */
+  function validateFields(names: readonly string[]): boolean {
+    const form = formRef.current;
+    if (!form) return false;
+    const parsed = schema.safeParse((readValues ?? readForm)(form));
+    const errors = parsed.success ? {} : translateErrors(parsed.error);
+    const relevant = Object.fromEntries(
+      Object.entries(errors).filter(([field]) => names.includes(field)),
+    );
+    showErrors(relevant);
+    return Object.keys(relevant).length === 0;
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -92,19 +127,7 @@ export function useActionForm<Output>({
 
     const parsed = schema.safeParse(values);
     if (!parsed.success) {
-      // Each message takes only its own argument (`min` or `max`).
-      const translate = tValidation as unknown as (
-        key: string,
-        values?: Record<string, number>,
-      ) => string;
-      showErrors(
-        Object.fromEntries(
-          Object.entries(fieldMessages(parsed.error)).map(([field, { key, values: args }]) => [
-            field,
-            translate(key, args),
-          ]),
-        ),
-      );
+      showErrors(translateErrors(parsed.error));
       return;
     }
 
@@ -139,6 +162,7 @@ export function useActionForm<Output>({
     /** Shown in the alert region above the submit button. */
     formError,
     fieldError: (name: string): string | undefined => fieldErrors[name],
+    validateFields,
     formProps: { ref: formRef, onSubmit, noValidate: true },
     /** Spread on the control of field `name`. */
     controlProps: (name: string) => ({

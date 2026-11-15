@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics/track";
 import { AUTH, type Locale } from "@/lib/config";
-import { Turnstile } from "./turnstile";
+import { Turnstile } from "@/components/turnstile";
 import { VerificationCodeInput } from "@/components/forms/verification-code-input";
 
 import { requestCodeAction, verifyCodeAction } from "../actions";
@@ -98,7 +98,13 @@ export function SignInForm({
           {request.fieldError("email")}
         </p>
         <input type="hidden" name="turnstileToken" value={token} />
-        <Turnstile key={challenge} siteKey={siteKey} locale={locale} onToken={setToken} />
+        <Turnstile
+          key={challenge}
+          siteKey={siteKey}
+          locale={locale}
+          action="sign-in"
+          onToken={setToken}
+        />
         <FormAlert message={request.formError} />
         <Button
           {...request.submitProps}

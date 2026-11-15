@@ -2,7 +2,7 @@ import { inArray } from "drizzle-orm";
 
 import type { Database } from "@/db";
 import { events } from "@/db/schema/events";
-import { organizers } from "@/db/schema/organizers";
+import { organizerDocuments, organizers } from "@/db/schema/organizers";
 
 import { MEDIA } from "../config";
 import type { CloudinaryAsset } from "./admin";
@@ -10,7 +10,7 @@ import { MEDIA_KIND_RULES, mediaFolder, parsePublicId, type AppEnv, type MediaKi
 
 /**
  * Where each kind's public IDs are stored. Only kinds listed here are cleaned: a kind
- * whose table does not exist yet (card artwork, private documents) is never deleted
+ * whose table does not exist yet (card artwork) is never deleted
  * by guesswork. Add the kind here in the task that adds its column.
  */
 const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Promise<string[]>>> = {
@@ -28,6 +28,13 @@ const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Pro
         .from(organizers)
         .where(inArray(organizers.logoPublicId, ids))
     ).flatMap((row) => (row.id ? [row.id] : [])),
+  private_document: async (db, ids) =>
+    (
+      await db
+        .select({ id: organizerDocuments.assetPublicId })
+        .from(organizerDocuments)
+        .where(inArray(organizerDocuments.assetPublicId, ids))
+    ).map((row) => row.id),
 };
 
 type Deps = {

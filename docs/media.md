@@ -68,11 +68,21 @@ expires after at most ten minutes. Public delivery URLs for these assets answer 
 
 ## Cleanup and usage
 
-The daily cron's `media-orphans` step (production only) deletes event covers and
-organizer logos that no row references and that are older than 48 hours, reading at most
-four pages of 500 per folder per run. Kinds without a table yet (card artwork, private
-documents) are never cleaned; add them to `src/lib/cloudinary/orphans.ts` with their
-column. `pnpm cloudinary:usage` prints this month's credits.
+The daily cron's `media-orphans` step (production only) deletes event covers, organizer
+logos and private documents that no row references (`organizer_documents` for
+documents) and that are older than 48 hours, reading at most four pages of 500 per folder
+per run. Card artwork has no table yet and is never cleaned; add it to
+`src/lib/cloudinary/orphans.ts` with its column.
+
+## Document uploader
+
+`DocumentUploader` (`src/components/media/document-uploader.tsx`) attaches 1–N private
+documents: images are resized and re-encoded in the browser (which also drops location
+metadata), PDFs are sent unchanged, both to the `private_document` preset. File names stay
+on the device; the form receives public IDs only, and the saving action verifies each one
+(`verifyUpload("private_document", …)`). Signing and retries are shared with the image
+uploader (`uploadWithRetry` in `upload-client.ts`). Wrap forms with uploads in
+`MediaMessagesProvider`, which also carries the form validation messages. `pnpm cloudinary:usage` prints this month's credits.
 
 ## Credit estimate
 

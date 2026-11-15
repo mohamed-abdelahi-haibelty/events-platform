@@ -41,7 +41,9 @@
     "adminDashboard": "Tableau de bord",
     "scan": "Scanner",
     "informationLabel": "Informations",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "publishEvent": "Publier votre événement",
+    "settings": "Paramètres"
   },
   "actions": {
     "continue": "Continuer",
@@ -101,7 +103,8 @@
     "CONFLICT": "Ces informations ont changé entre-temps. Rechargez la page et réessayez.",
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
     "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté.",
-    "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez."
+    "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez.",
+    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur. Suivez son statut depuis votre compte."
   },
   "pages": {
     "about": {
@@ -172,6 +175,19 @@
       "networkFailed": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez.",
       "previewAlt": "Aperçu de l'image envoyée",
       "empty": "Aucune image"
+    },
+    "documents": {
+      "add": "Ajouter un document",
+      "addedBadge": "Ajouté",
+      "added": "Document ajouté.",
+      "removed": "Document retiré.",
+      "cancelled": "Envoi annulé.",
+      "cancel": "Annuler",
+      "uploading": "Envoi du document…",
+      "progressLabel": "Progression de l'envoi",
+      "networkFailed": "La connexion a été interrompue. Réessayez d'ajouter le document.",
+      "remove": "Retirer {name}",
+      "limitReached": "{max, plural, one {# document maximum.} other {# documents maximum.}}"
     }
   },
   "offline": {
@@ -198,6 +214,16 @@
       "security": "L’équipe HEC ne vous le demandera jamais, ni par téléphone, ni par WhatsApp, ni par email.",
       "requested": "Demandé le {date, date, emailDateTime} pour",
       "reason": "Vous recevez cet email parce qu’un code de connexion a été demandé pour cette adresse."
+    },
+    "organizerApplicationReceived": {
+      "subject": "Demande d'organisateur reçue : {name}",
+      "label": "Demande d'organisateur",
+      "preview": "L'équipe {appName} vérifie votre demande.",
+      "title": "Demande reçue",
+      "intro": "Merci ! L'équipe vérifie {name} et ses justificatifs.",
+      "next": "Vous recevrez un email dès que votre compte organisateur est validé. Vous pouvez suivre le statut de votre demande à tout moment.",
+      "action": "Suivre ma demande",
+      "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
     }
   },
   "auth": {
@@ -270,7 +296,8 @@
     "preferencesLink": "Préférences",
     "continue": "Continuer",
     "accountNavigation": "Paramètres du compte",
-    "changeAddress": "Utiliser une autre adresse"
+    "changeAddress": "Utiliser une autre adresse",
+    "organizerLink": "Organisateur"
   },
   "calendar": {
     "title": "Calendrier",
@@ -353,7 +380,7 @@
     "empty": "Aucun événement à venir pour le moment.",
     "organizersTitle": "Vous organisez un événement ?",
     "organizersBody": "Publiez-le gratuitement et recevez les inscriptions en ligne.",
-    "organizersAction": "Devenir organisateur",
+    "organizersAction": "Publier votre événement",
     "agencyTitle": "Besoin d’un accompagnement ?",
     "agencyBody": "{agency} accompagne les organisateurs : communication, organisation, sponsoring.",
     "agencyAction": "Découvrir l’agence"
@@ -493,5 +520,87 @@
       "waiting": "La mise à jour s’appliquera dès que l’action en cours sera terminée."
     },
     "stale": "Version enregistrée : ce contenu n’est peut-être pas à jour."
+  },
+  "organizerApplication": {
+    "title": "Devenir organisateur",
+    "pitchTitle": "Publiez vos événements gratuitement",
+    "pitch": "Publier vos événements est gratuit. Votre compte est actif après vérification par notre équipe.",
+    "rejectedTitle": "Motif du refus",
+    "stepOne": "Votre organisation",
+    "stepTwo": "Contact et justificatifs",
+    "stepProgress": "Étape {step, number} sur {total, number} · {title}",
+    "name": "Nom de l'organisation",
+    "organizationType": "Type d'organisation",
+    "chooseType": "Choisir un type",
+    "types": {
+      "company": "Entreprise",
+      "association": "Association",
+      "public_body": "Organisme public",
+      "school": "École ou université",
+      "individual": "Particulier",
+      "other": "Autre"
+    },
+    "city": "Ville",
+    "chooseCity": "Choisir une ville",
+    "description": "Présentation",
+    "descriptionHint": "Ce que fait votre organisation et les événements que vous organisez (au moins {min, number} caractères).",
+    "website": "Site web (facultatif)",
+    "websiteHint": "Une adresse commençant par https://.",
+    "logo": "Logo de l'organisation (facultatif)",
+    "contactEmail": "Email de contact public",
+    "contactPhone": "Téléphone de contact public",
+    "contactHint": "Affichés sur votre page organisateur et vos événements une fois votre compte validé.",
+    "documents": "Justificatifs",
+    "documentsHint": "Ajoutez 1 à {max, number} documents qui montrent que votre organisation existe : récépissé ou statuts d'association, registre de commerce, lettre officielle de votre établissement, ou pièce d'identité du responsable si vous êtes un particulier. Photo ou PDF, {megabytes, number} Mo maximum chacun. Seule l'équipe de vérification les voit.",
+    "attachedDocument": "Document {number, number} ({format})",
+    "declaration": "Je certifie que ces informations sont exactes et que je suis autorisé(e) à représenter cette organisation.",
+    "next": "Continuer",
+    "back": "Retour",
+    "submit": "Envoyer la demande",
+    "pending": "Envoi…"
+  },
+  "organizerStatus": {
+    "reason": "Motif",
+    "none": {
+      "title": "Publiez vos événements",
+      "body": "Publier vos événements est gratuit. Présentez votre organisation et ajoutez un justificatif : notre équipe vérifie votre demande, puis votre espace organisateur s'ouvre.",
+      "action": "Publier votre événement"
+    },
+    "pending": {
+      "title": "Demande envoyée",
+      "body": "Notre équipe vérifie {name}. Vous recevrez un email dès que votre compte est actif.",
+      "received": "Demande reçue",
+      "review": "Vérification en cours",
+      "reviewBody": "Justificatifs examinés par notre équipe",
+      "active": "Compte actif",
+      "activeBody": "Vous pourrez publier vos événements"
+    },
+    "approved": {
+      "title": "Votre compte organisateur est actif",
+      "body": "{name} est validé. Gérez vos événements depuis votre espace organisateur.",
+      "action": "Ouvrir l'espace organisateur"
+    },
+    "rejected": {
+      "title": "Demande refusée",
+      "body": "La demande pour {name} n'a pas été acceptée. Corrigez-la puis renvoyez-la : elle sera vérifiée à nouveau.",
+      "action": "Modifier et renvoyer"
+    },
+    "suspended": {
+      "title": "Compte organisateur suspendu",
+      "body": "Votre espace organisateur est suspendu. Contactez-nous pour en savoir plus.",
+      "action": "Nous contacter"
+    }
+  },
+  "organizerDashboard": {
+    "welcome": "Bienvenue dans l'espace de {name}.",
+    "settings": "Profil public et logo",
+    "publicPage": "Voir ma page publique"
+  },
+  "organizerSettings": {
+    "intro": "Ces informations apparaissent sur votre page organisateur et vos événements.",
+    "logo": "Logo de l'organisation",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Modifications enregistrées."
   }
 }

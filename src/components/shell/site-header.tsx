@@ -1,4 +1,4 @@
-import { MenuIcon, UserIcon } from "lucide-react";
+import { MenuIcon, PlusIcon, UserIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -50,6 +50,13 @@ export async function SiteHeader() {
             <MenuIcon aria-hidden className="size-5" />
           </summary>
           <div className="absolute end-0 z-40 mt-2 w-64 rounded-lg bg-card p-4 shadow-popover">
+            <Link
+              href="/become-organizer"
+              className="mb-2 flex min-h-11 items-center gap-2 rounded-sm text-small font-bold hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <PlusIcon aria-hidden className="size-4.5" />
+              {t("publishEvent")}
+            </Link>
             <nav aria-label={t("informationLabel")}>
               <ul>
                 {(["about", "contact", "privacy", "terms"] as const).map((page) => (

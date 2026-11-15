@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import type { TurnstileAction } from "@/lib/auth/turnstile";
 import type { Locale } from "@/lib/config";
 
 type TurnstileAPI = {
@@ -25,13 +26,16 @@ declare global {
   }
 }
 
+/** Cloudflare Turnstile widget; the server checks the token against the same `action`. */
 export function Turnstile({
   siteKey,
   locale,
+  action,
   onToken,
 }: {
   siteKey: string;
   locale: Locale;
+  action: TurnstileAction;
   onToken: (token: string) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -42,14 +46,14 @@ export function Turnstile({
     const id = api.render(container.current, {
       sitekey: siteKey,
       language: locale,
-      action: "sign-in",
+      action,
       size: "flexible",
       callback: onToken,
       "expired-callback": () => onToken(""),
       "error-callback": () => onToken(""),
     });
     return () => api.remove(id);
-  }, [ready, siteKey, locale, onToken]);
+  }, [ready, siteKey, locale, action, onToken]);
   return (
     <>
       <Script

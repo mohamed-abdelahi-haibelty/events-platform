@@ -145,6 +145,10 @@ the logo row and centred footer; each content pattern supplies its coloured tile
   images even when their public URLs return valid PNGs; this is separate from delivery
   confirmation. Only a future QR code is intended as an attached image.
 
+Templates in use: `verification-code` (sent immediately) and
+`organizer-application-received` (queued, `notice` priority, sent in the applicant's saved
+language with a link to the application status).
+
 ### Adding a template
 
 1. Create `templates/<name>.tsx` with `defineTemplate({ payloadSchema, build })`: a Zod

@@ -1,28 +1,21 @@
-import { Suspense } from "react";
-import { AreaGuard } from "@/components/shell/area-guard";
-import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
-import { LayoutGridIcon, PlusIcon, UserIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
 import { Logo } from "@/components/logo";
-import { BottomBar } from "@/components/shell/bottom-bar";
+import { AreaGuard } from "@/components/shell/area-guard";
 import { MainContent } from "@/components/shell/main-content";
-import type { NavItem } from "@/components/shell/nav-items";
-import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
+import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
+import { OrganizerGate, OrganizerNavigation } from "@/features/organizers/components/workspace";
 import { Link } from "@/lib/i18n/navigation";
 
 /**
  * Organizer workspace. Mobile: logo row and the bar Tableau, Créer, Compte.
- * Desktop: the same items in a start-side sidebar of white tiles.
+ * Desktop: the same items plus settings in a start-side sidebar of white tiles.
+ * Navigation and pages appear only for an approved organizer; anyone else sees the
+ * status of their application.
  */
 export default async function OrganizerLayout({ children }: LayoutProps<"/[locale]/organizer">) {
-  const t = await getTranslations("navigation");
   const tCommon = await getTranslations("common");
-  const items: NavItem[] = [
-    { href: "/organizer", label: t("dashboard"), icon: <LayoutGridIcon aria-hidden /> },
-    { href: "/organizer/events/new", label: t("create"), icon: <PlusIcon aria-hidden /> },
-    { href: "/profile", label: t("account"), icon: <UserIcon aria-hidden /> },
-  ];
 
   return (
     <div className="mx-auto flex w-full max-w-content flex-1 flex-col lg:flex-row lg:gap-4 lg:px-4 lg:py-6">
@@ -34,11 +27,9 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
           <Logo withWordmark label={tCommon("appName")} />
         </Link>
       </header>
-      <WorkspaceSidebar
-        label={t("organizerLabel")}
-        items={items}
-        className="hidden w-65 shrink-0 lg:flex"
-      />
+      <Suspense fallback={null}>
+        <OrganizerNavigation variant="sidebar" />
+      </Suspense>
       <MainContent className="pb-25 lg:px-0 lg:pb-8">
         <Suspense
           fallback={
@@ -47,10 +38,14 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
             </LoadingRegion>
           }
         >
-          <AreaGuard>{children}</AreaGuard>
+          <AreaGuard>
+            <OrganizerGate>{children}</OrganizerGate>
+          </AreaGuard>
         </Suspense>
       </MainContent>
-      <BottomBar label={t("organizerLabel")} items={items} />
+      <Suspense fallback={null}>
+        <OrganizerNavigation variant="bottom" />
+      </Suspense>
     </div>
   );
 }

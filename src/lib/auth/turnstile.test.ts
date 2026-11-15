@@ -12,6 +12,7 @@ test.each([
     await validateTurnstile("token", {
       secret: "real-secret",
       hostname: "events.example",
+      action: "sign-in",
       fetch: fetcher,
     }),
   ).toBe(expected);
@@ -21,7 +22,19 @@ test("fails closed on an outage", async () => {
     await validateTurnstile("token", {
       secret: "real-secret",
       hostname: "events.example",
+      action: "sign-in",
       fetch: vi.fn().mockRejectedValue(new Error("offline")),
     }),
   ).toBe(false);
+});
+test("a token issued for one form is refused by another", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValue(
+      Response.json({ success: true, hostname: "events.example", action: "sign-in" }),
+    );
+  const options = { secret: "real-secret", hostname: "events.example", fetch: fetcher };
+  expect(await validateTurnstile("token", { ...options, action: "organizer-application" })).toBe(
+    false,
+  );
 });

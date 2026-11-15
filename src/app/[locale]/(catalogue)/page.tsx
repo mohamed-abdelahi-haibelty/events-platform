@@ -37,7 +37,7 @@ export default async function HomePage() {
         <h2 className="font-display text-h2">{t("organizersTitle")}</h2>
         <p className="text-small">{t("organizersBody")}</p>
         <Link
-          href="/organizer"
+          href="/become-organizer"
           className={cn(
             buttonVariants({ size: "md" }),
             "mt-2 self-start bg-brand-lime text-foreground",

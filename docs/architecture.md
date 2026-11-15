@@ -177,7 +177,9 @@ actor-specific status rules, one registration-state helper, timezone-aware days 
 private ownership queries. Synthetic fixtures run only in development and preview.
 See [events and organizers](events.md). The public home and calendar are built (URL
 filters, cached keyset list, "For you"), as are event pages and public organizer pages;
-authoring UI remains planned.
+authoring UI remains planned. Organizer applications are built: one organizer per user,
+supporting documents in `organizer_documents` (authenticated Cloudinary assets), a
+status page in the account, and a workspace whose pages render only for an approved owner.
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with

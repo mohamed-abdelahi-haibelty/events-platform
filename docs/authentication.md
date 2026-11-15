@@ -97,7 +97,11 @@ history. Phone verification has a disabled typed interface and no user-facing UI
 
 `consumeRateLimit` uses a conditional PostgreSQL upsert in UTC fixed windows. Keys
 contain HMAC hashes, never raw addresses. Code requests consume the IP budget first,
-verify Turnstile, then consume the email cooldown and hourly budget. Failed bot checks
+verify Turnstile, then consume the email cooldown and hourly budget. Each form has its own
+Turnstile action (`sign-in`, `organizer-application`): the shared widget
+(`src/components/turnstile.tsx`) and `passesBotCheck(token, action)` in
+`src/lib/auth/bot-check.ts` must use the same one, so a token from one form is refused by
+another. Failed bot checks
 cannot exhaust someone else's email allowance. Defaults in `AUTH` are 20 requests per
 IP per hour, five per email per hour, and one per email per 60-second window. The UI
 waits a full 60 seconds; server fixed windows can cross a minute boundary sooner.

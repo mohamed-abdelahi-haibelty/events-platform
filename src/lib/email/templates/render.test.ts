@@ -71,3 +71,36 @@ describe("verification-code email", () => {
     expect(arabic.html).not.toMatch(/[٠-٩]/);
   });
 });
+
+describe("organizer-application-received email", () => {
+  test.each([
+    [
+      "fr",
+      "Demande d'organisateur reçue : Comedy Pod",
+      "http://localhost:3000/fr/profil/organisateur",
+    ],
+    ["ar", "تم استلام طلب المنظّم: Comedy Pod", "http://localhost:3000/ar/profile/organizer"],
+    [
+      "en",
+      "Organizer application received: Comedy Pod",
+      "http://localhost:3000/en/profile/organizer",
+    ],
+  ] as const)(
+    "renders in %s with a link to the application status",
+    async (locale, subject, link) => {
+      const email = await renderEmail(
+        "organizer-application-received",
+        { organizationName: "Comedy Pod" },
+        locale,
+      );
+      expect(email.subject).toBe(subject);
+      expect(email.html).toContain(link);
+      expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+      expect(email.text).toContain("Comedy Pod");
+    },
+  );
+
+  test("refuses a payload without the organisation name", async () => {
+    await expect(renderEmail("organizer-application-received", {}, "fr")).rejects.toThrow();
+  });
+});

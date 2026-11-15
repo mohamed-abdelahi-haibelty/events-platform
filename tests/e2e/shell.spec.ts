@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { authenticate } from "./helpers/auth";
+import { seedOrganizer } from "./helpers/organizer";
 import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
 import fr from "../../src/messages/fr.json";
 import ar from "../../src/messages/ar.json";
@@ -73,7 +74,8 @@ test("the bottom bar marks the current page and navigates by keyboard, in Arabic
 });
 
 test("the organizer workspace has its own bar: Tableau, Créer, Compte", async ({ page }) => {
-  await authenticate(page);
+  // Only an approved organizer gets the workspace (anyone else sees their application status).
+  await seedOrganizer(await authenticate(page), "approved");
   await page.goto("/fr/organizer");
   const bar = page.getByRole("navigation", { name: "Espace organisateur" });
   await expect(bar.getByRole("link")).toHaveText(["Tableau", "Créer", "Compte"]);
