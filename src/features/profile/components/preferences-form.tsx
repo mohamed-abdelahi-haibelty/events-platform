@@ -1,10 +1,10 @@
 "use client";
 import { useLocale } from "next-intl";
 import { useState } from "react";
+import { FormSelect } from "@/components/form-select";
 import { FormAlert } from "@/components/forms/form-alert";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
-import { fieldControlClasses } from "@/components/ui/input";
 import { getPathname } from "@/lib/i18n/navigation";
 import { LOCALES, type Locale } from "@/lib/config";
 import { savePreferencesAction } from "../actions";
@@ -43,17 +43,12 @@ export function PreferencesForm({
         <label {...form.labelProps("locale")} className="mb-2 block text-small font-semibold">
           {labels.language}
         </label>
-        <select
-          {...form.controlProps("locale")}
-          className={`${fieldControlClasses} h-12`}
+        <FormSelect
+          control={form.controlProps("locale")}
+          options={LOCALES.map((value) => ({ value, label: languages[value], lang: value }))}
           defaultValue={initial.locale}
-        >
-          {LOCALES.map((locale) => (
-            <option key={locale} value={locale} lang={locale}>
-              {languages[locale]}
-            </option>
-          ))}
-        </select>
+          required
+        />
         <p {...form.errorProps("locale")} className="text-small text-destructive">
           {form.fieldError("locale")}
         </p>

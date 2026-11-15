@@ -10,6 +10,7 @@ export async function getProfileLabels(onboarding = false) {
     cityId: t("city"),
     email: t("email"),
     chooseCity: t("chooseCity"),
+    chooseDate: t("chooseDate"),
     submit: onboarding ? t("continue") : t("save"),
     pending: t("saving"),
     saved: t("saved"),

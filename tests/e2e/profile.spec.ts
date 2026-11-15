@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { authenticate, readSignInCode } from "./helpers/auth";
+import { chooseOption } from "./helpers/fields";
 import { completeOnboarding } from "./helpers/profile";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 
@@ -25,7 +26,6 @@ for (const locale of ["fr", "ar"] as const) {
     expect(response.headers()["cache-control"]).toContain("private");
     await expectNoAccessibilityViolations(page);
     await expect(page.locator('input[name="phone"]')).toHaveAttribute("dir", "ltr");
-    await expect(page.locator('input[name="birthDate"]')).toHaveAttribute("dir", "ltr");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -46,7 +46,7 @@ for (const locale of ["fr", "ar"] as const) {
     await expect(page).toHaveURL(new RegExp(locale === "fr" ? "/profil$" : "/profile$"));
     expect(Date.now() - start).toBeLessThan(60_000);
     await expect(page.locator('input[name="firstName"]')).toHaveValue("Sara");
-    await expect(page.locator('select[name="cityId"]')).not.toHaveValue("");
+    await expect(page.locator('input[name="cityId"]')).not.toHaveValue("");
     await expect(page.locator('input[name="phone"]')).toHaveValue("+22222123456");
     for (const width of [360, 1280]) {
       await page.setViewportSize({ width, height: 800 });
@@ -110,10 +110,10 @@ for (const locale of ["fr", "ar"] as const) {
       path: `/tmp/hec-profile-screens/${locale}-preferences.png`,
       fullPage: true,
     });
-    await page.locator('select[name="locale"]').selectOption("en");
+    await chooseOption(page, page.locator('[data-field="locale"]'), "English");
     await page.locator('form button[type="submit"]').click();
     await expect(page).toHaveURL(/\/en\/profile\/preferences$/);
-    await expect(page.locator('select[name="locale"]')).toHaveValue("en");
+    await expect(page.locator('input[name="locale"]')).toHaveValue("en");
     expect(
       (await page.context().cookies()).find((cookie) => cookie.name === "NEXT_LOCALE")?.value,
     ).toBe("en");

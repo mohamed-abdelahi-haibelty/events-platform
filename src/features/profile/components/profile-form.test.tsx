@@ -13,6 +13,7 @@ const labels: ProfileFormLabels = {
   cityId: "City",
   email: "Email",
   chooseCity: "Choose city",
+  chooseDate: "Choose a date",
   submit: "Continue",
   pending: "Saving",
   saved: "Saved",
@@ -55,7 +56,7 @@ test("invalid fields have associated errors, receive focus and preserve entered 
   expect(screen.getByLabelText("First name")).toHaveAccessibleDescription();
   expect(screen.getByLabelText("Last name")).toHaveValue("Example");
 });
-test("server failure keeps all values and announces the error; phone and date stay LTR", async () => {
+test("server failure keeps all values and announces the error; phone stays LTR", async () => {
   const action = form();
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   await waitFor(() => expect(action).toHaveBeenCalled());
@@ -63,6 +64,10 @@ test("server failure keeps all values and announces the error; phone and date st
   expect(screen.getByLabelText("First name")).toHaveValue("Sara");
   expect(screen.getByLabelText("Phone")).toHaveValue("22123456");
   expect(screen.getByLabelText("Phone")).toHaveAttribute("dir", "ltr");
-  expect(screen.getByLabelText("Date of birth")).toHaveAttribute("dir", "ltr");
+  // The birth date is the date picker: it shows the kept date and submits it as ISO.
+  expect(screen.getByLabelText("Date of birth")).toHaveTextContent("Jan 1, 2000");
+  expect(document.querySelector('input[name="birthDate"]')).toHaveValue("2000-01-01");
+  expect(screen.getByLabelText("City")).toHaveTextContent("City");
+  expect(document.querySelector('input[name="cityId"]')).toHaveValue(initial.cityId);
   expect(screen.getByLabelText("Email")).toHaveAttribute("readonly");
 });

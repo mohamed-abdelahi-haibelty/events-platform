@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 
 import type { useActionForm } from "@/components/forms/use-action-form";
-import { fieldControlClasses, Input } from "@/components/ui/input";
+import { FormSelect } from "@/components/form-select";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ORGANIZER } from "@/lib/config";
 
@@ -89,34 +90,22 @@ export function OrganisationFields({
       </Field>
       <div className="grid gap-4 lg:grid-cols-2">
         <Field form={form} name="organizationType" label={labels.organizationType}>
-          <select
-            {...form.controlProps("organizationType")}
-            defaultValue={initial?.organizationType ?? ""}
-            className={`${fieldControlClasses} h-12`}
+          <FormSelect
+            control={form.controlProps("organizationType")}
+            options={ORGANIZER_TYPES.map((type) => ({ value: type, label: labels.types[type] }))}
+            defaultValue={initial?.organizationType}
+            placeholder={labels.chooseType}
             required
-          >
-            <option value="">{labels.chooseType}</option>
-            {ORGANIZER_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {labels.types[type]}
-              </option>
-            ))}
-          </select>
+          />
         </Field>
         <Field form={form} name="cityId" label={labels.city}>
-          <select
-            {...form.controlProps("cityId")}
-            defaultValue={initial?.cityId ?? ""}
-            className={`${fieldControlClasses} h-12`}
+          <FormSelect
+            control={form.controlProps("cityId")}
+            options={cities.map((city) => ({ value: city.id, label: city.label }))}
+            defaultValue={initial?.cityId}
+            placeholder={labels.chooseCity}
             required
-          >
-            <option value="">{labels.chooseCity}</option>
-            {cities.map((city) => (
-              <option key={city.id} value={city.id}>
-                {city.label}
-              </option>
-            ))}
-          </select>
+          />
         </Field>
       </div>
       <Field
