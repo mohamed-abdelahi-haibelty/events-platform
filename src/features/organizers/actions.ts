@@ -16,8 +16,6 @@ import { requireOrganizerAccess, requireUser } from "@/lib/authz";
 import { organizerSlugTag, organizerTag, organizersListTag } from "@/lib/cache/tags";
 import { verifyUpload } from "@/lib/cloudinary/server";
 import { ORGANIZER } from "@/lib/config";
-import { kickOutbox } from "@/lib/email/kick";
-import { enqueue } from "@/lib/email/outbox";
 import { serverEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors/app-error";
 import { fail, ok } from "@/lib/errors/result";
@@ -69,7 +67,12 @@ export const submitOrganizerApplicationAction = createSafeAction({
   guard: requireUser,
   async handler(input, { userId, locale }) {
     if (!userId) return fail("UNAUTHENTICATED");
-    const { db } = await import("@/db");
+    // Lazy: the outbox opens the database pool on import (builds have no database).
+    const [{ db }, { enqueue }, { kickOutbox }] = await Promise.all([
+      import("@/db"),
+      import("@/lib/email/outbox"),
+      import("@/lib/email/kick"),
+    ]);
     const [applicant] = await db
       .select({ email: user.email, locale: user.locale, completed: user.profileCompletedAt })
       .from(user)
