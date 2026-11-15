@@ -26,6 +26,11 @@ async function main() {
   // Measure initial external scripts only. Lighthouse resource-summary also counts
   // deferred monitoring and speculative route prefetches, which are not first-load JS.
   const scriptBytes = new Map<string, Promise<number>>();
+  // Public first-load ceiling (owner decision, 2026-11-15). The framework alone ships
+  // ~176 KiB, so the original 130 KiB target was unreachable; this ceiling sits just
+  // above today's largest page and fails CI on growth.
+  const initialScriptBudget = 220 * 1024;
+  let bundlePassed = true;
   // Warm public data once before measurement, as the cached TTFB budget requires.
   for (const url of urls) {
     const response = await fetch(url);
@@ -54,9 +59,10 @@ async function main() {
     const total = sizes.reduce((sum, bytes) => sum + bytes, 0);
     console.log(`Initial JavaScript: ${url} ${total} gzip bytes`);
     if (!scripts.length) throw new Error("No initial script references found");
-    // The framework baseline is an approved temporary exception until its audit.
-    if (total > 130 * 1024)
-      console.warn("Initial JavaScript exceeds 130 KiB (approved baseline exception)");
+    if (total > initialScriptBudget) {
+      console.error(`Initial JavaScript exceeds 220 KiB: ${url} (${total} gzip bytes)`);
+      bundlePassed = false;
+    }
   }
   function run(args: string[]) {
     const result = spawnSync("pnpm", ["exec", "lhci", ...args], {
@@ -98,7 +104,7 @@ async function main() {
     timingPassed = false;
   }
   const uploaded = run(["upload"]);
-  if (!assertionsPassed || !timingPassed || !uploaded) process.exit(1);
+  if (!assertionsPassed || !timingPassed || !bundlePassed || !uploaded) process.exit(1);
 }
 
 main().catch((error: unknown) => {
