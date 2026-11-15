@@ -563,3 +563,12 @@ public page) is replaced by a small client for PostHog's public capture API; the
 product only sends closed, anonymous manual events, so no SDK feature was in use. The
 browser Sentry SDK is fetched only once an error is queued and the page is interactive;
 early errors are still buffered and delivered once, as before.
+
+## Public first-load JavaScript ceiling of 220 KiB (2026-11-15)
+
+The public budget of 130 KiB gzip initial JavaScript was below the framework's own cost:
+a page with only Next.js, React and no product code shipped ~176 KiB, and React DOM alone
+is ~74 KiB. It was therefore a permanent warning that could not catch regressions. The
+owner replaced it with a ceiling of 220 KiB per public page (home, calendar and an event,
+French and Arabic), enforced by the Lighthouse budgets check. Today's pages ship
+203–206 KiB, so growth of more than ~14 KiB fails CI and must be justified or trimmed.
