@@ -190,8 +190,8 @@ parallel, prints only the output of failing steps and keeps full logs in `.verif
 | Command                    | What runs                                                                                                                     | Typical time |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | `pnpm check`               | Types, lint/format, translations, unit coverage, integration, high/critical audit, in parallel                                | ~1 min       |
-| `pnpm verify`              | `pnpm check`, then the production build, the full mobile Chromium and WebKit browser suite, then the monitoring privacy suite | ~8–9 min     |
-| `pnpm verify --lighthouse` | Also the Lighthouse budgets against the local build (public-page work)                                                        | +2–3 min     |
+| `pnpm verify`              | `pnpm check`, then the production build, the full mobile Chromium and WebKit browser suite, then the monitoring privacy suite | ~8 min       |
+| `pnpm verify --lighthouse` | Also the Lighthouse budgets against the local build (public-page work)                                                        | +4 min       |
 | `pnpm smoke:production`    | After a merge: waits for the deployment, runs the production smoke suite, rolls back on failure                               | ~2 min       |
 
 Requirements: Node 24, the Docker test Postgres running (`TEST_DATABASE_URL`) and the
