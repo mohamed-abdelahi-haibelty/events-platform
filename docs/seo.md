@@ -80,7 +80,10 @@ policy, alongside the preview smoke and quality gates. No public report upload o
 service is used. `@lhci/cli` is a development dependency only.
 
 Thresholds: Performance ≥90, SEO/Best Practices/Accessibility ≥95, LCP ≤2.5 s, CLS ≤0.1,
-initial external script gzip size ≤130 KiB and cached TTFB ≤600 ms. TBT is reported as a lab responsiveness proxy;
+initial external script gzip size ≤130 KiB and cached TTFB ≤600 ms. Cached TTFB is the
+document's observed server response time (`server-response-time`), checked on every run:
+the simulated `timeToFirstByte` adds ~600 ms of modeled slow-4G connection setup that no
+application change can affect. TBT is reported as a lab responsiveness proxy;
 navigation Lighthouse cannot measure field INP. Sampled Web Vitals remain the source for
 INP ≤200 ms. Preview noindex is tested separately; the `is-crawlable` audit is excluded
 from the preview SEO score because preview indexing is deliberately prohibited.

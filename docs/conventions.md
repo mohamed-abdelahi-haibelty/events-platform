@@ -55,6 +55,9 @@ review and by tests.
 - Use the design tokens through Tailwind theme variables (see
   [design system](design-system.md)). No raw colour (hex, `rgb()`, `oklch()`…) outside
   `src/app/globals.css` **(lint)**, and no arbitrary pixel value where a scale step exists.
+- Server Components that only style a link as a button import `buttonVariants` from
+  `@/components/ui/button-variants`, not `button.tsx`: importing `button.tsx` ships the
+  Base UI Button client component to that page.
 - Merge class names with `cn` from `@/lib/utils`, which knows the custom tokens. In a
   client component that ships on public pages, join classes that never conflict with a
   plain string instead: `cn` and its Tailwind configuration add about 150 KB of

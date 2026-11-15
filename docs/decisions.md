@@ -536,3 +536,24 @@ summary, which also includes deferred SDKs and speculative route prefetches.
 The owner approved temporary Lighthouse warnings for the existing first-load JavaScript
 and LCP baseline on 2026-11-14, until the performance audit. Performance score, CLS,
 TTFB, accessibility, best practices and SEO budgets remain enforced.
+
+## Public page performance on slow 4G (2026-11-15)
+
+Lighthouse's simulated LCP charges every request that starts before the real LCP, so on
+Arabic pages the four Thmanyah weights (~314 kB) shared the link with the cover image.
+With the owner's approval the Thmanyah files are subset (Latin-1, the Arabic block,
+punctuation; default OpenType features; no CFF hinting), rendering pixel-identical in
+Chromium. The font licence prohibits modifying the files; the owner accepted that risk
+for performance on 2026-11-15 (copyright name records are kept). The owner delegated the
+weight choice: Medium (500) is dropped and renders in Regular, keeping Black for headings,
+the most visible Arabic design trait. Inter is no longer preloaded (unused on Arabic
+pages) and the footer credit defers rendering with `content-visibility`.
+
+JavaScript: next-intl precompiles messages at build time (no ICU parser in the browser);
+Server Components import `buttonVariants` from `ui/button-variants.ts` so links styled as
+buttons do not ship the Base UI Button; the deferred PostHog/Sentry chunks use
+`zod/mini` and build-inlined public values instead of `env.ts` and full zod.
+
+Cached TTFB is measured as Lighthouse's observed server response time (owner decision,
+2026-11-15). The ≤600 ms limit is unchanged; the simulated metric only modeled slow-4G
+connection setup (~620 ms on every page while the server answered in 2–10 ms).
