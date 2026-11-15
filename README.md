@@ -44,6 +44,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
 > card rendering remains planned.
+> Organizer applications are built: a signed-in participant with a completed profile
+> applies from a two-step phone form (organisation, contact, logo, 1–3 private supporting
+> documents, declaration, bot check), follows the status in the account (pending,
+> approved, rejected with the reason and "edit and resubmit"), and only an approved
+> organizer gets the workspace and its settings (see [events and organizers](docs/events.md)).
 > This README is kept up to date as features land.
 
 ## Documentation

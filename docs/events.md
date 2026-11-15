@@ -154,3 +154,52 @@ time in Google, Apple and Outlook calendars), RFC 5545 escaping and 75-octet fol
 organizers only. `listOrganizerEvents(id, past, locale)` (`organizer:<id>` and
 `events:list`) lists up to 12 upcoming (soonest first; cancelled ones are tagged) and 12
 past events (latest first). The page shows the profile, website and contact buttons.
+
+## Organizer applications (Built)
+
+A signed-in participant becomes an organizer by applying; an administrator decides.
+
+| Piece                                                   | Where                                                                                                |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Form `/become-organizer` (fr `/devenir-organisateur`)   | `src/app/[locale]/(account)/become-organizer`, `features/organizers/components/application-form.tsx` |
+| Status `/profile/organizer` (fr `/profil/organisateur`) | `OrganizerStatusPanel` in `features/organizers/components/organizer-status.tsx`                      |
+| Entry points                                            | home organizers tile, header menu ("Publish your event"), account navigation                         |
+| Action                                                  | `submitOrganizerApplicationAction` in `features/organizers/actions.ts`                               |
+| Rules                                                   | `organizerApplicationSchema` (`schemas.ts`), `submissionKind` and `generateOrganizerSlug` (`lib/`)   |
+
+- **Who**: `requireUser()` and a completed profile (the page redirects to onboarding; the
+  action refuses with `FORBIDDEN`). One organizer per user: a second application answers
+  `ORGANIZER_EXISTS`. Only a rejected application can be edited and resubmitted
+  (rejected → pending, `canTransitionOrganizer`).
+- **Protection**: per-user limit (`ORGANIZER.submissionsPerHour`), Turnstile with the
+  `organizer-application` action, `verifyUpload` on the logo and every new document
+  before anything is written.
+- **One transaction**: the owner's user row is locked; the organizer (status `pending`,
+  slug from the name with a random suffix when taken), its `organizer_documents`, an
+  audit row (`organizer.application_submitted` / `_resubmitted`) and the
+  `organizer-application-received` email are written together or not at all. A
+  resubmission keeps documents still listed, removes the others and regenerates the slug
+  if the name changed (a rejected organizer was never public).
+- **Documents**: 1–3, image or PDF, at most 5 MB each, `private_document` preset
+  (authenticated delivery). The table stores the public ID and format only; links are
+  signed on demand after authorization (the administrator review adds that route).
+- **Fields added** (migration `0009`): `organizers.organization_type` (company,
+  association, public body, school/university, individual, other) and `organizers.city_id`.
+  A future city merge must repoint `organizers.city_id` too.
+- **Daily admin summary**: a pending organizer row is the queue entry; the summary email
+  that counts it is built with administrator verification.
+- **Workspace** `/organizer`: `OrganizerGate` renders the pages only for an approved owner;
+  anyone else (no application, pending, rejected, suspended) sees the status panel and no
+  navigation. Navigation shows built destinations only: dashboard, create (placeholder),
+  settings, account. Events, registrants, options and support are added by their features.
+- **Settings** `/organizer/settings`: `updateOrganizerProfileAction` (guard
+  `requireOrganizerAccess`) edits the public profile and logo; the slug never changes; a
+  rename writes an `organizer.renamed` audit row; tags `organizer:<id>`,
+  `organizer-slug:<slug>` and `organizers:list` are expired with `updateTag`.
+- **Analytics**: `organizer_application_started` (first focus), `organizer_application_submitted`
+  (`resubmission` flag only).
+- **Tests**: unit (schema, slug, submission rule, status transitions, uploader, email),
+  integration `tests/integration/organizer-application.test.ts` (atomicity, one per user,
+  concurrency, authenticated documents only, resubmission, cross-owner edits, rate limit),
+  browser `tests/e2e/organizer-application.spec.ts` (real logo and PDF upload from a phone,
+  pending status, unsigned document URLs refused, Arabic resubmission, settings).

@@ -1,14 +1,18 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 import { organizerDocuments, organizers } from "@/db/schema/organizers";
 import { requireUser } from "@/lib/authz";
 import { organizerSlugTag, organizerTag } from "@/lib/cache/tags";
 import { ORGANIZER } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 
-/** Own application/status read, including non-approved applications. Never shared-cache it. */
-export async function getOrganizerForUser() {
+/**
+ * Own application/status read, including non-approved applications. Memoised for one
+ * request only (the workspace navigation and page share it); never shared-cache it.
+ */
+export const getOrganizerForUser = cache(async () => {
   const actor = await requireUser();
   if (!actor.ok) throw new AppError(actor.code);
   const { db } = await import("@/db");
@@ -35,7 +39,7 @@ export async function getOrganizerForUser() {
     .where(eq(organizers.ownerUserId, actor.value.userId))
     .limit(1);
   return organizer ?? null;
-}
+});
 
 /**
  * Document IDs of the caller's own application (to keep them when resubmitting).

@@ -101,6 +101,8 @@ apps.
 | Domains, event types and cities (seeded, cached)                              | Built   |
 | Profile onboarding, private interests, preferences and verified email changes | Built   |
 | Organizer/event schema, pure rules, ownership guards and demo fixtures        | Built   |
+| Organizer application, status page, workspace gate and organizer settings     | Built   |
+| Administrator verification of organizers                                      | Planned |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |

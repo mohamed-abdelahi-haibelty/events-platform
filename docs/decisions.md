@@ -1,5 +1,21 @@
 # Decisions
 
+## Organizer applications: one per user, documents verified, resubmission in place
+
+**Date:** 2026-11-15
+
+One organizer per user (owner column is unique), so a rejected application is edited and
+resubmitted on the same row rather than creating a new one; the documents still listed
+are kept and verified only once. Every browser-sent public ID is re-checked against
+Cloudinary before the transaction (right environment, folder, delivery type, format,
+size), so a document can never be stored as a public asset. The logo is optional, so an
+individual without one can still apply. Photographed documents are resized to the same
+1,600 px edge as other images; that keeps them under the size cap and strips location
+metadata, while staying readable. The organizer workspace hides its navigation from
+anyone not approved and lists only built destinations, following the design rule that
+unbuilt navigation is not shown. Turnstile actions are per form so tokens cannot be
+replayed across forms.
+
 ## Database-enforced event structure and stable publication identity
 
 **Date:** 2026-11-14

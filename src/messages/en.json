@@ -42,7 +42,8 @@
     "scan": "Scanner",
     "informationLabel": "Information",
     "menuLabel": "Menu",
-    "publishEvent": "Publish your event"
+    "publishEvent": "Publish your event",
+    "settings": "Settings"
   },
   "actions": {
     "continue": "Continue",
@@ -557,5 +558,49 @@
     "back": "Back",
     "submit": "Send the application",
     "pending": "Sending…"
+  },
+  "organizerStatus": {
+    "reason": "Reason",
+    "none": {
+      "title": "Publish your events",
+      "body": "Publishing your events is free. Describe your organization and add a supporting document: our team reviews your application, then your organizer workspace opens.",
+      "action": "Publish your event"
+    },
+    "pending": {
+      "title": "Application sent",
+      "body": "Our team is reviewing {name}. You will get an email as soon as your account is active.",
+      "received": "Application received",
+      "review": "Review in progress",
+      "reviewBody": "Supporting documents checked by our team",
+      "active": "Account active",
+      "activeBody": "You will be able to publish your events"
+    },
+    "approved": {
+      "title": "Your organizer account is active",
+      "body": "{name} is approved. Manage your events from your organizer workspace.",
+      "action": "Open the organizer workspace"
+    },
+    "rejected": {
+      "title": "Application declined",
+      "body": "The application for {name} was not accepted. Correct it and send it again: it will be reviewed again.",
+      "action": "Edit and resubmit"
+    },
+    "suspended": {
+      "title": "Organizer account suspended",
+      "body": "Your organizer workspace is suspended. Contact us to find out more.",
+      "action": "Contact us"
+    }
+  },
+  "organizerDashboard": {
+    "welcome": "Welcome to the workspace of {name}.",
+    "settings": "Public profile and logo",
+    "publicPage": "View my public page"
+  },
+  "organizerSettings": {
+    "intro": "This information appears on your organizer page and your events.",
+    "logo": "Organization logo",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Changes saved."
   }
 }

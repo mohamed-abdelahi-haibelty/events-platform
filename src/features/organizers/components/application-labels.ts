@@ -2,14 +2,11 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 import { MEDIA, ORGANIZER } from "@/lib/config";
 import type { ApplicationFormLabels } from "./application-form";
+import type { ProfileFieldLabels } from "./profile-fields";
 
-export async function getApplicationLabels(): Promise<ApplicationFormLabels> {
+export async function getProfileFieldLabels(): Promise<ProfileFieldLabels> {
   const t = await getTranslations("organizerApplication");
   return {
-    stepOne: t("stepOne"),
-    stepTwo: t("stepTwo"),
-    stepOneProgress: t("stepProgress", { step: 1, total: 2, title: t("stepOne") }),
-    stepTwoProgress: t("stepProgress", { step: 2, total: 2, title: t("stepTwo") }),
     name: t("name"),
     organizationType: t("organizationType"),
     chooseType: t("chooseType"),
@@ -27,10 +24,21 @@ export async function getApplicationLabels(): Promise<ApplicationFormLabels> {
     descriptionHint: t("descriptionHint", { min: ORGANIZER.descriptionMinLength }),
     website: t("website"),
     websiteHint: t("websiteHint"),
-    logo: t("logo"),
     contactEmail: t("contactEmail"),
     contactPhone: t("contactPhone"),
     contactHint: t("contactHint"),
+  };
+}
+
+export async function getApplicationLabels(): Promise<ApplicationFormLabels> {
+  const t = await getTranslations("organizerApplication");
+  return {
+    ...(await getProfileFieldLabels()),
+    stepOne: t("stepOne"),
+    stepTwo: t("stepTwo"),
+    stepOneProgress: t("stepProgress", { step: 1, total: 2, title: t("stepOne") }),
+    stepTwoProgress: t("stepProgress", { step: 2, total: 2, title: t("stepTwo") }),
+    logo: t("logo"),
     documents: t("documents"),
     documentsHint: t("documentsHint", {
       max: ORGANIZER.maxDocuments,

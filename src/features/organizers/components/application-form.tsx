@@ -11,38 +11,29 @@ import { type AttachedDocument, DocumentUploader } from "@/components/media/docu
 import { ImageUploader } from "@/components/media/image-uploader";
 import { Turnstile } from "@/components/turnstile";
 import { Button } from "@/components/ui/button";
-import { fieldControlClasses, Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { track } from "@/lib/analytics/track";
 import { ORGANIZER, type Locale } from "@/lib/config";
 import type { SafeAction } from "@/lib/safe-action";
 import { cn } from "@/lib/utils";
 
-import { ORGANIZER_TYPES, organizerApplicationSchema, type OrganizerType } from "../schemas";
+import { organizerApplicationSchema } from "../schemas";
+import {
+  ContactFields,
+  OrganisationFields,
+  type ProfileFieldLabels,
+  type ProfileFieldValues,
+} from "./profile-fields";
 
 /** Fields of the first step (organisation); the rest belong to the second. */
 const STEP_ONE = ["name", "organizationType", "cityId", "description", "websiteUrl"] as const;
 
-export type ApplicationFormLabels = {
+export type ApplicationFormLabels = ProfileFieldLabels & {
   stepOne: string;
   stepTwo: string;
   /** "Step 1 of 2 · …" lines shown on phones. */
   stepOneProgress: string;
   stepTwoProgress: string;
-  name: string;
-  organizationType: string;
-  chooseType: string;
-  types: Record<OrganizerType, string>;
-  city: string;
-  chooseCity: string;
-  description: string;
-  descriptionHint: string;
-  website: string;
-  websiteHint: string;
   logo: string;
-  contactEmail: string;
-  contactPhone: string;
-  contactHint: string;
   documents: string;
   documentsHint: string;
   declaration: string;
@@ -51,19 +42,16 @@ export type ApplicationFormLabels = {
   submit: string;
   pending: string;
 };
-export type ApplicationInitial = {
-  name: string;
-  organizationType: OrganizerType | null;
-  cityId: string | null;
-  description: string | null;
-  websiteUrl: string | null;
-  contactEmail: string | null;
-  contactPhone: string | null;
+export type ApplicationInitial = ProfileFieldValues & {
   logoPublicId: string | null;
   /** Documents already attached (resubmission), with a translated display name. */
   documents: AttachedDocument[];
 };
 
+/**
+ * The organizer application: two steps on phones (organisation, then contact and
+ * documents), one page on desktop. Also used to edit and resubmit a rejected one.
+ */
 export function ApplicationForm({
   labels,
   cities,
@@ -117,19 +105,6 @@ export function ApplicationForm({
     topRef.current?.scrollIntoView({ block: "start" });
   }
 
-  const field = (name: string, label: string, control: React.ReactNode, hint?: string) => (
-    <div className="min-w-0">
-      <label {...form.labelProps(name)} className="mb-1.5 block text-small font-semibold">
-        {label}
-      </label>
-      {control}
-      {hint ? <p className="mt-1 text-small text-muted-foreground">{hint}</p> : null}
-      <p {...form.errorProps(name)} className="mt-1 text-small text-destructive empty:hidden">
-        {form.fieldError(name)}
-      </p>
-    </div>
-  );
-
   return (
     <form
       {...form.formProps}
@@ -162,77 +137,7 @@ export function ApplicationForm({
       >
         <legend className="sr-only">{labels.stepOne}</legend>
         <h2 className="hidden font-display text-h2 lg:block">{labels.stepOne}</h2>
-        {field(
-          "name",
-          labels.name,
-          <Input
-            {...form.controlProps("name")}
-            defaultValue={initial?.name ?? ""}
-            autoComplete="organization"
-            maxLength={ORGANIZER.nameMaxLength}
-            required
-          />,
-        )}
-        <div className="grid gap-4 lg:grid-cols-2">
-          {field(
-            "organizationType",
-            labels.organizationType,
-            <select
-              {...form.controlProps("organizationType")}
-              defaultValue={initial?.organizationType ?? ""}
-              className={`${fieldControlClasses} h-12`}
-              required
-            >
-              <option value="">{labels.chooseType}</option>
-              {ORGANIZER_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {labels.types[type]}
-                </option>
-              ))}
-            </select>,
-          )}
-          {field(
-            "cityId",
-            labels.city,
-            <select
-              {...form.controlProps("cityId")}
-              defaultValue={initial?.cityId ?? ""}
-              className={`${fieldControlClasses} h-12`}
-              required
-            >
-              <option value="">{labels.chooseCity}</option>
-              {cities.map((city) => (
-                <option key={city.id} value={city.id}>
-                  {city.label}
-                </option>
-              ))}
-            </select>,
-          )}
-        </div>
-        {field(
-          "description",
-          labels.description,
-          <Textarea
-            {...form.controlProps("description")}
-            defaultValue={initial?.description ?? ""}
-            maxLength={ORGANIZER.descriptionMaxLength}
-            required
-          />,
-          labels.descriptionHint,
-        )}
-        {field(
-          "websiteUrl",
-          labels.website,
-          <Input
-            {...form.controlProps("websiteUrl")}
-            type="url"
-            dir="ltr"
-            inputMode="url"
-            autoComplete="url"
-            defaultValue={initial?.websiteUrl ?? ""}
-          />,
-          labels.websiteHint,
-        )}
+        <OrganisationFields form={form} labels={labels} initial={initial} cities={cities} />
         <Button type="button" width="full" className="lg:hidden" onClick={() => goTo(2)}>
           {labels.next}
           <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
@@ -254,33 +159,7 @@ export function ApplicationForm({
           onChange={setLogo}
           name="logoPublicId"
         />
-        <div className="grid gap-4 lg:grid-cols-2">
-          {field(
-            "contactEmail",
-            labels.contactEmail,
-            <Input
-              {...form.controlProps("contactEmail")}
-              type="email"
-              dir="ltr"
-              autoComplete="email"
-              defaultValue={initial?.contactEmail ?? ""}
-              required
-            />,
-          )}
-          {field(
-            "contactPhone",
-            labels.contactPhone,
-            <Input
-              {...form.controlProps("contactPhone")}
-              type="tel"
-              dir="ltr"
-              autoComplete="tel"
-              defaultValue={initial?.contactPhone ?? ""}
-              required
-            />,
-          )}
-        </div>
-        <p className="-mt-2 text-small text-muted-foreground">{labels.contactHint}</p>
+        <ContactFields form={form} labels={labels} initial={initial} />
         <div>
           <DocumentUploader
             label={labels.documents}

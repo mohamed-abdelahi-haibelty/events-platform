@@ -42,7 +42,8 @@
     "scan": "Scanner",
     "informationLabel": "Informations",
     "menuLabel": "Menu",
-    "publishEvent": "Publier votre événement"
+    "publishEvent": "Publier votre événement",
+    "settings": "Paramètres"
   },
   "actions": {
     "continue": "Continuer",
@@ -557,5 +558,49 @@
     "back": "Retour",
     "submit": "Envoyer la demande",
     "pending": "Envoi…"
+  },
+  "organizerStatus": {
+    "reason": "Motif",
+    "none": {
+      "title": "Publiez vos événements",
+      "body": "Publier vos événements est gratuit. Présentez votre organisation et ajoutez un justificatif : notre équipe vérifie votre demande, puis votre espace organisateur s'ouvre.",
+      "action": "Publier votre événement"
+    },
+    "pending": {
+      "title": "Demande envoyée",
+      "body": "Notre équipe vérifie {name}. Vous recevrez un email dès que votre compte est actif.",
+      "received": "Demande reçue",
+      "review": "Vérification en cours",
+      "reviewBody": "Justificatifs examinés par notre équipe",
+      "active": "Compte actif",
+      "activeBody": "Vous pourrez publier vos événements"
+    },
+    "approved": {
+      "title": "Votre compte organisateur est actif",
+      "body": "{name} est validé. Gérez vos événements depuis votre espace organisateur.",
+      "action": "Ouvrir l'espace organisateur"
+    },
+    "rejected": {
+      "title": "Demande refusée",
+      "body": "La demande pour {name} n'a pas été acceptée. Corrigez-la puis renvoyez-la : elle sera vérifiée à nouveau.",
+      "action": "Modifier et renvoyer"
+    },
+    "suspended": {
+      "title": "Compte organisateur suspendu",
+      "body": "Votre espace organisateur est suspendu. Contactez-nous pour en savoir plus.",
+      "action": "Nous contacter"
+    }
+  },
+  "organizerDashboard": {
+    "welcome": "Bienvenue dans l'espace de {name}.",
+    "settings": "Profil public et logo",
+    "publicPage": "Voir ma page publique"
+  },
+  "organizerSettings": {
+    "intro": "Ces informations apparaissent sur votre page organisateur et vos événements.",
+    "logo": "Logo de l'organisation",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Modifications enregistrées."
   }
 }
