@@ -74,7 +74,8 @@ Apple touch icons are served by Next.js metadata file conventions.
 
 `BASE_URL=https://preview.example pnpm test:lighthouse` discovers a published event from
 the sitemap and checks home, calendar and that event in French and Arabic. Lighthouse CI
-runs three mobile slow-4G simulations per URL, warms the pages first and stores reports as
+runs three mobile slow-4G simulations per URL, warms the pages and one discarded browser
+navigation first (the cold first run was an order-dependent outlier), and stores reports as
 GitHub artifacts. The separate **Lighthouse budgets** check is required by contributor merge
 policy, alongside the preview smoke and quality gates. No public report upload or paid
 service is used. `@lhci/cli` is a development dependency only.

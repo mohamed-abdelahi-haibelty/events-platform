@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
 import { spawnSync } from "node:child_process";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile, readdir, rm } from "node:fs/promises";
 import { z } from "zod";
 import { readLighthouseServerResponse } from "../src/lib/seo/lighthouse-metrics";
 
@@ -65,6 +65,12 @@ async function main() {
     });
     return result.status === 0;
   }
+  // The first navigation of a fresh runner pays a cold start (Chrome binary, caches,
+  // CPU ramp-up): it showed about twice the main-thread time of later runs, so whichever
+  // URL came first failed regardless of the page. One discarded warm-up navigation makes
+  // the measured runs independent of URL order; thresholds and run counts are unchanged.
+  if (!run(["collect", `--url=${urls[0]}`, "--numberOfRuns=1"])) process.exit(1);
+  await rm(".lighthouseci", { recursive: true, force: true });
   if (!run(["collect", ...urls.map((url) => `--url=${url}`)])) process.exit(1);
   const assertionsPassed = run(["assert"]);
   // Navigation Lighthouse has no field INP. Report TBT in the artifacts; use the
