@@ -104,3 +104,54 @@ describe("organizer-application-received email", () => {
     await expect(renderEmail("organizer-application-received", {}, "fr")).rejects.toThrow();
   });
 });
+
+describe("organizer decision emails", () => {
+  test.each([
+    [
+      "fr",
+      "Votre compte organisateur est vérifié : Comedy Pod",
+      "http://localhost:3000/fr/organizer",
+    ],
+    ["ar", "تم التحقق من حساب المنظّم: Comedy Pod", "http://localhost:3000/ar/organizer"],
+    ["en", "Your organizer account is verified: Comedy Pod", "http://localhost:3000/en/organizer"],
+  ] as const)(
+    "approval renders in %s with a link to the workspace",
+    async (locale, subject, link) => {
+      const email = await renderEmail(
+        "organizer-approved",
+        { organizationName: "Comedy Pod" },
+        locale,
+      );
+      expect(email.subject).toBe(subject);
+      expect(email.html).toContain(link);
+      expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+    },
+  );
+
+  test.each([
+    ["fr", "http://localhost:3000/fr/devenir-organisateur"],
+    ["ar", "http://localhost:3000/ar/become-organizer"],
+    ["en", "http://localhost:3000/en/become-organizer"],
+  ] as const)(
+    "refusal renders in %s with the reason and a link to correct the application",
+    async (locale, link) => {
+      const reason = "Justificatif illisible <merci> de renvoyer le registre.";
+      const email = await renderEmail(
+        "organizer-rejected",
+        { organizationName: "Comedy Pod", reason },
+        locale,
+      );
+      expect(email.subject).toContain("Comedy Pod");
+      expect(email.html).toContain(link);
+      // The reason is shown as written, escaped.
+      expect(email.html).toContain("Justificatif illisible &lt;merci&gt; de renvoyer le registre.");
+      expect(email.text).toContain("Justificatif illisible <merci> de renvoyer le registre.");
+    },
+  );
+
+  test("a refusal needs its reason", async () => {
+    await expect(
+      renderEmail("organizer-rejected", { organizationName: "Comedy Pod" }, "fr"),
+    ).rejects.toThrow();
+  });
+});

@@ -14,11 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminDashboardPage() {
-  const [t, tNavigation, queues] = await Promise.all([
-    getTranslations("admin"),
-    getTranslations("navigation"),
-    getAdminQueueCounts(),
-  ]);
+  const queues = await getAdminQueueCounts();
+  const t = await getTranslations("admin");
+  const tNavigation = await getTranslations("navigation");
   const labels: Record<AdminQueueKey, string> = { organizers: t("queues.organizers") };
   const waiting = queues.reduce((total, queue) => total + queue.count, 0);
 

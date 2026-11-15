@@ -637,7 +637,6 @@
   "admin": {
     "overview": {
       "description": "قوائم انتظار الإدارة",
-      "open": "فتح",
       "allClear": "لا شيء بانتظار المعالجة حاليًا.",
       "waiting": "{count, plural, =0 {لا عناصر بالانتظار} one {عنصر واحد بالانتظار} two {عنصران بالانتظار} few {# عناصر بالانتظار} many {# عنصرًا بالانتظار} other {# عنصر بالانتظار}}"
     },
@@ -710,7 +709,8 @@
       "history": "السجل",
       "historyEmpty": "لا توجد إجراءات مسجلة.",
       "system": "النظام",
-      "unknownActor": "حساب محذوف"
+      "unknownActor": "حساب محذوف",
+      "administrator": "مسؤول"
     },
     "audit": {
       "applicationSubmitted": "أُرسل الطلب",

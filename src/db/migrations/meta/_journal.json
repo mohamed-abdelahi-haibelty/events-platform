@@ -71,6 +71,13 @@
       "when": 1794763847140,
       "tag": "0009_organizer-applications",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794780720737,
+      "tag": "0010_audit_entity_index",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,219 @@
+import { ArrowLeftIcon, FileTextIcon } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { Timeline } from "@/components/admin/timeline";
+import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
+import { StatusBadge } from "@/components/status-badge";
+import { Card } from "@/components/ui/card";
+import { OrganizerDecisionForm } from "@/features/organizers/components/organizer-decision-form";
+import { getReviewLabels } from "@/features/organizers/components/review-labels";
+import { decisionsFor, type OrganizerDecision } from "@/features/organizers/lib/decision";
+import { getOrganizerReview, listOrganizerTimeline } from "@/features/organizers/review-queries";
+import { localizedName } from "@/features/taxonomy/lib/names";
+import { listCities } from "@/features/taxonomy/queries";
+import { DEFAULT_TIME_ZONE, type Locale } from "@/lib/config";
+import { getAppFormatter } from "@/lib/i18n/format";
+import { Link } from "@/lib/i18n/navigation";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.organizers");
+  return { title: t("title") };
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-md bg-muted px-3 py-2.5">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="truncate text-sm font-bold" dir="auto">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+const AUDIT_KEYS = {
+  "organizer.application_submitted": "applicationSubmitted",
+  "organizer.application_resubmitted": "applicationResubmitted",
+  "organizer.approved": "approved",
+  "organizer.rejected": "rejected",
+  "organizer.suspended": "suspended",
+  "organizer.reinstated": "reinstated",
+  "organizer.renamed": "renamed",
+} as const;
+
+export default async function AdminOrganizerReviewPage({
+  params,
+}: PageProps<"/[locale]/admin/organizers/[id]">) {
+  const { id } = await params;
+  const locale = (await getLocale()) as Locale;
+  const [review, timeline] = await Promise.all([getOrganizerReview(id), listOrganizerTimeline(id)]);
+  if (!review) notFound();
+  const [labels, cities] = await Promise.all([getReviewLabels(), listCities()]);
+  const t = await getTranslations("admin.review");
+  const tAudit = await getTranslations("admin.audit");
+  const format = getAppFormatter({ locale, timeZone: DEFAULT_TIME_ZONE });
+  const city = cities.find((entry) => entry.id === review.cityId);
+  const none = t("none");
+  const auditLabels: Record<(typeof AUDIT_KEYS)[keyof typeof AUDIT_KEYS], string> = {
+    applicationSubmitted: tAudit("applicationSubmitted"),
+    applicationResubmitted: tAudit("applicationResubmitted"),
+    approved: tAudit("approved"),
+    rejected: tAudit("rejected"),
+    suspended: tAudit("suspended"),
+    reinstated: tAudit("reinstated"),
+    renamed: tAudit("renamed"),
+  };
+  const decisionLabels: Record<OrganizerDecision, string> = {
+    approve: t("approve"),
+    reject: t("reject"),
+    suspend: t("suspend"),
+    reinstate: t("reinstate"),
+  };
+  const decisions = decisionsFor(review.status);
+  const initials = review.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.slice(0, 1).toUpperCase())
+    .join("");
+
+  return (
+    <div className="flex flex-col gap-gutter lg:gap-4">
+      <Link
+        href="/admin/organizers"
+        className="flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <ArrowLeftIcon aria-hidden className="size-4.5 rtl:-scale-x-100" />
+        {t("back")}
+      </Link>
+      <div className="grid items-start gap-gutter lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4">
+        <Card className="gap-4 p-3 lg:p-5">
+          <header className="flex flex-wrap items-start gap-3">
+            <span
+              aria-hidden
+              className="flex size-14 shrink-0 items-center justify-center rounded-md bg-primary font-display text-xl font-extrabold text-brand-lime"
+            >
+              {initials}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <h1 className="font-display text-h1 break-words">{review.name}</h1>
+              <p className="text-sm text-muted-foreground">
+                {t("submitted", {
+                  date: format.dateTime(review.createdAt, "adminDateTime"),
+                  name: review.applicant.name,
+                })}
+              </p>
+            </div>
+            <StatusBadge status={review.status} label={labels.statuses[review.status]} />
+          </header>
+
+          <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <Detail label={t("website")} value={review.websiteUrl ?? none} />
+            <Detail label={t("contactEmail")} value={review.contactEmail ?? none} />
+            <Detail label={t("contactPhone")} value={review.contactPhone ?? none} />
+            <Detail label={t("city")} value={city ? localizedName(city, locale) : none} />
+            <Detail
+              label={t("type")}
+              value={review.organizationType ? labels.types[review.organizationType] : none}
+            />
+          </dl>
+
+          <section className="flex flex-col gap-1">
+            <h2 className="text-body font-bold">{t("presentation")}</h2>
+            <p className="text-sm whitespace-pre-line text-muted-foreground" dir="auto">
+              {review.description ?? none}
+            </p>
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <h2 className="text-body font-bold">{t("documents")}</h2>
+            {review.documents.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("noDocuments")}</p>
+            ) : (
+              <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+                {review.documents.map((document, index) => (
+                  <li key={document.id}>
+                    {/* A route handler, not a page: an ordinary link (opens a new tab). */}
+                    <a
+                      href={`/api/private-documents/${document.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-md bg-muted p-3 text-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      <FileTextIcon aria-hidden className="size-6" />
+                      <span className="text-sm font-bold">
+                        {t("document", { number: String(index + 1) })}
+                      </span>
+                      <span className="text-xs text-muted-foreground uppercase">
+                        {document.format}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="text-xs text-muted-foreground">{t("documentHint")}</p>
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <h2 className="text-body font-bold">{t("decision")}</h2>
+            {decisions.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("noDecision")}</p>
+            ) : (
+              <FormMessagesProvider>
+                <OrganizerDecisionForm
+                  organizerId={review.id}
+                  choices={decisions.map((decision) => ({
+                    value: decision,
+                    label: decisionLabels[decision],
+                    tone: decision === "approve" || decision === "reinstate" ? "approve" : "reject",
+                  }))}
+                  labels={{
+                    reason: review.status === "pending" ? t("reasonOnReject") : t("reasonRequired"),
+                    reasonPlaceholder: t("reasonPlaceholder"),
+                    pending: t("pending"),
+                    done: t("done"),
+                  }}
+                />
+              </FormMessagesProvider>
+            )}
+          </section>
+        </Card>
+
+        <div className="flex flex-col gap-gutter lg:gap-4">
+          <Card className="gap-2 p-3 lg:p-4">
+            <h2 className="text-body font-bold">{t("applicant")}</h2>
+            <dl className="grid gap-2">
+              <Detail label={t("applicantName")} value={review.applicant.name} />
+              <Detail label={t("applicantEmail")} value={review.applicant.email} />
+              <Detail label={t("applicantPhone")} value={review.applicant.phone ?? none} />
+            </dl>
+          </Card>
+          <Card className="gap-3 p-3 lg:p-4">
+            <h2 className="text-body font-bold">{t("history")}</h2>
+            <Timeline
+              label={t("history")}
+              empty={t("historyEmpty")}
+              entries={timeline.map((entry) => ({
+                id: entry.id,
+                label:
+                  entry.action in AUDIT_KEYS
+                    ? auditLabels[AUDIT_KEYS[entry.action as keyof typeof AUDIT_KEYS]]
+                    : tAudit("other"),
+                actor:
+                  entry.actorRole === "system"
+                    ? t("system")
+                    : entry.actorName ||
+                      (entry.actorRole === "admin" ? t("administrator") : t("unknownActor")),
+                at: entry.createdAt.toISOString(),
+                atLabel: format.dateTime(entry.createdAt, "adminDateTime"),
+                reason: entry.reason,
+              }))}
+            />
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

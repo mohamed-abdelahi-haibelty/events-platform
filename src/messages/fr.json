@@ -637,7 +637,6 @@
   "admin": {
     "overview": {
       "description": "Files d'attente de l'administration",
-      "open": "Ouvrir",
       "allClear": "Rien à traiter pour le moment.",
       "waiting": "{count, plural, =0 {Aucun élément en attente} one {# élément en attente} other {# éléments en attente}}"
     },
@@ -710,7 +709,8 @@
       "history": "Historique",
       "historyEmpty": "Aucune action enregistrée.",
       "system": "Système",
-      "unknownActor": "Compte supprimé"
+      "unknownActor": "Compte supprimé",
+      "administrator": "Administrateur"
     },
     "audit": {
       "applicationSubmitted": "Demande envoyée",

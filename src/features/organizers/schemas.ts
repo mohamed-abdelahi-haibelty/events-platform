@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { phoneSchema } from "@/features/profile/lib/phone";
-import { ORGANIZER } from "@/lib/config";
+import { ADMIN, ORGANIZER } from "@/lib/config";
 
 export const ORGANIZER_TYPES = [
   "company",
@@ -50,3 +50,27 @@ export type OrganizerApplication = z.infer<typeof organizerApplicationSchema>;
 
 /** Settings of an approved organizer: the public profile fields of that organizer. */
 export const organizerProfileSchema = z.object({ organizerId: z.uuid(), ...profileFields });
+
+/** An administrator's decision on an organizer; whether it applies is `canDecide` (lib/decision). */
+// Shown to the applicant (refusal) and kept in the audit log.
+const decisionReasonSchema = z
+  .string()
+  .trim()
+  .min(1, { error: "required" })
+  .min(ADMIN.reasonMinLength)
+  .max(ADMIN.reasonMaxLength);
+
+export const organizerDecisionSchema = z.discriminatedUnion("decision", [
+  z.object({
+    organizerId: z.uuid(),
+    decision: z.literal("approve"),
+    // The form always sends the box; approving does not use it.
+    reason: z.string().max(ADMIN.reasonMaxLength).optional(),
+  }),
+  z.object({
+    organizerId: z.uuid(),
+    decision: z.enum(["reject", "suspend", "reinstate"]),
+    reason: decisionReasonSchema,
+  }),
+]);
+export type OrganizerDecisionInput = z.infer<typeof organizerDecisionSchema>;

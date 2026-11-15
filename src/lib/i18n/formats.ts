@@ -37,6 +37,16 @@ export const formats = {
     eventMonthYear: { month: "long", year: "numeric", numberingSystem: "latn" },
     /** "09:30", 24-hour in every language (the design never uses AM/PM). */
     eventTime: { hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn" },
+    /** "12 nov. 2026, 13:40" (admin console: applications, audit entries) */
+    adminDateTime: {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      numberingSystem: "latn",
+    },
     /** "sam. 14 nov., 09:30" */
     eventDateTime: {
       weekday: "short",

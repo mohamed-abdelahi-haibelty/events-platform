@@ -1,6 +1,11 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
+import { ADMIN } from "@/lib/config";
 import { fieldMessages } from "@/lib/errors/validation";
-import { organizerApplicationSchema, organizerProfileSchema } from "./schemas";
+import {
+  organizerApplicationSchema,
+  organizerDecisionSchema,
+  organizerProfileSchema,
+} from "./schemas";
 
 const doc = (n: number) => `dev/private_document/doc${n}`;
 const valid = {
@@ -95,4 +100,45 @@ test("settings take the public profile fields only, for one organizer", () => {
   });
   expect(parsed).not.toHaveProperty("documents");
   expect(organizerProfileSchema.safeParse(profile).success).toBe(false);
+});
+
+describe("organizerDecisionSchema", () => {
+  const organizerId = "019a77bc-0800-7000-8000-000000000001";
+
+  test("approving needs no reason", () => {
+    expect(
+      organizerDecisionSchema.safeParse({ organizerId, decision: "approve", reason: "" }).success,
+    ).toBe(true);
+  });
+
+  test.each(["reject", "suspend", "reinstate"] as const)(
+    "%s requires a written reason",
+    (decision) => {
+      const missing = organizerDecisionSchema.safeParse({ organizerId, decision, reason: "   " });
+      expect(missing.success).toBe(false);
+      expect(missing.error?.issues[0]?.path).toEqual(["reason"]);
+      const given = organizerDecisionSchema.safeParse({
+        organizerId,
+        decision,
+        reason: "  Justificatif illisible.  ",
+      });
+      expect(given.success && given.data.reason).toBe("Justificatif illisible.");
+    },
+  );
+
+  test("refuses an unknown decision, a bad id and an over-long reason", () => {
+    expect(organizerDecisionSchema.safeParse({ organizerId, decision: "delete" }).success).toBe(
+      false,
+    );
+    expect(
+      organizerDecisionSchema.safeParse({ organizerId: "1", decision: "approve" }).success,
+    ).toBe(false);
+    expect(
+      organizerDecisionSchema.safeParse({
+        organizerId,
+        decision: "reject",
+        reason: "x".repeat(ADMIN.reasonMaxLength + 1),
+      }).success,
+    ).toBe(false);
+  });
 });
