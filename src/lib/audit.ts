@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Transaction } from "@/db";
 import { auditLog } from "@/db/schema/audit";
+import { ADMIN } from "@/lib/config";
 
 const entrySchema = z.strictObject({
   actorId: z.uuid().nullable(),
@@ -14,11 +15,14 @@ const entrySchema = z.strictObject({
     .max(40)
     .regex(/^[a-z_]+$/),
   entityId: z.uuid(),
-  // Closed metadata: IDs/counts only, never reason text, names, email or input bodies.
+  // Closed metadata: IDs/counts only, never names, email or input bodies. The one
+  // text field is an administrator's decision reason (refusal, suspension…), which the
+  // audit log must show next to the decision.
   metadata: z
     .strictObject({
       count: z.number().int().nonnegative().optional(),
       relatedId: z.uuid().optional(),
+      reason: z.string().trim().min(1).max(ADMIN.reasonMaxLength).optional(),
     })
     .default({}),
   ipHash: z

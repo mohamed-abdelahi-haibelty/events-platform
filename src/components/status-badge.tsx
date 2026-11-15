@@ -1,9 +1,17 @@
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import { CheckIcon, ClockIcon, XIcon, type LucideIcon } from "lucide-react";
+import { BanIcon, CheckIcon, ClockIcon, XIcon, type LucideIcon } from "lucide-react";
 
 export type Status =
-  "confirmed" | "present" | "absent" | "cancelled" | "pending" | "published" | "rejected";
+  | "confirmed"
+  | "present"
+  | "absent"
+  | "cancelled"
+  | "pending"
+  | "published"
+  | "rejected"
+  | "approved"
+  | "suspended";
 
 const statusBadgeVariants = cva(
   "inline-flex h-6 w-fit shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-bold whitespace-nowrap",
@@ -17,6 +25,8 @@ const statusBadgeVariants = cva(
         pending: "bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--warning)]",
         published: "bg-success text-success-foreground",
         rejected: "bg-destructive text-destructive-foreground",
+        approved: "bg-success text-success-foreground",
+        suspended: "bg-muted text-foreground",
       },
     },
   },
@@ -30,6 +40,8 @@ const STATUS_ICONS: Record<Status, LucideIcon | null> = {
   pending: ClockIcon,
   published: CheckIcon,
   rejected: XIcon,
+  approved: CheckIcon,
+  suspended: BanIcon,
 };
 
 type StatusBadgeProps = {
@@ -39,7 +51,7 @@ type StatusBadgeProps = {
   className?: string;
 };
 
-/** Registration, attendance and moderation status: 24px pill, 12/700, 13px icon. */
+/** Registration, attendance, moderation and verification status: 24px pill, 12/700, 13px icon. */
 export function StatusBadge({ status, label, className }: StatusBadgeProps) {
   const Icon = STATUS_ICONS[status];
   return (

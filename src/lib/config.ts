@@ -150,6 +150,31 @@ export const ORGANIZER = {
   profileSavesPerHour: 30,
 } as const;
 
+/** Administrator console. */
+export const ADMIN = {
+  /** Rows per page of an admin queue (keyset pagination). */
+  pageSize: 20,
+  /** Longest name search accepted in a queue. */
+  searchMaxLength: 80,
+  /** A decision reason, written by an administrator and shown to the applicant. */
+  reasonMinLength: 5,
+  reasonMaxLength: 1000,
+  /** Lifetime of a signed link to a private document, in seconds (5 minutes). */
+  documentLinkSeconds: 300,
+  /** Audit entries shown on a review page's timeline. */
+  timelineLimit: 50,
+  /** Administrators receiving the daily summary (bounded work in the cron). */
+  summaryMaxRecipients: 50,
+} as const;
+
+/** Data retention applied by the daily cron (security-privacy.md › Retention). */
+export const RETENTION = {
+  /** Supporting documents of an organizer rejected more than this many days ago are deleted. */
+  rejectedOrganizerDocumentsDays: 90,
+  /** Documents deleted per cron run. */
+  documentBatchSize: 100,
+} as const;
+
 /** Default Open Graph image (1200 × 630 JPEG, under 300 kB), served from `public/`. */
 export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";
 

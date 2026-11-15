@@ -182,12 +182,14 @@ A signed-in participant becomes an organizer by applying; an administrator decid
   if the name changed (a rejected organizer was never public).
 - **Documents**: 1–3, image or PDF, at most 5 MB each, `private_document` preset
   (authenticated delivery). The table stores the public ID and format only; links are
-  signed on demand after authorization (the administrator review adds that route).
+  signed on demand after authorization (`/api/private-documents/[id]`, administrators
+  only, see [administrator console](admin.md#private-documents)).
 - **Fields added** (migration `0009`): `organizers.organization_type` (company,
   association, public body, school/university, individual, other) and `organizers.city_id`.
   A future city merge must repoint `organizers.city_id` too.
-- **Daily admin summary**: a pending organizer row is the queue entry; the summary email
-  that counts it is built with administrator verification.
+- **Decision**: administrators approve or refuse (with a reason) from the console; see
+  [administrator console](admin.md#organizer-verification). A pending organizer row is
+  the queue entry counted by the daily admin summary.
 - **Workspace** `/organizer`: `OrganizerGate` renders the pages only for an approved owner;
   anyone else (no application, pending, rejected, suspended) sees the status panel and no
   navigation. Navigation shows built destinations only: dashboard, create (placeholder),

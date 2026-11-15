@@ -15,6 +15,7 @@ root [README](../README.md) to get the app running, then read these in order.
 | [Observability](observability.md)   | Error capture, privacy, source maps and service verification                    |
 | [Authentication](authentication.md) | Email-code flow, sessions, Turnstile, permissions, audit and administrator seed |
 | [Email](email.md)                   | Sending codes and queued email, budget, templates, cron, Resend setup           |
+| [Administrator console](admin.md)   | Console shell, queues, organizer verification, private documents, daily summary |
 | [Events and organizers](events.md)  | Schema, pure rules, ownership guards and development/preview fixtures           |
 | [Search and discovery](seo.md)      | Metadata, structured data, landing pages, sitemaps and preview budgets          |
 | [Media](media.md)                   | Cloudinary uploads, variants, loader, private documents, cleanup, credits       |

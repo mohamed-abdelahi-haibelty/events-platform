@@ -145,9 +145,11 @@ the logo row and centred footer; each content pattern supplies its coloured tile
   images even when their public URLs return valid PNGs; this is separate from delivery
   confirmation. Only a future QR code is intended as an attached image.
 
-Templates in use: `verification-code` (sent immediately) and
-`organizer-application-received` (queued, `notice` priority, sent in the applicant's saved
-language with a link to the application status).
+Templates in use: `verification-code` (sent immediately);
+`organizer-application-received`, `organizer-approved` (link to the workspace) and
+`organizer-rejected` (the administrator's reason and a link to correct the application),
+queued with `notice` priority in the applicant's saved language; `admin-daily-summary`
+(waiting items per queue, each linking to its console page).
 
 ### Adding a template
 
@@ -168,10 +170,12 @@ gets 401 `UNAUTHENTICATED`, and without a configured secret every call is refuse
 
 The job runs the steps in `src/lib/cron/daily.ts` in order:
 
-| Step           | Does                                                                                                              |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `email-outbox` | `drainOutbox({ limit: 100 })`                                                                                     |
-| `email-purge`  | Deletes finished outbox rows and usage days older than 30 days, and test mail older than 2 days (bounded batches) |
+| Step                            | Does                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `organizer-documents-retention` | Deletes documents of organizers rejected more than 90 days ago (see [admin](admin.md#private-documents))          |
+| `admin-summary`                 | Queues the daily admin summary when a queue has work (see [admin](admin.md#queues-and-the-daily-summary))         |
+| `email-outbox`                  | `drainOutbox({ limit: 100 })`                                                                                     |
+| `email-purge`                   | Deletes finished outbox rows and usage days older than 30 days, and test mail older than 2 days (bounded batches) |
 
 Each step is isolated: a failing step is reported to Sentry and the next still runs; the
 response is 500 if any step failed. One `cron_run_completed` log line summarises the run

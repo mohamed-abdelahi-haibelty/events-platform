@@ -49,6 +49,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > documents, declaration, bot check), follows the status in the account (pending,
 > approved, rejected with the reason and "edit and resubmit"), and only an approved
 > organizer gets the workspace and its settings (see [events and organizers](docs/events.md)).
+> The administrator console is built for organizer verification: queue with status tabs,
+> search and paging, a review page with the applicant's details, admin-only audited
+> document links, approve/refuse (reason required)/suspend/reinstate with the decision in
+> the audit log and an email to the applicant, a daily admin summary email and 90-day
+> retention of rejected applications' documents (see [administrator console](docs/admin.md)).
 > This README is kept up to date as features land.
 
 ## Documentation

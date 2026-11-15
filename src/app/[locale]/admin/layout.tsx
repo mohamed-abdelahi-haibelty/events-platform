@@ -1,11 +1,35 @@
 import { Suspense } from "react";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
-import { LayoutGridIcon } from "lucide-react";
+import { LayoutGridIcon, UsersIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { MainContent } from "@/components/shell/main-content";
 import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
+
+type SidebarLabels = { admin: string; dashboard: string; organizers: string };
+
+// Only built sections are listed; later queues add their entry when they exist.
+function AdminSidebar({
+  labels,
+  withoutCurrent = false,
+}: {
+  labels: SidebarLabels;
+  withoutCurrent?: boolean;
+}) {
+  return (
+    <WorkspaceSidebar
+      label={labels.admin}
+      badge={labels.admin}
+      items={[
+        { href: "/admin", label: labels.dashboard, icon: <LayoutGridIcon aria-hidden /> },
+        { href: "/admin/organizers", label: labels.organizers, icon: <UsersIcon aria-hidden /> },
+      ]}
+      withoutCurrent={withoutCurrent}
+      className="lg:w-65 lg:shrink-0"
+    />
+  );
+}
 
 /**
  * Administrator console, desktop-first: a start-side sidebar (logo with the
@@ -14,17 +38,18 @@ import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
  */
 export default async function AdminLayout({ children }: LayoutProps<"/[locale]/admin">) {
   const t = await getTranslations("navigation");
+  const labels = {
+    admin: t("adminLabel"),
+    dashboard: t("adminDashboard"),
+    organizers: t("organizers"),
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-content flex-1 flex-col gap-gutter px-gutter py-3 lg:flex-row lg:gap-4 lg:px-4 lg:py-6">
-      <WorkspaceSidebar
-        label={t("adminLabel")}
-        badge={t("adminLabel")}
-        items={[
-          { href: "/admin", label: t("adminDashboard"), icon: <LayoutGridIcon aria-hidden /> },
-        ]}
-        className="lg:w-65 lg:shrink-0"
-      />
+      {/* Review pages have request-time parameters: the URL-aware sidebar needs Suspense. */}
+      <Suspense fallback={<AdminSidebar labels={labels} withoutCurrent />}>
+        <AdminSidebar labels={labels} />
+      </Suspense>
       <MainContent className="px-0 pb-8 md:px-0">
         <Suspense
           fallback={

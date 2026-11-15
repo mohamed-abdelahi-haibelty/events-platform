@@ -100,3 +100,30 @@ export async function readOrganizer(email: string) {
     await pool.end();
   }
 }
+
+/** Attaches a synthetic supporting document to the fixture account's organizer. */
+export async function seedDocument(email: string) {
+  const pool = connect();
+  try {
+    const db = drizzle(pool);
+    const [row] = await db
+      .select({ organizerId: organizers.id, ownerId: user.id })
+      .from(organizers)
+      .innerJoin(user, eq(user.id, organizers.ownerUserId))
+      .where(eq(user.email, email));
+    if (!row) throw new Error("Missing organizer fixture");
+    const [document] = await db
+      .insert(organizerDocuments)
+      .values({
+        organizerId: row.organizerId,
+        assetPublicId: `dev/private_document/e2e-${v7().slice(-12)}`,
+        format: "pdf",
+        uploadedBy: row.ownerId,
+      })
+      .returning({ id: organizerDocuments.id });
+    if (!document) throw new Error("Document fixture was not inserted");
+    return document.id;
+  } finally {
+    await pool.end();
+  }
+}

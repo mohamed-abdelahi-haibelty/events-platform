@@ -88,7 +88,8 @@ See [event authorization](events.md#authorization-and-reads).
 Administrators do not gain organizer registrant-export or check-in rights.
 
 `writeAudit(tx, entry)` requires the mutation's transaction. Metadata accepts bounded
-counts and related IDs only. Suspension and administrator promotion write audit records
+counts, related IDs and, for administrator decisions, the written reason (at most 1,000
+characters); nothing else. Suspension and administrator promotion write audit records
 in the same transaction; suspension also revokes sessions. The audit API is append-only.
 Actor identifiers have no foreign key so future account anonymization can preserve the
 history. Phone verification has a disabled typed interface and no user-facing UI.

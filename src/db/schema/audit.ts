@@ -18,5 +18,7 @@ export const auditLog = pgTable(
   (table) => [
     index("audit_log_actor_idx").on(table.actorId),
     index("audit_log_created_idx").on(table.createdAt),
+    // An entity's history (admin review timelines), newest first.
+    index("audit_log_entity_idx").on(table.entityType, table.entityId, table.createdAt),
   ],
 );

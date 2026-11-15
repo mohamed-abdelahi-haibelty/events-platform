@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { encodeKeysetCursor, parseKeysetCursor } from "@/lib/keyset-cursor";
+
 import {
   CALENDAR_DATE_PRESETS,
   resolveDateRange,
@@ -106,38 +108,13 @@ function parseDate(date: string | null, from: string | null, to: string | null):
   return { kind: "custom", from, to };
 }
 
-function encodeBase64Url(text: string) {
-  const bytes = new TextEncoder().encode(text);
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
-}
-
-function decodeBase64Url(value: string) {
-  const binary = atob(value.replaceAll("-", "+").replaceAll("_", "/"));
-  return new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
-}
-
-const cursorSchema = z.object({
-  startsAt: z.iso.datetime({ precision: 6 }),
-  id: z.uuid(),
-});
-
 export function encodeCursor(cursor: CalendarCursor): string {
-  return encodeBase64Url(`${cursor.startsAt}|${cursor.id}`);
+  return encodeKeysetCursor({ at: cursor.startsAt, id: cursor.id });
 }
 
 function parseCursor(value: string | null): CalendarCursor | null {
-  if (value === null || value.length > 200 || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
-  try {
-    const [startsAt, id, ...rest] = decodeBase64Url(value).split("|");
-    if (rest.length > 0) return null;
-    const parsed = cursorSchema.safeParse({ startsAt, id });
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  const cursor = parseKeysetCursor(value);
+  return cursor ? { startsAt: cursor.at, id: cursor.id } : null;
 }
 
 /** Reads the calendar's URL query. Unknown or malformed values are ignored, never errors. */
