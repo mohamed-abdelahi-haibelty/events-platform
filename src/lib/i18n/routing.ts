@@ -82,6 +82,8 @@ export const routing = defineRouting({
     "/organizer/events/new": "/organizer/events/new",
     "/organizer/settings": "/organizer/settings",
     "/admin": "/admin",
+    "/admin/organizers": "/admin/organizers",
+    "/admin/organizers/[id]": "/admin/organizers/[id]",
     "/scan": "/scan",
     "/dev/ui": "/dev/ui",
     "/dev/skeletons": "/dev/skeletons",

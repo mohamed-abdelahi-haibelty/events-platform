@@ -224,6 +224,36 @@
       "next": "Vous recevrez un email dès que votre compte organisateur est validé. Vous pouvez suivre le statut de votre demande à tout moment.",
       "action": "Suivre ma demande",
       "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
+    },
+    "organizerApproved": {
+      "subject": "Votre compte organisateur est vérifié : {name}",
+      "label": "Compte organisateur",
+      "preview": "Vous pouvez maintenant préparer vos événements sur {appName}.",
+      "title": "Compte vérifié",
+      "intro": "Bonne nouvelle ! L'équipe a vérifié {name}. Votre espace organisateur est ouvert.",
+      "action": "Ouvrir mon espace",
+      "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
+    },
+    "organizerRejected": {
+      "subject": "Votre demande d'organisateur n'a pas été acceptée : {name}",
+      "label": "Demande d'organisateur",
+      "preview": "L'équipe {appName} vous explique pourquoi et comment renvoyer votre demande.",
+      "title": "Demande refusée",
+      "intro": "L'équipe a examiné la demande de {name} et ne peut pas la valider pour le moment.",
+      "reasonTitle": "Motif",
+      "next": "Vous pouvez corriger votre demande et la renvoyer.",
+      "action": "Corriger ma demande",
+      "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
+    },
+    "adminSummary": {
+      "subject": "{count, plural, one {# élément à traiter} other {# éléments à traiter}} sur {appName}",
+      "label": "Résumé du jour",
+      "preview": "Les files d'attente de l'administration ont du travail.",
+      "title": "À traiter aujourd'hui",
+      "intro": "Voici les files d'attente qui attendent une décision.",
+      "queue": "{label} : {count}",
+      "action": "Ouvrir la console",
+      "reason": "Vous recevez cet email car vous administrez {appName}. Il n'est envoyé que les jours où il y a quelque chose à traiter."
     }
   },
   "auth": {
@@ -603,5 +633,94 @@
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "saved": "Modifications enregistrées."
+  },
+  "admin": {
+    "overview": {
+      "description": "Files d'attente de l'administration",
+      "open": "Ouvrir",
+      "allClear": "Rien à traiter pour le moment.",
+      "waiting": "{count, plural, =0 {Aucun élément en attente} one {# élément en attente} other {# éléments en attente}}"
+    },
+    "queues": {
+      "organizers": "Organisateurs à vérifier"
+    },
+    "status": {
+      "pending": "En attente",
+      "approved": "Vérifié",
+      "rejected": "Refusé",
+      "suspended": "Suspendu"
+    },
+    "organizers": {
+      "title": "Vérification des organisateurs",
+      "subtitle": "Le compte devient actif dès la vérification.",
+      "caption": "Demandes d'organisateur",
+      "filters": "Filtrer par statut",
+      "tabs": {
+        "pending": "En attente",
+        "approved": "Vérifiés",
+        "rejected": "Refusés",
+        "suspended": "Suspendus"
+      },
+      "sort": "Ordre",
+      "oldest": "Plus anciennes d'abord",
+      "newest": "Plus récentes d'abord",
+      "searchLabel": "Rechercher un organisateur",
+      "searchPlaceholder": "Nom de l'organisateur",
+      "searchSubmit": "Rechercher",
+      "columns": {
+        "name": "Organisateur",
+        "city": "Ville",
+        "type": "Type",
+        "submitted": "Demande envoyée",
+        "status": "Statut"
+      },
+      "empty": "Aucune demande ici.",
+      "first": "Première page",
+      "next": "Page suivante"
+    },
+    "review": {
+      "back": "Retour à la file",
+      "submitted": "Demande envoyée le {date} par {name}",
+      "website": "Site web",
+      "contactEmail": "Email de contact",
+      "contactPhone": "Téléphone de contact",
+      "city": "Ville",
+      "type": "Type",
+      "none": "Non renseigné",
+      "presentation": "Présentation",
+      "applicant": "Compte demandeur",
+      "applicantName": "Nom",
+      "applicantEmail": "Email vérifié",
+      "applicantPhone": "Téléphone",
+      "documents": "Justificatifs",
+      "document": "Justificatif {number}",
+      "documentHint": "Lien sécurisé valable 5 minutes. Chaque consultation est enregistrée.",
+      "noDocuments": "Aucun justificatif joint.",
+      "decision": "Décision",
+      "reasonOnReject": "Motif (obligatoire en cas de refus)",
+      "reasonRequired": "Motif (obligatoire)",
+      "reasonPlaceholder": "Ex. Justificatif illisible, merci de renvoyer le registre de commerce.",
+      "approve": "Vérifier et activer",
+      "reject": "Refuser",
+      "suspend": "Suspendre",
+      "reinstate": "Réactiver",
+      "pending": "Enregistrement…",
+      "done": "Décision enregistrée.",
+      "noDecision": "Aucune décision possible dans cet état.",
+      "history": "Historique",
+      "historyEmpty": "Aucune action enregistrée.",
+      "system": "Système",
+      "unknownActor": "Compte supprimé"
+    },
+    "audit": {
+      "applicationSubmitted": "Demande envoyée",
+      "applicationResubmitted": "Demande renvoyée",
+      "approved": "Organisateur vérifié",
+      "rejected": "Demande refusée",
+      "suspended": "Organisateur suspendu",
+      "reinstated": "Organisateur réactivé",
+      "renamed": "Nom modifié",
+      "other": "Action enregistrée"
+    }
   }
 }

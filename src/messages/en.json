@@ -224,6 +224,36 @@
       "next": "You will get an email as soon as your organizer account is approved. You can follow the status of your application at any time.",
       "action": "Follow my application",
       "reason": "You are receiving this email because you asked to publish events with {appName}."
+    },
+    "organizerApproved": {
+      "subject": "Your organizer account is verified: {name}",
+      "label": "Organizer account",
+      "preview": "You can now prepare your events on {appName}.",
+      "title": "Account verified",
+      "intro": "Good news! The team has verified {name}. Your organizer workspace is open.",
+      "action": "Open my workspace",
+      "reason": "You are receiving this email because you asked to publish events with {appName}."
+    },
+    "organizerRejected": {
+      "subject": "Your organizer application was not accepted: {name}",
+      "label": "Organizer application",
+      "preview": "The {appName} team explains why and how to send your application again.",
+      "title": "Application refused",
+      "intro": "The team reviewed the application for {name} and cannot accept it for now.",
+      "reasonTitle": "Reason",
+      "next": "You can correct your application and send it again.",
+      "action": "Correct my application",
+      "reason": "You are receiving this email because you asked to publish events with {appName}."
+    },
+    "adminSummary": {
+      "subject": "{count, plural, one {# item to handle} other {# items to handle}} on {appName}",
+      "label": "Daily summary",
+      "preview": "The administration queues have work waiting.",
+      "title": "To handle today",
+      "intro": "These queues are waiting for a decision.",
+      "queue": "{label}: {count}",
+      "action": "Open the console",
+      "reason": "You are receiving this email because you administer {appName}. It is only sent on days when there is something to handle."
     }
   },
   "auth": {
@@ -603,5 +633,94 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Changes saved."
+  },
+  "admin": {
+    "overview": {
+      "description": "Administration queues",
+      "open": "Open",
+      "allClear": "Nothing to handle right now.",
+      "waiting": "{count, plural, =0 {Nothing waiting} one {# item waiting} other {# items waiting}}"
+    },
+    "queues": {
+      "organizers": "Organizers to verify"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Verified",
+      "rejected": "Refused",
+      "suspended": "Suspended"
+    },
+    "organizers": {
+      "title": "Organizer verification",
+      "subtitle": "The account becomes active as soon as it is verified.",
+      "caption": "Organizer applications",
+      "filters": "Filter by status",
+      "tabs": {
+        "pending": "Pending",
+        "approved": "Verified",
+        "rejected": "Refused",
+        "suspended": "Suspended"
+      },
+      "sort": "Order",
+      "oldest": "Oldest first",
+      "newest": "Newest first",
+      "searchLabel": "Search for an organizer",
+      "searchPlaceholder": "Organizer name",
+      "searchSubmit": "Search",
+      "columns": {
+        "name": "Organizer",
+        "city": "City",
+        "type": "Type",
+        "submitted": "Applied",
+        "status": "Status"
+      },
+      "empty": "No applications here.",
+      "first": "First page",
+      "next": "Next page"
+    },
+    "review": {
+      "back": "Back to the queue",
+      "submitted": "Applied on {date} by {name}",
+      "website": "Website",
+      "contactEmail": "Contact email",
+      "contactPhone": "Contact phone",
+      "city": "City",
+      "type": "Type",
+      "none": "Not provided",
+      "presentation": "About",
+      "applicant": "Applicant account",
+      "applicantName": "Name",
+      "applicantEmail": "Verified email",
+      "applicantPhone": "Phone",
+      "documents": "Supporting documents",
+      "document": "Document {number}",
+      "documentHint": "Secure link valid for 5 minutes. Every view is logged.",
+      "noDocuments": "No documents attached.",
+      "decision": "Decision",
+      "reasonOnReject": "Reason (required to refuse)",
+      "reasonRequired": "Reason (required)",
+      "reasonPlaceholder": "E.g. The document is unreadable, please send the trade register again.",
+      "approve": "Verify and activate",
+      "reject": "Refuse",
+      "suspend": "Suspend",
+      "reinstate": "Reinstate",
+      "pending": "Saving…",
+      "done": "Decision saved.",
+      "noDecision": "No decision is possible in this state.",
+      "history": "History",
+      "historyEmpty": "No actions recorded.",
+      "system": "System",
+      "unknownActor": "Deleted account"
+    },
+    "audit": {
+      "applicationSubmitted": "Application sent",
+      "applicationResubmitted": "Application sent again",
+      "approved": "Organizer verified",
+      "rejected": "Application refused",
+      "suspended": "Organizer suspended",
+      "reinstated": "Organizer reinstated",
+      "renamed": "Name changed",
+      "other": "Action recorded"
+    }
   }
 }

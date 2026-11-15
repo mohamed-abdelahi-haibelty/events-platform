@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
-import { LayoutGridIcon } from "lucide-react";
+import { LayoutGridIcon, UsersIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { MainContent } from "@/components/shell/main-content";
@@ -20,8 +20,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
       <WorkspaceSidebar
         label={t("adminLabel")}
         badge={t("adminLabel")}
+        // Only built sections are listed; later queues add their entry when they exist.
         items={[
           { href: "/admin", label: t("adminDashboard"), icon: <LayoutGridIcon aria-hidden /> },
+          { href: "/admin/organizers", label: t("organizers"), icon: <UsersIcon aria-hidden /> },
         ]}
         className="lg:w-65 lg:shrink-0"
       />
