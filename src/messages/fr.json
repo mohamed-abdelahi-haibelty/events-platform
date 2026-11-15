@@ -477,6 +477,21 @@
       "screenshotWide": "La page d’accueil sur un ordinateur",
       "shortcutRegistrations": "Mes inscriptions",
       "shortcutScan": "Scanner"
-    }
+    },
+    "offline": {
+      "title": "Vous êtes hors connexion",
+      "lead": "Cette page n’est pas disponible sans réseau. Voici ce qui fonctionne en attendant :",
+      "visited": "Les pages déjà consultées sur cet appareil, même si elles ne sont peut-être pas à jour.",
+      "cards": "Vos cartes d’accès, une fois ouvertes avec une connexion.",
+      "scanner": "Le scanner des organisateurs, une fois ouvert avec une connexion.",
+      "retry": "Réessayer",
+      "home": "Retour à l’accueil"
+    },
+    "update": {
+      "ready": "Une nouvelle version est prête",
+      "refresh": "Actualiser",
+      "waiting": "La mise à jour s’appliquera dès que l’action en cours sera terminée."
+    },
+    "stale": "Version enregistrée : ce contenu n’est peut-être pas à jour."
   }
 }

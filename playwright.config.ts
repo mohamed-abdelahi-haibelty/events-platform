@@ -26,6 +26,9 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // The production build registers the service worker; journeys that test it opt in
+    // (tests/e2e/pwa.spec.ts), so no other journey is served from a worker cache.
+    serviceWorkers: "block",
   },
   projects: [
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },

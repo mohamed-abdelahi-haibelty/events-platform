@@ -65,3 +65,20 @@ describe("locale negotiation", () => {
     expect(await redirectFor("/fr", { "accept-language": "ar" })).toBeNull();
   });
 });
+
+describe("service-worker session marker", () => {
+  const marker = async (cookie?: string) =>
+    (
+      await proxy(new NextRequest(`${ORIGIN}/fr/evenements`, cookie ? { headers: { cookie } } : {}))
+    ).headers.get("x-hec-session");
+
+  test("marks a page requested with a session cookie, so the worker never caches it", async () => {
+    expect(await marker("hec.session_token=abc")).toBe("1");
+    expect(await marker("__Host-hec.session_token=abc")).toBe("1");
+  });
+
+  test("leaves anonymous pages unmarked", async () => {
+    expect(await marker()).toBeNull();
+    expect(await marker("NEXT_LOCALE=fr")).toBeNull();
+  });
+});

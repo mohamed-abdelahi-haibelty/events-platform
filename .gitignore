@@ -50,3 +50,6 @@ next-env.d.ts
 /context/
 /tasks/
 /design/
+
+# service worker, built after next build by scripts/build-service-worker.ts
+/public/sw.js

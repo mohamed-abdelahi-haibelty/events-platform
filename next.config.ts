@@ -1,5 +1,3 @@
-import { execSync } from "node:child_process";
-
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -9,6 +7,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { requireAuthEnv } from "./src/lib/auth/deployment-env";
 import { publicEnv, serverEnv } from "./src/lib/env";
 import { IMAGE_WIDTHS } from "./src/lib/cloudinary/variants";
+import { resolveCommitSha } from "./src/lib/observability/commit-sha";
 import { requireMonitoringEnv } from "./src/lib/observability/deployment-env";
 import { uploadSourceMaps } from "./src/lib/observability/source-maps";
 
@@ -17,15 +16,11 @@ if (process.env.VERCEL === "1" && ["preview", "production"].includes(serverEnv.A
   requireAuthEnv(process.env);
 }
 
-function resolveCommitSha(): string {
-  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
-  try {
-    return execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"] })
-      .toString()
-      .trim();
-  } catch {
-    return "unknown";
-  }
+function serviceWorkerCsp(): string {
+  const sentry = publicEnv.NEXT_PUBLIC_SENTRY_DSN
+    ? ` ${new URL(publicEnv.NEXT_PUBLIC_SENTRY_DSN).origin}`
+    : "";
+  return `default-src 'none'; connect-src 'self' https://res.cloudinary.com${sentry}`;
 }
 
 const nextConfig: NextConfig = {
@@ -46,10 +41,21 @@ const nextConfig: NextConfig = {
   },
   // Server Function arguments include sign-in codes and must never reach dev logs.
   logging: { serverFunctions: false },
-  headers: () =>
-    serverEnv.APP_ENV === "preview"
+  headers: () => [
+    {
+      // Always revalidated, so a new deployment's worker is found on the next visit. The
+      // worker's own policy limits what it may fetch: this site, Cloudinary images and
+      // error reports to Sentry.
+      source: "/sw.js",
+      headers: [
+        { key: "Cache-Control", value: "no-cache" },
+        { key: "Content-Security-Policy", value: serviceWorkerCsp() },
+      ],
+    },
+    ...(serverEnv.APP_ENV === "preview"
       ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]
-      : [],
+      : []),
+  ],
   env: {
     APP_COMMIT_SHA: resolveCommitSha(),
     NEXT_PUBLIC_APP_ENV: serverEnv.APP_ENV,

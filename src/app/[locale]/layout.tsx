@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { LazyAnalytics } from "@/components/observability/lazy-analytics";
+import { PwaRuntime } from "@/components/pwa/pwa-runtime";
 import { LazyToaster } from "@/components/shell/lazy-toaster";
 import { OfflineBanner } from "@/components/shell/offline-banner";
 import { SkipLink } from "@/components/shell/skip-link";
@@ -40,6 +41,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const messages = await getMessages();
   const t = await getTranslations("offline");
   const tNavigation = await getTranslations("navigation");
+  const tPwa = await getTranslations("pwa");
 
   return (
     <html
@@ -60,6 +62,14 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             {children}
             <LazyToaster containerAriaLabel={tNavigation("notifications")} />
             <LazyAnalytics />
+            <PwaRuntime
+              labels={{
+                updateReady: tPwa("update.ready"),
+                refresh: tPwa("update.refresh"),
+                updateWaiting: tPwa("update.waiting"),
+                stale: tPwa("stale"),
+              }}
+            />
           </DirectionProvider>
         </NextIntlClientProvider>
       </body>
