@@ -42,6 +42,7 @@ declare const self: ServiceWorkerGlobalScope & {
 };
 
 const ORIGIN = self.location.origin;
+const OFFLINE_ASSET = /\/_next\/static\/[\w./-]+/g;
 const DAY = 24 * 60 * 60;
 
 const report = createWorkerReporter({
@@ -95,6 +96,13 @@ const savedUserPage: SerwistPlugin = {
     (await serwist.matchPrecache(offlinePageFor(request.url))),
 };
 
+const staticAssets = new CacheFirst({
+  cacheName: CACHE_NAMES.static,
+  plugins: [
+    new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 365 * DAY, purgeOnQuotaError: true }),
+  ],
+});
+
 const pages = new NetworkFirst({
   cacheName: CACHE_NAMES.pages,
   networkTimeoutSeconds: NAVIGATION_TIMEOUT_SECONDS,
@@ -124,16 +132,7 @@ const serwist = new Serwist({
   runtimeCaching: [
     {
       matcher: kind("static"),
-      handler: new CacheFirst({
-        cacheName: CACHE_NAMES.static,
-        plugins: [
-          new ExpirationPlugin({
-            maxEntries: 300,
-            maxAgeSeconds: 365 * DAY,
-            purgeOnQuotaError: true,
-          }),
-        ],
-      }),
+      handler: staticAssets,
     },
     {
       matcher: kind("icon"),
@@ -185,8 +184,27 @@ const serwist = new Serwist({
   },
 });
 
+/**
+ * The offline page hydrates when it is shown, so every script and font it names must
+ * be cached too, or the first missing chunk replaces it with the error view. Read from
+ * the precached copies once they are complete, cached through the static strategy
+ * (expiry included); assets the visitor already loaded come from the browser cache.
+ */
+async function cacheOfflinePageAssets(event: ExtendableEvent) {
+  const urls = new Set<string>();
+  for (const page of Object.values(self.__SW_OFFLINE_PAGES)) {
+    const html = await (await serwist.matchPrecache(page))?.text();
+    for (const match of (html ?? "").replaceAll("\\/", "/").matchAll(OFFLINE_ASSET))
+      urls.add(match[0]);
+  }
+  await Promise.allSettled(
+    [...urls].map((url) => staticAssets.handle({ event, request: new Request(url) })),
+  );
+}
+
 /** Versioned caches: anything this app owns that the current version does not use goes. */
 self.addEventListener("activate", (event) => {
+  event.waitUntil(cacheOfflinePageAssets(event).catch((error: unknown) => report(error)));
   event.waitUntil(
     caches
       .keys()

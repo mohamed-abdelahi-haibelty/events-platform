@@ -59,13 +59,14 @@ serves the worker from a `force-static` route handler, which Cache Components fo
   prefetch) to a public page the worker also fetches that page in the background through
   the same network-first strategy (`routerNavigationPage`). This costs one extra page
   download per tap and makes tapped events readable offline too.
-- Precache holds the offline page of each locale and every build asset those pages load
-  (stylesheets, scripts, client-component chunks named in their router data, fonts),
-  read from the prerendered HTML at build time; without them the offline page would
-  fail on its first missing chunk while hydrating. That is about 230 kB gzip, but
-  hashed assets are fetched with the default cache mode, so whatever the first page
-  already downloaded comes from the browser cache. Other scripts are cached on first use;
-  precaching every chunk would download about 1 MB on a first visit over mobile data.
+- Precache holds the offline page of each locale and the stylesheets. When the worker
+  activates, it reads those precached pages and caches every build asset they name
+  (scripts, client-component chunks in their router data, fonts) through the static
+  strategy; without them the offline page would fail on its first missing chunk while
+  hydrating. Assets the visitor already loaded come from the browser cache. Other scripts
+  are cached on first use; precaching every chunk would download about 1 MB on a first
+  visit over mobile data. (Reading the prerendered HTML at build time does not work on
+  Vercel, whose build output does not keep it at the local path.)
 - Navigation preload is on; `clientsClaim` lets the first visit's worker control the page.
 - Caches are versioned by `CACHE_VERSION` in `src/lib/pwa/protocol.ts`. On activate, the
   worker deletes every `hec-` runtime cache the current version does not list. Bump the

@@ -6,16 +6,16 @@
  * esbuild instead. The precache list is injected as `self.__SW_MANIFEST`:
  *
  * - the offline page of each locale, revisioned by the build ID;
- * - the stylesheets, so that page renders styled. Other build assets (scripts, fonts)
- *   are cached on first use rather than precached: precaching every chunk would
- *   download ~1 MB on a visitor's first page, on mobile data.
+ * - the stylesheets, so that page renders styled. The worker caches the scripts and
+ *   fonts the offline page names when it activates (src/sw/index.ts); other build
+ *   assets are cached on first use: precaching every chunk would download ~1 MB on a
+ *   visitor's first page, on mobile data.
  *
  * Only `src/lib/env.ts`-validated public values and the commit are inlined.
  */
 import { existsSync } from "node:fs";
 import { readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 
 import { LOCALES } from "../src/lib/config";
@@ -44,26 +44,11 @@ async function main() {
     .map(
       (file) => `/_next/static/${path.relative(".next/static", file).split(path.sep).join("/")}`,
     );
-  // Everything the offline pages load (scripts, client-component chunks named in their
-  // inline router data, fonts), so they hydrate offline instead of failing on a chunk.
-  const offlineAssets = new Set<string>();
-  for (const locale of LOCALES) {
-    const html = await readFile(`.next/server/app/${locale}/offline.html`, "utf8");
-    for (const match of html.replaceAll("\\/", "/").matchAll(/\/_next\/static\/[\w./-]+/g))
-      offlineAssets.add(match[0]);
-  }
-  const assets = [...new Set([...stylesheets, ...offlineAssets])].sort();
   const manifest = [
     ...Object.values(offlinePages).map((url) => ({ url, revision: buildId })),
     // Hashed file names: the URL is the revision.
-    ...assets.map((url) => ({ url, revision: null })),
+    ...stylesheets.map((url) => ({ url, revision: null })),
   ];
-
-  let bytes = 0;
-  for (const url of assets)
-    bytes += gzipSync(
-      await readFile(path.join(".next/static", url.slice("/_next/static/".length))),
-    ).byteLength;
 
   await rm(OUTPUT, { force: true });
   await build({
@@ -87,7 +72,7 @@ async function main() {
   });
   const size = (await readFile(OUTPUT)).byteLength;
   console.log(
-    `Service worker: ${OUTPUT}, ${(size / 1024).toFixed(1)} KiB; ${manifest.length} precache entries, assets ${(bytes / 1024).toFixed(0)} KiB gzip`,
+    `Service worker: ${OUTPUT}, ${manifest.length} precache entries, ${(size / 1024).toFixed(1)} KiB`,
   );
 }
 

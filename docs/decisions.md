@@ -587,9 +587,9 @@ Choices that follow from the platform:
   worker cannot use cache headers to keep personal pages out of its shared cache. The
   proxy marks responses to requests that carry a session cookie (`x-hec-session`), and
   the worker never stores those. Presence alone counts, even for an expired session.
-- Precache is limited to the offline page per locale and the build assets it loads
-  (read from its prerendered HTML), so it hydrates offline. Those are mostly the chunks
-  the first page already loaded and come from the browser cache. Precaching every build
+- Precache is limited to the offline page per locale and the stylesheets; on activation
+  the worker caches the build assets those pages name, so they hydrate offline. Those
+  are mostly the chunks the first page already loaded and come from the browser cache. Precaching every build
   asset would download about 1 MB on a first visit over mobile data; other scripts are
   cached on first use.
 - Client-side navigations fetch only router data. For a real navigation to a public page
