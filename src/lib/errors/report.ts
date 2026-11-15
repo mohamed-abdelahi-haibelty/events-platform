@@ -21,6 +21,8 @@ type ReportingState = {
   reporter?: Reporter;
   pending: { error: unknown; context: ErrorContext }[];
   reported: WeakSet<object>;
+  /** Called when an error is queued because no SDK is installed yet. */
+  onQueued?: () => void;
 };
 // Instrumentation and route/action bundles can instantiate this module separately.
 // Only the adapter and bounded delivery buffer are shared; captures scope their user.
@@ -45,6 +47,18 @@ function deliver(error: unknown, context: ErrorContext): void {
   }
 }
 
+/**
+ * Lets the browser loader fetch the SDK only once there is something to send: pages
+ * without errors never download it, and queued errors are delivered after it loads.
+ */
+export function onErrorQueued(listener: () => void): void {
+  state.onQueued = listener;
+}
+
+export function hasQueuedErrors(): boolean {
+  return state.pending.length > 0;
+}
+
 /** Report each error object once, including React Strict Mode effect re-runs. */
 export function reportError(error: unknown, context: ErrorContext = {}): void {
   if (error instanceof AppError) return;
@@ -66,5 +80,8 @@ export function reportError(error: unknown, context: ErrorContext = {}): void {
     role: context.role,
   });
   if (state.reporter) deliver(error, context);
-  else if (state.pending.length < MAX_PENDING_ERRORS) state.pending.push({ error, context });
+  else if (state.pending.length < MAX_PENDING_ERRORS) {
+    state.pending.push({ error, context });
+    state.onQueued?.();
+  }
 }
