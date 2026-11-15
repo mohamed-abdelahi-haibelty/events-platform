@@ -31,5 +31,9 @@ test.describe("installed app on the deployment", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("près de vous");
     await page.goto("/fr/a-propos");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vous êtes hors connexion");
+    // Still there once hydrated: its scripts are precached, so no chunk fails offline.
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vous êtes hors connexion");
   });
 });

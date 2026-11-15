@@ -78,6 +78,13 @@ async function waitForWorker(page: Page) {
     .toBe(true);
 }
 
+/** After hydration, with no network, the page has not fallen back to the error view. */
+async function expectHydratedOffline(page: Page, title: string) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+}
+
 async function cachedUrls(page: Page) {
   return page.evaluate(async () => {
     const urls: string[] = [];
@@ -112,8 +119,11 @@ test.describe("service worker", () => {
     await page.goto("/fr/a-propos");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vous êtes hors connexion");
     await expect(page).toHaveURL(/\/fr\/a-propos$/);
+    // It still stands once hydrated: every chunk it needs is precached.
+    await expectHydratedOffline(page, "Vous êtes hors connexion");
     await page.goto("/ar/events");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("أنت غير متصل بالإنترنت");
+    await expectHydratedOffline(page, "أنت غير متصل بالإنترنت");
     // Signed-in areas are network-only.
     await page.goto("/fr/profil");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vous êtes hors connexion");

@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 
-import { reportError } from "@/lib/errors/report";
 import { afterInteractive } from "@/lib/observability/after-interactive";
 import { isServiceWorkerEnabled } from "@/lib/pwa/environment";
 import { captureInstallPrompt } from "@/lib/pwa/install-prompt";
@@ -21,9 +20,10 @@ export function PwaRuntime({ labels }: { labels: ServiceWorkerLabels }) {
     return afterInteractive(() => {
       import("./service-worker")
         .then(({ registerServiceWorker }) => registerServiceWorker(labels))
-        .catch((error: unknown) => {
-          // Offline, the worker script cannot be fetched; that is not a defect.
-          if (navigator.onLine) reportError(error);
+        .catch(() => {
+          // Browsers refuse workers offline, in some private modes and under policy:
+          // the site works without one. The deployment smoke test catches a broken worker.
+          console.warn("service_worker_unavailable");
         });
     });
   }, [labels]);

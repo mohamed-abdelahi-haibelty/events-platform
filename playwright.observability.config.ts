@@ -16,6 +16,9 @@ export default defineConfig({
     baseURL: "http://localhost:3100",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Telemetry endpoints are intercepted with page.route, which a page controlled by
+    // the service worker can bypass (WebKit); the worker has its own suite.
+    serviceWorkers: "block",
   },
   projects: [
     {

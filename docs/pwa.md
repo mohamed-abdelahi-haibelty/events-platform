@@ -40,7 +40,7 @@ serves the worker from a `force-static` route handler, which Cache Components fo
 
 | Request                                    | Strategy                                                  | Cache           |
 | ------------------------------------------ | --------------------------------------------------------- | --------------- |
-| Offline page (each locale), stylesheets    | Precached at install, versioned by build                  | `hec-precache`  |
+| Offline page (each locale) and its assets  | Precached at install, versioned by build                  | `hec-precache`  |
 | Build assets (`/_next/static`)             | Cache-first, 300 entries, 1 year                          | `hec-static-v1` |
 | Icons, brand images, screenshots           | Cache-first, 40 entries, 30 days                          | `hec-icons-v1`  |
 | Cloudinary images                          | Stale-while-revalidate (CORS fetch), 120 entries, 30 days | `hec-images-v1` |
@@ -59,9 +59,13 @@ serves the worker from a `force-static` route handler, which Cache Components fo
   prefetch) to a public page the worker also fetches that page in the background through
   the same network-first strategy (`routerNavigationPage`). This costs one extra page
   download per tap and makes tapped events readable offline too.
-- Precache is deliberately small (offline page and stylesheets, ~100 kB): precaching
-  every chunk would download about 1 MB on a first visit over mobile data. Scripts and
-  fonts are cached on first use.
+- Precache holds the offline page of each locale and every build asset those pages load
+  (stylesheets, scripts, client-component chunks named in their router data, fonts),
+  read from the prerendered HTML at build time; without them the offline page would
+  fail on its first missing chunk while hydrating. That is about 230 kB gzip, but
+  hashed assets are fetched with the default cache mode, so whatever the first page
+  already downloaded comes from the browser cache. Other scripts are cached on first use;
+  precaching every chunk would download about 1 MB on a first visit over mobile data.
 - Navigation preload is on; `clientsClaim` lets the first visit's worker control the page.
 - Caches are versioned by `CACHE_VERSION` in `src/lib/pwa/protocol.ts`. On activate, the
   worker deletes every `hec-` runtime cache the current version does not list. Bump the
@@ -79,7 +83,9 @@ serves the worker from a `force-static` route handler, which Cache Components fo
 - `PwaRuntime` (`src/components/pwa/`) in the root layout registers the worker after the
   page is interactive, only when `isServiceWorkerEnabled(NEXT_PUBLIC_APP_ENV)`:
   production, preview and the `test` production build used by browser tests; never in
-  development.
+  development. A refused registration (private modes, policies, offline) only logs a
+  console warning: the site works without a worker, and the deployment smoke test
+  fails if a deployment's worker cannot register.
 - Update flow: a new worker installs and waits. The page shows "A new version is ready —
   Refresh". Only that tap sends `SKIP_WAITING`; when the new worker takes control, that
   tab reloads (other tabs keep their state). The page also checks for an update when it
