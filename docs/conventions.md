@@ -73,6 +73,15 @@ review and by tests.
 - Every date field uses `DateField` from `src/components/date-field.tsx` (the shadcn date
   picker), never a bare `<input type="date">`. It submits an ISO `YYYY-MM-DD` value under
   its `name`, works without JavaScript, and loads the picker code only on the first tap.
+  In an action form, pass `controlProps={form.controlProps(name)}` so errors and focus
+  reach it; for far-away dates such as a birth date, pass `yearRange` to get month and
+  year dropdowns instead of month arrows.
+- Every select field uses `FormSelect` from `src/components/form-select.tsx` (the shadcn
+  select), never a native `<select>`. Give it `control={form.controlProps(name)}`; it
+  submits the chosen value (or "") through a hidden input under that name, so `readForm`
+  and the action schemas are unchanged.
+- Browser tests choose values like a user, with `chooseOption` and `chooseDate` from
+  `tests/e2e/helpers/fields.ts`.
 - `src/components/ui/` is protected: add components through the shadcn CLI, then restyle
   them to the design system deliberately. Prefer adding a variant there to overriding
   styles in a feature.

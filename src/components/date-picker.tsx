@@ -8,7 +8,12 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { Locale } from "@/lib/config";
 
-import { DATE_FIELD_CLASS, DateFieldLabel } from "./date-field";
+import {
+  DATE_FIELD_CLASS,
+  DateFieldLabel,
+  type DateFieldControlProps,
+  type DateFieldYearRange,
+} from "./date-field";
 
 // Day names and the grid's accessible labels come translated with the picker's locales.
 const PICKER_LOCALES = { fr, ar, en: enUS } as const;
@@ -22,6 +27,8 @@ type Props = {
   locale: Locale;
   dir: "ltr" | "rtl";
   placeholder: string;
+  controlProps?: DateFieldControlProps;
+  yearRange?: DateFieldYearRange;
 };
 
 /** Sets a native input's value the way typing does, so React and form handlers notice. */
@@ -41,12 +48,22 @@ export default function DatePicker({
   locale,
   dir,
   placeholder,
+  controlProps,
+  yearRange,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   // Mounted by the first tap on the field, so it opens straight away.
   const [open, setOpen] = useState(true);
   const parsed = value ? parseISO(value) : undefined;
   const selected = parsed && isValid(parsed) ? parsed : undefined;
+  const range = yearRange
+    ? {
+        captionLayout: "dropdown" as const,
+        startMonth: new Date(yearRange.from, 0, 1),
+        endMonth: new Date(yearRange.to, 11, 1),
+      }
+    : null;
+  const month = selected ?? range?.endMonth;
 
   function pick(date: Date | undefined) {
     const next = date ? formatDate(date, ISO_DATE) : "";
@@ -59,7 +76,7 @@ export default function DatePicker({
     <>
       <input ref={inputRef} type="date" name={name} defaultValue={value} hidden />
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger id={id} className={DATE_FIELD_CLASS}>
+        <PopoverTrigger id={id} className={DATE_FIELD_CLASS} {...controlProps}>
           <DateFieldLabel value={value} locale={locale} placeholder={placeholder} />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto rounded-md p-1 shadow-popover ring-0">
@@ -67,7 +84,8 @@ export default function DatePicker({
             mode="single"
             selected={selected}
             onSelect={pick}
-            {...(selected ? { defaultMonth: selected } : {})}
+            {...(month ? { defaultMonth: month } : {})}
+            {...range}
             locale={PICKER_LOCALES[locale]}
             numerals="latn"
             dir={dir}

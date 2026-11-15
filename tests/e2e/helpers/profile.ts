@@ -1,16 +1,16 @@
 import { expect, type Page } from "@playwright/test";
+import { chooseDate, chooseOption } from "./fields";
 
 /** Complete the required profile step with synthetic data, then optionally choose interests. */
 export async function completeOnboarding(page: Page, selectInterests = false) {
   await expect(page.locator('input[name="firstName"]')).toBeVisible();
   await page.locator('input[name="firstName"]').fill("Sara");
   await page.locator('input[name="lastName"]').fill("Exemple");
-  await page.locator('input[name="birthDate"]').fill("2000-01-01");
+  await chooseDate(page, page.locator('[data-field="birthDate"]'), "2000-01-01");
+  await expect(page.locator('input[name="birthDate"]')).toHaveValue("2000-01-01");
   await page.locator('input[name="phone"]').fill("22 12 34 56");
-  const city = page.locator('select[name="cityId"]');
-  const value = await city.locator('option:not([value=""])').first().getAttribute("value");
-  if (!value) throw new Error("Missing seeded cities");
-  await city.selectOption(value);
+  await chooseOption(page, page.locator('[data-field="cityId"]'));
+  await expect(page.locator('input[name="cityId"]')).not.toHaveValue("");
   await page.locator('form button[type="submit"]').click();
   await expect(page.locator('input[name="domainIds"]').first()).toBeAttached();
   if (selectInterests) {

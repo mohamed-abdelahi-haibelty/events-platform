@@ -9,6 +9,8 @@ const nameSchema = z
   .min(1)
   .max(80)
   .regex(/^\p{L}[\p{L}\p{M}]*(?:[ '\u2019-][\p{L}\p{M}]+)*$/u, { error: "invalid" });
+/** Ages a profile accepts, in whole years. */
+export const PROFILE_AGE = { min: 13, max: 120 } as const;
 const birthDateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, { error: "invalidDate" })
@@ -16,7 +18,7 @@ const birthDateSchema = z
     (value) => {
       const date = parseISO(value);
       const age = differenceInYears(new Date(), date);
-      return isValid(date) && age >= 13 && age <= 120;
+      return isValid(date) && age >= PROFILE_AGE.min && age <= PROFILE_AGE.max;
     },
     { error: "invalidDate" },
   );

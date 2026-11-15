@@ -46,6 +46,16 @@ export function DateFieldLabel({
   );
 }
 
+/** What `useActionForm().controlProps` adds besides `id` and `name`. */
+export type DateFieldControlProps = {
+  "data-field"?: string | undefined;
+  "aria-invalid"?: boolean | undefined;
+  "aria-describedby"?: string | undefined;
+};
+
+/** Years the calendar's month/year dropdowns offer (for far-away dates such as birth dates). */
+export type DateFieldYearRange = { from: number; to: number };
+
 type Props = {
   /** Labels point at this id (`<label htmlFor>`). */
   id: string;
@@ -55,6 +65,10 @@ type Props = {
   locale: Locale;
   /** Trigger text while no date is chosen. */
   placeholder: string;
+  /** Error wiring from a form hook, put on the focusable control. */
+  controlProps?: DateFieldControlProps;
+  /** Shows month and year dropdowns limited to these years instead of month arrows. */
+  yearRange?: DateFieldYearRange;
 };
 
 /**
@@ -63,7 +77,21 @@ type Props = {
  * The picker writes to a hidden native date input and fires `input`/`change` on it,
  * so form-level change handlers see a date field changing either way.
  */
-export function DateField({ id, name, defaultValue = "", locale, placeholder }: Props) {
+export function DateField({
+  id,
+  name,
+  defaultValue = "",
+  locale,
+  placeholder,
+  yearRange,
+  controlProps: wiring,
+}: Props) {
+  // Only the error wiring goes on the control; `id` and `name` are set explicitly.
+  const controlProps = wiring && {
+    "data-field": wiring["data-field"],
+    "aria-invalid": wiring["aria-invalid"],
+    "aria-describedby": wiring["aria-describedby"],
+  };
   const [value, setValue] = useState(defaultValue);
   const [wanted, setWanted] = useState(false);
   const hydrated = useSyncExternalStore(
@@ -80,6 +108,7 @@ export function DateField({ id, name, defaultValue = "", locale, placeholder }: 
         value={value}
         onChange={(event) => setValue(event.target.value)}
         className={DATE_FIELD_CLASS}
+        {...controlProps}
       />
     );
   const trigger = (
@@ -93,6 +122,7 @@ export function DateField({ id, name, defaultValue = "", locale, placeholder }: 
         onFocus={() => void loadPicker()}
         onClick={() => setWanted(true)}
         className={DATE_FIELD_CLASS}
+        {...controlProps}
       >
         <DateFieldLabel value={value} locale={locale} placeholder={placeholder} />
       </button>
@@ -109,6 +139,8 @@ export function DateField({ id, name, defaultValue = "", locale, placeholder }: 
         locale={locale}
         dir={RTL_LOCALES.includes(locale) ? "rtl" : "ltr"}
         placeholder={placeholder}
+        {...(controlProps ? { controlProps } : {})}
+        {...(yearRange ? { yearRange } : {})}
       />
     </Suspense>
   );

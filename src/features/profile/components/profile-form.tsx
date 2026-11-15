@@ -1,11 +1,15 @@
 "use client";
+import { useLocale } from "next-intl";
 import { useState } from "react";
+import { DateField } from "@/components/date-field";
+import { FormSelect } from "@/components/form-select";
 import { FormAlert } from "@/components/forms/form-alert";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
-import { fieldControlClasses, Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import type { Locale } from "@/lib/config";
 import type { SafeAction } from "@/lib/safe-action";
-import { profileSchema } from "../schemas";
+import { PROFILE_AGE, profileSchema } from "../schemas";
 
 export type ProfileFormLabels = Record<
   | "firstName"
@@ -15,6 +19,7 @@ export type ProfileFormLabels = Record<
   | "cityId"
   | "email"
   | "chooseCity"
+  | "chooseDate"
   | "submit"
   | "pending"
   | "saved",
@@ -42,7 +47,9 @@ export function ProfileForm({
   action: SafeAction<{ firstCompletion: boolean }>;
   destination?: string;
 }) {
+  const locale = useLocale() as Locale;
   const [saved, setSaved] = useState(false);
+  const thisYear = new Date().getFullYear();
   const form = useActionForm({
     schema: profileSchema,
     action,
@@ -72,41 +79,51 @@ export function ProfileForm({
           </div>
         ))}
       </div>
-      {(["birthDate", "phone"] as const).map((name) => (
-        <div key={name}>
-          <label {...form.labelProps(name)} className="mb-1.5 block text-small font-semibold">
-            {labels[name]}
-          </label>
-          <Input
-            {...form.controlProps(name)}
-            type={name === "birthDate" ? "date" : "tel"}
-            dir="ltr"
-            autoComplete={name === "birthDate" ? "bday" : "tel"}
-            defaultValue={initial[name] ?? ""}
-            required
-          />
-          <p {...form.errorProps(name)} className="mt-1 text-small text-destructive">
-            {form.fieldError(name)}
-          </p>
-        </div>
-      ))}
+      <div>
+        <label {...form.labelProps("birthDate")} className="mb-1.5 block text-small font-semibold">
+          {labels.birthDate}
+        </label>
+        <DateField
+          id={form.controlProps("birthDate").id}
+          name="birthDate"
+          controlProps={form.controlProps("birthDate")}
+          defaultValue={initial.birthDate ?? ""}
+          locale={locale}
+          placeholder={labels.chooseDate}
+          // Ages the profile accepts: 13 to 120 years.
+          yearRange={{ from: thisYear - PROFILE_AGE.max, to: thisYear - PROFILE_AGE.min }}
+        />
+        <p {...form.errorProps("birthDate")} className="mt-1 text-small text-destructive">
+          {form.fieldError("birthDate")}
+        </p>
+      </div>
+      <div>
+        <label {...form.labelProps("phone")} className="mb-1.5 block text-small font-semibold">
+          {labels.phone}
+        </label>
+        <Input
+          {...form.controlProps("phone")}
+          type="tel"
+          dir="ltr"
+          autoComplete="tel"
+          defaultValue={initial.phone ?? ""}
+          required
+        />
+        <p {...form.errorProps("phone")} className="mt-1 text-small text-destructive">
+          {form.fieldError("phone")}
+        </p>
+      </div>
       <div>
         <label {...form.labelProps("cityId")} className="mb-1.5 block text-small font-semibold">
           {labels.cityId}
         </label>
-        <select
-          {...form.controlProps("cityId")}
-          defaultValue={initial.cityId ?? ""}
-          className={`${fieldControlClasses} h-12`}
+        <FormSelect
+          control={form.controlProps("cityId")}
+          options={cities.map((city) => ({ value: city.id, label: city.label }))}
+          defaultValue={initial.cityId}
+          placeholder={labels.chooseCity}
           required
-        >
-          <option value="">{labels.chooseCity}</option>
-          {cities.map((city) => (
-            <option key={city.id} value={city.id}>
-              {city.label}
-            </option>
-          ))}
-        </select>
+        />
         <p {...form.errorProps("cityId")} className="mt-1 text-small text-destructive">
           {form.fieldError("cityId")}
         </p>

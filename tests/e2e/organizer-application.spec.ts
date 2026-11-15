@@ -5,6 +5,7 @@ import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { authenticate } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
+import { chooseOption } from "./helpers/fields";
 import { completeProfile, readOrganizer, seedOrganizer } from "./helpers/organizer";
 
 /**
@@ -89,10 +90,8 @@ test("a participant applies from a phone with a logo and a document, then sees p
   }).toPass({ timeout: 20_000 });
   await expect(page.getByLabel(t.name)).toHaveAttribute("aria-invalid", "true");
   await page.getByLabel(t.name).fill("Collectif Nouakchott Culture");
-  await page.getByLabel(t.organizationType).selectOption("association");
-  const city = page.getByLabel(t.city);
-  const cityValue = await city.locator('option:not([value=""])').first().getAttribute("value");
-  await city.selectOption(cityValue ?? "");
+  await chooseOption(page, page.getByLabel(t.organizationType), t.types.association);
+  await chooseOption(page, page.getByLabel(t.city));
   await page.getByLabel(t.description).fill("Ateliers, concerts et rencontres pour les jeunes.");
   await page.getByLabel(t.website).fill("http://collectif.example");
   await page.getByRole("button", { name: t.next }).click();
