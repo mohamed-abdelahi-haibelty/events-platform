@@ -6,7 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 
 import { EmptyState } from "@/components/empty-state";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { listOwnInterests } from "@/features/profile/queries";
 import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";

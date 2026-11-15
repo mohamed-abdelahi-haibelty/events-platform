@@ -20,7 +20,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { DateBadge } from "@/components/date-badge";
 import { CloudImage } from "@/components/media/cloud-image";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardTitle } from "@/components/ui/card";
 import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";

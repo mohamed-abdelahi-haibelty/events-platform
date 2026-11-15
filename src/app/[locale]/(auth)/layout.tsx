@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { MainContent } from "@/components/shell/main-content";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/lib/i18n/navigation";
 
 export default async function AuthLayout({ children }: LayoutProps<"/[locale]">) {

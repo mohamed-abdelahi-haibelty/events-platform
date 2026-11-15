@@ -3,7 +3,7 @@ import { CalendarIcon, HomeIcon } from "lucide-react";
 
 import { Logo } from "@/components/logo";
 import { STATUS_TILE_ACTION_CLASSES } from "@/components/status-tile";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import { Link } from "@/lib/i18n/navigation";
 

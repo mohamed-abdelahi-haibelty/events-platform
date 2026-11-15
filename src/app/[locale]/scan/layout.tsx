@@ -5,7 +5,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { MainContent } from "@/components/shell/main-content";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/lib/i18n/navigation";
 
 /** Scanner app shell: full screen, a back button to the organizer workspace, no bars. */

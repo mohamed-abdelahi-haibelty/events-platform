@@ -10,7 +10,7 @@ import {
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { getPathname, Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/config";
 import { cn } from "@/lib/utils";

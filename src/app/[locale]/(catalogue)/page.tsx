@@ -5,7 +5,7 @@ import { APP_NAME } from "@/lib/config";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { HomeEvents } from "@/features/events/components/home-events";
 import { AGENCY_NAME } from "@/lib/config";

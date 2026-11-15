@@ -5,7 +5,7 @@ import { MailIcon, MicIcon, ShieldCheckIcon, StarIcon, UserIcon } from "lucide-r
 
 import { Logo } from "@/components/logo";
 import { Card } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { AGENCY_NAME } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
 
