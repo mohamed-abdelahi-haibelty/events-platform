@@ -104,4 +104,6 @@ apps.
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |
+| Installable app, service worker caching, offline page and update prompt       | Built   |
+| Install sheet and guide, offline card, offline scanner                        | Planned |
 | Everything else listed on this page                                           | Planned |

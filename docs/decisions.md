@@ -572,3 +572,32 @@ is ~74 KiB. It was therefore a permanent warning that could not catch regression
 owner replaced it with a ceiling of 220 KiB per public page (home, calendar and an event,
 French and Arabic), enforced by the Lighthouse budgets check. Today's pages ship
 203–206 KiB, so growth of more than ~14 KiB fails CI and must be justified or trimmed.
+
+## Service worker: Serwist runtime bundled after the build (2026-11-15)
+
+Serwist's Turbopack integration serves the worker from a `force-static` route handler
+and states that it is for apps without Cache Components; this app uses Cache Components,
+which forbids that segment configuration. Downgrading was ruled out. The worker uses
+Serwist's runtime strategies, bundled with esbuild by `scripts/build-service-worker.ts`
+after `next build` into `public/sw.js`, with the precache list injected at that point.
+
+Choices that follow from the platform:
+
+- Next.js sends `private, no-store` on every per-request page, anonymous or not, so the
+  worker cannot use cache headers to keep personal pages out of its shared cache. The
+  proxy marks responses to requests that carry a session cookie (`x-hec-session`), and
+  the worker never stores those. Presence alone counts, even for an expired session.
+- Precache is limited to the offline page per locale and the stylesheets. Precaching all
+  build assets would download about 1 MB on a first visit over mobile data; scripts and
+  fonts are cached on first use instead.
+- Client-side navigations fetch only router data. For a real navigation to a public page
+  the worker also fetches the page in the background so it is readable offline later,
+  at the cost of one extra page download per tap.
+- Cloudinary images are fetched in CORS mode (Cloudinary allows it) so the cache holds
+  real responses instead of opaque ones, which browsers count as several megabytes each.
+- The Sentry SDKs do not support service workers; the worker sends envelopes itself
+  through the pages' privacy filter.
+- Lighthouse 13 removed the installability audit; Chrome's own installability verdict
+  is checked in browser tests and in the preview and production smoke instead.
+- The worker also registers on the `test` production build so browser tests exercise
+  it; all other journeys block service workers.

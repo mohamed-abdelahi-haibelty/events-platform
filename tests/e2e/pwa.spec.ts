@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { EVENT_PAGE_FIXTURES as F } from "../helpers/event-page-fixtures";
 import { authenticate } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/profile";
+import { expectNoAccessibilityViolations } from "./helpers/axe";
 import { expectInstallable } from "./helpers/pwa";
 
 const EVENT = `/fr/evenements/${F.main.slug}`;
@@ -34,6 +35,38 @@ test.describe("installable app", () => {
       "/manifest.webmanifest",
     );
   });
+});
+
+test.describe("offline page", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  for (const [path, title, retry] of [
+    ["/fr/hors-connexion", "Vous êtes hors connexion", "Réessayer"],
+    ["/ar/offline", "أنت غير متصل بالإنترنت", "إعادة المحاولة"],
+  ] as const) {
+    test(`${path} lists what works offline, accessibly, at 360 px`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
+      await expect(page.getByRole("link", { name: retry })).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        360,
+      );
+      // The bottom bar fades in; audit colours once it has settled.
+      await page.evaluate(() =>
+        Promise.all(document.getAnimations().map((animation) => animation.finished)),
+      );
+      await expectNoAccessibilityViolations(page);
+      await page.screenshot({
+        path: `test-results/pwa-offline-${path.split("/")[1]}-${browserName}.png`,
+        fullPage: true,
+      });
+    });
+  }
 });
 
 /** Waits until the worker registered after load controls the page. */

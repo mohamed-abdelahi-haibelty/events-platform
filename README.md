@@ -36,6 +36,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > and Google/Outlook calendar links, cancelled/past states) with public organizer pages.
 > Search metadata, structured data, localized search landings, sitemaps, indexing controls
 > and brand icons are built. Preview Lighthouse checks enforce public performance budgets.
+> The site is an installable app: manifest and icons, a service worker that caches
+> build assets and visited public pages, a translated offline page, a "new version"
+> refresh prompt, and offline hooks cleared on sign-out (see [installable app](docs/pwa.md)).
 > See [search and discovery](docs/seo.md) for thresholds and launch checks.
 > It also serves a designed
 > About page, contact/legal placeholders and a health endpoint.
@@ -51,7 +54,8 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [internationalisation](docs/i18n.md), [app shell](docs/app-shell.md),
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
-[event foundation](docs/events.md), [search and discovery](docs/seo.md), [media](docs/media.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[event foundation](docs/events.md), [search and discovery](docs/seo.md), [media](docs/media.md),
+[installable app and offline](docs/pwa.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
@@ -143,7 +147,7 @@ missing or malformed variables (names only, values are never printed).
 | Script                    | What it does                                                                   |
 | ------------------------- | ------------------------------------------------------------------------------ |
 | `pnpm dev`                | Development server                                                             |
-| `pnpm build`              | Production build                                                               |
+| `pnpm build`              | Production build, then the service worker (`public/sw.js`)                     |
 | `pnpm start`              | Serve the production build                                                     |
 | `pnpm typecheck`          | Generate route types, then run `tsc --noEmit`                                  |
 | `pnpm lint`               | ESLint with zero warnings, then Prettier check                                 |
@@ -210,8 +214,11 @@ src/
                        (taxonomy-seed-data.ts holds the default lists);
                        test-support/ holds the non-production test mailbox table
   messages/            Translation catalogues: fr.json (source), ar.json, en.json
-  sw/                  Service worker
+  sw/                  Service worker: caching rules (routes.ts), error reports, entry
+                       (bundled by scripts/build-service-worker.ts); lib/pwa/ holds the
+                       manifest, worker protocol, reload guard, platform and offline helpers
 public/brand/          Logo, celebrate logo and icon
+public/icons/          Installed-app icons (generated); public/screenshots/ install captures
 public/email/          Raster logo used in emails
 public/og-default.jpg  Default link-preview image (1200 × 630)
 scripts/               Deployment helpers, the translation check and Cloudinary setup/usage
