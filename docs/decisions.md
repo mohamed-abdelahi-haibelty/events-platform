@@ -637,3 +637,20 @@ Choices that follow from the platform:
   is checked in browser tests and in the preview and production smoke instead.
 - The worker also registers on the `test` production build so browser tests exercise
   it; all other journeys block service workers.
+
+## Administrator decisions: reasons in the audit log, inline decision panel (2026-11-15)
+
+- The audit log's metadata stays closed (IDs and counts), with one text field: the
+  administrator's decision reason. A refusal or suspension has to show who decided, when
+  and why, and the organizer row only keeps the latest reason.
+- Each decision names its one source status (approve: pending; reinstate: suspended)
+  besides the transition table, because both lead to `approved` and "approve" must not
+  lift a suspension silently.
+- The decision step is an inline panel (reason box + buttons) as in the approved mockup,
+  not a modal dialog; the queue and the review are two routes (list, then
+  `/admin/organizers/[id]`) rather than the mockup's side-by-side panes, so each review
+  has its own address and the phone layout is the same flow.
+- Sidebar counters from the mockup are not shown yet; the overview carries the counts.
+- Suspension and reinstatement send no email: no template is specified for them.
+- Private documents open through a redirect to a five-minute signed link, written to the
+  audit log on every view, rather than proxying the file through a function.

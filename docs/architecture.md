@@ -66,6 +66,9 @@ rendering is still planned.
 
 ## Built so far
 
+- Administrator console: overview with queue counts, organizer verification queue and
+  review, audited decisions with reasons, admin-only private-document links, daily
+  summary email and document retention. See [administrator console](admin.md).
 - Installable app: manifest, icons, a Serwist-runtime service worker bundled after the
   build, network-first public pages (never a response for a session, marked by the
   proxy), network-only signed-in pages and API, a precached offline page, a user-chosen
