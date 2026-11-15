@@ -66,7 +66,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Validation | Zod 4 schemas; libphonenumber-js/min for E.164 phones                                          |
 | Database   | Neon Postgres 17, Drizzle ORM, node-postgres and Vercel pool lifecycle                         |
 | Auth       | Better Auth 1.7.22, Drizzle adapter, email OTP, Turnstile and encrypted session cookies        |
-| Monitoring | Sentry 11 and PostHog: deferred SDKs, private source maps, typed manual events                 |
+| Monitoring | Sentry 11 (loaded on first error) and PostHog capture API: private source maps, typed events   |
 | Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron                     |
 | Media      | Cloudinary (REST API, no SDK): signed uploads, named variants, custom next/image loader        |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                                     |

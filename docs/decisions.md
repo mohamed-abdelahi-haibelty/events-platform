@@ -557,3 +557,9 @@ buttons do not ship the Base UI Button; the deferred PostHog/Sentry chunks use
 Cached TTFB is measured as Lighthouse's observed server response time (owner decision,
 2026-11-15). The ≤600 ms limit is unchanged; the simulated metric only modeled slow-4G
 connection setup (~620 ms on every page while the server answered in 2–10 ms).
+
+Monitoring after load: the PostHog SDK (~45 kB gzip, one long main-thread task on every
+public page) is replaced by a small client for PostHog's public capture API; the
+product only sends closed, anonymous manual events, so no SDK feature was in use. The
+browser Sentry SDK is fetched only once an error is queued and the page is interactive;
+early errors are still buffered and delivered once, as before.
