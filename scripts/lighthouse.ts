@@ -2,6 +2,7 @@ import { gzipSync } from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { z } from "zod";
+import { readLighthouseTtfb } from "../src/lib/seo/lighthouse-metrics";
 
 async function main() {
   const base = z.url({ protocol: /^https?$/ }).parse(process.env.BASE_URL);
@@ -78,17 +79,9 @@ async function main() {
     if (!file.startsWith("lhr-") || !file.endsWith(".json")) continue;
     const report = reportSchema.parse(JSON.parse(await readFile(`.lighthouseci/${file}`, "utf8")));
     measuredUrls.add(report.requestedUrl);
-    const audit = z
-      .object({
-        details: z
-          .object({ items: z.array(z.object({ timeToFirstByte: z.number() }).passthrough()) })
-          .passthrough(),
-      })
-      .passthrough()
-      .parse(report.audits.metrics);
-    const ttfb = audit.details.items[0]?.timeToFirstByte;
-    if (ttfb === undefined || ttfb > 600) {
-      console.error(`Cached TTFB exceeds 600 ms: ${report.requestedUrl} (${ttfb ?? "missing"} ms)`);
+    const ttfb = readLighthouseTtfb(report.audits.metrics);
+    if (ttfb > 600) {
+      console.error(`Cached TTFB exceeds 600 ms: ${report.requestedUrl} (${ttfb} ms)`);
       timingPassed = false;
     }
   }
