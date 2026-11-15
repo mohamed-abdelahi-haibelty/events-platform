@@ -1,11 +1,14 @@
 import posthog, { type CaptureResult } from "posthog-js/dist/module.slim.no-external";
 
-import { buildInfo, publicEnv } from "../env";
 import { allowsAnalytics } from "./consent";
 import { eventSchemas, parseEvent } from "./events";
 import { setAnalyticsCapture } from "./track";
 
 let initialized = false;
+// Literal references are inlined at build time; `next.config.ts` validates them through
+// `env.ts`, which stays out of this deferred browser chunk (see browser-bundle.test.ts).
+const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY || undefined;
+const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || undefined;
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 
 /** Remove SDK-added URLs, referrers, titles, campaign values and person properties. */
@@ -27,11 +30,11 @@ export function beforeSendAnalytics(event: CaptureResult | null): CaptureResult 
     properties: {
       ...parsed.properties,
       distinct_id: id,
-      token: publicEnv.NEXT_PUBLIC_POSTHOG_KEY,
+      token: posthogKey,
       $process_person_profile: false,
       $geoip_disable: true,
       environment: process.env.NEXT_PUBLIC_APP_ENV,
-      release: buildInfo.commitSha,
+      release: process.env.APP_COMMIT_SHA ?? "unknown",
     },
   };
 }
@@ -40,13 +43,13 @@ export function initializeAnalytics(): void {
   if (
     initialized ||
     !allowsAnalytics() ||
-    !publicEnv.NEXT_PUBLIC_POSTHOG_KEY ||
-    !publicEnv.NEXT_PUBLIC_POSTHOG_HOST ||
+    !posthogKey ||
+    !posthogHost ||
     !["preview", "production"].includes(process.env.NEXT_PUBLIC_APP_ENV ?? "")
   )
     return;
-  posthog.init(publicEnv.NEXT_PUBLIC_POSTHOG_KEY, {
-    api_host: publicEnv.NEXT_PUBLIC_POSTHOG_HOST,
+  posthog.init(posthogKey, {
+    api_host: posthogHost,
     person_profiles: "identified_only",
     persistence: "memory",
     autocapture: false,

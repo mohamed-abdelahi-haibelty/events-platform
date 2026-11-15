@@ -92,3 +92,21 @@ it("event page analytics carry a channel or method name only, never the event or
     parseEvent("organizer_website_clicked", { source: "event", href: "https://x.example" }),
   ).toBeNull();
 });
+
+it("rejects fractional, negative, oversized and non-finite numbers and long filter lists", () => {
+  expect(parseEvent("interests_saved", { count: 1.5 })).toBeNull();
+  expect(parseEvent("interests_saved", { count: -1 })).toBeNull();
+  expect(parseEvent("interests_saved", { count: "2" })).toBeNull();
+  expect(parseEvent("event_card_clicked", { source: "home", position: 1001 })).toBeNull();
+  expect(
+    parseEvent("events_filtered", {
+      filters: ["domain", "type", "city", "date", "sponsors", "domain"],
+    }),
+  ).toBeNull();
+  expect(
+    parseEvent("web_vital", { route: "/", locale: "fr", name: "CLS", value: NaN, rating: "good" }),
+  ).toBeNull();
+  expect(
+    parseEvent("web_vital", { route: "/", locale: "fr", name: "LCP", value: -1, rating: "good" }),
+  ).toBeNull();
+});
