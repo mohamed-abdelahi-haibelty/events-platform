@@ -18,9 +18,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
-  // Two workers: more WebKit instances beside the server overload a 4-core CI runner.
-  // CI gains speed from shards (each with its own server and database) instead.
-  workers: 2,
+  // Half the machine's cores (four on an 8-core laptop): more WebKit instances beside
+  // the server make journeys time out. Override with E2E_WORKERS when needed.
+  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : "50%",
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,

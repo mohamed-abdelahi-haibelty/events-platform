@@ -1,5 +1,5 @@
 import { ESLint } from "eslint";
-import { describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 
 const eslint = new ESLint();
 
@@ -7,6 +7,10 @@ async function getRuleIds(source: string, filePath: string) {
   const results = await eslint.lintText(source, { filePath });
   return results.flatMap((result) => result.messages.map((message) => message.ruleId));
 }
+
+// The first lint loads the full configuration and its parsers (several seconds on a
+// busy machine); load it once here so each test measures only its own lint.
+beforeAll(() => getRuleIds("export {};", "src/components/example.ts"), 60_000);
 
 describe("logical Tailwind properties", () => {
   test.each([
