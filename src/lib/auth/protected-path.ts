@@ -11,6 +11,7 @@ export function protectedPath(pathname: string) {
     "/profile",
     "/registrations",
     "/welcome",
+    "/become-organizer",
     "/organizer",
     "/admin",
     "/scan",

@@ -101,7 +101,8 @@
     "CONFLICT": "This information changed in the meantime. Reload the page and try again.",
     "FILE_TOO_LARGE": "This file is too large.",
     "FILE_TYPE_NOT_ALLOWED": "This type of file is not accepted.",
-    "BOT_CHECK_FAILED": "Verification failed. Please try again."
+    "BOT_CHECK_FAILED": "Verification failed. Please try again.",
+    "ORGANIZER_EXISTS": "You already have an organizer application. Follow its status from your account."
   },
   "pages": {
     "about": {
@@ -198,6 +199,16 @@
       "security": "The HEC team will never ask for it by phone, WhatsApp or email.",
       "requested": "Requested on {date, date, emailDateTime} for",
       "reason": "You received this email because a sign-in code was requested for this address."
+    },
+    "organizerApplicationReceived": {
+      "subject": "Organizer application received: {name}",
+      "label": "Organizer application",
+      "preview": "The {appName} team is reviewing your application.",
+      "title": "Application received",
+      "intro": "Thank you! The team is reviewing {name} and its supporting documents.",
+      "next": "You will get an email as soon as your organizer account is approved. You can follow the status of your application at any time.",
+      "action": "Follow my application",
+      "reason": "You are receiving this email because you asked to publish events with {appName}."
     }
   },
   "auth": {

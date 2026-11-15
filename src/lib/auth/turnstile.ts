@@ -5,6 +5,7 @@ const responseSchema = z.object({
   hostname: z.string().optional(),
   action: z.string().optional(),
 });
+export type TurnstileAction = "sign-in" | "organizer-application";
 export const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
 export const TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA";
 
@@ -14,6 +15,8 @@ export async function validateTurnstile(
   options: {
     secret: string;
     hostname: string;
+    /** The widget's action: a token issued for one form is not accepted by another. */
+    action: TurnstileAction;
     testMode?: boolean;
     fetch?: typeof fetch;
   },
@@ -34,7 +37,7 @@ export async function validateTurnstile(
     const result = responseSchema.safeParse(await response.json());
     if (!result.success || !result.data.success) return false;
     if (options.testMode && options.secret === TURNSTILE_TEST_SECRET) return true;
-    return result.data.hostname === options.hostname && result.data.action === "sign-in";
+    return result.data.hostname === options.hostname && result.data.action === options.action;
   } catch {
     return false;
   }

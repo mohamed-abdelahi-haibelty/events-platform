@@ -1,9 +1,10 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
-import { organizers } from "@/db/schema/organizers";
+import { organizerDocuments, organizers } from "@/db/schema/organizers";
 import { requireUser } from "@/lib/authz";
 import { organizerSlugTag, organizerTag } from "@/lib/cache/tags";
+import { ORGANIZER } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 
 /** Own application/status read, including non-approved applications. Never shared-cache it. */
@@ -17,6 +18,8 @@ export async function getOrganizerForUser() {
       name: organizers.name,
       slug: organizers.slug,
       status: organizers.status,
+      organizationType: organizers.organizationType,
+      cityId: organizers.cityId,
       logoPublicId: organizers.logoPublicId,
       description: organizers.description,
       websiteUrl: organizers.websiteUrl,
@@ -25,11 +28,31 @@ export async function getOrganizerForUser() {
       contactPhone: organizers.contactPhone,
       decisionReason: organizers.decisionReason,
       reviewedAt: organizers.reviewedAt,
+      createdAt: organizers.createdAt,
+      updatedAt: organizers.updatedAt,
     })
     .from(organizers)
     .where(eq(organizers.ownerUserId, actor.value.userId))
     .limit(1);
   return organizer ?? null;
+}
+
+/**
+ * Document IDs of the caller's own application (to keep them when resubmitting).
+ * IDs only: a document is opened only through an authorized, signed link.
+ */
+export async function listOwnApplicationDocuments() {
+  const actor = await requireUser();
+  if (!actor.ok) throw new AppError(actor.code);
+  const { db } = await import("@/db");
+  const rows = await db
+    .select({ publicId: organizerDocuments.assetPublicId, format: organizerDocuments.format })
+    .from(organizerDocuments)
+    .innerJoin(organizers, eq(organizers.id, organizerDocuments.organizerId))
+    .where(eq(organizers.ownerUserId, actor.value.userId))
+    .orderBy(asc(organizerDocuments.createdAt), asc(organizerDocuments.id))
+    .limit(ORGANIZER.maxDocuments);
+  return rows;
 }
 
 /**

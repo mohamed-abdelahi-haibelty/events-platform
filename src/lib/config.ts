@@ -136,6 +136,20 @@ export const MEDIA = {
   apiTimeoutMs: 10_000,
 } as const;
 
+/** Organizer applications (one organizer per user in this version). */
+export const ORGANIZER = {
+  nameMaxLength: 120,
+  descriptionMinLength: 30,
+  descriptionMaxLength: 2000,
+  /** Supporting documents per application: image or PDF, each within `MEDIA.maxUploadBytes`. */
+  minDocuments: 1,
+  maxDocuments: 3,
+  /** Submissions (first application or resubmission) per user per hour. */
+  submissionsPerHour: 5,
+  /** Settings saves per organizer per hour. */
+  profileSavesPerHour: 30,
+} as const;
+
 /** Default Open Graph image (1200 × 630 JPEG, under 300 kB), served from `public/`. */
 export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";
 

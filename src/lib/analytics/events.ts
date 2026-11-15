@@ -28,6 +28,9 @@ export const eventSchemas = {
   }),
   event_added_to_calendar: z.strictObject({ method: z.enum(["ics", "google", "outlook"]) }),
   organizer_website_clicked: z.strictObject({ source: z.enum(["event", "organizer"]) }),
+  /** Organizer applications: whether it is a resubmission, never what was entered. */
+  organizer_application_started: z.strictObject({}),
+  organizer_application_submitted: z.strictObject({ resubmission: z.boolean() }),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,

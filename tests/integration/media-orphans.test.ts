@@ -2,6 +2,7 @@ import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 
 import { createTestDatabase } from "../helpers/db";
 import { createEvent, createOrganizer } from "../helpers/factories";
+import { organizerDocuments } from "@/db/schema/organizers";
 import type { CloudinaryAsset } from "@/lib/cloudinary/admin";
 import { cleanOrphanedMedia } from "@/lib/cloudinary/orphans";
 
@@ -36,7 +37,15 @@ function cloud(folders: Record<string, CloudinaryAsset[][]>) {
 
 test("deletes only unreferenced uploads older than 48 hours, per kind and type", async () => {
   await createEvent(database.db, { coverPublicId: "prod/event_cover/used" });
-  await createOrganizer(database.db, { logoPublicId: "prod/organizer_logo/used-logo" });
+  const organizer = await createOrganizer(database.db, {
+    logoPublicId: "prod/organizer_logo/used-logo",
+  });
+  await database.db.insert(organizerDocuments).values({
+    organizerId: organizer.id,
+    assetPublicId: "prod/private_document/kept",
+    format: "pdf",
+    uploadedBy: organizer.ownerUserId,
+  });
   const fake = cloud({
     "prod/event_cover": [
       [
@@ -53,15 +62,22 @@ test("deletes only unreferenced uploads older than 48 hours, per kind and type",
     "prod/organizer_logo": [
       [asset("prod/organizer_logo/used-logo", 90), asset("prod/organizer_logo/old", 90)],
     ],
+    "prod/private_document": [
+      [
+        asset("prod/private_document/kept", 900, "authenticated"),
+        asset("prod/private_document/abandoned", 900, "authenticated"),
+        asset("prod/private_document/public-type", 900),
+      ],
+    ],
   });
   const result = await cleanOrphanedMedia(now, { db: database.db, appEnv: "production", ...fake });
   expect(fake.remove.mock.calls).toEqual([
     [["prod/event_cover/abandoned"], "upload"],
     [["prod/event_cover/abandoned-2"], "upload"],
     [["prod/organizer_logo/old"], "upload"],
+    [["prod/private_document/abandoned"], "authenticated"],
   ]);
-  expect(result).toEqual({ scanned: 8, deleted: 3 });
-  expect(fake.list.mock.calls.map(([folder]) => folder)).not.toContain("prod/private_document");
+  expect(result).toEqual({ scanned: 11, deleted: 4 });
   expect(fake.list.mock.calls.map(([folder]) => folder)).not.toContain("prod/card_artwork");
 });
 

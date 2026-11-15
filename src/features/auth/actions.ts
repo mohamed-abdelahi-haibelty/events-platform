@@ -6,11 +6,9 @@ import { headers } from "next/headers";
 import { user } from "@/db/schema/auth";
 import { trackServer } from "@/lib/analytics/server";
 import { authFailure } from "@/lib/auth/errors";
-import { getAuthBaseURL } from "@/lib/auth/base-url";
 import { allowCodeRequest, allowCodeVerification } from "@/lib/auth/request-protection";
 import { safeRedirect } from "@/lib/auth/safe-redirect";
-import { TURNSTILE_TEST_SECRET, validateTurnstile } from "@/lib/auth/turnstile";
-import { serverEnv } from "@/lib/env";
+import { passesBotCheck } from "@/lib/auth/bot-check";
 import { getPathname } from "@/lib/i18n/navigation";
 import { fail, ok } from "@/lib/errors/result";
 import { allowAnyone, createSafeAction } from "@/lib/safe-action";
@@ -24,16 +22,8 @@ export const requestCodeAction = createSafeAction({
   async handler({ email, turnstileToken }, { locale }) {
     const requestHeaders = new Headers(await headers());
     requestHeaders.set("x-auth-locale", locale);
-    const testMode = serverEnv.APP_ENV !== "production";
-    const secret = serverEnv.TURNSTILE_SECRET_KEY ?? (testMode ? TURNSTILE_TEST_SECRET : "");
     const protection = await allowCodeRequest(email, requestHeaders, () =>
-      secret
-        ? validateTurnstile(turnstileToken, {
-            secret,
-            hostname: new URL(getAuthBaseURL()).hostname,
-            testMode,
-          })
-        : Promise.resolve(false),
+      passesBotCheck(turnstileToken, "sign-in"),
     );
     if (!protection.ok) return protection;
     const { auth } = await import("@/lib/auth/server");

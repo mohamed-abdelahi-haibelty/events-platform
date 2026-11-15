@@ -1,0 +1,52 @@
+import { z } from "zod";
+import { phoneSchema } from "@/features/profile/lib/phone";
+import { ORGANIZER } from "@/lib/config";
+
+export const ORGANIZER_TYPES = [
+  "company",
+  "association",
+  "public_body",
+  "school",
+  "individual",
+  "other",
+] as const;
+export type OrganizerType = (typeof ORGANIZER_TYPES)[number];
+
+/** Empty text means "none"; a value must be an https address. */
+const websiteSchema = z
+  .union([z.literal(""), z.url({ protocol: /^https$/, hostname: z.regexes.domain }).max(500)])
+  .optional()
+  .transform((value) => value || null);
+/** Browser-sent public ID; the action verifies the asset itself before saving it. */
+const publicIdSchema = z.string().max(200);
+
+const profileFields = {
+  name: z.string().trim().min(2).max(ORGANIZER.nameMaxLength),
+  organizationType: z.enum(ORGANIZER_TYPES, { error: "required" }),
+  description: z
+    .string()
+    .trim()
+    .min(1)
+    .min(ORGANIZER.descriptionMinLength)
+    .max(ORGANIZER.descriptionMaxLength),
+  websiteUrl: websiteSchema,
+  contactEmail: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+  contactPhone: phoneSchema,
+  cityId: z.uuid({ error: "required" }),
+  logoPublicId: publicIdSchema.optional().transform((value) => value || null),
+};
+
+export const organizerApplicationSchema = z.object({
+  ...profileFields,
+  documents: z
+    .array(publicIdSchema)
+    .min(ORGANIZER.minDocuments, { error: "required" })
+    .max(ORGANIZER.maxDocuments)
+    .refine((ids) => new Set(ids).size === ids.length, { error: "invalid" }),
+  declaration: z.literal(true, { error: "mustAccept" }),
+  turnstileToken: z.string().max(2048),
+});
+export type OrganizerApplication = z.infer<typeof organizerApplicationSchema>;
+
+/** Settings of an approved organizer: the public profile fields of that organizer. */
+export const organizerProfileSchema = z.object({ organizerId: z.uuid(), ...profileFields });

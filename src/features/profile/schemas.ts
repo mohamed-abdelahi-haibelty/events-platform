@@ -1,7 +1,7 @@
-import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { differenceInYears, isValid, parseISO } from "date-fns";
 import { z } from "zod";
-import { DEFAULT_COUNTRY_CODE, LOCALES, TAXONOMY } from "@/lib/config";
+import { LOCALES, TAXONOMY } from "@/lib/config";
+import { phoneSchema } from "./lib/phone";
 
 const nameSchema = z
   .string()
@@ -20,23 +20,6 @@ const birthDateSchema = z
     },
     { error: "invalidDate" },
   );
-const phoneSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(40)
-  .transform((value, ctx) => {
-    const phone = parsePhoneNumberFromString(value.replace(/^00/, "+"), {
-      defaultCountry: DEFAULT_COUNTRY_CODE,
-      extract: false,
-    });
-    if (!phone?.isValid() || phone.ext) {
-      ctx.addIssue({ code: "custom", message: "invalidPhone" });
-      return z.NEVER;
-    }
-    return phone.number;
-  });
-
 export const profileSchema = z.object({
   firstName: nameSchema,
   lastName: nameSchema,

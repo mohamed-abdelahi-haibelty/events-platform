@@ -101,7 +101,8 @@
     "CONFLICT": "Ces informations ont changé entre-temps. Rechargez la page et réessayez.",
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
     "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté.",
-    "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez."
+    "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez.",
+    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur. Suivez son statut depuis votre compte."
   },
   "pages": {
     "about": {
@@ -198,6 +199,16 @@
       "security": "L’équipe HEC ne vous le demandera jamais, ni par téléphone, ni par WhatsApp, ni par email.",
       "requested": "Demandé le {date, date, emailDateTime} pour",
       "reason": "Vous recevez cet email parce qu’un code de connexion a été demandé pour cette adresse."
+    },
+    "organizerApplicationReceived": {
+      "subject": "Demande d'organisateur reçue : {name}",
+      "label": "Demande d'organisateur",
+      "preview": "L'équipe {appName} vérifie votre demande.",
+      "title": "Demande reçue",
+      "intro": "Merci ! L'équipe vérifie {name} et ses justificatifs.",
+      "next": "Vous recevrez un email dès que votre compte organisateur est validé. Vous pouvez suivre le statut de votre demande à tout moment.",
+      "action": "Suivre ma demande",
+      "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
     }
   },
   "auth": {

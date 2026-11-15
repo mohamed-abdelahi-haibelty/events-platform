@@ -64,6 +64,13 @@
       "when": 1794684973434,
       "tag": "0008_calendar-sponsor-index",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794763847140,
+      "tag": "0009_organizer-applications",
+      "breakpoints": true
     }
   ]
 }
