@@ -26,6 +26,9 @@ export function SignOutButtons({ labels }: { labels: { one: string; all: string 
         setError(result.error.message);
         return;
       }
+      // Saved cards and offline data belong to this account: remove them from the device.
+      const { clearUserOfflineData } = await import("@/lib/pwa/offline-cache");
+      await clearUserOfflineData();
       window.location.replace(getPathname({ locale, href: "/sign-in" }));
     });
   }

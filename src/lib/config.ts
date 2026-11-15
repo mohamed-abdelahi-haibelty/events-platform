@@ -144,3 +144,17 @@ export const DEFAULT_CURRENCY = "MRU";
 
 /** One sitemap stays under 50,000 localized URLs; fail closed before needing shards. */
 export const SEO = { maxEvents: 5000, maxOrganizers: 5000 } as const;
+
+/**
+ * Installed-app settings. Colours are the design system's canvas (`--background` in
+ * `globals.css`, checked by a test), used for the browser bar and the splash screen.
+ * The start URL carries a source parameter so launches from the home screen are known.
+ */
+export const PWA = {
+  /* eslint-disable no-restricted-syntax -- the manifest and theme-color meta cannot read CSS variables; manifest.test.ts checks the token */
+  themeColor: "#efeee9",
+  backgroundColor: "#efeee9",
+  /* eslint-enable no-restricted-syntax */
+  startUrl: "/?source=pwa",
+  shortcutSource: "pwa-shortcut",
+} as const;

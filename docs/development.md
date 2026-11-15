@@ -110,6 +110,11 @@ production database by hand.
 | Accessibility (built)       | axe via Playwright                    | Design system, every area page and the 404, in French and Arabic |
 | Performance (planned)       | Lighthouse CI                         | Performance and SEO budgets                                      |
 
+Browser journeys block service workers (Playwright `serviceWorkers: "block"`) except
+`tests/e2e/pwa.spec.ts`, which tests the worker. The worker registers only on builds made
+with `APP_ENV` production, preview or test: build with `APP_ENV=test pnpm build` before
+running the PWA journeys locally (CI already does). See [installable app](pwa.md).
+
 Every test must protect a behaviour that matters and could realistically break.
 Integration tests use a real Postgres because transactions, constraints and concurrent
 updates cannot be tested against a mock.

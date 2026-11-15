@@ -6,6 +6,7 @@ import type { z } from "zod";
 
 import { reportError } from "@/lib/errors/report";
 import { fieldMessages } from "@/lib/errors/validation";
+import { holdReload } from "@/lib/pwa/reload-guard";
 import type { SafeAction } from "@/lib/safe-action";
 
 type UseActionFormOptions<Output> = {
@@ -108,6 +109,8 @@ export function useActionForm<Output>({
     }
 
     startTransition(async () => {
+      // A "new version" refresh waits until the submission has an answer.
+      const releaseReload = holdReload();
       try {
         const result = await action(values, locale);
         if (result.ok) {
@@ -125,6 +128,8 @@ export function useActionForm<Output>({
           reportError(error);
           showErrors({}, tForms("unreachable"));
         }
+      } finally {
+        releaseReload();
       }
     });
   }

@@ -66,6 +66,11 @@ rendering is still planned.
 
 ## Built so far
 
+- Installable app: manifest, icons, a Serwist-runtime service worker bundled after the
+  build, network-first public pages (never a response for a session, marked by the
+  proxy), network-only signed-in pages and API, a precached offline page, a user-chosen
+  update, and offline hooks cleared on sign-out. See [installable app](pwa.md).
+
 - Public SEO: shared metadata, escaped JSON-LD, city/domain/type/month landings,
   cached bounded sitemap reads, indexing headers and brand icons. Landing data is
   tagged with the public list and taxonomy; no private data enters these caches.
@@ -204,8 +209,9 @@ cache key. A shared remote cache is a paid option (see decisions).
 5. Signed-in areas are dynamic and send `Cache-Control: private, no-store`.
 6. Cloudflare never caches HTML, so Next.js tag invalidation stays the single source of
    cache truth.
-7. The service worker caches the app shell and static assets, and authenticated data only
-   for the two offline features (card and scanner).
+7. The service worker caches static assets and anonymous public pages (built), and
+   authenticated data only for the two offline features, card and scanner (hooks built,
+   features planned). See [installable app](pwa.md).
 
 ## Storage model (planned)
 

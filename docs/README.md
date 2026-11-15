@@ -18,6 +18,7 @@ root [README](../README.md) to get the app running, then read these in order.
 | [Events and organizers](events.md)  | Schema, pure rules, ownership guards and development/preview fixtures           |
 | [Search and discovery](seo.md)      | Metadata, structured data, landing pages, sitemaps and preview budgets          |
 | [Media](media.md)                   | Cloudinary uploads, variants, loader, private documents, cleanup, credits       |
+| [Installable app](pwa.md)           | Manifest, service worker caching, offline page, updates, offline hooks          |
 | [Taxonomy](taxonomy.md)             | Domains, event types and cities: tables, seed, cached queries, slugs and merges |
 | [Development](development.md)       | Day-to-day workflow: branches, commits, pull requests, environments             |
 | [Deployment](deployment.md)         | Preview databases, production delivery, rollback and environment setup          |

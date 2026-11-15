@@ -469,5 +469,29 @@
     "monthTitle": "Events this month",
     "monthIntro": "Discover events taking place this month in Mauritania.",
     "explore": "Explore events"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "The events calendar for Mauritania: discover events, register and keep your entry card close at hand.",
+      "screenshotNarrow": "The home page on a phone",
+      "screenshotWide": "The home page on a computer",
+      "shortcutRegistrations": "My registrations",
+      "shortcutScan": "Scanner"
+    },
+    "offline": {
+      "title": "You are offline",
+      "lead": "This page is not available without a network. Here is what still works:",
+      "visited": "Pages you have already opened on this device, though they may be out of date.",
+      "cards": "Your entry cards, once opened with a connection.",
+      "scanner": "The organizers’ scanner, once opened with a connection.",
+      "retry": "Try again",
+      "home": "Back to home"
+    },
+    "update": {
+      "ready": "A new version is ready",
+      "refresh": "Refresh",
+      "waiting": "The update will apply as soon as the current action is finished."
+    },
+    "stale": "Saved copy: this content may be out of date."
   }
 }

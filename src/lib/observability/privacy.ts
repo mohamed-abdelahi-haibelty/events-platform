@@ -74,7 +74,10 @@ export function beforeSend(event: ErrorEvent, hint: EventHint): ErrorEvent | nul
   const route = routeContext(
     typeof originalTags.route === "string"
       ? originalTags.route
-      : (event.request?.url ?? (typeof window !== "undefined" ? window.location.pathname : "")),
+      : (event.request?.url ??
+          (globalThis as { window?: { location: { pathname: string } } }).window?.location
+            .pathname ??
+          ""),
   );
   tags.route = route.route;
   if (route.locale) tags.locale = route.locale;

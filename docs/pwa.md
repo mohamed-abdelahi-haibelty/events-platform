@@ -1,0 +1,128 @@
+# Installable app and offline behaviour
+
+The site is a Progressive Web App: it can be added to the home screen, repeat visits
+load from a service worker cache, visited public pages stay readable offline, and a new
+deployment is offered to the user instead of being forced on them.
+
+**Built:** manifest, icons, iOS tags, the service worker and its caching rules, the
+offline page, the update flow, platform helpers, install-prompt capture, the explicit
+offline cache API, the device database wrapper and sign-out cleanup.
+**Planned:** the install sheet and `/install` guide, the offline registration card and
+the offline scanner, which use the hooks described below.
+
+## Manifest and icons
+
+- `src/app/manifest.ts` builds `/manifest.webmanifest` with `buildManifest`
+  (`src/lib/pwa/manifest.ts`): name, short name, description, `id`, a start URL with
+  `?source=pwa`, root scope, standalone display, theme and background colour, `lang`/`dir`,
+  icons, screenshots and the "My registrations" and "Scanner" shortcuts. Browsers read
+  one manifest per site, so its text is French (the default locale); the start URL is
+  the unprefixed root, so the installed app still opens in the visitor's language.
+- Colours come from `PWA` in `src/lib/config.ts` and must equal the design system's
+  canvas `--background` (a unit test checks).
+- Icons in `public/icons/` (192, 512, maskable, monochrome) are rendered from
+  `public/brand/icon.svg` by `pnpm exec tsx scripts/generate-pwa-icons.ts`. Screenshots in
+  `public/screenshots/` are real captures taken by `scripts/capture-pwa-screenshots.ts`
+  against a local server (`BASE_URL` defaults to `http://localhost:3000`).
+- iOS reads the home-screen title and status bar from `appleWebApp` metadata in the
+  root layout and the touch icon from `src/app/apple-icon.png`; `theme-color` comes from
+  the layout's `viewport` export.
+- Installability is checked with Chrome's own verdict (`Page.getInstallabilityErrors`) in
+  the browser tests and in the preview/production smoke (`tests/deployment/pwa.spec.ts`).
+  Lighthouse 13 no longer has an installability audit.
+
+## Service worker
+
+Source in `src/sw/`, built to `public/sw.js` (ignored by git) by
+`scripts/build-service-worker.ts`, which `pnpm build` runs after `next build`. It uses
+Serwist's runtime (`serwist`) bundled with esbuild: Serwist's Turbopack integration
+serves the worker from a `force-static` route handler, which Cache Components forbids.
+
+| Request                                    | Strategy                                                  | Cache           |
+| ------------------------------------------ | --------------------------------------------------------- | --------------- |
+| Offline page (each locale) and its assets  | Precached at install, versioned by build                  | `hec-precache`  |
+| Build assets (`/_next/static`)             | Cache-first, 300 entries, 1 year                          | `hec-static-v1` |
+| Icons, brand images, screenshots           | Cache-first, 40 entries, 30 days                          | `hec-icons-v1`  |
+| Cloudinary images                          | Stale-while-revalidate (CORS fetch), 120 entries, 30 days | `hec-images-v1` |
+| Public page navigations                    | Network-first, 3 s timeout → cached page → offline page   | `hec-pages-v1`  |
+| Signed-in, sign-in, `/dev`, `/cards` pages | Network-only → saved user page → offline page             | (`hec-user-v1`) |
+| `/api/*`, Server Actions, any non-GET      | Network only, never cached                                | —               |
+
+- Which rule applies is decided by `classifyRequest` in `src/sw/routes.ts` (unit tested);
+  signed-in sections reuse the proxy's `protectedPath` list.
+- **No per-user page enters the shared pages cache.** Next.js marks every per-request
+  page `private, no-store` for every visitor, so cache headers cannot tell anonymous
+  pages apart. Instead `src/proxy.ts` sets `x-hec-session: 1` on every page response to a
+  request carrying a session cookie (presence only, no database), and
+  `isCacheablePageResponse` refuses those, along with errors and redirects.
+- A client-side navigation fetches only router data, so for a real navigation (not a
+  prefetch) to a public page the worker also fetches that page in the background through
+  the same network-first strategy (`routerNavigationPage`). This costs one extra page
+  download per tap and makes tapped events readable offline too.
+- Precache holds the offline page of each locale and the stylesheets. When the worker
+  activates, it reads those precached pages and caches every build asset they name
+  (scripts, client-component chunks in their router data, fonts) through the static
+  strategy; without them the offline page would fail on its first missing chunk while
+  hydrating. Assets the visitor already loaded come from the browser cache. Other scripts
+  are cached on first use; precaching every chunk would download about 1 MB on a first
+  visit over mobile data. (Reading the prerendered HTML at build time does not work on
+  Vercel, whose build output does not keep it at the local path.)
+- Navigation preload is on; `clientsClaim` lets the first visit's worker control the page.
+- Caches are versioned by `CACHE_VERSION` in `src/lib/pwa/protocol.ts`. On activate, the
+  worker deletes every `hec-` runtime cache the current version does not list. Bump the
+  version whenever a cache's contents or format change.
+- Unexpected worker errors go to Sentry through `src/sw/report.ts`: the browser SDK does
+  not support service workers, so the worker posts one envelope per error (at most five
+  per worker lifetime) through the pages' privacy filter (`beforeSend`, message redacted).
+- `/sw.js` is served with `Cache-Control: no-cache` and its own Content-Security-Policy
+  (`default-src 'none'`; connections only to the site, Cloudinary and Sentry), set in
+  `next.config.ts`. The site has no page-level CSP yet; it is planned with the security
+  hardening work.
+
+## Registration and updates
+
+- `PwaRuntime` (`src/components/pwa/`) in the root layout registers the worker after the
+  page is interactive, only when `isServiceWorkerEnabled(NEXT_PUBLIC_APP_ENV)`:
+  production, preview and the `test` production build used by browser tests; never in
+  development. A refused registration (private modes, policies, offline) only logs a
+  console warning: the site works without a worker, and the deployment smoke test
+  fails if a deployment's worker cannot register.
+- Update flow: a new worker installs and waits. The page shows "A new version is ready —
+  Refresh". Only that tap sends `SKIP_WAITING`; when the new worker takes control, that
+  tab reloads (other tabs keep their state). The page also checks for an update when it
+  becomes visible again after 30 minutes, because an installed app rarely makes the full
+  navigations on which browsers check.
+- **Reload guard** (`src/lib/pwa/reload-guard.ts`): `holdReload()` returns a release
+  function; while any hold exists `canReloadNow()` is false and a chosen refresh waits
+  ("The update will apply as soon as the current action is finished"). `useActionForm`
+  holds during every submission; the scanner must hold while scanning.
+- When a document was answered from the pages cache, the page shows "Saved copy: this
+  content may be out of date" (the worker answers a `DOCUMENT_SOURCE` message). The
+  offline banner also shows while the device is offline.
+
+## Hooks for offline features
+
+| API                                                            | Use                                                                                                             |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `cacheForOffline(urls)` / `removeFromOffline(urls)`            | Save or drop same-origin pages (≤ 20 per call) in the user cache; a signed-in page saved this way opens offline |
+| `openOfflineDb()` / `OFFLINE_STORES` (`src/lib/pwa/idb.ts`)    | The device database (`idb`); declare stores and bump `OFFLINE_DB_VERSION`                                       |
+| `clearUserOfflineData()`                                       | Sign-out hook: deletes the user cache and the database (bounded to 3 s)                                         |
+| `postToWorker(message)`                                        | Typed message channel to the active worker (`WorkerRequest` in `protocol.ts`)                                   |
+| `getPlatform()` / `isStandalone()` (`src/lib/pwa/platform.ts`) | `android-chromium`, `android-other`, `ios-safari`, `ios-other`, `in-app`, `desktop`                             |
+| `onInstallPromptAvailable(callback)`                           | The captured `beforeinstallprompt` event for the install sheet                                                  |
+
+Both sign-out buttons call `clearUserOfflineData()` after a successful sign-out, before
+leaving the page.
+
+## Testing
+
+- Unit: route matcher, cacheable responses, router navigations, worker messages, reporter,
+  reload guard, platform detection, install prompt, explicit cache and sign-out cleanup.
+- Browser (`tests/e2e/pwa.spec.ts`, Chromium for worker journeys): installability, iOS
+  tags, offline reading of a visited event (directly and by a tap), the offline page in
+  French and Arabic for unvisited and signed-in pages, the API never served from cache,
+  build assets served by the worker, the update flow, and sign-out emptying user caches.
+  Every other journey runs with `serviceWorkers: "block"` (Playwright config) so no test
+  is answered from a worker cache by accident.
+- To try the worker locally, build like CI: `APP_ENV=test pnpm build && pnpm start`
+  (a build with `APP_ENV=development` from `.env.local` does not register it).

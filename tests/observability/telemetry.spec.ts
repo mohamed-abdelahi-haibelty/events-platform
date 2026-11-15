@@ -43,7 +43,8 @@ for (const locale of ["fr", "ar"] as const) {
     await page.goto(`/${locale}?email=sara@example.com&token=secret`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-    await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "2");
+    // Analytics, error reporting and the service-worker registration wait for idle.
+    await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "3");
     expect(analytics).toEqual([]);
     expect(errors).toEqual([]);
     const initialScripts = await page
@@ -94,7 +95,7 @@ test("early browser errors are delivered once, scrubbed and network noise filter
 }) => {
   const { errors } = await prepare(page);
   await page.goto("/fr?token=secret");
-  await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "2");
+  await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "3");
   await page.evaluate(() => {
     setTimeout(() => {
       throw new TypeError("Sara sara@example.com +22212345678 token=secret");
@@ -134,7 +135,8 @@ test("early browser errors are delivered once, scrubbed and network noise filter
 test("Do Not Track prevents every analytics request", async ({ page }) => {
   const { analytics } = await prepare(page, true);
   await page.goto("/ar");
-  await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "1");
+  // Error reporting and the service-worker registration; analytics never schedules.
+  await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "2");
   await page.keyboard.press("Tab");
   await page.getByRole("banner").locator("summary").click();
   await page.locator('a[href="/ar/contact"]').first().click();

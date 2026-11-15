@@ -469,5 +469,29 @@
     "monthTitle": "Les événements de ce mois",
     "monthIntro": "Découvrez les événements organisés ce mois-ci en Mauritanie.",
     "explore": "Explorer les événements"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "Le calendrier des événements en Mauritanie : découvrez, inscrivez-vous et gardez votre carte d’accès à portée de main.",
+      "screenshotNarrow": "La page d’accueil sur un téléphone",
+      "screenshotWide": "La page d’accueil sur un ordinateur",
+      "shortcutRegistrations": "Mes inscriptions",
+      "shortcutScan": "Scanner"
+    },
+    "offline": {
+      "title": "Vous êtes hors connexion",
+      "lead": "Cette page n’est pas disponible sans réseau. Voici ce qui fonctionne en attendant :",
+      "visited": "Les pages déjà consultées sur cet appareil, même si elles ne sont peut-être pas à jour.",
+      "cards": "Vos cartes d’accès, une fois ouvertes avec une connexion.",
+      "scanner": "Le scanner des organisateurs, une fois ouvert avec une connexion.",
+      "retry": "Réessayer",
+      "home": "Retour à l’accueil"
+    },
+    "update": {
+      "ready": "Une nouvelle version est prête",
+      "refresh": "Actualiser",
+      "waiting": "La mise à jour s’appliquera dès que l’action en cours sera terminée."
+    },
+    "stale": "Version enregistrée : ce contenu n’est peut-être pas à jour."
   }
 }
