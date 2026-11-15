@@ -4,9 +4,9 @@ A web platform for publishing events, registering participants and checking them
 The product name lives in `APP_NAME` in `src/lib/config.ts`; never write it anywhere
 else. The repository and deployment keep the technical name `events-platform`.
 
-> **Status:** project foundation with automated quality gates and Neon/Drizzle database
-> infrastructure. The Vercel pipeline provides isolated, smoke-tested previews and production
-> delivery after quality gates. The design system (tokens, fonts, restyled components and a
+> **Status:** project foundation with a fast local quality gate (`pnpm verify`) and
+> Neon/Drizzle database infrastructure. Vercel deploys `main`, followed by an automated
+> production smoke test with rollback. The design system (tokens, fonts, restyled components and a
 > `/fr/dev/ui` reference page) is in place. The app speaks French, Arabic (right-to-left)
 > and English, with locale-prefixed URLs, a language switcher and checked translation
 > catalogues. Every area (public, account, organizer, admin, scanner) has its layout,
@@ -80,8 +80,8 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Media      | Cloudinary (REST API, no SDK): signed uploads, named variants, custom next/image loader        |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                                     |
 | Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)                    |
-| Hosting    | Vercel Fluid compute in Frankfurt; isolated Neon preview databases                             |
-| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, GitHub Actions + Dependabot                       |
+| Hosting    | Vercel Fluid compute in Frankfurt; deploys `main` through its Git integration                  |
+| Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, local parallel quality gate, Dependabot           |
 
 The optional `NEXT_PUBLIC_DEVELOPER_URL` accepts an HTTPS contact URL. Set it before
 building to display the translated developer credit on public and account pages; leave
@@ -143,8 +143,7 @@ missing or malformed variables (names only, values are never printed).
 - Application code reads server values through `serverEnv` and browser-safe values
   through `publicEnv`. CLI and test setup validate their explicit target URLs before connecting.
 - Only variables prefixed `NEXT_PUBLIC_` may reach the browser.
-- Provider credentials are CI-only: `VERCEL_TOKEN` and project-scoped `NEON_API_KEY`.
-  See [deployment setup](docs/deployment.md#project-and-credentials) for repository variables.
+- Production variables live in Vercel; see [deployment setup](docs/deployment.md#project-and-credentials).
 - Never commit a `.env` file; `.env.example` is the only one tracked.
 
 ## Scripts
@@ -172,18 +171,21 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm test:observability` | Enabled SDK browser checks using intercepted synthetic endpoints               |
 | `pnpm test:prepare-db`    | Migrate and reset the disposable test database with seed and calendar fixtures |
 | `pnpm i18n:check`         | Same keys in fr/ar/en catalogues, no empty value, no unused key                |
-| `pnpm check`              | Types, lint/format, i18n, unit, integration and high/critical dependency audit |
+| `pnpm check`              | Types, lint/format, i18n, unit, integration and audit, in parallel (~1 min)    |
+| `pnpm verify`             | `check`, then build, full browser suite and monitoring suite (`--lighthouse`)  |
+| `pnpm smoke:production`   | After a merge: wait for the deployment, smoke-test it, roll back on failure    |
 
 A pre-commit hook lints and formats the staged files. `pnpm check` requires a disposable
 Postgres database; [testing setup](docs/development.md#testing) includes a local Docker
 command. Browser tests need `pnpm exec playwright install chromium webkit`, then
 `pnpm build && pnpm test:e2e`. Set `BASE_URL` in the shell to test an existing deployment.
 
-CI runs these gates, a production build and browser smoke tests on every pull request
-and push to `main`. Dependabot groups dependency and workflow updates weekly. The
-repository stays private on GitHub Free without branch protection, by owner decision.
-Wait for all CI checks to pass before squash-merging a PR; see the
-[merge policy](docs/development.md#merge-policy).
+There is no GitHub Actions CI: `pnpm verify` runs every gate locally, in parallel,
+printing only failures (logs in `.verify/`). Run it once on the final tree before
+squash-merging a PR and paste its summary into the PR; see the
+[quality gate](docs/development.md#quality-gate) and
+[merge policy](docs/development.md#merge-policy). Dependabot groups dependency updates
+weekly. The repository stays private on GitHub Free without branch protection.
 
 ## Project structure
 
@@ -260,8 +262,7 @@ tests/                 Integration (tests/integration) and end-to-end (tests/e2e
 
 ## Deployment
 
-Merging to `main` triggers quality gates, direct-URL migrations, a Vercel deployment
-and mobile browser smoke. PRs receive schema-only Neon preview branches; closing a PR
-removes its branch. Failed production smoke requests instant rollback and leaves CI
-failed. Setup, free-plan limits and recovery steps are in [deployment](docs/deployment.md).
+Merging to `main` makes Vercel run direct-URL migrations and deploy; other branches
+never build. `pnpm smoke:production` then waits for the merge commit in production,
+runs the mobile browser smoke and rolls back automatically if it fails. Setup, free-plan limits and recovery steps are in [deployment](docs/deployment.md).
 Production: <https://events-platform-theta-ten.vercel.app>.

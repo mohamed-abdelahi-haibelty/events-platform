@@ -4,7 +4,8 @@
  * logs are kept in `.verify/` for inspection.
  *
  *   pnpm check              static checks, unit and integration tests, audit
- *   pnpm verify             the above, then the production build and browser tests
+ *   pnpm verify             the above, then the production build, the browser tests
+ *                           and the monitoring privacy suite
  *   pnpm verify --lighthouse   also the Lighthouse budgets against the local build
  *
  * A failed step stops the later phases; rerun only the failing command while fixing,
@@ -13,6 +14,8 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
+
+import { chromium } from "@playwright/test";
 
 type Step = { name: string; command: string; env?: Record<string, string> };
 type Result = { name: string; ok: boolean; seconds: number; log: string };
@@ -39,10 +42,20 @@ const buildStep: Step = {
   env: { APP_ENV: "test", DATABASE_URL: "", DATABASE_URL_UNPOOLED: "" },
 };
 const browserStep: Step = { name: "browser", command: "pnpm test:e2e --reporter=dot" };
+// Builds its own preview-configured app, so it runs last, after anything that serves
+// the test build.
+const monitoringStep: Step = {
+  name: "monitoring",
+  command: "pnpm test:prepare-db && pnpm test:observability --reporter=dot",
+};
+// Lighthouse needs a Chrome; a machine without one uses Playwright's Chromium.
 const lighthouseStep: Step = {
   name: "lighthouse",
   command: "pnpm test:lighthouse",
-  env: { BASE_URL: "http://localhost:3000" },
+  env: {
+    BASE_URL: "http://localhost:3000",
+    CHROME_PATH: process.env.CHROME_PATH ?? chromium.executablePath(),
+  },
 };
 
 /** Lighthouse measures the local production build served with the browser fixtures. */
@@ -113,6 +126,7 @@ async function main() {
     if (!ok) break;
   }
   if (ok && !quick && lighthouse) ok = await withLocalServer(() => phase([lighthouseStep]));
+  if (ok && !quick) ok = await phase([monitoringStep]);
   const total = Math.round((performance.now() - started) / 1000);
   const summary = `${ok ? "PASSED" : "FAILED"} in ${total}s (${quick ? "check" : "verify"}${lighthouse ? " + lighthouse" : ""})`;
   console.log(`\n${summary}`);

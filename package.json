@@ -12,6 +12,7 @@
     "format:check": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --cache --ignore-unknown --no-error-on-unmatched-pattern --check",
     "check": "tsx scripts/verify.ts --quick",
     "verify": "tsx scripts/verify.ts",
+    "smoke:production": "tsx scripts/smoke-production.ts",
     "prepare": "husky",
     "test": "vitest run --project unit --coverage",
     "test:integration": "vitest run --project integration",

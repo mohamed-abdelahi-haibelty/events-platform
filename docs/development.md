@@ -49,10 +49,11 @@ subject, no trailing period, at most 72 characters:
 - One pull request per change, titled with a Conventional Commit subject (it becomes the
   squash commit on `main`).
 - Fill in `.github/pull_request_template.md`: what changed, acceptance criteria with the
-  check that proves each, evidence (check output, preview URL, screenshots in French and
-  Arabic at 360 px for UI work), migrations, budget impact, self-check.
-- Merge with **squash** once every CI check is green, then delete the branch.
-- A pull request that cannot go green is not merged. Never disable a check or skip a test.
+  check that proves each, evidence (the `pnpm verify` summary line, screenshots in French
+  and Arabic at 360 px for UI work), migrations, budget impact, self-check.
+- Merge with **squash** once `pnpm verify` passed on the final tree, then delete the
+  branch and run `pnpm smoke:production`.
+- A pull request whose `pnpm verify` fails is not merged. Never disable a check or skip a test.
 
 ## Definition of done
 
@@ -72,7 +73,7 @@ Change these only deliberately, and say why in the pull request:
   through its CLI and restyle them deliberately.
 - `src/db/migrations/*`: committed migrations are never edited; add a new one.
 - The auth library's generated schema: regenerate with its CLI, never hand-edit.
-- Lint, type and test configuration and CI workflows: may be extended, never loosened.
+- Lint, type and test configuration and `scripts/verify.ts`: may be extended, never loosened.
 - Existing tests: change one only when the specified behaviour changed.
 
 ## Adding an environment variable
@@ -88,12 +89,11 @@ Change these only deliberately, and say why in the pull request:
 
 ## Environments
 
-| Environment | Source    | Database                   | Email                  | Status |
-| ----------- | --------- | -------------------------- | ---------------------- | ------ |
-| Development | local     | Neon `development` branch  | Test mailbox           | Built  |
-| Test (CI)   | any PR    | Postgres service container | Test mailbox           | Built  |
-| Preview     | PR branch | Neon `preview/<branch>`    | Allow-listed addresses | Built  |
-| Production  | `main`    | Neon `production` branch   | Real                   | Built  |
+| Environment | Source | Database                  | Email        | Status |
+| ----------- | ------ | ------------------------- | ------------ | ------ |
+| Development | local  | Neon `development` branch | Test mailbox | Built  |
+| Test        | local  | Docker Postgres (`_test`) | Test mailbox | Built  |
+| Production  | `main` | Neon `production` branch  | Real         | Built  |
 
 Production changes reach users only by merging to `main`. Production receives schema
 changes only through the migration step of the deployment pipeline; nothing edits the
@@ -108,12 +108,12 @@ production database by hand.
 | Integration harness (built) | Vitest against a real Postgres        | Transactions, constraints, concurrency                           |
 | Smoke tests (built)         | Playwright (mobile Chromium + WebKit) | Key user journeys                                                |
 | Accessibility (built)       | axe via Playwright                    | Design system, every area page and the 404, in French and Arabic |
-| Performance (planned)       | Lighthouse CI                         | Performance and SEO budgets                                      |
+| Performance (built)         | Lighthouse CI against the local build | Performance and SEO budgets (`pnpm verify --lighthouse`)         |
 
 Browser journeys block service workers (Playwright `serviceWorkers: "block"`) except
 `tests/e2e/pwa.spec.ts`, which tests the worker. The worker registers only on builds made
 with `APP_ENV` production, preview or test: build with `APP_ENV=test pnpm build` before
-running the PWA journeys locally (CI already does). See [installable app](pwa.md).
+running the PWA journeys locally (`pnpm verify` already does). See [installable app](pwa.md).
 
 Every test must protect a behaviour that matters and could realistically break.
 Integration tests use a real Postgres because transactions, constraints and concurrent
@@ -181,35 +181,43 @@ automatic retries. Generated reports stay out of version control.
 `pnpm i18n:check` compares the three catalogues (same keys, no empty value) and fails on
 keys the source never reads; see [internationalisation](i18n.md#checks).
 
-### Continuous integration
+### Quality gate
 
-`.github/workflows/ci.yml` runs on every PR and push to `main`. Superseded runs queue so production delivery cannot be interrupted. On a PR the checks run once, in parallel jobs:
-`Static checks and unit tests` (types, lint/format, translations, unit coverage,
-high/critical dependency audit), `Integration tests` (Postgres), `Browser tests (n/4)`
-(four Playwright shards, each with its own build, database and server, two workers) and
-the monitoring suite. `Quality gates` passes only when all of them pass. The preview
-deploys alongside them. Shared setup lives in `.github/actions/setup` (pnpm, Node, frozen
-install) and `.github/actions/browsers` (cached Playwright browsers); the Next.js build
-cache is restored between runs. `pnpm test:prepare-db` migrates and seeds the disposable
-test database (the browser server does this itself).
+There is no GitHub Actions CI (see [decisions](decisions.md)). Every check runs on the
+developer's machine through `scripts/verify.ts`, which runs independent checks in
+parallel, prints only the output of failing steps and keeps full logs in `.verify/`:
 
-On a push to `main`, `Reuse pull request checks` looks up the merged PR: when the merged
-commit's file tree is identical to the PR head and that head's CI run succeeded, the
-checks are not repeated and production deploys directly. Otherwise every check runs again
-first. Failed browser evidence is retained for seven days. Postgres is an isolated service container, with local trust auth. The only service
-credentials are the Cloudinary development keys (Actions and Dependabot secrets
-`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`): the media
-browser journeys upload to the `dev/` folder and delete what they create.
-Actions are pinned to commit SHAs. Dependabot groups npm and action updates weekly on
-Mondays at 06:00 UTC. Major updates of `@types/node`, `typescript` and `eslint` are ignored because each needs a planned migration; upgrade them by hand on a dedicated branch. The preview deploys in parallel with the checks; performance budgets remain planned. See [deployment](deployment.md).
+| Command                    | What runs                                                                                                                     | Typical time |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `pnpm check`               | Types, lint/format, translations, unit coverage, integration, high/critical audit, in parallel                                | ~1 min       |
+| `pnpm verify`              | `pnpm check`, then the production build, the full mobile Chromium and WebKit browser suite, then the monitoring privacy suite | ~8–9 min     |
+| `pnpm verify --lighthouse` | Also the Lighthouse budgets against the local build (public-page work)                                                        | +2–3 min     |
+| `pnpm smoke:production`    | After a merge: waits for the deployment, runs the production smoke suite, rolls back on failure                               | ~2 min       |
+
+Requirements: Node 24, the Docker test Postgres running (`TEST_DATABASE_URL`) and the
+Playwright browsers installed (`pnpm exec playwright install chromium webkit`). WebKit
+needs macOS 15.4 or newer. Browser tests run three at a time against one server (`E2E_WORKERS`
+overrides). While fixing a failure, rerun only that command, for example
+`pnpm test:e2e tests/e2e/auth.spec.ts`; run `pnpm verify` once on the final tree and
+paste its summary line (`.verify/summary.txt`) into the pull request.
+
+Browser journeys run in parallel against one shared test database, so a journey that
+changes shared fixture rows must not change what other journeys read (use its own rows
+or a field only it reads). The media journeys upload to the Cloudinary `dev/` folder
+with the development keys from `.env.local` and delete what they create.
+
+Dependabot opens grouped npm update PRs weekly on Mondays at 06:00 UTC. Check them out
+and run `pnpm verify` before merging. Major updates of `@types/node`, `typescript` and
+`eslint` are ignored because each needs a planned migration; upgrade them by hand on a
+dedicated branch. See [deployment](deployment.md).
 
 ### Merge policy
 
 The repository stays private on GitHub Free without branch protection, by owner
-decision. CI still runs every gate on PRs and `main`; contributors must wait for all
-checks on the current PR head to pass before squash-merging. GitHub does not enforce
-this policy or reject direct and force pushes. Never push directly or force-push to
-`main`. Squash-only merges and automatic branch cleanup are configured.
+decision. Contributors run `pnpm verify` on the final tree before squash-merging, then
+`pnpm smoke:production`. GitHub does not enforce this policy or reject direct and force
+pushes. Never push directly or force-push to `main`. Squash-only merges and automatic
+branch cleanup are configured.
 
 ## Database infrastructure
 
@@ -221,8 +229,8 @@ the Free plan. Vercel functions are configured for `fra1`.
 Keep the development branch's pooled `DATABASE_URL` and direct
 `DATABASE_URL_UNPOOLED` in ignored `.env.local`. Connection retrieval must write
 directly to that file without printing credentials. Never use production for local
-work, and never point `TEST_DATABASE_URL` at Neon. Production migrations and preview
-branch automation are built into the [deployment pipeline](deployment.md).
+work, and never point `TEST_DATABASE_URL` at Neon. Production migrations run in the
+Vercel production build (see [deployment](deployment.md)).
 
 ## Database workflow
 
@@ -265,8 +273,8 @@ Run `pnpm test:observability` to build with synthetic monitoring configuration a
 exercise the enabled SDKs against intercepted hosts in both mobile browser engines.
 The tests verify privacy and deferred loading without needing a service account.
 The home page reads cached events at request time, so the server uses
-`TEST_DATABASE_URL`; migrate and seed it first (running `pnpm test:e2e` does both, as CI
-does in the preceding step).
+`TEST_DATABASE_URL`; migrate and seed it first (running `pnpm test:e2e` does both, as
+`pnpm verify` does in the preceding phase).
 This command rebuilds `.next`; stop any running Next.js server first. For a normal
 local build afterward, use `pnpm build`. Development and test telemetry remain off
 even when local service keys are present. Provider configuration and live delivery
@@ -309,14 +317,13 @@ fixtures must contain synthetic data only. No additional environment variables a
 The local profile browser journeys use a separate synthetic client IP from the
 sign-in/code-entry journeys. The complete two-engine suite otherwise sends 22 codes
 from one test-runner address and correctly hits the 20-per-hour product limit.
-Production limits, rate-limit assertions and CI checks remain unchanged. Preview
-runs use Vercel's actual client address; run the affected authentication/profile
-journeys once per fresh preview, and avoid repeating a full email journey within
-its hourly window.
+Production limits, rate-limit assertions and gate checks remain unchanged.
 
-## Preview performance gates
+## Performance gates
 
-Run `BASE_URL=https://preview.example pnpm test:lighthouse` against a seeded preview.
-The **Lighthouse budgets** check audits home, calendar and an event in French and Arabic.
-Wait for it and every other check before merging. Reports are retained as workflow artifacts.
+`pnpm verify --lighthouse` serves the local production build with the browser fixtures
+and runs `pnpm test:lighthouse` against it. It audits home, calendar and an event in
+French and Arabic. Run it for any change to public pages, layouts, fonts, images or
+client JavaScript. Reports are written to `lighthouse-reports/` and `.lighthouseci/`.
+`BASE_URL=<url> pnpm test:lighthouse` audits any other seeded deployment.
 See [SEO](seo.md) for thresholds, preview crawlability and field INP interpretation.

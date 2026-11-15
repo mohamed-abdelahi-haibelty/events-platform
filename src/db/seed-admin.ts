@@ -7,8 +7,8 @@ import { seedAdmin } from "./seed-admin-data";
 
 async function main() {
   if (!process.env.INITIAL_ADMIN_EMAIL) throw new Error("INITIAL_ADMIN_EMAIL is required");
-  if (process.env.APP_ENV === "production" && process.env.GITHUB_ACTIONS !== "true")
-    throw new Error("Production changes must run in the merge pipeline");
+  if (process.env.APP_ENV === "production" && process.env.VERCEL !== "1")
+    throw new Error("Production changes must run in the Vercel deployment");
   const pool = new Pool({ connectionString: getMigrationUrl(), max: 1 });
   try {
     await seedAdmin(drizzle({ client: pool, schema }), process.env.INITIAL_ADMIN_EMAIL);

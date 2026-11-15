@@ -1,5 +1,23 @@
 # Decisions
 
+## Local quality gate instead of GitHub Actions
+
+**Date:** 2026-11-15
+
+The private repository ran out of GitHub Actions minutes, and each pull request run took
+about ten minutes (four browser shards each rebuilt the app), with a full rerun after
+every fix. All checks now run locally through `pnpm verify`: independent checks in
+parallel, one build reused by the browser suite, output only for failures, so a failing
+step is fixed and rerun on its own in seconds. No check was removed: the same type, lint,
+translation, unit, integration, audit, browser, monitoring and Lighthouse checks run,
+Lighthouse against the local build when public pages change. Production deploys through
+Vercel's Git integration for `main` only, with migrations still in the Vercel build;
+`pnpm smoke:production` keeps the post-deploy smoke test and automatic rollback. Per-PR
+preview deployments and Neon preview branches were dropped with the workflows, since
+they existed to run checks on GitHub. The trade-off is that nothing re-checks a merge
+independently of the developer's machine, so running `pnpm verify` on the final tree is
+part of the merge policy.
+
 ## Organizer applications: one per user, documents verified, resubmission in place
 
 **Date:** 2026-11-15
