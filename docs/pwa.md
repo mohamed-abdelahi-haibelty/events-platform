@@ -124,5 +124,5 @@ leaving the page.
   build assets served by the worker, the update flow, and sign-out emptying user caches.
   Every other journey runs with `serviceWorkers: "block"` (Playwright config) so no test
   is answered from a worker cache by accident.
-- To try the worker locally, build like CI: `APP_ENV=test pnpm build && pnpm start`
+- To try the worker locally, build like `pnpm verify`: `APP_ENV=test pnpm build && pnpm start`
   (a build with `APP_ENV=development` from `.env.local` does not register it).

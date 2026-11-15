@@ -4,6 +4,7 @@
   "regions": ["fra1"],
   "buildCommand": "pnpm db:migrate && pnpm db:seed && pnpm build",
   "installCommand": "pnpm install --frozen-lockfile",
-  "git": { "deploymentEnabled": false },
+  "git": { "deploymentEnabled": true },
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ]",
   "crons": [{ "path": "/api/cron/daily", "schedule": "0 3 * * *" }]
 }

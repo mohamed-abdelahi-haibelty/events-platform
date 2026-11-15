@@ -143,7 +143,7 @@ approval. No plan or billing settings are changed.
 then exercises both SDKs in Chromium and WebKit at 360 px in French and Arabic.
 Requests are intercepted. It verifies deferred loading, page views on navigation,
 early error queueing/deduplication, outbound scrubbing, disabled IP inference and DNT.
-It runs in CI after the existing browser suite. Its build replaces `.next`; run a
+`pnpm verify` runs it after the browser suite. Its build replaces `.next`; run a
 normal build again before using the ordinary local server. Stop any existing server
 before rebuilding.
 

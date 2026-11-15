@@ -14,7 +14,7 @@
 
 ## Evidence
 
-<!-- Check output summary, preview URL, screenshots (French and Arabic, 360 px) for UI work. -->
+<!-- `pnpm verify` summary line (.verify/summary.txt), screenshots (French and Arabic, 360 px) for UI work. -->
 
 ## Migrations
 

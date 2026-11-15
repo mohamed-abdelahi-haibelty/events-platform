@@ -1,143 +1,90 @@
 # Deployment
 
-The deployment pipeline is configured for Vercel Hobby and Neon Free in Frankfurt.
-The private GitHub repository is connected and provider credentials are configured.
-Preview smoke is verified, including an intentional readiness failure. Production:
-<https://events-platform-theta-ten.vercel.app>.
+Production runs on Vercel Hobby with Neon Free in Frankfurt:
+<https://events-platform-theta-ten.vercel.app>. There is no GitHub Actions pipeline
+(see [decisions](decisions.md)): every check runs locally before a merge, and Vercel's
+Git integration deploys `main`.
 
 ## Pipeline
 
-`Quality gates` (static checks, integration, sharded browser tests and monitoring, run in
-parallel) must pass on every PR. Production deploys from `main` only after them: either
-they pass on the merged commit, or `Reuse pull request checks` proves the merged files are
-identical to a PR head whose run passed.
+1. **Before the merge, locally:** `pnpm verify` runs the static checks, unit and
+   integration tests and dependency audit in parallel, then the production build and
+   the full mobile Chromium and WebKit browser suite (`--lighthouse` adds the page
+   budgets). See [development](development.md#quality-gate). The PR records its
+   summary line.
+2. **Merge to `main`:** Vercel builds the merge commit. The build command in
+   `vercel.json` runs `pnpm db:migrate` with the direct URL, then `pnpm db:seed`
+   (idempotent reference data, see [taxonomy](taxonomy.md)), then `pnpm build`. A failed
+   migration or build never serves new code: the previous deployment keeps serving.
+3. **After the merge, locally:** `pnpm smoke:production` waits (up to 15 minutes) until
+   `/api/health` on the production domain reports the merge commit, then runs the
+   deployment smoke suite: home rendering, health status and cache headers, exact
+   commit, migrated database readiness (`/api/health?db=1`) and indexing policy.
+4. **If the smoke fails**, the same command runs `vercel rollback` (this machine's
+   Vercel CLI login) to return production to the previous deployment, and exits with
+   an error. Fix forward through a new PR.
 
-For a PR from this repository, `Preview deployment and smoke` runs alongside the checks:
-
-1. Creates `preview/<git-branch>` from production's schema using Neon schema-only
-   branching, waiting up to one minute for its schema-copy operation to finish.
-   It copies no application rows. A new `app_preview` role supplies separate
-   preview credentials. Vercel development uses a separate `app_development` role;
-   local runtime URLs use that role too. Direct migrations use each branch's owner;
-   preview and development owner passwords differ from production.
-2. Restores only Drizzle migration hashes and timestamps, checked against the committed
-   SQL. Production is read through a read-only transaction. The same Postgres advisory
-   lock protects schema copying and production migrations against concurrent changes.
-3. Sets the pooled runtime URL and direct migration URL through `vercel env add`,
-   scoped to that Git branch. Existing previews are reused on later pushes.
-4. Deploys with the pinned Vercel CLI. The Vercel build command runs `pnpm db:migrate`
-   with the direct URL, then `pnpm db:seed` (idempotent reference data, see
-   [taxonomy](taxonomy.md)), then `pnpm build`. A failed migration/build never serves new code.
-5. Runs mobile Chromium and WebKit against the resulting URL. Home rendering, health
-   status/cache headers, exact commit, migrated database readiness and indexing policy
-   must pass. The URL is recorded in the job summary.
-
-Preview responses send `X-Robots-Tag: noindex, nofollow`. Their public app URL is the
-immutable deployment hostname supplied by Vercel. Previews are publicly accessible and
-contain no production application data; `noindex` is indexing policy, not authentication.
-Services use preview credentials; email from a preview goes only to `EMAIL_ALLOWLIST`
-(see [email](email.md)).
-
-A merge to `main` runs the same quality gates, then `Production deployment and smoke`:
-
-1. Captures the currently serving production deployment as the rollback target.
-2. Deploys through the CLI in Actions; the same direct-URL migration/build command runs
-   before Vercel moves traffic to the new version.
-3. Runs the complete deployment smoke against the stable production domain, including
-   `/api/health?db=1`, and checks the merged commit SHA.
-4. If smoke fails, requests Vercel instant rollback to the captured deployment. The
-   smoke step stays failed even when rollback succeeds. GitHub's failed-workflow
-   notifications and the uploaded browser evidence report the incident.
-
-Production jobs are serial and are never cancelled by a later push. Preview deployment
-and cleanup share a per-PR concurrency group. Git-driven Vercel deployments are disabled
-in `vercel.json`; Actions owns deployment ordering, so a Git webhook cannot bypass the
-quality gates or race preview database setup. The Vercel project remains linked to
-GitHub for branch-scoped environment settings. Do not deploy production from a laptop.
-
-Closing or merging a PR starts `Preview cleanup`. It checks out trusted `main`, never
-code from the closed PR, and deletes only the matching Neon preview branch and its
-branch-scoped database variables. Repeating cleanup is safe. Each deployment also sets
-or refreshes a seven-day Neon expiration as a backstop. An expired preview is recreated
-on its next deployment. `vercel.json` declares one cron, `/api/cron/daily` at 03:00 UTC
-(see [email](email.md#daily-cron)); Vercel runs crons on production only, and preview
-needs no cleanup cron.
+`vercel.json` enables Git deployments but its `ignoreCommand` skips every branch except
+`main`, so pushes to topic branches and PRs never build or migrate anything. There are
+no per-PR preview deployments or preview databases any more. `vercel.json` also declares
+one cron, `/api/cron/daily` at 03:00 UTC (see [email](email.md#daily-cron)); Vercel runs
+crons on production only.
 
 ## Project and credentials
 
-| Setting         | Value                                                 |
-| --------------- | ----------------------------------------------------- |
-| Project         | `events-platform`                                     |
-| Framework       | Next.js                                               |
-| Runtime         | Node.js `24.x`                                        |
-| Compute         | Fluid enabled, `fra1`                                 |
-| Neon            | Postgres 17, `aws-eu-central-1`                       |
-| Preview compute | Fixed 0.25 CU, default five-minute suspension         |
-| Provider CLIs   | Vercel 59.16.0, Neon 9.4.0, installed in Actions only |
+| Setting    | Value                                                                         |
+| ---------- | ----------------------------------------------------------------------------- |
+| Project    | `events-platform`, linked to this GitHub repository, production branch `main` |
+| Framework  | Next.js                                                                       |
+| Runtime    | Node.js `24.x`                                                                |
+| Compute    | Fluid enabled, `fra1`                                                         |
+| Neon       | Postgres 17, `aws-eu-central-1`                                               |
+| Vercel CLI | 59.16.0, run through `pnpm dlx` (rollback, env variables)                     |
 
-Repository **Actions secrets**: `VERCEL_TOKEN` and a project-scoped `NEON_API_KEY`.
-Repository **Actions variables**: `VERCEL_PROJECT_ID`, `VERCEL_ORG_ID`, `NEON_PROJECT_ID`
-and `PRODUCTION_URL`. Tokens are read from the environment, never command arguments.
-Provider command output and driver exceptions are captured to keep connection strings
-out of logs. Database URLs are stored in Vercel rather than GitHub outputs or artifacts.
-
-Dependabot PR workflows receive Dependabot secrets. Both provider secrets are also
-configured there; keep them in sync when rotating credentials. Fork PRs run quality gates without provider
-credentials; maintainers must bring a reviewed change onto a repository branch for its
-preview. This private repository has no enforced branch protection: contributors must
-wait for both quality and preview checks on the current head before merging.
-
-Free Neon allows ten total branches but only three root branches. Production consumes
-one root; schema-only previews consume one each, leaving at most two simultaneous
-previews. Close obsolete PRs to release capacity. An exhausted free quota fails the
-preview check; the pipeline never upgrades a plan. Integration tests remain on local
-Postgres, so they consume no Neon compute.
+Production database URLs and service keys live in Vercel environment variables, never
+in GitHub. `PRODUCTION_URL` overrides the domain `pnpm smoke:production` checks. The
+older repository Actions secrets (`VERCEL_TOKEN`, `NEON_API_KEY`) are unused and can be
+deleted.
 
 ## Add or update a variable
 
 1. Declare application variables in `src/lib/env.ts`, document dummy values in
-   `.env.example`, and update the README. CI-only provider and browser settings belong
-   in the workflow and this page.
-2. Set each active environment with `vercel env add NAME production`, `preview` and
+   `.env.example`, and update the README.
+2. Set each active environment with `vercel env add NAME production` and
    `development`, supplying the value on stdin. Use different secrets per environment.
    Leave credentials for services that are not integrated yet unset.
-3. For preview database URLs, let the pipeline supply `--git-branch <branch>`.
-   Never set a shared preview URL pointing at production or development.
-4. Changing a Vercel variable affects future deployments. Deploy changes through a PR
-   and verify the resulting deployment smoke. Never print an environment file or URL.
+3. Changing a Vercel variable affects future deployments. Deploy changes through a PR
+   and run `pnpm smoke:production` after it. Never print an environment file or URL.
 
 ## Roll back
 
-Automatic rollback runs after a failed production smoke test. To investigate, open the
-failed Actions run, inspect its browser evidence and the Vercel deployment, then fix
-forward through a PR. Rolling back code does not undo database migrations; all migrations
-must remain compatible with the previous application version.
-
-For an incident requiring manual rollback from an authenticated CLI:
+`pnpm smoke:production` rolls back automatically after a failed smoke test. Rolling back
+code does not undo database migrations; all migrations must remain compatible with the
+previous application version. For a manual rollback, use Vercel's dashboard
+(Deployments → Instant Rollback) or an authenticated CLI:
 
 ```sh
-vercel rollback <previous-production-deployment-id> --yes --timeout 3m
-vercel rollback status events-platform
+pnpm dlx vercel@59.16.0 rollback --yes --timeout 3m
+pnpm dlx vercel@59.16.0 rollback status events-platform
 ```
 
-Hobby can roll back only to the immediately preceding production deployment. The first
-production deployment has no predecessor: its workflow reports that limitation and
-requires a fix-forward PR. A failed rollback remains a failed workflow and needs owner
-attention. Never restore or reset the production database as part of a code rollback.
+Hobby can roll back only to the immediately preceding production deployment. Never
+restore or reset the production database as part of a code rollback.
 
 ## Verify a deployment
 
+`pnpm smoke:production [full-sha]` is the normal check. To run the smoke suite directly:
+
 ```sh
-BASE_URL=https://preview.example.vercel.app \
-DEPLOYMENT_ENV=preview EXPECTED_COMMIT=<full-git-sha> \
+BASE_URL=https://events-platform-theta-ten.vercel.app \
+DEPLOYMENT_ENV=production EXPECTED_COMMIT=<full-git-sha> \
 pnpm exec playwright test --config playwright.deployment.config.ts
 ```
 
-Use `DEPLOYMENT_ENV=production` and the stable production domain for production. The
-configuration requires an HTTPS URL and full expected SHA. It reuses the existing smoke
-suite and adds readiness/indexing tests; no automatic retries hide failures. Traces and
-screenshots are retained for seven days in failed CI runs. Ordinary uptime checks use
-`/api/health` without `?db=1`, avoiding unnecessary database wakes.
+The configuration requires an HTTPS URL and full expected SHA. It reuses the existing
+smoke suite and adds readiness/indexing tests; no automatic retries hide failures.
+Ordinary uptime checks use `/api/health` without `?db=1`, avoiding unnecessary database
+wakes.
 
 ## Pricing checked 2026-11-12
 

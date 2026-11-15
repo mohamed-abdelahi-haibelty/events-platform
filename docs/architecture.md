@@ -2,24 +2,24 @@
 
 ## Stack
 
-| Layer          | Technology                                      | Role                                                                  | Status  |
-| -------------- | ----------------------------------------------- | --------------------------------------------------------------------- | ------- |
-| Framework      | Next.js 16 (App Router) + React 19 + TypeScript | Rendering, routing, Server Actions, route handlers                    | Built   |
-| Caching model  | Cache Components (`cacheComponents: true`)      | Partial prerendering, `use cache`, `cacheTag`                         | Built   |
-| UI             | Tailwind CSS v4 + shadcn/ui                     | Components implementing the design system                             | Built   |
-| Validation     | Zod                                             | Every external input: forms, actions, handlers, env                   | Built   |
-| Dates          | date-fns + `@date-fns/tz`                       | UTC storage and computation, time zones at the edge                   | Built   |
-| i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                    | Built   |
-| Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                   | Built   |
-| Auth           | Better Auth 1.7.22 (Drizzle adapter)            | Email-code sign-in, sessions, roles, suspension                       | Built   |
-| Email          | Resend + React Email                            | Codes now; cards, reminders, notifications as features land           | Built   |
-| Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                  | Built   |
-| PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner                         | Planned |
-| Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue                               | Planned |
-| Monitoring     | Sentry, PostHog                                 | Deferred error capture, private source maps, typed manual analytics   | Built   |
-| Hosting        | Vercel Fluid compute                            | Quality gates, isolated previews, migration/deploy/smoke and rollback | Built   |
-| Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                                    | Planned |
-| Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                                         | Built   |
+| Layer          | Technology                                      | Role                                                                | Status  |
+| -------------- | ----------------------------------------------- | ------------------------------------------------------------------- | ------- |
+| Framework      | Next.js 16 (App Router) + React 19 + TypeScript | Rendering, routing, Server Actions, route handlers                  | Built   |
+| Caching model  | Cache Components (`cacheComponents: true`)      | Partial prerendering, `use cache`, `cacheTag`                       | Built   |
+| UI             | Tailwind CSS v4 + shadcn/ui                     | Components implementing the design system                           | Built   |
+| Validation     | Zod                                             | Every external input: forms, actions, handlers, env                 | Built   |
+| Dates          | date-fns + `@date-fns/tz`                       | UTC storage and computation, time zones at the edge                 | Built   |
+| i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                  | Built   |
+| Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                 | Built   |
+| Auth           | Better Auth 1.7.22 (Drizzle adapter)            | Email-code sign-in, sessions, roles, suspension                     | Built   |
+| Email          | Resend + React Email                            | Codes now; cards, reminders, notifications as features land         | Built   |
+| Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                | Built   |
+| PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner                       | Planned |
+| Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue                             | Planned |
+| Monitoring     | Sentry, PostHog                                 | Deferred error capture, private source maps, typed manual analytics | Built   |
+| Hosting        | Vercel Fluid compute                            | Git deploys of `main`, migrations in the build, smoke and rollback  | Built   |
+| Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                                  | Planned |
+| Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                                       | Built   |
 
 Exact versions are pinned in `package.json` and `pnpm-lock.yaml`. Always check a
 library's documentation for the installed version; Next.js ships version-matched docs
@@ -129,12 +129,10 @@ rendering is still planned.
   subtrees. shadcn/ui components restyled, shared components in `src/components/`, and
   the `/fr/dev/ui` reference page (404 in production). See [design system](design-system.md).
 
-- Deployment pipeline: Actions waits for quality gates, provisions schema-only Neon
-  previews and scopes their URLs to Git branches. Vercel runs direct-URL migrations
-  before serving code; mobile smoke validates readiness, the exact commit and preview
-  noindex headers. Failed production smoke requests rollback. Preview close events
-  delete the branch; seven-day Neon expiry is the backstop. Node 24, Fluid and Frankfurt
-  are configured; see
+- Deployment: Vercel's Git integration builds `main` only (other branches are skipped
+  by `ignoreCommand`) and runs direct-URL migrations before serving code.
+  `pnpm smoke:production` validates readiness and the exact commit after each merge and
+  rolls back on failure. Node 24, Fluid and Frankfurt are configured; see
   [deployment](deployment.md).
 
 - `src/lib/env.ts`: validates every environment variable with Zod when the app starts
@@ -168,9 +166,11 @@ rendering is still planned.
 - Test harnesses: Vitest unit/component and serial real-Postgres integration projects;
   v8 enforces 90% line and branch coverage for business rules and QR helpers. Playwright
   exercises home and health on mobile Chromium and WebKit against a production build.
-- CI runs the quality gates, dependency audit, build and browser smoke. Weekly grouped
-  dependency updates are configured. Contributors wait for green CI before merging;
-  branch protection is omitted by owner decision.
+- Quality gate: no GitHub Actions; `pnpm verify` runs the static checks, dependency
+  audit, unit and integration tests in parallel, then the build, the browser suite and
+  the monitoring suite on the developer's machine. Weekly grouped dependency updates are
+  configured. Contributors run it before merging; branch protection is omitted by owner
+  decision.
 
 Organizer/event foundations are built: constrained tables, immutable published URLs,
 actor-specific status rules, one registration-state helper, timezone-aware days and

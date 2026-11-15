@@ -112,4 +112,4 @@ down. Development and test runs so far used 0.11 credits.
 - Browser: `tests/e2e/media.spec.ts` uploads real images to `dev/` at 360 px in French
   and Arabic, checks every delivered URL and format, strict transformations and private
   document access, then deletes what it created. It needs the Cloudinary development
-  credentials (`.env.local` locally, repository secrets in CI).
+  credentials (`.env.local`).
