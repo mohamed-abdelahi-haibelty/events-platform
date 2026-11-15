@@ -177,18 +177,23 @@ test("a repeat view is served from cache, without a database query", async ({ pa
   await expect(heading(page)).toHaveText(F.main.title);
   const pool = new Pool({ connectionString: getTestDatabaseUrl(), max: 1 });
   const db = drizzle(pool);
+  // Adds an English title, which only English pages prefer. An uncached English page
+  // would show it; French and Arabic journeys running in parallel never read it.
   try {
-    await db
-      .update(eventTranslations)
-      .set({ title: "Titre modifié en base" })
+    const [main] = await db
+      .select({ eventId: eventTranslations.eventId })
+      .from(eventTranslations)
       .where(eq(eventTranslations.title, F.main.cacheProbe));
+    if (!main) throw new Error("Cache probe event missing");
+    await db
+      .insert(eventTranslations)
+      .values({ eventId: main.eventId, locale: "en", title: "Title changed in the database" });
     await page.reload();
     await expect(heading(page)).toHaveText(F.main.title);
   } finally {
     await db
-      .update(eventTranslations)
-      .set({ title: F.main.cacheProbe })
-      .where(eq(eventTranslations.title, "Titre modifié en base"));
+      .delete(eventTranslations)
+      .where(eq(eventTranslations.title, "Title changed in the database"));
     await pool.end();
   }
 });
