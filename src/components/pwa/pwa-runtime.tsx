@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { reportError } from "@/lib/errors/report";
 import { afterInteractive } from "@/lib/observability/after-interactive";
 import { isServiceWorkerEnabled } from "@/lib/pwa/environment";
+import { captureInstallPrompt } from "@/lib/pwa/install-prompt";
 import type { ServiceWorkerLabels } from "./service-worker";
 
 /**
@@ -12,6 +13,8 @@ import type { ServiceWorkerLabels } from "./service-worker";
  * registration and update flow load after the page is interactive.
  */
 export function PwaRuntime({ labels }: { labels: ServiceWorkerLabels }) {
+  // Captured on hydration: the browser may offer installation before the worker loads.
+  useEffect(() => captureInstallPrompt(), []);
   useEffect(() => {
     if (!isServiceWorkerEnabled(process.env.NEXT_PUBLIC_APP_ENV) || !("serviceWorker" in navigator))
       return;

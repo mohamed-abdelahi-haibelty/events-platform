@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import type { ActionResult } from "@/lib/errors/result";
+import { canReloadNow } from "@/lib/pwa/reload-guard";
 import type { SafeAction } from "@/lib/safe-action";
 import fr from "@/messages/fr.json";
 
@@ -103,9 +104,12 @@ describe("useActionForm", () => {
       "fr",
     );
     expect(screen.getByRole("button", { name: SUBMIT })).toBeDisabled();
+    // A new app version cannot reload the page while the submission is pending.
+    expect(canReloadNow()).toBe(false);
 
     await act(async () => resolve({ ok: true, data: "done" }));
     expect(screen.getByRole("button", { name: SUBMIT })).toBeEnabled();
+    expect(canReloadNow()).toBe(true);
   });
 
   it("shows the server's field errors and form-level message, keeping the entered data", async () => {
