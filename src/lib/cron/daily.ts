@@ -3,6 +3,9 @@ import "server-only";
 import { purgeAuth } from "../auth/maintenance";
 import { listAssetFolder, deleteAssets } from "../cloudinary/admin";
 import { cleanOrphanedMedia } from "../cloudinary/orphans";
+import { MEDIA_KIND_RULES } from "../cloudinary/media";
+import { sendAdminDailySummary } from "../admin/daily-summary";
+import { purgeRejectedOrganizerDocuments } from "../retention/organizer-documents";
 import { EMAIL, MEDIA } from "../config";
 import { purgeEmail } from "../email/maintenance";
 import { serverEnv } from "../env";
@@ -15,6 +18,28 @@ import { runCronSteps, type CronStep } from "./run-steps";
  */
 export const DAILY_STEPS: CronStep[] = [
   { name: "auth-purge", run: (now) => purgeAuth(now) },
+  {
+    name: "organizer-documents-retention",
+    run: async (now) => {
+      const [{ db }, { serverCredentials }] = await Promise.all([
+        import("@/db"),
+        import("../cloudinary/server"),
+      ]);
+      const credentials = serverCredentials();
+      return purgeRejectedOrganizerDocuments(now, {
+        db,
+        remove: (ids) => deleteAssets(credentials, ids, MEDIA_KIND_RULES.private_document.delivery),
+      });
+    },
+  },
+  // Before the outbox drain, so the summary goes out in the same run.
+  {
+    name: "admin-summary",
+    run: async (now) => {
+      const { db } = await import("@/db");
+      return sendAdminDailySummary(db, now);
+    },
+  },
   { name: "email-outbox", run: (now) => drainOutbox({ limit: EMAIL.cronBatchSize, now }) },
   { name: "email-purge", run: (now) => purgeEmail(now) },
   {

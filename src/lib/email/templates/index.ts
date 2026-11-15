@@ -8,6 +8,7 @@ import { formats } from "../../i18n/formats";
 import { loadMessages } from "../../i18n/messages";
 import type { EmailTemplate } from "./define";
 import { absoluteUrl } from "./links";
+import { adminDailySummaryTemplate } from "./admin-daily-summary";
 import { organizerApplicationReceivedTemplate } from "./organizer-application-received";
 import { organizerApprovedTemplate } from "./organizer-approved";
 import { organizerRejectedTemplate } from "./organizer-rejected";
@@ -21,6 +22,7 @@ export const EMAIL_TEMPLATES = {
   "organizer-application-received": organizerApplicationReceivedTemplate,
   "organizer-approved": organizerApprovedTemplate,
   "organizer-rejected": organizerRejectedTemplate,
+  "admin-daily-summary": adminDailySummaryTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

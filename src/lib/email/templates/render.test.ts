@@ -155,3 +155,23 @@ describe("organizer decision emails", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("admin-daily-summary email", () => {
+  test.each(["fr", "ar", "en"] as const)(
+    "renders in %s with each queue's count and link",
+    async (locale) => {
+      const email = await renderEmail(
+        "admin-daily-summary",
+        { queues: [{ key: "organizers", count: 3 }] },
+        locale,
+      );
+      expect(email.subject).toContain("3");
+      expect(email.html).toContain(`http://localhost:3000/${locale}/admin/organizers`);
+      expect(email.html).toContain(`http://localhost:3000/${locale}/admin"`);
+    },
+  );
+
+  test("refuses an empty summary", async () => {
+    await expect(renderEmail("admin-daily-summary", { queues: [] }, "fr")).rejects.toThrow();
+  });
+});
