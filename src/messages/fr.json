@@ -469,5 +469,14 @@
     "monthTitle": "Les événements de ce mois",
     "monthIntro": "Découvrez les événements organisés ce mois-ci en Mauritanie.",
     "explore": "Explorer les événements"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "Le calendrier des événements en Mauritanie : découvrez, inscrivez-vous et gardez votre carte d’accès à portée de main.",
+      "screenshotNarrow": "La page d’accueil sur un téléphone",
+      "screenshotWide": "La page d’accueil sur un ordinateur",
+      "shortcutRegistrations": "Mes inscriptions",
+      "shortcutScan": "Scanner"
+    }
   }
 }

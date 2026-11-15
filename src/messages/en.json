@@ -469,5 +469,14 @@
     "monthTitle": "Events this month",
     "monthIntro": "Discover events taking place this month in Mauritania.",
     "explore": "Explore events"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "The events calendar for Mauritania: discover events, register and keep your entry card close at hand.",
+      "screenshotNarrow": "The home page on a phone",
+      "screenshotWide": "The home page on a computer",
+      "shortcutRegistrations": "My registrations",
+      "shortcutScan": "Scanner"
+    }
   }
 }

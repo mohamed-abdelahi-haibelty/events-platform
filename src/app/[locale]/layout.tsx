@@ -1,5 +1,5 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
@@ -7,6 +7,7 @@ import { LazyAnalytics } from "@/components/observability/lazy-analytics";
 import { LazyToaster } from "@/components/shell/lazy-toaster";
 import { OfflineBanner } from "@/components/shell/offline-banner";
 import { SkipLink } from "@/components/shell/skip-link";
+import { PWA } from "@/lib/config";
 import { arabic } from "@/lib/fonts/arabic";
 import { latinFontVariables } from "@/lib/fonts/latin";
 import { getDirection } from "@/lib/i18n/direction";
@@ -22,8 +23,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
-  return { title: { default: t("appName"), template: `%s · ${t("appName")}` } };
+  return {
+    title: { default: t("appName"), template: `%s · ${t("appName")}` },
+    // iOS reads the home-screen name and status bar from these tags, not the manifest;
+    // the touch icon is `src/app/apple-icon.png`.
+    appleWebApp: { capable: true, title: t("appName"), statusBarStyle: "default" },
+  };
 }
+
+export const viewport: Viewport = { themeColor: PWA.themeColor };
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   // Validates the root parameter: an unknown locale is a 404.
