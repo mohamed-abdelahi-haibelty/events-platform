@@ -9,8 +9,11 @@ export async function DeveloperCredit() {
   if (!url) return null;
   const t = await getTranslations("developerCredit");
 
+  // Below the fold on every page: content-visibility defers its rendering, so Arabic
+  // pages fetch the Latin name's font (Inter) only when the credit is scrolled near,
+  // not next to the cover image. The intrinsic size matches its rendered height.
   return (
-    <div className="mx-auto flex w-full max-w-content justify-center px-3 pt-6">
+    <div className="mx-auto flex w-full max-w-content justify-center px-3 pt-6 [contain-intrinsic-size:auto_68px] [content-visibility:auto]">
       <a
         href={url}
         target="_blank"
