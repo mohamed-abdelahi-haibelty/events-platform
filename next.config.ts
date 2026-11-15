@@ -88,6 +88,9 @@ const withNextIntl = createNextIntlPlugin({
   experimental: {
     // Generates src/messages/fr.d.json.ts (ignored) so message arguments are typed.
     createMessagesDeclaration: "./src/messages/fr.json",
+    // ICU messages are compiled at build time, so the browser bundle ships a small
+    // formatter instead of the ICU parser (intl-messageformat) on every page.
+    messages: { path: "./src/messages", format: "json", locales: "infer", precompile: true },
   },
 });
 
