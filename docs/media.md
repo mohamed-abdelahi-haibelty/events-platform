@@ -74,6 +74,10 @@ documents) and that are older than 48 hours, reading at most four pages of 500 p
 per run. Card artwork has no table yet and is never cleaned; add it to
 `src/lib/cloudinary/orphans.ts` with its column.
 
+Cloudinary's Admin API sends `null` for absent optional fields (`next_cursor` on a
+folder's last page). The response schemas in `src/lib/cloudinary/admin.ts` read `null` and a
+missing field alike as `undefined` (`absent()`); use it for any new optional field.
+
 ## Document uploader
 
 `DocumentUploader` (`src/components/media/document-uploader.tsx`) attaches 1–N private
