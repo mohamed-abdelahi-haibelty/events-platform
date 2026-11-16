@@ -105,6 +105,7 @@ apps.
 | Administrator verification of organizers                                      | Built   |
 | Event authoring: drafts with autosave, preview, submission, cancel, duplicate | Built   |
 | Event moderation, publication emails and the organizer's share panel          | Built   |
+| Events added by administrators, main-button modes, claims and transfer        | Built   |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |

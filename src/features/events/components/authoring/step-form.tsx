@@ -30,6 +30,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import type { SafeAction } from "@/lib/safe-action";
 
 import { EDITOR_STEPS, type EditorStep } from "../../schemas";
+import { useEditorHref } from "./editor-area";
 import { nestValues } from "./nest-values";
 import { StepNav } from "./step-nav";
 
@@ -72,6 +73,7 @@ export function StepForm({
 }) {
   const t = useTranslations("eventEditor");
   const router = useRouter();
+  const href = useEditorHref();
   const [state, setState] = useState<SaveState>("idle");
   const [confirming, setConfirming] = useState(false);
   const confirmedRef = useRef<HTMLInputElement>(null);
@@ -125,11 +127,7 @@ export function StepForm({
   /** Saves pending changes first; stays on the step if they cannot be saved. */
   async function leave(to: EditorStep) {
     if (dirty.current && !(await save(false))) return;
-    router.push({
-      pathname: "/organizer/events/[id]",
-      params: { id: eventId },
-      query: { step: to },
-    });
+    router.push(href(eventId, to));
   }
 
   const { controlProps, labelProps, errorProps, fieldError } = form;

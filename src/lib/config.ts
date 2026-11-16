@@ -154,6 +154,9 @@ export const EVENT_AUTHORING = {
   audienceMaxLength: 300,
   priceTextMaxLength: 100,
   sponsorNameMaxLength: 120,
+  /** An added event's source line ("official poster", "press release"…). */
+  sourceLabelMaxLength: 160,
+  organizerNameMaxLength: 120,
   cancelReasonMinLength: 5,
   cancelReasonMaxLength: 1000,
   maxCapacity: 1_000_000,
@@ -178,6 +181,14 @@ export const ORGANIZER = {
   submissionsPerHour: 5,
   /** Settings saves per organizer per hour. */
   profileSavesPerHour: 30,
+} as const;
+
+/** Claims of events added by the platform. */
+export const CLAIMS = {
+  messageMinLength: 10,
+  messageMaxLength: 1000,
+  /** Claims sent per user per hour. */
+  submissionsPerHour: 10,
 } as const;
 
 /** Administrator console. */

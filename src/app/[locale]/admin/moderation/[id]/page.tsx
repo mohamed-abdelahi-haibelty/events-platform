@@ -13,6 +13,8 @@ import {
   eventStatusLabels,
 } from "@/features/events/components/authoring/own-event-list";
 import { EventDetail } from "@/features/events/components/event-page/event-detail";
+import { EventButtonForm } from "@/features/events/components/seeded/event-button-form";
+import { getButtonLabels } from "@/features/events/components/seeded/seeded-labels";
 import {
   EventDecisionForm,
   type ModerationCheck,
@@ -43,6 +45,9 @@ const AUDIT_KEYS = {
   "event.duplicated": "duplicated",
   "event.dates_changed": "datesChanged",
   "event.venue_changed": "venueChanged",
+  "event.seeded": "seeded",
+  "event.button_changed": "buttonChanged",
+  "event.claimed": "claimed",
 } as const;
 
 export default async function AdminEventReviewPage({
@@ -61,6 +66,7 @@ export default async function AdminEventReviewPage({
     listCities(),
   ]);
   const t = await getTranslations("admin.eventReview");
+  const buttonLabels = await getButtonLabels();
   const tAudit = await getTranslations("admin.eventAudit");
   // The event's own dates in its time zone; the console's timestamps in the platform's.
   const eventFormat = getAppFormatter({ locale, timeZone: event.timezone });
@@ -84,6 +90,9 @@ export default async function AdminEventReviewPage({
     duplicated: tAudit("duplicated"),
     datesChanged: tAudit("datesChanged"),
     venueChanged: tAudit("venueChanged"),
+    seeded: tAudit("seeded"),
+    buttonChanged: tAudit("buttonChanged"),
+    claimed: tAudit("claimed"),
   };
   const decisionLabels: Record<EventDecision, string> = {
     publish: t("publish"),
@@ -210,6 +219,18 @@ export default async function AdminEventReviewPage({
         </Card>
 
         <div className="flex flex-col gap-gutter lg:gap-4">
+          <FormMessagesProvider>
+            <EventButtonForm
+              eventId={event.id}
+              initial={{
+                ctaMode: event.ctaMode,
+                ctaUrl: event.ctaUrl,
+                contactEmail: event.contactEmail,
+                contactPhone: event.contactPhone,
+              }}
+              labels={buttonLabels}
+            />
+          </FormMessagesProvider>
           <Card className="gap-2 p-3 lg:p-4">
             <h2 className="text-body font-bold">{t("organizer")}</h2>
             {organizer ? (

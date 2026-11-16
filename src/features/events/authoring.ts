@@ -13,6 +13,7 @@ import { AppError } from "@/lib/errors/app-error";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
 import type { BuiltDay } from "./lib/days";
+import { generateEventSlug, resolveEventSlug } from "./lib/slug";
 import type { SubmissionCandidate } from "./lib/submission";
 
 /** New drafts (created or duplicated) are limited per organizer and hour. */
@@ -64,6 +65,7 @@ export async function lockEvent(tx: Transaction, eventId: string) {
       registrationOpensAt: events.registrationOpensAt,
       registrationClosesAt: events.registrationClosesAt,
       coverPublicId: events.coverPublicId,
+      ctaMode: events.ctaMode,
     })
     .from(events)
     .where(eq(events.id, eventId))
@@ -169,4 +171,11 @@ export async function loadCandidate(tx: Transaction, eventId: string) {
     listDays(tx, eventId),
   ]);
   return { ...event, translations, days } satisfies SubmissionCandidate;
+}
+
+/** The address follows the title until the first publication, then never changes. */
+export function submissionSlug(event: LockedEvent, title: string) {
+  const suffix = event.slug.split("-").at(-1) ?? "";
+  const current = /^[a-z0-9]{6,12}$/.test(suffix) && generateEventSlug(title, suffix);
+  return current === event.slug ? event.slug : resolveEventSlug(event, title, slugSuffix());
 }

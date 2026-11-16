@@ -8,12 +8,13 @@ handler calls `requireAdmin()` itself: the layout is not the boundary.
 
 ## What is built
 
-| Section                                                                           | Route                                         | Status  |
-| --------------------------------------------------------------------------------- | --------------------------------------------- | ------- |
-| Overview (queue counts)                                                           | `/admin`                                      | Built   |
-| Organizer verification                                                            | `/admin/organizers`, `/admin/organizers/[id]` | Built   |
-| Event moderation                                                                  | `/admin/moderation`, `/admin/moderation/[id]` | Built   |
-| Claims, options, support, taxonomy, accounts, data requests, templates, audit log | —                                             | Planned |
+| Section                                                                   | Route                                                                            | Status  |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------- |
+| Overview (queue counts)                                                   | `/admin`                                                                         | Built   |
+| Organizer verification                                                    | `/admin/organizers`, `/admin/organizers/[id]`                                    | Built   |
+| Event moderation                                                          | `/admin/moderation`, `/admin/moderation/[id]`                                    | Built   |
+| Added events (no registered organizer) and their claims                   | `/admin/events`, `/admin/events/new`, `/admin/events/[id]`, `/admin/claims/[id]` | Built   |
+| Options, support, taxonomy, accounts, data requests, templates, audit log | —                                                                                | Planned |
 
 The sidebar lists built sections only; each later section adds its entry in
 `src/app/[locale]/admin/layout.tsx` when it exists. The sidebar is wrapped in
@@ -45,8 +46,9 @@ The daily cron step `admin-summary` (`src/lib/admin/daily-summary.ts`) queues th
 `ADMIN.summaryMaxRecipients`), only when some queue has work. The dedupe key holds the
 UTC day, so it is sent at most once a day per administrator.
 
-Queues: `organizers` (pending applications) and `moderation` (submitted events plus
-published events whose date or venue changed). A queue whose console page is not built
+Queues: `organizers` (pending applications), `moderation` (submitted events plus
+published events whose date or venue changed) and `claims` (pending claims of added
+events; its page is `/admin/events`, whose "Claims to review" tab lists them). A queue whose console page is not built
 yet has `path: null`: the overview shows its count without a link and the email links
 to `/admin`.
 
@@ -103,6 +105,51 @@ quality; the review page says so.
   cached second request, organizer share panel; return journey with the reason in
   Arabic and resubmission).
 
+## Added events and claims
+
+Administrators seed the catalogue with events that have no registered organizer, and
+hand them over when the real organizer claims them.
+
+- **List** `/admin/events` (`src/features/events/seeded-queries.ts`): every event with a
+  source line (added by the team, claimed or not), newest first, with its source, main
+  button, claim state and registration count. Tabs: All, Claims to review, Unclaimed,
+  Claimed. A row opens the oldest pending claim, else the editor (unclaimed) or the
+  moderation review (claimed).
+- **Add** `/admin/events/new`: the organizer's create form (language, title, dates) plus
+  the required source (label, optional link) and the optional unregistered organizer's
+  name and website. It goes through `saveEventDraftAction` with step `create_seeded`
+  (guard `requireAdmin`) and writes `event.seeded` to the audit log.
+- **Edit** `/admin/events/[id]?step=`: the same seven-step editor (`EventEditor` with
+  `area="admin"`; step links come from `editor-paths.ts`). `requireEventAccess(manage)`
+  lets administrators manage organizer-less events only. Its review step adds two panels:
+  source and organizer (`saveSeededDetailsAction`) and the main button, and publishes
+  directly (`publishSeededEventAction`: draft → published once complete, audited
+  `event.published`, no moderation queue). Date or venue changes by an administrator are
+  audited but do not request a re-check. Once claimed, the address redirects to the
+  moderation review.
+- **Main button of any event** (`setEventButtonAction`, `requireAdmin`): Register on the
+  platform / Visit the website (https address required) / Contact the organizer (email or
+  phone required, stored on the event) / No button. Values another mode used are
+  cleared. Each change writes `event.button_changed` with `from`/`to` modes. The panel is
+  on the added event's review step and on every moderation review.
+- **Claim review** `/admin/claims/[id]` (`src/features/claims/review-queries.ts`): the
+  event, the claiming organizer and their verification status (with a link to it), the
+  message, the evidence link, the registration count and the history. Decisions
+  (`decideClaimAction`): refuse with a reason (`claim.rejected`, email `claim-rejected`),
+  or approve — only for a verified organizer and an event still without one. Approval is
+  one transaction: the event gets the organizer, keeps its source line, switches to
+  "register" only if the administrator ticks it, other pending claims on the event are
+  refused (`claim.superseded`, email without a reason), and `claim.approved` plus
+  `event.claimed` (new organizer, button `from`/`to`) are written; `claim-approved` goes
+  to the organizer. The organizer and event cache tags are refreshed after commit.
+- **Evidence** `/api/claim-evidence/[id]`: administrators only, each view audited
+  (`claim_evidence.viewed`), then a redirect to a five-minute signed link, like
+  organizer documents.
+- **Registrations of an added event** with the register button are collected by the
+  platform until the event is claimed. Administrators see their number only (list and
+  claim review), never the registrants; after the transfer the organizer reads them
+  like any of their events.
+
 ## Organizer verification
 
 - **Queue** `/admin/organizers`: tabs Pending (default), Verified, Refused, Suspended with
@@ -141,6 +188,16 @@ documents of organizers rejected more than `RETENTION.rejectedOrganizerDocuments
 whose deletion fails is removed later by the orphan cleanup.
 
 ## Tests
+
+- Added events and claims: `tests/integration/seeded-events.test.ts` (only administrators
+  add, edit or publish organizer-less events and change any button; source required;
+  button rules and audit from → to; direct publication) and
+  `tests/integration/event-claims.test.ts` (claims refused on non-added, claimed or
+  unpublished events, one pending claim per organizer; atomic transfer that refuses
+  competing claims and audits the former state; `requireEventAccess` before and after;
+  evidence audit). Browser: `tests/e2e/seeded-events.spec.ts` (an added event with
+  "Visit the website" → public source and button → organizer claims → administrator
+  transfers → organizer manages it; Arabic at 360 px).
 
 - Integration: `tests/integration/admin-organizers.test.ts` (refusals for every read,
   decision and the document route; atomic decisions; reasons; `INVALID_TRANSITION`;

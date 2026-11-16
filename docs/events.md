@@ -1,12 +1,12 @@
 # Events and organizers
 
-Status: **Built foundation and public catalogue**. Tables, pure rules, private queries, development fixtures, the home page, the public calendar (filters, "For you"), event pages and public organizer pages exist. Organizer applications, authoring and moderation are built; registrations, the claim flow and the sponsor form remain planned.
+Status: **Built foundation and public catalogue**. Tables, pure rules, private queries, development fixtures, the home page, the public calendar (filters, "For you"), event pages and public organizer pages exist. Organizer applications, authoring, moderation, events added by administrators and their claims are built; registrations and the sponsor form remain planned.
 
 ## Database contract
 
 `organizers` has one owner per user, a unique stable slug, public contact fields and a review status. Owner and reviewer reference accounts. An organizer is active only when approved.
 
-`events` stores source/ownership, taxonomy, venue and timezone, dates, entry type, capacity/count, registration window, call to action, sponsor contacts and publication metadata. Paid entry requires positive capacity; counts cannot be negative or exceed capacity. End must not precede start. Registration closing cannot follow the end; opening cannot follow closing (or the event start when closing is omitted). External-link buttons require a nonblank URL. An event without an organizer needs a nonblank source label.
+`events` stores source/ownership, taxonomy, venue and timezone, dates, entry type, capacity/count, registration window, call to action, sponsor contacts and publication metadata. Paid entry requires positive capacity; counts cannot be negative or exceed capacity. End must not precede start. Registration closing cannot follow the end; opening cannot follow closing (or the event start when closing is omitted). External-link buttons require a nonblank URL. An event without an organizer needs a nonblank source label, and its contact button needs its own `contact_email` or `contact_phone` (an organizer's event falls back to the organizer's contact). `organizer_name` and `organizer_website_url` name an added event's unregistered organizer.
 
 `event_translations` has one nonblank title per event/locale (fr/ar/en), optional text and a JSON programme array. `event_days` has one entry per event/local date, with ordered UTC start/end instants. Foreign keys are indexed, directly or as the leading columns of unique/composite indexes. Event indexes support owner/status and taxonomy/date reads. References restrict deletion except child translations/days, which cascade with the event. `card_template_id` is reserved and indexed; its foreign key will be added with the card-template table.
 
@@ -277,3 +277,35 @@ submits it for moderation.
   (the `uqr` encoder, black on white with a four-module quiet zone) and downloadable as an
   SVG file to print. In preview mode the call-to-action bar stays in the page flow instead
   of floating over the editor.
+
+## Added events and claims (Built)
+
+Administrators add events that have no registered organizer (see
+[administrator console](admin.md#added-events-and-claims)); the source line marks them.
+
+- **Public page**: an event without organizer states its source ("added by HEC from …",
+  with the source link), names its unregistered organizer when known, and, while
+  published and not past, offers "Is this your event? Claim it" with the organizer's
+  website. The contact button uses the event's own contact first. Once claimed, the page
+  shows the organizer as usual; the source stays in the database as history.
+- **Claim page** `/[locale]/claim?event=<slug>` (fr `/revendiquer`, account area; a query
+  rather than a route parameter keeps the account shell prerenderable;
+  completed profile required): event summary, then by state — the claim form (organization,
+  message, optional private evidence through `DocumentUploader`), "claim pending", "apply
+  first" (link to `/become-organizer?claim=<slug>`, whose form then returns here), a
+  suspended account, or "can no longer be claimed".
+- **Rules** (`src/features/claims/lib/rules.ts`): `claimRefusal` (published, organizer-less
+  event; organizer approved or pending; one pending claim) and `approvalRefusal` (pending
+  claim, event still unclaimed, organizer approved).
+- **Action** `submitClaimAction` (`requireUser`, completed profile, 10 claims per user per
+  hour, `verifyUpload` of the evidence): locks the event and the organizer, inserts the
+  claim (the partial unique index `event_claims_pending_unique` backs the one-pending
+  rule), audits `claim.submitted` and queues `claim-received` in one transaction.
+- **Table** `event_claims`: event, organizer, message, optional evidence (public ID +
+  format, both or neither), status pending/approved/rejected, submitter, decider, reason,
+  decision time (set exactly when not pending). At most one approved claim per event.
+  Evidence lives in the private document folder and is registered with the orphan
+  cleanup.
+- **After the transfer** the organizer manages the event exactly like one they created
+  (`requireEventAccess` follows `events.organizer_id`), including its future
+  registrations; administrators no longer edit it as an added event.

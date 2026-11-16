@@ -184,7 +184,11 @@ event authoring is built (step editor with autosave, review with a preview of th
 public page, submission, withdrawal, cancellation, duplication; see "Event authoring" in
 events.md), and so is moderation (`/admin/moderation`: publish, return, confirm a
 re-check, unpublish, cancel; each decision audited in its transaction and followed by
-tag invalidation of every public view of the event; see admin.md). Organizer applications are built: one organizer per user,
+tag invalidation of every public view of the event; see admin.md). Events added by
+administrators (no registered organizer, a stated source, any of four main-button modes)
+and their claims are built: `src/features/claims` holds the claim rules, the claim
+action and the review; approving a claim transfers the event in one audited
+transaction. Organizer applications are built: one organizer per user,
 supporting documents in `organizer_documents` (authenticated Cloudinary assets), a
 status page in the account, and a workspace whose pages render only for an approved owner.
 

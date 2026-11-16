@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm";
 
 import type { Database } from "@/db";
+import { eventClaims } from "@/db/schema/claims";
 import { events } from "@/db/schema/events";
 import { organizerDocuments, organizers } from "@/db/schema/organizers";
 
@@ -28,13 +29,21 @@ const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Pro
         .from(organizers)
         .where(inArray(organizers.logoPublicId, ids))
     ).flatMap((row) => (row.id ? [row.id] : [])),
-  private_document: async (db, ids) =>
-    (
+  // Organizer supporting documents and claim evidence share the private folder.
+  private_document: async (db, ids) => [
+    ...(
       await db
         .select({ id: organizerDocuments.assetPublicId })
         .from(organizerDocuments)
         .where(inArray(organizerDocuments.assetPublicId, ids))
     ).map((row) => row.id),
+    ...(
+      await db
+        .select({ id: eventClaims.evidencePublicId })
+        .from(eventClaims)
+        .where(inArray(eventClaims.evidencePublicId, ids))
+    ).flatMap((row) => (row.id ? [row.id] : [])),
+  ],
 };
 
 type Deps = {

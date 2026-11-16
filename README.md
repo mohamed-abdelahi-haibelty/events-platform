@@ -68,6 +68,14 @@ else. The repository and deployment keep the technical name `events-platform`.
 > (link and share buttons) or return (reason). Organizers see the reason and, once
 > published, a share panel with WhatsApp and a printable QR code (see
 > [administrator console](docs/admin.md#event-moderation)).
+> Events without a registered organizer are built: administrators add them at
+> `/admin/events` with their source (shown on the public page), set the main button of
+> any event (register, visit the website, contact the organizer, none; each change
+> audited) and publish them directly. The real organizer claims the event from its page
+> (message and optional private evidence; someone without an organizer account applies
+> first), and an administrator transfers it in one audited transaction that refuses the
+> other claims and emails everyone (see
+> [administrator console](docs/admin.md#added-events-and-claims)).
 > This README is kept up to date as features land.
 
 ## Documentation

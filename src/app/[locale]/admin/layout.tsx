@@ -1,13 +1,19 @@
 import { Suspense } from "react";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
-import { LayoutGridIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
+import { CalendarPlusIcon, LayoutGridIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { MainContent } from "@/components/shell/main-content";
 import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
 
-type SidebarLabels = { admin: string; dashboard: string; organizers: string; moderation: string };
+type SidebarLabels = {
+  admin: string;
+  dashboard: string;
+  organizers: string;
+  moderation: string;
+  events: string;
+};
 
 // Only built sections are listed; later queues add their entry when they exist.
 function AdminSidebar({
@@ -29,6 +35,7 @@ function AdminSidebar({
           label: labels.moderation,
           icon: <ShieldCheckIcon aria-hidden />,
         },
+        { href: "/admin/events", label: labels.events, icon: <CalendarPlusIcon aria-hidden /> },
       ]}
       withoutCurrent={withoutCurrent}
       className="lg:w-65 lg:shrink-0"
@@ -48,6 +55,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
     dashboard: t("adminDashboard"),
     organizers: t("organizers"),
     moderation: t("moderation"),
+    events: t("adminEvents"),
   };
 
   return (

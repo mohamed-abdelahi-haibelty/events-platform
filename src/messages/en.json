@@ -45,7 +45,8 @@
     "menuLabel": "Menu",
     "publishEvent": "Publish your event",
     "settings": "Settings",
-    "myEvents": "My events"
+    "myEvents": "My events",
+    "adminEvents": "Added events"
   },
   "actions": {
     "continue": "Continue",
@@ -80,7 +81,8 @@
     "dateOrder": "The end must come after the start.",
     "tooManyDays": "An event lasts at most 100 days.",
     "dayHours": "Choose hours within the event, with the end after the start.",
-    "paidCapacity": "Required for paid entry."
+    "paidCapacity": "Required for paid entry.",
+    "contactRequired": "Enter an email or a phone number."
   },
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
@@ -116,7 +118,10 @@
     "EVENT_INCOMPLETE": "Some information is missing: complete the steps shown before sending.",
     "CONFIRMATION_REQUIRED": "Confirm the change of date or venue to save it.",
     "CAPACITY_BELOW_REGISTERED": "Capacity cannot be lower than the number of registrants.",
-    "REGISTRATION_WINDOW_CONFLICT": "Registration must close at the latest when the event ends."
+    "REGISTRATION_WINDOW_CONFLICT": "Registration must close at the latest when the event ends.",
+    "EVENT_NOT_CLAIMABLE": "This event cannot be claimed, or no longer.",
+    "CLAIM_PENDING": "You already have a pending claim for this event.",
+    "ORGANIZER_REQUIRED": "Create your organizer profile first to claim an event."
   },
   "pages": {
     "about": {
@@ -291,6 +296,37 @@
       "next": "Correct the event and send it again: it will be checked again.",
       "action": "Correct the event",
       "reason": "You are receiving this email because you sent this event to {appName}."
+    },
+    "claimReceived": {
+      "subject": "Claim received: {title}",
+      "label": "Event claim",
+      "preview": "The {appName} team is checking your link with this event.",
+      "title": "Claim received",
+      "intro": "Thank you! The team is checking {name}'s claim of \"{title}\".",
+      "next": "You will get an email as soon as it is reviewed. Once accepted, you manage the event from your organizer workspace.",
+      "nextPendingOrganizer": "Your organizer account must be verified first: the claim is reviewed next, and you will get an email.",
+      "action": "Follow my organizer account",
+      "reason": "You are receiving this email because you claimed an event on {appName}."
+    },
+    "claimApproved": {
+      "subject": "Claim accepted: {title}",
+      "label": "Event claim",
+      "preview": "You now manage this event on {appName}.",
+      "title": "Claim accepted",
+      "intro": "Good news! \"{title}\" is now in your organizer workspace: you manage it like your other events.",
+      "action": "Manage the event",
+      "reason": "You are receiving this email because you claimed an event on {appName}."
+    },
+    "claimRejected": {
+      "subject": "Claim not accepted: {title}",
+      "label": "Event claim",
+      "preview": "The {appName} team explains why.",
+      "title": "Claim refused",
+      "intro": "The team reviewed your claim of \"{title}\" and cannot accept it.",
+      "reasonTitle": "Reason",
+      "superseded": "The event was entrusted to another organizer whose link with it was verified.",
+      "next": "If you think this is a mistake, write to us through the Contact page.",
+      "reason": "You are receiving this email because you claimed an event on {appName}."
     }
   },
   "auth": {
@@ -680,7 +716,8 @@
     },
     "queues": {
       "organizers": "Organizers to verify",
-      "moderation": "Events to moderate"
+      "moderation": "Events to moderate",
+      "claims": "Claims to review"
     },
     "status": {
       "pending": "Pending",
@@ -841,6 +878,9 @@
       "duplicated": "Created by duplication",
       "datesChanged": "Date changed",
       "venueChanged": "Venue changed",
+      "seeded": "Added by the team",
+      "buttonChanged": "Main button changed",
+      "claimed": "Claimed by the organizer",
       "other": "Action recorded"
     }
   },
@@ -1059,6 +1099,157 @@
       "qrLabel": "QR code of the event link",
       "qrCaption": "To print: it opens the public page.",
       "download": "Download the QR code"
+    }
+  },
+  "seededEvents": {
+    "source": {
+      "title": "Source and organizer",
+      "sourceLabel": "Source",
+      "sourceLabelHint": "Shown on the page: \"official poster\", \"press release\"…",
+      "sourceUrl": "Link to the source",
+      "organizerName": "Organizer name",
+      "organizerNameHint": "If they have no account, this name is shown until the event is claimed.",
+      "organizerWebsiteUrl": "Organizer website",
+      "save": "Save the source",
+      "saving": "Saving…",
+      "saved": "Source saved."
+    },
+    "button": {
+      "title": "Main button",
+      "hint": "What the public page's button does.",
+      "modes": {
+        "register": "Register on the platform",
+        "external_link": "Visit the website",
+        "contact": "Contact the organizer",
+        "none": "No button"
+      },
+      "modeHints": {
+        "register": "Registrations are collected here.",
+        "external_link": "Opens a website (tickets, external registration).",
+        "contact": "Shows an email or a phone number.",
+        "none": "The page only informs."
+      },
+      "ctaUrl": "Website address",
+      "contactEmail": "Contact email",
+      "contactPhone": "Contact phone",
+      "contactHint": "At least one of the two.",
+      "save": "Save the button",
+      "saving": "Saving…",
+      "saved": "Button saved.",
+      "seededRegisterNote": "Until the event is claimed, the team handles registrations and only sees how many there are."
+    },
+    "publish": {
+      "button": "Publish the event",
+      "pending": "Publishing…",
+      "note": "Published directly, without moderation. The action is logged.",
+      "blocked": "Complete the missing elements to publish."
+    },
+    "editor": {
+      "backToList": "Back to added events",
+      "draftBanner": "Draft: saved automatically. Publish it once it is complete."
+    },
+    "list": {
+      "title": "Events added by HEC",
+      "intro": "To seed the catalogue; each page states its source and can be claimed.",
+      "add": "Add an event",
+      "caption": "Events added by the team",
+      "columns": {
+        "event": "Event",
+        "source": "Source",
+        "button": "Public button",
+        "claim": "Claim",
+        "registered": "Registered"
+      },
+      "claim": {
+        "unclaimed": "Unclaimed",
+        "pending": "Pending",
+        "claimed": "Claimed"
+      },
+      "empty": "No added events yet.",
+      "first": "First page",
+      "next": "Next page",
+      "tabs": {
+        "all": "All",
+        "pending": "Claims to review",
+        "unclaimed": "Unclaimed",
+        "claimed": "Claimed"
+      },
+      "filters": "Filter by claim"
+    },
+    "new": {
+      "title": "Add an event",
+      "note": "No registered organizer: the page states its source and can be claimed later."
+    }
+  },
+  "claims": {
+    "page": {
+      "metaTitle": "Claim an event",
+      "title": "Claim this event",
+      "subtitle": "Added by the HEC team",
+      "verify": "Once verified, you manage the event and see the registrants who agreed to share their details.",
+      "organization": "Organization",
+      "organizerStatus": {
+        "approved": "verified",
+        "pending": "awaiting verification"
+      },
+      "pendingOrganizerNote": "Your organizer account is being verified: the claim is reviewed once your account is approved.",
+      "message": "Your link with the event",
+      "messageHint": "Explain who you are for this event (organizer, producer, venue…).",
+      "evidence": "Supporting document (optional)",
+      "evidenceHint": "Contract, official letter, screenshot of the ticketing page… Image or PDF, visible to the team only.",
+      "submit": "Send the claim",
+      "sending": "Sending…",
+      "pendingTitle": "Claim pending",
+      "pendingText": "You claimed this event on {date}. The team is reviewing it.",
+      "applyTitle": "Create your organizer profile first",
+      "applyText": "Claiming an event needs an organizer account. Fill in your application: you will come back here to claim the event, which is reviewed with your account.",
+      "applyAction": "Become an organizer",
+      "suspendedText": "Your organizer account is suspended: you cannot claim an event.",
+      "closedTitle": "This event can no longer be claimed",
+      "closedText": "It already has an organizer, or is no longer published.",
+      "back": "Back to the event"
+    },
+    "review": {
+      "title": "Claim",
+      "back": "Back to claims",
+      "statuses": {
+        "pending": "Pending",
+        "approved": "Accepted",
+        "rejected": "Refused"
+      },
+      "requestedBy": "Requested by {name} · {status}",
+      "evidence": "Attached document",
+      "openEvidence": "Open",
+      "newTab": "(new tab)",
+      "noEvidence": "No document attached.",
+      "reasonGiven": "Reason given to the organizer",
+      "decision": "Decision",
+      "transferNote": "{count, plural, =0 {By transferring, the organizer manages the event like the ones they created.} one {By transferring, the organizer manages the event and sees the # registrant who agreed to share their details.} other {By transferring, the organizer manages the event and sees the # registrants who agreed to share their details.}}",
+      "organizerFirst": "This organizer's account is not verified: verify it first, an event is only transferred to a verified organizer.",
+      "alreadyClaimed": "This event already has an organizer: the claim can only be refused.",
+      "othersRefused": "{count, plural, one {The other pending claim on this event will be refused.} other {The # other pending claims on this event will be refused.}}",
+      "switchToRegister": "Switch the button to \"Register on the platform\"",
+      "switchHint": "Otherwise the current button stays; the organizer can ask to change it.",
+      "reason": "Reason (required to refuse)",
+      "reasonPlaceholder": "E.g. No verifiable link with the event.",
+      "approve": "Transfer the event",
+      "reject": "Refuse",
+      "pending": "Saving…",
+      "done": "Decision saved.",
+      "organizer": "Organizer",
+      "openOrganizer": "See the verification",
+      "publicPage": "See the public page",
+      "history": "History",
+      "historyEmpty": "No recorded action.",
+      "unknownActor": "Deleted account"
+    },
+    "audit": {
+      "submitted": "Claim sent",
+      "approved": "Accepted, event transferred",
+      "rejected": "Refused",
+      "superseded": "Refused: event entrusted to another organizer",
+      "evidenceViewed": "Document viewed",
+      "other": "Recorded action"
     }
   }
 }

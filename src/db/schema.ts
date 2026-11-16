@@ -10,10 +10,12 @@ import * as interests from "./schema/user-interests";
 
 import * as organizers from "./schema/organizers";
 import * as events from "./schema/events";
+import * as claims from "./schema/claims";
 
 export const schema = {
   ...organizers,
   ...events,
+  ...claims,
   ...rateLimits,
   ...audit,
   ...appMeta,

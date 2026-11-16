@@ -45,7 +45,8 @@
     "menuLabel": "Menu",
     "publishEvent": "Publier votre événement",
     "settings": "Paramètres",
-    "myEvents": "Mes événements"
+    "myEvents": "Mes événements",
+    "adminEvents": "Événements ajoutés"
   },
   "actions": {
     "continue": "Continuer",
@@ -80,7 +81,8 @@
     "dateOrder": "La fin doit venir après le début.",
     "tooManyDays": "Un événement dure au plus 100 jours.",
     "dayHours": "Choisissez des horaires compris dans l'événement, la fin après le début.",
-    "paidCapacity": "Obligatoire pour une entrée payante."
+    "paidCapacity": "Obligatoire pour une entrée payante.",
+    "contactRequired": "Indiquez un e-mail ou un téléphone."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -116,7 +118,10 @@
     "EVENT_INCOMPLETE": "Il manque des informations : complétez les étapes indiquées avant d'envoyer.",
     "CONFIRMATION_REQUIRED": "Confirmez le changement de date ou de lieu pour l'enregistrer.",
     "CAPACITY_BELOW_REGISTERED": "La capacité ne peut pas être inférieure au nombre d'inscrits.",
-    "REGISTRATION_WINDOW_CONFLICT": "La période d'inscription doit se terminer au plus tard à la fin de l'événement."
+    "REGISTRATION_WINDOW_CONFLICT": "La période d'inscription doit se terminer au plus tard à la fin de l'événement.",
+    "EVENT_NOT_CLAIMABLE": "Cette fiche ne peut pas ou plus être revendiquée.",
+    "CLAIM_PENDING": "Vous avez déjà une revendication en cours pour cette fiche.",
+    "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche."
   },
   "pages": {
     "about": {
@@ -291,6 +296,37 @@
       "next": "Corrigez la fiche puis renvoyez-la : elle sera vérifiée à nouveau.",
       "action": "Corriger l'événement",
       "reason": "Vous recevez cet email car vous avez envoyé cet événement sur {appName}."
+    },
+    "claimReceived": {
+      "subject": "Revendication reçue : {title}",
+      "label": "Revendication de fiche",
+      "preview": "L'équipe {appName} vérifie votre lien avec cet événement.",
+      "title": "Revendication reçue",
+      "intro": "Merci ! L'équipe vérifie la revendication de « {title} » par {name}.",
+      "next": "Vous recevrez un email dès qu'elle est examinée. Une fois acceptée, vous gérez la fiche depuis votre espace organisateur.",
+      "nextPendingOrganizer": "Votre compte organisateur doit d'abord être vérifié : la revendication sera examinée ensuite, et vous recevrez un email.",
+      "action": "Suivre mon compte organisateur",
+      "reason": "Vous recevez cet email car vous avez revendiqué un événement sur {appName}."
+    },
+    "claimApproved": {
+      "subject": "Revendication acceptée : {title}",
+      "label": "Revendication de fiche",
+      "preview": "Vous gérez maintenant cet événement sur {appName}.",
+      "title": "Revendication acceptée",
+      "intro": "Bonne nouvelle ! « {title} » est maintenant dans votre espace organisateur : vous le gérez comme vos autres événements.",
+      "action": "Gérer l'événement",
+      "reason": "Vous recevez cet email car vous avez revendiqué un événement sur {appName}."
+    },
+    "claimRejected": {
+      "subject": "Revendication non acceptée : {title}",
+      "label": "Revendication de fiche",
+      "preview": "L'équipe {appName} vous explique pourquoi.",
+      "title": "Revendication refusée",
+      "intro": "L'équipe a examiné votre revendication de « {title} » et ne peut pas l'accepter.",
+      "reasonTitle": "Motif",
+      "superseded": "La fiche a été confiée à un autre organisateur, dont le lien avec l'événement a été vérifié.",
+      "next": "Si vous pensez qu'il s'agit d'une erreur, répondez via la page Contact.",
+      "reason": "Vous recevez cet email car vous avez revendiqué un événement sur {appName}."
     }
   },
   "auth": {
@@ -680,7 +716,8 @@
     },
     "queues": {
       "organizers": "Organisateurs à vérifier",
-      "moderation": "Événements à modérer"
+      "moderation": "Événements à modérer",
+      "claims": "Revendications à examiner"
     },
     "status": {
       "pending": "En attente",
@@ -841,6 +878,9 @@
       "duplicated": "Créé par duplication",
       "datesChanged": "Date modifiée",
       "venueChanged": "Lieu modifié",
+      "seeded": "Ajouté par l'équipe",
+      "buttonChanged": "Bouton principal modifié",
+      "claimed": "Revendiqué par l'organisateur",
       "other": "Action enregistrée"
     }
   },
@@ -1059,6 +1099,157 @@
       "qrLabel": "QR code du lien de l'événement",
       "qrCaption": "À imprimer : il ouvre la fiche publique.",
       "download": "Télécharger le QR code"
+    }
+  },
+  "seededEvents": {
+    "source": {
+      "title": "Source et organisateur",
+      "sourceLabel": "Source",
+      "sourceLabelHint": "Affichée sur la fiche : « affiche officielle », « communiqué de presse »…",
+      "sourceUrl": "Lien vers la source",
+      "organizerName": "Nom de l'organisateur",
+      "organizerNameHint": "S'il n'a pas de compte, ce nom est affiché jusqu'à la revendication.",
+      "organizerWebsiteUrl": "Site de l'organisateur",
+      "save": "Enregistrer la source",
+      "saving": "Enregistrement…",
+      "saved": "Source enregistrée."
+    },
+    "button": {
+      "title": "Bouton principal",
+      "hint": "Ce que fait le bouton de la fiche publique.",
+      "modes": {
+        "register": "S'inscrire sur la plateforme",
+        "external_link": "Visiter le site",
+        "contact": "Contacter l'organisateur",
+        "none": "Aucun bouton"
+      },
+      "modeHints": {
+        "register": "Les inscriptions sont recueillies ici.",
+        "external_link": "Ouvre un site (billetterie, inscription externe).",
+        "contact": "Affiche un e-mail ou un téléphone.",
+        "none": "La fiche informe seulement."
+      },
+      "ctaUrl": "Adresse du site",
+      "contactEmail": "E-mail de contact",
+      "contactPhone": "Téléphone de contact",
+      "contactHint": "Au moins l'un des deux.",
+      "save": "Enregistrer le bouton",
+      "saving": "Enregistrement…",
+      "saved": "Bouton enregistré.",
+      "seededRegisterNote": "Tant que la fiche n'est pas revendiquée, l'équipe gère les inscriptions et n'en voit que le nombre."
+    },
+    "publish": {
+      "button": "Publier la fiche",
+      "pending": "Publication…",
+      "note": "Publiée directement, sans passer par la modération. L'action est journalisée.",
+      "blocked": "Complétez les éléments manquants pour publier."
+    },
+    "editor": {
+      "backToList": "Retour aux événements ajoutés",
+      "draftBanner": "Brouillon : enregistré automatiquement. Publiez-le quand il est complet."
+    },
+    "list": {
+      "title": "Événements ajoutés par HEC",
+      "intro": "Pour amorcer le catalogue ; chaque fiche indique sa source et peut être revendiquée.",
+      "add": "Ajouter un événement",
+      "caption": "Événements ajoutés par l'équipe",
+      "columns": {
+        "event": "Événement",
+        "source": "Source",
+        "button": "Bouton public",
+        "claim": "Revendication",
+        "registered": "Inscrits"
+      },
+      "claim": {
+        "unclaimed": "Non revendiqué",
+        "pending": "En cours",
+        "claimed": "Revendiqué"
+      },
+      "empty": "Aucun événement ajouté pour le moment.",
+      "first": "Première page",
+      "next": "Page suivante",
+      "tabs": {
+        "all": "Tous",
+        "pending": "Revendications à examiner",
+        "unclaimed": "Non revendiqués",
+        "claimed": "Revendiqués"
+      },
+      "filters": "Filtrer par revendication"
+    },
+    "new": {
+      "title": "Ajouter un événement",
+      "note": "Sans organisateur inscrit : la fiche indique sa source et pourra être revendiquée."
+    }
+  },
+  "claims": {
+    "page": {
+      "metaTitle": "Revendiquer une fiche",
+      "title": "Revendiquer cette fiche",
+      "subtitle": "Ajoutée par l'équipe HEC",
+      "verify": "Après vérification, vous gérez la fiche et voyez les inscrits qui ont accepté le partage.",
+      "organization": "Organisation",
+      "organizerStatus": {
+        "approved": "vérifiée",
+        "pending": "en attente de vérification"
+      },
+      "pendingOrganizerNote": "Votre compte organisateur est en cours de vérification : la revendication sera examinée une fois votre compte validé.",
+      "message": "Votre lien avec l'événement",
+      "messageHint": "Expliquez qui vous êtes pour cet événement (organisateur, producteur, salle…).",
+      "evidence": "Justificatif (facultatif)",
+      "evidenceHint": "Contrat, courrier officiel, capture de la billetterie… Image ou PDF, visible uniquement par l'équipe.",
+      "submit": "Envoyer la revendication",
+      "sending": "Envoi…",
+      "pendingTitle": "Revendication en cours",
+      "pendingText": "Vous avez revendiqué cette fiche le {date}. L'équipe l'examine.",
+      "applyTitle": "Créez d'abord votre profil d'organisateur",
+      "applyText": "Revendiquer une fiche demande un compte organisateur. Remplissez votre demande : vous reviendrez ici pour revendiquer la fiche, qui sera examinée avec votre compte.",
+      "applyAction": "Devenir organisateur",
+      "suspendedText": "Votre compte organisateur est suspendu : vous ne pouvez pas revendiquer de fiche.",
+      "closedTitle": "Cette fiche ne peut plus être revendiquée",
+      "closedText": "Elle a déjà un organisateur, ou n'est plus publiée.",
+      "back": "Retour à la fiche"
+    },
+    "review": {
+      "title": "Revendication",
+      "back": "Retour aux revendications",
+      "statuses": {
+        "pending": "En cours",
+        "approved": "Acceptée",
+        "rejected": "Refusée"
+      },
+      "requestedBy": "Demandée par {name} · {status}",
+      "evidence": "Justificatif joint",
+      "openEvidence": "Ouvrir",
+      "newTab": "(nouvel onglet)",
+      "noEvidence": "Aucun justificatif joint.",
+      "reasonGiven": "Motif communiqué à l'organisateur",
+      "decision": "Décision",
+      "transferNote": "{count, plural, =0 {En transférant, l'organisateur gère la fiche comme celles qu'il a créées.} one {En transférant, l'organisateur gère la fiche et voit le # inscrit qui a accepté le partage.} other {En transférant, l'organisateur gère la fiche et voit les # inscrits qui ont accepté le partage.}}",
+      "organizerFirst": "Le compte de cet organisateur n'est pas vérifié : vérifiez-le d'abord, la fiche ne peut être transférée qu'à un organisateur vérifié.",
+      "alreadyClaimed": "Cette fiche a déjà un organisateur : la revendication ne peut qu'être refusée.",
+      "othersRefused": "{count, plural, one {L'autre revendication en cours sur cette fiche sera refusée.} other {Les # autres revendications en cours sur cette fiche seront refusées.}}",
+      "switchToRegister": "Passer le bouton à « S'inscrire sur la plateforme »",
+      "switchHint": "Sinon, le bouton actuel est conservé ; l'organisateur pourra demander à le changer.",
+      "reason": "Motif (obligatoire pour refuser)",
+      "reasonPlaceholder": "Ex. Aucun lien vérifiable avec l'événement.",
+      "approve": "Transférer la fiche",
+      "reject": "Refuser",
+      "pending": "Enregistrement…",
+      "done": "Décision enregistrée.",
+      "organizer": "Organisateur",
+      "openOrganizer": "Voir la vérification",
+      "publicPage": "Voir la fiche publique",
+      "history": "Historique",
+      "historyEmpty": "Aucune action enregistrée.",
+      "unknownActor": "Compte supprimé"
+    },
+    "audit": {
+      "submitted": "Revendication envoyée",
+      "approved": "Acceptée, fiche transférée",
+      "rejected": "Refusée",
+      "superseded": "Refusée : fiche confiée à un autre organisateur",
+      "evidenceViewed": "Justificatif consulté",
+      "other": "Action enregistrée"
     }
   }
 }

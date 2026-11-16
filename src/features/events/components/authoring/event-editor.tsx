@@ -1,5 +1,6 @@
 import { ArrowLeftIcon, ClockIcon, ExternalLinkIcon, InfoIcon, XCircleIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -24,7 +25,10 @@ import { previewOf, type PreviewOrganizer as Organizer } from "../../preview";
 import type { getEventForOwner } from "../../queries";
 import type { EditorStep } from "../../schemas";
 import { EventDetail } from "../event-page/event-detail";
+import { PublishSeededButton } from "../seeded/publish-seeded-button";
 import { BasicsStep } from "./basics-step";
+import { EditorAreaProvider } from "./editor-area";
+import { editorHref, type EditorArea } from "./editor-paths";
 import { EventActions } from "./event-actions";
 import { MediaStep, SponsorsStep } from "./media-sponsors-steps";
 import { EVENT_BADGE, eventStatusLabels } from "./own-event-list";
@@ -115,7 +119,9 @@ function dayValues(event: EditorEvent): DayValue[] {
 /**
  * The event editor: one step at a time (or the review). Drafts and rejected events
  * are edited with autosave; a published event's edits are saved on demand; anything
- * else (in review, cancelled, archived) is shown as its preview.
+ * else (in review, cancelled, archived) is shown as its preview. In the admin console
+ * (`area="admin"`) it edits an added event: the review shows the administrator's own
+ * panels (source, main button) and publishes directly.
  */
 export async function EventEditor({
   event,
@@ -123,14 +129,19 @@ export async function EventEditor({
   organizer,
   locale,
   now,
+  area = "organizer",
+  adminPanels,
 }: {
   event: EditorEvent;
   step: EditorStep;
   organizer: Organizer;
   locale: Locale;
   now: Date;
+  area?: EditorArea;
+  adminPanels?: ReactNode;
 }) {
   const t = await getTranslations("eventEditor");
+  const tSeeded = await getTranslations("seededEvents");
   const tLanguages = await getTranslations("languageSwitcher");
   const [status, domains, types, cities] = await Promise.all([
     eventStatusLabels(),
@@ -284,6 +295,7 @@ export async function EventEditor({
       content = (
         <>
           {editable ? <StepNav step="review" eventId={event.id} /> : null}
+          {area === "admin" ? adminPanels : null}
           <section
             aria-labelledby="review-summary"
             className="flex flex-col gap-3 rounded-lg bg-card p-4 lg:p-6"
@@ -298,11 +310,7 @@ export async function EventEditor({
                   return (
                     <li key={label}>
                       <Link
-                        href={{
-                          pathname: "/organizer/events/[id]",
-                          params: { id: event.id },
-                          query: { step: ISSUE_STEP[issue] },
-                        }}
+                        href={editorHref(area, event.id, ISSUE_STEP[issue])}
                         className="flex min-h-11 items-center gap-2 rounded-sm bg-muted px-3 text-small font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       >
                         <XCircleIcon aria-hidden className="size-4.5 shrink-0 text-destructive" />
@@ -317,28 +325,40 @@ export async function EventEditor({
             ) : null}
             {editable ? (
               <Link
-                href={{
-                  pathname: "/organizer/events/[id]",
-                  params: { id: event.id },
-                  query: { step: "sponsors" },
-                }}
+                href={editorHref(area, event.id, "sponsors")}
                 className={cn(buttonVariants({ variant: "secondary" }), "lg:self-start")}
               >
                 <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
                 {t("previous")}
               </Link>
             ) : null}
-            <EventActions
-              eventId={event.id}
-              status={event.status}
-              complete={issues.length === 0}
-              actions={{
-                submit: submitEventAction,
-                withdraw: withdrawSubmissionAction,
-                cancel: cancelEventAction,
-                duplicate: duplicateEventAction,
-              }}
-            />
+            {area === "admin" ? (
+              event.status === "draft" ? (
+                <PublishSeededButton
+                  eventId={event.id}
+                  complete={issues.length === 0}
+                  labels={{
+                    button: tSeeded("publish.button"),
+                    pending: tSeeded("publish.pending"),
+                    note: tSeeded("publish.note"),
+                    blocked: tSeeded("publish.blocked"),
+                    unreachable: t("unreachable"),
+                  }}
+                />
+              ) : null
+            ) : (
+              <EventActions
+                eventId={event.id}
+                status={event.status}
+                complete={issues.length === 0}
+                actions={{
+                  submit: submitEventAction,
+                  withdraw: withdrawSubmissionAction,
+                  cancel: cancelEventAction,
+                  duplicate: duplicateEventAction,
+                }}
+              />
+            )}
           </section>
           {preview ? (
             <section aria-label={t("review.preview")} className="flex flex-col gap-2">
@@ -415,34 +435,36 @@ export async function EventEditor({
     ) : (
       <p className="flex gap-3 rounded-md bg-brand-peach p-4 text-small font-medium">
         <InfoIcon aria-hidden className="size-5 shrink-0" />
-        {t("banner.draft")}
+        {area === "admin" ? tSeeded("editor.draftBanner") : t("banner.draft")}
       </p>
     );
 
   // The review shows the public page, whose title is the page's heading.
   const Heading = shown === "review" ? "p" : "h1";
   return (
-    <div className="flex flex-col gap-3 lg:max-w-3xl">
-      <Link
-        href="/organizer/events"
-        className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
-        aria-label={t("backToList")}
-      >
-        <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
-      </Link>
-      <div className="flex flex-col items-start gap-1.5">
-        <StatusBadge status={EVENT_BADGE[event.status]} label={status[event.status]} />
-        <Heading className="font-display text-h1 wrap-break-word">{title}</Heading>
+    <EditorAreaProvider area={area}>
+      <div className="flex flex-col gap-3 lg:max-w-3xl">
+        <Link
+          href={area === "admin" ? "/admin/events" : "/organizer/events"}
+          className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+          aria-label={area === "admin" ? tSeeded("editor.backToList") : t("backToList")}
+        >
+          <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+        </Link>
+        <div className="flex flex-col items-start gap-1.5">
+          <StatusBadge status={EVENT_BADGE[event.status]} label={status[event.status]} />
+          <Heading className="font-display text-h1 wrap-break-word">{title}</Heading>
+        </div>
+        {banner}
+        {event.status === "published" ? (
+          <SharePanel
+            title={title}
+            canonicalUrl={eventCanonicalUrl(event.slug, locale)}
+            slug={event.slug}
+          />
+        ) : null}
+        {content}
       </div>
-      {banner}
-      {event.status === "published" ? (
-        <SharePanel
-          title={title}
-          canonicalUrl={eventCanonicalUrl(event.slug, locale)}
-          slug={event.slug}
-        />
-      ) : null}
-      {content}
-    </div>
+    </EditorAreaProvider>
   );
 }

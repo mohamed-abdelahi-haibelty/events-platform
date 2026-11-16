@@ -20,9 +20,10 @@ import {
   lockApprovedOrganizer,
   lockEvent,
   slugSuffix,
+  submissionSlug,
   type LockedEvent,
 } from "./authoring";
-import { generateEventSlug, resolveEventSlug } from "./lib/slug";
+import { generateEventSlug } from "./lib/slug";
 import { canTransitionEvent } from "./lib/status";
 import { submissionIssues } from "./lib/submission";
 import { cancelEventSchema, eventIdSchema } from "./schemas";
@@ -41,13 +42,6 @@ async function lockForTransition(
     throw new AppError("INVALID_TRANSITION");
   await lockApprovedOrganizer(tx, organizerId);
   return { ...event, organizerId };
-}
-
-/** The address follows the title until the first publication, then never changes. */
-function submissionSlug(event: LockedEvent, title: string) {
-  const suffix = event.slug.split("-").at(-1) ?? "";
-  const current = /^[a-z0-9]{6,12}$/.test(suffix) && generateEventSlug(title, suffix);
-  return current === event.slug ? event.slug : resolveEventSlug(event, title, slugSuffix());
 }
 
 /** Draft or rejected → submitted, once complete. Not public until an administrator publishes it. */

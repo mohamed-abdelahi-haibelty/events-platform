@@ -1,0 +1,18 @@
+"use client";
+
+import { createContext, use, type ReactNode } from "react";
+
+import type { EditorStep } from "../../schemas";
+import { editorHref, type EditorArea } from "./editor-paths";
+
+const EditorAreaContext = createContext<EditorArea>("organizer");
+
+export function EditorAreaProvider({ area, children }: { area: EditorArea; children: ReactNode }) {
+  return <EditorAreaContext value={area}>{children}</EditorAreaContext>;
+}
+
+/** Step addresses in the workspace the editor was opened from. */
+export function useEditorHref() {
+  const area = use(EditorAreaContext);
+  return (id: string, step: EditorStep) => editorHref(area, id, step);
+}

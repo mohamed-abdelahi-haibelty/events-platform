@@ -7,7 +7,7 @@ import type { Transaction } from "@/db";
 import { events, eventTranslations } from "@/db/schema/events";
 import { trackServer } from "@/lib/analytics/server";
 import { writeAudit } from "@/lib/audit";
-import { requireEventAccess, requireOrganizerAccess } from "@/lib/authz";
+import { requireAdmin, requireEventAccess, requireOrganizerAccess } from "@/lib/authz";
 import { invalidatePublicEvent } from "@/lib/cache/invalidate";
 import { verifyUpload } from "@/lib/cloudinary/server";
 import { EVENT_AUTHORING, LOCALES } from "@/lib/config";
@@ -33,7 +33,7 @@ import { generateEventSlug } from "./lib/slug";
 import { submissionIssues } from "./lib/submission";
 import { eventRange, saveEventDraftSchema, type SaveEventDraftInput } from "./schemas";
 
-type StepInput = Exclude<SaveEventDraftInput, { step: "create" }>;
+type StepInput = Exclude<SaveEventDraftInput, { step: "create" | "create_seeded" }>;
 
 /** Statuses in which the organizer edits the event (published ones with extra rules). */
 const EDITABLE = new Set(["draft", "rejected", "published"]);
@@ -71,6 +71,54 @@ async function createDraft(
     return created.id;
   });
   trackServer((await headers()).get("dnt"), "event_draft_created", { duplicate: false });
+  return ok({ eventId, savedAt: new Date().toISOString() });
+}
+
+/**
+ * An administrator adds an event with no registered organizer: its source is required
+ * from the start (the page states it). The seeding is audited with the draft.
+ */
+async function createSeededDraft(
+  input: Extract<SaveEventDraftInput, { step: "create_seeded" }>,
+  userId: string,
+) {
+  const bounds = eventRange(input);
+  if (!bounds) return fail("VALIDATION_FAILED");
+  const built = buildEventDays(bounds.startsAt, bounds.endsAt, input.timezone, []);
+  if (!built.ok) return fail("VALIDATION_FAILED");
+  const { db } = await import("@/db");
+  const slug = generateEventSlug(input.title, slugSuffix());
+  const eventId = await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(events)
+      .values({
+        slug,
+        organizerId: null,
+        createdBy: userId,
+        status: "draft",
+        contentLocale: input.contentLocale,
+        timezone: input.timezone,
+        sourceLabel: input.sourceLabel,
+        sourceUrl: input.sourceUrl,
+        organizerName: input.organizerName,
+        organizerWebsiteUrl: input.organizerWebsiteUrl,
+        ...bounds,
+      })
+      .returning({ id: events.id });
+    if (!created) throw new Error("Event was not created");
+    await tx
+      .insert(eventTranslations)
+      .values({ eventId: created.id, locale: input.contentLocale, title: input.title });
+    await replaceDays(tx, created.id, built.days);
+    await writeAudit(tx, {
+      actorId: userId,
+      actorRole: "admin",
+      action: "event.seeded",
+      entityType: "event",
+      entityId: created.id,
+    });
+    return created.id;
+  });
   return ok({ eventId, savedAt: new Date().toISOString() });
 }
 
@@ -163,12 +211,13 @@ async function saveSchedule(
     for (const change of changes.sensitive)
       await writeAudit(tx, {
         actorId: userId,
-        actorRole: "user",
+        actorRole: event.organizerId ? "user" : "admin",
         action: change === "dates" ? "event.dates_changed" : "event.venue_changed",
         entityType: "event",
         entityId: event.id,
       });
-    recheck = changes.sensitive.length > 0;
+    // Moderators re-check an organizer's change; an administrator's own edit needs none.
+    recheck = changes.sensitive.length > 0 && event.organizerId !== null;
   }
   await tx
     .update(events)
@@ -249,10 +298,10 @@ async function saveStep(input: StepInput, userId: string) {
   }
   const saved = await db.transaction(async (tx) => {
     const event = await lockEvent(tx, input.eventId);
-    // Events added by the platform (no organizer) are edited from the admin console.
-    if (!event.organizerId) throw new AppError("FORBIDDEN");
     if (!EDITABLE.has(event.status)) throw new AppError("EVENT_NOT_EDITABLE");
-    await lockApprovedOrganizer(tx, event.organizerId);
+    // Events added by the platform (no organizer) are edited by administrators only:
+    // the guard's requireEventAccess allows nobody else.
+    if (event.organizerId) await lockApprovedOrganizer(tx, event.organizerId);
     switch (input.step) {
       case "basics":
         await saveBasics(tx, event, input);
@@ -311,9 +360,13 @@ export const saveEventDraftAction = createSafeAction({
   guard: (input) =>
     input.step === "create"
       ? requireOrganizerAccess(input.organizerId)
-      : requireEventAccess(input.eventId, "manage"),
+      : input.step === "create_seeded"
+        ? requireAdmin()
+        : requireEventAccess(input.eventId, "manage"),
   async handler(input, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
-    return input.step === "create" ? createDraft(input, userId) : saveStep(input, userId);
+    if (input.step === "create") return createDraft(input, userId);
+    if (input.step === "create_seeded") return createSeededDraft(input, userId);
+    return saveStep(input, userId);
   },
 });

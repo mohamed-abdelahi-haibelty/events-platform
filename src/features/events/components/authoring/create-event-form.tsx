@@ -13,22 +13,27 @@ import { EVENT_AUTHORING, LOCALES, type Locale } from "@/lib/config";
 import { useRouter } from "@/lib/i18n/navigation";
 import type { SafeAction } from "@/lib/safe-action";
 
-import { createEventSchema } from "../../schemas";
+import { createEventSchema, createSeededEventSchema } from "../../schemas";
+import { SourceFields, type SourceLabels } from "../seeded/source-fields";
+import { useEditorHref } from "./editor-area";
 import { DateTimeField } from "./editor-fields";
 import type { StepFormApi } from "./step-form";
 
 /**
  * A new event starts with what every event needs: its language, title and dates. The
- * draft exists from then on, and the editor saves each later step automatically.
+ * draft exists from then on, and the editor saves each later step automatically. An
+ * administrator's event without organizer (`organizerId` null) also needs its source.
  */
 export function CreateEventForm({
   organizerId,
+  sourceLabels,
   action,
   defaults,
   timezones,
   languages,
 }: {
-  organizerId: string;
+  organizerId: string | null;
+  sourceLabels?: SourceLabels;
   action: SafeAction<{ eventId: string; savedAt: string }>;
   defaults: { contentLocale: Locale; timezone: string };
   timezones: string[];
@@ -36,15 +41,11 @@ export function CreateEventForm({
 }) {
   const t = useTranslations("eventEditor");
   const router = useRouter();
+  const href = useEditorHref();
   const form = useActionForm({
-    schema: createEventSchema,
+    schema: organizerId ? createEventSchema : createSeededEventSchema,
     action,
-    onSuccess: ({ eventId }) =>
-      router.push({
-        pathname: "/organizer/events/[id]",
-        params: { id: eventId },
-        query: { step: "basics" },
-      }),
+    onSuccess: ({ eventId }) => router.push(href(eventId, "basics")),
   });
   const fields: StepFormApi = {
     controlProps: form.controlProps,
@@ -55,8 +56,14 @@ export function CreateEventForm({
   };
   return (
     <form {...form.formProps} className="flex flex-col gap-4 rounded-lg bg-card p-4 lg:p-6">
-      <input type="hidden" name="step" value="create" />
-      <input type="hidden" name="organizerId" value={organizerId} />
+      {organizerId ? (
+        <>
+          <input type="hidden" name="step" value="create" />
+          <input type="hidden" name="organizerId" value={organizerId} />
+        </>
+      ) : (
+        <input type="hidden" name="step" value="create_seeded" />
+      )}
       <FormField
         form={form}
         name="contentLocale"
@@ -112,6 +119,13 @@ export function CreateEventForm({
           required
         />
       </FormField>
+      {sourceLabels ? (
+        <SourceFields
+          form={form}
+          labels={sourceLabels}
+          initial={{ sourceLabel: "", sourceUrl: "", organizerName: "", organizerWebsiteUrl: "" }}
+        />
+      ) : null}
       <FormAlert message={form.formError} />
       <Button {...form.submitProps} width="full" className="lg:w-auto lg:self-end">
         {form.pending ? t("creating") : t("createDraft")}

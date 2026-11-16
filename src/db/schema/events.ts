@@ -46,6 +46,9 @@ export const events = pgTable(
       .references(() => user.id, { onDelete: "restrict" }),
     sourceLabel: text("source_label"),
     sourceUrl: text("source_url"),
+    /** An event added by the platform: its (unregistered) organizer's name and website. */
+    organizerName: text("organizer_name"),
+    organizerWebsiteUrl: text("organizer_website_url"),
     status: eventStatus("status").notNull().default("draft"),
     moderationReason: text("moderation_reason"),
     /** The language the organizer writes in: its title names the slug and must be complete. */
@@ -78,6 +81,9 @@ export const events = pgTable(
     registrationClosesAt: timestamp("registration_closes_at", { withTimezone: true }),
     ctaMode: eventCtaMode("cta_mode").notNull().default("register"),
     ctaUrl: text("cta_url"),
+    /** "Contact the organizer" button set by an administrator (else the organizer's contact). */
+    contactEmail: text("contact_email"),
+    contactPhone: text("contact_phone"),
     seekingSponsors: boolean("seeking_sponsors").notNull().default(false),
     sponsorContactName: text("sponsor_contact_name"),
     sponsorContactEmail: text("sponsor_contact_email"),
@@ -118,6 +124,11 @@ export const events = pgTable(
     check(
       "events_cta_url_check",
       sql`${t.ctaMode} <> 'external_link' or (${t.ctaUrl} is not null and btrim(${t.ctaUrl}) <> '')`,
+    ),
+    // An organizer's own contact serves events they own; an added event carries its own.
+    check(
+      "events_contact_check",
+      sql`${t.ctaMode} <> 'contact' or ${t.organizerId} is not null or ${t.contactEmail} is not null or ${t.contactPhone} is not null`,
     ),
     check(
       "events_source_check",

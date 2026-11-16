@@ -121,7 +121,11 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
   const cta = getEventCta(
     {
       ...event,
-      contact: { email: organizer?.contactEmail ?? null, phone: organizer?.contactPhone ?? null },
+      // An administrator's contact for the button wins; else the organizer's own.
+      contact:
+        event.contactEmail || event.contactPhone
+          ? { email: event.contactEmail, phone: event.contactPhone }
+          : { email: organizer?.contactEmail ?? null, phone: organizer?.contactPhone ?? null },
     },
     now,
   );
@@ -134,8 +138,12 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
   const location = exportEvent.location;
   const icsHref = `/api/events/${encodeURIComponent(event.slug)}/ics?locale=${locale}`;
   const maps = mapsUrl(event, cityName);
-  // The event's own website (set by its organizer), else the organizer's.
-  const organizerWebsite = httpsUrl(event.websiteUrl ?? organizer?.websiteUrl ?? null);
+  // The event's own website (set by its organizer), else the organizer's (registered or not).
+  const organizerWebsite = httpsUrl(
+    event.websiteUrl ?? organizer?.websiteUrl ?? event.organizerWebsiteUrl ?? null,
+  );
+  // An event added by the platform names its organizer (if known) and states its source.
+  const seeded = event.organizerId === null;
   const sourceUrl = httpsUrl(event.sourceUrl);
   const price = event.entryType === "free" ? t("free") : event.priceText?.trim() || t("paid");
   const secondary = buttonVariants({ variant: "secondary", width: "full" });
@@ -415,9 +423,9 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           <InfoTile
             tone="default"
             icon={<HandshakeIcon aria-hidden />}
-            label={organizer ? t("info.organizer") : t("info.source")}
+            label={organizer || event.organizerName ? t("info.organizer") : t("info.source")}
           >
-            <p>{organizer ? organizer.name : event.sourceLabel}</p>
+            <p>{organizer?.name ?? event.organizerName ?? event.sourceLabel}</p>
           </InfoTile>
         </div>
 
@@ -494,7 +502,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           </Card>
         ) : null}
 
-        {organizer ? null : (
+        {seeded ? (
           <>
             <Card tone="muted" span="full" className="flex-row items-start gap-3 text-small">
               <GlobeIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -507,16 +515,34 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
                 ) : null}
               </p>
             </Card>
-            <Card span="full" className="gap-1.5">
-              <CardTitle className="text-h3">{t("claim.title")}</CardTitle>
-              <p className="text-small text-muted-foreground">{t("claim.text")}</p>
-              {/* The claim flow is built with event claims; until then, the contact page. */}
-              <Link href="/contact" className={cn(LINK, "self-start text-small")}>
-                {t("claim.link")}
-              </Link>
-            </Card>
+            {event.status === "published" && !isPast ? (
+              <Card span="full" className="gap-1.5">
+                <CardTitle className="text-h3">{t("claim.title")}</CardTitle>
+                <p className="text-small text-muted-foreground">{t("claim.text")}</p>
+                <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+                  <Link
+                    href={{ pathname: "/claim", query: { event: event.slug } }}
+                    className={cn(buttonVariants({ variant: "secondary" }), "lg:self-start")}
+                  >
+                    {t("claim.link")}
+                  </Link>
+                  {organizerWebsite ? (
+                    <a
+                      href={organizerWebsite}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cn(LINK, "inline-flex items-center gap-1 text-small")}
+                    >
+                      {t("organizerWebsite")}
+                      <span className="sr-only">{t("newTab")}</span>
+                      <ExternalLinkIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
+                    </a>
+                  ) : null}
+                </div>
+              </Card>
+            ) : null}
           </>
-        )}
+        ) : null}
 
         <div className="lg:hidden">{shareRow}</div>
       </div>

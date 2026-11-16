@@ -72,7 +72,7 @@ const optionalNumber = (schema: z.ZodNumber) =>
     (value) => (value === "" || value === undefined || value === null ? null : Number(value)),
     schema.nullable(),
   );
-const httpsUrl = z
+export const httpsUrl = z
   .union([z.literal(""), z.url({ protocol: /^https$/, hostname: z.regexes.domain }).max(500)])
   .optional()
   .transform((value) => value || null);
@@ -279,29 +279,6 @@ export const sponsorsStepSchema = z.object({
     .transform((value) => value || null),
 });
 
-export const EDITOR_STEPS = [
-  "basics",
-  "schedule",
-  "programme",
-  "registration",
-  "media",
-  "sponsors",
-  "review",
-] as const;
-export type EditorStep = (typeof EDITOR_STEPS)[number];
-
-/** One save of the editor: the first one creates the draft, the others save one step. */
-export const saveEventDraftSchema = z.discriminatedUnion("step", [
-  createEventSchema,
-  basicsStepSchema,
-  scheduleStepSchema,
-  programmeStepSchema,
-  registrationStepSchema,
-  mediaStepSchema,
-  sponsorsStepSchema,
-]);
-export type SaveEventDraftInput = z.infer<typeof saveEventDraftSchema>;
-
 export const eventIdSchema = z.object({ eventId: z.uuid() });
 export const cancelEventSchema = z.object({
   eventId: z.uuid(),
@@ -345,3 +322,50 @@ export const eventDecisionSchema = z.discriminatedUnion("decision", [
   }),
 ]);
 export type EventDecisionInput = z.infer<typeof eventDecisionSchema>;
+
+/* ── Events added by the platform (administrators) ──────────────────────────────── */
+
+const sourceFields = {
+  sourceLabel: z.string().trim().min(1).max(A.sourceLabelMaxLength),
+  sourceUrl: httpsUrl,
+  organizerName: optionalText(A.organizerNameMaxLength),
+  organizerWebsiteUrl: httpsUrl,
+};
+
+/** An administrator's first save of an event with no registered organizer: its source is required. */
+export const createSeededEventSchema = z
+  .object({
+    step: z.literal("create_seeded"),
+    contentLocale: localeSchema,
+    title: z.string().trim().min(1).max(A.titleMaxLength),
+    ...range,
+    ...sourceFields,
+  })
+  .superRefine(checkRange);
+
+/** The source line and the unregistered organizer of an added event. */
+export const seededDetailsSchema = z.object({ eventId: z.uuid(), ...sourceFields });
+
+export const EDITOR_STEPS = [
+  "basics",
+  "schedule",
+  "programme",
+  "registration",
+  "media",
+  "sponsors",
+  "review",
+] as const;
+export type EditorStep = (typeof EDITOR_STEPS)[number];
+
+/** One save of the editor: the first one creates the draft, the others save one step. */
+export const saveEventDraftSchema = z.discriminatedUnion("step", [
+  createEventSchema,
+  createSeededEventSchema,
+  basicsStepSchema,
+  scheduleStepSchema,
+  programmeStepSchema,
+  registrationStepSchema,
+  mediaStepSchema,
+  sponsorsStepSchema,
+]);
+export type SaveEventDraftInput = z.infer<typeof saveEventDraftSchema>;

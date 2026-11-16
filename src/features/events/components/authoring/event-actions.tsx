@@ -22,6 +22,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import type { SafeAction } from "@/lib/safe-action";
 
 import { cancelEventSchema } from "../../schemas";
+import { editorHref } from "./editor-paths";
 
 type Actions = {
   submit: SafeAction<{ eventId: string; status: "submitted" }>;
@@ -168,11 +169,7 @@ export function EventActions({
           disabled={pending}
           onClick={() =>
             run(actions.duplicate, (copy) =>
-              router.push({
-                pathname: "/organizer/events/[id]",
-                params: { id: copy.eventId },
-                query: { step: "basics" },
-              }),
+              router.push(editorHref("organizer", copy.eventId, "basics")),
             )
           }
         >
