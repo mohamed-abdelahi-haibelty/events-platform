@@ -39,7 +39,7 @@ export default async function BecomeOrganizerPage({
   const locale = await getLocale();
   const { claim } = claimSchema.parse(await searchParams);
   const destination = claim
-    ? getPathname({ locale, href: { pathname: "/claim/[slug]", params: { slug: claim } } })
+    ? getPathname({ locale, href: { pathname: "/claim", query: { event: claim } } })
     : getPathname({ locale, href: "/profile/organizer" });
   // Enter the private request before reading reference data; builds have no user database.
   await requireCompletedProfile(
@@ -53,7 +53,7 @@ export default async function BecomeOrganizerPage({
   if (organizer && organizer.status !== "rejected")
     redirect({
       locale,
-      href: claim ? { pathname: "/claim/[slug]", params: { slug: claim } } : "/profile/organizer",
+      href: claim ? { pathname: "/claim", query: { event: claim } } : "/profile/organizer",
     });
   const t = await getTranslations("organizerApplication");
   const [labels, cities, attached] = await Promise.all([

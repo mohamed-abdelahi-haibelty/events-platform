@@ -521,7 +521,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
                 <p className="text-small text-muted-foreground">{t("claim.text")}</p>
                 <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
                   <Link
-                    href={{ pathname: "/claim/[slug]", params: { slug: event.slug } }}
+                    href={{ pathname: "/claim", query: { event: event.slug } }}
                     className={cn(buttonVariants({ variant: "secondary" }), "lg:self-start")}
                   >
                     {t("claim.link")}

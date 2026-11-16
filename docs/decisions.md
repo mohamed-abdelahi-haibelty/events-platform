@@ -696,3 +696,30 @@ Choices that follow from the platform:
 - Suspension and reinstatement send no email: no template is specified for them.
 - Private documents open through a redirect to a five-minute signed link, written to the
   audit log on every view, rather than proxying the file through a function.
+
+## Events without an organizer and their claims (2026-11-16)
+
+- An added event is edited with the organizer's step editor under `/admin/events/[id]`
+  (an `area` switch for links and the review's actions) rather than a second editor;
+  the source and the main button are panels on its review step, and it publishes
+  directly once complete.
+- The main button's contact is stored on the event (`contact_email`, `contact_phone`),
+  because an added event has no organizer record; the database requires it for an
+  organizer-less contact button. An organizer's event still falls back to the
+  organizer's contact.
+- Every button change writes `event.button_changed` with the former and new modes, and
+  a transfer writes `event.claimed` with the new organizer and the button before/after:
+  the audit metadata gained `from`/`to` state codes (codes or ids only, never text).
+- Claim evidence is one optional private file on the claim row, not an organizer
+  document: resubmitting an organizer application replaces that organizer's documents.
+- "Apply now and claim in one path": the claim page sends someone without an organizer
+  account to the application with `?claim=<slug>`; after submitting they return to the
+  claim, which can be sent while the application is pending. Approval of the claim waits
+  until the organizer is verified.
+- Approving a claim refuses the other pending claims on that event (their email says the
+  event was entrusted to another organizer), keeps the source line as history, and keeps
+  the current button unless the administrator ticks "switch to register".
+- The claims queue has no page of its own: it is the "Claims to review" tab of the added
+  events list, as in the approved mockup; each claim has its own review address.
+- An administrator's date or venue change on a published added event is audited but
+  does not ask moderators to re-check it.

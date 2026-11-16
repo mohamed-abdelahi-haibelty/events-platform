@@ -24,19 +24,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), robots: { index: false, follow: false } };
 }
 
-const slugSchema = z.string().trim().min(1).max(200);
+const searchSchema = z.object({ event: z.string().trim().min(1).max(200) });
 
 /**
- * Claim an event added by the platform. Needs a completed profile and an organizer
+ * Claim an event added by the platform (`?event=<slug>`; a query, not a route parameter,
+ * so the account shell stays static). Needs a completed profile and an organizer
  * record: without one, the person applies first and comes back here (one path); a
  * pending application's claim waits for that application's approval.
  */
-export default async function ClaimEventPage({ params }: PageProps<"/[locale]/claim/[slug]">) {
+export default async function ClaimEventPage({ searchParams }: PageProps<"/[locale]/claim">) {
   const locale = (await getLocale()) as Locale;
-  const parsed = slugSchema.safeParse((await params).slug);
+  const parsed = searchSchema.safeParse(await searchParams);
   if (!parsed.success) notFound();
-  const slug = parsed.data;
-  const here = getPathname({ locale, href: { pathname: "/claim/[slug]", params: { slug } } });
+  const slug = parsed.data.event;
+  const here = getPathname({ locale, href: { pathname: "/claim", query: { event: slug } } });
   // Enter the private request first; builds have no user database.
   await requireCompletedProfile(here, locale);
   const page = await getClaimPage(slug, locale);
