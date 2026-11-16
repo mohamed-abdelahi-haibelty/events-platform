@@ -84,8 +84,13 @@ export const serverEnvSchema = z
     CLOUDINARY_API_KEY: optional(z.string().min(1)),
     CLOUDINARY_API_SECRET: optional(z.string().min(1)),
 
-    QR_SIGNING_PRIVATE_KEY: optional(z.string().min(1)),
-    QR_SIGNING_KEY_ID: optional(z.string().min(1)),
+    /** Ed25519 PKCS#8 key, base64url (`scripts/generate-qr-keys.ts`). */
+    QR_SIGNING_PRIVATE_KEY: optional(
+      z.string().regex(/^[A-Za-z0-9_-]{60,128}$/, "must be a base64url PKCS#8 key"),
+    ),
+    QR_SIGNING_KEY_ID: optional(
+      z.string().regex(/^[A-Za-z0-9]{1,16}$/, "must be 1–16 letters or digits"),
+    ),
 
     SENTRY_DSN: optional(httpsOrLocalUrl),
     SENTRY_AUTH_TOKEN: optional(z.string().min(1)),
