@@ -4,6 +4,20 @@ import * as z from "zod/mini";
 import { LOCALES } from "../config";
 import { isTelemetryRoute, type TelemetryRoute } from "../observability/route";
 
+/** Why a registration was refused, as reported to analytics. */
+export const REGISTRATION_FAILURE_CODES = [
+  "EVENT_FULL",
+  "REGISTRATION_NOT_OPEN",
+  "REGISTRATION_CLOSED",
+  "EVENT_CANCELLED",
+  "NOT_FOUND",
+  "PROFILE_INCOMPLETE",
+  "CONFLICT",
+  "VALIDATION_FAILED",
+  "RATE_LIMITED",
+] as const;
+export type RegistrationFailureCode = (typeof REGISTRATION_FAILURE_CODES)[number];
+
 const pageShape = { route: z.custom<TelemetryRoute>(isTelemetryRoute), locale: z.enum(LOCALES) };
 
 /** Only events implemented by the current product belong here; no free-text properties. */
@@ -34,6 +48,10 @@ export const eventSchemas = {
   /** Event authoring: how the draft started and whether it was sent again, nothing typed. */
   event_draft_created: z.strictObject({ duplicate: z.boolean() }),
   event_submitted: z.strictObject({ resubmission: z.boolean() }),
+  /** Registration outcomes: the refusal code only, never the event, answers or person. */
+  registration_completed: z.strictObject({}),
+  registration_failed: z.strictObject({ code: z.enum(REGISTRATION_FAILURE_CODES) }),
+  registration_cancelled: z.strictObject({}),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,

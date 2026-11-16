@@ -110,3 +110,12 @@ it("rejects fractional, negative, oversized and non-finite numbers and long filt
     parseEvent("web_vital", { route: "/", locale: "fr", name: "LCP", value: -1, rating: "good" }),
   ).toBeNull();
 });
+
+it("registration events carry at most a refusal code", () => {
+  expect(parseEvent("registration_completed", {})).not.toBeNull();
+  expect(parseEvent("registration_cancelled", {})).not.toBeNull();
+  expect(parseEvent("registration_failed", { code: "EVENT_FULL" })).not.toBeNull();
+  expect(parseEvent("registration_failed", { code: "UNEXPECTED" })).toBeNull();
+  expect(parseEvent("registration_completed", { eventId: "x" })).toBeNull();
+  expect(parseEvent("registration_failed", { code: "EVENT_FULL", answer: "x" })).toBeNull();
+});
