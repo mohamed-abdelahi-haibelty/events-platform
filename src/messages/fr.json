@@ -45,7 +45,8 @@
     "menuLabel": "Menu",
     "publishEvent": "Publier votre événement",
     "settings": "Paramètres",
-    "myEvents": "Mes événements"
+    "myEvents": "Mes événements",
+    "adminEvents": "Événements ajoutés"
   },
   "actions": {
     "continue": "Continuer",
@@ -80,7 +81,8 @@
     "dateOrder": "La fin doit venir après le début.",
     "tooManyDays": "Un événement dure au plus 100 jours.",
     "dayHours": "Choisissez des horaires compris dans l'événement, la fin après le début.",
-    "paidCapacity": "Obligatoire pour une entrée payante."
+    "paidCapacity": "Obligatoire pour une entrée payante.",
+    "contactRequired": "Indiquez un e-mail ou un téléphone."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -841,6 +843,9 @@
       "duplicated": "Créé par duplication",
       "datesChanged": "Date modifiée",
       "venueChanged": "Lieu modifié",
+      "seeded": "Ajouté par l'équipe",
+      "buttonChanged": "Bouton principal modifié",
+      "claimed": "Revendiqué par l'organisateur",
       "other": "Action enregistrée"
     }
   },
@@ -1059,6 +1064,86 @@
       "qrLabel": "QR code du lien de l'événement",
       "qrCaption": "À imprimer : il ouvre la fiche publique.",
       "download": "Télécharger le QR code"
+    }
+  },
+  "seededEvents": {
+    "source": {
+      "title": "Source et organisateur",
+      "sourceLabel": "Source",
+      "sourceLabelHint": "Affichée sur la fiche : « affiche officielle », « communiqué de presse »…",
+      "sourceUrl": "Lien vers la source",
+      "organizerName": "Nom de l'organisateur",
+      "organizerNameHint": "S'il n'a pas de compte, ce nom est affiché jusqu'à la revendication.",
+      "organizerWebsiteUrl": "Site de l'organisateur",
+      "save": "Enregistrer la source",
+      "saving": "Enregistrement…",
+      "saved": "Source enregistrée."
+    },
+    "button": {
+      "title": "Bouton principal",
+      "hint": "Ce que fait le bouton de la fiche publique.",
+      "modes": {
+        "register": "S'inscrire sur la plateforme",
+        "external_link": "Visiter le site",
+        "contact": "Contacter l'organisateur",
+        "none": "Aucun bouton"
+      },
+      "modeHints": {
+        "register": "Les inscriptions sont recueillies ici.",
+        "external_link": "Ouvre un site (billetterie, inscription externe).",
+        "contact": "Affiche un e-mail ou un téléphone.",
+        "none": "La fiche informe seulement."
+      },
+      "ctaUrl": "Adresse du site",
+      "contactEmail": "E-mail de contact",
+      "contactPhone": "Téléphone de contact",
+      "contactHint": "Au moins l'un des deux.",
+      "save": "Enregistrer le bouton",
+      "saving": "Enregistrement…",
+      "saved": "Bouton enregistré.",
+      "seededRegisterNote": "Tant que la fiche n'est pas revendiquée, l'équipe gère les inscriptions et n'en voit que le nombre."
+    },
+    "publish": {
+      "button": "Publier la fiche",
+      "pending": "Publication…",
+      "note": "Publiée directement, sans passer par la modération. L'action est journalisée.",
+      "blocked": "Complétez les éléments manquants pour publier."
+    },
+    "editor": {
+      "backToList": "Retour aux événements ajoutés",
+      "draftBanner": "Brouillon : enregistré automatiquement. Publiez-le quand il est complet."
+    },
+    "list": {
+      "title": "Événements ajoutés par HEC",
+      "intro": "Pour amorcer le catalogue ; chaque fiche indique sa source et peut être revendiquée.",
+      "add": "Ajouter un événement",
+      "caption": "Événements ajoutés par l'équipe",
+      "columns": {
+        "event": "Événement",
+        "source": "Source",
+        "button": "Bouton public",
+        "claim": "Revendication",
+        "registered": "Inscrits"
+      },
+      "claim": {
+        "unclaimed": "Non revendiqué",
+        "pending": "En cours",
+        "claimed": "Revendiqué"
+      },
+      "empty": "Aucun événement ajouté pour le moment.",
+      "first": "Première page",
+      "next": "Page suivante",
+      "tabs": {
+        "all": "Tous",
+        "pending": "Revendications à examiner",
+        "unclaimed": "Non revendiqués",
+        "claimed": "Revendiqués"
+      },
+      "filters": "Filtrer par revendication"
+    },
+    "new": {
+      "title": "Ajouter un événement",
+      "note": "Sans organisateur inscrit : la fiche indique sa source et pourra être revendiquée."
     }
   }
 }

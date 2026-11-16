@@ -6,6 +6,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import { EDITOR_STEPS, type EditorStep } from "../../schemas";
+import { useEditorHref } from "./editor-area";
 
 /**
  * Progress through the seven steps: bars on phones ("Step 2 of 7 · When and where"),
@@ -22,6 +23,7 @@ export function StepNav({
   onNavigate?: (to: EditorStep) => void;
 }) {
   const t = useTranslations("eventEditor");
+  const href = useEditorHref();
   const labels: Record<EditorStep, string> = {
     basics: t("steps.basics"),
     schedule: t("steps.schedule"),
@@ -69,11 +71,7 @@ export function StepNav({
                 </button>
               ) : (
                 <Link
-                  href={{
-                    pathname: "/organizer/events/[id]",
-                    params: { id: eventId },
-                    query: { step: entry },
-                  }}
+                  href={href(eventId, entry)}
                   aria-current={active ? "step" : undefined}
                   className={className}
                 >

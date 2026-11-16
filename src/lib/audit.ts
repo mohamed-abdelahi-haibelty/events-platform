@@ -3,6 +3,15 @@ import type { Transaction } from "@/db";
 import { auditLog } from "@/db/schema/audit";
 import { ADMIN } from "@/lib/config";
 
+/** A state value recorded before/after a change: a code or an id, never free text. */
+const stateCode = z.union([
+  z.uuid(),
+  z
+    .string()
+    .max(40)
+    .regex(/^[a-z]+(?:_[a-z]+)*$/),
+]);
+
 const entrySchema = z.strictObject({
   actorId: z.uuid().nullable(),
   actorRole: z.enum(["user", "admin", "system"]),
@@ -18,10 +27,13 @@ const entrySchema = z.strictObject({
   // Closed metadata: IDs/counts only, never names, email or input bodies. The one
   // text field is a decision reason (an administrator's refusal or suspension, an
   // organizer's cancellation), which the audit log must show next to the decision.
+  // `from`/`to` are state codes (a button mode, an organizer id) so a change can be undone.
   metadata: z
     .strictObject({
       count: z.number().int().nonnegative().optional(),
       relatedId: z.uuid().optional(),
+      from: stateCode.optional(),
+      to: stateCode.optional(),
       reason: z.string().trim().min(1).max(ADMIN.reasonMaxLength).optional(),
     })
     .default({}),

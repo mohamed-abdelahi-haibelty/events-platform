@@ -154,6 +154,9 @@ export const EVENT_AUTHORING = {
   audienceMaxLength: 300,
   priceTextMaxLength: 100,
   sponsorNameMaxLength: 120,
+  /** An added event's source line ("official poster", "press release"…). */
+  sourceLabelMaxLength: 160,
+  organizerNameMaxLength: 120,
   cancelReasonMinLength: 5,
   cancelReasonMaxLength: 1000,
   maxCapacity: 1_000_000,

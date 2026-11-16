@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import { connection } from "next/server";
+import { z } from "zod";
+
+import { EditorMessagesProvider } from "@/features/events/components/authoring/editor-messages-provider";
+import { EventEditor } from "@/features/events/components/authoring/event-editor";
+import { EventButtonForm } from "@/features/events/components/seeded/event-button-form";
+import { SeededDetailsForm } from "@/features/events/components/seeded/seeded-details-form";
+import {
+  getButtonLabels,
+  getSourceLabels,
+} from "@/features/events/components/seeded/seeded-labels";
+import { getEventForOwner } from "@/features/events/queries";
+import { EDITOR_STEPS } from "@/features/events/schemas";
+import type { Locale } from "@/lib/config";
+import { AppError } from "@/lib/errors/app-error";
+import { redirect } from "@/lib/i18n/navigation";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("eventEditor");
+  return { title: t("metaTitle") };
+}
+
+const searchSchema = z.object({ step: z.enum(EDITOR_STEPS).catch("basics").default("basics") });
+
+/**
+ * An added event in the step editor. Once claimed it belongs to its organizer: the
+ * administrator's view is then the moderation review (any event, any status).
+ */
+export default async function AdminEditEventPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/admin/events/[id]">) {
+  const [{ id }, { step }] = await Promise.all([
+    params,
+    searchParams.then((value) => searchSchema.parse(value)),
+  ]);
+  const locale = (await getLocale()) as Locale;
+  const event = z.uuid().safeParse(id).success
+    ? await getEventForOwner(id).catch((error: unknown) => {
+        if (error instanceof AppError && error.code === "FORBIDDEN") return null;
+        throw error;
+      })
+    : null;
+  if (!event || event.organizerId)
+    redirect({ locale, href: { pathname: "/admin/moderation/[id]", params: { id } } });
+  if (!event) return null;
+  await connection();
+  const t = await getTranslations("seededEvents");
+  const [source, button] = await Promise.all([getSourceLabels(), getButtonLabels()]);
+  return (
+    <EditorMessagesProvider>
+      <EventEditor
+        event={event}
+        step={step}
+        organizer={null}
+        locale={locale}
+        now={new Date()}
+        area="admin"
+        adminPanels={
+          <>
+            <SeededDetailsForm
+              eventId={event.id}
+              initial={{
+                sourceLabel: event.sourceLabel ?? "",
+                sourceUrl: event.sourceUrl ?? "",
+                organizerName: event.organizerName ?? "",
+                organizerWebsiteUrl: event.organizerWebsiteUrl ?? "",
+              }}
+              labels={{
+                title: t("source.title"),
+                fields: source,
+                save: t("source.save"),
+                saving: t("source.saving"),
+                saved: t("source.saved"),
+              }}
+            />
+            <EventButtonForm
+              eventId={event.id}
+              initial={{
+                ctaMode: event.ctaMode,
+                ctaUrl: event.ctaUrl,
+                contactEmail: event.contactEmail,
+                contactPhone: event.contactPhone,
+              }}
+              labels={button}
+              note={t("button.seededRegisterNote")}
+            />
+          </>
+        }
+      />
+    </EditorMessagesProvider>
+  );
+}

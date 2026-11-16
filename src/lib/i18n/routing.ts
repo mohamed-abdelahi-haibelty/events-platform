@@ -72,6 +72,11 @@ export const routing = defineRouting({
       ar: "/profile/organizer",
       en: "/profile/organizer",
     },
+    "/claim/[slug]": {
+      fr: "/revendiquer/[slug]",
+      ar: "/claim/[slug]",
+      en: "/claim/[slug]",
+    },
     "/become-organizer": {
       fr: "/devenir-organisateur",
       ar: "/become-organizer",
@@ -88,6 +93,10 @@ export const routing = defineRouting({
     "/admin/organizers/[id]": "/admin/organizers/[id]",
     "/admin/moderation": "/admin/moderation",
     "/admin/moderation/[id]": "/admin/moderation/[id]",
+    "/admin/events": "/admin/events",
+    "/admin/events/new": "/admin/events/new",
+    "/admin/events/[id]": "/admin/events/[id]",
+    "/admin/claims/[id]": "/admin/claims/[id]",
     "/scan": "/scan",
     "/dev/ui": "/dev/ui",
     "/dev/skeletons": "/dev/skeletons",

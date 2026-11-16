@@ -45,7 +45,8 @@
     "menuLabel": "Menu",
     "publishEvent": "Publish your event",
     "settings": "Settings",
-    "myEvents": "My events"
+    "myEvents": "My events",
+    "adminEvents": "Added events"
   },
   "actions": {
     "continue": "Continue",
@@ -80,7 +81,8 @@
     "dateOrder": "The end must come after the start.",
     "tooManyDays": "An event lasts at most 100 days.",
     "dayHours": "Choose hours within the event, with the end after the start.",
-    "paidCapacity": "Required for paid entry."
+    "paidCapacity": "Required for paid entry.",
+    "contactRequired": "Enter an email or a phone number."
   },
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
@@ -841,6 +843,9 @@
       "duplicated": "Created by duplication",
       "datesChanged": "Date changed",
       "venueChanged": "Venue changed",
+      "seeded": "Added by the team",
+      "buttonChanged": "Main button changed",
+      "claimed": "Claimed by the organizer",
       "other": "Action recorded"
     }
   },
@@ -1059,6 +1064,86 @@
       "qrLabel": "QR code of the event link",
       "qrCaption": "To print: it opens the public page.",
       "download": "Download the QR code"
+    }
+  },
+  "seededEvents": {
+    "source": {
+      "title": "Source and organizer",
+      "sourceLabel": "Source",
+      "sourceLabelHint": "Shown on the page: \"official poster\", \"press release\"…",
+      "sourceUrl": "Link to the source",
+      "organizerName": "Organizer name",
+      "organizerNameHint": "If they have no account, this name is shown until the event is claimed.",
+      "organizerWebsiteUrl": "Organizer website",
+      "save": "Save the source",
+      "saving": "Saving…",
+      "saved": "Source saved."
+    },
+    "button": {
+      "title": "Main button",
+      "hint": "What the public page's button does.",
+      "modes": {
+        "register": "Register on the platform",
+        "external_link": "Visit the website",
+        "contact": "Contact the organizer",
+        "none": "No button"
+      },
+      "modeHints": {
+        "register": "Registrations are collected here.",
+        "external_link": "Opens a website (tickets, external registration).",
+        "contact": "Shows an email or a phone number.",
+        "none": "The page only informs."
+      },
+      "ctaUrl": "Website address",
+      "contactEmail": "Contact email",
+      "contactPhone": "Contact phone",
+      "contactHint": "At least one of the two.",
+      "save": "Save the button",
+      "saving": "Saving…",
+      "saved": "Button saved.",
+      "seededRegisterNote": "Until the event is claimed, the team handles registrations and only sees how many there are."
+    },
+    "publish": {
+      "button": "Publish the event",
+      "pending": "Publishing…",
+      "note": "Published directly, without moderation. The action is logged.",
+      "blocked": "Complete the missing elements to publish."
+    },
+    "editor": {
+      "backToList": "Back to added events",
+      "draftBanner": "Draft: saved automatically. Publish it once it is complete."
+    },
+    "list": {
+      "title": "Events added by HEC",
+      "intro": "To seed the catalogue; each page states its source and can be claimed.",
+      "add": "Add an event",
+      "caption": "Events added by the team",
+      "columns": {
+        "event": "Event",
+        "source": "Source",
+        "button": "Public button",
+        "claim": "Claim",
+        "registered": "Registered"
+      },
+      "claim": {
+        "unclaimed": "Unclaimed",
+        "pending": "Pending",
+        "claimed": "Claimed"
+      },
+      "empty": "No added events yet.",
+      "first": "First page",
+      "next": "Next page",
+      "tabs": {
+        "all": "All",
+        "pending": "Claims to review",
+        "unclaimed": "Unclaimed",
+        "claimed": "Claimed"
+      },
+      "filters": "Filter by claim"
+    },
+    "new": {
+      "title": "Add an event",
+      "note": "No registered organizer: the page states its source and can be claimed later."
     }
   }
 }
