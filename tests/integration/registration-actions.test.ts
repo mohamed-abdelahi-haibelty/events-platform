@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, inject, test, vi } f
 import { useFixedClock } from "../helpers/clock";
 import { createTestDatabase } from "../helpers/db";
 import { createEvent, createUser } from "../helpers/factories";
+import { emailDailyUsage } from "@/db/schema/email";
 import { events } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
 import { eventCountTag } from "@/lib/cache/tags";
@@ -88,7 +89,7 @@ describe("registerAction", () => {
     const result = await registerAction(input(), "fr");
     expect(result).toEqual({
       ok: true,
-      data: { registrationId: expect.any(String), created: true },
+      data: { registrationId: expect.any(String), created: true, emailDelayed: false },
     });
     expect(spies.kickOutbox).toHaveBeenCalled();
     expect(countRefreshes()).toBe(1);
@@ -98,9 +99,21 @@ describe("registerAction", () => {
     const again = await registerAction(input(), "fr");
     expect(again).toEqual({
       ok: true,
-      data: { registrationId: result.ok && result.data.registrationId, created: false },
+      data: {
+        registrationId: result.ok && result.data.registrationId,
+        created: false,
+        emailDelayed: false,
+      },
     });
     expect(tracked("registration_completed")).toHaveLength(1);
+  });
+
+  test("says when today's email budget is spent, so the card email waits", async () => {
+    await database.db
+      .insert(emailDailyUsage)
+      .values({ day: NOW.toISOString().slice(0, 10), sentCount: 1_000_000 });
+    const result = await registerAction(input(), "fr");
+    expect(result).toMatchObject({ ok: true, data: { created: true, emailDelayed: true } });
   });
 
   test("the public count is refreshed at most once a minute per event", async () => {

@@ -7,6 +7,7 @@ import { FormAlert } from "@/components/forms/form-alert";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { track } from "@/lib/analytics/track";
 import type { Locale } from "@/lib/config";
 import type { SafeAction } from "@/lib/safe-action";
 import { PROFILE_AGE, profileSchema } from "../schemas";
@@ -34,18 +35,25 @@ export type ProfileInitial = {
   email: string;
 };
 export type Choice = { id: string; label: string };
+type EditableField = Exclude<keyof ProfileInitial, "email">;
 export function ProfileForm({
   initial,
   cities,
   labels,
   action,
   destination,
+  fields,
+  savedEvent,
 }: {
   initial: ProfileInitial;
   cities: Choice[];
   labels: ProfileFormLabels;
   action: SafeAction<{ firstCompletion: boolean }>;
   destination?: string;
+  /** Only these fields (completing a profile in passing); the others are sent unchanged. */
+  fields?: readonly EditableField[];
+  /** Tracked once the profile is saved. */
+  savedEvent?: "registration_profile_completed";
 }) {
   const locale = useLocale() as Locale;
   const [saved, setSaved] = useState(false);
@@ -54,14 +62,20 @@ export function ProfileForm({
     schema: profileSchema,
     action,
     onSuccess: () => {
+      if (savedEvent) track(savedEvent, {});
       if (destination) window.location.assign(destination);
       else setSaved(true);
     },
   });
+  const shows = (name: EditableField) => !fields || fields.includes(name);
+  const hidden = (name: EditableField) =>
+    shows(name) ? null : <input key={name} type="hidden" name={name} value={initial[name] ?? ""} />;
+  const names = (["firstName", "lastName"] as const).filter(shows);
   return (
     <form {...form.formProps} className="flex flex-col gap-4 rounded-md bg-card p-4 lg:p-6">
-      <div className="grid grid-cols-2 gap-3">
-        {(["firstName", "lastName"] as const).map((name) => (
+      {(["firstName", "lastName", "birthDate", "phone", "cityId"] as const).map(hidden)}
+      <div className={names.length ? "grid grid-cols-2 gap-3" : "hidden"}>
+        {names.map((name) => (
           <div key={name} className="min-w-0">
             <label {...form.labelProps(name)} className="mb-1.5 block text-small font-semibold">
               {labels[name]}
@@ -79,68 +93,79 @@ export function ProfileForm({
           </div>
         ))}
       </div>
-      <div>
-        <label {...form.labelProps("birthDate")} className="mb-1.5 block text-small font-semibold">
-          {labels.birthDate}
-        </label>
-        <DateField
-          id={form.controlProps("birthDate").id}
-          name="birthDate"
-          controlProps={form.controlProps("birthDate")}
-          defaultValue={initial.birthDate ?? ""}
-          locale={locale}
-          placeholder={labels.chooseDate}
-          // Ages the profile accepts: 13 to 120 years.
-          yearRange={{ from: thisYear - PROFILE_AGE.max, to: thisYear - PROFILE_AGE.min }}
-        />
-        <p {...form.errorProps("birthDate")} className="mt-1 text-small text-destructive">
-          {form.fieldError("birthDate")}
-        </p>
-      </div>
-      <div>
-        <label {...form.labelProps("phone")} className="mb-1.5 block text-small font-semibold">
-          {labels.phone}
-        </label>
-        <Input
-          {...form.controlProps("phone")}
-          type="tel"
-          dir="ltr"
-          autoComplete="tel"
-          defaultValue={initial.phone ?? ""}
-          required
-        />
-        <p {...form.errorProps("phone")} className="mt-1 text-small text-destructive">
-          {form.fieldError("phone")}
-        </p>
-      </div>
-      <div>
-        <label {...form.labelProps("cityId")} className="mb-1.5 block text-small font-semibold">
-          {labels.cityId}
-        </label>
-        <FormSelect
-          control={form.controlProps("cityId")}
-          options={cities.map((city) => ({ value: city.id, label: city.label }))}
-          defaultValue={initial.cityId}
-          placeholder={labels.chooseCity}
-          required
-        />
-        <p {...form.errorProps("cityId")} className="mt-1 text-small text-destructive">
-          {form.fieldError("cityId")}
-        </p>
-      </div>
-      <div>
-        <label {...form.labelProps("email")} className="mb-1.5 block text-small font-semibold">
-          {labels.email}
-        </label>
-        <Input
-          {...form.controlProps("email")}
-          type="email"
-          dir="ltr"
-          value={initial.email}
-          readOnly
-          autoComplete="email"
-        />
-      </div>
+      {shows("birthDate") ? (
+        <div>
+          <label
+            {...form.labelProps("birthDate")}
+            className="mb-1.5 block text-small font-semibold"
+          >
+            {labels.birthDate}
+          </label>
+          <DateField
+            id={form.controlProps("birthDate").id}
+            name="birthDate"
+            controlProps={form.controlProps("birthDate")}
+            defaultValue={initial.birthDate ?? ""}
+            locale={locale}
+            placeholder={labels.chooseDate}
+            // Ages the profile accepts: 13 to 120 years.
+            yearRange={{ from: thisYear - PROFILE_AGE.max, to: thisYear - PROFILE_AGE.min }}
+          />
+          <p {...form.errorProps("birthDate")} className="mt-1 text-small text-destructive">
+            {form.fieldError("birthDate")}
+          </p>
+        </div>
+      ) : null}
+      {shows("phone") ? (
+        <div>
+          <label {...form.labelProps("phone")} className="mb-1.5 block text-small font-semibold">
+            {labels.phone}
+          </label>
+          <Input
+            {...form.controlProps("phone")}
+            type="tel"
+            dir="ltr"
+            autoComplete="tel"
+            defaultValue={initial.phone ?? ""}
+            required
+          />
+          <p {...form.errorProps("phone")} className="mt-1 text-small text-destructive">
+            {form.fieldError("phone")}
+          </p>
+        </div>
+      ) : null}
+      {shows("cityId") ? (
+        <div>
+          <label {...form.labelProps("cityId")} className="mb-1.5 block text-small font-semibold">
+            {labels.cityId}
+          </label>
+          <FormSelect
+            control={form.controlProps("cityId")}
+            options={cities.map((city) => ({ value: city.id, label: city.label }))}
+            defaultValue={initial.cityId}
+            placeholder={labels.chooseCity}
+            required
+          />
+          <p {...form.errorProps("cityId")} className="mt-1 text-small text-destructive">
+            {form.fieldError("cityId")}
+          </p>
+        </div>
+      ) : null}
+      {fields ? null : (
+        <div>
+          <label {...form.labelProps("email")} className="mb-1.5 block text-small font-semibold">
+            {labels.email}
+          </label>
+          <Input
+            {...form.controlProps("email")}
+            type="email"
+            dir="ltr"
+            value={initial.email}
+            readOnly
+            autoComplete="email"
+          />
+        </div>
+      )}
       <FormAlert message={form.formError} />
       <p role="status" className="text-small text-success empty:hidden">
         {saved ? labels.saved : null}

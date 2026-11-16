@@ -568,7 +568,10 @@
       "external": "Continue on the organizer’s website",
       "externalNote": "Registration and tickets on the organizer’s website.",
       "contact": "Contact the organizer",
-      "contactNote": "Write to or call the organizer to take part."
+      "contactNote": "Write to or call the organizer to take part.",
+      "viewCard": "View my card",
+      "registeredNote": "Registration confirmed on {date}.",
+      "registerPlacesLeft": "Register · {count, plural, one {# place left} other {# places left}}"
     },
     "dateAt": "{date} at {time}",
     "share": {
@@ -1323,5 +1326,54 @@
     "optional": "(optional)",
     "required": "(required)",
     "choose": "Choose…"
+  },
+  "registration": {
+    "title": "Registration",
+    "close": "Back to the event",
+    "details": {
+      "title": "Data shared",
+      "edit": "Edit",
+      "hint": "From your profile, to the organizer only",
+      "name": "Name"
+    },
+    "fields": {
+      "first_name": "First name",
+      "last_name": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "city": "City",
+      "birth_date": "Date of birth"
+    },
+    "questions": {
+      "title": "Questions from the organizer"
+    },
+    "consent": {
+      "title": "What {organizer} will receive",
+      "answers": "Your answers to the questions above",
+      "accept": "I accept the <policy>privacy policy</policy> and the sharing of this data with {organizer}."
+    },
+    "submit": "Register",
+    "pending": "Registering…",
+    "retry": "Try again",
+    "offline": "Registering needs a connection: it was not sent. Your answers are kept; try again once the network is back.",
+    "conflict": "The organizer has just changed this form. Check your answers and the data shared, then confirm again.",
+    "unavailable": {
+      "title": "Registration is not possible"
+    },
+    "back": "Back to the event",
+    "profile": {
+      "title": "Complete your profile",
+      "hint": "{count, plural, one {One detail is} other {# details are}} missing before you register. They are saved to your profile.",
+      "submit": "Continue"
+    },
+    "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+    "success": {
+      "title": "You’re in!",
+      "text": "You are registered for “{event}”. Your card is ready.",
+      "card": "View my card",
+      "calendar": "Add to calendar",
+      "share": "Invite friends",
+      "emailDelayed": "The email with your card will go out a little later. Your card is already available here."
+    }
   }
 }

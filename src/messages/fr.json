@@ -568,7 +568,10 @@
       "external": "Continuer sur le site de l’organisateur",
       "externalNote": "Inscription et billetterie sur le site de l’organisateur.",
       "contact": "Contacter l’organisateur",
-      "contactNote": "Écrivez ou appelez l’organisateur pour participer."
+      "contactNote": "Écrivez ou appelez l’organisateur pour participer.",
+      "viewCard": "Voir ma carte",
+      "registeredNote": "Inscription confirmée le {date}.",
+      "registerPlacesLeft": "S’inscrire · {count, plural, one {# place restante} other {# places restantes}}"
     },
     "dateAt": "{date} à {time}",
     "share": {
@@ -1323,5 +1326,54 @@
     "optional": "(facultatif)",
     "required": "(obligatoire)",
     "choose": "Choisir…"
+  },
+  "registration": {
+    "title": "Inscription",
+    "close": "Retour à l’événement",
+    "details": {
+      "title": "Données transmises",
+      "edit": "Modifier",
+      "hint": "Depuis votre profil, à l’organisateur uniquement",
+      "name": "Nom et prénom"
+    },
+    "fields": {
+      "first_name": "Prénom",
+      "last_name": "Nom",
+      "email": "Email",
+      "phone": "Téléphone",
+      "city": "Ville",
+      "birth_date": "Date de naissance"
+    },
+    "questions": {
+      "title": "Questions de l’organisateur"
+    },
+    "consent": {
+      "title": "Ce que {organizer} recevra",
+      "answers": "Vos réponses aux questions ci-dessus",
+      "accept": "J’accepte la <policy>politique de confidentialité</policy> et le partage de ces données avec {organizer}."
+    },
+    "submit": "S’inscrire",
+    "pending": "Inscription en cours…",
+    "retry": "Réessayer",
+    "offline": "L’inscription demande une connexion : elle n’a pas été envoyée. Vos réponses sont conservées, réessayez dès que le réseau revient.",
+    "conflict": "L’organisateur vient de modifier ce formulaire. Vérifiez vos réponses et les données transmises, puis confirmez à nouveau.",
+    "unavailable": {
+      "title": "Inscription impossible"
+    },
+    "back": "Retour à l’événement",
+    "profile": {
+      "title": "Complétez votre profil",
+      "hint": "{count, plural, one {Une information manque} other {# informations manquent}} avant l’inscription. Elles sont enregistrées dans votre profil.",
+      "submit": "Continuer"
+    },
+    "placesLeft": "{count, plural, one {# place restante} other {# places restantes}}",
+    "success": {
+      "title": "C’est fait !",
+      "text": "Vous êtes inscrit à « {event} ». Votre carte est prête.",
+      "card": "Voir ma carte",
+      "calendar": "Ajouter au calendrier",
+      "share": "Inviter des amis",
+      "emailDelayed": "L’email avec votre carte partira un peu plus tard. Votre carte est déjà disponible ici."
+    }
   }
 }

@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 
 import { calendarEntryFor, eventCanonicalUrl } from "../../calendar-entry";
 import { googleCalendarUrl, outlookCalendarUrl } from "../../lib/calendar-export";
-import { getEventCta } from "../../lib/event-cta";
+import { ctaContact, getEventCta } from "../../lib/event-cta";
 import { shareTargets, withShareSource } from "../../lib/share";
 import type { PublicEvent } from "../../queries";
 import { AnalyticsClicks, EventViewTracker } from "./event-analytics";
@@ -118,17 +118,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
   const formatInstant = (date: Date) =>
     t("dateAt", { date: format.dateTime(date, "eventDayMonth"), time: time(date) });
   const { translation, organizer } = event;
-  const cta = getEventCta(
-    {
-      ...event,
-      // An administrator's contact for the button wins; else the organizer's own.
-      contact:
-        event.contactEmail || event.contactPhone
-          ? { email: event.contactEmail, phone: event.contactPhone }
-          : { email: organizer?.contactEmail ?? null, phone: organizer?.contactPhone ?? null },
-    },
-    now,
-  );
+  const cta = getEventCta({ ...event, contact: ctaContact(event, organizer) }, now);
   const isPast = event.status === "published" && now > event.endsAt;
   const multiDay = event.days.length > 1;
 
@@ -571,7 +561,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           </div>
           <EventCtaRegion
             cta={cta}
-            locale={locale}
+            {...(preview ? {} : { eventId: event.id, capacity: event.capacity })}
             slug={event.slug}
             organizer={organizer ? { name: organizer.name, slug: organizer.slug } : null}
             formatInstant={formatInstant}

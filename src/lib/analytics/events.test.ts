@@ -113,6 +113,14 @@ it("rejects fractional, negative, oversized and non-finite numbers and long filt
 
 it("registration events carry at most a refusal code", () => {
   expect(parseEvent("registration_completed", {})).not.toBeNull();
+  for (const step of [
+    "registration_started",
+    "registration_profile_completed",
+    "registration_submitted",
+  ] as const) {
+    expect(parseEvent(step, {})).not.toBeNull();
+    expect(parseEvent(step, { eventId: "x" })).toBeNull();
+  }
   expect(parseEvent("registration_cancelled", {})).not.toBeNull();
   expect(parseEvent("registration_failed", { code: "EVENT_FULL" })).not.toBeNull();
   expect(parseEvent("registration_failed", { code: "UNEXPECTED" })).toBeNull();
