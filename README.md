@@ -81,7 +81,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > short-text, long-text, list and multiple-choice questions (reorder, duplicate,
 > translations, live participant preview, a "Student forum" template). Once people have
 > registered, only changes that keep their answers valid are accepted (see
-> [events](docs/events.md#registration-questions-built)). Registering is still planned.
+> [events](docs/events.md#registration-questions-built)). The registration engine is built
+> on the server (no screens yet): registering and cancelling are capacity-safe under any
+> concurrency, idempotent and consent-aware, with the consented snapshot stored on each
+> registration (see [registrations](docs/registrations.md)).
 > This README is kept up to date as features land.
 
 ## Documentation

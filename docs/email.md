@@ -149,7 +149,10 @@ Templates in use: `verification-code` (sent immediately);
 `organizer-application-received`, `organizer-approved` (link to the workspace) and
 `organizer-rejected` (the administrator's reason and a link to correct the application),
 queued with `notice` priority in the applicant's saved language; `admin-daily-summary`
-(waiting items per queue, each linking to its console page).
+(waiting items per queue, each linking to its console page); `registration-card`
+(registration confirmed, link to the event page), queued with `card` priority and the
+dedupe key `card:<registrationId>` in the registration transaction. The card itself joins
+this email when cards are built.
 
 ### Adding a template
 
