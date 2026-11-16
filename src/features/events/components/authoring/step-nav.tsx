@@ -9,7 +9,7 @@ import { EDITOR_STEPS, type EditorStep } from "../../schemas";
 import { useEditorHref } from "./editor-area";
 
 /**
- * Progress through the seven steps: bars on phones ("Step 2 of 7 · When and where"),
+ * Progress through the eight steps: bars on phones ("Step 2 of 7 · When and where"),
  * a step list on desktop. A step with unsaved changes passes `onNavigate`, which
  * saves before leaving.
  */
@@ -31,6 +31,7 @@ export function StepNav({
     registration: t("steps.registration"),
     media: t("steps.media"),
     sponsors: t("steps.sponsors"),
+    questions: t("steps.questions"),
     review: t("steps.review"),
   };
   const current = EDITOR_STEPS.indexOf(step);
@@ -38,7 +39,7 @@ export function StepNav({
     "flex min-h-11 w-full items-center gap-2 rounded-sm px-3 text-start text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
   return (
     <nav aria-label={t("stepsLabel")} className="flex flex-col gap-2">
-      <div className="grid grid-cols-7 gap-1" aria-hidden>
+      <div className="grid grid-cols-8 gap-1" aria-hidden>
         {EDITOR_STEPS.map((entry, index) => (
           <span
             key={entry}

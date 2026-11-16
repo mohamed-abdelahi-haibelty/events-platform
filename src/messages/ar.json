@@ -937,6 +937,7 @@
       "registration": "التسجيل",
       "media": "الصورة والروابط",
       "sponsors": "الرعاة",
+      "questions": "الأسئلة",
       "review": "المراجعة والإرسال"
     },
     "previous": "رجوع",
@@ -1103,6 +1104,58 @@
       "qrLabel": "رمز QR لرابط الفعالية",
       "qrCaption": "للطباعة: يفتح الصفحة العامة.",
       "download": "تنزيل رمز QR"
+    },
+    "questions": {
+      "profileTitle": "موجود في الملف الشخصي (يُشارك بموافقة)",
+      "profileHint": "اختر ما تتلقاه من الملف الشخصي. يوافق المشارك على مشاركته ولا يعيد كتابته.",
+      "alwaysShared": "(يُشارك دائمًا)",
+      "fields": {
+        "first_name": "الاسم",
+        "last_name": "اللقب",
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "city": "المدينة",
+        "birth_date": "تاريخ الميلاد"
+      },
+      "kinds": {
+        "short_text": "نص قصير",
+        "long_text": "نص طويل",
+        "single_choice": "قائمة",
+        "multiple_choice": "اختيار متعدد"
+      },
+      "listLabel": "أسئلتك",
+      "question": "السؤال {index, number}",
+      "label": "نص السؤال",
+      "kind": "نوع الإجابة",
+      "helpText": "مساعدة (اختياري)",
+      "options": "الخيارات",
+      "option": "الخيار {index, number}",
+      "optionTranslation": "الخيار {index, number} ({option})",
+      "addOption": "إضافة خيار",
+      "removeOption": "حذف الخيار {index, number}",
+      "required": "إلزامي",
+      "requiredLocked": "هناك مسجلون: يبقى السؤال الجديد اختياريًا.",
+      "moveUp": "تقديم السؤال {index, number}",
+      "moveDown": "تأخير السؤال {index, number}",
+      "more": "إجراءات السؤال {index, number}",
+      "duplicate": "نسخ",
+      "archive": "أرشفة",
+      "restore": "استعادة",
+      "remove": "حذف",
+      "archived": "مؤرشف: مخفي عن المسجلين الجدد، وتُحفظ الإجابات السابقة.",
+      "translations": "الترجمات",
+      "empty": "لا توجد أسئلة حاليًا: يسجل المشارك بملفه الشخصي.",
+      "add": "إضافة سؤال",
+      "count": "{count, number} / {max, number}",
+      "presets": {
+        "studentForum": "نموذج «منتدى طلابي»",
+        "studentForumHint": "المستوى الدراسي والشعبة والبرامج التي تهمه، مع الهاتف والمدينة."
+      },
+      "lockedNote": "هناك مسجلون بالفعل: يمكنك تعديل النصوص وإضافة خيارات أو أسئلة اختيارية وأرشفة سؤال. تبقى الإجابات السابقة صالحة.",
+      "preview": "معاينة المشارك",
+      "previewShared": "يُشارك من الملف الشخصي",
+      "register": "التسجيل",
+      "summary": "يجيب المشارك عن {questions, plural, =0 {لا شيء من الأسئلة} one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}}: {fields, plural, one {معلومة واحدة تأتي} two {معلومتان تأتيان} few {# معلومات تأتي} many {# معلومة تأتي} other {# معلومة تأتي}} من ملفه الشخصي."
     }
   },
   "seededEvents": {
@@ -1255,5 +1308,10 @@
       "evidenceViewed": "تم الاطلاع على المستند",
       "other": "إجراء مسجّل"
     }
+  },
+  "questionFields": {
+    "optional": "(اختياري)",
+    "required": "(إلزامي)",
+    "choose": "اختر…"
   }
 }

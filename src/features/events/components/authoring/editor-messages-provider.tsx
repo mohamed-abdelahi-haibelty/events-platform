@@ -12,6 +12,7 @@ const EDITOR_ERRORS = [
   "NOT_FOUND",
   "FILE_TOO_LARGE",
   "FILE_TYPE_NOT_ALLOWED",
+  "QUESTION_CHANGE_REFUSED",
   "UNEXPECTED",
 ] as const;
 
@@ -25,6 +26,7 @@ export async function EditorMessagesProvider({ children }: { children: React.Rea
     <NextIntlClientProvider
       messages={{
         eventEditor: messages.eventEditor,
+        questionFields: messages.questionFields,
         media: messages.media,
         boundary: messages.boundary,
         validation: messages.validation,

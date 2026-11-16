@@ -937,6 +937,7 @@
       "registration": "Registration",
       "media": "Image and links",
       "sponsors": "Sponsors",
+      "questions": "Questions",
       "review": "Review and send"
     },
     "previous": "Back",
@@ -1103,6 +1104,58 @@
       "qrLabel": "QR code of the event link",
       "qrCaption": "To print: it opens the public page.",
       "download": "Download the QR code"
+    },
+    "questions": {
+      "profileTitle": "Already in the profile (shared with consent)",
+      "profileHint": "Choose what you receive from the profile. The participant agrees to share it and never types it again.",
+      "alwaysShared": "(always shared)",
+      "fields": {
+        "first_name": "First name",
+        "last_name": "Last name",
+        "email": "Email",
+        "phone": "Phone",
+        "city": "City",
+        "birth_date": "Date of birth"
+      },
+      "kinds": {
+        "short_text": "Short text",
+        "long_text": "Long text",
+        "single_choice": "List",
+        "multiple_choice": "Multiple choice"
+      },
+      "listLabel": "Your questions",
+      "question": "Question {index, number}",
+      "label": "Question text",
+      "kind": "Answer type",
+      "helpText": "Help (optional)",
+      "options": "Choices",
+      "option": "Choice {index, number}",
+      "optionTranslation": "Choice {index, number} ({option})",
+      "addOption": "Add a choice",
+      "removeOption": "Remove choice {index, number}",
+      "required": "Required",
+      "requiredLocked": "People have registered: a new question stays optional.",
+      "moveUp": "Move question {index, number} up",
+      "moveDown": "Move question {index, number} down",
+      "more": "Actions for question {index, number}",
+      "duplicate": "Duplicate",
+      "archive": "Archive",
+      "restore": "Restore",
+      "remove": "Delete",
+      "archived": "Archived: hidden from new registrants, answers already received are kept.",
+      "translations": "Translations",
+      "empty": "No questions yet: participants register with their profile.",
+      "add": "Add a question",
+      "count": "{count, number} / {max, number}",
+      "presets": {
+        "studentForum": "“Student forum” template",
+        "studentForumHint": "Level of study, field of study and programmes of interest, with phone and city."
+      },
+      "lockedNote": "People have already registered: you can edit texts, add choices or optional questions, and archive a question. Answers already received stay valid.",
+      "preview": "Participant preview",
+      "previewShared": "Shared from the profile",
+      "register": "Register",
+      "summary": "Participants answer {questions, plural, =0 {no questions} one {# question} other {# questions}}: {fields, plural, one {# detail comes} other {# details come}} from their profile."
     }
   },
   "seededEvents": {
@@ -1255,5 +1308,10 @@
       "evidenceViewed": "Document viewed",
       "other": "Recorded action"
     }
+  },
+  "questionFields": {
+    "optional": "(optional)",
+    "required": "(required)",
+    "choose": "Choose…"
   }
 }
