@@ -1,5 +1,27 @@
 # Decisions
 
+## Event authoring: draft created from title and dates, per-step saves, explicit published edits
+
+**Date:** 2026-11-16
+
+Every event row needs a titled translation and one day per date (database triggers,
+enforced for drafts too), so the editor starts with a short form (language, title,
+start, end) that creates the draft; each later step then saves on its own, with
+autosave for drafts and rejected events. Steps are separate addresses (`?step=`) so a
+step can be resumed, and leaving a step saves it first. Drafts may be incomplete but
+never inconsistent: impossible combinations are refused with a field or form error
+instead of being silently corrected. Published events are not autosaved (each save is
+live and expires the public cache); date and venue changes need an explicit
+confirmation, are audited and set `recheck_requested_at`; capacity below the registered
+count is refused rather than confirmed. Four columns were added: the content language
+(its title names the slug and must be complete), the online flag (the venue becomes
+optional), `submitted_at` and `recheck_requested_at`. The status machine gained the
+organizer's withdrawal (submitted → draft), which the task requires. Cancelling keeps
+the reason in the audit log (the only free text it allows besides decisions). The
+editor has seven steps where the mockups show three; the step bars follow the count.
+Selects stay `FormSelect` (the mockups show chips for the type). Event date pickers get
+month/year dropdowns because events are planned months ahead.
+
 ## Local quality gate instead of GitHub Actions
 
 **Date:** 2026-11-15
