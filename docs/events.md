@@ -192,8 +192,8 @@ A signed-in participant becomes an organizer by applying; an administrator decid
   the queue entry counted by the daily admin summary.
 - **Workspace** `/organizer`: `OrganizerGate` renders the pages only for an approved owner;
   anyone else (no application, pending, rejected, suspended) sees the status panel and no
-  navigation. Navigation shows built destinations only: dashboard, create (placeholder),
-  settings, account. Events, registrants, options and support are added by their features.
+  navigation. Navigation shows built destinations only: dashboard, my events, create,
+  settings, account. Registrants, options and support are added by their features.
 - **Settings** `/organizer/settings`: `updateOrganizerProfileAction` (guard
   `requireOrganizerAccess`) edits the public profile and logo; the slug never changes; a
   rename writes an `organizer.renamed` audit row; tags `organizer:<id>`,
@@ -205,3 +205,66 @@ A signed-in participant becomes an organizer by applying; an administrator decid
   concurrency, authenticated documents only, resubmission, cross-owner edits, rate limit),
   browser `tests/e2e/organizer-application.spec.ts` (real logo and PDF upload from a phone,
   pending status, unsigned document URLs refused, Arabic resubmission, settings).
+
+## Event authoring (Built)
+
+An approved organizer creates an event on a phone, saves it as a draft, previews it and
+submits it for moderation.
+
+| Piece                                                              | Where                                                                                                                             |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| List `/organizer/events` (status filter chips, keyset "Show more") | `components/authoring/own-event-list.tsx`, `owner-queries.ts`                                                                     |
+| New event `/organizer/events/new`                                  | `components/authoring/create-event-form.tsx`                                                                                      |
+| Editor `/organizer/events/[id]?step=…`                             | `components/authoring/event-editor.tsx` and one `*-step.tsx` per step                                                             |
+| Save (create + each step)                                          | `saveEventDraftAction` in `features/events/actions.ts`                                                                            |
+| Submit, withdraw, cancel, duplicate                                | `features/events/lifecycle-actions.ts`                                                                                            |
+| Rules                                                              | `lib/submission.ts`, `lib/published-edit.ts`, `buildEventDays` (`lib/days.ts`), `lib/local-time.ts`, step schemas in `schemas.ts` |
+
+- **Creating**: the first save needs what every event row needs (content language,
+  title, start and end): it creates the draft (one translation, one `event_days` row per
+  local date). Drafts per organizer are rate limited (`EVENT_AUTHORING.draftsPerHour`).
+- **Steps**: basics (content language, text, optional translations in tabs, domain,
+  type), when and where (start/end in the event's time zone, default
+  `Africa/Nouakchott`; one entry per day with an optional label and hours; city, venue,
+  address, coordinates, online), programme and audience (per language), registration
+  (opening/closing, closing defaults to the start; free or paid entry; capacity off by
+  default for free entry and mandatory for paid entry; show the registered count), media
+  (16:9 cover, the event's website), sponsors (switch, contact name and email), review.
+- **Autosave**: a draft or rejected event saves the current step 1.5 s after the last
+  change and before moving to another step (staying on the step if it cannot be saved);
+  the browser warns before leaving with unsaved changes. Form controls post dotted
+  names (`translations.fr.title`, `days.0.label`) read by `nestValues`, so error paths
+  land under their control. `useActionForm().submit({ quiet: true })` saves without
+  moving focus while typing.
+- **Constraints**: drafts may be incomplete but every save keeps the database checks:
+  the step schemas refuse inconsistent dates, coordinates and paid entry without
+  capacity; the action refuses a registration window outside the event
+  (`REGISTRATION_WINDOW_CONFLICT`) and a capacity below the registered count
+  (`CAPACITY_BELOW_REGISTERED`). Only draft, rejected and published events are edited
+  (`EVENT_NOT_EDITABLE` otherwise); events added by the platform are not edited here.
+- **Submission** (`submitEventAction`, draft/rejected → submitted): refused with
+  `EVENT_INCOMPLETE` until `submissionIssues` is empty (title, summary and description in
+  the content language, domain, type, city, venue unless online, a future start, sponsor
+  contact when seeking sponsors, plus every `validateEvent` rule). Sets `submitted_at`,
+  clears the previous refusal reason, fixes the slug from the content-language title,
+  writes `event.submitted` to the audit log. A submitted event is not public; it counts
+  in the admin `moderation` queue. `withdrawSubmissionAction` takes it back to draft.
+- **Published events**: edits are saved on demand and must keep the event complete. A
+  new date (start, end, time zone, day hours) or venue (city, venue, address,
+  coordinates, online) is saved only after the organizer confirms
+  (`CONFIRMATION_REQUIRED` triggers the dialog), writes `event.dates_changed` /
+  `event.venue_changed` and sets `recheck_requested_at` for moderators. The slug never
+  changes. Each saved change expires `event:<id>`, `event-slug:<slug>` and `events:list`
+  through `invalidatePublicEvent` (`src/lib/cache/invalidate.ts`).
+- **Cancel** (`cancelEventAction`, published → cancelled): a reason and a confirmation
+  box; the reason goes to the audit row (`event.cancelled`), the public page shows the
+  event as cancelled. Telling registrants comes with registration emails.
+- **Duplicate**: a new draft with the same content, dates, days and settings; not copied:
+  status, address, registrations, review history, QR option and card template.
+- **Review step**: the missing items link to their step; the preview is the public
+  `EventDetail` in `preview` mode (no structured data, view tracking or live count)
+  inside an `inert` container, rendered as it will look once published.
+- **Columns added** (migration `0011`): `events.content_locale`, `submitted_at`,
+  `recheck_requested_at`, `is_online`. The public page shows "Online" for online events
+  and prefers the event's own website over the organizer's.
+- **Analytics**: `event_draft_created` (`duplicate`) and `event_submitted` (`resubmission`).

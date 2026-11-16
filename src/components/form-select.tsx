@@ -24,6 +24,8 @@ type Props = {
   /** Trigger text while nothing is chosen. */
   placeholder?: string;
   required?: boolean;
+  /** Called with the chosen value (a hidden input changes without a form event). */
+  onValueChange?: (value: string | null) => void;
 };
 
 /**
@@ -31,11 +33,24 @@ type Props = {
  * submitted through the select's hidden input under `control.name` ("" when nothing is
  * chosen), so `readForm` and the action schemas see the same value a native select gave.
  */
-export function FormSelect({ control, options, defaultValue, placeholder, required }: Props) {
+export function FormSelect({
+  control,
+  options,
+  defaultValue,
+  placeholder,
+  required,
+  onValueChange,
+}: Props) {
   const { name, id, ...wiring } = control;
   const initial = options.some((option) => option.value === defaultValue) ? defaultValue : null;
   return (
-    <Select name={name} items={options} defaultValue={initial ?? null} required={required ?? false}>
+    <Select
+      name={name}
+      items={options}
+      defaultValue={initial ?? null}
+      required={required ?? false}
+      {...(onValueChange ? { onValueChange: (value: string | null) => onValueChange(value) } : {})}
+    >
       <SelectTrigger id={id} className="w-full" {...wiring}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>

@@ -31,6 +31,9 @@ export const eventSchemas = {
   /** Organizer applications: whether it is a resubmission, never what was entered. */
   organizer_application_started: z.strictObject({}),
   organizer_application_submitted: z.strictObject({ resubmission: z.boolean() }),
+  /** Event authoring: how the draft started and whether it was sent again, nothing typed. */
+  event_draft_created: z.strictObject({ duplicate: z.boolean() }),
+  event_submitted: z.strictObject({ resubmission: z.boolean() }),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,

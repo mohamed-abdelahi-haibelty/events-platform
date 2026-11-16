@@ -54,6 +54,12 @@ else. The repository and deployment keep the technical name `events-platform`.
 > document links, approve/refuse (reason required)/suspend/reinstate with the decision in
 > the audit log and an email to the applicant, a daily admin summary email and 90-day
 > retention of rejected applications' documents (see [administrator console](docs/admin.md)).
+> Event authoring is built: an approved organizer lists their events by status, creates
+> a draft from its title and dates, completes it in a seven-step phone editor that saves
+> itself, previews the public page and sends it for review; submitted events wait in the
+> admin moderation count. Published events can be edited (date or venue changes need a
+> confirmation), cancelled with a reason, and any event duplicated (see
+> [events and organizers](docs/events.md#event-authoring-built)).
 > This README is kept up to date as features land.
 
 ## Documentation

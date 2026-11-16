@@ -1,4 +1,4 @@
-import { LayoutGridIcon, PlusIcon, SettingsIcon, UserIcon } from "lucide-react";
+import { CalendarDaysIcon, LayoutGridIcon, PlusIcon, SettingsIcon, UserIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -31,6 +31,11 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
     label: t("dashboard"),
     icon: <LayoutGridIcon aria-hidden />,
   };
+  const events: NavItem = {
+    href: "/organizer/events",
+    label: t("myEvents"),
+    icon: <CalendarDaysIcon aria-hidden />,
+  };
   const create: NavItem = {
     href: "/organizer/events/new",
     label: t("create"),
@@ -49,7 +54,7 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
   return variant === "sidebar" ? (
     <WorkspaceSidebar
       label={t("organizerLabel")}
-      items={[dashboard, create, settings, account]}
+      items={[dashboard, events, create, settings, account]}
       className="hidden w-65 shrink-0 lg:flex"
     />
   ) : (

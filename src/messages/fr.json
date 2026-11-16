@@ -43,7 +43,8 @@
     "informationLabel": "Informations",
     "menuLabel": "Menu",
     "publishEvent": "Publier votre événement",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "myEvents": "Mes événements"
   },
   "actions": {
     "continue": "Continuer",
@@ -73,7 +74,11 @@
     "tooLong": "{max, plural, one {Au plus # caractère.} other {Au plus # caractères.}}",
     "tooSmall": "La valeur doit être au moins {min, number, integer}.",
     "tooLarge": "La valeur doit être au plus {max, number, integer}.",
-    "invalid": "Cette valeur n'est pas valide."
+    "invalid": "Cette valeur n'est pas valide.",
+    "dateOrder": "La fin doit venir après le début.",
+    "tooManyDays": "Un événement dure au plus 100 jours.",
+    "dayHours": "Choisissez des horaires compris dans l'événement, la fin après le début.",
+    "paidCapacity": "Obligatoire pour une entrée payante."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -104,7 +109,12 @@
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
     "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté.",
     "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez.",
-    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur. Suivez son statut depuis votre compte."
+    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur. Suivez son statut depuis votre compte.",
+    "EVENT_NOT_EDITABLE": "Cet événement ne peut pas être modifié dans son état actuel.",
+    "EVENT_INCOMPLETE": "Il manque des informations : complétez les étapes indiquées avant d'envoyer.",
+    "CONFIRMATION_REQUIRED": "Confirmez le changement de date ou de lieu pour l'enregistrer.",
+    "CAPACITY_BELOW_REGISTERED": "La capacité ne peut pas être inférieure au nombre d'inscrits.",
+    "REGISTRATION_WINDOW_CONFLICT": "La période d'inscription doit se terminer au plus tard à la fin de l'événement."
   },
   "pages": {
     "about": {
@@ -502,7 +512,8 @@
       "ics": "Fichier agenda (.ics)",
       "google": "Google Agenda",
       "outlook": "Outlook.com"
-    }
+    },
+    "online": "En ligne"
   },
   "organizerPage": {
     "verified": "Organisateur vérifié",
@@ -641,7 +652,8 @@
       "waiting": "{count, plural, =0 {Aucun élément en attente} one {# élément en attente} other {# éléments en attente}}"
     },
     "queues": {
-      "organizers": "Organisateurs à vérifier"
+      "organizers": "Organisateurs à vérifier",
+      "moderation": "Événements à modérer"
     },
     "status": {
       "pending": "En attente",
@@ -721,6 +733,212 @@
       "reinstated": "Organisateur réactivé",
       "renamed": "Nom modifié",
       "other": "Action enregistrée"
+    }
+  },
+  "organizerEvents": {
+    "filters": "Filtrer par statut",
+    "filter": "{label} · {count, number}",
+    "filterLabels": {
+      "all": "Tous",
+      "published": "Publiés",
+      "submitted": "À modérer",
+      "draft": "Brouillons",
+      "rejected": "Refusés",
+      "cancelled": "Annulés"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "submitted": "À modérer",
+      "published": "Publié",
+      "rejected": "Refusé",
+      "cancelled": "Annulé",
+      "archived": "Archivé"
+    },
+    "empty": "Vous n'avez pas encore d'événement.",
+    "emptyFilter": "Aucun événement avec ce statut.",
+    "create": "Créer un événement",
+    "registered": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
+    "sentOn": "Envoyé le {date}",
+    "next": {
+      "draft": "À compléter et envoyer",
+      "rejected": "À corriger et renvoyer",
+      "archived": "Archivé"
+    },
+    "more": "Voir plus",
+    "waiting": "« {title} » attend la vérification de l'équipe HEC (organisateur, date, lieu)."
+  },
+  "eventEditor": {
+    "metaTitle": "Modifier l'événement",
+    "newTitle": "Nouvel événement",
+    "freeNote": "Publier est gratuit. L'équipe HEC vérifie la fiche avant sa mise en ligne.",
+    "createDraft": "Créer le brouillon",
+    "creating": "Création…",
+    "backToList": "Retour à mes événements",
+    "stepsLabel": "Étapes",
+    "stepOf": "Étape {index, number} sur {total, number} · {label}",
+    "steps": {
+      "basics": "L'essentiel",
+      "schedule": "Dates et lieu",
+      "programme": "Programme et public",
+      "registration": "Inscriptions",
+      "media": "Image et liens",
+      "sponsors": "Sponsors",
+      "review": "Vérifier et envoyer"
+    },
+    "previous": "Retour",
+    "continue": "Continuer",
+    "saveChanges": "Enregistrer les modifications",
+    "save": {
+      "auto": "Enregistrement automatique du brouillon.",
+      "pending": "Modifications en cours…",
+      "unsaved": "Modifications non enregistrées.",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré.",
+      "error": "Non enregistré : corrigez les champs signalés."
+    },
+    "confirmChange": {
+      "title": "Changer la date ou le lieu ?",
+      "text": "L'événement est en ligne : les inscrits verront le changement et l'équipe HEC vérifiera de nouveau la fiche.",
+      "cancel": "Annuler",
+      "confirm": "Confirmer le changement"
+    },
+    "date": "Date",
+    "time": "Heure",
+    "chooseDate": "Choisir une date",
+    "basics": {
+      "contentLocale": "Langue de la fiche",
+      "contentLocaleHint": "La fiche est complète dans cette langue ; les deux autres sont facultatives.",
+      "languages": "Langues",
+      "main": " (langue de la fiche)",
+      "tabError": "contient une erreur",
+      "translationHint": "Traduction facultative. Laissez vide pour ne pas la proposer.",
+      "title": "Nom de l'événement",
+      "summary": "Résumé",
+      "summaryHint": "Une ou deux phrases, affichées sous le titre.",
+      "description": "Description",
+      "domain": "Domaine",
+      "type": "Type",
+      "choose": "Choisir"
+    },
+    "schedule": {
+      "start": "Début",
+      "end": "Fin",
+      "timezone": "Fuseau horaire",
+      "timezoneHint": "Les heures sont celles du lieu de l'événement.",
+      "days": "{count, plural, =0 {Jours} one {# jour} other {# jours}}",
+      "daysHint": "Un événement sur plusieurs jours a une entrée par jour. Sans horaires, chaque jour reprend ceux de l'événement.",
+      "day": "Jour {index, number} · {date}",
+      "defaultHours": "{start}–{end}",
+      "dayLabel": "Intitulé du jour (facultatif)",
+      "dayStart": "Début",
+      "dayEnd": "Fin",
+      "online": "Événement en ligne",
+      "onlineHint": "Le lieu devient facultatif.",
+      "city": "Ville",
+      "chooseCity": "Choisir une ville",
+      "venue": "Lieu",
+      "venueOptional": "Lieu (facultatif)",
+      "address": "Adresse",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "coordinatesHint": "Facultatif : pour ouvrir le lieu dans une application de cartes."
+    },
+    "programme": {
+      "intro": "Le programme et le public, dans chaque langue de la fiche.",
+      "languages": "Langues",
+      "item": "Moment {index, number}",
+      "moveUp": "Monter le moment {index, number}",
+      "moveDown": "Descendre le moment {index, number}",
+      "remove": "Supprimer le moment {index, number}",
+      "time": "Heure",
+      "title": "Titre",
+      "speaker": "Intervenant (facultatif)",
+      "description": "Détail (facultatif)",
+      "add": "Ajouter un moment",
+      "audience": "Public visé",
+      "audienceHint": "Par exemple : étudiants, entrepreneurs, tout public."
+    },
+    "registration": {
+      "period": "Période d'inscription",
+      "opens": "Ouverture",
+      "opensHint": "Sans date, les inscriptions ouvrent dès la publication.",
+      "closes": "Fermeture",
+      "closesHint": "Sans date, les inscriptions ferment au début de l'événement.",
+      "entry": "Entrée",
+      "free": "Gratuite",
+      "paid": "Payante",
+      "price": "Prix",
+      "priceHint": "Tel qu'affiché sur la fiche, par exemple « 500 MRU ».",
+      "limit": "Limiter la capacité",
+      "limitPaid": "Obligatoire pour une entrée payante",
+      "limitFree": "Facultatif pour une entrée gratuite",
+      "capacity": "Nombre de places",
+      "showCount": "Afficher le nombre d'inscrits",
+      "showCountHint": "Visible sur la fiche publique"
+    },
+    "media": {
+      "cover": "Affiche",
+      "coverHint": "Format paysage 16:9 (par exemple 1600 × 900). Les bords peuvent être recadrés.",
+      "website": "Site web de l'organisateur",
+      "websiteHint": "Facultatif. Adresse commençant par https://."
+    },
+    "sponsors": {
+      "seeking": "Je cherche des sponsors",
+      "seekingHint": "Mention et contact sur la fiche",
+      "contactName": "Contact sponsors",
+      "contactEmail": "E-mail du contact",
+      "contactHint": "Reçoit les demandes des sponsors ; l'adresse n'est pas affichée."
+    },
+    "cancel": {
+      "button": "Annuler l'événement",
+      "title": "Annuler cet événement ?",
+      "text": "La fiche restera visible, marquée comme annulée. Cette action est définitive.",
+      "reason": "Motif de l'annulation",
+      "reasonHint": "Gardé dans le journal de l'équipe HEC.",
+      "confirm": "Je confirme l'annulation de l'événement.",
+      "pending": "Annulation…",
+      "submit": "Annuler définitivement"
+    },
+    "submit": "Envoyer pour vérification",
+    "submitting": "Envoi…",
+    "submitNote": "L'équipe HEC vérifie l'organisateur, la date et le lieu. Vous êtes prévenu par e-mail.",
+    "submitBlocked": "Complétez les éléments manquants pour pouvoir envoyer.",
+    "withdraw": "Retirer de la vérification",
+    "duplicate": "Dupliquer",
+    "unreachable": "Le serveur ne répond pas. Réessayez dans un instant.",
+    "offline": "Vous êtes hors connexion. Réessayez une fois reconnecté.",
+    "review": {
+      "summary": "Récapitulatif",
+      "missing": "Éléments manquants",
+      "complete": "La fiche est complète.",
+      "preview": "Aperçu de la fiche",
+      "previewNote": "Aperçu : la fiche telle qu'elle apparaîtra une fois publiée."
+    },
+    "issues": {
+      "missing_title": "Ajoutez le nom de l'événement dans la langue de la fiche.",
+      "missing_summary": "Ajoutez un résumé.",
+      "missing_description": "Ajoutez une description.",
+      "missing_domain": "Choisissez un domaine.",
+      "missing_type": "Choisissez un type.",
+      "invalid": "Vérifiez les informations de cette étape.",
+      "missing_city": "Choisissez une ville.",
+      "missing_venue": "Indiquez le lieu, ou marquez l'événement en ligne.",
+      "starts_in_past": "Le début de l'événement est passé.",
+      "dates": "Vérifiez les dates et les jours.",
+      "paid_capacity_required": "Indiquez le nombre de places : obligatoire pour une entrée payante.",
+      "capacity_below_count": "La capacité est inférieure au nombre d'inscrits.",
+      "registration_after_end": "Les inscriptions doivent fermer avant la fin de l'événement.",
+      "registration_date_order": "L'ouverture des inscriptions doit précéder leur fermeture.",
+      "missing_sponsor_contact": "Indiquez le nom et l'e-mail du contact sponsors."
+    },
+    "banner": {
+      "draft": "Brouillon : enregistré automatiquement. Envoyez-le quand il est complet.",
+      "rejected": "L'équipe HEC a refusé cette fiche. Corrigez-la puis renvoyez-la.",
+      "submitted": "En cours de vérification par l'équipe HEC. Retirez-la pour la modifier.",
+      "published": "Cet événement est en ligne. Changer la date ou le lieu demande une confirmation.",
+      "publicPage": "Voir la fiche publique",
+      "cancelled": "Cet événement est annulé.",
+      "archived": "Cet événement est archivé."
     }
   }
 }

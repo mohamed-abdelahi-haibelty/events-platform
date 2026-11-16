@@ -28,7 +28,10 @@ export const adminDailySummaryTemplate = defineTemplate({
       namespace: "email.adminSummary",
     });
     const tQueues = createTranslator({ locale, messages, formats, namespace: "admin.queues" });
-    const labels: Record<AdminQueueKey, string> = { organizers: tQueues("organizers") };
+    const labels: Record<AdminQueueKey, string> = {
+      organizers: tQueues("organizers"),
+      moderation: tQueues("moderation"),
+    };
     const total = payload.queues.reduce((sum, queue) => sum + queue.count, 0);
     const values = { appName: chrome.appName, count: total };
     const shared = {

@@ -13,6 +13,10 @@ export const VALIDATION_KEYS = [
   "tooLong",
   "tooSmall",
   "tooLarge",
+  "dateOrder",
+  "tooManyDays",
+  "dayHours",
+  "paidCapacity",
 ] as const;
 
 export type ValidationKey = (typeof VALIDATION_KEYS)[number];

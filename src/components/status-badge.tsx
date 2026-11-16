@@ -1,6 +1,14 @@
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import { BanIcon, CheckIcon, ClockIcon, XIcon, type LucideIcon } from "lucide-react";
+import {
+  ArchiveIcon,
+  BanIcon,
+  CheckIcon,
+  ClockIcon,
+  PencilIcon,
+  XIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 export type Status =
   | "confirmed"
@@ -11,7 +19,9 @@ export type Status =
   | "published"
   | "rejected"
   | "approved"
-  | "suspended";
+  | "suspended"
+  | "draft"
+  | "archived";
 
 const statusBadgeVariants = cva(
   "inline-flex h-6 w-fit shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-bold whitespace-nowrap",
@@ -27,6 +37,8 @@ const statusBadgeVariants = cva(
         rejected: "bg-destructive text-destructive-foreground",
         approved: "bg-success text-success-foreground",
         suspended: "bg-muted text-foreground",
+        draft: "bg-muted text-foreground",
+        archived: "bg-muted text-muted-foreground",
       },
     },
   },
@@ -42,6 +54,8 @@ const STATUS_ICONS: Record<Status, LucideIcon | null> = {
   rejected: XIcon,
   approved: CheckIcon,
   suspended: BanIcon,
+  draft: PencilIcon,
+  archived: ArchiveIcon,
 };
 
 type StatusBadgeProps = {

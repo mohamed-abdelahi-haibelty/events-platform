@@ -44,6 +44,10 @@ The daily cron step `admin-summary` (`src/lib/admin/daily-summary.ts`) queues th
 `ADMIN.summaryMaxRecipients`), only when some queue has work. The dedupe key holds the
 UTC day, so it is sent at most once a day per administrator.
 
+Queues: `organizers` (pending applications) and `moderation` (events submitted for
+review). A queue whose console page is not built yet has `path: null`: the overview
+shows its count without a link and the email links to `/admin`.
+
 ## Organizer verification
 
 - **Queue** `/admin/organizers`: tabs Pending (default), Verified, Refused, Suspended with

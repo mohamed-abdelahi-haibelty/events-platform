@@ -16,8 +16,8 @@ const entrySchema = z.strictObject({
     .regex(/^[a-z_]+$/),
   entityId: z.uuid(),
   // Closed metadata: IDs/counts only, never names, email or input bodies. The one
-  // text field is an administrator's decision reason (refusal, suspension…), which the
-  // audit log must show next to the decision.
+  // text field is a decision reason (an administrator's refusal or suspension, an
+  // organizer's cancellation), which the audit log must show next to the decision.
   metadata: z
     .strictObject({
       count: z.number().int().nonnegative().optional(),

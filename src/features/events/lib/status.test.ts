@@ -6,7 +6,7 @@ for (const actor of ["organizer", "admin"] as const) {
   for (const seeded of [false, true]) {
     const allowed =
       actor === "organizer"
-        ? ["draft:submitted", "rejected:submitted", "published:cancelled"]
+        ? ["draft:submitted", "rejected:submitted", "submitted:draft", "published:cancelled"]
         : [
             "submitted:published",
             "submitted:rejected",
