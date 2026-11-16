@@ -278,3 +278,26 @@ describe("admin-daily-summary email", () => {
     await expect(renderEmail("admin-daily-summary", { queues: [] }, "fr")).rejects.toThrow();
   });
 });
+
+describe("registration emails", () => {
+  test.each(["fr", "ar", "en"] as const)(
+    "the confirmation renders in %s with the event link",
+    async (locale) => {
+      const eventUrl = `http://localhost:3000/${locale}/events/english-night-a1b2c3d4`;
+      const email = await renderEmail(
+        "registration-card",
+        { eventTitle: "English Night", eventUrl },
+        locale,
+      );
+      expect(email.subject).toContain("English Night");
+      expect(email.html).toContain(eventUrl);
+      expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+    },
+  );
+
+  test("the confirmation needs the event link", async () => {
+    await expect(
+      renderEmail("registration-card", { eventTitle: "English Night" }, "fr"),
+    ).rejects.toThrow();
+  });
+});

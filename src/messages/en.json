@@ -332,6 +332,15 @@
       "superseded": "The event was entrusted to another organizer whose link with it was verified.",
       "next": "If you think this is a mistake, write to us through the Contact page.",
       "reason": "You are receiving this email because you claimed an event on {appName}."
+    },
+    "registrationCard": {
+      "subject": "Registration confirmed: {title}",
+      "label": "Registration confirmed",
+      "preview": "Your place at “{title}” is booked.",
+      "title": "You are registered",
+      "intro": "Your registration for “{title}” is confirmed. The event page has all the practical details.",
+      "action": "View the event",
+      "reason": "You are receiving this email because you registered for this event on {appName}."
     }
   },
   "auth": {

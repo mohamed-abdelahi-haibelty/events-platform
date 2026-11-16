@@ -332,6 +332,15 @@
       "superseded": "La fiche a été confiée à un autre organisateur, dont le lien avec l'événement a été vérifié.",
       "next": "Si vous pensez qu'il s'agit d'une erreur, répondez via la page Contact.",
       "reason": "Vous recevez cet email car vous avez revendiqué un événement sur {appName}."
+    },
+    "registrationCard": {
+      "subject": "Inscription confirmée : {title}",
+      "label": "Inscription confirmée",
+      "preview": "Votre place pour « {title} » est réservée.",
+      "title": "Votre place est réservée",
+      "intro": "Votre inscription à « {title} » est confirmée. Retrouvez l'événement et ses informations pratiques sur sa page.",
+      "action": "Voir l'événement",
+      "reason": "Vous recevez cet email car vous avez demandé une inscription à cet événement sur {appName}."
     }
   },
   "auth": {
