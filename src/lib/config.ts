@@ -183,6 +183,14 @@ export const ORGANIZER = {
   profileSavesPerHour: 30,
 } as const;
 
+/** Claims of events added by the platform. */
+export const CLAIMS = {
+  messageMinLength: 10,
+  messageMaxLength: 1000,
+  /** Claims sent per user per hour. */
+  submissionsPerHour: 10,
+} as const;
+
 /** Administrator console. */
 export const ADMIN = {
   /** Rows per page of an admin queue (keyset pagination). */

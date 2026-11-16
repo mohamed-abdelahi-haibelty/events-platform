@@ -204,6 +204,61 @@ describe("event moderation emails", () => {
   });
 });
 
+describe("event claim emails", () => {
+  test.each(["fr", "ar", "en"] as const)(
+    "receipt renders in %s and says when the organizer account is verified first",
+    async (locale) => {
+      const payload = { eventTitle: "Soirée au théâtre", organizationName: "Riyadh Stage Co." };
+      const ready = await renderEmail(
+        "claim-received",
+        { ...payload, organizerApproved: true },
+        locale,
+      );
+      const waiting = await renderEmail(
+        "claim-received",
+        { ...payload, organizerApproved: false },
+        locale,
+      );
+      expect(ready.subject).toContain("Soirée au théâtre");
+      expect(ready.text).not.toEqual(waiting.text);
+      expect(ready.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
+    "approval renders in %s with a link to the event in the organizer workspace",
+    async (locale) => {
+      const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
+      const email = await renderEmail(
+        "claim-approved",
+        { eventId, eventTitle: "Soirée au théâtre" },
+        locale,
+      );
+      expect(email.subject).toContain("Soirée au théâtre");
+      expect(email.html).toContain(`http://localhost:3000/${locale}/organizer/events/${eventId}`);
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
+    "refusal renders in %s with the reason, or the superseded explanation",
+    async (locale) => {
+      const refused = await renderEmail(
+        "claim-rejected",
+        { eventTitle: "Soirée au théâtre", reason: "Aucun lien <vérifiable>." },
+        locale,
+      );
+      expect(refused.html).toContain("Aucun lien &lt;vérifiable&gt;.");
+      const superseded = await renderEmail(
+        "claim-rejected",
+        { eventTitle: "Soirée au théâtre", reason: null },
+        locale,
+      );
+      expect(superseded.subject).toContain("Soirée au théâtre");
+      expect(superseded.text).not.toContain("vérifiable");
+    },
+  );
+});
+
 describe("admin-daily-summary email", () => {
   test.each(["fr", "ar", "en"] as const)(
     "renders in %s with each queue's count and link",

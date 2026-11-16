@@ -118,7 +118,10 @@
     "EVENT_INCOMPLETE": "Some information is missing: complete the steps shown before sending.",
     "CONFIRMATION_REQUIRED": "Confirm the change of date or venue to save it.",
     "CAPACITY_BELOW_REGISTERED": "Capacity cannot be lower than the number of registrants.",
-    "REGISTRATION_WINDOW_CONFLICT": "Registration must close at the latest when the event ends."
+    "REGISTRATION_WINDOW_CONFLICT": "Registration must close at the latest when the event ends.",
+    "EVENT_NOT_CLAIMABLE": "This event cannot be claimed, or no longer.",
+    "CLAIM_PENDING": "You already have a pending claim for this event.",
+    "ORGANIZER_REQUIRED": "Create your organizer profile first to claim an event."
   },
   "pages": {
     "about": {
@@ -293,6 +296,37 @@
       "next": "Correct the event and send it again: it will be checked again.",
       "action": "Correct the event",
       "reason": "You are receiving this email because you sent this event to {appName}."
+    },
+    "claimReceived": {
+      "subject": "Claim received: {title}",
+      "label": "Event claim",
+      "preview": "The {appName} team is checking your link with this event.",
+      "title": "Claim received",
+      "intro": "Thank you! The team is checking {name}'s claim of \"{title}\".",
+      "next": "You will get an email as soon as it is reviewed. Once accepted, you manage the event from your organizer workspace.",
+      "nextPendingOrganizer": "Your organizer account must be verified first: the claim is reviewed next, and you will get an email.",
+      "action": "Follow my organizer account",
+      "reason": "You are receiving this email because you claimed an event on {appName}."
+    },
+    "claimApproved": {
+      "subject": "Claim accepted: {title}",
+      "label": "Event claim",
+      "preview": "You now manage this event on {appName}.",
+      "title": "Claim accepted",
+      "intro": "Good news! \"{title}\" is now in your organizer workspace: you manage it like your other events.",
+      "action": "Manage the event",
+      "reason": "You are receiving this email because you claimed an event on {appName}."
+    },
+    "claimRejected": {
+      "subject": "Claim not accepted: {title}",
+      "label": "Event claim",
+      "preview": "The {appName} team explains why.",
+      "title": "Claim refused",
+      "intro": "The team reviewed your claim of \"{title}\" and cannot accept it.",
+      "reasonTitle": "Reason",
+      "superseded": "The event was entrusted to another organizer whose link with it was verified.",
+      "next": "If you think this is a mistake, write to us through the Contact page.",
+      "reason": "You are receiving this email because you claimed an event on {appName}."
     }
   },
   "auth": {
@@ -1144,6 +1178,35 @@
     "new": {
       "title": "Add an event",
       "note": "No registered organizer: the page states its source and can be claimed later."
+    }
+  },
+  "claims": {
+    "page": {
+      "metaTitle": "Claim an event",
+      "title": "Claim this event",
+      "subtitle": "Added by the HEC team",
+      "verify": "Once verified, you manage the event and see the registrants who agreed to share their details.",
+      "organization": "Organization",
+      "organizerStatus": {
+        "approved": "verified",
+        "pending": "awaiting verification"
+      },
+      "pendingOrganizerNote": "Your organizer account is being verified: the claim is reviewed once your account is approved.",
+      "message": "Your link with the event",
+      "messageHint": "Explain who you are for this event (organizer, producer, venue…).",
+      "evidence": "Supporting document (optional)",
+      "evidenceHint": "Contract, official letter, screenshot of the ticketing page… Image or PDF, visible to the team only.",
+      "submit": "Send the claim",
+      "sending": "Sending…",
+      "pendingTitle": "Claim pending",
+      "pendingText": "You claimed this event on {date}. The team is reviewing it.",
+      "applyTitle": "Create your organizer profile first",
+      "applyText": "Claiming an event needs an organizer account. Fill in your application: you will come back here to claim the event, which is reviewed with your account.",
+      "applyAction": "Become an organizer",
+      "suspendedText": "Your organizer account is suspended: you cannot claim an event.",
+      "closedTitle": "This event can no longer be claimed",
+      "closedText": "It already has an organizer, or is no longer published.",
+      "back": "Back to the event"
     }
   }
 }
