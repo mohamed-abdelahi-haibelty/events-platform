@@ -1,7 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
-
+import { FormField } from "@/components/forms/form-field";
 import type { useActionForm } from "@/components/forms/use-action-form";
 import { FormSelect } from "@/components/form-select";
 import { Input } from "@/components/ui/input";
@@ -37,34 +36,6 @@ export type ProfileFieldValues = {
   contactPhone: string | null;
 };
 
-/** Label, control, optional hint and the error linked to the control. */
-export function Field({
-  form,
-  name,
-  label,
-  hint,
-  children,
-}: {
-  form: Form;
-  name: string;
-  label: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="min-w-0">
-      <label {...form.labelProps(name)} className="mb-1.5 block text-small font-semibold">
-        {label}
-      </label>
-      {children}
-      {hint ? <p className="mt-1 text-small text-muted-foreground">{hint}</p> : null}
-      <p {...form.errorProps(name)} className="mt-1 text-small text-destructive empty:hidden">
-        {form.fieldError(name)}
-      </p>
-    </div>
-  );
-}
-
 /** Name, type, city, description and website: shared by the application and settings. */
 export function OrganisationFields({
   form,
@@ -79,7 +50,7 @@ export function OrganisationFields({
 }) {
   return (
     <>
-      <Field form={form} name="name" label={labels.name}>
+      <FormField form={form} name="name" label={labels.name}>
         <Input
           {...form.controlProps("name")}
           defaultValue={initial?.name ?? ""}
@@ -87,9 +58,9 @@ export function OrganisationFields({
           maxLength={ORGANIZER.nameMaxLength}
           required
         />
-      </Field>
+      </FormField>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Field form={form} name="organizationType" label={labels.organizationType}>
+        <FormField form={form} name="organizationType" label={labels.organizationType}>
           <FormSelect
             control={form.controlProps("organizationType")}
             options={ORGANIZER_TYPES.map((type) => ({ value: type, label: labels.types[type] }))}
@@ -97,8 +68,8 @@ export function OrganisationFields({
             placeholder={labels.chooseType}
             required
           />
-        </Field>
-        <Field form={form} name="cityId" label={labels.city}>
+        </FormField>
+        <FormField form={form} name="cityId" label={labels.city}>
           <FormSelect
             control={form.controlProps("cityId")}
             options={cities.map((city) => ({ value: city.id, label: city.label }))}
@@ -106,9 +77,9 @@ export function OrganisationFields({
             placeholder={labels.chooseCity}
             required
           />
-        </Field>
+        </FormField>
       </div>
-      <Field
+      <FormField
         form={form}
         name="description"
         label={labels.description}
@@ -120,8 +91,8 @@ export function OrganisationFields({
           maxLength={ORGANIZER.descriptionMaxLength}
           required
         />
-      </Field>
-      <Field form={form} name="websiteUrl" label={labels.website} hint={labels.websiteHint}>
+      </FormField>
+      <FormField form={form} name="websiteUrl" label={labels.website} hint={labels.websiteHint}>
         <Input
           {...form.controlProps("websiteUrl")}
           type="url"
@@ -130,7 +101,7 @@ export function OrganisationFields({
           autoComplete="url"
           defaultValue={initial?.websiteUrl ?? ""}
         />
-      </Field>
+      </FormField>
     </>
   );
 }
@@ -148,7 +119,7 @@ export function ContactFields({
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Field form={form} name="contactEmail" label={labels.contactEmail}>
+        <FormField form={form} name="contactEmail" label={labels.contactEmail}>
           <Input
             {...form.controlProps("contactEmail")}
             type="email"
@@ -157,8 +128,8 @@ export function ContactFields({
             defaultValue={initial?.contactEmail ?? ""}
             required
           />
-        </Field>
-        <Field form={form} name="contactPhone" label={labels.contactPhone}>
+        </FormField>
+        <FormField form={form} name="contactPhone" label={labels.contactPhone}>
           <Input
             {...form.controlProps("contactPhone")}
             type="tel"
@@ -167,7 +138,7 @@ export function ContactFields({
             defaultValue={initial?.contactPhone ?? ""}
             required
           />
-        </Field>
+        </FormField>
       </div>
       <p className="-mt-2 text-small text-muted-foreground">{labels.contactHint}</p>
     </>

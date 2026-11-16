@@ -86,12 +86,12 @@ export function useActionForm<Output>({
     first?.focus();
   }
 
-  function showErrors(fields: Record<string, string>, message?: string) {
+  function showErrors(fields: Record<string, string>, message?: string, focus = true) {
     setFieldErrors(fields);
     setFormError(message);
     const invalid = Object.keys(fields);
-    if (invalid.length) onInvalid?.(invalid);
-    focusFirstInvalid(fields);
+    if (invalid.length && focus) onInvalid?.(invalid);
+    if (focus) focusFirstInvalid(fields);
   }
 
   function translateErrors(error: z.ZodError): Record<string, string> {
@@ -121,40 +121,55 @@ export function useActionForm<Output>({
     return Object.keys(relevant).length === 0;
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = (readValues ?? readForm)(event.currentTarget);
+  /**
+   * Validates and sends the form; resolves with whether the action succeeded. `quiet`
+   * (autosave) shows errors without moving focus, so typing is never interrupted.
+   */
+  function submit({ quiet = false }: { quiet?: boolean } = {}): Promise<boolean> {
+    const form = formRef.current;
+    if (!form) return Promise.resolve(false);
+    const values = (readValues ?? readForm)(form);
+    const focus = !quiet;
 
     const parsed = schema.safeParse(values);
     if (!parsed.success) {
-      showErrors(translateErrors(parsed.error));
-      return;
+      showErrors(translateErrors(parsed.error), undefined, focus);
+      return Promise.resolve(false);
     }
 
-    startTransition(async () => {
-      // A "new version" refresh waits until the submission has an answer.
-      const releaseReload = holdReload();
-      try {
-        const result = await action(values, locale);
-        if (result.ok) {
-          showErrors({});
-          onSuccess?.(result.data);
-        } else {
-          showErrors(result.error.fields ?? {}, result.error.message);
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        // A "new version" refresh waits until the submission has an answer.
+        const releaseReload = holdReload();
+        try {
+          const result = await action(values, locale);
+          if (result.ok) {
+            showErrors({}, undefined, focus);
+            onSuccess?.(result.data);
+          } else {
+            showErrors(result.error.fields ?? {}, result.error.message, focus);
+          }
+          resolve(result.ok);
+        } catch (error) {
+          // The request itself failed: say so plainly, and report it only when the
+          // network is up (an offline request is not a bug).
+          if (!navigator.onLine) {
+            showErrors({}, tForms("offline"), focus);
+          } else {
+            reportError(error);
+            showErrors({}, tForms("unreachable"), focus);
+          }
+          resolve(false);
+        } finally {
+          releaseReload();
         }
-      } catch (error) {
-        // The request itself failed: say so plainly, and report it only when the
-        // network is up (an offline request is not a bug).
-        if (!navigator.onLine) {
-          showErrors({}, tForms("offline"));
-        } else {
-          reportError(error);
-          showErrors({}, tForms("unreachable"));
-        }
-      } finally {
-        releaseReload();
-      }
+      });
     });
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submit();
   }
 
   return {
@@ -163,6 +178,7 @@ export function useActionForm<Output>({
     formError,
     fieldError: (name: string): string | undefined => fieldErrors[name],
     validateFields,
+    submit,
     formProps: { ref: formRef, onSubmit, noValidate: true },
     /** Spread on the control of field `name`. */
     controlProps: (name: string) => ({

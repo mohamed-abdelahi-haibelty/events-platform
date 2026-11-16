@@ -39,7 +39,16 @@ import { EventCtaRegion } from "./event-cta-region";
 import { RegisteredCount } from "./registered-count";
 import { ShareSheet } from "./share-sheet";
 
-type Props = { event: PublicEvent; locale: Locale; now: Date };
+type Props = {
+  event: PublicEvent;
+  locale: Locale;
+  now: Date;
+  /**
+   * The organizer's preview of an unpublished event: the same page without structured
+   * data, view tracking or the live registered count (the caller makes it inert).
+   */
+  preview?: boolean;
+};
 
 const CHIP =
   "inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-small font-semibold hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:hover:translate-y-0";
@@ -92,7 +101,7 @@ function mapsUrl(event: PublicEvent, city: string | undefined) {
  * The public event page: everything about one event, from cached reads. Only the call
  * to action and the past/cancelled marks depend on `now` (request time).
  */
-export async function EventDetail({ event, locale, now }: Props) {
+export async function EventDetail({ event, locale, now, preview = false }: Props) {
   const t = await getTranslations("eventPage");
   const [domains, types, cities] = await Promise.all([
     listDomains(),
@@ -124,7 +133,8 @@ export async function EventDetail({ event, locale, now }: Props) {
   const location = exportEvent.location;
   const icsHref = `/api/events/${encodeURIComponent(event.slug)}/ics?locale=${locale}`;
   const maps = mapsUrl(event, cityName);
-  const organizerWebsite = httpsUrl(organizer?.websiteUrl ?? null);
+  // The event's own website (set by its organizer), else the organizer's.
+  const organizerWebsite = httpsUrl(event.websiteUrl ?? organizer?.websiteUrl ?? null);
   const sourceUrl = httpsUrl(event.sourceUrl);
   const price = event.entryType === "free" ? t("free") : event.priceText?.trim() || t("paid");
   const secondary = buttonVariants({ variant: "secondary", width: "full" });
@@ -273,11 +283,11 @@ export async function EventDetail({ event, locale, now }: Props) {
   });
   return (
     <article className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-4">
-      <JsonLd data={structured} />
+      {preview ? null : <JsonLd data={structured} />}
       <div className="lg:col-span-2">
         <Breadcrumbs items={crumbs} locale={locale} />
       </div>
-      <EventViewTracker />
+      {preview ? null : <EventViewTracker />}
       <div className="flex min-w-0 flex-col gap-2.5 lg:gap-4">
         {event.status === "cancelled" ? (
           <div
@@ -372,8 +382,9 @@ export async function EventDetail({ event, locale, now }: Props) {
               </>
             )}
           </InfoTile>
-          {location || maps ? (
+          {location || maps || event.isOnline ? (
             <InfoTile tone="peach" icon={<MapPinIcon aria-hidden />} label={t("info.venue")}>
+              {event.isOnline ? <p>{t("online")}</p> : null}
               {event.venueName ? <p>{event.venueName}</p> : null}
               {event.venueAddress ? (
                 <p className="font-sans text-xs font-semibold">{event.venueAddress}</p>
@@ -538,7 +549,7 @@ export async function EventDetail({ event, locale, now }: Props) {
             organizer={organizer ? { name: organizer.name, slug: organizer.slug } : null}
             formatInstant={formatInstant}
           />
-          {event.showRegisteredCount && event.status === "published" ? (
+          {event.showRegisteredCount && event.status === "published" && !preview ? (
             <Suspense fallback={<span aria-hidden className="block h-5" />}>
               <RegisteredCount eventId={event.id} />
             </Suspense>

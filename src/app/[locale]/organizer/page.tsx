@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, SettingsIcon } from "lucide-react";
+import { CalendarDaysIcon, ExternalLinkIcon, SettingsIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
@@ -26,6 +26,10 @@ export default async function OrganizerDashboardPage() {
         {tDashboard("welcome", { name: organizer.name })}
       </p>
       <div className="mt-4 grid grid-cols-2 gap-2.5 lg:max-w-2xl lg:gap-4">
+        <Link href="/organizer/events" className={tile}>
+          <CalendarDaysIcon aria-hidden className="size-5.5" />
+          {t("myEvents")}
+        </Link>
         <Link href="/organizer/settings" className={tile}>
           <SettingsIcon aria-hidden className="size-5.5" />
           {tDashboard("settings")}

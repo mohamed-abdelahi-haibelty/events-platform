@@ -43,7 +43,8 @@
     "informationLabel": "Information",
     "menuLabel": "Menu",
     "publishEvent": "Publish your event",
-    "settings": "Settings"
+    "settings": "Settings",
+    "myEvents": "My events"
   },
   "actions": {
     "continue": "Continue",
@@ -511,7 +512,8 @@
       "ics": "Calendar file (.ics)",
       "google": "Google Calendar",
       "outlook": "Outlook.com"
-    }
+    },
+    "online": "Online"
   },
   "organizerPage": {
     "verified": "Verified organizer",
@@ -731,6 +733,212 @@
       "reinstated": "Organizer reinstated",
       "renamed": "Name changed",
       "other": "Action recorded"
+    }
+  },
+  "organizerEvents": {
+    "filters": "Filter by status",
+    "filter": "{label} · {count, number}",
+    "filterLabels": {
+      "all": "All",
+      "published": "Published",
+      "submitted": "In review",
+      "draft": "Drafts",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "status": {
+      "draft": "Draft",
+      "submitted": "In review",
+      "published": "Published",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    },
+    "empty": "You have no events yet.",
+    "emptyFilter": "No events with this status.",
+    "create": "Create an event",
+    "registered": "{count, plural, =0 {no registrants} one {# registrant} other {# registrants}}",
+    "sentOn": "Sent on {date}",
+    "next": {
+      "draft": "Complete and send",
+      "rejected": "Correct and send again",
+      "archived": "Archived"
+    },
+    "more": "Show more",
+    "waiting": "“{title}” is waiting for the HEC team to check it (organizer, date, venue)."
+  },
+  "eventEditor": {
+    "metaTitle": "Edit event",
+    "newTitle": "New event",
+    "freeNote": "Publishing is free. The HEC team checks the page before it goes live.",
+    "createDraft": "Create the draft",
+    "creating": "Creating…",
+    "backToList": "Back to my events",
+    "stepsLabel": "Steps",
+    "stepOf": "Step {index, number} of {total, number} · {label}",
+    "steps": {
+      "basics": "Basics",
+      "schedule": "When and where",
+      "programme": "Programme and audience",
+      "registration": "Registration",
+      "media": "Image and links",
+      "sponsors": "Sponsors",
+      "review": "Review and send"
+    },
+    "previous": "Back",
+    "continue": "Continue",
+    "saveChanges": "Save changes",
+    "save": {
+      "auto": "The draft saves automatically.",
+      "pending": "Changes in progress…",
+      "unsaved": "Unsaved changes.",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "error": "Not saved: correct the fields shown."
+    },
+    "confirmChange": {
+      "title": "Change the date or venue?",
+      "text": "The event is live: registrants will see the change and the HEC team will check the page again.",
+      "cancel": "Cancel",
+      "confirm": "Confirm the change"
+    },
+    "date": "Date",
+    "time": "Time",
+    "chooseDate": "Choose a date",
+    "basics": {
+      "contentLocale": "Page language",
+      "contentLocaleHint": "The page is complete in this language; the other two are optional.",
+      "languages": "Languages",
+      "main": " (page language)",
+      "tabError": "has an error",
+      "translationHint": "Optional translation. Leave it empty not to offer it.",
+      "title": "Event name",
+      "summary": "Summary",
+      "summaryHint": "One or two sentences, shown under the title.",
+      "description": "Description",
+      "domain": "Domain",
+      "type": "Type",
+      "choose": "Choose"
+    },
+    "schedule": {
+      "start": "Start",
+      "end": "End",
+      "timezone": "Time zone",
+      "timezoneHint": "Times are those of the event's location.",
+      "days": "{count, plural, =0 {Days} one {# day} other {# days}}",
+      "daysHint": "An event over several days has one entry per day. Without hours, each day uses the event's hours.",
+      "day": "Day {index, number} · {date}",
+      "defaultHours": "{start}–{end}",
+      "dayLabel": "Day title (optional)",
+      "dayStart": "Start",
+      "dayEnd": "End",
+      "online": "Online event",
+      "onlineHint": "The venue becomes optional.",
+      "city": "City",
+      "chooseCity": "Choose a city",
+      "venue": "Venue",
+      "venueOptional": "Venue (optional)",
+      "address": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "coordinatesHint": "Optional: to open the venue in a maps app."
+    },
+    "programme": {
+      "intro": "The programme and audience, in each language of the page.",
+      "languages": "Languages",
+      "item": "Item {index, number}",
+      "moveUp": "Move item {index, number} up",
+      "moveDown": "Move item {index, number} down",
+      "remove": "Remove item {index, number}",
+      "time": "Time",
+      "title": "Title",
+      "speaker": "Speaker (optional)",
+      "description": "Details (optional)",
+      "add": "Add an item",
+      "audience": "Target audience",
+      "audienceHint": "For example: students, entrepreneurs, everyone."
+    },
+    "registration": {
+      "period": "Registration period",
+      "opens": "Opens",
+      "opensHint": "Without a date, registration opens as soon as the event is published.",
+      "closes": "Closes",
+      "closesHint": "Without a date, registration closes when the event starts.",
+      "entry": "Entry",
+      "free": "Free",
+      "paid": "Paid",
+      "price": "Price",
+      "priceHint": "As shown on the page, for example “500 MRU”.",
+      "limit": "Limit capacity",
+      "limitPaid": "Required for paid entry",
+      "limitFree": "Optional for free entry",
+      "capacity": "Number of places",
+      "showCount": "Show the number of registrants",
+      "showCountHint": "Visible on the public page"
+    },
+    "media": {
+      "cover": "Cover image",
+      "coverHint": "Landscape 16:9 (for example 1600 × 900). Edges may be cropped.",
+      "website": "Organizer website",
+      "websiteHint": "Optional. An address starting with https://."
+    },
+    "sponsors": {
+      "seeking": "We are seeking sponsors",
+      "seekingHint": "A mention and a contact on the page",
+      "contactName": "Sponsor contact",
+      "contactEmail": "Contact email",
+      "contactHint": "Receives sponsor requests; the address is not shown."
+    },
+    "cancel": {
+      "button": "Cancel the event",
+      "title": "Cancel this event?",
+      "text": "The page stays visible, marked as cancelled. This cannot be undone.",
+      "reason": "Reason for cancelling",
+      "reasonHint": "Kept in the HEC team's log.",
+      "confirm": "I confirm the event is cancelled.",
+      "pending": "Cancelling…",
+      "submit": "Cancel for good"
+    },
+    "submit": "Send for review",
+    "submitting": "Sending…",
+    "submitNote": "The HEC team checks the organizer, the date and the venue. You will hear by email.",
+    "submitBlocked": "Complete the missing items to be able to send.",
+    "withdraw": "Withdraw from review",
+    "duplicate": "Duplicate",
+    "unreachable": "The server is not responding. Try again in a moment.",
+    "offline": "You are offline. Try again once you are connected.",
+    "review": {
+      "summary": "Summary",
+      "missing": "Missing items",
+      "complete": "The page is complete.",
+      "preview": "Page preview",
+      "previewNote": "Preview: the page as it will appear once published."
+    },
+    "issues": {
+      "missing_title": "Add the event name in the page language.",
+      "missing_summary": "Add a summary.",
+      "missing_description": "Add a description.",
+      "missing_domain": "Choose a domain.",
+      "missing_type": "Choose a type.",
+      "invalid": "Check the information of this step.",
+      "missing_city": "Choose a city.",
+      "missing_venue": "Give the venue, or mark the event as online.",
+      "starts_in_past": "The event's start has passed.",
+      "dates": "Check the dates and days.",
+      "paid_capacity_required": "Give the number of places: required for paid entry.",
+      "capacity_below_count": "Capacity is below the number of registrants.",
+      "registration_after_end": "Registration must close before the event ends.",
+      "registration_date_order": "Registration must open before it closes.",
+      "missing_sponsor_contact": "Give the sponsor contact's name and email."
+    },
+    "banner": {
+      "draft": "Draft: saved automatically. Send it when it is complete.",
+      "rejected": "The HEC team rejected this page. Correct it, then send it again.",
+      "submitted": "Being checked by the HEC team. Withdraw it to make changes.",
+      "published": "This event is live. Changing the date or venue needs a confirmation.",
+      "publicPage": "View the public page",
+      "cancelled": "This event is cancelled.",
+      "archived": "This event is archived."
     }
   }
 }
