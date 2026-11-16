@@ -182,7 +182,9 @@ See [events and organizers](events.md). The public home and calendar are built (
 filters, cached keyset list, "For you"), as are event pages and public organizer pages;
 event authoring is built (step editor with autosave, review with a preview of the
 public page, submission, withdrawal, cancellation, duplication; see "Event authoring" in
-events.md). Organizer applications are built: one organizer per user,
+events.md), and so is moderation (`/admin/moderation`: publish, return, confirm a
+re-check, unpublish, cancel; each decision audited in its transaction and followed by
+tag invalidation of every public view of the event; see admin.md). Organizer applications are built: one organizer per user,
 supporting documents in `organizer_documents` (authenticated Cloudinary assets), a
 status page in the account, and a workspace whose pages render only for an approved owner.
 

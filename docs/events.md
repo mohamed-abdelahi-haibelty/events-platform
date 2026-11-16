@@ -1,6 +1,6 @@
 # Events and organizers
 
-Status: **Built foundation and public catalogue**. Tables, pure rules, private queries, development fixtures, the home page, the public calendar (filters, "For you"), event pages and public organizer pages exist. Organizer applications, editing, moderation actions, registrations, the claim flow and the sponsor form remain planned.
+Status: **Built foundation and public catalogue**. Tables, pure rules, private queries, development fixtures, the home page, the public calendar (filters, "For you"), event pages and public organizer pages exist. Organizer applications, authoring and moderation are built; registrations, the claim flow and the sponsor form remain planned.
 
 ## Database contract
 
@@ -268,3 +268,12 @@ submits it for moderation.
   `recheck_requested_at`, `is_online`. The public page shows "Online" for online events
   and prefers the event's own website over the organizer's.
 - **Analytics**: `event_draft_created` (`duplicate`) and `event_submitted` (`resubmission`).
+- **After moderation** (see [admin](admin.md#event-moderation)): the list and the editor
+  show the team's reason on returned, unpublished and cancelled events (bidi-isolated,
+  since it may be in another script). A returned event is edited and resubmitted as
+  before. Once published, the editor shows "Share your event" (`share-panel.tsx`): the
+  public link (`utm_source=copy`), a WhatsApp button and a QR code of the link
+  (`utm_source=qr`), drawn as an inline SVG on the server from `src/lib/qr/matrix.ts`
+  (the `uqr` encoder, black on white with a four-module quiet zone) and downloadable as an
+  SVG file to print. In preview mode the call-to-action bar stays in the page flow instead
+  of floating over the editor.

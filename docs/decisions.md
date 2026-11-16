@@ -1,5 +1,25 @@
 # Decisions
 
+## Event moderation: checklist, re-checks in the same queue, reasons visible to organizers (2026-11-16)
+
+- Publishing requires the administrator to tick the three checks (organizer, date,
+  venue). The checks are a form field, not stored: the audit row records the decision.
+- Published events whose date or venue changed (`recheck_requested_at`) wait in the same
+  "To review" tab as new submissions, as in the design's queue ("Date changed" reason). A
+  `confirm` decision keeps them published and clears the flag; any other decision on a
+  published event clears it too.
+- Besides publish and return, administrators can unpublish (→ archived) and cancel, each
+  with a reason. The reason is kept in `moderation_reason` so the organizer sees why, and
+  in the audit row. Only publication and return send an email (the two specified).
+- Publication refuses an organizer that is no longer approved; events without an
+  organizer are left to the platform-created events and claims work.
+- The share panel's QR code is drawn on the server from the `uqr` encoder (no
+  dependencies, about 80 kB unpacked, never shipped to the browser) as React SVG
+  elements, with a downloadable SVG file for printing. QR rendering is needed again for
+  registration cards.
+- Event previews (organizer review step and moderation) keep the call-to-action bar in
+  the page flow: on a phone the floating bar covered the editor's own controls.
+
 ## Event authoring: draft created from title and dates, per-step saves, explicit published edits
 
 **Date:** 2026-11-16
