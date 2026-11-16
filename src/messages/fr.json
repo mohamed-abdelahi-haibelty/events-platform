@@ -104,6 +104,7 @@
     "REGISTRATION_CLOSED": "Les inscriptions sont closes.",
     "ALREADY_REGISTERED": "Vous avez déjà une inscription pour cet événement.",
     "EVENT_CANCELLED": "Cet événement a été annulé.",
+    "PROFILE_INCOMPLETE": "Complétez votre profil pour vous inscrire.",
     "QR_INVALID": "Ce code QR n'est pas valide.",
     "QR_WRONG_EVENT": "Ce code QR est pour un autre événement.",
     "QR_ALREADY_USED": "Ce code QR a déjà été scanné.",

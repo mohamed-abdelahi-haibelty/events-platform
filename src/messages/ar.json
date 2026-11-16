@@ -104,6 +104,7 @@
     "REGISTRATION_CLOSED": "أُغلق باب التسجيل.",
     "ALREADY_REGISTERED": "لديك تسجيل في هذه الفعالية بالفعل.",
     "EVENT_CANCELLED": "أُلغيت هذه الفعالية.",
+    "PROFILE_INCOMPLETE": "أكمل ملفك الشخصي لتتمكن من التسجيل.",
     "QR_INVALID": "رمز QR هذا غير صالح.",
     "QR_WRONG_EVENT": "رمز QR هذا خاص بفعالية أخرى.",
     "QR_ALREADY_USED": "تم مسح رمز QR هذا من قبل.",
