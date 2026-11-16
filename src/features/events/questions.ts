@@ -3,6 +3,7 @@ import { and, asc, eq, inArray, notInArray } from "drizzle-orm";
 
 import type { Database, Transaction } from "@/db";
 import { eventQuestions } from "@/db/schema/questions";
+import { registrations } from "@/db/schema/registrations";
 import { questionEditIssues } from "@/features/registrations/lib/question-edits";
 import {
   isCustomQuestion,
@@ -54,6 +55,19 @@ export async function listQuestions(db: Reader, eventId: string): Promise<EventQ
 }
 
 /**
+ * Whether anyone ever registered (cancelled registrations keep their answers too).
+ * Read under the event lock, which registering also takes, so it cannot go stale.
+ */
+export async function hasRegistrations(db: Reader, eventId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: registrations.id })
+    .from(registrations)
+    .where(eq(registrations.eventId, eventId))
+    .limit(1);
+  return row !== undefined;
+}
+
+/**
  * Saves the questions step of a locked, editable event. Once people registered, only
  * changes that keep their answers valid are accepted (`questionEditIssues`). Question
  * ids come from the editor; an id that belongs to another event is refused.
@@ -67,7 +81,7 @@ export async function saveQuestions(
   if (input.contentLocale !== event.contentLocale) throw new AppError("VALIDATION_FAILED");
   const saved = (await listQuestions(tx, event.id)).filter(isCustomQuestion);
   const after: CustomQuestion[] = input.questions;
-  if (questionEditIssues(saved, after, event.registeredCount > 0).length)
+  if (questionEditIssues(saved, after, await hasRegistrations(tx, event.id)).length)
     throw new AppError("QUESTION_CHANGE_REFUSED");
 
   const savedById = new Map(saved.map((question) => [question.id, question]));

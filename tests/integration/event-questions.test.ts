@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/authz/session";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 import { createTestDatabase } from "../helpers/db";
-import { createEvent, createOrganizer } from "../helpers/factories";
-import { events } from "@/db/schema/events";
+import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 import { eventQuestions } from "@/db/schema/questions";
+import { registrations } from "@/db/schema/registrations";
 
 const state = vi.hoisted(() => {
   process.env.APP_ENV = "test";
@@ -96,8 +96,22 @@ const rows = () =>
     .from(eventQuestions)
     .where(eq(eventQuestions.eventId, eventId))
     .orderBy(eventQuestions.position);
-const registered = () =>
-  database.db.update(events).set({ registeredCount: 3 }).where(eq(events.id, eventId));
+// "People registered" means any registration row: a cancelled one keeps its answers too.
+const registered = async () => {
+  const person = await createUser(database.db);
+  await database.db.insert(registrations).values({
+    eventId,
+    userId: person.id,
+    status: "cancelled",
+    cancelledAt: new Date(),
+    sharedProfile: { first_name: "Aïcha", last_name: "Mint Ahmed" },
+    consentPolicyVersion: "0.1",
+    consentedAt: new Date(),
+    cardToken: `token-${person.id}`,
+    qrNonce: "nonce",
+    createdBy: person.id,
+  });
+};
 
 describe("saving the questions step", () => {
   test("stores profile fields first, then the questions in order", async () => {

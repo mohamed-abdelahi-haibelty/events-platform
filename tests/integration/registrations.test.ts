@@ -39,7 +39,7 @@ vi.mock("@/db", () => ({
     return database.db;
   },
 }));
-const { registerForEvent } = await import("@/features/registrations/service");
+const { registerForEvent, cancelRegistration } = await import("@/features/registrations/service");
 const { isUniqueViolation } = await import("@/db/errors");
 
 const NOW = new Date("2026-11-10T12:00Z");
@@ -375,5 +375,118 @@ describe("registering", () => {
     expect(isUniqueViolation(error, "registrations_event_user_confirmed_unique")).toBe(true);
     expect(isUniqueViolation(error, "registrations_card_token_unique")).toBe(false);
     expect(isUniqueViolation(new Error("other"), "registrations_card_token_unique")).toBe(false);
+  });
+});
+
+const cancel = (userId: string, registrationId: string, now = NOW) =>
+  cancelRegistration(database.db, { userId, registrationId, now });
+
+describe("cancelling", () => {
+  test("frees one place, which someone waiting can then take", async () => {
+    const event = await openEvent({ capacity: 2 });
+    const [first, second, waiting] = await participants(3);
+    if (!first || !second || !waiting) throw new Error("Fixtures missing");
+    const mine = await register(first.id, event.id);
+    await register(second.id, event.id);
+    await expect(register(waiting.id, event.id)).rejects.toMatchObject({ code: "EVENT_FULL" });
+
+    expect(await cancel(first.id, mine.registrationId)).toEqual({
+      eventId: event.id,
+      cancelled: true,
+    });
+    const [row] = await database.db
+      .select()
+      .from(registrations)
+      .where(eq(registrations.id, mine.registrationId));
+    expect(row).toMatchObject({ status: "cancelled", cancelledAt: NOW });
+    expect(await countOf(event.id)).toBe(1);
+
+    await register(waiting.id, event.id);
+    expect(await countOf(event.id)).toBe(2);
+    expect(await confirmedOf(event.id)).toBe(2);
+  });
+
+  test("cancelling twice, even at once, releases the place once", async () => {
+    const event = await openEvent();
+    const [person, other] = await participants(2);
+    if (!person || !other) throw new Error("Fixtures missing");
+    await register(other.id, event.id);
+    const mine = await register(person.id, event.id);
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => cancel(person.id, mine.registrationId)),
+    );
+    expect(results.filter((result) => result.cancelled)).toHaveLength(1);
+    expect(await cancel(person.id, mine.registrationId)).toEqual({
+      eventId: event.id,
+      cancelled: false,
+    });
+    expect(await countOf(event.id)).toBe(1);
+  });
+
+  test("someone else's registration is not found", async () => {
+    const event = await openEvent();
+    const [person, stranger] = await participants(2);
+    if (!person || !stranger) throw new Error("Fixtures missing");
+    const mine = await register(person.id, event.id);
+    await expect(cancel(stranger.id, mine.registrationId)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(await countOf(event.id)).toBe(1);
+  });
+
+  test("is refused once the event has ended", async () => {
+    const event = await openEvent();
+    const person = await participant();
+    const mine = await register(person.id, event.id);
+    await expect(
+      cancel(person.id, mine.registrationId, new Date("2026-11-20T18:00:01Z")),
+    ).rejects.toMatchObject({ code: "INVALID_TRANSITION" });
+    expect(await countOf(event.id)).toBe(1);
+  });
+
+  test("registering again after cancelling creates a new registration with new tokens", async () => {
+    const event = await openEvent();
+    const person = await participant();
+    const first = await register(person.id, event.id);
+    await cancel(person.id, first.registrationId);
+    const second = await register(person.id, event.id);
+
+    expect(second).toEqual({ registrationId: expect.any(String), created: true });
+    expect(second.registrationId).not.toBe(first.registrationId);
+    const rows = await database.db
+      .select()
+      .from(registrations)
+      .where(eq(registrations.userId, person.id));
+    expect(rows).toHaveLength(2);
+    expect(new Set(rows.map((row) => row.cardToken)).size).toBe(2);
+    expect(new Set(rows.map((row) => row.qrNonce)).size).toBe(2);
+    expect(await countOf(event.id)).toBe(1);
+    expect(await database.db.select().from(emailOutbox)).toHaveLength(2);
+  });
+
+  test("a random burst of cancels and registrations at full capacity keeps the count exact", async () => {
+    const capacity = 8;
+    const event = await openEvent({ capacity });
+    const holders = await participants(capacity);
+    const held = await Promise.all(holders.map((person) => register(person.id, event.id)));
+    const newcomers = await participants(16);
+    // Deterministic shuffle (linear congruential generator, fixed seed).
+    let seed = 25;
+    const random = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+    const operations = [
+      ...held.map(
+        (registration, index) => () =>
+          cancel(holders[index]?.id ?? "", registration.registrationId),
+      ),
+      ...newcomers.map((person) => () => register(person.id, event.id)),
+      // Some holders also register again (idempotent while still confirmed).
+      ...holders.slice(0, 4).map((person) => () => register(person.id, event.id)),
+    ].sort(() => random() - 0.5);
+
+    const results = await Promise.allSettled(operations.map((operation) => operation()));
+    expect(codesOf(results).every((code) => code === "EVENT_FULL")).toBe(true);
+    const confirmed = await confirmedOf(event.id);
+    expect(await countOf(event.id)).toBe(confirmed);
+    expect(confirmed).toBeLessThanOrEqual(capacity);
   });
 });

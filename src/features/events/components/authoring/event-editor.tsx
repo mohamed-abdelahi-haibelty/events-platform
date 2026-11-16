@@ -298,7 +298,7 @@ export async function EventEditor({
             (code) => code !== event.contentLocale && translationOf(code),
           )}
           languages={languages}
-          hasRegistrations={event.registeredCount > 0}
+          hasRegistrations={event.hasRegistrations}
           initial={{
             profileFields: questions.flatMap((question) =>
               question.kind === "profile" ? [question.profileField] : [],

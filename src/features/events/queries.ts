@@ -17,6 +17,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { events, eventDays, eventTranslations } from "@/db/schema/events";
 import { requireEventAccess } from "@/lib/authz";
 import { organizers } from "@/db/schema/organizers";
+import { registrations } from "@/db/schema/registrations";
 import {
   eventCountTag,
   eventSlugTag,
@@ -257,6 +258,8 @@ export async function readEditorEvent(eventId: string, scope: SQL | undefined, a
       priceText: events.priceText,
       capacity: events.capacity,
       registeredCount: events.registeredCount,
+      // Any registration, cancelled ones included: their answers must stay valid.
+      hasRegistrations: sql<boolean>`exists (select 1 from ${registrations} where ${registrations.eventId} = ${events.id})`,
       showRegisteredCount: events.showRegisteredCount,
       registrationOpensAt: events.registrationOpensAt,
       registrationClosesAt: events.registrationClosesAt,

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gte, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, eq, gt, gte, isNull, lt, lte, or, sql } from "drizzle-orm";
 
 import type { Database, Transaction } from "@/db";
 import { isUniqueViolation } from "@/db/errors";
@@ -216,4 +216,61 @@ export async function registerForEvent(
     if (!existing) throw new AppError("ALREADY_REGISTERED", { cause: error });
     return { registrationId: existing.id, created: false };
   }
+}
+
+export type Cancelled = {
+  eventId: string;
+  /** False when it was already cancelled: nothing changed (idempotent). */
+  cancelled: boolean;
+};
+
+/**
+ * Cancels the participant's own registration, in one transaction: confirmed →
+ * cancelled with `cancelled_at`, and one place released by a guarded decrement. The
+ * card token dies with the status. Repeating it changes nothing; once the event has
+ * ended it is refused (`INVALID_TRANSITION`). The event row is locked before the
+ * registration, in the same order as registering.
+ */
+export async function cancelRegistration(
+  db: Connection,
+  {
+    userId,
+    registrationId,
+    now = new Date(),
+  }: { userId: string; registrationId: string; now?: Date },
+): Promise<Cancelled> {
+  return db.transaction(async (tx) => {
+    const [found] = await tx
+      .select({ eventId: registrations.eventId, status: registrations.status })
+      .from(registrations)
+      .where(and(eq(registrations.id, registrationId), eq(registrations.userId, userId)))
+      .limit(1);
+    if (!found) throw new AppError("NOT_FOUND");
+    const unchanged = { eventId: found.eventId, cancelled: false };
+    if (found.status === "cancelled") return unchanged;
+
+    const [event] = await tx
+      .select({ endsAt: events.endsAt })
+      .from(events)
+      .where(eq(events.id, found.eventId))
+      .limit(1)
+      .for("no key update");
+    if (!event) throw new Error("Registration without event");
+    if (now > event.endsAt) throw new AppError("INVALID_TRANSITION");
+
+    const [cancelled] = await tx
+      .update(registrations)
+      .set({ status: "cancelled", cancelledAt: now })
+      .where(and(eq(registrations.id, registrationId), eq(registrations.status, "confirmed")))
+      .returning({ id: registrations.id });
+    // A concurrent cancel committed first and released the place.
+    if (!cancelled) return unchanged;
+    const [released] = await tx
+      .update(events)
+      .set({ registeredCount: sql`${events.registeredCount} - 1` })
+      .where(and(eq(events.id, found.eventId), gt(events.registeredCount, 0)))
+      .returning({ id: events.id });
+    if (!released) throw new Error("registered_count is out of step with registrations");
+    return { eventId: found.eventId, cancelled: true };
+  });
 }
