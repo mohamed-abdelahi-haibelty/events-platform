@@ -19,6 +19,16 @@ export async function expectNoAccessibilityViolations(
   // wait for it so the audit sees the settled page. A page that never gets a title
   // still fails here.
   await expect(page).toHaveTitle(/\S/);
+  // Entrance animations (the bottom bar fades in) would be measured at partial opacity
+  // on a slow run: audit the settled page. Endless animations (shimmer) are not awaited.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
   const builder = new AxeBuilder({ page }).withTags(WCAG_AA_TAGS);
   if (options.exclude) builder.exclude(options.exclude);
   const results = await builder.analyze();
