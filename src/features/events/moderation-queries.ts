@@ -3,10 +3,9 @@ import "server-only";
 import { and, asc, desc, eq, exists, ilike, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
-import { auditLog } from "@/db/schema/audit";
-import { user } from "@/db/schema/auth";
 import { events, eventTranslations } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
+import { listAuditTimeline } from "@/features/admin/queries";
 import { requireAdmin } from "@/lib/authz";
 import { ADMIN, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
@@ -177,35 +176,7 @@ export async function getEventForModeration(eventId: string) {
   return { ...event, organizer: organizer ?? null };
 }
 
-const metadataSchema = z.object({ reason: z.string().optional() });
-
 /** The event's audit entries, newest first, with the actor's display name. */
 export async function listEventTimeline(eventId: string) {
-  const db = await adminDb();
-  if (!z.uuid().safeParse(eventId).success) return [];
-  const rows = await db
-    .select({
-      id: auditLog.id,
-      action: auditLog.action,
-      actorRole: auditLog.actorRole,
-      actorName: user.name,
-      actorFirstName: user.firstName,
-      actorLastName: user.lastName,
-      metadata: auditLog.metadata,
-      createdAt: auditLog.createdAt,
-    })
-    .from(auditLog)
-    .leftJoin(user, eq(user.id, auditLog.actorId))
-    .where(and(eq(auditLog.entityType, "event"), eq(auditLog.entityId, eventId)))
-    .orderBy(desc(auditLog.createdAt), desc(auditLog.id))
-    .limit(ADMIN.timelineLimit);
-  return rows.map(({ actorFirstName, actorLastName, actorName, metadata, ...row }) => {
-    const profileName = [actorFirstName, actorLastName].filter(Boolean).join(" ").trim();
-    const parsed = metadataSchema.safeParse(metadata);
-    return {
-      ...row,
-      actorName: profileName || actorName,
-      reason: parsed.success ? (parsed.data.reason ?? null) : null,
-    };
-  });
+  return listAuditTimeline("event", eventId);
 }

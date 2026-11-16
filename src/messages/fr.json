@@ -716,7 +716,8 @@
     },
     "queues": {
       "organizers": "Organisateurs à vérifier",
-      "moderation": "Événements à modérer"
+      "moderation": "Événements à modérer",
+      "claims": "Revendications à examiner"
     },
     "status": {
       "pending": "En attente",
@@ -1207,6 +1208,48 @@
       "closedTitle": "Cette fiche ne peut plus être revendiquée",
       "closedText": "Elle a déjà un organisateur, ou n'est plus publiée.",
       "back": "Retour à la fiche"
+    },
+    "review": {
+      "title": "Revendication",
+      "back": "Retour aux revendications",
+      "statuses": {
+        "pending": "En cours",
+        "approved": "Acceptée",
+        "rejected": "Refusée"
+      },
+      "requestedBy": "Demandée par {name} · {status}",
+      "evidence": "Justificatif joint",
+      "openEvidence": "Ouvrir",
+      "newTab": "(nouvel onglet)",
+      "noEvidence": "Aucun justificatif joint.",
+      "reasonGiven": "Motif communiqué à l'organisateur",
+      "decision": "Décision",
+      "transferNote": "{count, plural, =0 {En transférant, l'organisateur gère la fiche comme celles qu'il a créées.} one {En transférant, l'organisateur gère la fiche et voit le # inscrit qui a accepté le partage.} other {En transférant, l'organisateur gère la fiche et voit les # inscrits qui ont accepté le partage.}}",
+      "organizerFirst": "Le compte de cet organisateur n'est pas vérifié : vérifiez-le d'abord, la fiche ne peut être transférée qu'à un organisateur vérifié.",
+      "alreadyClaimed": "Cette fiche a déjà un organisateur : la revendication ne peut qu'être refusée.",
+      "othersRefused": "{count, plural, one {L'autre revendication en cours sur cette fiche sera refusée.} other {Les # autres revendications en cours sur cette fiche seront refusées.}}",
+      "switchToRegister": "Passer le bouton à « S'inscrire sur la plateforme »",
+      "switchHint": "Sinon, le bouton actuel est conservé ; l'organisateur pourra demander à le changer.",
+      "reason": "Motif (obligatoire pour refuser)",
+      "reasonPlaceholder": "Ex. Aucun lien vérifiable avec l'événement.",
+      "approve": "Transférer la fiche",
+      "reject": "Refuser",
+      "pending": "Enregistrement…",
+      "done": "Décision enregistrée.",
+      "organizer": "Organisateur",
+      "openOrganizer": "Voir la vérification",
+      "publicPage": "Voir la fiche publique",
+      "history": "Historique",
+      "historyEmpty": "Aucune action enregistrée.",
+      "unknownActor": "Compte supprimé"
+    },
+    "audit": {
+      "submitted": "Revendication envoyée",
+      "approved": "Acceptée, fiche transférée",
+      "rejected": "Refusée",
+      "superseded": "Refusée : fiche confiée à un autre organisateur",
+      "evidenceViewed": "Justificatif consulté",
+      "other": "Action enregistrée"
     }
   }
 }

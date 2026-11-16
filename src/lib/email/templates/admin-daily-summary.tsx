@@ -31,6 +31,7 @@ export const adminDailySummaryTemplate = defineTemplate({
     const labels: Record<AdminQueueKey, string> = {
       organizers: tQueues("organizers"),
       moderation: tQueues("moderation"),
+      claims: tQueues("claims"),
     };
     const total = payload.queues.reduce((sum, queue) => sum + queue.count, 0);
     const values = { appName: chrome.appName, count: total };

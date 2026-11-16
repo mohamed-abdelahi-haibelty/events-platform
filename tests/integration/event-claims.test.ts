@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/authz/session";
+import type * as OutboxModule from "@/lib/email/outbox";
 import type { CloudinaryAsset } from "@/lib/cloudinary/admin";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 import { createTestDatabase } from "../helpers/db";
@@ -19,6 +20,7 @@ const state = vi.hoisted(() => {
   process.env.CLOUDINARY_API_SECRET = "secret";
   return {
     caller: { kind: "user", userId: "" } as Caller,
+    failEnqueue: false,
     assets: new Map<string, Partial<CloudinaryAsset>>(),
   };
 });
@@ -29,6 +31,17 @@ vi.mock("next/headers", () => ({
 vi.mock("next/cache", () => ({ updateTag: vi.fn(), cacheTag: vi.fn(), cacheLife: vi.fn() }));
 vi.mock("@/lib/auth/server", () => ({ auth: {} }));
 vi.mock("@/lib/email/kick", () => ({ kickOutbox: vi.fn() }));
+// Fails inside the decision's transaction, to prove the whole transfer rolls back.
+vi.mock("@/lib/email/outbox", async (original) => {
+  const actual = await original<typeof OutboxModule>();
+  return {
+    ...actual,
+    enqueue: (async (...args: Parameters<typeof actual.enqueue>) => {
+      if (state.failEnqueue) throw new Error("Outbox unavailable");
+      return actual.enqueue(...args);
+    }) as typeof actual.enqueue,
+  };
+});
 vi.mock("@/lib/analytics/server", () => ({ trackServer: vi.fn() }));
 vi.mock("@/lib/authz/session", async (original) => ({
   ...(await original<typeof SessionModule>()),
@@ -53,6 +66,12 @@ vi.mock("@/db", () => ({
 }));
 
 const { submitClaimAction } = await import("@/features/claims/actions");
+const { decideClaimAction } = await import("@/features/claims/review-actions");
+const { openClaimEvidence } = await import("@/features/claims/evidence");
+const { cancelEventAction } = await import("@/features/events/lifecycle-actions");
+const { requireEventAccess } = await import("@/lib/authz");
+const { countAdminQueues } = await import("@/lib/admin/queues");
+const { updateTag } = await import("next/cache");
 
 const MESSAGE = "Nous sommes l'équipe de production de cette soirée.";
 let admin: Awaited<ReturnType<typeof createUser>>;
@@ -60,6 +79,8 @@ let admin: Awaited<ReturnType<typeof createUser>>;
 beforeEach(async () => {
   await database.reset();
   state.assets.clear();
+  state.failEnqueue = false;
+  vi.mocked(updateTag).mockClear();
   admin = await createUser(database.db, { role: "admin" });
   state.caller = { kind: "admin", userId: admin.id };
 });
@@ -228,5 +249,186 @@ describe("sending a claim", () => {
         .from(eventClaims)
         .where(and(eq(eventClaims.eventId, event.id))),
     ).toHaveLength(0);
+  });
+});
+
+describe("deciding a claim", () => {
+  const asAdmin = () => {
+    state.caller = { kind: "admin", userId: admin.id };
+  };
+  const decide = (input: Record<string, unknown>) => {
+    asAdmin();
+    return decideClaimAction(input, "fr");
+  };
+  async function contested() {
+    const winner = await claimant("approved");
+    const loser = await claimant("pending");
+    const event = await seeded();
+    expect(await claim(winner.person.id, { eventId: event.id })).toMatchObject({ ok: true });
+    expect(await claim(loser.person.id, { eventId: event.id })).toMatchObject({ ok: true });
+    const rows = await claims();
+    const won = rows.find((row) => row.organizerId === winner.organizer?.id);
+    const lost = rows.find((row) => row.organizerId === loser.organizer?.id);
+    if (!won || !lost || !winner.organizer) throw new Error("Claims were not created");
+    await database.db.delete(emailOutbox);
+    return { event, winner: { ...winner, organizer: winner.organizer }, loser, won, lost };
+  }
+  const audits = (action: string) =>
+    database.db.select().from(auditLog).where(eq(auditLog.action, action));
+
+  test("only an administrator decides", async () => {
+    const { winner, won } = await contested();
+    state.caller = { kind: "user", userId: winner.person.id };
+    expect(await decideClaimAction({ claimId: won.id, decision: "approve" }, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+    expect((await claims()).every((row) => row.status === "pending")).toBe(true);
+  });
+
+  test("approval transfers the event, refuses competing claims and audits it all", async () => {
+    const { event, winner, won, lost } = await contested();
+    // Before the transfer, the claimant does not manage the event.
+    state.caller = { kind: "user", userId: winner.person.id };
+    expect(await requireEventAccess(event.id, "manage")).toMatchObject({
+      ok: false,
+      code: "FORBIDDEN",
+    });
+
+    expect(await decide({ claimId: won.id, decision: "approve" })).toMatchObject({ ok: true });
+    const [after] = await database.db.select().from(events).where(eq(events.id, event.id));
+    expect(after).toMatchObject({
+      organizerId: winner.organizer.id,
+      // The source line stays as history; the button is kept unless the admin switches it.
+      sourceLabel: "Site du théâtre",
+      ctaMode: "external_link",
+      ctaUrl: "https://theatre.example.org",
+    });
+    const decided = await claims();
+    expect(decided.find((row) => row.id === won.id)).toMatchObject({
+      status: "approved",
+      decidedBy: admin.id,
+    });
+    expect(decided.find((row) => row.id === lost.id)).toMatchObject({
+      status: "rejected",
+      decidedBy: admin.id,
+      decisionReason: null,
+    });
+    expect(await audits("claim.approved")).toMatchObject([
+      { entityId: won.id, metadata: { relatedId: event.id } },
+    ]);
+    expect(await audits("claim.superseded")).toMatchObject([
+      { entityId: lost.id, metadata: { relatedId: won.id } },
+    ]);
+    // The former state is recoverable: no organizer before, and the previous button.
+    expect(await audits("event.claimed")).toMatchObject([
+      {
+        entityType: "event",
+        entityId: event.id,
+        metadata: { relatedId: winner.organizer.id, from: "external_link", to: "external_link" },
+      },
+    ]);
+    const mails = await database.db.select().from(emailOutbox);
+    expect(mails.map((mail) => mail.template).sort()).toEqual(["claim-approved", "claim-rejected"]);
+    expect(mails.find((mail) => mail.template === "claim-rejected")?.payload).toMatchObject({
+      reason: null,
+    });
+    expect(updateTag).toHaveBeenCalled();
+
+    // After the transfer, the organizer manages it like an event they created.
+    state.caller = { kind: "user", userId: winner.person.id };
+    expect(await requireEventAccess(event.id, "manage")).toMatchObject({ ok: true });
+    expect(
+      await cancelEventAction(
+        { eventId: event.id, reason: "Salle indisponible.", confirm: true },
+        "fr",
+      ),
+    ).toMatchObject({ ok: true, data: { status: "cancelled" } });
+    // …and the platform no longer edits it as an added event.
+    asAdmin();
+    expect(await requireEventAccess(event.id, "manage")).toMatchObject({ ok: false });
+  });
+
+  test("approval can switch the main button to registration", async () => {
+    const { event, won } = await contested();
+    expect(
+      await decide({ claimId: won.id, decision: "approve", switchToRegister: "true" }),
+    ).toMatchObject({ ok: true });
+    const [after] = await database.db.select().from(events).where(eq(events.id, event.id));
+    expect(after).toMatchObject({ ctaMode: "register", ctaUrl: null });
+    expect((await audits("event.claimed"))[0]?.metadata).toMatchObject({
+      from: "external_link",
+      to: "register",
+    });
+  });
+
+  test("the transfer is atomic: a failure leaves the event and every claim unchanged", async () => {
+    const { event, won } = await contested();
+    state.failEnqueue = true;
+    expect(await decide({ claimId: won.id, decision: "approve" })).toMatchObject({
+      ok: false,
+      error: { code: "UNEXPECTED" },
+    });
+    const [after] = await database.db.select().from(events).where(eq(events.id, event.id));
+    expect(after?.organizerId).toBeNull();
+    expect((await claims()).every((row) => row.status === "pending")).toBe(true);
+    expect(
+      await database.db.select().from(auditLog).where(eq(auditLog.action, "event.claimed")),
+    ).toHaveLength(0);
+  });
+
+  test("a pending organizer's claim waits; a decided claim cannot be decided again", async () => {
+    const { lost, won } = await contested();
+    expect(await decide({ claimId: lost.id, decision: "approve" })).toMatchObject({
+      ok: false,
+      error: { code: "ORGANIZER_NOT_APPROVED" },
+    });
+    expect(await decide({ claimId: won.id, decision: "approve" })).toMatchObject({ ok: true });
+    expect(
+      await decide({ claimId: won.id, decision: "reject", reason: "Erreur de saisie." }),
+    ).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_TRANSITION" },
+    });
+  });
+
+  test("a refusal needs a reason, which is audited and emailed", async () => {
+    const { event, won } = await contested();
+    const missing = await decide({ claimId: won.id, decision: "reject", reason: "" });
+    expect(missing).toMatchObject({ ok: false, error: { code: "VALIDATION_FAILED" } });
+    expect(
+      await decide({ claimId: won.id, decision: "reject", reason: "Aucun lien vérifiable." }),
+    ).toMatchObject({ ok: true });
+    const [after] = await database.db.select().from(events).where(eq(events.id, event.id));
+    expect(after?.organizerId).toBeNull();
+    expect(await audits("claim.rejected")).toMatchObject([
+      { entityId: won.id, metadata: { relatedId: event.id, reason: "Aucun lien vérifiable." } },
+    ]);
+    const [mail] = await database.db.select().from(emailOutbox);
+    expect(mail).toMatchObject({
+      template: "claim-rejected",
+      payload: { reason: "Aucun lien vérifiable." },
+    });
+  });
+
+  test("pending claims are an admin queue; evidence opens for administrators only, audited", async () => {
+    const { person } = await claimant();
+    const event = await seeded();
+    await claim(person.id, { eventId: event.id, evidencePublicId: evidence("contrat") });
+    const queues = await countAdminQueues(database.db);
+    expect(queues.find((queue) => queue.key === "claims")).toMatchObject({
+      count: 1,
+      path: "/admin/events",
+    });
+    const [row] = await claims();
+    if (!row) throw new Error("Claim was not created");
+    state.caller = { kind: "user", userId: person.id };
+    expect(await openClaimEvidence(row.id)).toMatchObject({ ok: false, code: "FORBIDDEN" });
+    asAdmin();
+    const opened = await openClaimEvidence(row.id);
+    expect(opened.ok && opened.value).toContain("contrat");
+    expect(await audits("claim_evidence.viewed")).toMatchObject([
+      { actorId: admin.id, entityId: row.id, metadata: { relatedId: event.id } },
+    ]);
   });
 });

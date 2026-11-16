@@ -716,7 +716,8 @@
     },
     "queues": {
       "organizers": "Organizers to verify",
-      "moderation": "Events to moderate"
+      "moderation": "Events to moderate",
+      "claims": "Claims to review"
     },
     "status": {
       "pending": "Pending",
@@ -1207,6 +1208,48 @@
       "closedTitle": "This event can no longer be claimed",
       "closedText": "It already has an organizer, or is no longer published.",
       "back": "Back to the event"
+    },
+    "review": {
+      "title": "Claim",
+      "back": "Back to claims",
+      "statuses": {
+        "pending": "Pending",
+        "approved": "Accepted",
+        "rejected": "Refused"
+      },
+      "requestedBy": "Requested by {name} · {status}",
+      "evidence": "Attached document",
+      "openEvidence": "Open",
+      "newTab": "(new tab)",
+      "noEvidence": "No document attached.",
+      "reasonGiven": "Reason given to the organizer",
+      "decision": "Decision",
+      "transferNote": "{count, plural, =0 {By transferring, the organizer manages the event like the ones they created.} one {By transferring, the organizer manages the event and sees the # registrant who agreed to share their details.} other {By transferring, the organizer manages the event and sees the # registrants who agreed to share their details.}}",
+      "organizerFirst": "This organizer's account is not verified: verify it first, an event is only transferred to a verified organizer.",
+      "alreadyClaimed": "This event already has an organizer: the claim can only be refused.",
+      "othersRefused": "{count, plural, one {The other pending claim on this event will be refused.} other {The # other pending claims on this event will be refused.}}",
+      "switchToRegister": "Switch the button to \"Register on the platform\"",
+      "switchHint": "Otherwise the current button stays; the organizer can ask to change it.",
+      "reason": "Reason (required to refuse)",
+      "reasonPlaceholder": "E.g. No verifiable link with the event.",
+      "approve": "Transfer the event",
+      "reject": "Refuse",
+      "pending": "Saving…",
+      "done": "Decision saved.",
+      "organizer": "Organizer",
+      "openOrganizer": "See the verification",
+      "publicPage": "See the public page",
+      "history": "History",
+      "historyEmpty": "No recorded action.",
+      "unknownActor": "Deleted account"
+    },
+    "audit": {
+      "submitted": "Claim sent",
+      "approved": "Accepted, event transferred",
+      "rejected": "Refused",
+      "superseded": "Refused: event entrusted to another organizer",
+      "evidenceViewed": "Document viewed",
+      "other": "Recorded action"
     }
   }
 }

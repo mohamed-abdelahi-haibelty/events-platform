@@ -1,6 +1,7 @@
 import { and, count, eq, isNotNull, or } from "drizzle-orm";
 
 import type { Database } from "@/db";
+import { eventClaims } from "@/db/schema/claims";
 import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 
@@ -9,13 +10,13 @@ import { organizers } from "@/db/schema/organizers";
  * summary email both read this list; a later queue (moderation, claims…) adds an
  * entry here, with its key in `ADMIN_QUEUE_KEYS` and its labels in the catalogues.
  */
-export const ADMIN_QUEUE_KEYS = ["organizers", "moderation"] as const;
+export const ADMIN_QUEUE_KEYS = ["organizers", "moderation", "claims"] as const;
 export type AdminQueueKey = (typeof ADMIN_QUEUE_KEYS)[number];
 
 type AdminQueue = {
   key: AdminQueueKey;
   /** The queue's console page; `null` until that page is built. */
-  path: "/admin/organizers" | "/admin/moderation" | null;
+  path: "/admin/organizers" | "/admin/moderation" | "/admin/events" | null;
   /** Items waiting for an administrator (one bounded aggregate query). */
   count: (db: Database) => Promise<number>;
 };
@@ -46,6 +47,18 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
             and(eq(events.status, "published"), isNotNull(events.recheckRequestedAt)),
           ),
         );
+      return row?.value ?? 0;
+    },
+  },
+  {
+    // Claims of events added by the platform, waiting for a decision.
+    key: "claims",
+    path: "/admin/events",
+    count: async (db) => {
+      const [row] = await db
+        .select({ value: count() })
+        .from(eventClaims)
+        .where(eq(eventClaims.status, "pending"));
       return row?.value ?? 0;
     },
   },

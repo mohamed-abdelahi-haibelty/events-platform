@@ -20,6 +20,7 @@ export default async function AdminDashboardPage() {
   const labels: Record<AdminQueueKey, string> = {
     organizers: t("queues.organizers"),
     moderation: t("queues.moderation"),
+    claims: t("queues.claims"),
   };
   const waiting = queues.reduce((total, queue) => total + queue.count, 0);
 
