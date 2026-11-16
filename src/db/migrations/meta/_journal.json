@@ -92,6 +92,13 @@
       "when": 1794832577899,
       "tag": "0012_seeded-events-and-claims",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794855545206,
+      "tag": "0013_registration-questions",
+      "breakpoints": true
     }
   ]
 }

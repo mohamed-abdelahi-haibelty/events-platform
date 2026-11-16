@@ -19,6 +19,9 @@ export const VALIDATION_KEYS = [
   "dayHours",
   "paidCapacity",
   "contactRequired",
+  "optionCount",
+  "duplicateOption",
+  "tooManyQuestions",
 ] as const;
 
 export type ValidationKey = (typeof VALIDATION_KEYS)[number];

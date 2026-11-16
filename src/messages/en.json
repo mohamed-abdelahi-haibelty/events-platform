@@ -82,7 +82,10 @@
     "tooManyDays": "An event lasts at most 100 days.",
     "dayHours": "Choose hours within the event, with the end after the start.",
     "paidCapacity": "Required for paid entry.",
-    "contactRequired": "Enter an email or a phone number."
+    "contactRequired": "Enter an email or a phone number.",
+    "optionCount": "Enter between 2 and 30 choices.",
+    "duplicateOption": "This choice already exists.",
+    "tooManyQuestions": "You can ask at most 20 questions."
   },
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
@@ -121,7 +124,8 @@
     "REGISTRATION_WINDOW_CONFLICT": "Registration must close at the latest when the event ends.",
     "EVENT_NOT_CLAIMABLE": "This event cannot be claimed, or no longer.",
     "CLAIM_PENDING": "You already have a pending claim for this event.",
-    "ORGANIZER_REQUIRED": "Create your organizer profile first to claim an event."
+    "ORGANIZER_REQUIRED": "Create your organizer profile first to claim an event.",
+    "QUESTION_CHANGE_REFUSED": "People have already registered: you can edit texts, add optional questions or choices, and archive a question, but not remove or change what already has answers."
   },
   "pages": {
     "about": {

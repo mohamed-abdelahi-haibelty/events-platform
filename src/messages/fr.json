@@ -82,7 +82,10 @@
     "tooManyDays": "Un événement dure au plus 100 jours.",
     "dayHours": "Choisissez des horaires compris dans l'événement, la fin après le début.",
     "paidCapacity": "Obligatoire pour une entrée payante.",
-    "contactRequired": "Indiquez un e-mail ou un téléphone."
+    "contactRequired": "Indiquez un e-mail ou un téléphone.",
+    "optionCount": "Indiquez entre 2 et 30 choix.",
+    "duplicateOption": "Ce choix existe déjà.",
+    "tooManyQuestions": "Vous pouvez poser 20 questions au plus."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -121,7 +124,8 @@
     "REGISTRATION_WINDOW_CONFLICT": "La période d'inscription doit se terminer au plus tard à la fin de l'événement.",
     "EVENT_NOT_CLAIMABLE": "Cette fiche ne peut pas ou plus être revendiquée.",
     "CLAIM_PENDING": "Vous avez déjà une revendication en cours pour cette fiche.",
-    "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche."
+    "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche.",
+    "QUESTION_CHANGE_REFUSED": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des questions facultatives ou des choix, et archiver une question, mais pas supprimer ni changer ce qui a déjà reçu des réponses."
   },
   "pages": {
     "about": {
