@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 /**
  * "You're in": the celebration (SuccessTile), then the card, adding to a calendar and
@@ -19,7 +20,8 @@ export async function RegistrationSuccess({
   whatsappHref: string;
 }) {
   const t = await getTranslations("registration.success");
-  const secondary = buttonVariants({ variant: "secondary", width: "full" });
+  // On the white tile, the white secondary pill needs the muted fill to read as a button.
+  const secondary = cn(buttonVariants({ variant: "secondary", width: "full" }), "bg-muted");
   return (
     <>
       <div className="flex items-center gap-4 rounded-lg bg-brand-lime px-4.5 py-4">

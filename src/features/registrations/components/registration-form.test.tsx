@@ -46,7 +46,12 @@ const BACK = "Retour à l’événement";
 
 type Action = (input: unknown, locale: unknown) => Promise<ActionResult<RegisterResult>>;
 
-function form(action: Action, questions: CustomQuestion[], consentFields: ConsentField[]) {
+function form(
+  action: Action,
+  questions: CustomQuestion[],
+  consentFields: ConsentField[],
+  registered = false,
+) {
   return (
     <NextIntlClientProvider
       locale="fr"
@@ -55,6 +60,7 @@ function form(action: Action, questions: CustomQuestion[], consentFields: Consen
     >
       <RegistrationForm
         eventId={EVENT_ID}
+        registered={registered}
         questions={questions}
         shown={shownOf(questions)}
         consentFields={consentFields}
@@ -133,6 +139,24 @@ describe("RegistrationForm", () => {
     });
     expect(tracked).toHaveBeenCalledWith("registration_submitted", {});
     await screen.findByRole("heading", { name: "C’est fait !" });
+  });
+
+  it("keeps the confirmation when the page re-renders after the submit", async () => {
+    const action = vi.fn<Action>(async () => ok({ emailDelayed: true }));
+    const view = render(form(action, [], ["first_name", "last_name"]));
+    fireEvent.click(accept());
+    fireEvent.click(submit());
+    await screen.findByRole("heading", { name: DONE });
+    // The server now knows the registration: same component, confirmation kept.
+    act(() => view.rerender(form(action, [], ["first_name", "last_name"], true)));
+    expect(screen.getByRole("heading", { name: DONE })).toBeTruthy();
+    expect(screen.getByText(fr.registration.success.emailDelayed)).toBeTruthy();
+  });
+
+  it("opened again right after registering, shows the confirmation", () => {
+    render(form(vi.fn<Action>(), [], ["first_name", "last_name"], true));
+    expect(screen.getByRole("heading", { name: DONE })).toBeTruthy();
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
   it("hides the questions block when the event has none", () => {

@@ -190,6 +190,11 @@ export const REGISTRATION = {
   attemptsPerHour: 30,
   /** The public registered count is refreshed at most this often per event. */
   countRefreshSeconds: 60,
+  /**
+   * The registration page shows the confirmation for this long after registering
+   * (it re-renders right after the submit); afterwards it goes to the card.
+   */
+  confirmationMinutes: 15,
 } as const;
 
 /** Organizer applications (one organizer per user in this version). */

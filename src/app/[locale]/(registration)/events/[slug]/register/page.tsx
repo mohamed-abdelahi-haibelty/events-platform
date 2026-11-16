@@ -87,10 +87,11 @@ export default async function RegistrationPage({
     now,
   );
   const screen = registrationScreen({
-    registered: existing !== null,
+    registered: existing ? { at: existing.createdAt } : null,
     open: cta.kind === "register",
     profile,
     questions,
+    now,
   });
   // The card page comes with the card; until then, the registrations page.
   if (screen.kind === "registered") redirect({ locale, href: "/registrations" });
@@ -182,7 +183,8 @@ export default async function RegistrationPage({
     );
   }
 
-  // A completed profile (the screen rule guarantees the requested fields are filled).
+  // The form, or its confirmation: the same component, so a re-render right after the
+  // submit keeps what it shows. The profile is complete (the screen rule checked it).
   if (!profile) notFound();
   const consentFields = buildConsentFieldList(questions);
   const birthDate = profile.birthDate
@@ -212,6 +214,7 @@ export default async function RegistrationPage({
       <RegistrationMessagesProvider>
         <RegistrationForm
           eventId={event.id}
+          registered={screen.kind === "confirmation"}
           questions={activeQuestions(questions)}
           shown={toShownQuestions(questions, locale, event.translation.locale)}
           consentFields={consentFields}

@@ -58,6 +58,7 @@ type Outcome =
  */
 export function RegistrationForm({
   eventId,
+  registered = false,
   questions,
   shown,
   consentFields,
@@ -70,6 +71,8 @@ export function RegistrationForm({
   labels,
 }: {
   eventId: string;
+  /** Registered moments ago (the page re-rendered after the submit): the confirmation. */
+  registered?: boolean;
   /** The questions in use, for checking the answers before sending. */
   questions: CustomQuestion[];
   /** The same questions in the reader's language. */
@@ -85,7 +88,9 @@ export function RegistrationForm({
   labels: RegistrationFormLabels;
 }) {
   const router = useRouter();
-  const [outcome, setOutcome] = useState<Outcome>({ kind: "form" });
+  const [state, setOutcome] = useState<Outcome>({ kind: "form" });
+  const outcome: Outcome =
+    registered && state.kind === "form" ? { kind: "done", emailDelayed: false } : state;
   const [offline, setOffline] = useState(false);
   // Acceptance holds for the list it was given for; a new list must be accepted again.
   const listKey = consentFields.join(",");
