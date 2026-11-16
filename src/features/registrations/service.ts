@@ -5,15 +5,13 @@ import { and, eq, gt, gte, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { Database, Transaction } from "@/db";
 import { isUniqueViolation } from "@/db/errors";
 import { user } from "@/db/schema/auth";
-import { events, eventTranslations } from "@/db/schema/events";
+import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
+import { getCardEmailPayload } from "@/features/cards/queries";
 import { listQuestions } from "@/features/events/questions";
-import type { Locale } from "@/lib/config";
 import { enqueue } from "@/lib/email/outbox";
-import { publicEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors/app-error";
-import { getPathname } from "@/lib/i18n/navigation";
 
 import { buildAnswerSchema } from "./lib/answer-schema";
 import { generateCardToken, generateQrNonce } from "./lib/card-token";
@@ -59,7 +57,6 @@ async function lockEvent(tx: Transaction, eventId: string) {
       slug: events.slug,
       status: events.status,
       ctaMode: events.ctaMode,
-      contentLocale: events.contentLocale,
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       registrationOpensAt: events.registrationOpensAt,
@@ -119,25 +116,6 @@ async function readProfile(tx: Transaction, userId: string) {
   return profile;
 }
 
-async function eventTitle(tx: Transaction, eventId: string, locales: Locale[]) {
-  const titles = await tx
-    .select({ locale: eventTranslations.locale, title: eventTranslations.title })
-    .from(eventTranslations)
-    .where(eq(eventTranslations.eventId, eventId))
-    .limit(3);
-  const title = (
-    locales.map((locale) => titles.find((entry) => entry.locale === locale)).find(Boolean) ??
-    titles[0]
-  )?.title;
-  if (!title) throw new Error("Event without translation");
-  return title;
-}
-
-function eventUrl(slug: string, locale: Locale) {
-  const path = getPathname({ locale, href: { pathname: "/events/[slug]", params: { slug } } });
-  return new URL(path, publicEnv.NEXT_PUBLIC_APP_URL).toString();
-}
-
 const sameList = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
 
@@ -179,7 +157,7 @@ async function registerInTransaction(
       qrNonce: generateQrNonce(),
       createdBy: userId,
     })
-    .returning({ id: registrations.id });
+    .returning({ id: registrations.id, cardToken: registrations.cardToken });
   if (!created) throw new Error("Registration insert returned nothing");
 
   const locale = profile.locale;
@@ -187,10 +165,7 @@ async function registerInTransaction(
     tx,
     "registration-card",
     profile.email,
-    {
-      eventTitle: await eventTitle(tx, event.id, [locale, event.contentLocale as Locale]),
-      eventUrl: eventUrl(event.slug, locale),
-    },
+    await getCardEmailPayload(tx, created.cardToken, locale, now),
     { locale, priority: "card", dedupeKey: `card:${created.id}` },
   );
   return { registrationId: created.id, created: true };

@@ -18,6 +18,18 @@ const state = vi.hoisted(() => {
   return { userId: "" };
 });
 vi.mock("server-only", () => ({}));
+vi.mock("next/server", () => ({ connection: async () => undefined }));
+vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
+vi.mock("@/lib/i18n/navigation", () => ({
+  getPathname: ({
+    locale,
+    href,
+  }: {
+    locale: string;
+    href: { pathname: string; params: Record<string, string> };
+  }) =>
+    `/${locale}${href.pathname.replace(/\[(\w+)\]/g, (_, key: string) => href.params[key] ?? "")}`,
+}));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ cookie: "hec.session_token=fixture" }),
 }));
@@ -37,6 +49,7 @@ vi.mock("@/db", () => ({
 }));
 const { getCardByToken, listOwnCards } = await import("@/features/cards/queries");
 const { seedCardTemplates } = await import("@/features/cards/seed");
+const { GET } = await import("@/app/api/cards/[cardToken]/qr.png/route");
 const { generateCardToken, generateQrNonce } =
   await import("@/features/registrations/lib/card-token");
 
@@ -231,5 +244,39 @@ describe("listOwnCards", () => {
         title: "English Night",
       }),
     ]);
+  });
+});
+
+describe("GET /api/cards/[cardToken]/qr.png", () => {
+  const fetchQr = (cardToken: string) =>
+    GET(new Request(`http://localhost:3000/api/cards/${cardToken}/qr.png`), {
+      params: Promise.resolve({ cardToken }),
+    });
+
+  test("serves a private PNG for a confirmed registration of a QR event", async () => {
+    const { registration } = await fixture(true);
+    const response = await fetchQr(registration.cardToken);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(response.headers.get("cache-control")).toMatch(/^private/);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    expect(Array.from(bytes.slice(1, 4))).toEqual([80, 78, 71]); // "PNG"
+  });
+
+  test("nothing for an event without the option, a cancelled registration or a wrong token", async () => {
+    const plain = await fixture(false);
+    expect((await fetchQr(plain.registration.cardToken)).status).toBe(404);
+
+    const { registration } = await fixture(true);
+    await db
+      .update(registrations)
+      .set({ status: "cancelled", cancelledAt: new Date() })
+      .where(eq(registrations.id, registration.id));
+    const cancelled = await fetchQr(registration.cardToken);
+    expect(cancelled.status).toBe(404);
+    expect(cancelled.headers.get("cache-control")).toBe("private, no-store");
+
+    expect((await fetchQr(generateCardToken())).status).toBe(404);
+    expect((await fetchQr("../../etc/passwd")).status).toBe(404);
   });
 });

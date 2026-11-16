@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { Database, Transaction } from "@/db";
+
 import { and, desc, eq, isNull, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
@@ -9,12 +11,18 @@ import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import { cities, eventTypes } from "@/db/schema/taxonomy";
 import { localizedName } from "@/features/taxonomy/lib/names";
-import { getSession } from "@/lib/authz";
+import { getSession, requireAdmin } from "@/lib/authz";
+import { deliveryUrl } from "@/lib/cloudinary/url";
 import { CARDS, type Locale } from "@/lib/config";
+import type { EmailPayload } from "@/lib/email/templates";
+import { publicEnv } from "@/lib/env";
+import { getPathname } from "@/lib/i18n/navigation";
 import { signRegistrationToken } from "@/lib/qr/sign";
 
 import { type CardState, cardState, registrationReference, showsQr } from "./lib/card-view";
 import { templateConfigOf } from "./lib/template";
+
+type Connection = Database | Transaction;
 
 /** A card link token: 128 random bits in base64url (`generateCardToken`). */
 export const cardTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
@@ -82,9 +90,22 @@ export async function getCardByToken(
   token: string,
   locale: Locale,
   now: Date = new Date(),
-): Promise<(CardView & { registrationId: string; ownerId: string | null }) | null> {
+): Promise<CardRecord | null> {
   if (!cardTokenSchema.safeParse(token).success) return null;
   const { db } = await import("@/db");
+  return readCard(db, token, locale, now, true);
+}
+
+type CardRecord = CardView & { registrationId: string; ownerId: string | null };
+
+/** The card read itself; `sign` adds the QR token (the email only needs to know). */
+async function readCard(
+  db: Connection,
+  token: string,
+  locale: Locale,
+  now: Date,
+  sign: boolean,
+): Promise<CardRecord | null> {
   const [row] = await db
     .select({
       id: registrations.id,
@@ -145,13 +166,14 @@ export async function getCardByToken(
     registrationId: row.id,
     ownerId: row.userId,
     state,
-    qrToken: showsQr(state)
-      ? await signRegistrationToken({
-          registrationId: row.id,
-          eventId: row.eventId,
-          nonce: row.qrNonce,
-        })
-      : null,
+    qrToken:
+      sign && showsQr(state)
+        ? await signRegistrationToken({
+            registrationId: row.id,
+            eventId: row.eventId,
+            nonce: row.qrNonce,
+          })
+        : null,
     firstName: row.firstName,
     lastName: row.lastName,
     reference: registrationReference(row.id),
@@ -208,4 +230,97 @@ export async function listOwnCards(locale: Locale): Promise<OwnCard[]> {
     .where(eq(registrations.userId, actor.value.userId))
     .orderBy(desc(registrations.createdAt), desc(registrations.id))
     .limit(CARDS.listLimit);
+}
+
+/** The card page address, absolute (emails) or as a path (pages and the device). */
+export function cardPath(locale: Locale, cardToken: string): string {
+  return getPathname({ locale, href: { pathname: "/cards/[cardToken]", params: { cardToken } } });
+}
+
+/**
+ * The `registration-card` email payload, read inside the registration transaction in
+ * the registrant's language. The QR image is linked when the card shows one now.
+ */
+export async function getCardEmailPayload(
+  tx: Transaction,
+  cardToken: string,
+  locale: Locale,
+  now: Date,
+): Promise<EmailPayload<"registration-card">> {
+  const card = await readCard(tx, cardToken, locale, now, false);
+  if (!card) throw new Error("Card not found in its own transaction");
+  const origin = publicEnv.NEXT_PUBLIC_APP_URL;
+  const slug = encodeURIComponent(card.event.slug);
+  return {
+    eventTitle: card.event.title,
+    firstName: card.firstName,
+    lastName: card.lastName,
+    reference: card.reference,
+    organizerName: card.organizer?.name ?? null,
+    organizerLogoUrl: card.organizer?.logoPublicId
+      ? deliveryUrl("logo_small", card.organizer.logoPublicId)
+      : null,
+    startsAt: card.event.startsAt.toISOString(),
+    timeZone: card.event.timeZone,
+    venue: card.event.venue,
+    isOnline: card.event.isOnline,
+    isFree: card.event.isFree,
+    priceText: card.event.priceText,
+    cardUrl: new URL(cardPath(locale, cardToken), origin).href,
+    qrImageUrl: showsQr(card.state) ? new URL(`/api/cards/${cardToken}/qr.png`, origin).href : null,
+    calendarUrl: new URL(`/api/events/${slug}/ics?locale=${locale}`, origin).href,
+  };
+}
+
+/**
+ * The signed QR token behind `/api/cards/[cardToken]/qr.png`: only for a well-formed
+ * token of a confirmed registration whose event has the QR option (and has not ended).
+ */
+export async function getCardQrToken(token: string, now: Date = new Date()) {
+  if (!cardTokenSchema.safeParse(token).success) return null;
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({
+      id: registrations.id,
+      status: registrations.status,
+      qrNonce: registrations.qrNonce,
+      eventId: events.id,
+      qrEnabled: events.qrEnabled,
+      endsAt: events.endsAt,
+    })
+    .from(registrations)
+    .innerJoin(events, eq(events.id, registrations.eventId))
+    .where(eq(registrations.cardToken, token))
+    .limit(1);
+  if (!row || !showsQr(cardState({ ...row, now }))) return null;
+  return signRegistrationToken({
+    registrationId: row.id,
+    eventId: row.eventId,
+    nonce: row.qrNonce,
+  });
+}
+
+/**
+ * Card templates for the administrator console (read-only until custom templates):
+ * the standard one first. Admin only, uncached; at most 100 rows.
+ */
+export async function listCardTemplates() {
+  const actor = await requireAdmin();
+  if (!actor.ok) return actor;
+  const { db } = await import("@/db");
+  const rows = await db
+    .select({
+      id: cardTemplates.id,
+      kind: cardTemplates.kind,
+      name: cardTemplates.name,
+      status: cardTemplates.status,
+      config: cardTemplates.config,
+    })
+    .from(cardTemplates)
+    .orderBy(cardTemplates.kind, cardTemplates.name, cardTemplates.id)
+    .limit(100);
+  return {
+    ok: true as const,
+    value: rows.map((row) => ({ ...row, config: templateConfigOf(row.config) })),
+  };
 }

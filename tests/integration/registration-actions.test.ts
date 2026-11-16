@@ -29,8 +29,14 @@ vi.mock("@/lib/auth/server", () => ({ auth: {} }));
 vi.mock("@/lib/analytics/server", () => ({ trackServer: spies.trackServer }));
 vi.mock("@/lib/email/kick", () => ({ kickOutbox: spies.kickOutbox }));
 vi.mock("@/lib/i18n/navigation", () => ({
-  getPathname: ({ locale, href }: { locale: string; href: { params: { slug: string } } }) =>
-    `/${locale}/events/${href.params.slug}`,
+  getPathname: ({
+    locale,
+    href,
+  }: {
+    locale: string;
+    href: { pathname: string; params: Record<string, string> };
+  }) =>
+    `/${locale}${href.pathname.replace(/\[(\w+)\]/g, (_, key: string) => href.params[key] ?? "")}`,
 }));
 vi.mock("@/lib/authz/session", async (original) => ({
   ...(await original<typeof SessionModule>()),

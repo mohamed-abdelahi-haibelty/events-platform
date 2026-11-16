@@ -19,8 +19,14 @@ const state = vi.hoisted(() => {
 vi.mock("server-only", () => ({}));
 // The router's navigation module needs a Next runtime; only the event path is built here.
 vi.mock("@/lib/i18n/navigation", () => ({
-  getPathname: ({ locale, href }: { locale: string; href: { params: { slug: string } } }) =>
-    `/${locale}/events/${href.params.slug}`,
+  getPathname: ({
+    locale,
+    href,
+  }: {
+    locale: string;
+    href: { pathname: string; params: Record<string, string> };
+  }) =>
+    `/${locale}${href.pathname.replace(/\[(\w+)\]/g, (_, key: string) => href.params[key] ?? "")}`,
 }));
 // Fails after the counter update and the insert of the same transaction.
 vi.mock("@/lib/email/outbox", async (original) => {
@@ -177,10 +183,17 @@ describe("registering", () => {
         locale: "ar",
         priority: 1,
         dedupeKey: `card:${result.registrationId}`,
-        payload: {
+        // The card itself, in the registrant's language; no QR without the option.
+        payload: expect.objectContaining({
           eventTitle: "Forum MauriSup",
-          eventUrl: `http://localhost:3000/ar/events/${event.slug}`,
-        },
+          // The names on the card are the frozen snapshot.
+          firstName: row?.sharedProfile.first_name,
+          lastName: row?.sharedProfile.last_name,
+          reference: expect.stringMatching(/^[0-9A-F]{4}-[0-9A-F]{4}$/),
+          cardUrl: `http://localhost:3000/ar/cards/${row?.cardToken}`,
+          qrImageUrl: null,
+          calendarUrl: `http://localhost:3000/api/events/${event.slug}/ics?locale=ar`,
+        }),
       }),
     ]);
   });

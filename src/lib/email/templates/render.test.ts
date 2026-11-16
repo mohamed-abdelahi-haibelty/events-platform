@@ -280,24 +280,72 @@ describe("admin-daily-summary email", () => {
 });
 
 describe("registration emails", () => {
+  const card = (locale: "fr" | "ar" | "en", overrides: Record<string, unknown> = {}) => ({
+    eventTitle: locale === "ar" ? "ليلة إنجليزية" : "English Night",
+    firstName: locale === "ar" ? "سارة" : "Sara",
+    lastName: locale === "ar" ? "الحربي" : "Al Harbi",
+    reference: "3E4F-5A6B",
+    organizerName: "Comedy Pod",
+    organizerLogoUrl: "https://example.test/organizer.png",
+    startsAt: "2026-11-20T21:00:00.000Z",
+    timeZone: "Africa/Nouakchott",
+    venue: "Mukhraj 8, Nouakchott",
+    isOnline: false,
+    isFree: true,
+    priceText: null,
+    cardUrl: `http://localhost:3000/${locale}/cards/AbCdEfGhIjKlMnOpQrStUv`,
+    qrImageUrl: "http://localhost:3000/api/cards/AbCdEfGhIjKlMnOpQrStUv/qr.png",
+    calendarUrl: `http://localhost:3000/api/events/english-night/ics?locale=${locale}`,
+    ...overrides,
+  });
+
   test.each(["fr", "ar", "en"] as const)(
-    "the confirmation renders in %s with the event link",
+    "the card email renders in %s: the card, its QR image, the card and calendar links",
     async (locale) => {
-      const eventUrl = `http://localhost:3000/${locale}/events/english-night-a1b2c3d4`;
-      const email = await renderEmail(
-        "registration-card",
-        { eventTitle: "English Night", eventUrl },
-        locale,
-      );
-      expect(email.subject).toContain("English Night");
-      expect(email.html).toContain(eventUrl);
+      const payload = card(locale);
+      const email = await renderEmail("registration-card", payload, locale);
+      expect(email.subject).toContain(payload.eventTitle);
       expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+      for (const text of [payload.firstName, payload.lastName, "3E4F-5A6B", "Comedy Pod", "21:00"])
+        expect(email.html).toContain(text);
+      expect(email.html).toContain(`src="${payload.qrImageUrl}"`);
+      expect(email.html).toContain(`src="${payload.organizerLogoUrl}"`);
+      expect(email.html).toContain(`href="${payload.cardUrl}"`);
+      expect(email.html.replaceAll("&amp;", "&")).toContain(payload.calendarUrl);
+      expect(email.text).toContain(payload.firstName);
     },
   );
 
-  test("the confirmation needs the event link", async () => {
+  test("an Arabic name is kept whole (no letter-by-letter escaping) in an RTL email", async () => {
+    const email = await renderEmail("registration-card", card("ar"), "ar");
+    expect(email.html).toContain("سارة");
+    expect(email.html).toContain("الحربي");
+    expect(email.html).toContain('dir="ltr"');
+  });
+
+  test("without the QR option: no image, the reference for manual validation", async () => {
+    const email = await renderEmail("registration-card", card("fr", { qrImageUrl: null }), "fr");
+    expect(email.html).not.toContain("qr.png");
+    expect(email.html).toContain("Validation manuelle");
+    expect(email.html).toContain("3E4F-5A6B");
+  });
+
+  test("a confirmation queued before cards existed still renders", async () => {
+    const eventUrl = "http://localhost:3000/fr/events/english-night-a1b2c3d4";
+    const email = await renderEmail(
+      "registration-card",
+      { eventTitle: "English Night", eventUrl },
+      "fr",
+    );
+    expect(email.html).toContain(eventUrl);
+  });
+
+  test("an incomplete card payload is refused", async () => {
     await expect(
-      renderEmail("registration-card", { eventTitle: "English Night" }, "fr"),
+      renderEmail("registration-card", { eventTitle: "English Night" } as never, "fr"),
+    ).rejects.toThrow();
+    await expect(
+      renderEmail("registration-card", card("fr", { reference: "nope" }) as never, "fr"),
     ).rejects.toThrow();
   });
 });

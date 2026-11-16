@@ -46,7 +46,8 @@
     "publishEvent": "Publier votre événement",
     "settings": "Paramètres",
     "myEvents": "Mes événements",
-    "adminEvents": "Événements ajoutés"
+    "adminEvents": "Événements ajoutés",
+    "adminTemplates": "Modèles de carte"
   },
   "actions": {
     "continue": "Continuer",
@@ -340,7 +341,16 @@
       "title": "Votre place est réservée",
       "intro": "Votre inscription à « {title} » est confirmée. Retrouvez l'événement et ses informations pratiques sur sa page.",
       "action": "Voir l'événement",
-      "reason": "Vous recevez cet email car vous avez demandé une inscription à cet événement sur {appName}."
+      "reason": "Vous recevez cet email car vous avez demandé une inscription à cet événement sur {appName}.",
+      "cardSubject": "Votre carte pour {title}",
+      "cardPreview": "{date} à {time}. Votre carte pour « {title} » : présentez-la à l’entrée.",
+      "cardTitle": "C’est fait, {name} !",
+      "cardIntro": "Vous êtes inscrit·e à « {title} ». Voici votre carte : présentez-la à l’entrée.",
+      "openCard": "Ouvrir ma carte",
+      "calendar": "Ajouter à l’agenda",
+      "offlineNote": "La carte reste dans votre compte, même sans connexion. Vous pouvez aussi l’imprimer au format A6.",
+      "cancelHint": "Un empêchement ? Votre inscription se gère depuis votre carte :",
+      "cancelLink": "ouvrir ma carte"
     }
   },
   "auth": {
@@ -1434,5 +1444,36 @@
       "open": "Ouvrir la carte"
     },
     "subtitle": "{title} · {date}"
+  },
+  "cardTemplates": {
+    "title": "Modèles de carte",
+    "intro": "La carte standard sert à tous les événements. Les modèles personnalisés arriveront avec l’option payante.",
+    "list": "Modèles",
+    "standardScope": "Tous les événements",
+    "approved": "Approuvé",
+    "draft": "Brouillon",
+    "preview": "Aperçu (données d’exemple)",
+    "withQr": "Avec QR",
+    "withoutQr": "Sans QR",
+    "fields": "Champs de la carte",
+    "always": "Toujours",
+    "shown": "Affiché",
+    "hidden": "Masqué",
+    "field": {
+      "qr": "QR code (si l’option est active)",
+      "name": "Nom du participant",
+      "reference": "Référence",
+      "event": "Titre, date, heure et lieu",
+      "organizerLogo": "Logo de l’organisateur",
+      "platformLogo": "Logo HEC"
+    },
+    "sample": {
+      "firstName": "Sara",
+      "lastName": "Al Harbi",
+      "title": "English Night",
+      "type": "Stand-up",
+      "venue": "Palais des congrès, Nouakchott",
+      "organizer": "Comedy Pod"
+    }
   }
 }

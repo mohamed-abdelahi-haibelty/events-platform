@@ -6,6 +6,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import { schema } from "../src/db/schema";
 import { seed } from "../src/db/seed-data";
+import { seedCardTemplates } from "../src/features/cards/seed";
 import { ensureTestMailbox } from "../src/db/test-support/test-mailbox";
 import { seedCalendarFixtures } from "../tests/helpers/calendar-fixtures";
 import { seedEventPageFixtures } from "../tests/helpers/event-page-fixtures";
@@ -27,6 +28,7 @@ export async function prepareTestDatabase() {
       sql`truncate table "user", session, account, verification, rate_limit, rate_limits, email_daily_usage, test_mailbox cascade`,
     );
     await seed(db);
+    await seedCardTemplates(db);
     await seedCalendarFixtures(db);
     await seedEventPageFixtures(db);
   } finally {
