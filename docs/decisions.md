@@ -773,3 +773,24 @@ Choices that follow from the platform:
   the question text is event content in the event's language, not interface text.
 - The public event data does not carry the questions yet; the registration flow reads
   them through a cached query tagged `event:<id>`, which every save already expires.
+
+## Registration screen: skip onboarding, confirmation window, places left (2026-11-16)
+
+- Signing in on the way to a registration page returns there directly, not through the
+  welcome onboarding: the page asks only for the profile fields still empty, which is
+  fewer steps. The interests step stays available from the profile.
+- The register action expires the count tag, and Next.js then re-renders the current
+  page. Instead of redirecting a just-registered person to the card (which wiped the
+  confirmation), the page shows the confirmation for `REGISTRATION.confirmationMinutes`
+  (15) after registering, as the same client component; later visits go to the card.
+- "View my card" opens the registrations page until the card page exists.
+- "N places left" appears when strictly fewer than 10 % of the capacity remain (the
+  mockup's 12 of 120 is exactly 10 % and would not show it), on the event page button
+  and the registration screen, from the cached count (at most a minute old).
+- The registration screen decides "full" with the cached count rather than the event
+  page's cached copy, so a full event is announced before the form is filled.
+- Two answers are treated as "the form changed": `CONFLICT` (the consent list changed)
+  and `VALIDATION_FAILED` without field errors (the questions changed while the list did
+  not). Both reload the questions and list and ask for the policy again.
+- Data for added events (no organizer account yet) is shown as going to the event's
+  organizer name, else the platform.

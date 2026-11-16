@@ -1,9 +1,9 @@
 # Registrations
 
-The server side of registering for an event and cancelling: correct under any
-concurrency, idempotent and consent-aware. **Built**: the table, the rules, the services
-and the two Server Actions. **Planned**: the registration screens, the card, "My events"
-and walk-ins, which use what is described here.
+Registering for an event and cancelling: correct under any concurrency, idempotent and
+consent-aware. **Built**: the table, the rules, the services, the two Server Actions and
+the registration screen. **Planned**: the card (until then "View my card" opens the
+registrations page), "My events", cancelling from the screens and walk-ins.
 
 ## Table `registrations` (Built)
 
@@ -90,9 +90,11 @@ scanner) accepts only a confirmed registration. Registering again afterwards cre
 
 In `src/features/registrations/actions.ts`, both guarded by `requireUser`:
 
-- `registerAction(input, locale)` → `{ registrationId, created }`. Limited to
-  `REGISTRATION.attemptsPerHour` attempts per user (repeats included). A new
-  registration sends its email right after the response (`kickOutbox`).
+- `registerAction(input, locale)` → `{ registrationId, created, emailDelayed }`. Limited
+  to `REGISTRATION.attemptsPerHour` attempts per user (repeats included). A new
+  registration sends its email right after the response (`kickOutbox`); `emailDelayed`
+  is true when today's budget for queued email is spent (`isQueuedEmailDelayed`), so the
+  screen says the card is already available.
 - `cancelRegistrationAction({ registrationId }, locale)` → `{ cancelled }`.
 
 After a change, `refreshRegisteredCount` expires the public count (`event-count:<id>`)
@@ -102,6 +104,64 @@ lifetime bounds how stale it is.
 
 Server analytics: `registration_completed`, `registration_failed` (the refusal code only)
 and `registration_cancelled`. No event id, answer or personal field is sent.
+
+## Registration screen (Built)
+
+`/[locale]/events/[slug]/register` (fr `/evenements/<slug>/inscription`), in its own
+route group `(registration)`: per request, `noindex`, `private, no-store` (the proxy
+treats it as a protected path and sends a visitor without a session to sign-in first).
+Signing in with this page as `next` skips onboarding (`isRegistrationPath` in
+`src/lib/auth/protected-path.ts`): the page completes the profile itself.
+
+Which screen, from `registrationScreen` (`lib/screen.ts`, pure, tested):
+
+| Situation                                                            | Screen                                                                                   |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Registered less than `REGISTRATION.confirmationMinutes` ago          | The confirmation                                                                         |
+| Registered earlier                                                   | Redirect to the card (the registrations page until the card exists)                      |
+| Event not open (closed, full, not yet open, cancelled, other button) | The event page's state message and a way back                                            |
+| Profile never completed, or missing a field the event shares         | Only the empty fields (`ProfileForm` with `fields`), saved to the profile, then the form |
+| Otherwise                                                            | The form                                                                                 |
+
+The form (`components/registration-form.tsx`, client) has three blocks: the shared
+details (sky tile, read-only, "Edit" link to the profile), the organizer's questions
+(`QuestionFields`, hidden when there are none) and what the organizer receives: the list
+from `buildConsentFieldList`, "your answers", the organizer's name and the privacy
+policy checkbox. The button stays disabled until the checkbox is ticked; it sends the
+displayed list and `PRIVACY_POLICY_VERSION`. Answers are checked on the client with
+`buildAnswerSchema` (the server checks again).
+
+Outcomes, in place:
+
+- Success: celebration (`RegistrationSuccess`), "View my card", add to calendar (`.ics`),
+  invite on WhatsApp, and the delayed-email note when `emailDelayed`.
+- `EVENT_FULL`, `REGISTRATION_CLOSED`, `REGISTRATION_NOT_OPEN`, `EVENT_CANCELLED`,
+  `NOT_FOUND`: the translated message and a way back to the event.
+- `CONFLICT`, or `VALIDATION_FAILED` without field errors (the questions changed):
+  the page is refreshed, so the new questions and list appear; inputs of questions that
+  remain keep their answers; the policy must be accepted again.
+- `PROFILE_INCOMPLETE` / `UNAUTHENTICATED`: refresh (profile step or sign-in).
+- No connection: a warning that registering needs a connection, the answers kept, the
+  button becomes "Try again". Nothing is queued.
+
+Why the confirmation window: the action's count refresh (`updateTag`) re-renders the
+current page. The page then sees the registration; within the window it renders the
+same form component with `registered`, so React keeps the confirmation (and the
+delayed-email note) instead of navigating away.
+
+Questions are read with `getRegistrationQuestions` (`use cache`, tag `event:<id>`,
+which question saves expire). `getOwnRegistration` is private and uncached; without a
+session cookie it makes no query.
+
+Event page: for a signed-in, registered person the button becomes "View my card" with
+the registration date; otherwise "Register", with "N places left" when fewer than 10 %
+of the capacity remain (`placesLeftHint`, from the cached count). This is a Suspense
+hole (`register-cta.tsx`) whose fallback is the plain button, so the cached page and
+the no-JavaScript HTML are unchanged.
+
+Analytics funnel (client): `registration_started` (form shown),
+`registration_profile_completed` (profile completed from this page),
+`registration_submitted`; then the server events above.
 
 ## Tests
 
@@ -113,7 +173,14 @@ and `registration_cancelled`. No event id, answer or personal field is sent.
   randomised burst of cancels and registrations at full capacity (the count always
   equals the confirmed rows and never exceeds the capacity).
 - Integration `tests/integration/registration-actions.test.ts`: the actions, the rate
-  limit, the count refresh throttle and analytics.
+  limit, the count refresh throttle, analytics and `emailDelayed`.
+- Unit `screen.test.ts`, `places-left.test.ts`; component
+  `components/registration-form.test.tsx` (exact consent list, button disabled until
+  accepted, CONFLICT keeps still-valid answers, refusals, offline retry, confirmation
+  kept after the re-render).
+- Browser `tests/e2e/registration.spec.ts` (two engines): sign-up → profile → MauriSup
+  questions → confirmation (stored snapshot = shown list); returning participant, no
+  questions, one tap; the last place taken by two people at once; Arabic at 360 px.
 
 ## For later work
 
