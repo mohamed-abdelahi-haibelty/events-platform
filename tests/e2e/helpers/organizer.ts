@@ -3,8 +3,10 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { v7 } from "uuid";
 import { user } from "../../../src/db/schema/auth";
+import { eventDays, events, eventTranslations } from "../../../src/db/schema/events";
 import { organizerDocuments, organizers } from "../../../src/db/schema/organizers";
-import { cities } from "../../../src/db/schema/taxonomy";
+import { deriveEventDays } from "../../../src/features/events/lib/days";
+import { cities, domains, eventTypes } from "../../../src/db/schema/taxonomy";
 import { getTestDatabaseUrl } from "../../helpers/db";
 
 function connect() {
@@ -123,6 +125,74 @@ export async function seedDocument(email: string) {
       .returning({ id: organizerDocuments.id });
     if (!document) throw new Error("Document fixture was not inserted");
     return document.id;
+  } finally {
+    await pool.end();
+  }
+}
+
+/**
+ * A complete event of the fixture account's organizer, sent for review (synthetic data
+ * only). It starts in two hours, so it leads the public calendar once published.
+ */
+export async function seedSubmittedEvent(email: string, title: string) {
+  const pool = connect();
+  try {
+    const db = drizzle(pool);
+    const [row] = await db
+      .select({ organizerId: organizers.id, ownerId: user.id, cityId: organizers.cityId })
+      .from(organizers)
+      .innerJoin(user, eq(user.id, organizers.ownerUserId))
+      .where(eq(user.email, email));
+    const [domain] = await db.select({ id: domains.id }).from(domains).limit(1);
+    const [type] = await db.select({ id: eventTypes.id }).from(eventTypes).limit(1);
+    if (!row || !domain || !type) throw new Error("Missing organizer fixture or taxonomy");
+    const startsAt = new Date(Date.now() + 2 * 3_600_000);
+    const endsAt = new Date(startsAt.getTime() + 3 * 3_600_000);
+    const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${v7().slice(-8)}`;
+    return await db.transaction(async (tx) => {
+      const [event] = await tx
+        .insert(events)
+        .values({
+          slug,
+          organizerId: row.organizerId,
+          createdBy: row.ownerId,
+          status: "submitted",
+          submittedAt: new Date(),
+          cityId: row.cityId,
+          domainId: domain.id,
+          eventTypeId: type.id,
+          venueName: "Palais des congrès",
+          startsAt,
+          endsAt,
+          timezone: "Africa/Nouakchott",
+        })
+        .returning({ id: events.id, slug: events.slug });
+      if (!event) throw new Error("Event fixture was not inserted");
+      await tx.insert(eventTranslations).values({
+        eventId: event.id,
+        locale: "fr",
+        title,
+        summary: "Soirée de stand-up en anglais.",
+        description: "Une heure et demie de stand-up, ouverte à tous.",
+      });
+      await tx.insert(eventDays).values(
+        deriveEventDays(startsAt, endsAt, "Africa/Nouakchott").map((day) => ({
+          ...day,
+          eventId: event.id,
+        })),
+      );
+      return event;
+    });
+  } finally {
+    await pool.end();
+  }
+}
+
+/** Adds an English title behind the cache's back (no invalidation), to probe caching. */
+export async function addEnglishTitle(eventId: string, title: string) {
+  const pool = connect();
+  try {
+    await drizzle(pool).insert(eventTranslations).values({ eventId, locale: "en", title });
   } finally {
     await pool.end();
   }

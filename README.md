@@ -60,6 +60,14 @@ else. The repository and deployment keep the technical name `events-platform`.
 > admin moderation count. Published events can be edited (date or venue changes need a
 > confirmation), cancelled with a reason, and any event duplicated (see
 > [events and organizers](docs/events.md#event-authoring-built)).
+> Event moderation is built: administrators review submitted events (and published events
+> whose date or venue changed) at `/admin/moderation`, tick three checks (organizer, date,
+> venue; quality is not judged) and publish, return with a reason, confirm, unpublish or
+> cancel. Each decision is audited in the same transaction, refreshes the calendar,
+> landings, sitemap and event page by cache tag, and emails the organizer on publication
+> (link and share buttons) or return (reason). Organizers see the reason and, once
+> published, a share panel with WhatsApp and a printable QR code (see
+> [administrator console](docs/admin.md#event-moderation)).
 > This README is kept up to date as features land.
 
 ## Documentation
@@ -90,6 +98,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron                     |
 | Media      | Cloudinary (REST API, no SDK): signed uploads, named variants, custom next/image loader        |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                                     |
+| QR codes   | uqr (server-side encoder) drawn as SVG by `src/lib/qr/matrix.ts`                               |
 | Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)                    |
 | Hosting    | Vercel Fluid compute in Frankfurt; deploys `main` through its Git integration                  |
 | Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, local parallel quality gate, Dependabot           |

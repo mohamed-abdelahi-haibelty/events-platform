@@ -1,4 +1,4 @@
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, isNotNull, or } from "drizzle-orm";
 
 import type { Database } from "@/db";
 import { events } from "@/db/schema/events";
@@ -15,7 +15,7 @@ export type AdminQueueKey = (typeof ADMIN_QUEUE_KEYS)[number];
 type AdminQueue = {
   key: AdminQueueKey;
   /** The queue's console page; `null` until that page is built. */
-  path: "/admin/organizers" | null;
+  path: "/admin/organizers" | "/admin/moderation" | null;
   /** Items waiting for an administrator (one bounded aggregate query). */
   count: (db: Database) => Promise<number>;
 };
@@ -33,14 +33,19 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
     },
   },
   {
-    // Events submitted for review; the moderation page arrives with moderation decisions.
+    // New submissions and published events whose date or venue changed.
     key: "moderation",
-    path: null,
+    path: "/admin/moderation",
     count: async (db) => {
       const [row] = await db
         .select({ value: count() })
         .from(events)
-        .where(eq(events.status, "submitted"));
+        .where(
+          or(
+            eq(events.status, "submitted"),
+            and(eq(events.status, "published"), isNotNull(events.recheckRequestedAt)),
+          ),
+        );
       return row?.value ?? 0;
     },
   },

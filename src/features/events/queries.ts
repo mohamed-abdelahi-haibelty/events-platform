@@ -200,6 +200,22 @@ export async function getEventForOwner(eventId: string, afterDay?: string) {
   if (!access.ok) throw new AppError(access.code);
   if (afterDay !== undefined && !z.iso.date().safeParse(afterDay).success)
     throw new AppError("VALIDATION_FAILED");
+  const scope =
+    access.value.organizerId === null
+      ? isNull(events.organizerId)
+      : and(
+          eq(events.organizerId, access.value.organizerId),
+          eq(organizers.ownerUserId, access.value.userId),
+          eq(organizers.status, "approved"),
+        );
+  return readEditorEvent(eventId, scope, afterDay);
+}
+
+/**
+ * The whole event as the editor and the moderation review show it (first page of days).
+ * Not authorized here: callers authorize first and pass the ownership condition.
+ */
+export async function readEditorEvent(eventId: string, scope: SQL | undefined, afterDay?: string) {
   const { db } = await import("@/db");
   const [event] = await db
     .select({
@@ -210,6 +226,7 @@ export async function getEventForOwner(eventId: string, afterDay?: string) {
       moderationReason: events.moderationReason,
       contentLocale: events.contentLocale,
       submittedAt: events.submittedAt,
+      recheckRequestedAt: events.recheckRequestedAt,
       isOnline: events.isOnline,
       domainId: events.domainId,
       eventTypeId: events.eventTypeId,
@@ -243,18 +260,7 @@ export async function getEventForOwner(eventId: string, afterDay?: string) {
     })
     .from(events)
     .leftJoin(organizers, eq(events.organizerId, organizers.id))
-    .where(
-      and(
-        eq(events.id, eventId),
-        access.value.organizerId === null
-          ? isNull(events.organizerId)
-          : and(
-              eq(events.organizerId, access.value.organizerId),
-              eq(organizers.ownerUserId, access.value.userId),
-              eq(organizers.status, "approved"),
-            ),
-      ),
-    )
+    .where(and(eq(events.id, eventId), scope))
     .limit(1);
   if (!event) return null;
   const [translations, days] = await Promise.all([

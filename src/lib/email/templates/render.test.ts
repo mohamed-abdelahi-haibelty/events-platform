@@ -156,6 +156,54 @@ describe("organizer decision emails", () => {
   });
 });
 
+describe("event moderation emails", () => {
+  const share = {
+    whatsapp: "https://wa.me/?text=English+Night",
+    facebook: "https://www.facebook.com/sharer/sharer.php?u=x",
+    telegram: "https://t.me/share/url?url=x",
+    x: "https://x.com/intent/post?text=x",
+  };
+  test.each(["fr", "ar", "en"] as const)(
+    "publication renders in %s with the public link and share links",
+    async (locale) => {
+      const eventUrl = `http://localhost:3000/${locale}/events/english-night-a1b2c3d4`;
+      const email = await renderEmail(
+        "event-published",
+        { eventTitle: "English Night", eventUrl, share },
+        locale,
+      );
+      expect(email.subject).toContain("English Night");
+      expect(email.html).toContain(eventUrl);
+      expect(email.html).toContain("https://wa.me/?text=English+Night");
+      expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
+    "a return renders in %s with the reason and a link to the event editor",
+    async (locale) => {
+      const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
+      const email = await renderEmail(
+        "event-returned",
+        { eventId, eventTitle: "English Night", reason: "Adresse <introuvable>." },
+        locale,
+      );
+      expect(email.subject).toContain("English Night");
+      expect(email.html).toContain(`http://localhost:3000/${locale}/organizer/events/${eventId}`);
+      expect(email.html).toContain("Adresse &lt;introuvable&gt;.");
+    },
+  );
+
+  test("a return needs its reason; a publication needs its link", async () => {
+    await expect(
+      renderEmail("event-returned", { eventId: "x", eventTitle: "English Night" }, "fr"),
+    ).rejects.toThrow();
+    await expect(
+      renderEmail("event-published", { eventTitle: "English Night", share }, "fr"),
+    ).rejects.toThrow();
+  });
+});
+
 describe("admin-daily-summary email", () => {
   test.each(["fr", "ar", "en"] as const)(
     "renders in %s with each queue's count and link",

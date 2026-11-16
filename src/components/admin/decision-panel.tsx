@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon, XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { z } from "zod";
 
 import { FormAlert } from "@/components/forms/form-alert";
@@ -27,7 +27,11 @@ type DecisionPanelProps = {
   choices: readonly DecisionChoice[];
   labels: { reason: string; reasonPlaceholder: string; pending: string; done: string };
   reasonMaxLength: number;
+  /** Fields shown before the reason (a checklist), bound to the same form. */
+  fields?: (form: DecisionForm) => ReactNode;
 };
+
+export type DecisionForm = ReturnType<typeof useActionForm>;
 
 /**
  * The decision step of a review: a reason box and one button per possible decision
@@ -41,6 +45,7 @@ export function DecisionPanel({
   choices,
   labels,
   reasonMaxLength,
+  fields,
 }: DecisionPanelProps) {
   const router = useRouter();
   const decision = useRef("");
@@ -58,6 +63,7 @@ export function DecisionPanel({
   });
   return (
     <form {...form.formProps} className="flex flex-col gap-3">
+      {fields?.(form)}
       <div className="flex flex-col gap-1.5 rounded-md bg-muted p-3">
         <label {...form.labelProps("reason")} className="text-sm font-semibold">
           {labels.reason}

@@ -55,7 +55,17 @@ function Status({
  * The event page's call to action, from `getEventCta`: a sticky bar at the bottom of
  * the screen on phones, a block in the side column on desktop. One note under it.
  */
-export async function EventCtaRegion({ cta, locale, slug, organizer, formatInstant }: Props) {
+export async function EventCtaRegion({
+  cta,
+  locale,
+  slug,
+  organizer,
+  formatInstant,
+  inline = false,
+}: Props & {
+  /** In a preview the bar stays in the page's flow: it must not cover the editor. */
+  inline?: boolean;
+}) {
   const t = await getTranslations("eventPage.cta");
   const tPast = await getTranslations("eventPage.past");
   const primary = buttonVariants({ width: "full" });
@@ -153,7 +163,11 @@ export async function EventCtaRegion({ cta, locale, slug, organizer, formatInsta
   return (
     <div
       data-cta={cta.kind}
-      className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-background px-4 pt-3.5 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-sticky lg:static lg:z-auto lg:bg-transparent lg:p-0 lg:shadow-none"
+      className={
+        inline
+          ? "flex flex-col gap-2"
+          : "fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-background px-4 pt-3.5 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-sticky lg:static lg:z-auto lg:bg-transparent lg:p-0 lg:shadow-none"
+      }
     >
       {action}
       {note ? (

@@ -44,8 +44,9 @@ type Props = {
   locale: Locale;
   now: Date;
   /**
-   * The organizer's preview of an unpublished event: the same page without structured
-   * data, view tracking or the live registered count (the caller makes it inert).
+   * A preview (organizer's review step, moderation): the same page without structured
+   * data, view tracking, the live registered count or the floating call-to-action bar
+   * (the caller makes it inert).
    */
   preview?: boolean;
 };
@@ -548,6 +549,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
             slug={event.slug}
             organizer={organizer ? { name: organizer.name, slug: organizer.slug } : null}
             formatInstant={formatInstant}
+            inline={preview}
           />
           {event.showRegisteredCount && event.status === "published" && !preview ? (
             <Suspense fallback={<span aria-hidden className="block h-5" />}>

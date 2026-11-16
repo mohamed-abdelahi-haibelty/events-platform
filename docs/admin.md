@@ -8,11 +8,12 @@ handler calls `requireAdmin()` itself: the layout is not the boundary.
 
 ## What is built
 
-| Section                                                                                             | Route                                         | Status  |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------- |
-| Overview (queue counts)                                                                             | `/admin`                                      | Built   |
-| Organizer verification                                                                              | `/admin/organizers`, `/admin/organizers/[id]` | Built   |
-| Event moderation, claims, options, support, taxonomy, accounts, data requests, templates, audit log | —                                             | Planned |
+| Section                                                                           | Route                                         | Status  |
+| --------------------------------------------------------------------------------- | --------------------------------------------- | ------- |
+| Overview (queue counts)                                                           | `/admin`                                      | Built   |
+| Organizer verification                                                            | `/admin/organizers`, `/admin/organizers/[id]` | Built   |
+| Event moderation                                                                  | `/admin/moderation`, `/admin/moderation/[id]` | Built   |
+| Claims, options, support, taxonomy, accounts, data requests, templates, audit log | —                                             | Planned |
 
 The sidebar lists built sections only; each later section adds its entry in
 `src/app/[locale]/admin/layout.tsx` when it exists. The sidebar is wrapped in
@@ -44,9 +45,63 @@ The daily cron step `admin-summary` (`src/lib/admin/daily-summary.ts`) queues th
 `ADMIN.summaryMaxRecipients`), only when some queue has work. The dedupe key holds the
 UTC day, so it is sent at most once a day per administrator.
 
-Queues: `organizers` (pending applications) and `moderation` (events submitted for
-review). A queue whose console page is not built yet has `path: null`: the overview
-shows its count without a link and the email links to `/admin`.
+Queues: `organizers` (pending applications) and `moderation` (submitted events plus
+published events whose date or venue changed). A queue whose console page is not built
+yet has `path: null`: the overview shows its count without a link and the email links
+to `/admin`.
+
+## Event moderation
+
+Moderation checks that the organizer, the date and the venue are real. It does not judge
+quality; the review page says so.
+
+- **Queue** `/admin/moderation` (`src/features/events/moderation-queries.ts`): tabs
+  To review (default), Published, Returned, Cancelled, Unpublished, with counts. "To
+  review" holds new submissions and published events with `recheck_requested_at` (the
+  organizer changed the date or venue), longest wait first; its "Reason" column says
+  which. Other tabs show the latest change first. Title search in any language (`ILIKE`,
+  pattern characters escaped), keyset pages of `ADMIN.pageSize`. URL parsing:
+  `parseModerationQueueParams` (`lib/moderation-queue.ts`).
+- **Review** `/admin/moderation/[id]`: status, current reason, the three checks with what
+  the event states (organizer and its verification status, dates in the event's time
+  zone with a warning when past, venue or "online"), the decision panel, the organizer
+  card (link to its verification), the event's audit timeline and the public page
+  preview (`EventDetail` in preview mode, inert). The preview reuses `previewOf`
+  (`features/events/preview.ts`), shared with the organizer's review step.
+- **Decisions** (`decideEventAction` in `src/features/events/moderation-actions.ts`, rules
+  in `lib/moderation.ts`):
+
+  | Decision    | From                          | To          | Reason   | Email             |
+  | ----------- | ----------------------------- | ----------- | -------- | ----------------- |
+  | `publish`   | submitted                     | published   | —        | `event-published` |
+  | `return`    | submitted                     | rejected    | required | `event-returned`  |
+  | `confirm`   | published, re-check requested | (unchanged) | —        | —                 |
+  | `unpublish` | published                     | archived    | required | —                 |
+  | `cancel`    | published                     | cancelled   | required | —                 |
+
+  Publishing requires the three checkboxes (`checkOrganizer`, `checkDate`, `checkVenue`,
+  validation key `mustCheck`) and an organizer that is still approved
+  (`ORGANIZER_NOT_APPROVED`; events without an organizer are not published here). One
+  transaction locks the event, sets the status, `moderation_reason` (shown to the
+  organizer) and clears `recheck_requested_at`, writes the audit row (`event.published`,
+  `event.returned`, `event.recheck_confirmed`, `event.unpublished`, `event.cancelled`,
+  with the reason) and queues the email in the organizer's language. The database trigger
+  sets `published_at` once and freezes the slug from then on. After the commit,
+  `invalidatePublicEvent` expires `event:<id>`, `event-slug:<slug>` and `events:list`
+  (calendar, landings, sitemap, organizer page), so the change is visible on the next
+  request; the event page is rendered and cached on its first request after publication.
+
+- **Emails**: `event-published` (public link in the organizer's language, WhatsApp,
+  Facebook, Telegram and X share links with their `utm_source`) and `event-returned`
+  (the reason and a link to the editor).
+- **Tests**: unit `lib/moderation.test.ts`, `lib/moderation-queue.test.ts`, email render;
+  integration `tests/integration/event-moderation.test.ts` (admin only, reasons and
+  checks, transitions, publication visible in the public list and page and removed after
+  unpublish/return, `published_at` once and frozen slug, rollback of status and audit on
+  a failure, queue order/search/counts, re-check); browser
+  `tests/e2e/event-moderation.spec.ts` (publish journey to the public calendar and page,
+  cached second request, organizer share panel; return journey with the reason in
+  Arabic and resubmission).
 
 ## Organizer verification
 
