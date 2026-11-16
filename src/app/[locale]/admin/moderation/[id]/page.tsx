@@ -96,7 +96,7 @@ export default async function AdminEventReviewPage({
     status: event.status,
     recheckPending: event.recheckRequestedAt !== null,
   });
-  const dateFact = `${eventFormat.dateTime(event.startsAt, "adminDateTime")} → ${eventFormat.dateTime(event.endsAt, "adminDateTime")} (${event.timezone})`;
+  const dateFact = `${eventFormat.dateTime(event.startsAt, "adminDateTime")} – ${eventFormat.dateTime(event.endsAt, "adminDateTime")} (${event.timezone})`;
   const venueFact = event.isOnline
     ? t("online")
     : [event.venueName, event.venueAddress, city && localizedName(city, locale)]

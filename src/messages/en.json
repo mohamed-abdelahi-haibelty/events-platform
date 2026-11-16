@@ -811,7 +811,7 @@
       "reason": "Reason (required to return, unpublish or cancel)",
       "reasonPlaceholder": "E.g. The address given cannot be found, please make it more precise.",
       "publish": "Publish",
-      "return": "Return with a reason",
+      "return": "Return",
       "confirm": "Confirm the changes",
       "unpublish": "Unpublish",
       "cancel": "Cancel the event",
@@ -868,6 +868,7 @@
     "create": "Create an event",
     "registered": "{count, plural, =0 {no registrants} one {# registrant} other {# registrants}}",
     "sentOn": "Sent on {date}",
+    "reason": "Reason: {reason}",
     "next": {
       "draft": "Complete and send",
       "rejected": "Correct and send again",
@@ -1047,7 +1048,17 @@
       "published": "This event is live. Changing the date or venue needs a confirmation.",
       "publicPage": "View the public page",
       "cancelled": "This event is cancelled.",
-      "archived": "This event is archived."
+      "archived": "This event is archived.",
+      "reason": "Reason from the HEC team: {reason}"
+    },
+    "share": {
+      "title": "Share your event",
+      "intro": "It is live. Send the link, share it on WhatsApp or print the QR code on your posters.",
+      "link": "Public page link",
+      "whatsapp": "Share on WhatsApp",
+      "qrLabel": "QR code of the event link",
+      "qrCaption": "To print: it opens the public page.",
+      "download": "Download the QR code"
     }
   }
 }

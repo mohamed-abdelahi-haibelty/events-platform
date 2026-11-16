@@ -62,6 +62,7 @@ export async function listOwnEvents(
       registeredCount: events.registeredCount,
       capacity: events.capacity,
       submittedAt: events.submittedAt,
+      moderationReason: events.moderationReason,
       coverPublicId: events.coverPublicId,
       cursorAt: startsAtText,
     })

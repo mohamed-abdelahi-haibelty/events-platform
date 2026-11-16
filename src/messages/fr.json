@@ -811,7 +811,7 @@
       "reason": "Motif (obligatoire pour renvoyer, dépublier ou annuler)",
       "reasonPlaceholder": "Ex. L'adresse indiquée est introuvable, merci de la préciser.",
       "publish": "Publier",
-      "return": "Renvoyer avec motif",
+      "return": "Renvoyer",
       "confirm": "Confirmer les changements",
       "unpublish": "Dépublier",
       "cancel": "Annuler l'événement",
@@ -868,6 +868,7 @@
     "create": "Créer un événement",
     "registered": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
     "sentOn": "Envoyé le {date}",
+    "reason": "Motif : {reason}",
     "next": {
       "draft": "À compléter et envoyer",
       "rejected": "À corriger et renvoyer",
@@ -1047,7 +1048,17 @@
       "published": "Cet événement est en ligne. Changer la date ou le lieu demande une confirmation.",
       "publicPage": "Voir la fiche publique",
       "cancelled": "Cet événement est annulé.",
-      "archived": "Cet événement est archivé."
+      "archived": "Cet événement est archivé.",
+      "reason": "Motif de l'équipe HEC : {reason}"
+    },
+    "share": {
+      "title": "Partagez votre événement",
+      "intro": "Il est en ligne. Envoyez le lien, partagez-le sur WhatsApp ou imprimez le QR code sur vos affiches.",
+      "link": "Lien de la fiche publique",
+      "whatsapp": "Partager sur WhatsApp",
+      "qrLabel": "QR code du lien de l'événement",
+      "qrCaption": "À imprimer : il ouvre la fiche publique.",
+      "download": "Télécharger le QR code"
     }
   }
 }

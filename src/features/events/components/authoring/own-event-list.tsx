@@ -62,7 +62,7 @@ export async function OwnEventList({ items, counts, filter, next, locale }: Prop
   };
   const waiting = items.find((item) => item.status === "submitted");
   const chip =
-    "inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+    "inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
   return (
     <div className="flex flex-col gap-2.5 lg:max-w-3xl">
       <nav aria-label={t("filters")} className="-mx-3 [scrollbar-width:none] overflow-x-auto px-3">
@@ -136,6 +136,13 @@ export async function OwnEventList({ items, counts, filter, next, locale }: Prop
                     <span className="text-xs text-muted-foreground">
                       {format.dateTime(item.startsAt, "eventCardDate")} · {detail}
                     </span>
+                    {/* The team's reason: what to fix (returned) or why it went offline. */}
+                    {item.moderationReason && item.status !== "published" ? (
+                      <span className="line-clamp-2 text-xs font-semibold" dir="auto">
+                        {/* Isolated: the reason may be in another script than the page. */}
+                        {t("reason", { reason: `\u2068${item.moderationReason}\u2069` })}
+                      </span>
+                    ) : null}
                   </span>
                   <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
                 </Link>

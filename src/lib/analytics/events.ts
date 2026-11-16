@@ -24,7 +24,7 @@ export const eventSchemas = {
   /** Event page analytics: channel or method names only; never the event or the reader. */
   event_viewed: z.strictObject({}),
   event_shared: z.strictObject({
-    channel: z.enum(["native", "whatsapp", "copy", "telegram", "facebook", "x", "email"]),
+    channel: z.enum(["native", "whatsapp", "copy", "telegram", "facebook", "x", "email", "qr"]),
   }),
   event_added_to_calendar: z.strictObject({ method: z.enum(["ics", "google", "outlook"]) }),
   organizer_website_clicked: z.strictObject({ source: z.enum(["event", "organizer"]) }),

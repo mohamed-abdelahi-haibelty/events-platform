@@ -10,6 +10,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import { saveEventDraftAction } from "../../actions";
+import { eventCanonicalUrl } from "../../calendar-entry";
 import {
   cancelEventAction,
   duplicateEventAction,
@@ -30,6 +31,7 @@ import { EVENT_BADGE, eventStatusLabels } from "./own-event-list";
 import { ProgrammeStep } from "./programme-step";
 import { RegistrationStep } from "./registration-step";
 import { ScheduleStep, type DayValue } from "./schedule-step";
+import { SharePanel } from "./share-panel";
 import { StepNav } from "./step-nav";
 
 type EditorEvent = NonNullable<Awaited<ReturnType<typeof getEventForOwner>>>;
@@ -398,10 +400,18 @@ export async function EventEditor({
         </Link>
       </div>
     ) : event.status === "cancelled" || event.status === "archived" ? (
-      <p role="status" className="flex gap-3 rounded-md bg-muted p-4 text-small font-medium">
+      <div role="status" className="flex gap-3 rounded-md bg-muted p-4 text-small font-medium">
         <InfoIcon aria-hidden className="size-5 shrink-0" />
-        {event.status === "cancelled" ? t("banner.cancelled") : t("banner.archived")}
-      </p>
+        <div>
+          <p>{event.status === "cancelled" ? t("banner.cancelled") : t("banner.archived")}</p>
+          {/* An administrator's reason (unpublication or cancellation by the team). */}
+          {event.moderationReason ? (
+            <p className="whitespace-pre-line" dir="auto">
+              {t("banner.reason", { reason: `\u2068${event.moderationReason}\u2069` })}
+            </p>
+          ) : null}
+        </div>
+      </div>
     ) : (
       <p className="flex gap-3 rounded-md bg-brand-peach p-4 text-small font-medium">
         <InfoIcon aria-hidden className="size-5 shrink-0" />
@@ -425,6 +435,13 @@ export async function EventEditor({
         <Heading className="font-display text-h1 wrap-break-word">{title}</Heading>
       </div>
       {banner}
+      {event.status === "published" ? (
+        <SharePanel
+          title={title}
+          canonicalUrl={eventCanonicalUrl(event.slug, locale)}
+          slug={event.slug}
+        />
+      ) : null}
       {content}
     </div>
   );
