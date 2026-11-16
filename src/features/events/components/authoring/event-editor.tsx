@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { isCustomQuestion } from "@/features/registrations/lib/questions";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
 import { LOCALES, type Locale } from "@/lib/config";
@@ -22,7 +23,7 @@ import { buildEventDays } from "../../lib/days";
 import { localParts } from "../../lib/local-time";
 import { submissionIssues, type SubmissionIssue } from "../../lib/submission";
 import { previewOf, type PreviewOrganizer as Organizer } from "../../preview";
-import type { getEventForOwner } from "../../queries";
+import { getQuestionsForOwner, type getEventForOwner } from "../../queries";
 import type { EditorStep } from "../../schemas";
 import { EventDetail } from "../event-page/event-detail";
 import { PublishSeededButton } from "../seeded/publish-seeded-button";
@@ -33,6 +34,7 @@ import { EventActions } from "./event-actions";
 import { MediaStep, SponsorsStep } from "./media-sponsors-steps";
 import { EVENT_BADGE, eventStatusLabels } from "./own-event-list";
 import { ProgrammeStep } from "./programme-step";
+import { QuestionsStep } from "./questions-step";
 import { RegistrationStep } from "./registration-step";
 import { ScheduleStep, type DayValue } from "./schedule-step";
 import { SharePanel } from "./share-panel";
@@ -286,6 +288,27 @@ export async function EventEditor({
         />
       );
       break;
+    case "questions": {
+      const questions = await getQuestionsForOwner(event.id);
+      content = (
+        <QuestionsStep
+          {...common}
+          contentLocale={event.contentLocale}
+          otherLocales={LOCALES.filter(
+            (code) => code !== event.contentLocale && translationOf(code),
+          )}
+          languages={languages}
+          hasRegistrations={event.registeredCount > 0}
+          initial={{
+            profileFields: questions.flatMap((question) =>
+              question.kind === "profile" ? [question.profileField] : [],
+            ),
+            questions: questions.filter(isCustomQuestion),
+          }}
+        />
+      );
+      break;
+    }
     case "review": {
       const issues = submissionIssues(event, now).filter(
         (issue) => event.status !== "published" || issue !== "starts_in_past",
@@ -325,7 +348,7 @@ export async function EventEditor({
             ) : null}
             {editable ? (
               <Link
-                href={editorHref(area, event.id, "sponsors")}
+                href={editorHref(area, event.id, "questions")}
                 className={cn(buttonVariants({ variant: "secondary" }), "lg:self-start")}
               >
                 <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />

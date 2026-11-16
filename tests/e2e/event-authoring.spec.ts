@@ -107,14 +107,45 @@ test("journey: an organizer creates a multi-day event with capacity, previews it
   await shot(page, "fr-registration");
   await next(page, "media");
   await next(page, "sponsors");
+  await next(page, "questions");
+
+  // Questions: the MauriSup example from the student forum preset, well under two minutes.
+  const q = e.questions;
+  const started = Date.now();
+  const shared = page.getByRole("group", { name: q.profileTitle });
+  await shared.getByText(q.fields.email, { exact: true }).click();
+  await expect(shared.getByRole("checkbox", { name: q.fields.email })).toBeChecked();
+  await page.getByRole("button", { name: q.presets.studentForum }).click();
+  const questions = page.getByRole("list", { name: q.listLabel });
+  await expect(questions.getByRole("textbox", { name: q.label })).toHaveCount(3);
+  await page.getByRole("button", { name: q.moveDown.replace("{index, number}", "1") }).click();
+  await expect(questions.getByRole("textbox", { name: q.label }).first()).toHaveValue("Filière");
+  const preview = page.getByRole("region", { name: q.preview });
+  await expect(preview.getByText("Programmes qui vous intéressent")).toBeVisible();
+  await expect(preview.getByRole("listitem")).toHaveText([
+    q.fields.first_name,
+    q.fields.last_name,
+    q.fields.email,
+    q.fields.phone,
+    q.fields.city,
+  ]);
+  await expect(page.getByRole("status").filter({ hasText: e.save.saved })).toBeVisible({
+    timeout: 15_000,
+  });
+  expect(Date.now() - started).toBeLessThan(120_000);
+  await page.reload();
+  await expect(questions.getByRole("textbox", { name: q.label }).first()).toHaveValue("Filière");
+  await expectNoAccessibilityViolations(page);
+  await noOverflow(page);
+  await shot(page, "fr-questions");
   await next(page, "review");
 
   // Review: the public page as it will look, then the submission.
   await expect(page.getByText(e.review.complete)).toBeVisible();
-  const preview = page.getByRole("region", { name: e.review.preview });
-  await expect(preview.getByRole("heading", { level: 1 })).toHaveText(title);
-  await expect(preview.getByText("Journée entretiens")).toBeVisible();
-  await expect(preview.getByText("Accueil des participants")).toBeVisible();
+  const publicPreview = page.getByRole("region", { name: e.review.preview });
+  await expect(publicPreview.getByRole("heading", { level: 1 })).toHaveText(title);
+  await expect(publicPreview.getByText("Journée entretiens")).toBeVisible();
+  await expect(publicPreview.getByText("Accueil des participants")).toBeVisible();
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
   await shot(page, "fr-review");
@@ -160,9 +191,18 @@ test("Arabic editor steps render right to left at 360 px", async ({ page }) => {
   await group(a.schedule.end).getByLabel(a.time).fill("18:00");
   await page.getByRole("button", { name: a.createDraft }).click();
   await expect(page).toHaveURL(/step=basics/);
-  for (const step of ["basics", "schedule", "registration", "review"] as const) {
+  for (const step of ["basics", "schedule", "registration", "questions", "review"] as const) {
     await page.goto(page.url().replace(/step=\w+/, `step=${step}`));
     await expect(page.getByText(new RegExp(a.steps[step])).first()).toBeVisible();
+    if (step === "questions") {
+      await page.getByRole("button", { name: a.questions.presets.studentForum }).click();
+      await expect(page.getByRole("region", { name: a.questions.preview })).toContainText(
+        "المستوى الدراسي",
+      );
+      await expect(page.getByRole("status").filter({ hasText: a.save.saved })).toBeVisible({
+        timeout: 15_000,
+      });
+    }
     await expectNoAccessibilityViolations(page);
     await noOverflow(page);
     await shot(page, `ar-${step}`);

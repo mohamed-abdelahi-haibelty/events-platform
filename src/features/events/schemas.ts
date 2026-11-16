@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { ADMIN, EVENT_AUTHORING, LOCALES } from "@/lib/config";
+import { questionListIssues } from "@/features/registrations/lib/question-list";
+import {
+  hasOptions,
+  PROFILE_FIELDS,
+  QUESTION_KINDS,
+  type LocalizedText,
+} from "@/features/registrations/lib/questions";
+import { ADMIN, EVENT_AUTHORING, LOCALES, REGISTRATION_QUESTIONS } from "@/lib/config";
 import { buildEventDays } from "./lib/days";
 import { isTimeZone, zonedInstant } from "./lib/local-time";
 
@@ -279,6 +286,71 @@ export const sponsorsStepSchema = z.object({
     .transform((value) => value || null),
 });
 
+/* ── Registration questions ─────────────────────────────────────────────────────── */
+
+const Q = REGISTRATION_QUESTIONS;
+/** Text per locale; empty translations are dropped. */
+const localizedText = (max: number) =>
+  z
+    .object({
+      fr: z.string().trim().max(max).optional(),
+      ar: z.string().trim().max(max).optional(),
+      en: z.string().trim().max(max).optional(),
+    })
+    .optional()
+    .transform(
+      (text) =>
+        Object.fromEntries(
+          Object.entries(text ?? {}).filter(([, value]) => value),
+        ) as LocalizedText,
+    );
+const questionInput = z
+  .object({
+    id: z.uuid(),
+    kind: z.enum(QUESTION_KINDS),
+    label: localizedText(Q.labelMaxLength),
+    helpText: localizedText(Q.helpTextMaxLength),
+    options: z
+      .array(z.object({ id: z.uuid(), label: localizedText(Q.optionMaxLength) }))
+      .max(Q.maxOptions * 2)
+      .optional()
+      .default([]),
+    isRequired: flag,
+    archived: flag,
+  })
+  // Only choices keep options (a question changed to text drops them).
+  .transform((question) => ({
+    ...question,
+    options: hasOptions(question.kind) ? question.options : [],
+  }));
+
+/**
+ * The questions step: the profile fields shared (switches) and the custom questions in
+ * order. What may change once people registered is checked by the action
+ * (`questionEditIssues`), which knows the saved questions.
+ */
+export const questionsStepSchema = z
+  .object({
+    step: z.literal("questions"),
+    eventId: z.uuid(),
+    contentLocale: localeSchema,
+    profileFields: z
+      .object(
+        Object.fromEntries(PROFILE_FIELDS.map((field) => [field, flag])) as Record<
+          (typeof PROFILE_FIELDS)[number],
+          typeof flag
+        >,
+      )
+      .optional()
+      .transform((fields) => PROFILE_FIELDS.filter((field) => fields?.[field])),
+    questions: z.array(questionInput).max(Q.maxStoredQuestions).optional().default([]),
+  })
+  .superRefine((value, ctx) => {
+    for (const issue of questionListIssues(value.questions, value.contentLocale))
+      ctx.addIssue({ code: "custom", path: ["questions", ...issue.path], message: issue.key });
+  });
+export type QuestionsStepInput = z.infer<typeof questionsStepSchema>;
+
 export const eventIdSchema = z.object({ eventId: z.uuid() });
 export const cancelEventSchema = z.object({
   eventId: z.uuid(),
@@ -353,6 +425,7 @@ export const EDITOR_STEPS = [
   "registration",
   "media",
   "sponsors",
+  "questions",
   "review",
 ] as const;
 export type EditorStep = (typeof EDITOR_STEPS)[number];
@@ -367,5 +440,6 @@ export const saveEventDraftSchema = z.discriminatedUnion("step", [
   registrationStepSchema,
   mediaStepSchema,
   sponsorsStepSchema,
+  questionsStepSchema,
 ]);
 export type SaveEventDraftInput = z.infer<typeof saveEventDraftSchema>;

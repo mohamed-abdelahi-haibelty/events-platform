@@ -169,6 +169,21 @@ export const EVENT_AUTHORING = {
   listPageSize: 20,
 } as const;
 
+/** Registration questions an event asks (profile fields shared + its own questions). */
+export const REGISTRATION_QUESTIONS = {
+  /** Custom questions in use (archived ones excluded). */
+  maxQuestions: 20,
+  /** Every custom question an event keeps, archived ones included (abuse bound). */
+  maxStoredQuestions: 60,
+  minOptions: 2,
+  maxOptions: 30,
+  labelMaxLength: 200,
+  helpTextMaxLength: 300,
+  optionMaxLength: 120,
+  shortAnswerMaxLength: 200,
+  longAnswerMaxLength: 2000,
+} as const;
+
 /** Organizer applications (one organizer per user in this version). */
 export const ORGANIZER = {
   nameMaxLength: 120,

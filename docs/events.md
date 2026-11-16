@@ -229,7 +229,8 @@ submits it for moderation.
   address, coordinates, online), programme and audience (per language), registration
   (opening/closing, closing defaults to the start; free or paid entry; capacity off by
   default for free entry and mandatory for paid entry; show the registered count), media
-  (16:9 cover, the event's website), sponsors (switch, contact name and email), review.
+  (16:9 cover, the event's website), sponsors (switch, contact name and email),
+  [registration questions](#registration-questions-built), review.
 - **Autosave**: a draft or rejected event saves the current step 1.5 s after the last
   change and before moving to another step (staying on the step if it cannot be saved);
   the browser warns before leaving with unsaved changes. Form controls post dotted
@@ -259,7 +260,8 @@ submits it for moderation.
 - **Cancel** (`cancelEventAction`, published → cancelled): a reason and a confirmation
   box; the reason goes to the audit row (`event.cancelled`), the public page shows the
   event as cancelled. Telling registrants comes with registration emails.
-- **Duplicate**: a new draft with the same content, dates, days and settings; not copied:
+- **Duplicate**: a new draft with the same content, dates, days, settings and questions
+  (archived questions are left out, ids are new); not copied:
   status, address, registrations, review history, QR option and card template.
 - **Review step**: the missing items link to their step; the preview is the public
   `EventDetail` in `preview` mode (no structured data, view tracking or live count)
@@ -277,6 +279,46 @@ submits it for moderation.
   (the `uqr` encoder, black on white with a four-module quiet zone) and downloadable as an
   SVG file to print. In preview mode the call-to-action bar stays in the page flow instead
   of floating over the editor.
+
+## Registration questions (Built)
+
+What an event asks its registrants, edited in the editor's "Questions" step (before the
+review), in one ordered list in `event_questions` (migration `0013`):
+
+- **Profile fields** (`kind = 'profile'`, `profile_field` email / phone / city /
+  birth_date): shared from the participant's profile with their consent, never asked
+  again as a typed question. First and last name are always shared and are not stored.
+- **Custom questions**: `short_text`, `long_text`, `single_choice` (shown as a list) and
+  `multiple_choice`, with a label in the event's content language plus optional
+  translations (jsonb per locale), optional help text, required or optional, and 2–30
+  options for choices. Options carry stable ids; answers store ids, not labels. At most
+  20 questions in use (`REGISTRATION_QUESTIONS` in `src/lib/config.ts`).
+
+| Piece                                                                                                               | Where                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Builder step (reorder by drag or up/down, duplicate, archive, translations, live preview, "Student forum" template) | `components/authoring/questions-step.tsx`                                                                                                                |
+| Participant fields (preview now, registration and walk-in forms later)                                              | `src/components/question-fields.tsx` (`QuestionFields`)                                                                                                  |
+| Save (step `questions` of `saveEventDraftAction`), read, copy on duplicate                                          | `features/events/questions.ts`, `getQuestionsForOwner` in `queries.ts`                                                                                   |
+| Pure rules                                                                                                          | `features/registrations/lib/`: `buildAnswerSchema`, `buildConsentFieldList`, `missingProfileFields`, `questionListIssues`, `questionEditIssues`, presets |
+
+- `buildConsentFieldList(questions)` is the single source of the consent screen and of
+  the registration snapshot: names first, then the requested profile fields in a fixed
+  order (email, phone, city, birth date).
+- `buildAnswerSchema(questions)` validates a registrant's answers keyed by question id:
+  only questions in use (not archived, not profile fields), unknown keys refused, choices
+  limited to the question's option ids, a form's multiple choice posted as ids joined by
+  commas.
+- `missingProfileFields(profile, questions)`: requested fields the profile lacks; the
+  participant completes the profile, they are never event answers.
+- **Once people registered** (`registered_count > 0`), `questionEditIssues` and the save
+  refuse (`QUESTION_CHANGE_REFUSED`, 409) removing a question, changing its kind,
+  removing an option, and any newly required question (new, restored, or optional made
+  required). Labels, help text, translations, order, new options, new optional questions,
+  archiving (`archived_at`, hidden for new registrants, answers kept) and making a
+  question optional stay allowed. The builder offers only those changes.
+- Question ids are generated in the browser (`crypto.randomUUID`); the save refuses an id
+  that belongs to another event. Saving a published event's questions expires its tags
+  like every other step.
 
 ## Added events and claims (Built)
 

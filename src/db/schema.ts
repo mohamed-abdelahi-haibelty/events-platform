@@ -11,11 +11,13 @@ import * as interests from "./schema/user-interests";
 import * as organizers from "./schema/organizers";
 import * as events from "./schema/events";
 import * as claims from "./schema/claims";
+import * as questions from "./schema/questions";
 
 export const schema = {
   ...organizers,
   ...events,
   ...claims,
+  ...questions,
   ...rateLimits,
   ...audit,
   ...appMeta,

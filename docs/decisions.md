@@ -723,3 +723,26 @@ Choices that follow from the platform:
   events list, as in the approved mockup; each claim has its own review address.
 - An administrator's date or venue change on a published added event is audited but
   does not ask moderators to re-check it.
+
+## Registration questions: one list, stable ids, edits checked against saved answers (2026-11-16)
+
+- Profile fields and custom questions share one table (`event_questions`), as one ordered
+  list; profile rows carry `profile_field` and no label. The consent order is fixed
+  (email, phone, city, birth date) rather than following the list, so the consent screen
+  and the snapshot are stable.
+- The builder offers profile fields as switches ("already in the profile") instead of the
+  mockup's "Email" and "Phone" question buttons: the platform never asks for data it
+  already holds.
+- Question and option ids are created by the editor and kept forever; answers reference
+  ids, so labels and translations can change after registrations. Removal becomes
+  archiving once people registered.
+- "Registrations exist" is read from `registered_count` until the registrations table
+  exists; the registration flow switches it to any stored registration (cancelled ones
+  keep their answers too).
+- A newly required question is refused once people registered (earlier registrants have
+  no answer to it), including restoring an archived required question.
+- The "Student forum" template (level of study, field of study, programmes of interest,
+  with phone and city) is data in three languages in `features/registrations/lib/presets.ts`:
+  the question text is event content in the event's language, not interface text.
+- The public event data does not carry the questions yet; the registration flow reads
+  them through a cached query tagged `event:<id>`, which every save already expires.

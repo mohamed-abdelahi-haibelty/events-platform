@@ -29,6 +29,7 @@ import {
 import { buildEventDays } from "./lib/days";
 import { zonedInstant } from "./lib/local-time";
 import { publishedChanges } from "./lib/published-edit";
+import { saveQuestions } from "./questions";
 import { generateEventSlug } from "./lib/slug";
 import { submissionIssues } from "./lib/submission";
 import { eventRange, saveEventDraftSchema, type SaveEventDraftInput } from "./schemas";
@@ -330,6 +331,9 @@ async function saveStep(input: StepInput, userId: string) {
             sponsorContactEmail: input.sponsorContactEmail,
           })
           .where(eq(events.id, event.id));
+        break;
+      case "questions":
+        await saveQuestions(tx, event, input);
         break;
       default: {
         const unknown: never = input;

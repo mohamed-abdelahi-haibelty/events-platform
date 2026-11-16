@@ -26,6 +26,7 @@ import {
 import { generateEventSlug } from "./lib/slug";
 import { canTransitionEvent } from "./lib/status";
 import { submissionIssues } from "./lib/submission";
+import { copyQuestions } from "./questions";
 import { cancelEventSchema, eventIdSchema } from "./schemas";
 
 const guard = ({ eventId }: { eventId: string }) => requireEventAccess(eventId, "manage");
@@ -222,6 +223,7 @@ export const duplicateEventAction = createSafeAction({
           label,
         })),
       );
+      await copyQuestions(tx, eventId, copy.id);
       await writeAudit(tx, {
         actorId: userId,
         actorRole: "user",

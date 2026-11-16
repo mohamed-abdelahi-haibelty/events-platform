@@ -56,15 +56,23 @@ function expectOk<T extends { status: number; operation: string }>(
   return result;
 }
 
+/**
+ * An optional response field: Cloudinary sends `null` as well as leaving a field out
+ * (`next_cursor` is `null` on a folder's last page). Both read as `undefined`.
+ */
+function absent<T extends z.ZodType>(schema: T) {
+  return z.preprocess((value) => value ?? undefined, schema.optional());
+}
+
 export const assetSchema = z.object({
   public_id: z.string(),
-  asset_folder: z.string().optional(),
+  asset_folder: absent(z.string()),
   resource_type: z.string(),
   type: z.string(),
   format: z.string(),
   bytes: z.number(),
-  width: z.number().optional(),
-  height: z.number().optional(),
+  width: absent(z.number()),
+  height: absent(z.number()),
   created_at: z.string(),
 });
 export type CloudinaryAsset = z.infer<typeof assetSchema>;
@@ -99,7 +107,7 @@ export async function deleteAssets(
 
 const folderPageSchema = z.object({
   resources: z.array(assetSchema),
-  next_cursor: z.string().optional(),
+  next_cursor: absent(z.string()),
 });
 
 /** One page of an asset folder (all delivery types). */
@@ -121,7 +129,7 @@ export async function listAssetFolder(
 
 export async function getUsage(credentials: CloudinaryCredentials) {
   const result = expectOk(await request(credentials, "usage", "GET", "usage"));
-  const metric = z.object({ usage: z.number().optional(), credits_usage: z.number().optional() });
+  const metric = z.object({ usage: absent(z.number()), credits_usage: absent(z.number()) });
   return z
     .object({
       plan: z.string(),
@@ -130,7 +138,7 @@ export async function getUsage(credentials: CloudinaryCredentials) {
       storage: metric,
       bandwidth: metric,
       resources: z.number(),
-      derived_resources: z.number().optional(),
+      derived_resources: absent(z.number()),
     })
     .parse(result.json);
 }

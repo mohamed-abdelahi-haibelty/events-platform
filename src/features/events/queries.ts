@@ -28,6 +28,7 @@ import { EVENTS, type Locale } from "@/lib/config";
 import { z } from "zod";
 import { AppError } from "@/lib/errors/app-error";
 import type { CalendarCursor, ListQuery } from "./lib/calendar-filters";
+import { listQuestions } from "./questions";
 
 const DAY_MS = 86_400_000;
 
@@ -209,6 +210,14 @@ export async function getEventForOwner(eventId: string, afterDay?: string) {
           eq(organizers.status, "approved"),
         );
   return readEditorEvent(eventId, scope, afterDay);
+}
+
+/** The questions step's read: the event's questions, for whoever manages the event. */
+export async function getQuestionsForOwner(eventId: string) {
+  const access = await requireEventAccess(eventId, "manage");
+  if (!access.ok) throw new AppError(access.code);
+  const { db } = await import("@/db");
+  return listQuestions(db, eventId);
 }
 
 /**

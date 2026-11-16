@@ -82,7 +82,10 @@
     "tooManyDays": "Un événement dure au plus 100 jours.",
     "dayHours": "Choisissez des horaires compris dans l'événement, la fin après le début.",
     "paidCapacity": "Obligatoire pour une entrée payante.",
-    "contactRequired": "Indiquez un e-mail ou un téléphone."
+    "contactRequired": "Indiquez un e-mail ou un téléphone.",
+    "optionCount": "Indiquez entre 2 et 30 choix.",
+    "duplicateOption": "Ce choix existe déjà.",
+    "tooManyQuestions": "Vous pouvez poser 20 questions au plus."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -121,7 +124,8 @@
     "REGISTRATION_WINDOW_CONFLICT": "La période d'inscription doit se terminer au plus tard à la fin de l'événement.",
     "EVENT_NOT_CLAIMABLE": "Cette fiche ne peut pas ou plus être revendiquée.",
     "CLAIM_PENDING": "Vous avez déjà une revendication en cours pour cette fiche.",
-    "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche."
+    "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche.",
+    "QUESTION_CHANGE_REFUSED": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des questions facultatives ou des choix, et archiver une question, mais pas supprimer ni changer ce qui a déjà reçu des réponses."
   },
   "pages": {
     "about": {
@@ -933,6 +937,7 @@
       "registration": "Inscriptions",
       "media": "Image et liens",
       "sponsors": "Sponsors",
+      "questions": "Questions",
       "review": "Vérifier et envoyer"
     },
     "previous": "Retour",
@@ -1099,6 +1104,58 @@
       "qrLabel": "QR code du lien de l'événement",
       "qrCaption": "À imprimer : il ouvre la fiche publique.",
       "download": "Télécharger le QR code"
+    },
+    "questions": {
+      "profileTitle": "Déjà dans le profil (partagé avec accord)",
+      "profileHint": "Choisissez ce que vous recevez du profil. Le participant accepte de le partager et ne le retape pas.",
+      "alwaysShared": "(toujours partagé)",
+      "fields": {
+        "first_name": "Prénom",
+        "last_name": "Nom",
+        "email": "Email",
+        "phone": "Téléphone",
+        "city": "Ville",
+        "birth_date": "Date de naissance"
+      },
+      "kinds": {
+        "short_text": "Texte court",
+        "long_text": "Texte long",
+        "single_choice": "Liste",
+        "multiple_choice": "Choix multiple"
+      },
+      "listLabel": "Vos questions",
+      "question": "Question {index, number}",
+      "label": "Intitulé",
+      "kind": "Type de réponse",
+      "helpText": "Aide (facultatif)",
+      "options": "Choix",
+      "option": "Choix {index, number}",
+      "optionTranslation": "Choix {index, number} ({option})",
+      "addOption": "Ajouter un choix",
+      "removeOption": "Retirer le choix {index, number}",
+      "required": "Obligatoire",
+      "requiredLocked": "Des personnes sont inscrites : une nouvelle question reste facultative.",
+      "moveUp": "Monter la question {index, number}",
+      "moveDown": "Descendre la question {index, number}",
+      "more": "Actions de la question {index, number}",
+      "duplicate": "Dupliquer",
+      "archive": "Archiver",
+      "restore": "Rétablir",
+      "remove": "Supprimer",
+      "archived": "Archivée : masquée pour les nouveaux inscrits, réponses déjà reçues conservées.",
+      "translations": "Traductions",
+      "empty": "Aucune question pour l’instant : le participant s’inscrit avec son profil.",
+      "add": "Ajouter une question",
+      "count": "{count, number} / {max, number}",
+      "presets": {
+        "studentForum": "Modèle « Forum étudiant »",
+        "studentForumHint": "Niveau d’études, filière et programmes d’intérêt, avec le téléphone et la ville."
+      },
+      "lockedNote": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des choix ou des questions facultatives et archiver une question. Les réponses déjà reçues restent valables.",
+      "preview": "Aperçu participant",
+      "previewShared": "Partagé depuis le profil",
+      "register": "S’inscrire",
+      "summary": "Le participant répond à {questions, plural, =0 {aucune question} one {# question} other {# questions}} : {fields, plural, one {# information vient} other {# informations viennent}} de son profil."
     }
   },
   "seededEvents": {
@@ -1251,5 +1308,10 @@
       "evidenceViewed": "Justificatif consulté",
       "other": "Action enregistrée"
     }
+  },
+  "questionFields": {
+    "optional": "(facultatif)",
+    "required": "(obligatoire)",
+    "choose": "Choisir…"
   }
 }

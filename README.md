@@ -76,6 +76,12 @@ else. The repository and deployment keep the technical name `events-platform`.
 > first), and an administrator transfers it in one audited transaction that refuses the
 > other claims and emails everyone (see
 > [administrator console](docs/admin.md#added-events-and-claims)).
+> Registration questions are built: in the editor's "Questions" step an organizer picks
+> the profile fields shared with consent (first and last name always) and adds their own
+> short-text, long-text, list and multiple-choice questions (reorder, duplicate,
+> translations, live participant preview, a "Student forum" template). Once people have
+> registered, only changes that keep their answers valid are accepted (see
+> [events](docs/events.md#registration-questions-built)). Registering is still planned.
 > This README is kept up to date as features land.
 
 ## Documentation
