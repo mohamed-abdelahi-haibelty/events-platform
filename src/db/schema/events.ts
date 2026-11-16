@@ -48,6 +48,15 @@ export const events = pgTable(
     sourceUrl: text("source_url"),
     status: eventStatus("status").notNull().default("draft"),
     moderationReason: text("moderation_reason"),
+    /** The language the organizer writes in: its title names the slug and must be complete. */
+    contentLocale: text("content_locale", { enum: ["fr", "ar", "en"] })
+      .notNull()
+      .default("fr"),
+    /** Latest submission for moderation (the queue's order and the "sent on" date). */
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    /** A published event's date or venue changed: moderators take another light look. */
+    recheckRequestedAt: timestamp("recheck_requested_at", { withTimezone: true }),
+    isOnline: boolean("is_online").notNull().default(false),
     domainId: uuid("domain_id").references(() => domains.id, { onDelete: "restrict" }),
     eventTypeId: uuid("event_type_id").references(() => eventTypes.id, { onDelete: "restrict" }),
     cityId: uuid("city_id").references(() => cities.id, { onDelete: "restrict" }),
@@ -92,6 +101,7 @@ export const events = pgTable(
       .where(sql`${t.status} = 'published' and ${t.seekingSponsors}`),
     index("events_card_template_idx").on(t.cardTemplateId),
     check("events_slug_check", sql`${t.slug} ~ '^[[:alnum:]]+(-[[:alnum:]]+)*$'`),
+    check("events_content_locale_check", sql`${t.contentLocale} in ('fr', 'ar', 'en')`),
     check("events_paid_capacity_check", sql`${t.entryType} <> 'paid' or ${t.capacity} is not null`),
     check("events_capacity_positive_check", sql`${t.capacity} > 0`),
     check("events_count_nonnegative_check", sql`${t.registeredCount} >= 0`),
