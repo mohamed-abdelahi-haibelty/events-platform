@@ -136,6 +136,36 @@ export const MEDIA = {
   apiTimeoutMs: 10_000,
 } as const;
 
+/**
+ * Event authoring by organizers. Text limits apply to drafts and submissions alike; an
+ * event spans at most `maxDays` calendar days (one editable entry per day).
+ */
+export const EVENT_AUTHORING = {
+  titleMaxLength: 150,
+  summaryMaxLength: 300,
+  descriptionMaxLength: 5000,
+  venueMaxLength: 200,
+  addressMaxLength: 300,
+  dayLabelMaxLength: 80,
+  programMaxItems: 40,
+  programTitleMaxLength: 150,
+  programSpeakerMaxLength: 120,
+  programDescriptionMaxLength: 500,
+  audienceMaxLength: 300,
+  priceTextMaxLength: 100,
+  sponsorNameMaxLength: 120,
+  cancelReasonMinLength: 5,
+  cancelReasonMaxLength: 1000,
+  maxCapacity: 1_000_000,
+  maxDays: 100,
+  /** Pause after the last change before a step is saved automatically. */
+  autosaveDelayMs: 1500,
+  /** New drafts (created or duplicated) per organizer per hour. */
+  draftsPerHour: 30,
+  /** Events per page of the organizer's list (keyset pagination). */
+  listPageSize: 20,
+} as const;
+
 /** Organizer applications (one organizer per user in this version). */
 export const ORGANIZER = {
   nameMaxLength: 120,

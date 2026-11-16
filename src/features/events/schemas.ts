@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { EVENT_AUTHORING, LOCALES } from "@/lib/config";
+import { buildEventDays } from "./lib/days";
+import { isTimeZone, zonedInstant } from "./lib/local-time";
 
 export const eventStatusSchema = z.enum([
   "draft",
@@ -30,3 +33,283 @@ export const eventValidationSchema = z.object({
   days: z.array(eventDaySchema).min(1),
 });
 export type EventValidation = z.infer<typeof eventValidationSchema>;
+
+/* ── Authoring (organizer editor) ─────────────────────────────────────────────────
+ * Form values arrive as strings: empty text means "none". Drafts may be incomplete,
+ * but every saved step keeps the database constraints (dates in order, capacity for
+ * paid entry, coordinates in range); completeness is checked when submitting. */
+
+const A = EVENT_AUTHORING;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const localeSchema = z.enum(LOCALES);
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((value) => value || null);
+const optionalUuid = z
+  .union([z.literal(""), z.uuid()])
+  .optional()
+  .transform((value) => value || null);
+const optionalDate = z
+  .union([z.literal(""), z.iso.date()])
+  .optional()
+  .transform((value) => value || null);
+const timeSchema = z.string().regex(TIME, { error: "invalid" });
+const optionalTime = z
+  .union([z.literal(""), timeSchema])
+  .optional()
+  .transform((value) => value || null);
+/** A switch posts "true"/"false" through a hidden input; a checkbox posts a boolean. */
+const flag = z
+  .union([z.boolean(), z.enum(["true", "false"]).transform((value) => value === "true")])
+  .optional()
+  .transform((value) => value ?? false);
+const optionalNumber = (schema: z.ZodNumber) =>
+  z.preprocess(
+    (value) => (value === "" || value === undefined || value === null ? null : Number(value)),
+    schema.nullable(),
+  );
+const httpsUrl = z
+  .union([z.literal(""), z.url({ protocol: /^https$/, hostname: z.regexes.domain }).max(500)])
+  .optional()
+  .transform((value) => value || null);
+
+const range = {
+  startDate: z.iso.date(),
+  startTime: timeSchema,
+  endDate: z.iso.date(),
+  endTime: timeSchema,
+  timezone: z.string().refine(isTimeZone, { error: "invalid" }),
+};
+type Range = {
+  startDate: string;
+  startTime: string;
+  endDate: string;
+  endTime: string;
+  timezone: string;
+};
+
+/** Start and end as instants, or why not (issue on the field to correct). */
+export function eventRange(value: Range) {
+  const startsAt = zonedInstant(value.startDate, value.startTime, value.timezone);
+  const endsAt = zonedInstant(value.endDate, value.endTime, value.timezone);
+  return startsAt && endsAt && endsAt >= startsAt ? { startsAt, endsAt } : null;
+}
+function checkRange(value: Range, ctx: z.RefinementCtx) {
+  if (!isTimeZone(value.timezone)) return;
+  const bounds = eventRange(value);
+  if (!bounds) {
+    ctx.addIssue({ code: "custom", path: ["endDate"], message: "dateOrder" });
+    return;
+  }
+  if (bounds.endsAt.getTime() - bounds.startsAt.getTime() > A.maxDays * 86_400_000)
+    ctx.addIssue({ code: "custom", path: ["endDate"], message: "tooManyDays" });
+}
+
+/** The first save: the minimum every event row needs (a titled translation and dates). */
+export const createEventSchema = z
+  .object({
+    step: z.literal("create"),
+    organizerId: z.uuid(),
+    contentLocale: localeSchema,
+    title: z.string().trim().min(1).max(A.titleMaxLength),
+    ...range,
+  })
+  .superRefine(checkRange);
+
+const translationText = z.object({
+  title: optionalText(A.titleMaxLength),
+  summary: optionalText(A.summaryMaxLength),
+  description: optionalText(A.descriptionMaxLength),
+});
+export const basicsStepSchema = z
+  .object({
+    step: z.literal("basics"),
+    eventId: z.uuid(),
+    contentLocale: localeSchema,
+    translations: z.object({ fr: translationText, ar: translationText, en: translationText }),
+    domainId: optionalUuid,
+    eventTypeId: optionalUuid,
+  })
+  .superRefine((value, ctx) => {
+    for (const locale of LOCALES) {
+      const text = value.translations[locale];
+      // The content language always has its title; a translation needs one once started.
+      if (!text.title && (locale === value.contentLocale || text.summary || text.description))
+        ctx.addIssue({
+          code: "custom",
+          path: ["translations", locale, "title"],
+          message: "required",
+        });
+    }
+  });
+
+const dayInput = z.object({
+  date: z.iso.date(),
+  label: optionalText(A.dayLabelMaxLength),
+  start: optionalTime,
+  end: optionalTime,
+});
+export const scheduleStepSchema = z
+  .object({
+    step: z.literal("schedule"),
+    eventId: z.uuid(),
+    ...range,
+    days: z.array(dayInput).max(A.maxDays).optional().default([]),
+    isOnline: flag,
+    cityId: optionalUuid,
+    venueName: optionalText(A.venueMaxLength),
+    venueAddress: optionalText(A.addressMaxLength),
+    latitude: optionalNumber(z.number().min(-90).max(90)),
+    longitude: optionalNumber(z.number().min(-180).max(180)),
+    /** A published event's new date or venue, confirmed by the organizer. */
+    confirmed: flag,
+  })
+  .superRefine((value, ctx) => {
+    checkRange(value, ctx);
+    if ((value.latitude === null) !== (value.longitude === null))
+      ctx.addIssue({
+        code: "custom",
+        path: [value.latitude === null ? "latitude" : "longitude"],
+        message: "required",
+      });
+    const bounds = isTimeZone(value.timezone) ? eventRange(value) : null;
+    if (!bounds) return;
+    value.days.forEach((day, index) => {
+      if ((day.start === null) !== (day.end === null))
+        ctx.addIssue({
+          code: "custom",
+          path: ["days", index, day.start === null ? "start" : "end"],
+          message: "required",
+        });
+    });
+    const built = buildEventDays(
+      bounds.startsAt,
+      bounds.endsAt,
+      value.timezone,
+      value.days,
+      A.maxDays,
+    );
+    if (!built.ok)
+      for (const index of built.invalid)
+        ctx.addIssue({ code: "custom", path: ["days", index, "end"], message: "dayHours" });
+  });
+
+const programItem = z.object({
+  time: timeSchema,
+  title: z.string().trim().min(1).max(A.programTitleMaxLength),
+  speaker: optionalText(A.programSpeakerMaxLength),
+  description: optionalText(A.programDescriptionMaxLength),
+});
+const programmeText = z
+  .object({
+    program: z.array(programItem).max(A.programMaxItems).optional().default([]),
+    targetAudience: optionalText(A.audienceMaxLength),
+  })
+  .optional();
+export const programmeStepSchema = z.object({
+  step: z.literal("programme"),
+  eventId: z.uuid(),
+  translations: z.object({ fr: programmeText, ar: programmeText, en: programmeText }),
+});
+
+export const registrationStepSchema = z
+  .object({
+    step: z.literal("registration"),
+    eventId: z.uuid(),
+    opensDate: optionalDate,
+    opensTime: optionalTime,
+    closesDate: optionalDate,
+    closesTime: optionalTime,
+    entryType: z.enum(["free", "paid"]),
+    priceText: optionalText(A.priceTextMaxLength),
+    limitCapacity: flag,
+    capacity: optionalNumber(z.number().int().min(1).max(A.maxCapacity)),
+    showRegisteredCount: flag,
+  })
+  .superRefine((value, ctx) => {
+    for (const [date, time] of [
+      ["opensDate", "opensTime"],
+      ["closesDate", "closesTime"],
+    ] as const)
+      if ((value[date] === null) !== (value[time] === null))
+        ctx.addIssue({
+          code: "custom",
+          path: [value[date] === null ? date : time],
+          message: "required",
+        });
+    // Same zone on both sides: local date-times compare as text.
+    if (
+      value.opensDate &&
+      value.opensTime &&
+      value.closesDate &&
+      value.closesTime &&
+      `${value.opensDate}T${value.opensTime}` > `${value.closesDate}T${value.closesTime}`
+    )
+      ctx.addIssue({ code: "custom", path: ["closesDate"], message: "dateOrder" });
+    if (value.entryType === "paid" && (!value.limitCapacity || value.capacity === null))
+      ctx.addIssue({ code: "custom", path: ["capacity"], message: "paidCapacity" });
+    else if (value.limitCapacity && value.capacity === null)
+      ctx.addIssue({ code: "custom", path: ["capacity"], message: "required" });
+  });
+
+export const mediaStepSchema = z.object({
+  step: z.literal("media"),
+  eventId: z.uuid(),
+  /** Browser-sent public ID; the action verifies the asset before saving it. */
+  coverPublicId: z
+    .string()
+    .max(200)
+    .optional()
+    .transform((value) => value || null),
+  websiteUrl: httpsUrl,
+});
+
+export const sponsorsStepSchema = z.object({
+  step: z.literal("sponsors"),
+  eventId: z.uuid(),
+  seekingSponsors: flag,
+  sponsorContactName: optionalText(A.sponsorNameMaxLength),
+  sponsorContactEmail: z
+    .union([z.literal(""), z.string().trim().toLowerCase().max(254).pipe(z.email())])
+    .optional()
+    .transform((value) => value || null),
+});
+
+export const EDITOR_STEPS = [
+  "basics",
+  "schedule",
+  "programme",
+  "registration",
+  "media",
+  "sponsors",
+  "review",
+] as const;
+export type EditorStep = (typeof EDITOR_STEPS)[number];
+
+/** One save of the editor: the first one creates the draft, the others save one step. */
+export const saveEventDraftSchema = z.discriminatedUnion("step", [
+  createEventSchema,
+  basicsStepSchema,
+  scheduleStepSchema,
+  programmeStepSchema,
+  registrationStepSchema,
+  mediaStepSchema,
+  sponsorsStepSchema,
+]);
+export type SaveEventDraftInput = z.infer<typeof saveEventDraftSchema>;
+
+export const eventIdSchema = z.object({ eventId: z.uuid() });
+export const cancelEventSchema = z.object({
+  eventId: z.uuid(),
+  reason: z
+    .string()
+    .trim()
+    .min(1, { error: "required" })
+    .min(A.cancelReasonMinLength)
+    .max(A.cancelReasonMaxLength),
+  confirm: z.literal(true, { error: "mustAccept" }),
+});

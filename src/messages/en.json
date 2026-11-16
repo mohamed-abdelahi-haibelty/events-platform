@@ -73,7 +73,11 @@
     "tooLong": "{max, plural, one {At most # character.} other {At most # characters.}}",
     "tooSmall": "The value must be at least {min, number, integer}.",
     "tooLarge": "The value must be at most {max, number, integer}.",
-    "invalid": "This value is not valid."
+    "invalid": "This value is not valid.",
+    "dateOrder": "The end must come after the start.",
+    "tooManyDays": "An event lasts at most 100 days.",
+    "dayHours": "Choose hours within the event, with the end after the start.",
+    "paidCapacity": "Required for paid entry."
   },
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
@@ -104,7 +108,12 @@
     "FILE_TOO_LARGE": "This file is too large.",
     "FILE_TYPE_NOT_ALLOWED": "This type of file is not accepted.",
     "BOT_CHECK_FAILED": "Verification failed. Please try again.",
-    "ORGANIZER_EXISTS": "You already have an organizer application. Follow its status from your account."
+    "ORGANIZER_EXISTS": "You already have an organizer application. Follow its status from your account.",
+    "EVENT_NOT_EDITABLE": "This event cannot be changed in its current state.",
+    "EVENT_INCOMPLETE": "Some information is missing: complete the steps shown before sending.",
+    "CONFIRMATION_REQUIRED": "Confirm the change of date or venue to save it.",
+    "CAPACITY_BELOW_REGISTERED": "Capacity cannot be lower than the number of registrants.",
+    "REGISTRATION_WINDOW_CONFLICT": "Registration must close at the latest when the event ends."
   },
   "pages": {
     "about": {
@@ -641,7 +650,8 @@
       "waiting": "{count, plural, =0 {Nothing waiting} one {# item waiting} other {# items waiting}}"
     },
     "queues": {
-      "organizers": "Organizers to verify"
+      "organizers": "Organizers to verify",
+      "moderation": "Events to moderate"
     },
     "status": {
       "pending": "Pending",

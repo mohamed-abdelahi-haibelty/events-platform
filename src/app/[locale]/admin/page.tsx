@@ -17,7 +17,10 @@ export default async function AdminDashboardPage() {
   const queues = await getAdminQueueCounts();
   const t = await getTranslations("admin");
   const tNavigation = await getTranslations("navigation");
-  const labels: Record<AdminQueueKey, string> = { organizers: t("queues.organizers") };
+  const labels: Record<AdminQueueKey, string> = {
+    organizers: t("queues.organizers"),
+    moderation: t("queues.moderation"),
+  };
   const waiting = queues.reduce((total, queue) => total + queue.count, 0);
 
   return (
@@ -27,24 +30,34 @@ export default async function AdminDashboardPage() {
         aria-label={t("overview.description")}
         className="grid gap-gutter lg:grid-cols-3 lg:gap-4"
       >
-        {queues.map((queue) => (
-          <Link
-            key={queue.key}
-            href={queue.path}
-            className="rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
+        {queues.map((queue) => {
+          const card = (
             <Card tone={queue.count > 0 ? "lime" : "default"} className="gap-1 px-4 py-3.5">
               <span className="flex items-center justify-between gap-2 text-sm font-semibold">
                 {labels[queue.key]}
-                <ChevronRightIcon aria-hidden className="size-4.5 rtl:-scale-x-100" />
+                {queue.path ? (
+                  <ChevronRightIcon aria-hidden className="size-4.5 rtl:-scale-x-100" />
+                ) : null}
               </span>
               <span className="font-display text-stat tabular-nums">{queue.count}</span>
               <span className="text-xs font-semibold">
                 {t("overview.waiting", { count: queue.count })}
               </span>
             </Card>
-          </Link>
-        ))}
+          );
+          // A queue whose page is not built yet shows its count without a link.
+          return queue.path ? (
+            <Link
+              key={queue.key}
+              href={queue.path}
+              className="rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {card}
+            </Link>
+          ) : (
+            <div key={queue.key}>{card}</div>
+          );
+        })}
       </section>
       {waiting === 0 ? (
         <p className="text-sm font-semibold text-muted-foreground">{t("overview.allClear")}</p>

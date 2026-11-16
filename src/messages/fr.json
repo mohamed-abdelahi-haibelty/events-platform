@@ -73,7 +73,11 @@
     "tooLong": "{max, plural, one {Au plus # caractère.} other {Au plus # caractères.}}",
     "tooSmall": "La valeur doit être au moins {min, number, integer}.",
     "tooLarge": "La valeur doit être au plus {max, number, integer}.",
-    "invalid": "Cette valeur n'est pas valide."
+    "invalid": "Cette valeur n'est pas valide.",
+    "dateOrder": "La fin doit venir après le début.",
+    "tooManyDays": "Un événement dure au plus 100 jours.",
+    "dayHours": "Choisissez des horaires compris dans l'événement, la fin après le début.",
+    "paidCapacity": "Obligatoire pour une entrée payante."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -104,7 +108,12 @@
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
     "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté.",
     "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez.",
-    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur. Suivez son statut depuis votre compte."
+    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur. Suivez son statut depuis votre compte.",
+    "EVENT_NOT_EDITABLE": "Cet événement ne peut pas être modifié dans son état actuel.",
+    "EVENT_INCOMPLETE": "Il manque des informations : complétez les étapes indiquées avant d'envoyer.",
+    "CONFIRMATION_REQUIRED": "Confirmez le changement de date ou de lieu pour l'enregistrer.",
+    "CAPACITY_BELOW_REGISTERED": "La capacité ne peut pas être inférieure au nombre d'inscrits.",
+    "REGISTRATION_WINDOW_CONFLICT": "La période d'inscription doit se terminer au plus tard à la fin de l'événement."
   },
   "pages": {
     "about": {
@@ -641,7 +650,8 @@
       "waiting": "{count, plural, =0 {Aucun élément en attente} one {# élément en attente} other {# éléments en attente}}"
     },
     "queues": {
-      "organizers": "Organisateurs à vérifier"
+      "organizers": "Organisateurs à vérifier",
+      "moderation": "Événements à modérer"
     },
     "status": {
       "pending": "En attente",
