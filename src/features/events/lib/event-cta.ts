@@ -20,6 +20,15 @@ export type EventCta =
   | { kind: "cancelled" }
   | { kind: "none" };
 
+type Contact = { contactEmail: string | null; contactPhone: string | null };
+
+/** The "contact" button's contact: the event's own (an administrator's) wins, else the organizer's. */
+export function ctaContact(event: Contact, organizer: Contact | null): CtaEvent["contact"] {
+  return event.contactEmail || event.contactPhone
+    ? { email: event.contactEmail, phone: event.contactPhone }
+    : { email: organizer?.contactEmail ?? null, phone: organizer?.contactPhone ?? null };
+}
+
 function httpsUrl(value: string | null) {
   if (!value) return null;
   try {

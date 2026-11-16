@@ -107,7 +107,8 @@ apps.
 | Event moderation, publication emails and the organizer's share panel          | Built   |
 | Events added by administrators, main-button modes, claims and transfer        | Built   |
 | Registration questions: shared profile fields, custom questions, template     | Built   |
-| Registration engine: capacity-safe register and cancel (server side, no UI)   | Built   |
+| Registration engine: capacity-safe register and cancel (server side)          | Built   |
+| Registration screen: profile step, questions, consent, outcomes, offline      | Built   |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |

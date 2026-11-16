@@ -7,7 +7,7 @@ import { emailDailyUsage } from "@/db/schema/email";
 
 import { EMAIL } from "../config";
 import { serverEnv } from "../env";
-import { budgetCap, type BudgetPlan, type SendKind } from "./budget";
+import { budgetCap, remainingSends, type BudgetPlan, type SendKind } from "./budget";
 
 type Executor = Database | Transaction;
 
@@ -30,6 +30,15 @@ export async function getSentToday(db: Executor, day: string): Promise<number> {
     .where(eq(emailDailyUsage.day, day))
     .limit(1);
   return row?.sentCount ?? 0;
+}
+
+/**
+ * Whether a queued email (a card) waits for a later day: today's budget for queued
+ * email is spent. The account shows the card meanwhile.
+ */
+export async function isQueuedEmailDelayed(db: Executor, now = new Date()): Promise<boolean> {
+  const sentToday = await getSentToday(db, usageDay(now));
+  return remainingSends("queued", { ...budgetPlan(), sentToday }) === 0;
 }
 
 /**

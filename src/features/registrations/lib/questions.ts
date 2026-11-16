@@ -66,3 +66,34 @@ export function questionText(text: LocalizedText, locale: Locale, contentLocale:
   }
   return "";
 }
+
+/** A question as the participant form shows it: text in the reader's language. */
+export type ShownQuestionText = {
+  id: string;
+  kind: QuestionKind;
+  label: string;
+  helpText: string;
+  options: { id: string; label: string }[];
+  isRequired: boolean;
+};
+
+/** The questions new registrants answer, in order, with text in `locale`. */
+export function toShownQuestions(
+  questions: readonly EventQuestion[],
+  locale: Locale,
+  contentLocale: Locale,
+): ShownQuestionText[] {
+  return activeQuestions(questions).map((question) => ({
+    id: question.id,
+    kind: question.kind,
+    label: questionText(question.label, locale, contentLocale),
+    helpText: questionText(question.helpText, locale, contentLocale),
+    options: question.options
+      .map((option) => ({
+        id: option.id,
+        label: questionText(option.label, locale, contentLocale),
+      }))
+      .filter((option) => option.label),
+    isRequired: question.isRequired,
+  }));
+}

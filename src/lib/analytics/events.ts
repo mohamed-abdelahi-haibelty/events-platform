@@ -49,6 +49,9 @@ export const eventSchemas = {
   event_draft_created: z.strictObject({ duplicate: z.boolean() }),
   event_submitted: z.strictObject({ resubmission: z.boolean() }),
   /** Registration outcomes: the refusal code only, never the event, answers or person. */
+  registration_started: z.strictObject({}),
+  registration_profile_completed: z.strictObject({}),
+  registration_submitted: z.strictObject({}),
   registration_completed: z.strictObject({}),
   registration_failed: z.strictObject({ code: z.enum(REGISTRATION_FAILURE_CODES) }),
   registration_cancelled: z.strictObject({}),

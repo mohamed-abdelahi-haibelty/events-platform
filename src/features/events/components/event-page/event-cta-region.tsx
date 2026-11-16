@@ -1,6 +1,5 @@
 import {
   CalendarCheckIcon,
-  CheckIcon,
   ClockIcon,
   ExternalLinkIcon,
   MailIcon,
@@ -8,18 +7,20 @@ import {
   XIcon,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
-import { getPathname, Link } from "@/lib/i18n/navigation";
-import type { Locale } from "@/lib/config";
+import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import type { EventCta } from "../../lib/event-cta";
+import { CTA_NOTE, RegisterCta, RegisterLink } from "./register-cta";
 
 type Props = {
   cta: EventCta;
-  locale: Locale;
+  /** The live event (not a preview): enables "View my card" and the places left. */
+  eventId?: string;
+  capacity?: number | null;
   slug: string;
   organizer: { name: string; slug: string } | null;
   /** Formats an instant in the event's time zone as "19 nov. à 23:59". */
@@ -57,7 +58,8 @@ function Status({
  */
 export async function EventCtaRegion({
   cta,
-  locale,
+  eventId,
+  capacity,
   slug,
   organizer,
   formatInstant,
@@ -73,15 +75,22 @@ export async function EventCtaRegion({
   let note: ReactNode = null;
   switch (cta.kind) {
     case "register": {
-      // The registration flow is not built yet: signing in is its first step.
-      const next = getPathname({ locale, href: { pathname: "/events/[slug]", params: { slug } } });
-      action = (
-        <Link href={{ pathname: "/sign-in", query: { next } }} className={primary}>
-          <CheckIcon aria-hidden />
-          {t("register")}
-        </Link>
-      );
-      note = t("registerNote", { date: formatInstant(cta.closesAt) });
+      const registerNote = t("registerNote", { date: formatInstant(cta.closesAt) });
+      // A preview shows the plain button; the live page asks who is looking.
+      action =
+        inline || !eventId ? (
+          <RegisterLink slug={slug} note={registerNote} />
+        ) : (
+          <Suspense fallback={<RegisterLink slug={slug} note={registerNote} />}>
+            <RegisterCta
+              eventId={eventId}
+              slug={slug}
+              capacity={capacity ?? null}
+              note={registerNote}
+              formatInstant={formatInstant}
+            />
+          </Suspense>
+        );
       break;
     }
     case "not_open":
@@ -170,9 +179,7 @@ export async function EventCtaRegion({
       }
     >
       {action}
-      {note ? (
-        <p className="text-center text-xs font-medium text-muted-foreground">{note}</p>
-      ) : null}
+      {note ? <p className={CTA_NOTE}>{note}</p> : null}
     </div>
   );
 }

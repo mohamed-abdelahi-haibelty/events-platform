@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { protectedPath } from "./protected-path";
+import { isRegistrationPath, protectedPath } from "./protected-path";
 test.each([
   "/fr/profil",
   "/fr/inscriptions",
@@ -17,3 +17,22 @@ test.each(["/fr", "/fr/connexion", "/en/sign-in", "/ar/events", "/fr/administrat
   "leaves public path %s alone",
   (path) => expect(protectedPath(path)).toBeNull(),
 );
+test.each([
+  "/fr/evenements/forum-etudiant/inscription",
+  "/ar/events/forum-etudiant/register",
+  "/en/events/forum-etudiant/register",
+  "/fr/evenements/forum-etudiant/inscription?x=1",
+])("protects the registration page %s", (path) => {
+  expect(protectedPath(path.split("?")[0] ?? "")).not.toBeNull();
+  expect(isRegistrationPath(path)).toBe(true);
+});
+test.each([
+  "/fr/evenements/forum-etudiant",
+  "/fr/evenements/inscription",
+  "/fr/evenements/a/b/inscription",
+  "/fr/events/forum/inscription",
+  "/en/events/forum/register/extra",
+  "/de/events/forum/register",
+])("does not take %s for a registration page", (path) => {
+  expect(isRegistrationPath(path)).toBe(false);
+});

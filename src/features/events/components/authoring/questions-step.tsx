@@ -35,7 +35,7 @@ import {
   hasOptions,
   PROFILE_FIELDS,
   QUESTION_KINDS,
-  questionText,
+  toShownQuestions,
   type ConsentField,
   type CustomQuestion,
   type ProfileField,
@@ -78,21 +78,11 @@ function shown(
   locale: Locale,
   contentLocale: Locale,
 ): ShownQuestion[] {
-  return questions
-    .filter((question) => !question.archived)
-    .map((question) => ({
-      id: question.id,
-      kind: question.kind,
-      label: questionText(question.label, locale, contentLocale) || "…",
-      helpText: questionText(question.helpText, locale, contentLocale),
-      options: question.options
-        .map((option) => ({
-          id: option.id,
-          label: questionText(option.label, locale, contentLocale),
-        }))
-        .filter((option) => option.label),
-      isRequired: question.isRequired,
-    }));
+  // A question being written may have no label yet.
+  return toShownQuestions(questions, locale, contentLocale).map((question) => ({
+    ...question,
+    label: question.label || "…",
+  }));
 }
 
 function QuestionCard({

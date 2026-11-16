@@ -7,6 +7,7 @@ import { user } from "@/db/schema/auth";
 import { trackServer } from "@/lib/analytics/server";
 import { authFailure } from "@/lib/auth/errors";
 import { allowCodeRequest, allowCodeVerification } from "@/lib/auth/request-protection";
+import { isRegistrationPath } from "@/lib/auth/protected-path";
 import { safeRedirect } from "@/lib/auth/safe-redirect";
 import { passesBotCheck } from "@/lib/auth/bot-check";
 import { getPathname } from "@/lib/i18n/navigation";
@@ -59,10 +60,12 @@ export const verifyCodeAction = createSafeAction({
       await auth.api.signInEmailOTP({ body: { email, otp: code }, headers: requestHeaders });
       trackServer(requestHeaders.get("dnt"), "sign_in_completed", { locale });
       const destination = safeRedirect(next, getPathname({ locale, href: "/profile" }));
+      // The registration page completes a profile itself, in fewer steps than onboarding.
       return ok({
-        destination: existing?.profileCompletedAt
-          ? destination
-          : `${getPathname({ locale, href: "/welcome" })}?next=${encodeURIComponent(destination)}`,
+        destination:
+          existing?.profileCompletedAt || isRegistrationPath(destination)
+            ? destination
+            : `${getPathname({ locale, href: "/welcome" })}?next=${encodeURIComponent(destination)}`,
       });
     } catch (error) {
       return authFailure(error);

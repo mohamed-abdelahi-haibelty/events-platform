@@ -40,10 +40,10 @@ test("a shared link opens the event directly, with everything about it, without 
   await expect(page.getByText(`Contact : ${F.main.sponsorName}`)).toBeVisible();
   expect(await page.content()).not.toContain(F.main.sponsorEmail);
   await expect(page.getByText("5 inscrits")).toBeVisible();
-  // Register leads to sign-in (the registration flow comes later), then back here.
+  // Register opens the registration page (which sends a visitor to sign in first).
   await expect(page.getByRole("link", { name: "S’inscrire" })).toHaveAttribute(
     "href",
-    `/fr/connexion?next=${encodeURIComponent(MAIN)}`,
+    `${MAIN}/inscription`,
   );
   await context.close();
 });

@@ -45,6 +45,11 @@ export const routing = defineRouting({
       en: "/events/this-month",
     },
     "/events/[slug]": { fr: "/evenements/[slug]", ar: "/events/[slug]", en: "/events/[slug]" },
+    "/events/[slug]/register": {
+      fr: "/evenements/[slug]/inscription",
+      ar: "/events/[slug]/register",
+      en: "/events/[slug]/register",
+    },
     "/organizers/[slug]": {
       fr: "/organisateurs/[slug]",
       ar: "/organizers/[slug]",
