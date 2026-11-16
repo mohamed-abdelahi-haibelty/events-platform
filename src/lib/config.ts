@@ -197,6 +197,12 @@ export const REGISTRATION = {
   confirmationMinutes: 15,
 } as const;
 
+/** Registration cards (the card page, the account list, the email). */
+export const CARDS = {
+  /** Cards listed in the account and kept on the device, newest first. */
+  listLimit: 50,
+} as const;
+
 /** Organizer applications (one organizer per user in this version). */
 export const ORGANIZER = {
   nameMaxLength: 120,

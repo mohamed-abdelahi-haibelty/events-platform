@@ -1375,5 +1375,34 @@
       "share": "Invite friends",
       "emailDelayed": "The email with your card will go out a little later. Your card is already available here."
     }
+  },
+  "card": {
+    "label": "Registration card",
+    "free": "Free entry",
+    "paid": "Paid entry",
+    "date": "Date",
+    "time": "Time",
+    "venue": "Venue",
+    "online": "Online",
+    "venueTbc": "To be confirmed",
+    "participant": "Participant",
+    "personLine": "1 person",
+    "personLineWith": "1 person · {organizer}",
+    "referencePrefix": "No.",
+    "personal": "Personal · show it at the entrance",
+    "qrLabel": "Registration card QR code",
+    "manual": {
+      "title": "Manual check-in",
+      "hint": "Show this card and an ID"
+    },
+    "ended": {
+      "thanks": "Thanks for coming!",
+      "line": "Event ended on {date}"
+    },
+    "cancelled": {
+      "band": "Cancelled",
+      "title": "Registration cancelled",
+      "on": "Registration cancelled on {date}"
+    }
   }
 }

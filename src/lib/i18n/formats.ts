@@ -29,6 +29,8 @@ export const formats = {
     eventDayMonth: { day: "numeric", month: "short", numberingSystem: "latn" },
     /** "20 nov. 2026" (event cards) */
     eventCardDate: { day: "numeric", month: "short", year: "numeric", numberingSystem: "latn" },
+    /** "ven. 20 nov." (registration card date tile) */
+    cardDate: { weekday: "short", day: "numeric", month: "short", numberingSystem: "latn" },
     /** "05" (date badge) */
     eventDayNumber: { day: "2-digit", numberingSystem: "latn" },
     /** "déc." (date badge) */

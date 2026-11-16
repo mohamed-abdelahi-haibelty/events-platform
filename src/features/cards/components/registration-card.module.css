@@ -1,0 +1,594 @@
+/*
+ * The standard registration card, drawn in millimetres: 1em = 1mm of the A6 card
+ * (105 × 148 mm). On screen the font size is the container width / 105, so every zone
+ * keeps its printed proportions; in print the card is exactly 105 mm wide.
+ * Logical properties only: the layout mirrors in Arabic; the QR and reference stay LTR.
+ */
+.frame {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 105 / 148;
+  font-size: calc(100cqi / 105);
+  color: var(--foreground);
+  filter: drop-shadow(0 1.6em 2.6em rgb(24 24 27 / 0.14))
+    drop-shadow(0 0.2em 0.4em rgb(24 24 27 / 0.08));
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 5em;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.top {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 105em;
+  height: 96em;
+  background: var(--brand-lime);
+}
+
+.abs {
+  position: absolute;
+}
+
+.brand {
+  composes: abs;
+  inset-inline-start: 6em;
+  top: 5.4em;
+  display: flex;
+  align-items: center;
+  gap: 1.8em;
+}
+
+.brandMark {
+  display: block;
+  width: 8.6em;
+}
+
+.brandMark svg,
+.mascot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 3.7em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.organizer {
+  composes: abs;
+  inset-inline-end: 6em;
+  top: 5.4em;
+  height: 10em;
+  max-width: 50em;
+  display: flex;
+  align-items: center;
+}
+
+.organizerPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6em;
+  max-width: 100%;
+  padding-block: 1.4em;
+  padding-inline: 1.6em 3em;
+  background: var(--card);
+  border-radius: 99em;
+}
+
+.organizerLogo {
+  flex-shrink: 0;
+  width: 6.4em;
+  height: 6.4em;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--primary);
+  color: var(--brand-lime);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.organizerLogo > span {
+  font-size: 2.5em;
+}
+
+.organizerLogoImage {
+  width: 100%;
+  height: 100%;
+}
+
+.organizerName {
+  font-size: 2.9em;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kindRow {
+  composes: abs;
+  inset-inline-start: 6em;
+  top: 19.2em;
+  width: 93em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2em;
+}
+
+.kind {
+  font-size: 2.5em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.entry {
+  padding: 0.9em 2.4em;
+  border-radius: 99em;
+  background: var(--primary);
+  display: inline-flex;
+  max-width: 50em;
+}
+
+.entry > span {
+  font-size: 2.4em;
+  font-weight: 700;
+  color: var(--primary-foreground);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cover {
+  composes: abs;
+  inset-inline-start: 6em;
+  top: 26em;
+  width: 93em;
+  height: 37em;
+  border-radius: 3.6em;
+  overflow: hidden;
+  background: var(--primary);
+}
+
+.coverImage {
+  width: 100%;
+  height: 100%;
+}
+
+.dateBadge {
+  composes: abs;
+  inset-inline-start: 10em;
+  top: 49em;
+  width: 15.5em;
+  height: 17.5em;
+  background: var(--primary);
+  border-radius: 3em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  box-shadow: 0 0.8em 2em rgb(24 24 27 / 0.25);
+}
+
+.dateDay {
+  font-family: var(--font-display);
+  font-size: 7.4em;
+  font-weight: 800;
+  color: var(--brand-lime);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.dateMonth {
+  font-size: 2.5em;
+  font-weight: 800;
+  color: var(--primary-foreground);
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.titleBlock {
+  composes: abs;
+  inset-inline-start: 28.5em;
+  top: 65.2em;
+  width: 70.5em;
+  height: 13.6em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.8em;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 8.2em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Long titles: two lines at a smaller size, still inside the same zone. */
+.titleLong {
+  font-size: 4.6em;
+  line-height: 1.05;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: 3.1em;
+  font-weight: 600;
+  line-height: 1.15;
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tiles {
+  composes: abs;
+  inset-inline-start: 6em;
+  top: 80em;
+  width: 94em;
+  height: 12.5em;
+  display: grid;
+  grid-template-columns: 30fr 22fr 38fr;
+  gap: 2em;
+}
+
+.tile {
+  background: var(--card);
+  border-radius: 2.6em;
+  padding: 1.8em 2.2em 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-width: 0;
+}
+
+.tileLabel {
+  font-size: 2.3em;
+  font-weight: 800;
+  color: var(--muted-foreground);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tileValue {
+  font-size: 3.1em;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.perforation {
+  composes: abs;
+  inset-inline-start: 8em;
+  top: 95.75em;
+  width: 89em;
+  height: 0.5em;
+  background: repeating-linear-gradient(90deg, var(--foreground) 0 2.2em, transparent 2.2em 4em);
+  opacity: 0.35;
+}
+
+.notch {
+  position: absolute;
+  top: 91.4em;
+  width: 9.2em;
+  height: 9.2em;
+  border-radius: 50%;
+  background: var(--card-notch, var(--background));
+}
+
+.notchStart {
+  composes: notch;
+  inset-inline-start: -4.6em;
+}
+
+.notchEnd {
+  composes: notch;
+  inset-inline-end: -4.6em;
+}
+
+.stubBox {
+  composes: abs;
+  inset-inline-start: 5em;
+  top: 101em;
+  width: 42em;
+  height: 42em;
+  border-radius: 3.2em;
+  overflow: hidden;
+}
+
+.qr {
+  composes: stubBox;
+  background: var(--card);
+  box-shadow: inset 0 0 0 0.35em var(--border);
+  padding: 0.6em;
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.manual {
+  composes: stubBox;
+  background: var(--brand-sky);
+  padding: 3.4em 3.4em 3em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.manualTitle {
+  font-size: 2.6em;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.manualNumber {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+.manualNumber > span:first-child {
+  font-size: 2.4em;
+  font-weight: 700;
+}
+
+.manualNumber > span:last-child {
+  font-family: var(--font-display);
+  font-size: 6.6em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.manualHint {
+  font-size: 2.3em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ended {
+  composes: stubBox;
+  background: var(--brand-lime);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2em;
+  padding: 3em;
+  text-align: center;
+}
+
+.ended .mascot {
+  width: 18em;
+}
+
+.ended > span:last-child {
+  font-size: 2.6em;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cancelledBox {
+  composes: stubBox;
+  background: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2em;
+  padding: 3em;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.cancelledBox svg {
+  width: 9em;
+  height: 9em;
+}
+
+.cancelledBox > span {
+  font-size: 2.6em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.person {
+  composes: abs;
+  inset-inline-start: 51em;
+  top: 103em;
+  width: 49em;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6em;
+}
+
+.personLabel {
+  font-size: 2.3em;
+  font-weight: 800;
+  color: var(--muted-foreground);
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.personName {
+  font-family: var(--font-display);
+  font-size: 6.2em;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.personName > span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.personLine {
+  font-size: 2.7em;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reference {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4em;
+  padding: 1.1em 2.4em;
+  background: var(--muted);
+  border-radius: 1.8em;
+}
+
+.reference > span:first-child {
+  font-size: 2.4em;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  line-height: 1.15;
+}
+
+.reference > span:last-child {
+  font-family: var(--font-display);
+  font-size: 3.4em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.personal {
+  composes: abs;
+  inset-inline-start: 51em;
+  top: 137.4em;
+  width: 38em;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  color: var(--muted-foreground);
+}
+
+.personal svg {
+  flex-shrink: 0;
+  width: 2.6em;
+  height: 2.6em;
+}
+
+.personal > span {
+  font-size: 2.3em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.stubMascot {
+  composes: abs;
+  inset-inline-start: 91em;
+  top: 128em;
+  width: 11.5em;
+}
+
+.mascot {
+  display: block;
+}
+
+/* Cancelled: greyed out with a red band across the cover; nothing to scan. */
+.cancelled .top,
+.cancelled .person,
+.cancelled .stubMascot,
+.cancelled .personal {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.band {
+  composes: abs;
+  inset-inline-start: -4em;
+  top: 47em;
+  width: 113em;
+  height: 15em;
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-10deg);
+  box-shadow: 0 0.6em 1.6em rgb(24 24 27 / 0.25);
+}
+
+.band > span {
+  font-family: var(--font-display);
+  font-size: 7em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Ended: the top fades a little; the stub thanks the participant. */
+.endedCard .cover {
+  filter: saturate(0.4);
+}
+
+@media print {
+  .frame {
+    width: 105mm;
+  }
+
+  .card {
+    width: 105mm;
+    font-size: 1mm;
+    filter: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

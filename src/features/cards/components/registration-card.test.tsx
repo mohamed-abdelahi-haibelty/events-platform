@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+import { render, screen, within } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { describe, expect, test } from "vitest";
+
+import { formats } from "@/lib/i18n/formats";
+import ar from "@/messages/ar.json";
+import fr from "@/messages/fr.json";
+
+import { STANDARD_CARD_TEMPLATE } from "../lib/template";
+import type { CardView } from "../queries";
+import { RegistrationCard } from "./registration-card";
+
+const TOKEN = "v1.d2611.AZXzonweHUCai4wtPk9aawGV86IAAHq8je8BI0VniatZt5_C1x7e.c2lnbmF0dXJl";
+
+const base: CardView = {
+  state: "valid",
+  qrToken: TOKEN,
+  firstName: "Sara",
+  lastName: "Al Harbi",
+  reference: "3E4F-5A6B",
+  cancelledAt: null,
+  event: {
+    slug: "english-night",
+    title: "English Night",
+    typeName: "Stand-up",
+    isFree: true,
+    priceText: null,
+    startsAt: new Date("2026-11-20T21:00:00Z"),
+    endsAt: new Date("2026-11-20T23:00:00Z"),
+    timeZone: "Africa/Nouakchott",
+    venue: "Mukhraj 8, Nouakchott",
+    isOnline: false,
+    coverPublicId: null,
+  },
+  organizer: { name: "Comedy Pod", logoPublicId: null },
+  template: STANDARD_CARD_TEMPLATE.config,
+};
+
+function renderCard(card: CardView, locale: "fr" | "ar" = "fr") {
+  return render(
+    <NextIntlClientProvider
+      locale={locale}
+      messages={(locale === "fr" ? fr : ar) as typeof fr}
+      formats={formats}
+      timeZone="UTC"
+    >
+      <div dir={locale === "ar" ? "rtl" : "ltr"}>
+        <RegistrationCard card={card} />
+      </div>
+    </NextIntlClientProvider>,
+  );
+}
+
+describe("RegistrationCard", () => {
+  test("valid: the names, both logos, event details and a scannable QR", () => {
+    renderCard(base);
+    const card = screen.getByTestId("registration-card");
+    expect(card).toHaveAttribute("data-state", "valid");
+    expect(within(card).getByText("Sara")).toBeInTheDocument();
+    expect(within(card).getByText("Al Harbi")).toBeInTheDocument();
+    expect(within(card).getAllByText("HEC Événements").length).toBeGreaterThan(0);
+    expect(within(card).getByText("Comedy Pod")).toBeInTheDocument();
+    expect(within(card).getByText("CP")).toBeInTheDocument();
+    expect(within(card).getByText("English Night")).toBeInTheDocument();
+    expect(within(card).getByText("Entrée gratuite")).toBeInTheDocument();
+    expect(within(card).getByText("Mukhraj 8, Nouakchott")).toBeInTheDocument();
+    expect(within(card).getByText("21:00")).toBeInTheDocument();
+    const qr = screen.getByTestId("card-qr");
+    expect(qr).toHaveAttribute("dir", "ltr");
+    expect(qr).toHaveAttribute("data-token", TOKEN);
+    expect(within(qr).getByRole("img", { name: fr.card.qrLabel })).toBeInTheDocument();
+    expect(screen.getByTestId("card-reference")).toHaveTextContent("N°3E4F-5A6B");
+  });
+
+  test("no QR option: no code, the reference in large type for manual validation", () => {
+    renderCard({ ...base, state: "manual", qrToken: null });
+    expect(screen.queryByTestId("card-qr")).toBeNull();
+    expect(screen.getByText(fr.card.manual.title)).toBeInTheDocument();
+    expect(screen.getAllByText("3E4F-5A6B")).toHaveLength(2);
+  });
+
+  test("cancelled: a clear cancelled state and no QR", () => {
+    renderCard({
+      ...base,
+      state: "cancelled",
+      qrToken: null,
+      cancelledAt: new Date("2026-11-12T10:00:00Z"),
+    });
+    expect(screen.getByTestId("registration-card")).toHaveAttribute("data-state", "cancelled");
+    expect(screen.queryByTestId("card-qr")).toBeNull();
+    expect(screen.getByText("Inscription annulée le 12 nov.")).toBeInTheDocument();
+    expect(screen.getByText("Annulée")).toBeInTheDocument();
+  });
+
+  test("ended: the thank-you instead of the code", () => {
+    renderCard({ ...base, state: "ended", qrToken: null });
+    expect(screen.queryByTestId("card-qr")).toBeNull();
+    expect(screen.getByText(fr.card.ended.thanks)).toBeInTheDocument();
+  });
+
+  test("the organizer slot follows the template, and added events show their organizer name", () => {
+    renderCard({
+      ...base,
+      template: { ...base.template, logoSlots: { platform: true, organizer: false } },
+    });
+    expect(screen.queryByText("Comedy Pod")).toBeNull();
+  });
+
+  test("Arabic: RTL text with the Arabic name intact; QR and reference stay LTR", () => {
+    renderCard(
+      {
+        ...base,
+        firstName: "سارة",
+        lastName: "الحربي",
+        event: { ...base.event, title: "ليلة إنجليزية" },
+      },
+      "ar",
+    );
+    expect(screen.getByText("سارة")).toBeInTheDocument();
+    expect(screen.getByText("الحربي")).toBeInTheDocument();
+    expect(screen.getByText(ar.card.label, { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByTestId("card-qr")).toHaveAttribute("dir", "ltr");
+    expect(screen.getByTestId("card-reference")).toHaveAttribute("dir", "ltr");
+    // Western digits in Arabic.
+    expect(screen.getByText("21:00")).toBeInTheDocument();
+  });
+});
