@@ -43,6 +43,7 @@
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
     "drizzle-orm": "0.45.4",
+    "html-to-image": "1.11.13",
     "idb": "8.0.4",
     "libphonenumber-js": "1.13.16",
     "lucide-react": "^1.72.0",

@@ -34,11 +34,17 @@ const nameColumns = (table: typeof cities | typeof eventTypes) => ({
   en: table.nameEn,
 });
 
-/** A left-joined taxonomy entry: every column null when the event has none. */
+/**
+ * A left-joined taxonomy entry. Drizzle types its columns as nullable but returns
+ * null for the whole object when the event has no entry.
+ */
 type Names = { slug: string | null; fr: string | null; ar: string | null; en: string | null };
-const nameOf = ({ slug, fr, ar, en }: Names, locale: Locale) =>
-  slug
-    ? localizedName({ slug, names: { fr: fr ?? "", ar: ar ?? "", en: en ?? "" } }, locale)
+const nameOf = (entry: Names | null, locale: Locale) =>
+  entry?.slug
+    ? localizedName(
+        { slug: entry.slug, names: { fr: entry.fr ?? "", ar: entry.ar ?? "", en: entry.en ?? "" } },
+        locale,
+      )
     : null;
 
 /** Everything a card shows. Personal data limited to the registered first and last name. */

@@ -15,7 +15,7 @@ const ICON_PATH =
   /^\/(?:icons\/|brand\/|screenshots\/|apple-icon[^/]*\.png$|icon[^/]*\.(?:svg|png)$|favicon\.ico$)/;
 const SIGN_IN_PATHS = new Set<string>(Object.values(routing.pathnames["/sign-in"]));
 /** Pages outside the signed-in areas that still must never be cached. */
-const PRIVATE_SECTIONS = ["dev", "cards"];
+const PRIVATE_SECTIONS = ["dev", "cards", "carte"];
 
 /**
  * Signed-in areas, authentication pages, the development harnesses and card pages:

@@ -64,9 +64,8 @@ export async function RegisterCta({ eventId, slug, capacity, note, formatInstant
     const t = await getTranslations("eventPage.cta");
     return (
       <>
-        {/* The card page comes with the card; until then, the registrations page. */}
         <Link
-          href="/registrations"
+          href={{ pathname: "/cards/[cardToken]", params: { cardToken: own.cardToken } }}
           data-cta="registered"
           className={cn(buttonVariants({ width: "full" }), "bg-brand-lime text-foreground")}
         >

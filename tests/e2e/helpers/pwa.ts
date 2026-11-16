@@ -22,3 +22,12 @@ export async function expectInstallable(page: Page) {
   expect(new URL(manifest.url).pathname).toBe("/manifest.webmanifest");
   await session.detach();
 }
+
+/** Waits until the service worker controls the page (first visit: `clientsClaim`). */
+export async function waitForWorker(page: Page) {
+  await expect
+    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {
+      timeout: 20_000,
+    })
+    .toBe(true);
+}

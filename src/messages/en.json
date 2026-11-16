@@ -1404,5 +1404,35 @@
       "title": "Registration cancelled",
       "on": "Registration cancelled on {date}"
     }
+  },
+  "cardPage": {
+    "title": "My card",
+    "metaTitle": "Registration card",
+    "back": "Back",
+    "linkNotice": "Opened from your personal link. Don’t forward it: it gives access to your card.",
+    "enlarge": "Enlarge the QR for entry",
+    "print": "Print",
+    "image": "Image",
+    "calendar": "Calendar",
+    "imageFailed": "The image could not be created. Use “Print” instead.",
+    "qr": {
+      "title": "Show this code at the entrance",
+      "brightness": "Turn your screen brightness up for a quick scan.",
+      "close": "Close"
+    },
+    "offline": {
+      "title": "Available offline",
+      "savedOn": "Saved on this phone on {date}"
+    },
+    "myCards": {
+      "title": "My cards",
+      "intro": "Your registration cards, also available offline on this phone.",
+      "empty": "No cards yet. Register for an event to get yours.",
+      "browse": "Browse events",
+      "offline": "Offline: these are the cards saved on this phone.",
+      "cancelled": "Cancelled",
+      "open": "Open the card"
+    },
+    "subtitle": "{title} · {date}"
   }
 }

@@ -6,7 +6,7 @@ import { EVENT_PAGE_FIXTURES as F } from "../helpers/event-page-fixtures";
 import { authenticate } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/profile";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
-import { expectInstallable } from "./helpers/pwa";
+import { expectInstallable, waitForWorker } from "./helpers/pwa";
 
 const EVENT = `/fr/evenements/${F.main.slug}`;
 const USER_CACHE = "hec-user-v1";
@@ -70,14 +70,6 @@ test.describe("offline page", () => {
 });
 
 /** Waits until the worker registered after load controls the page. */
-async function waitForWorker(page: Page) {
-  await expect
-    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {
-      timeout: 20_000,
-    })
-    .toBe(true);
-}
-
 /** After hydration, with no network, the page has not fallen back to the error view. */
 async function expectHydratedOffline(page: Page, title: string) {
   await page.waitForLoadState("networkidle");

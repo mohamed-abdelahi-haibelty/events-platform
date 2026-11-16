@@ -12,10 +12,13 @@ import { cn } from "@/lib/utils";
  */
 export async function RegistrationSuccess({
   eventTitle,
+  cardToken,
   icsHref,
   whatsappHref,
 }: {
   eventTitle: string;
+  /** Null only before the registration exists (the action re-renders the page). */
+  cardToken: string | null;
   icsHref: string;
   whatsappHref: string;
 }) {
@@ -32,8 +35,12 @@ export async function RegistrationSuccess({
         </div>
       </div>
       <div className="flex flex-col gap-2.5 rounded-lg bg-card p-tile">
-        {/* The card page comes with the card; until then, the registrations page. */}
-        <Link href="/registrations" className={buttonVariants({ width: "full" })}>
+        <Link
+          href={
+            cardToken ? { pathname: "/cards/[cardToken]", params: { cardToken } } : "/registrations"
+          }
+          className={buttonVariants({ width: "full" })}
+        >
           <QrCodeIcon aria-hidden />
           {t("card")}
         </Link>

@@ -8,7 +8,7 @@ import { getAppFormatter } from "@/lib/i18n/format";
 import { qrPath } from "@/lib/qr/matrix";
 
 import type { CardView } from "../queries";
-import styles from "./registration-card.module.css";
+import "./registration-card.css";
 
 /** Titles longer than this switch to the two-line size so they stay in their zone. */
 const LONG_TITLE = 18;
@@ -26,16 +26,19 @@ function initials(name: string): string {
 function QrCode({ token, label }: { token: string; label: string }) {
   const { size, path } = qrPath(token);
   return (
-    <div className={styles.qr} dir="ltr" data-testid="card-qr" data-token={token}>
-      <svg
-        viewBox={`0 0 ${size} ${size}`}
-        shapeRendering="crispEdges"
-        role="img"
-        aria-label={label}
-      >
-        <rect width={size} height={size} fill="white" />
-        <path d={path} fill="black" />
-      </svg>
+    // The box mirrors with the card; the code inside it never does.
+    <div className="rc-qr">
+      <div dir="ltr" data-testid="card-qr" data-token={token}>
+        <svg
+          viewBox={`0 0 ${size} ${size}`}
+          shapeRendering="crispEdges"
+          role="img"
+          aria-label={label}
+        >
+          <rect width={size} height={size} fill="white" />
+          <path d={path} fill="black" />
+        </svg>
+      </div>
     </div>
   );
 }
@@ -61,52 +64,52 @@ export function RegistrationCard({ card, priority = false }: Props) {
   const ended = card.state === "ended";
 
   return (
-    <div className={styles.frame}>
+    <div className="rc-frame">
       <article
-        className={[styles.card, cancelled ? styles.cancelled : "", ended ? styles.endedCard : ""]
+        className={["rc-card", cancelled ? "rc-cancelled" : "", ended ? "rc-ended-card" : ""]
           .filter(Boolean)
           .join(" ")}
         aria-label={t("label")}
         data-testid="registration-card"
         data-state={card.state}
       >
-        <div className={styles.clip}>
-          <div className={styles.top}>
+        <div className="rc-clip">
+          <div className="rc-top">
             {template.logoSlots.platform ? (
-              <div className={styles.brand}>
-                <span className={styles.brandMark}>
-                  <Logo size={36} label={APP_NAME} withWordmark />
+              <div className="rc-brand">
+                <span className="rc-brand-mark" aria-hidden>
+                  <Logo size={36} label={APP_NAME} />
                 </span>
-                <span className={styles.wordmark}>{APP_NAME}</span>
+                <span className="rc-wordmark">{APP_NAME}</span>
               </div>
             ) : null}
             {organizer ? (
-              <div className={styles.organizer}>
-                <span className={styles.organizerPill}>
-                  <span className={styles.organizerLogo} aria-hidden>
+              <div className="rc-organizer">
+                <span className="rc-organizer-pill">
+                  <span className="rc-organizer-logo" aria-hidden>
                     {organizer.logoPublicId ? (
                       <CloudImage
                         family="logo"
                         publicId={organizer.logoPublicId}
                         alt=""
                         sizes="96px"
-                        className={styles.organizerLogoImage ?? ""}
+                        className="rc-organizer-logo-image"
                       />
                     ) : (
                       <span>{initials(organizer.name)}</span>
                     )}
                   </span>
-                  <span className={styles.organizerName}>{organizer.name}</span>
+                  <span className="rc-organizer-name">{organizer.name}</span>
                 </span>
               </div>
             ) : null}
-            <div className={styles.kindRow}>
-              <span className={styles.kind}>{t("label")}</span>
-              <span className={styles.entry}>
+            <div className="rc-kind-row">
+              <span className="rc-kind">{t("label")}</span>
+              <span className="rc-entry">
                 <span>{event.isFree ? t("free") : (event.priceText ?? t("paid"))}</span>
               </span>
             </div>
-            <div className={styles.cover}>
+            <div className="rc-cover">
               {event.coverPublicId ? (
                 <CloudImage
                   family="cover"
@@ -114,42 +117,42 @@ export function RegistrationCard({ card, priority = false }: Props) {
                   alt=""
                   sizes="(min-width: 640px) 400px, 100vw"
                   priority={priority}
-                  className={styles.coverImage ?? ""}
+                  className="rc-cover-image"
                 />
               ) : null}
             </div>
-            <div className={styles.dateBadge} aria-hidden>
-              <span className={styles.dateDay}>
+            <div className="rc-date-badge" aria-hidden>
+              <span className="rc-date-day">
                 {format.dateTime(event.startsAt, "eventDayNumber")}
               </span>
-              <span className={styles.dateMonth}>
+              <span className="rc-date-month">
                 {format.dateTime(event.startsAt, "eventMonthShort").replace(".", "")}
               </span>
             </div>
-            <div className={styles.titleBlock}>
+            <div className="rc-title-block">
               <h2
-                className={[styles.title, event.title.length > LONG_TITLE ? styles.titleLong : ""]
+                className={["rc-title", event.title.length > LONG_TITLE ? "rc-title-long" : ""]
                   .filter(Boolean)
                   .join(" ")}
               >
                 {event.title}
               </h2>
-              {event.typeName ? <span className={styles.subtitle}>{event.typeName}</span> : null}
+              {event.typeName ? <span className="rc-subtitle">{event.typeName}</span> : null}
             </div>
-            <dl className={styles.tiles}>
-              <div className={styles.tile}>
-                <dt className={styles.tileLabel}>{t("date")}</dt>
-                <dd className={styles.tileValue}>{format.dateTime(event.startsAt, "cardDate")}</dd>
+            <dl className="rc-tiles">
+              <div className="rc-tile">
+                <dt className="rc-tile-label">{t("date")}</dt>
+                <dd className="rc-tile-value">{format.dateTime(event.startsAt, "cardDate")}</dd>
               </div>
-              <div className={styles.tile}>
-                <dt className={styles.tileLabel}>{t("time")}</dt>
-                <dd className={styles.tileValue} dir="ltr">
+              <div className="rc-tile">
+                <dt className="rc-tile-label">{t("time")}</dt>
+                <dd className="rc-tile-value" dir="ltr">
                   {format.dateTime(event.startsAt, "eventTime")}
                 </dd>
               </div>
-              <div className={styles.tile}>
-                <dt className={styles.tileLabel}>{t("venue")}</dt>
-                <dd className={styles.tileValue}>
+              <div className="rc-tile">
+                <dt className="rc-tile-label">{t("venue")}</dt>
+                <dd className="rc-tile-value">
                   {event.isOnline ? t("online") : (event.venue ?? t("venueTbc"))}
                 </dd>
               </div>
@@ -159,23 +162,23 @@ export function RegistrationCard({ card, priority = false }: Props) {
           {card.qrToken ? (
             <QrCode token={card.qrToken} label={t("qrLabel")} />
           ) : card.state === "manual" ? (
-            <div className={styles.manual}>
-              <span className={styles.manualTitle}>{t("manual.title")}</span>
-              <span className={styles.manualNumber} dir="ltr">
+            <div className="rc-manual">
+              <span className="rc-manual-title">{t("manual.title")}</span>
+              <span className="rc-manual-number" dir="ltr">
                 <span>{t("referencePrefix")}</span>
                 <span>{card.reference}</span>
               </span>
-              <span className={styles.manualHint}>{t("manual.hint")}</span>
+              <span className="rc-manual-hint">{t("manual.hint")}</span>
             </div>
           ) : ended ? (
-            <div className={styles.ended}>
-              <span className={styles.mascot}>
+            <div className="rc-ended">
+              <span className="rc-mascot">
                 <Logo size={64} variant="celebrate" label={APP_NAME} />
               </span>
               <span>{t("ended.thanks")}</span>
             </div>
           ) : (
-            <div className={styles.cancelledBox}>
+            <div className="rc-cancelled-box">
               <CircleXIcon aria-hidden strokeWidth={1.75} />
               <span>
                 {card.cancelledAt
@@ -185,44 +188,44 @@ export function RegistrationCard({ card, priority = false }: Props) {
             </div>
           )}
 
-          <div className={styles.person}>
-            <span className={styles.personLabel}>{t("participant")}</span>
-            <p className={styles.personName}>
+          <div className="rc-person">
+            <span className="rc-person-label">{t("participant")}</span>
+            <p className="rc-person-name">
               <span>{card.firstName}</span>
               <span>{card.lastName}</span>
             </p>
-            <span className={styles.personLine}>
+            <span className="rc-person-line">
               {ended
                 ? t("ended.line", { date: format.dateTime(event.endsAt, "eventDayMonth") })
                 : organizer
                   ? t("personLineWith", { organizer: organizer.name })
                   : t("personLine")}
             </span>
-            <span className={styles.reference} dir="ltr" data-testid="card-reference">
+            <span className="rc-reference" dir="ltr" data-testid="card-reference">
               <span>{t("referencePrefix")}</span>
               <span>{card.reference}</span>
             </span>
           </div>
-          <div className={styles.personal}>
+          <div className="rc-personal">
             <LockIcon aria-hidden strokeWidth={2} />
             <span>{t("personal")}</span>
           </div>
           {template.logoSlots.platform ? (
-            <div className={styles.stubMascot} aria-hidden>
-              <span className={styles.mascot}>
+            <div className="rc-stub-mascot" aria-hidden>
+              <span className="rc-mascot">
                 <Logo size={48} label={APP_NAME} />
               </span>
             </div>
           ) : null}
-          <div className={styles.perforation} aria-hidden />
+          <div className="rc-perforation" aria-hidden />
           {cancelled ? (
-            <div className={styles.band} aria-hidden>
+            <div className="rc-band" aria-hidden>
               <span>{t("cancelled.band")}</span>
             </div>
           ) : null}
         </div>
-        <span className={styles.notchStart} aria-hidden />
-        <span className={styles.notchEnd} aria-hidden />
+        <span className="rc-notch-start" aria-hidden />
+        <span className="rc-notch-end" aria-hidden />
       </article>
     </div>
   );

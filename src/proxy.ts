@@ -23,11 +23,13 @@ export default function proxy(request: NextRequest) {
     return response;
   }
   const response = localize(new NextRequest(request, { headers: requestHeaders }));
-  if (locale) response.headers.set("Cache-Control", "private, no-store");
+  // Card pages are public by their unguessable token, yet personal: never shared-cached.
+  const isCardPage = /^\/[a-z]{2}\/(cards|carte)\/[^/]+\/?$/.test(request.nextUrl.pathname);
+  if (locale || isCardPage) response.headers.set("Cache-Control", "private, no-store");
   // The service worker never stores a page answered for a session (it may hold
   // per-user content), even an expired one: presence alone is enough to refuse.
   if (hasSessionCookie) response.headers.set(SESSION_HEADER, "1");
-  if (locale || /\/(sign-in|connexion|dev|cards)(\/|$)/.test(request.nextUrl.pathname))
+  if (locale || /\/(sign-in|connexion|dev|cards|carte)(\/|$)/.test(request.nextUrl.pathname))
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }

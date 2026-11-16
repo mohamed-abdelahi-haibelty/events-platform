@@ -1,0 +1,60 @@
+import { describe, expect, test } from "vitest";
+
+import type { OfflineCard } from "@/lib/pwa/idb";
+
+import { planCardSync, type SyncedCard } from "./device-sync";
+
+const NOW = new Date("2026-11-16T12:00:00Z");
+const card = (token: string, overrides: Partial<SyncedCard> = {}): SyncedCard => ({
+  cardToken: token,
+  path: `/fr/carte/${token}`,
+  title: `Event ${token}`,
+  startsAt: "2026-11-20T21:00:00.000Z",
+  endsAt: "2026-11-20T23:00:00.000Z",
+  timeZone: "Africa/Nouakchott",
+  status: "confirmed",
+  ...overrides,
+});
+const stored = (token: string, savedAt: string | null): OfflineCard => ({
+  cardToken: token,
+  path: `/fr/carte/${token}`,
+  title: `Event ${token}`,
+  startsAt: "2026-11-20T21:00:00.000Z",
+  timeZone: "Africa/Nouakchott",
+  status: "confirmed",
+  savedAt,
+});
+
+describe("planCardSync", () => {
+  test("upcoming confirmed cards are kept and saved for offline once", () => {
+    const plan = planCardSync([card("a"), card("b")], [stored("a", "2026-11-15T10:00:00Z")], NOW);
+    expect(plan.keep.map((entry) => [entry.cardToken, entry.savedAt])).toEqual([
+      ["a", "2026-11-15T10:00:00Z"],
+      ["b", null],
+    ]);
+    expect(plan.save).toEqual(["/fr/carte/b"]);
+    expect(plan.remove).toEqual([]);
+  });
+
+  test("cancelled cards are removed from the device on the next sync", () => {
+    const plan = planCardSync(
+      [card("a", { status: "cancelled" })],
+      [stored("a", "2026-11-15T10:00:00Z")],
+      NOW,
+    );
+    expect(plan.keep).toEqual([]);
+    expect(plan.remove).toEqual([{ cardToken: "a", path: "/fr/carte/a" }]);
+  });
+
+  test("cards no longer in the account are removed too", () => {
+    const plan = planCardSync([], [stored("gone", "2026-11-15T10:00:00Z")], NOW);
+    expect(plan.remove).toEqual([{ cardToken: "gone", path: "/fr/carte/gone" }]);
+  });
+
+  test("past events stay in the list without downloading their page again", () => {
+    const past = card("p", { endsAt: "2026-11-01T23:00:00.000Z" });
+    const plan = planCardSync([past], [], NOW);
+    expect(plan.keep.map((entry) => entry.cardToken)).toEqual(["p"]);
+    expect(plan.save).toEqual([]);
+  });
+});

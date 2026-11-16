@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -33,12 +33,14 @@ export async function seedRegistrationEvent({
   capacity = null,
   registered = 0,
   studentForum = false,
+  qrEnabled = false,
 }: {
   title: string;
   titleAr?: string;
   capacity?: number | null;
   registered?: number;
   studentForum?: boolean;
+  qrEnabled?: boolean;
 }) {
   const pool = connect();
   try {
@@ -83,6 +85,7 @@ export async function seedRegistrationEvent({
           capacity,
           registeredCount: registered,
           ctaMode: "register",
+          qrEnabled,
         })
         .returning({ id: events.id, slug: events.slug });
       if (!event) throw new Error("Event fixture was not inserted");
@@ -199,6 +202,42 @@ export async function ageRegistrations(eventId: string) {
       .update(registrations)
       .set({ createdAt: new Date(Date.now() - 3_600_000) })
       .where(eq(registrations.eventId, eventId));
+  } finally {
+    await pool.end();
+  }
+}
+
+/**
+ * A registration written straight to the database (a fixture person, no account
+ * session), for card pages opened by their link. Returns the card token.
+ */
+export async function insertRegistration(
+  eventId: string,
+  name: { first: string; last: string },
+  status: "confirmed" | "cancelled" = "confirmed",
+) {
+  const pool = connect();
+  try {
+    const db = drizzle(pool);
+    const [person] = await db
+      .insert(user)
+      .values({ id: randomUUID(), name: name.first, email: `card-${v7()}@example.test` })
+      .returning({ id: user.id });
+    if (!person) throw new Error("Person fixture was not inserted");
+    const cardToken = randomBytes(16).toString("base64url");
+    await db.insert(registrations).values({
+      eventId,
+      userId: person.id,
+      status,
+      cancelledAt: status === "cancelled" ? new Date() : null,
+      sharedProfile: { first_name: name.first, last_name: name.last },
+      consentPolicyVersion: "fixture",
+      consentedAt: new Date(),
+      cardToken,
+      qrNonce: randomBytes(12).toString("base64url"),
+      createdBy: person.id,
+    });
+    return cardToken;
   } finally {
     await pool.end();
   }

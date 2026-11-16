@@ -1404,5 +1404,35 @@
       "title": "Inscription annulée",
       "on": "Inscription annulée le {date}"
     }
+  },
+  "cardPage": {
+    "title": "Ma carte",
+    "metaTitle": "Carte d’inscription",
+    "back": "Retour",
+    "linkNotice": "Ouverte par votre lien personnel. Ne le transférez pas : il donne accès à votre carte.",
+    "enlarge": "Agrandir le QR pour l’entrée",
+    "print": "Imprimer",
+    "image": "Image",
+    "calendar": "Agenda",
+    "imageFailed": "L’image n’a pas pu être créée. Utilisez « Imprimer » à la place.",
+    "qr": {
+      "title": "Présentez ce code à l’entrée",
+      "brightness": "Montez la luminosité de l’écran au maximum pour un scan rapide.",
+      "close": "Fermer"
+    },
+    "offline": {
+      "title": "Disponible hors ligne",
+      "savedOn": "Enregistrée sur ce téléphone le {date}"
+    },
+    "myCards": {
+      "title": "Mes cartes",
+      "intro": "Vos cartes d’inscription, aussi disponibles sans connexion sur ce téléphone.",
+      "empty": "Aucune carte pour l’instant. Inscrivez-vous à un événement pour recevoir la vôtre.",
+      "browse": "Voir les événements",
+      "offline": "Hors connexion : voici les cartes enregistrées sur ce téléphone.",
+      "cancelled": "Annulée",
+      "open": "Ouvrir la carte"
+    },
+    "subtitle": "{title} · {date}"
   }
 }

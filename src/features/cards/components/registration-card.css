@@ -1,15 +1,16 @@
 /*
  * The standard registration card, drawn in millimetres: 1em = 1mm of the A6 card
- * (105 × 148 mm). On screen the font size is the container width / 105, so every zone
+ * (105 × 148 mm). Global classes with an `rc-` prefix: the Tailwind loader serves
+ * every stylesheet as global CSS, so CSS Modules would lose their class names. On screen the font size is the container width / 105, so every zone
  * keeps its printed proportions; in print the card is exactly 105 mm wide.
  * Logical properties only: the layout mirrors in Arabic; the QR and reference stay LTR.
  */
-.frame {
+.rc-frame {
   container-type: inline-size;
   width: 100%;
 }
 
-.card {
+.rc-card {
   position: relative;
   width: 100%;
   aspect-ratio: 105 / 148;
@@ -19,7 +20,7 @@
     drop-shadow(0 0.2em 0.4em rgb(24 24 27 / 0.08));
 }
 
-.clip {
+.rc-clip {
   position: absolute;
   inset: 0;
   border-radius: 5em;
@@ -27,7 +28,7 @@
   background: var(--card);
 }
 
-.top {
+.rc-top {
   position: absolute;
   inset-inline-start: 0;
   top: 0;
@@ -36,12 +37,8 @@
   background: var(--brand-lime);
 }
 
-.abs {
+.rc-brand {
   position: absolute;
-}
-
-.brand {
-  composes: abs;
   inset-inline-start: 6em;
   top: 5.4em;
   display: flex;
@@ -49,19 +46,19 @@
   gap: 1.8em;
 }
 
-.brandMark {
+.rc-brand-mark {
   display: block;
   width: 8.6em;
 }
 
-.brandMark svg,
-.mascot svg {
+.rc-brand-mark svg,
+.rc-mascot svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.wordmark {
+.rc-wordmark {
   font-family: var(--font-display);
   font-size: 3.7em;
   font-weight: 800;
@@ -70,8 +67,8 @@
   white-space: nowrap;
 }
 
-.organizer {
-  composes: abs;
+.rc-organizer {
+  position: absolute;
   inset-inline-end: 6em;
   top: 5.4em;
   height: 10em;
@@ -80,7 +77,7 @@
   align-items: center;
 }
 
-.organizerPill {
+.rc-organizer-pill {
   display: inline-flex;
   align-items: center;
   gap: 1.6em;
@@ -91,7 +88,7 @@
   border-radius: 99em;
 }
 
-.organizerLogo {
+.rc-organizer-logo {
   flex-shrink: 0;
   width: 6.4em;
   height: 6.4em;
@@ -106,16 +103,16 @@
   font-weight: 800;
 }
 
-.organizerLogo > span {
+.rc-organizer-logo > span {
   font-size: 2.5em;
 }
 
-.organizerLogoImage {
+.rc-organizer-logo-image {
   width: 100%;
   height: 100%;
 }
 
-.organizerName {
+.rc-organizer-name {
   font-size: 2.9em;
   font-weight: 700;
   line-height: 1.15;
@@ -124,8 +121,8 @@
   text-overflow: ellipsis;
 }
 
-.kindRow {
-  composes: abs;
+.rc-kind-row {
+  position: absolute;
   inset-inline-start: 6em;
   top: 19.2em;
   width: 93em;
@@ -135,7 +132,7 @@
   gap: 2em;
 }
 
-.kind {
+.rc-kind {
   font-size: 2.5em;
   font-weight: 800;
   line-height: 1.15;
@@ -143,7 +140,7 @@
   text-transform: uppercase;
 }
 
-.entry {
+.rc-entry {
   padding: 0.9em 2.4em;
   border-radius: 99em;
   background: var(--primary);
@@ -151,7 +148,7 @@
   max-width: 50em;
 }
 
-.entry > span {
+.rc-entry > span {
   font-size: 2.4em;
   font-weight: 700;
   color: var(--primary-foreground);
@@ -161,8 +158,8 @@
   text-overflow: ellipsis;
 }
 
-.cover {
-  composes: abs;
+.rc-cover {
+  position: absolute;
   inset-inline-start: 6em;
   top: 26em;
   width: 93em;
@@ -172,13 +169,13 @@
   background: var(--primary);
 }
 
-.coverImage {
+.rc-cover-image {
   width: 100%;
   height: 100%;
 }
 
-.dateBadge {
-  composes: abs;
+.rc-date-badge {
+  position: absolute;
   inset-inline-start: 10em;
   top: 49em;
   width: 15.5em;
@@ -193,7 +190,7 @@
   box-shadow: 0 0.8em 2em rgb(24 24 27 / 0.25);
 }
 
-.dateDay {
+.rc-date-day {
   font-family: var(--font-display);
   font-size: 7.4em;
   font-weight: 800;
@@ -202,7 +199,7 @@
   letter-spacing: -0.03em;
 }
 
-.dateMonth {
+.rc-date-month {
   font-size: 2.5em;
   font-weight: 800;
   color: var(--primary-foreground);
@@ -211,8 +208,8 @@
   text-transform: uppercase;
 }
 
-.titleBlock {
-  composes: abs;
+.rc-title-block {
+  position: absolute;
   inset-inline-start: 28.5em;
   top: 65.2em;
   width: 70.5em;
@@ -223,7 +220,7 @@
   gap: 0.8em;
 }
 
-.title {
+.rc-title {
   font-family: var(--font-display);
   font-size: 8.2em;
   font-weight: 800;
@@ -235,7 +232,7 @@
 }
 
 /* Long titles: two lines at a smaller size, still inside the same zone. */
-.titleLong {
+.rc-title-long {
   font-size: 4.6em;
   line-height: 1.05;
   white-space: normal;
@@ -245,7 +242,7 @@
   letter-spacing: -0.02em;
 }
 
-.subtitle {
+.rc-subtitle {
   font-size: 3.1em;
   font-weight: 600;
   line-height: 1.15;
@@ -255,8 +252,8 @@
   text-overflow: ellipsis;
 }
 
-.tiles {
-  composes: abs;
+.rc-tiles {
+  position: absolute;
   inset-inline-start: 6em;
   top: 80em;
   width: 94em;
@@ -266,7 +263,7 @@
   gap: 2em;
 }
 
-.tile {
+.rc-tile {
   background: var(--card);
   border-radius: 2.6em;
   padding: 1.8em 2.2em 0;
@@ -276,7 +273,7 @@
   min-width: 0;
 }
 
-.tileLabel {
+.rc-tile-label {
   font-size: 2.3em;
   font-weight: 800;
   color: var(--muted-foreground);
@@ -285,7 +282,7 @@
   text-transform: uppercase;
 }
 
-.tileValue {
+.rc-tile-value {
   font-size: 3.1em;
   font-weight: 700;
   line-height: 1.15;
@@ -294,8 +291,8 @@
   text-overflow: ellipsis;
 }
 
-.perforation {
-  composes: abs;
+.rc-perforation {
+  position: absolute;
   inset-inline-start: 8em;
   top: 95.75em;
   width: 89em;
@@ -304,50 +301,58 @@
   opacity: 0.35;
 }
 
-.notch {
+.rc-notch-start {
   position: absolute;
   top: 91.4em;
   width: 9.2em;
   height: 9.2em;
   border-radius: 50%;
   background: var(--card-notch, var(--background));
-}
-
-.notchStart {
-  composes: notch;
   inset-inline-start: -4.6em;
 }
 
-.notchEnd {
-  composes: notch;
+.rc-notch-end {
+  position: absolute;
+  top: 91.4em;
+  width: 9.2em;
+  height: 9.2em;
+  border-radius: 50%;
+  background: var(--card-notch, var(--background));
   inset-inline-end: -4.6em;
 }
 
-.stubBox {
-  composes: abs;
+.rc-qr {
+  position: absolute;
   inset-inline-start: 5em;
   top: 101em;
   width: 42em;
   height: 42em;
   border-radius: 3.2em;
   overflow: hidden;
-}
-
-.qr {
-  composes: stubBox;
   background: var(--card);
   box-shadow: inset 0 0 0 0.35em var(--border);
   padding: 0.6em;
 }
 
-.qr svg {
+.rc-qr > div {
+  width: 100%;
+  height: 100%;
+}
+
+.rc-qr svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.manual {
-  composes: stubBox;
+.rc-manual {
+  position: absolute;
+  inset-inline-start: 5em;
+  top: 101em;
+  width: 42em;
+  height: 42em;
+  border-radius: 3.2em;
+  overflow: hidden;
   background: var(--brand-sky);
   padding: 3.4em 3.4em 3em;
   display: flex;
@@ -355,24 +360,24 @@
   justify-content: space-between;
 }
 
-.manualTitle {
+.rc-manual-title {
   font-size: 2.6em;
   font-weight: 800;
   line-height: 1.15;
 }
 
-.manualNumber {
+.rc-manual-number {
   display: flex;
   flex-direction: column;
   gap: 0.6em;
 }
 
-.manualNumber > span:first-child {
+.rc-manual-number > span:first-child {
   font-size: 2.4em;
   font-weight: 700;
 }
 
-.manualNumber > span:last-child {
+.rc-manual-number > span:last-child {
   font-family: var(--font-display);
   font-size: 6.6em;
   font-weight: 800;
@@ -381,14 +386,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-.manualHint {
+.rc-manual-hint {
   font-size: 2.3em;
   font-weight: 600;
   line-height: 1.3;
 }
 
-.ended {
-  composes: stubBox;
+.rc-ended {
+  position: absolute;
+  inset-inline-start: 5em;
+  top: 101em;
+  width: 42em;
+  height: 42em;
+  border-radius: 3.2em;
+  overflow: hidden;
   background: var(--brand-lime);
   display: flex;
   flex-direction: column;
@@ -399,18 +410,24 @@
   text-align: center;
 }
 
-.ended .mascot {
+.rc-ended .rc-mascot {
   width: 18em;
 }
 
-.ended > span:last-child {
+.rc-ended > span:last-child {
   font-size: 2.6em;
   font-weight: 800;
   line-height: 1.2;
 }
 
-.cancelledBox {
-  composes: stubBox;
+.rc-cancelled-box {
+  position: absolute;
+  inset-inline-start: 5em;
+  top: 101em;
+  width: 42em;
+  height: 42em;
+  border-radius: 3.2em;
+  overflow: hidden;
   background: var(--muted);
   display: flex;
   flex-direction: column;
@@ -422,19 +439,19 @@
   color: var(--muted-foreground);
 }
 
-.cancelledBox svg {
+.rc-cancelled-box svg {
   width: 9em;
   height: 9em;
 }
 
-.cancelledBox > span {
+.rc-cancelled-box > span {
   font-size: 2.6em;
   font-weight: 600;
   line-height: 1.3;
 }
 
-.person {
-  composes: abs;
+.rc-person {
+  position: absolute;
   inset-inline-start: 51em;
   top: 103em;
   width: 49em;
@@ -443,7 +460,7 @@
   gap: 1.6em;
 }
 
-.personLabel {
+.rc-person-label {
   font-size: 2.3em;
   font-weight: 800;
   color: var(--muted-foreground);
@@ -452,7 +469,7 @@
   text-transform: uppercase;
 }
 
-.personName {
+.rc-person-name {
   font-family: var(--font-display);
   font-size: 6.2em;
   font-weight: 800;
@@ -465,14 +482,14 @@
   overflow: hidden;
 }
 
-.personName > span {
+.rc-person-name > span {
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.personLine {
+.rc-person-line {
   font-size: 2.7em;
   font-weight: 600;
   color: var(--muted-foreground);
@@ -482,7 +499,7 @@
   text-overflow: ellipsis;
 }
 
-.reference {
+.rc-reference {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -492,14 +509,14 @@
   border-radius: 1.8em;
 }
 
-.reference > span:first-child {
+.rc-reference > span:first-child {
   font-size: 2.4em;
   font-weight: 700;
   color: var(--muted-foreground);
   line-height: 1.15;
 }
 
-.reference > span:last-child {
+.rc-reference > span:last-child {
   font-family: var(--font-display);
   font-size: 3.4em;
   font-weight: 800;
@@ -508,8 +525,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.personal {
-  composes: abs;
+.rc-personal {
+  position: absolute;
   inset-inline-start: 51em;
   top: 137.4em;
   width: 38em;
@@ -519,40 +536,40 @@
   color: var(--muted-foreground);
 }
 
-.personal svg {
+.rc-personal svg {
   flex-shrink: 0;
   width: 2.6em;
   height: 2.6em;
 }
 
-.personal > span {
+.rc-personal > span {
   font-size: 2.3em;
   font-weight: 600;
   line-height: 1.25;
 }
 
-.stubMascot {
-  composes: abs;
+.rc-stub-mascot {
+  position: absolute;
   inset-inline-start: 91em;
   top: 128em;
   width: 11.5em;
 }
 
-.mascot {
+.rc-mascot {
   display: block;
 }
 
 /* Cancelled: greyed out with a red band across the cover; nothing to scan. */
-.cancelled .top,
-.cancelled .person,
-.cancelled .stubMascot,
-.cancelled .personal {
+.rc-cancelled .rc-top,
+.rc-cancelled .rc-person,
+.rc-cancelled .rc-stub-mascot,
+.rc-cancelled .rc-personal {
   filter: grayscale(1);
   opacity: 0.55;
 }
 
-.band {
-  composes: abs;
+.rc-band {
+  position: absolute;
   inset-inline-start: -4em;
   top: 47em;
   width: 113em;
@@ -566,7 +583,7 @@
   box-shadow: 0 0.6em 1.6em rgb(24 24 27 / 0.25);
 }
 
-.band > span {
+.rc-band > span {
   font-family: var(--font-display);
   font-size: 7em;
   font-weight: 800;
@@ -575,16 +592,16 @@
 }
 
 /* Ended: the top fades a little; the stub thanks the participant. */
-.endedCard .cover {
+.rc-ended-card .rc-cover {
   filter: saturate(0.4);
 }
 
 @media print {
-  .frame {
+  .rc-frame {
     width: 105mm;
   }
 
-  .card {
+  .rc-card {
     width: 105mm;
     font-size: 1mm;
     filter: none;
