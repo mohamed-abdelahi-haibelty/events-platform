@@ -17,6 +17,7 @@ import { eventReturnedTemplate } from "./event-returned";
 import { organizerApplicationReceivedTemplate } from "./organizer-application-received";
 import { organizerApprovedTemplate } from "./organizer-approved";
 import { organizerRejectedTemplate } from "./organizer-rejected";
+import { registrationCardTemplate } from "./registration-card";
 import { verificationCodeTemplate } from "./verification-code";
 
 export { absoluteUrl };
@@ -33,6 +34,7 @@ export const EMAIL_TEMPLATES = {
   "claim-approved": claimApprovedTemplate,
   "claim-rejected": claimRejectedTemplate,
   "admin-daily-summary": adminDailySummaryTemplate,
+  "registration-card": registrationCardTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

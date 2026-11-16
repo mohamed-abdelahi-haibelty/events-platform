@@ -310,7 +310,7 @@ review), in one ordered list in `event_questions` (migration `0013`):
   commas.
 - `missingProfileFields(profile, questions)`: requested fields the profile lacks; the
   participant completes the profile, they are never event answers.
-- **Once people registered** (`registered_count > 0`), `questionEditIssues` and the save
+- **Once people registered** (any registration row, cancelled ones included), `questionEditIssues` and the save
   refuse (`QUESTION_CHANGE_REFUSED`, 409) removing a question, changing its kind,
   removing an option, and any newly required question (new, restored, or optional made
   required). Labels, help text, translations, order, new options, new optional questions,

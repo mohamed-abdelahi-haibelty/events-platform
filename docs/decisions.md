@@ -1,5 +1,32 @@
 # Decisions
 
+## Registration engine: event row locked first, refusals as codes (2026-11-16)
+
+- Registering locks the event row (`FOR NO KEY UPDATE`) before anything else, then checks
+  for an existing confirmed registration, decides eligibility and only then runs the
+  conditional counter update. Event edits, question edits, status changes and
+  cancellations take the same lock first, so a registration can never be validated
+  against questions or a window that change before it commits, and lock order is the same
+  everywhere (no deadlock). The conditional update stays as the atomic guarantee.
+- The existing-registration check runs under the lock, so repeated submits for the last
+  place all return the same registration instead of "full". The unique index remains the
+  database's guarantee, and its violation is still answered with the existing row.
+- Registration on an event that does not take registrations here (not public, organizer
+  no longer approved, or a main button that links elsewhere, opens a contact or is off) is
+  refused as `NOT_FOUND`: there is no registration to make.
+- New error code `PROFILE_INCOMPLETE` (profile not completed, or a requested profile field
+  missing), so the screens can send the participant to their profile.
+- Cancelling after the event's end is refused as `INVALID_TRANSITION`. Tokens are not
+  rotated on cancellation; readers accept only confirmed registrations.
+- The snapshot stores the city as its id (`city`), like the profile.
+- The registration's answers are only bounded by the action's schema; the service checks
+  them against the questions read under the lock. Field-level messages come from the
+  client-side form, which uses the same `buildAnswerSchema`.
+- The confirmation email `registration-card` is a minimal template until the card exists
+  (the drain refuses unknown template names, so a placeholder name alone would fail).
+- The public count refresh is throttled through a `rate_limits` slot (one per minute per
+  event) rather than a new table.
+
 ## Event moderation: checklist, re-checks in the same queue, reasons visible to organizers (2026-11-16)
 
 - Publishing requires the administrator to tick the three checks (organizer, date,

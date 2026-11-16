@@ -184,6 +184,14 @@ export const REGISTRATION_QUESTIONS = {
   longAnswerMaxLength: 2000,
 } as const;
 
+/** Registering for events. */
+export const REGISTRATION = {
+  /** Register attempts per user per hour (repeated submits included). */
+  attemptsPerHour: 30,
+  /** The public registered count is refreshed at most this often per event. */
+  countRefreshSeconds: 60,
+} as const;
+
 /** Organizer applications (one organizer per user in this version). */
 export const ORGANIZER = {
   nameMaxLength: 120,

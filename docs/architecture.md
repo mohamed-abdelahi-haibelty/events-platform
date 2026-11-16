@@ -191,6 +191,9 @@ action and the review; approving a claim transfers the event in one audited
 transaction. Organizer applications are built: one organizer per user,
 supporting documents in `organizer_documents` (authenticated Cloudinary assets), a
 status page in the account, and a workspace whose pages render only for an approved owner.
+The registration engine is built (no screens yet): `src/features/registrations` holds the
+`registrations` table rules, the register and cancel services (one transaction each,
+event row locked first) and their Server Actions; see [registrations](registrations.md).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with
@@ -252,9 +255,11 @@ cache key. A shared remote cache is a paid option (see decisions).
 
 ## Key mechanisms (planned)
 
-- **Capacity-safe registration**: one transaction with a conditional counter update
-  (`… WHERE registered_count < capacity RETURNING …`); zero rows means full or closed. A
-  partial unique index prevents a second confirmed registration for the same user.
+- **Capacity-safe registration** (built): one transaction locks the event row, returns an
+  existing confirmed registration unchanged, then takes a place with a conditional
+  counter update (`… WHERE registered_count < capacity RETURNING …`) and inserts the
+  registration with its consented snapshot. A partial unique index prevents a second
+  confirmed registration for the same user. See [registrations](registrations.md).
 - **Signed QR codes**: `v1.<kid>.<payload>.<signature>`, Ed25519-signed on the server and
   verified on the scanning device with the public key, so verification works offline.
   One check-in per registration per event day.
