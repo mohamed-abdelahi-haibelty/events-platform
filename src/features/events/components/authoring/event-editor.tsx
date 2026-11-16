@@ -19,7 +19,8 @@ import {
 import { buildEventDays } from "../../lib/days";
 import { localParts } from "../../lib/local-time";
 import { submissionIssues, type SubmissionIssue } from "../../lib/submission";
-import type { getEventForOwner, PublicEvent } from "../../queries";
+import { previewOf, type PreviewOrganizer as Organizer } from "../../preview";
+import type { getEventForOwner } from "../../queries";
 import type { EditorStep } from "../../schemas";
 import { EventDetail } from "../event-page/event-detail";
 import { BasicsStep } from "./basics-step";
@@ -32,15 +33,6 @@ import { ScheduleStep, type DayValue } from "./schedule-step";
 import { StepNav } from "./step-nav";
 
 type EditorEvent = NonNullable<Awaited<ReturnType<typeof getEventForOwner>>>;
-type Organizer = {
-  id: string;
-  name: string;
-  slug: string;
-  logoPublicId: string | null;
-  websiteUrl: string | null;
-  contactEmail: string | null;
-  contactPhone: string | null;
-};
 
 /** The step where each missing element is entered. */
 const ISSUE_STEP: Record<SubmissionIssue, EditorStep> = {
@@ -95,22 +87,6 @@ async function issueLabels(): Promise<Record<SubmissionIssue, string>> {
     external_url_required: t("invalid"),
     invalid_cta_url: t("invalid"),
     missing_sponsor_contact: t("missing_sponsor_contact"),
-  };
-}
-
-/** The public page's data for this event, as it will look once published. */
-function previewOf(event: EditorEvent, organizer: Organizer, locale: Locale): PublicEvent | null {
-  const translation =
-    event.translations.find((entry) => entry.locale === locale) ??
-    event.translations.find((entry) => entry.locale === event.contentLocale) ??
-    event.translations[0];
-  if (!translation) return null;
-  return {
-    ...event,
-    status: event.status === "cancelled" ? "cancelled" : "published",
-    organizer,
-    translation,
-    days: event.days.map(({ startsAt, endsAt, label }) => ({ startsAt, endsAt, label })),
   };
 }
 

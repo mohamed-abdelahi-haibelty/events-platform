@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EVENT_AUTHORING, LOCALES } from "@/lib/config";
+import { ADMIN, EVENT_AUTHORING, LOCALES } from "@/lib/config";
 import { buildEventDays } from "./lib/days";
 import { isTimeZone, zonedInstant } from "./lib/local-time";
 
@@ -313,3 +313,35 @@ export const cancelEventSchema = z.object({
     .max(A.cancelReasonMaxLength),
   confirm: z.literal(true, { error: "mustAccept" }),
 });
+
+// An administrator's moderation decision; whether it applies is `canDecideEvent` (lib/moderation).
+const moderationReasonSchema = z
+  .string()
+  .trim()
+  .min(1, { error: "required" })
+  .min(ADMIN.reasonMinLength)
+  .max(ADMIN.reasonMaxLength);
+/** Each check is ticked by the administrator after looking: nothing is published unchecked. */
+const checked = z.literal(true, { error: "mustCheck" });
+export const eventDecisionSchema = z.discriminatedUnion("decision", [
+  z.object({
+    eventId: z.uuid(),
+    decision: z.literal("publish"),
+    checkOrganizer: checked,
+    checkDate: checked,
+    checkVenue: checked,
+    // The form always sends the box; publishing does not use it.
+    reason: z.string().max(ADMIN.reasonMaxLength).optional(),
+  }),
+  z.object({
+    eventId: z.uuid(),
+    decision: z.literal("confirm"),
+    reason: z.string().max(ADMIN.reasonMaxLength).optional(),
+  }),
+  z.object({
+    eventId: z.uuid(),
+    decision: z.enum(["return", "unpublish", "cancel"]),
+    reason: moderationReasonSchema,
+  }),
+]);
+export type EventDecisionInput = z.infer<typeof eventDecisionSchema>;

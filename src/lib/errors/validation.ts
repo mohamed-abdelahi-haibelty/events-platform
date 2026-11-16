@@ -9,6 +9,7 @@ export const VALIDATION_KEYS = [
   "invalidUrl",
   "invalidDate",
   "mustAccept",
+  "mustCheck",
   "tooShort",
   "tooLong",
   "tooSmall",
