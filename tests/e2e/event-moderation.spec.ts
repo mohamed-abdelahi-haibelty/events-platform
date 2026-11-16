@@ -41,7 +41,7 @@ test("journey: an administrator publishes a submitted event; it is public at onc
 }) => {
   test.setTimeout(150_000);
   await mkdir(SCREENS, { recursive: true });
-  const title = `English Night ${randomUUID().slice(0, 6)}`;
+  const title = `Soirée Stand-up ${randomUUID().slice(0, 6)}`;
 
   const organizerContext = await browser.newContext({ viewport: { width: 360, height: 800 } });
   const organizer = await organizerContext.newPage();
