@@ -73,6 +73,15 @@ describe("RegistrationCard", () => {
     expect(screen.getByTestId("card-reference")).toHaveTextContent("N°3E4F-5A6B");
   });
 
+  test("uses the organizer image when a logo is available", () => {
+    const { container } = renderCard({
+      ...base,
+      organizer: { name: "Comedy Pod", logoPublicId: "hec/organizers/logos/fixture" },
+    });
+    expect(container.querySelector(".rc-organizer-logo img")).toBeInTheDocument();
+    expect(screen.queryByText("CP")).toBeNull();
+  });
+
   test("no QR option: no code, the reference in large type for manual validation", () => {
     renderCard({ ...base, state: "manual", qrToken: null });
     expect(screen.queryByTestId("card-qr")).toBeNull();

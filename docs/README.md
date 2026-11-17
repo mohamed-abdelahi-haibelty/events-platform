@@ -42,3 +42,5 @@ the page that covers it and move its status from Planned to Built. A pull reques
 changes behaviour without updating the docs is not finished.
 
 - [Profiles, private interests and preferences](profile.md)
+
+- [Registration cards](cards.md): private links, offline storage, QR keys and email.

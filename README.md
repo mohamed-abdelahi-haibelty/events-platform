@@ -43,7 +43,7 @@ else. The repository and deployment keep the technical name `events-platform`.
 > It also serves a designed
 > About page, contact/legal placeholders and a health endpoint.
 > Portrait and landscape card artwork templates are available under `/brand/card-template/`;
-> card rendering remains planned.
+> standard cards are rendered as HTML/CSS, with Arabic shaping and print styles.
 > Organizer applications are built: a signed-in participant with a completed profile
 > applies from a two-step phone form (organisation, contact, logo, 1–3 private supporting
 > documents, declaration, bot check), follows the status in the account (pending,
@@ -87,8 +87,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > organizer receives; the privacy policy must be accepted. Registering and cancelling
 > are capacity-safe under any concurrency, idempotent and consent-aware, with the
 > consented snapshot stored on each registration. A registered person sees "View my
-> card" on the event page (the card itself comes next; see
-> [registrations](docs/registrations.md)).
+> card" on the event page. Cards open by private link without signing in, save for offline
+> use, appear in the account and arrive by email. QR-enabled events receive signed
+> Ed25519 codes; cancelled registrations show no code. Print, image download, calendar
+> links and a read-only admin template preview are built (see [cards](docs/cards.md)).
 > This README is kept up to date as features land.
 
 ## Documentation

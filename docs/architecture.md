@@ -12,10 +12,10 @@
 | i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                  | Built   |
 | Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                 | Built   |
 | Auth           | Better Auth 1.7.22 (Drizzle adapter)            | Email-code sign-in, sessions, roles, suspension                     | Built   |
-| Email          | Resend + React Email                            | Codes now; cards, reminders, notifications as features land         | Built   |
+| Email          | Resend + React Email                            | Codes, cards and workflow notices; reminders planned                | Built   |
 | Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                | Built   |
-| PWA            | Serwist + Web App Manifest                      | Installability, offline card, offline scanner                       | Planned |
-| Client storage | IndexedDB (`idb`)                               | Offline scanner data and check-in queue                             | Planned |
+| PWA            | Serwist + Web App Manifest                      | Installability and offline cards; scanner planned                   | Built   |
+| Client storage | IndexedDB (`idb`)                               | Offline card list; scanner data and check-in queue planned          | Built   |
 | Monitoring     | Sentry, PostHog                                 | Deferred error capture, private source maps, typed manual analytics | Built   |
 | Hosting        | Vercel Fluid compute                            | Git deploys of `main`, migrations in the build, smoke and rollback  | Built   |
 | Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                                  | Planned |
@@ -300,3 +300,17 @@ These must hold at all times. A change that breaks one is wrong, whatever else i
 14. Schema changes happen only through committed migrations.
 15. Secrets exist only in environment variables and are never logged, committed or sent
     to the browser.
+
+## Registration cards (Built)
+
+`features/cards` owns token-indexed private reads, the standard template and HTML/CSS
+card, account list and device sync. The token link is a capability: no account session
+is required, and only card content is shown. These routes are explicit exceptions to
+anonymous public-page caching and session authorization: they are private/noindex,
+never shared-cache data. Admin template reads still require `requireAdmin`.
+
+`lib/qr/token.ts` verifies Ed25519 tokens with WebCrypto and a lazy audited noble
+fallback. `lib/qr/sign.ts` imports the environment private key on the server only.
+Payloads contain registration/event UUIDs and a nonce, never personal details.
+Migration `0015_card-templates` adds the template table and event foreign key. The
+idempotent deployment seed inserts the approved standard template. See [cards](cards.md).

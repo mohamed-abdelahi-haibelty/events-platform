@@ -1,5 +1,22 @@
 # Decisions
 
+## Standard registration cards
+
+- HTML/CSS preserves Arabic shaping and renders A6 print cards without storing files.
+  Image export dynamically loads `html-to-image` 1.11.13 only when requested.
+- QR payloads encode two UUIDs and a nonce as bytes, signed over version, key id and
+  payload. WebCrypto Ed25519 uses the audited `@noble/ed25519` 3.2.0 fallback only on
+  older verification devices; signing remains server-only. QR encoding reuses uqr,
+  medium error correction and a four-module quiet zone; PNG encoding uses Node zlib.
+- Card-link authorization is an indexed lookup of a random 128-bit capability token;
+  it exposes only card content and bypasses shared caches. QR images use private
+  five-minute caching; online requests recheck cancellation and the QR option.
+- Missing organizer logos use initials. Added events use their recorded organizer
+  name. Ended cards keep their history but replace the QR with a thank-you.
+- Email embeds the QR from the token-bound PNG route rather than persisting an image.
+  Old queued confirmation payloads remain supported. Cancellation links lead back to
+  the card; the cancellation screen is a separate feature.
+
 ## Registration engine: event row locked first, refusals as codes (2026-11-16)
 
 - Registering locks the event row (`FOR NO KEY UPDATE`) before anything else, then checks

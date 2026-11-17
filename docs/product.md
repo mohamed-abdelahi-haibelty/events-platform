@@ -115,3 +115,7 @@ apps.
 | Installable app, service worker caching, offline page and update prompt       | Built   |
 | Install sheet and guide, offline card, offline scanner                        | Planned |
 | Everything else listed on this page                                           | Planned |
+
+Standard registration cards are **Built**: account and private-link access, offline
+viewing, signed QR when enabled, Arabic layout, email, image export and printing.
+Custom cards, scanner and cancellation screens remain **Planned**. See [cards](cards.md).
