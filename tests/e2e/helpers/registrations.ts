@@ -93,11 +93,14 @@ export async function seedRegistrationEvent({
         {
           eventId: event.id,
           locale: "fr",
-          title,
+          // Unique per run: both engines share one database and the calendar lists them all.
+          title: `${title} ${suffix}`,
           summary: "Rencontre avec les établissements.",
           description: "Une journée pour choisir ses études.",
         },
-        ...(titleAr ? [{ eventId: event.id, locale: "ar" as const, title: titleAr }] : []),
+        ...(titleAr
+          ? [{ eventId: event.id, locale: "ar" as const, title: `${titleAr} ${suffix}` }]
+          : []),
       ]);
       await tx.insert(eventDays).values(
         deriveEventDays(startsAt, endsAt, "Africa/Nouakchott").map((day) => ({
