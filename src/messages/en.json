@@ -46,7 +46,8 @@
     "publishEvent": "Publish your event",
     "settings": "Settings",
     "myEvents": "My events",
-    "adminEvents": "Added events"
+    "adminEvents": "Added events",
+    "adminTemplates": "Card templates"
   },
   "actions": {
     "continue": "Continue",
@@ -340,7 +341,16 @@
       "title": "You are registered",
       "intro": "Your registration for “{title}” is confirmed. The event page has all the practical details.",
       "action": "View the event",
-      "reason": "You are receiving this email because you registered for this event on {appName}."
+      "reason": "You are receiving this email because you registered for this event on {appName}.",
+      "cardSubject": "Your card for {title}",
+      "cardPreview": "{date} at {time}. Your card for “{title}”: show it at the entrance.",
+      "cardTitle": "You’re in, {name}!",
+      "cardIntro": "You are registered for “{title}”. Here is your card: show it at the entrance.",
+      "openCard": "Open my card",
+      "calendar": "Add to calendar",
+      "offlineNote": "The card stays in your account, even offline. You can also print it in A6 size.",
+      "cancelHint": "Can’t make it? Your registration is managed from your card:",
+      "cancelLink": "open my card"
     }
   },
   "auth": {
@@ -1374,6 +1384,96 @@
       "calendar": "Add to calendar",
       "share": "Invite friends",
       "emailDelayed": "The email with your card will go out a little later. Your card is already available here."
+    }
+  },
+  "card": {
+    "label": "Registration card",
+    "free": "Free entry",
+    "paid": "Paid entry",
+    "date": "Date",
+    "time": "Time",
+    "venue": "Venue",
+    "online": "Online",
+    "venueTbc": "To be confirmed",
+    "participant": "Participant",
+    "personLine": "1 person",
+    "personLineWith": "1 person · {organizer}",
+    "referencePrefix": "No.",
+    "personal": "Personal · show it at the entrance",
+    "qrLabel": "Registration card QR code",
+    "manual": {
+      "title": "Manual check-in",
+      "hint": "Show this card and an ID"
+    },
+    "ended": {
+      "thanks": "Thanks for coming!",
+      "line": "Event ended on {date}"
+    },
+    "cancelled": {
+      "band": "Cancelled",
+      "title": "Registration cancelled",
+      "on": "Registration cancelled on {date}"
+    }
+  },
+  "cardPage": {
+    "title": "My card",
+    "metaTitle": "Registration card",
+    "back": "Back",
+    "linkNotice": "Opened from your personal link. Don’t forward it: it gives access to your card.",
+    "enlarge": "Enlarge the QR for entry",
+    "print": "Print",
+    "image": "Image",
+    "calendar": "Calendar",
+    "imageFailed": "The image could not be created. Use “Print” instead.",
+    "qr": {
+      "title": "Show this code at the entrance",
+      "brightness": "Turn your screen brightness up for a quick scan.",
+      "close": "Close"
+    },
+    "offline": {
+      "title": "Available offline",
+      "savedOn": "Saved on this phone on {date}"
+    },
+    "myCards": {
+      "title": "My cards",
+      "intro": "Your registration cards, also available offline on this phone.",
+      "empty": "No cards yet. Register for an event to get yours.",
+      "browse": "Browse events",
+      "offline": "Offline: these are the cards saved on this phone.",
+      "cancelled": "Cancelled",
+      "open": "Open the card"
+    },
+    "subtitle": "{title} · {date}"
+  },
+  "cardTemplates": {
+    "title": "Card templates",
+    "intro": "The standard card serves every event. Custom templates come with the paid option.",
+    "list": "Templates",
+    "standardScope": "All events",
+    "approved": "Approved",
+    "draft": "Draft",
+    "preview": "Preview (sample data)",
+    "withQr": "With QR",
+    "withoutQr": "Without QR",
+    "fields": "Card fields",
+    "always": "Always",
+    "shown": "Shown",
+    "hidden": "Hidden",
+    "field": {
+      "qr": "QR code (when the option is on)",
+      "name": "Participant name",
+      "reference": "Reference",
+      "event": "Title, date, time and venue",
+      "organizerLogo": "Organizer logo",
+      "platformLogo": "HEC logo"
+    },
+    "sample": {
+      "firstName": "Sara",
+      "lastName": "Al Harbi",
+      "title": "English Night",
+      "type": "Stand-up",
+      "venue": "Palais des congrès, Nouakchott",
+      "organizer": "Comedy Pod"
     }
   }
 }

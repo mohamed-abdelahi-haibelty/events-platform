@@ -8,8 +8,8 @@ only; there is no dark theme in this version.
 Everything below is **Built**. The living reference is the `/fr/dev/ui` page.
 
 The refreshed visual specification includes a colour board, responsive references,
-loading patterns and a shared email system. Registration cards remain planned: the
-standard card uses A6 millimetre geometry; custom cards combine organiser artwork
+loading patterns and a shared email system. Standard registration cards are built in
+HTML/CSS with A6 millimetre geometry and RTL layouts. Planned custom cards combine organiser artwork
 with a fixed information plate. Downloadable portrait and landscape templates
 are served under `/brand/card-template/gabarit-carte-{portrait,paysage}.{png,svg}`. Template guide colours belong only in those files.
 

@@ -206,3 +206,9 @@ whose deletion fails is removed later by the orphan cleanup.
 - Browser: `tests/e2e/admin-organizers.spec.ts` (pending applicant → administrator finds
   and approves → workspace opens; refusal without a reason is blocked; French and Arabic
   at 360 px with accessibility checks; participant refused).
+
+## Card templates
+
+`/admin/templates` is a read-only list with the approved standard template, field
+visibility and live sample previews with and without QR. French and Arabic previews
+use the same card component as participant pages. Custom editing remains planned.

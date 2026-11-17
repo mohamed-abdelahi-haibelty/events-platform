@@ -2,8 +2,8 @@
 
 Registering for an event and cancelling: correct under any concurrency, idempotent and
 consent-aware. **Built**: the table, the rules, the services, the two Server Actions and
-the registration screen. **Planned**: the card (until then "View my card" opens the
-registrations page), "My events", cancelling from the screens and walk-ins.
+the registration screen and [registration cards](cards.md). **Planned**: the full
+"My events" dashboard, cancelling from the screens and walk-ins.
 
 ## Table `registrations` (Built)
 
@@ -65,7 +65,7 @@ runs one transaction (a savepoint when given a transaction):
 5. Take a place with one conditional update: status, button mode, window and capacity
    in the `WHERE` of `registered_count = registered_count + 1`.
 6. Insert the registration: snapshot, answers, consent version and time, new tokens.
-7. Queue the confirmation email (`registration-card`, priority `card`, dedupe key
+7. Queue the card email (`registration-card`, priority `card`, dedupe key
    `card:<registrationId>`) in the same transaction.
 
 Refusals throw `AppError` with their code and write nothing; any failure rolls back the
@@ -83,8 +83,8 @@ registration only (`NOT_FOUND` otherwise). It locks the event, moves `confirmed`
 `cancelled` with `cancelled_at`, and releases one place with a guarded decrement
 (`registered_count > 0`). Cancelling again changes nothing (`cancelled: false`); after
 the event's end it is refused (`INVALID_TRANSITION`). Tokens are not rotated: a cancelled
-registration's card and QR code stop working because whatever reads a token (card,
-scanner) accepts only a confirmed registration. Registering again afterwards creates a new registration with new tokens.
+registration's card shows a cancelled state and no QR; QR delivery and the future
+scanner accept only a confirmed registration. Registering again afterwards creates a new registration with new tokens.
 
 ## Server Actions (Built)
 
@@ -118,7 +118,7 @@ Which screen, from `registrationScreen` (`lib/screen.ts`, pure, tested):
 | Situation                                                            | Screen                                                                                   |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Registered less than `REGISTRATION.confirmationMinutes` ago          | The confirmation                                                                         |
-| Registered earlier                                                   | Redirect to the card (the registrations page until the card exists)                      |
+| Registered earlier                                                   | Redirect to the private card page                                                        |
 | Event not open (closed, full, not yet open, cancelled, other button) | The event page's state message and a way back                                            |
 | Profile never completed, or missing a field the event shares         | Only the empty fields (`ProfileForm` with `fields`), saved to the profile, then the form |
 | Otherwise                                                            | The form                                                                                 |

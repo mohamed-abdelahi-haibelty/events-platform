@@ -1,7 +1,7 @@
 # Email
 
 Status: **Built** (infrastructure and the sign-in code template). Feature emails
-(registration cards, reminders, workflow notices) are **Planned**; each feature adds its
+(reminders and further workflow notices) are **Planned**; each feature adds its
 own template.
 
 Email is sent through [Resend](https://resend.com) and written with
@@ -143,16 +143,19 @@ the logo row and centred footer; each content pattern supplies its coloured tile
   `public/email/`, with absolute URLs on the app domain. The code and security text
   remain readable with images blocked. Mailbox spam filtering can suppress external
   images even when their public URLs return valid PNGs; this is separate from delivery
-  confirmation. Only a future QR code is intended as an attached image.
+  confirmation. Registration QR images are embedded through a private token-bound PNG URL.
 
 Templates in use: `verification-code` (sent immediately);
 `organizer-application-received`, `organizer-approved` (link to the workspace) and
 `organizer-rejected` (the administrator's reason and a link to correct the application),
 queued with `notice` priority in the applicant's saved language; `admin-daily-summary`
 (waiting items per queue, each linking to its console page); `registration-card`
-(registration confirmed, link to the event page), queued with `card` priority and the
-dedupe key `card:<registrationId>` in the registration transaction. The card itself joins
-this email when cards are built.
+(email-safe card HTML with frozen participant names, both logos when available, an
+inline PNG QR when enabled, card/calendar links and a link back to the card for future
+cancellation), queued with `card` priority and dedupe key `card:<registrationId>` in the
+registration transaction. Old confirmation-only payloads remain renderable. Arabic
+uses RTL tables and intact names; the reference stays LTR. The QR route rechecks the
+registration and option before serving. Cancellation UI remains planned.
 
 ### Adding a template
 

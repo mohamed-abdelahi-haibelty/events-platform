@@ -46,7 +46,8 @@
     "publishEvent": "Publier votre événement",
     "settings": "Paramètres",
     "myEvents": "Mes événements",
-    "adminEvents": "Événements ajoutés"
+    "adminEvents": "Événements ajoutés",
+    "adminTemplates": "Modèles de carte"
   },
   "actions": {
     "continue": "Continuer",
@@ -340,7 +341,16 @@
       "title": "Votre place est réservée",
       "intro": "Votre inscription à « {title} » est confirmée. Retrouvez l'événement et ses informations pratiques sur sa page.",
       "action": "Voir l'événement",
-      "reason": "Vous recevez cet email car vous avez demandé une inscription à cet événement sur {appName}."
+      "reason": "Vous recevez cet email car vous avez demandé une inscription à cet événement sur {appName}.",
+      "cardSubject": "Votre carte pour {title}",
+      "cardPreview": "{date} à {time}. Votre carte pour « {title} » : présentez-la à l’entrée.",
+      "cardTitle": "C’est fait, {name} !",
+      "cardIntro": "Vous êtes inscrit·e à « {title} ». Voici votre carte : présentez-la à l’entrée.",
+      "openCard": "Ouvrir ma carte",
+      "calendar": "Ajouter à l’agenda",
+      "offlineNote": "La carte reste dans votre compte, même sans connexion. Vous pouvez aussi l’imprimer au format A6.",
+      "cancelHint": "Un empêchement ? Votre inscription se gère depuis votre carte :",
+      "cancelLink": "ouvrir ma carte"
     }
   },
   "auth": {
@@ -1374,6 +1384,96 @@
       "calendar": "Ajouter au calendrier",
       "share": "Inviter des amis",
       "emailDelayed": "L’email avec votre carte partira un peu plus tard. Votre carte est déjà disponible ici."
+    }
+  },
+  "card": {
+    "label": "Carte d’inscription",
+    "free": "Entrée gratuite",
+    "paid": "Entrée payante",
+    "date": "Date",
+    "time": "Heure",
+    "venue": "Lieu",
+    "online": "En ligne",
+    "venueTbc": "À confirmer",
+    "participant": "Participant·e",
+    "personLine": "1 personne",
+    "personLineWith": "1 personne · {organizer}",
+    "referencePrefix": "N°",
+    "personal": "Personnelle · à présenter à l’entrée",
+    "qrLabel": "Code QR de la carte d’inscription",
+    "manual": {
+      "title": "Validation manuelle",
+      "hint": "Montrez cette carte et une pièce d’identité"
+    },
+    "ended": {
+      "thanks": "Merci d’être venu·e !",
+      "line": "Événement terminé le {date}"
+    },
+    "cancelled": {
+      "band": "Annulée",
+      "title": "Inscription annulée",
+      "on": "Inscription annulée le {date}"
+    }
+  },
+  "cardPage": {
+    "title": "Ma carte",
+    "metaTitle": "Carte d’inscription",
+    "back": "Retour",
+    "linkNotice": "Ouverte par votre lien personnel. Ne le transférez pas : il donne accès à votre carte.",
+    "enlarge": "Agrandir le QR pour l’entrée",
+    "print": "Imprimer",
+    "image": "Image",
+    "calendar": "Agenda",
+    "imageFailed": "L’image n’a pas pu être créée. Utilisez « Imprimer » à la place.",
+    "qr": {
+      "title": "Présentez ce code à l’entrée",
+      "brightness": "Montez la luminosité de l’écran au maximum pour un scan rapide.",
+      "close": "Fermer"
+    },
+    "offline": {
+      "title": "Disponible hors ligne",
+      "savedOn": "Enregistrée sur ce téléphone le {date}"
+    },
+    "myCards": {
+      "title": "Mes cartes",
+      "intro": "Vos cartes d’inscription, aussi disponibles sans connexion sur ce téléphone.",
+      "empty": "Aucune carte pour l’instant. Inscrivez-vous à un événement pour recevoir la vôtre.",
+      "browse": "Voir les événements",
+      "offline": "Hors connexion : voici les cartes enregistrées sur ce téléphone.",
+      "cancelled": "Annulée",
+      "open": "Ouvrir la carte"
+    },
+    "subtitle": "{title} · {date}"
+  },
+  "cardTemplates": {
+    "title": "Modèles de carte",
+    "intro": "La carte standard sert à tous les événements. Les modèles personnalisés arriveront avec l’option payante.",
+    "list": "Modèles",
+    "standardScope": "Tous les événements",
+    "approved": "Approuvé",
+    "draft": "Brouillon",
+    "preview": "Aperçu (données d’exemple)",
+    "withQr": "Avec QR",
+    "withoutQr": "Sans QR",
+    "fields": "Champs de la carte",
+    "always": "Toujours",
+    "shown": "Affiché",
+    "hidden": "Masqué",
+    "field": {
+      "qr": "QR code (si l’option est active)",
+      "name": "Nom du participant",
+      "reference": "Référence",
+      "event": "Titre, date, heure et lieu",
+      "organizerLogo": "Logo de l’organisateur",
+      "platformLogo": "Logo HEC"
+    },
+    "sample": {
+      "firstName": "Sara",
+      "lastName": "Al Harbi",
+      "title": "English Night",
+      "type": "Stand-up",
+      "venue": "Palais des congrès, Nouakchott",
+      "organizer": "Comedy Pod"
     }
   }
 }

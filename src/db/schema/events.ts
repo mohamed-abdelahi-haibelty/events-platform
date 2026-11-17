@@ -17,6 +17,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
 import { user } from "./auth";
+import { cardTemplates } from "./card-templates";
 import { organizers } from "./organizers";
 import { cities, domains, eventTypes } from "./taxonomy";
 
@@ -88,8 +89,10 @@ export const events = pgTable(
     sponsorContactName: text("sponsor_contact_name"),
     sponsorContactEmail: text("sponsor_contact_email"),
     qrEnabled: boolean("qr_enabled").notNull().default(false),
-    // The referenced table is introduced with card templates; add its FK then.
-    cardTemplateId: uuid("card_template_id"),
+    /** A custom card for this event; null means the standard card. */
+    cardTemplateId: uuid("card_template_id").references(() => cardTemplates.id, {
+      onDelete: "restrict",
+    }),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

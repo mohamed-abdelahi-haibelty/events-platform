@@ -84,6 +84,8 @@ describe("classifyRequest", () => {
     "/en/sign-in?next=%2Fen%2Fprofile",
     "/fr/dev/ui",
     "/fr/cards/abc",
+    "/fr/carte/abc",
+    "/ar/cards/abc",
   ])("never caches the signed-in or authentication navigation %s", (path) => {
     expect(classify(navigate(path))).toBe("private-page");
   });

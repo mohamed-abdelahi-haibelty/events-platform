@@ -82,3 +82,15 @@ describe("service-worker session marker", () => {
     expect(await marker("NEXT_LOCALE=fr")).toBeNull();
   });
 });
+
+describe("card pages", () => {
+  test.each(["/fr/carte/AbCdEfGhIjKlMnOpQrStUv", "/ar/cards/AbCdEfGhIjKlMnOpQrStUv"])(
+    "%s opens without a session, private and never indexed",
+    async (path) => {
+      const response = await proxy(new NextRequest(`${ORIGIN}${path}`));
+      expect(getRedirectUrl(response)).toBeNull();
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    },
+  );
+});

@@ -6,8 +6,8 @@ deployment is offered to the user instead of being forced on them.
 
 **Built:** manifest, icons, iOS tags, the service worker and its caching rules, the
 offline page, the update flow, platform helpers, install-prompt capture, the explicit
-offline cache API, the device database wrapper and sign-out cleanup.
-**Planned:** the install sheet and `/install` guide, the offline registration card and
+offline cache API, the device database wrapper, registration cards and sign-out cleanup.
+**Planned:** the install sheet and `/install` guide and
 the offline scanner, which use the hooks described below.
 
 ## Manifest and icons
@@ -126,3 +126,13 @@ leaving the page.
   is answered from a worker cache by accident.
 - To try the worker locally, build like `pnpm verify`: `APP_ENV=test pnpm build && pnpm start`
   (a build with `APP_ENV=development` from `.env.local` does not register it).
+
+## Registration cards (Built)
+
+Viewed cards are explicitly saved with `cacheForOffline`; the account’s My cards list
+is kept in IndexedDB and its page saved in the user cache. Card links use full page
+navigation so the worker can answer offline. The QR is inline SVG in the saved HTML.
+Online account sync removes cancelled and vanished entries; opening a cancelled card
+also removes its saved page. Sign-out clears user caches and IndexedDB. Shared public
+page caches never store card HTML. `cards.spec.ts` covers register → card → offline
+account reload → card, while `pwa.spec.ts` covers sign-out clearing.

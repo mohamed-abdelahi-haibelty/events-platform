@@ -109,7 +109,8 @@ test("a new visitor signs up, completes the profile, answers and is registered",
   await expect(page.getByRole("heading", { name: "C’est fait !" })).toBeVisible();
   await ageRegistrations(event.id);
   await page.goto(`/fr/evenements/${event.slug}/inscription`);
-  await expect(page).toHaveURL(/\/fr\/inscriptions$/);
+  await expect(page).toHaveURL(/\/fr\/carte\/[A-Za-z0-9_-]{22}$/);
+  await expect(page.getByTestId("registration-card")).toContainText("Sara");
 });
 
 test("a returning participant registers for an event without questions in one tap", async ({

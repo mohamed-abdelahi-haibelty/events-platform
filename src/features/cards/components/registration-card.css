@@ -1,0 +1,611 @@
+/*
+ * The standard registration card, drawn in millimetres: 1em = 1mm of the A6 card
+ * (105 × 148 mm). Global classes with an `rc-` prefix: the Tailwind loader serves
+ * every stylesheet as global CSS, so CSS Modules would lose their class names. On screen the font size is the container width / 105, so every zone
+ * keeps its printed proportions; in print the card is exactly 105 mm wide.
+ * Logical properties only: the layout mirrors in Arabic; the QR and reference stay LTR.
+ */
+.rc-frame {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.rc-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 105 / 148;
+  font-size: calc(100cqi / 105);
+  color: var(--foreground);
+  filter: drop-shadow(0 1.6em 2.6em rgb(24 24 27 / 0.14))
+    drop-shadow(0 0.2em 0.4em rgb(24 24 27 / 0.08));
+}
+
+.rc-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 5em;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.rc-top {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 105em;
+  height: 96em;
+  background: var(--brand-lime);
+}
+
+.rc-brand {
+  position: absolute;
+  inset-inline-start: 6em;
+  top: 5.4em;
+  display: flex;
+  align-items: center;
+  gap: 1.8em;
+}
+
+.rc-brand-mark {
+  display: block;
+  width: 8.6em;
+}
+
+.rc-brand-mark svg,
+.rc-mascot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rc-wordmark {
+  font-family: var(--font-display);
+  font-size: 3.7em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.rc-organizer {
+  position: absolute;
+  inset-inline-end: 6em;
+  top: 5.4em;
+  height: 10em;
+  max-width: 50em;
+  display: flex;
+  align-items: center;
+}
+
+.rc-organizer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6em;
+  max-width: 100%;
+  padding-block: 1.4em;
+  padding-inline: 1.6em 3em;
+  background: var(--card);
+  border-radius: 99em;
+}
+
+.rc-organizer-logo {
+  flex-shrink: 0;
+  width: 6.4em;
+  height: 6.4em;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--primary);
+  color: var(--brand-lime);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.rc-organizer-logo > span {
+  font-size: 2.5em;
+}
+
+.rc-organizer-logo-image {
+  width: 100%;
+  height: 100%;
+}
+
+.rc-organizer-name {
+  font-size: 2.9em;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-kind-row {
+  position: absolute;
+  inset-inline-start: 6em;
+  top: 19.2em;
+  width: 93em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2em;
+}
+
+.rc-kind {
+  font-size: 2.5em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.rc-entry {
+  padding: 0.9em 2.4em;
+  border-radius: 99em;
+  background: var(--primary);
+  display: inline-flex;
+  max-width: 50em;
+}
+
+.rc-entry > span {
+  font-size: 2.4em;
+  font-weight: 700;
+  color: var(--primary-foreground);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-cover {
+  position: absolute;
+  inset-inline-start: 6em;
+  top: 26em;
+  width: 93em;
+  height: 37em;
+  border-radius: 3.6em;
+  overflow: hidden;
+  background: var(--primary);
+}
+
+.rc-cover-image {
+  width: 100%;
+  height: 100%;
+}
+
+.rc-date-badge {
+  position: absolute;
+  inset-inline-start: 10em;
+  top: 49em;
+  width: 15.5em;
+  height: 17.5em;
+  background: var(--primary);
+  border-radius: 3em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  box-shadow: 0 0.8em 2em rgb(24 24 27 / 0.25);
+}
+
+.rc-date-day {
+  font-family: var(--font-display);
+  font-size: 7.4em;
+  font-weight: 800;
+  color: var(--brand-lime);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.rc-date-month {
+  font-size: 2.5em;
+  font-weight: 800;
+  color: var(--primary-foreground);
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rc-title-block {
+  position: absolute;
+  inset-inline-start: 28.5em;
+  top: 65.2em;
+  width: 70.5em;
+  height: 13.6em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.8em;
+}
+
+.rc-title {
+  font-family: var(--font-display);
+  font-size: 8.2em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Long titles: two lines at a smaller size, still inside the same zone. */
+.rc-title-long {
+  font-size: 4.6em;
+  line-height: 1.05;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  letter-spacing: -0.02em;
+}
+
+.rc-subtitle {
+  font-size: 3.1em;
+  font-weight: 600;
+  line-height: 1.15;
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-tiles {
+  position: absolute;
+  inset-inline-start: 6em;
+  top: 80em;
+  width: 94em;
+  height: 12.5em;
+  display: grid;
+  grid-template-columns: 30fr 22fr 38fr;
+  gap: 2em;
+}
+
+.rc-tile {
+  background: var(--card);
+  border-radius: 2.6em;
+  padding: 1.8em 2.2em 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-width: 0;
+}
+
+.rc-tile-label {
+  font-size: 2.3em;
+  font-weight: 800;
+  color: var(--muted-foreground);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rc-tile-value {
+  font-size: 3.1em;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-perforation {
+  position: absolute;
+  inset-inline-start: 8em;
+  top: 95.75em;
+  width: 89em;
+  height: 0.5em;
+  background: repeating-linear-gradient(90deg, var(--foreground) 0 2.2em, transparent 2.2em 4em);
+  opacity: 0.35;
+}
+
+.rc-notch-start {
+  position: absolute;
+  top: 91.4em;
+  width: 9.2em;
+  height: 9.2em;
+  border-radius: 50%;
+  background: var(--card-notch, var(--background));
+  inset-inline-start: -4.6em;
+}
+
+.rc-notch-end {
+  position: absolute;
+  top: 91.4em;
+  width: 9.2em;
+  height: 9.2em;
+  border-radius: 50%;
+  background: var(--card-notch, var(--background));
+  inset-inline-end: -4.6em;
+}
+
+.rc-qr {
+  position: absolute;
+  inset-inline-start: 5em;
+  top: 101em;
+  width: 42em;
+  height: 42em;
+  border-radius: 3.2em;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: inset 0 0 0 0.35em var(--border);
+  padding: 0.6em;
+}
+
+.rc-qr > div {
+  width: 100%;
+  height: 100%;
+}
+
+.rc-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rc-manual {
+  position: absolute;
+  inset-inline-start: 5em;
+  top: 101em;
+  width: 42em;
+  height: 42em;
+  border-radius: 3.2em;
+  overflow: hidden;
+  background: var(--brand-sky);
+  padding: 3.4em 3.4em 3em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rc-manual-title {
+  font-size: 2.6em;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.rc-manual-number {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+.rc-manual-number > span:first-child {
+  font-size: 2.4em;
+  font-weight: 700;
+}
+
+.rc-manual-number > span:last-child {
+  font-family: var(--font-display);
+  font-size: 6.6em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-manual-hint {
+  font-size: 2.3em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rc-ended {
+  position: absolute;
+  inset-inline-start: 5em;
+  top: 101em;
+  width: 42em;
+  height: 42em;
+  border-radius: 3.2em;
+  overflow: hidden;
+  background: var(--brand-lime);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2em;
+  padding: 3em;
+  text-align: center;
+}
+
+.rc-ended .rc-mascot {
+  width: 18em;
+}
+
+.rc-ended > span:last-child {
+  font-size: 2.6em;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.rc-cancelled-box {
+  position: absolute;
+  inset-inline-start: 5em;
+  top: 101em;
+  width: 42em;
+  height: 42em;
+  border-radius: 3.2em;
+  overflow: hidden;
+  background: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2em;
+  padding: 3em;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.rc-cancelled-box svg {
+  width: 9em;
+  height: 9em;
+}
+
+.rc-cancelled-box > span {
+  font-size: 2.6em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rc-person {
+  position: absolute;
+  inset-inline-start: 51em;
+  top: 103em;
+  width: 49em;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6em;
+}
+
+.rc-person-label {
+  font-size: 2.3em;
+  font-weight: 800;
+  color: var(--muted-foreground);
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rc-person-name {
+  font-family: var(--font-display);
+  font-size: 6.2em;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rc-person-name > span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-person-line {
+  font-size: 2.7em;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-reference {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4em;
+  padding: 1.1em 2.4em;
+  background: var(--muted);
+  border-radius: 1.8em;
+}
+
+.rc-reference > span:first-child {
+  font-size: 2.4em;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  line-height: 1.15;
+}
+
+.rc-reference > span:last-child {
+  font-family: var(--font-display);
+  font-size: 3.4em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-personal {
+  position: absolute;
+  inset-inline-start: 51em;
+  top: 137.4em;
+  width: 38em;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  color: var(--muted-foreground);
+}
+
+.rc-personal svg {
+  flex-shrink: 0;
+  width: 2.6em;
+  height: 2.6em;
+}
+
+.rc-personal > span {
+  font-size: 2.3em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.rc-stub-mascot {
+  position: absolute;
+  inset-inline-start: 91em;
+  top: 128em;
+  width: 11.5em;
+}
+
+.rc-mascot {
+  display: block;
+}
+
+/* Cancelled: greyed out with a red band across the cover; nothing to scan. */
+.rc-cancelled .rc-top,
+.rc-cancelled .rc-person,
+.rc-cancelled .rc-stub-mascot,
+.rc-cancelled .rc-personal {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.rc-band {
+  position: absolute;
+  inset-inline-start: -4em;
+  top: 47em;
+  width: 113em;
+  height: 15em;
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-10deg);
+  box-shadow: 0 0.6em 1.6em rgb(24 24 27 / 0.25);
+}
+
+.rc-band > span {
+  font-family: var(--font-display);
+  font-size: 7em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Ended: the top fades a little; the stub thanks the participant. */
+.rc-ended-card .rc-cover {
+  filter: saturate(0.4);
+}
+
+@media print {
+  .rc-frame {
+    width: 105mm;
+  }
+
+  .rc-card {
+    width: 105mm;
+    font-size: 1mm;
+    filter: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

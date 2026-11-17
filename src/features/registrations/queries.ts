@@ -31,7 +31,11 @@ export async function getOwnRegistration(eventId: string) {
   if (!actor.ok) return null;
   const { db } = await import("@/db");
   const [row] = await db
-    .select({ id: registrations.id, createdAt: registrations.createdAt })
+    .select({
+      id: registrations.id,
+      createdAt: registrations.createdAt,
+      cardToken: registrations.cardToken,
+    })
     .from(registrations)
     .where(
       and(

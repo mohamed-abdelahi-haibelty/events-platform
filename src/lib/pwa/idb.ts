@@ -7,12 +7,30 @@ import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from "idb";
  * user and is deleted on sign-out (`clearOfflineData`).
  */
 export const OFFLINE_DB_NAME = "hec-offline";
-export const OFFLINE_DB_VERSION = 1;
+export const OFFLINE_DB_VERSION = 2;
 
-export type OfflineSchema = DBSchema;
+/** A registration card kept on the device ("My cards" without a network). */
+export type OfflineCard = {
+  cardToken: string;
+  /** The card page address, as saved in the worker's user cache. */
+  path: string;
+  title: string;
+  /** ISO instants and the event's time zone, for display only. */
+  startsAt: string;
+  timeZone: string;
+  status: "confirmed" | "cancelled";
+  /** When the card page was last saved for offline use; null until it is. */
+  savedAt: string | null;
+};
+
+export interface OfflineSchema extends DBSchema {
+  cards: { key: string; value: OfflineCard };
+}
 
 type StoreDefinition = { keyPath: string; indexes?: Record<string, string> };
-export const OFFLINE_STORES: Record<string, StoreDefinition> = {};
+export const OFFLINE_STORES: Record<string, StoreDefinition> = {
+  cards: { keyPath: "cardToken" },
+};
 
 export function openOfflineDb(): Promise<IDBPDatabase<OfflineSchema>> {
   return openDB<OfflineSchema>(OFFLINE_DB_NAME, OFFLINE_DB_VERSION, {

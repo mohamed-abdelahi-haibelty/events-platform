@@ -93,8 +93,11 @@ export default async function RegistrationPage({
     questions,
     now,
   });
-  // The card page comes with the card; until then, the registrations page.
-  if (screen.kind === "registered") redirect({ locale, href: "/registrations" });
+  if (screen.kind === "registered" && existing)
+    redirect({
+      locale,
+      href: { pathname: "/cards/[cardToken]", params: { cardToken: existing.cardToken } },
+    });
 
   const format = getAppFormatter({ locale, timeZone: event.timezone });
   const placesLeft = count === null ? null : placesLeftHint(event.capacity, count);
@@ -238,6 +241,7 @@ export default async function RegistrationPage({
           success={
             <RegistrationSuccess
               eventTitle={event.translation.title}
+              cardToken={existing?.cardToken ?? null}
               icsHref={`/api/events/${encodeURIComponent(slug)}/ics?locale=${locale}`}
               whatsappHref={shareTargets(event.translation.title, canonical).whatsapp}
             />
