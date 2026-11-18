@@ -899,3 +899,21 @@ Choices that follow from the platform:
 - The browser suite stands in for the push service only (automated Chromium has none)
   and runs those journeys on Playwright's full Chromium build: its headless shell
   refuses the notification permission.
+
+## Registrant exports: own xlsx writer, audit first, a row cap (2026-11-18)
+
+- Excel files are written by a small streamed writer (`lib/spreadsheet.ts`) on
+  `fflate` 0.8.3 (zip, no dependencies, server only) rather than a spreadsheet library:
+  the maintained ones either build the whole workbook in memory or bring large
+  dependency trees. Cells are inline strings; formula-like text gets the quote-prefix
+  style, so it shows as typed and the file holds no formulas.
+- CSV is comma separated with a UTF-8 BOM (Arabic reads correctly in Excel). Excel with
+  a French regional setting may expect semicolons; the `.xlsx` export is the one meant
+  for Excel.
+- The audit row is committed in its own transaction before the stream starts: the
+  rule is "written before the first byte, a failed log aborts". The row count is the
+  count at that moment, and the stream stops at that number.
+- One export holds at most 20,000 rows (`REGISTRANTS.exportMaxRows`); beyond it the
+  organizer narrows the filters. The dialog shows the matching count first.
+- The live list uses `router.refresh()` (focus, and a 30 s poll while visible in the
+  active window), so the server renders the same projection as on first load.

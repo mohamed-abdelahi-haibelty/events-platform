@@ -246,6 +246,49 @@ calendar day (D-1) before the event's first day, counted in the event's time zon
   reminders in the cancelling transaction (`dropQueuedReminders`,
   `src/lib/email/reminder-cleanup.ts`). Sent reminders stay as history.
 
+## Registrant list and export (Built)
+
+Organizer pages: `/organizer/events/[id]/overview` (the event's dashboard: confirmed,
+days until the event, cancellations, places left; shortcuts to registrants, questions
+and sharing, with options and attendance check marked "coming soon") and
+`/organizer/events/[id]/registrants`. The editor links to the dashboard once the event
+has been published.
+
+- **Projection** (`registrants.ts`): every read selects `shared_profile`, `answers`,
+  status, source and dates, and joins only `cities` (for the snapshot's city name),
+  never `user`. A profile field the event did not ask for cannot appear, and profile
+  edits never change what the organizer sees. Access is `requireEventAccess(id,
+"manage")` on an event that belongs to an organizer (`authorizeRegistrants`): another
+  organizer, a participant, an administrator or an anonymous caller gets nothing, and
+  the platform's own added events have no registrant owner.
+- **List**: newest first, keyset on `(created_at, id)` (index
+  `registrations_event_created_idx`), 50 per page (`REGISTRANTS` in `src/lib/config.ts`).
+  Filters live in the address (`status`, `source`, `from`/`to` as calendar days in the
+  event's time zone, `question` + `option` for a choice answer, `q` for name or phone
+  through the trigram index `registrations_search_idx`). Columns: name, date, status,
+  source, attendance (placeholder until check-in), one per shared profile field and one
+  per question; an archived question keeps its column while someone answered it
+  (`lib/registrants.ts`). Phones: cards; from `md` up: a table with a column chooser. A
+  row opens a sheet with the answers, the consent time and the policy version.
+- **Live**: the list refreshes when the tab regains focus, and polls every 30 s while
+  the tab is visible and the event is in its active window (registration opening, else
+  publication, to the end of the event). New rows are highlighted and announced. No
+  websockets.
+- **Export**: `GET /api/organizer/events/[id]/registrants/export?format=xlsx|csv&locale=…`
+  plus the list's filters. Order: authorize, count (more than 20,000 rows is refused with
+  `EXPORT_TOO_LARGE`), commit the `registrants.exported` audit row (actor, event, format,
+  count, filters; a search is recorded only as `search: true`), then stream. If the audit
+  write fails the request fails and no byte is sent. Rows are read 500 at a time in
+  registration order and capped at the counted number. Headers are localised; dates are
+  `YYYY-MM-DD HH:mm` in the event's time zone. The file name is `<slug>-<date>.<ext>`.
+- **Files** (`lib/spreadsheet.ts`, loaded only by an export): xlsx is a small streamed
+  writer on `fflate` (inline strings, frozen header, right-to-left sheet in Arabic); CSV
+  is UTF-8 with a BOM, comma separated, CRLF. Formula injection: a cell starting with
+  `=`, `+`, `-`, `@`, tab or carriage return gets Excel's quote-prefix style in xlsx (the
+  text is unchanged and the file has no formulas) and a leading apostrophe in CSV.
+- **Analytics**: `registrants_viewed` and `registrants_exported` (format and a row-count
+  bucket only).
+
 ## Tests
 
 - Unit: `snapshot.test.ts`, `eligibility.test.ts`, `card-token.test.ts`.
@@ -282,7 +325,18 @@ calendar day (D-1) before the event's first day, counted in the event's time zon
   questions → confirmation (stored snapshot = shown list); returning participant, no
   questions, one tap; the last place taken by two people at once; Arabic at 360 px.
 
+- Registrant list and export: `src/features/registrations/lib/registrants.test.ts` and
+  `lib/spreadsheet.test.ts` (filters, columns with archived questions, cells, escaping,
+  valid xlsx); `tests/integration/registrants.test.ts` (no field outside the snapshot in
+  the list, CSV or xlsx; snapshot after a profile edit; refusals; one audit row with the
+  count; failed audit → no file; filters, search, pagination; 5,000 rows streamed within
+  time and memory bounds); browser `tests/e2e/registrants.spec.ts` (refresh, detail,
+  filters, search, export and its audit row, Arabic at 360 px).
+
 ## For later work
+
+- Check-in (attendance) replaces the "Not checked in" placeholder column of the
+  registrant list and export.
 
 - Walk-ins must take the event lock and the same conditional counter update.
 - Once check-ins exist, cancelling must be refused for a checked-in registration (service
