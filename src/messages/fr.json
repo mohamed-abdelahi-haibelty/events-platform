@@ -372,6 +372,20 @@
       "body": "Vous n’avez rien à faire : votre inscription est close et votre carte n’est plus valable.",
       "action": "Voir d’autres événements",
       "reason": "Vous recevez cet email parce que vous étiez inscrit·e à {title}."
+    },
+    "reminder": {
+      "label": "Rappel",
+      "subject": "Rappel : {title}, {date} à {time}",
+      "preview": "{date} à {time}. Votre carte pour « {title} » est prête.",
+      "introSoon": "« {title} » approche. Voici l’essentiel pour être au rendez-vous.",
+      "introTomorrow": "« {title} », c’est très bientôt. Ouvrez votre carte une fois pour l’avoir même sans réseau.",
+      "labelSuffix": " :",
+      "map": "Voir le plan",
+      "openCard": "Ouvrir ma carte",
+      "calendar": "Ajouter à l’agenda",
+      "turnOffHint": "Vous ne souhaitez plus recevoir de rappels ?",
+      "turnOff": "Désactiver les rappels",
+      "reason": "Vous recevez ce rappel car vous êtes inscrit·e à « {title} » sur {appName}."
     }
   },
   "auth": {
@@ -1630,5 +1644,26 @@
     "back": "Retour à mes inscriptions",
     "notAllowed": "Cette inscription ne peut plus être annulée : l’événement est terminé ou annulé.",
     "already": "Cette inscription est déjà annulée."
+  },
+  "remindersOff": {
+    "pageTitle": "Rappels par email",
+    "done": {
+      "title": "Rappels désactivés",
+      "body": "Vous ne recevrez plus de rappels avant vos événements. Vos inscriptions et vos cartes ne changent pas."
+    },
+    "used": {
+      "title": "Lien déjà utilisé",
+      "body": "Ce lien a déjà servi. Vous pouvez gérer vos rappels à tout moment dans votre compte."
+    },
+    "invalid": {
+      "title": "Lien non valable",
+      "body": "Ce lien a expiré ou n’est pas valable. Vous pouvez gérer vos rappels dans votre compte."
+    },
+    "account": "Gérer mes rappels",
+    "events": "Voir les événements",
+    "limited": {
+      "title": "Trop de tentatives",
+      "body": "Réessayez dans une heure, ou gérez vos rappels dans votre compte."
+    }
   }
 }

@@ -3,7 +3,7 @@ import "server-only";
 import { and, count, eq, inArray, lt, min, ne } from "drizzle-orm";
 
 import { db } from "@/db";
-import { emailDailyUsage, emailOutbox } from "@/db/schema/email";
+import { emailDailyUsage, emailLinkUses, emailOutbox } from "@/db/schema/email";
 import { hasTestMailbox, testMailbox } from "@/db/test-support/test-mailbox";
 
 import { EMAIL } from "../config";
@@ -12,11 +12,17 @@ import { getSentToday, usageDay } from "./usage";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type EmailPurgeSummary = { outbox: number; usage: number; testMailbox: number };
+export type EmailPurgeSummary = {
+  outbox: number;
+  usage: number;
+  testMailbox: number;
+  linkUses: number;
+};
 
 /**
  * Deletes finished outbox rows (sent, failed, suppressed) and usage days older than the
- * retention period, and old captured test email. Each delete is bounded.
+ * retention period, records of used email links past their expiry, and old captured
+ * test email. Each delete is bounded.
  */
 export async function purgeEmail(now: Date = new Date()): Promise<EmailPurgeSummary> {
   const cutoff = new Date(now.getTime() - EMAIL.retentionDays * DAY_MS);
@@ -33,6 +39,15 @@ export async function purgeEmail(now: Date = new Date()): Promise<EmailPurgeSumm
     .delete(emailDailyUsage)
     .where(lt(emailDailyUsage.day, usageDay(cutoff)))
     .returning({ day: emailDailyUsage.day });
+  const expiredLinks = db
+    .select({ nonce: emailLinkUses.nonce })
+    .from(emailLinkUses)
+    .where(lt(emailLinkUses.expiresAt, now))
+    .limit(EMAIL.purgeBatchSize);
+  const linkUses = await db
+    .delete(emailLinkUses)
+    .where(inArray(emailLinkUses.nonce, expiredLinks))
+    .returning({ nonce: emailLinkUses.nonce });
 
   let testMailboxCount = 0;
   if (hasTestMailbox(serverEnv.APP_ENV)) {
@@ -48,7 +63,12 @@ export async function purgeEmail(now: Date = new Date()): Promise<EmailPurgeSumm
       .returning({ id: testMailbox.id });
     testMailboxCount = deleted.length;
   }
-  return { outbox: outbox.length, usage: usage.length, testMailbox: testMailboxCount };
+  return {
+    outbox: outbox.length,
+    usage: usage.length,
+    testMailbox: testMailboxCount,
+    linkUses: linkUses.length,
+  };
 }
 
 export type EmailStats = {

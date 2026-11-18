@@ -26,6 +26,7 @@ import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/que
 import { localizedName } from "@/features/taxonomy/lib/names";
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
+import { mapsUrl } from "@/features/events/lib/maps-url";
 import { Link, type Href } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -82,20 +83,6 @@ function InfoTile({
       <div className="font-display text-sm leading-tight font-extrabold">{children}</div>
     </Card>
   );
-}
-
-/** Address search on the reader's maps app; no map is embedded. */
-function mapsUrl(event: PublicEvent, city: string | undefined) {
-  const url = new URL("https://www.google.com/maps/search/");
-  url.searchParams.set("api", "1");
-  const place = [event.venueName, event.venueAddress, city].filter(Boolean).join(", ");
-  url.searchParams.set(
-    "query",
-    event.latitude !== null && event.longitude !== null
-      ? `${event.latitude},${event.longitude}`
-      : place,
-  );
-  return place || event.latitude !== null ? url.toString() : null;
 }
 
 /**

@@ -59,6 +59,11 @@ export const routing = defineRouting({
     "/offline": { fr: "/hors-connexion", ar: "/offline", en: "/offline" },
     "/contact": "/contact",
     "/privacy": { fr: "/confidentialite", ar: "/privacy", en: "/privacy" },
+    "/reminders/off/[status]": {
+      fr: "/rappels/desactivation/[status]",
+      ar: "/reminders/off/[status]",
+      en: "/reminders/off/[status]",
+    },
     "/terms": { fr: "/conditions", ar: "/terms", en: "/terms" },
     "/registrations": { fr: "/inscriptions", ar: "/registrations", en: "/registrations" },
     "/registrations/cancel/[cardToken]": {

@@ -1,8 +1,8 @@
 # Email
 
-Status: **Built** (infrastructure and the sign-in code template). Feature emails
-(reminders and further workflow notices) are **Planned**; each feature adds its
-own template.
+Status: **Built**: the infrastructure, the sign-in code, the organizer and moderation
+notices, the registration card and cancellation emails, and event reminders. Each
+feature adds its own template.
 
 Email is sent through [Resend](https://resend.com) and written with
 [React Email](https://react.email). Sending never blocks or fails a user's action, stays
@@ -162,6 +162,11 @@ lowest priority, `bulk`: `notifyEventCancelled` queues the first
 `EVENT_CANCELLATION.requestBatch` (200) in the cancelling transaction and the daily step
 `event-cancelled-notices` queues the rest (`cronBatch` 1000 per run) until the event's
 end; the outbox sends them as the daily budget allows, across days if needed.
+`reminder` (D-3 or D-1: event, full date, time, venue with a maps link, card button,
+add-to-calendar and a one-click "turn off reminders" link) is queued by the daily step
+`reminders` with `reminder` priority and dedupe key `reminder:<d3|d1>:<registrationId>`;
+it states the date rather than "tomorrow" because a busy outbox may deliver it later (see
+[registrations](registrations.md#reminders-built)).
 
 ### Adding a template
 
@@ -176,18 +181,20 @@ end; the outbox sends them as the daily budget allows, across days if needed.
 ## Daily cron
 
 `GET /api/cron/daily` (`src/app/api/cron/daily/route.ts`) is scheduled once a day at
-03:00 UTC in `vercel.json` (Hobby runs it within that hour; cron runs on production
+07:00 UTC in `vercel.json` (Hobby runs it within that hour; cron runs on production
 deployments only). Vercel sends `Authorization: Bearer <CRON_SECRET>`; anything else
 gets 401 `UNAUTHENTICATED`, and without a configured secret every call is refused.
 
 The job runs the steps in `src/lib/cron/daily.ts` in order:
 
-| Step                            | Does                                                                                                              |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `organizer-documents-retention` | Deletes documents of organizers rejected more than 90 days ago (see [admin](admin.md#private-documents))          |
-| `admin-summary`                 | Queues the daily admin summary when a queue has work (see [admin](admin.md#queues-and-the-daily-summary))         |
-| `email-outbox`                  | `drainOutbox({ limit: 100 })`                                                                                     |
-| `email-purge`                   | Deletes finished outbox rows and usage days older than 30 days, and test mail older than 2 days (bounded batches) |
+| Step                            | Does                                                                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `organizer-documents-retention` | Deletes documents of organizers rejected more than 90 days ago (see [admin](admin.md#private-documents))                                        |
+| `admin-summary`                 | Queues the daily admin summary when a queue has work (see [admin](admin.md#queues-and-the-daily-summary))                                       |
+| `event-cancelled-notices`       | Queues the `event-cancelled` emails the cancelling request did not reach                                                                        |
+| `reminders`                     | Drops reminders that no longer apply, then queues due D-3/D-1 reminders (see [registrations](registrations.md#reminders-built))                 |
+| `email-outbox`                  | `drainOutbox({ limit: 100 })`                                                                                                                   |
+| `email-purge`                   | Deletes finished outbox rows and usage days older than 30 days, used email links past expiry, and test mail older than 2 days (bounded batches) |
 
 Each step is isolated: a failing step is reported to Sentry and the next still runs; the
 response is 500 if any step failed. One `cron_run_completed` log line summarises the run

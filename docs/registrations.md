@@ -207,6 +207,45 @@ queues one `event-cancelled` email per confirmed registrant in the same transact
 (bounded batch; the daily job continues). Registrations stay confirmed; cards show
 `event_cancelled` and no QR.
 
+## Reminders (Built)
+
+Confirmed registrants receive a `reminder` email three calendar days (D-3) and one
+calendar day (D-1) before the event's first day, counted in the event's time zone.
+
+- Rule: `dueReminders(event, now)` in `lib/reminders.ts` (pure). Each kind stays due one
+  more day (`REMINDERS.catchUpDays`) so a missed daily run still sends it; the D-3 window
+  (days 3–2) closes before D-1 opens (days 1–0), so D-3 never follows D-1. Nothing is
+  due for an event that is not published or has started; a multi-day event is reminded
+  before its first day only.
+- Daily step `reminders` (`enqueueReminders` in `reminders.ts`): first deletes queued
+  reminders that no longer apply (registration cancelled, event not published or already
+  started, reminders turned off), then looks at published events starting within
+  `lookaheadDays` (4) and, for each due kind, reads confirmed registrations whose user has
+  reminders on, in keyset batches (`batchSize` 500, at most `maxPerRun` 20,000 rows per
+  run). Rows already queued are excluded by the query, so a later run continues where a
+  capped run stopped and a second run the same day queues nothing. Walk-ins without an
+  account have no email and are skipped. Each email carries everything it shows (title
+  in the registrant's language, venue, maps link, card and calendar URLs, a fresh
+  opt-out link). It logs `reminders_enqueued` (events, enqueued, skipped opt-outs,
+  dropped, duration) besides the cron run line.
+- Timing: the cron runs at 07:00 UTC (07:00 in Nouakchott, no daylight saving) and the
+  outbox drain follows in the same run, so D-1 reminders arrive in the morning. On the
+  free Resend plan (100 a day, 30 kept for codes), reminders have the lowest priority but
+  one: a large event's reminders are spread over the day's opportunistic sends and the
+  next runs; the admin overview's outbox numbers show the backlog, and reminders still
+  queued when the event starts are dropped rather than sent late.
+- Turning reminders off: the account switch (`/profile/preferences`) or the email's link
+  `GET /api/reminders/off?token=…` (no login). The token is HMAC-signed with
+  `BETTER_AUTH_SECRET` for one user (`lib/reminder-opt-out.ts`), expires after 60 days and
+  works once (its nonce is recorded in `email_link_uses`, purged after expiry). Both set
+  `reminders_enabled = false` and delete that user's queued reminders in the same
+  transaction. The route is rate-limited per IP (30/hour) and redirects (303, no-store) to
+  a static page per outcome: `/reminders/off/[status]` (fr `/rappels/desactivation/…`),
+  `done`, `used`, `invalid` or `limited`.
+- Cancelling a registration or an event (`notifyEventCancelled`) deletes its queued
+  reminders in the cancelling transaction (`dropQueuedReminders`,
+  `src/lib/email/reminder-cleanup.ts`). Sent reminders stay as history.
+
 ## Tests
 
 - Unit: `snapshot.test.ts`, `eligibility.test.ts`, `card-token.test.ts`.
@@ -231,6 +270,14 @@ queues one `event-cancelled` email per confirmed registrant in the same transact
   released → card cancelled → register again with a new card (capacity 1); cancel from
   the card page; the email link needs sign-in and only works for the owner; Arabic past
   tab, attendance and a cancelled event's card at 360 px.
+- Reminders: unit `lib/reminders.test.ts` (exact D-3/D-1 by calendar day, around
+  midnight in two zones, event today, multi-day, catch-up, nothing after the start or for
+  cancelled events) and `lib/reminder-opt-out.test.ts`; integration
+  `tests/integration/reminders.test.ts` (one D-3 and one D-1 however often the job runs,
+  opt-outs, cancellations and walk-ins get nothing, cancelling removes queued reminders,
+  the stale sweep, the link works once for its own user and cannot be forged, 2,000
+  registrations in bounded batches continued by the next run) and the preferences case
+  in `tests/integration/profile.test.ts`; browser `tests/e2e/reminders.spec.ts`.
 - Browser `tests/e2e/registration.spec.ts` (two engines): sign-up → profile → MauriSup
   questions → confirmation (stored snapshot = shown list); returning participant, no
   questions, one tap; the last place taken by two people at once; Arabic at 360 px.

@@ -20,6 +20,7 @@ import { organizerApprovedTemplate } from "./organizer-approved";
 import { organizerRejectedTemplate } from "./organizer-rejected";
 import { registrationCancelledTemplate } from "./registration-cancelled";
 import { registrationCardTemplate } from "./registration-card";
+import { reminderTemplate } from "./reminder";
 import { verificationCodeTemplate } from "./verification-code";
 
 export { absoluteUrl };
@@ -39,6 +40,7 @@ export const EMAIL_TEMPLATES = {
   "registration-card": registrationCardTemplate,
   "registration-cancelled": registrationCancelledTemplate,
   "event-cancelled": eventCancelledTemplate,
+  reminder: reminderTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

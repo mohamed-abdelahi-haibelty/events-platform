@@ -12,7 +12,7 @@
 | i18n           | next-intl                                       | fr (default), ar (RTL), en; locale-prefixed routes                  | Built   |
 | Database       | Neon Postgres + Drizzle ORM                     | All relational data                                                 | Built   |
 | Auth           | Better Auth 1.7.22 (Drizzle adapter)            | Email-code sign-in, sessions, roles, suspension                     | Built   |
-| Email          | Resend + React Email                            | Codes, cards and workflow notices; reminders planned                | Built   |
+| Email          | Resend + React Email                            | Codes, cards, workflow notices and event reminders                  | Built   |
 | Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                | Built   |
 | PWA            | Serwist + Web App Manifest                      | Installability and offline cards; scanner planned                   | Built   |
 | Client storage | IndexedDB (`idb`)                               | Offline card list; scanner data and check-in queue planned          | Built   |

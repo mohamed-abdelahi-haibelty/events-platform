@@ -1,7 +1,13 @@
+import { randomBytes } from "node:crypto";
+
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 import { createTestDatabase } from "../helpers/db";
+import { createEvent } from "../helpers/factories";
 import { user } from "@/db/schema/auth";
+import { emailOutbox } from "@/db/schema/email";
+import { registrations } from "@/db/schema/registrations";
+import { PRIVACY_POLICY_VERSION } from "@/lib/config";
 import { cities, domains } from "@/db/schema/taxonomy";
 import { userInterests } from "@/db/schema/user-interests";
 import { v7 } from "uuid";
@@ -187,6 +193,43 @@ test("preferences update only the caller and profile edits preserve the saved la
   expect(
     await actions.savePreferencesAction({ locale: "fr", remindersEnabled: true }, "fr"),
   ).toMatchObject({ ok: false, error: { code: "UNAUTHENTICATED" } });
+});
+
+test("turning reminders off removes the caller's queued reminders only", async () => {
+  const event = await createEvent(database.db, { status: "published" });
+  const keys: string[] = [];
+  for (const userId of [actor.userId, otherId]) {
+    const id = v7();
+    await database.db.insert(registrations).values({
+      id,
+      eventId: event.id,
+      userId,
+      sharedProfile: { first_name: "Prénom", last_name: "Nom" },
+      consentPolicyVersion: PRIVACY_POLICY_VERSION,
+      consentedAt: new Date(),
+      cardToken: randomBytes(16).toString("base64url"),
+      qrNonce: randomBytes(12).toString("base64url"),
+    });
+    keys.push(`reminder:d3:${id}`);
+  }
+  await database.db.insert(emailOutbox).values(
+    keys.map((dedupeKey) => ({
+      toAddress: "fixture@example.test",
+      template: "reminder",
+      payload: {},
+      locale: "fr",
+      priority: 3,
+      dedupeKey,
+    })),
+  );
+  await actions.savePreferencesAction({ locale: "fr", remindersEnabled: true }, "fr");
+  expect(await database.db.select().from(emailOutbox)).toHaveLength(2);
+  await actions.savePreferencesAction({ locale: "fr", remindersEnabled: false }, "fr");
+  expect(
+    (await database.db.select({ key: emailOutbox.dedupeKey }).from(emailOutbox)).map(
+      (row) => row.key,
+    ),
+  ).toEqual([keys[1]]);
 });
 
 test("a failed insert rolls back the deleted interests", async () => {
