@@ -81,7 +81,7 @@ export async function NextEvent({
   return (
     <section
       aria-labelledby="next-event"
-      className="flex items-center gap-4 rounded-lg bg-brand-lime p-4.5"
+      className="flex flex-col items-stretch gap-3 rounded-lg bg-brand-lime p-4.5 sm:flex-row sm:items-center sm:gap-4"
       data-testid="next-event"
     >
       <div className="min-w-0 flex-1">
@@ -95,7 +95,7 @@ export async function NextEvent({
       </div>
       <a
         href={cardPath(locale, item.cardToken)}
-        className={buttonVariants({ size: "md", className: "shrink-0" })}
+        className={buttonVariants({ size: "md", className: "sm:shrink-0" })}
       >
         <QrCodeIcon aria-hidden />
         {t("actions.card")}
@@ -169,11 +169,11 @@ async function MyEventItem({
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {/* A full page load, so the worker can answer it from the saved card offline. */}
         <a
           href={cardPath(locale, item.cardToken)}
-          className={buttonVariants({ size: "md", className: "flex-1 sm:flex-none" })}
+          className={buttonVariants({ size: "md", className: "col-span-2 sm:col-span-1" })}
         >
           <QrCodeIcon aria-hidden />
           {t("actions.card")}

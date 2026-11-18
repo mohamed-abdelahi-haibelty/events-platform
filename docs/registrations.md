@@ -78,13 +78,16 @@ choice may arrive comma-joined.
 
 ## Cancelling (Built)
 
-`cancelRegistration(db, { userId, registrationId, now })`: the participant's own
-registration only (`NOT_FOUND` otherwise). It locks the event, moves `confirmed` →
+`cancelRegistration(db, { userId, registrationId | cardToken, now })`: the participant's
+own registration only, named by id or card token (`NOT_FOUND` otherwise, nothing changes). It locks the event, moves `confirmed` →
 `cancelled` with `cancelled_at`, and releases one place with a guarded decrement
 (`registered_count > 0`). Cancelling again changes nothing (`cancelled: false`); after
 the event's end it is refused (`INVALID_TRANSITION`). Tokens are not rotated: a cancelled
 registration's card shows a cancelled state and no QR; QR delivery and the future
 scanner accept only a confirmed registration. Registering again afterwards creates a new registration with new tokens.
+The same transaction queues the `registration-cancelled` email. The result also says
+whether the event takes registrations now (`registerAgain`, from `getRegistrationState`
+with the released place) and the event slug.
 
 ## Server Actions (Built)
 
@@ -95,9 +98,12 @@ In `src/features/registrations/actions.ts`, both guarded by `requireUser`:
   registration sends its email right after the response (`kickOutbox`); `emailDelayed`
   is true when today's budget for queued email is spent (`isQueuedEmailDelayed`), so the
   screen says the card is already available.
-- `cancelRegistrationAction({ registrationId }, locale)` → `{ cancelled }`.
+- `cancelRegistrationAction({ registrationId } | { cardToken }, locale)` →
+  `{ cancelled, registerAgain }`. A cancellation expires the public count at once
+  (`updateTag`, not throttled), so the released place shows to others and "Register
+  again" works right away; it also sends the email right after the response.
 
-After a change, `refreshRegisteredCount` expires the public count (`event-count:<id>`)
+After a registration, `refreshRegisteredCount` expires the public count (`event-count:<id>`)
 at most once per `REGISTRATION.countRefreshSeconds` per event: the throttle is a slot in
 `rate_limits`, shared by all instances; between refreshes the count's `minutes` cache
 lifetime bounds how stale it is.
@@ -163,6 +169,43 @@ Analytics funnel (client): `registration_started` (form shown),
 `registration_profile_completed` (profile completed from this page),
 `registration_submitted`; then the server events above.
 
+## My events (Built)
+
+`/registrations` (fr `/inscriptions`) is the participant's account home:
+
+- The next confirmed event in a lime tile ("In 4 days", "Today", "Happening now") with
+  its card one tap away.
+- Two tabs, each its own address (`?tab=past`, works without JavaScript): **Upcoming**
+  soonest first and **Past** latest first. An event stays upcoming until the end of its
+  last day in its own time zone (the instant its card turns `past`). Each tab lists the
+  newest registration per event, 20 per page (`MY_EVENTS.pageSize`), keyset on (event
+  start, registration id) with "Show more" / "Back to the start".
+- Each item: cover, title, date · city, the registration status (confirmed, "confirmed ·
+  QR card", cancelled, event cancelled), attendance once the event has started ("—"
+  until check-ins are recorded), and actions: view card, add to calendar (`.ics`) and
+  cancel while allowed (`canCancelRegistration`: confirmed, event not cancelled, not
+  ended).
+- Reads (`features/registrations/my-events.ts`): `listMyRegistrations` (one query with
+  joins), `countMyRegistrations` (one aggregate for the tab labels), `getMyEvents`
+  (authorizes, then reads the clock) and `getMyRegistrationByCard` (cancel page). All
+  private, never cached. Analytics: `my_events_viewed` with the tab only.
+- The device copy of the cards still syncs on every visit (`MyCards`, now a wrapper):
+  online the account list shows; offline the device's list replaces it. Cancelled
+  cards and cards of cancelled events are removed from the device on the next sync.
+
+Cancelling has three entry points sharing `CancelRegistration` (consequences, then the
+action) and `CancelOutcomeProvider` (the outcome with "Register again", kept above the
+page because the action re-renders it): the list, the card page (signed-in owner) and
+`/registrations/cancel/[cardToken]` (fr `/inscriptions/annuler/…`), the card email's
+link, in the `(registration)` route group: sign-in required, owner only (anyone else
+gets not found), already cancelled or no longer cancellable registrations say so.
+
+When the organizer (`cancelEventAction`) or an administrator (`decideEventAction`,
+cancel) cancels an event, `notifyEventCancelled` (`src/lib/email/event-cancelled.ts`)
+queues one `event-cancelled` email per confirmed registrant in the same transaction
+(bounded batch; the daily job continues). Registrations stay confirmed; cards show
+`event_cancelled` and no QR.
+
 ## Tests
 
 - Unit: `snapshot.test.ts`, `eligibility.test.ts`, `card-token.test.ts`.
@@ -178,6 +221,15 @@ Analytics funnel (client): `registration_started` (form shown),
   `components/registration-form.test.tsx` (exact consent list, button disabled until
   accepted, CONFLICT keeps still-valid answers, refusals, offline retry, confirmation
   kept after the re-render).
+- Unit `lib/my-events.test.ts` (search params, cancel rule, badges, countdown in the
+  event time zone); integration `tests/integration/my-events.test.ts` (only the caller's
+  registrations, time-zone split with an injected `now`, ordering and pages, one item per
+  event, event-cancelled emails exactly once, bounded batches, rendering); cancel by
+  card token and ownership in the two integration files above.
+- Browser `tests/e2e/my-events.spec.ts` (two engines): cancel from the list → place
+  released → card cancelled → register again with a new card (capacity 1); cancel from
+  the card page; the email link needs sign-in and only works for the owner; Arabic past
+  tab, attendance and a cancelled event's card at 360 px.
 - Browser `tests/e2e/registration.spec.ts` (two engines): sign-up → profile → MauriSup
   questions → confirmation (stored snapshot = shown list); returning participant, no
   questions, one tap; the last place taken by two people at once; Arabic at 360 px.
@@ -185,5 +237,6 @@ Analytics funnel (client): `registration_started` (form shown),
 ## For later work
 
 - Walk-ins must take the event lock and the same conditional counter update.
-- Once check-ins exist, cancelling must be refused for a checked-in registration.
+- Once check-ins exist, cancelling must be refused for a checked-in registration (service
+  and `canCancelRegistration`), and attendance replaces "—" in My events.
 - Account deletion releases places through `cancelRegistration`.

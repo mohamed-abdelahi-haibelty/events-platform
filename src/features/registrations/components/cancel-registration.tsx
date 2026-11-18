@@ -1,8 +1,8 @@
 "use client";
 
-import { CircleCheckIcon, QrCodeIcon, TicketIcon, BellOffIcon } from "lucide-react";
+import { BellOffIcon, CircleCheckIcon, QrCodeIcon, TicketIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition, type ReactNode } from "react";
+import { createContext, use, useState, useTransition, type ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
 import {
@@ -17,6 +17,69 @@ import { Link, useRouter } from "@/lib/i18n/navigation";
 
 import { cancelRegistrationAction } from "../actions";
 
+/** `changed`: this action cancelled it (and already re-rendered the page). */
+type Outcome = { eventSlug: string; registerAgain: boolean; changed: boolean };
+
+const OutcomeContext = createContext<(outcome: Outcome) => void>(() => undefined);
+
+const SHEET = "lg:mx-auto lg:mb-8 lg:max-w-lg lg:rounded-xl";
+
+/**
+ * Shows the outcome of a cancellation ("Register again" while the event still takes
+ * registrations). It sits above the page content: the action refreshes the page, which
+ * removes the cancel button that started it, so the outcome must not live inside it.
+ */
+export function CancelOutcomeProvider({ children }: { children: ReactNode }) {
+  const t = useTranslations("cancelRegistration");
+  const router = useRouter();
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+
+  function close() {
+    // Cancelled elsewhere meanwhile: this page may still offer cancelling, so reload it.
+    if (outcome && !outcome.changed) router.refresh();
+    setOutcome(null);
+  }
+
+  return (
+    <OutcomeContext value={setOutcome}>
+      {children}
+      <Sheet open={outcome !== null} onOpenChange={(open) => (open ? undefined : close())}>
+        <SheetContent closeLabel={t("close")} className={SHEET}>
+          {outcome ? (
+            <div className="flex flex-col gap-4" role="status" data-testid="cancel-done">
+              <CircleCheckIcon aria-hidden className="size-10 text-success" />
+              <SheetTitle className="pe-12 font-display text-h3 font-extrabold">
+                {t("doneTitle")}
+              </SheetTitle>
+              <SheetDescription className="text-body">{t("doneBody")}</SheetDescription>
+              <div className="flex flex-col gap-2">
+                {outcome.registerAgain ? (
+                  <Link
+                    href={{
+                      pathname: "/events/[slug]/register",
+                      params: { slug: outcome.eventSlug },
+                    }}
+                    className={buttonVariants({ width: "full" })}
+                  >
+                    {t("again")}
+                  </Link>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={close}
+                  className={buttonVariants({ variant: "secondary", width: "full" })}
+                >
+                  {t("close")}
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+    </OutcomeContext>
+  );
+}
+
 type Props = {
   cardToken: string;
   eventTitle: string;
@@ -26,19 +89,16 @@ type Props = {
    * `inline`: the confirmation itself (the page the email links to).
    */
   mode: "sheet" | "inline";
-  /** The trigger's visible text and its accessible name (sheet mode). */
+  /** The trigger's visible text, accessible name and style (sheet mode). */
   trigger?: { label: string; name: string; className: string };
-  /** Where "Close" leads once done (inline mode). */
-  closeHref?: "/registrations";
+  /** Where "Keep my place" leads (inline mode). */
+  keepHref?: "/registrations";
 };
 
-type Done = { registerAgain: boolean };
-
 /**
- * Cancelling a registration: the consequences, then `cancelRegistrationAction`, then the
- * outcome in place (with "Register again" while the event still takes registrations).
- * Offline, nothing is sent and the person is told why. In a sheet, the page refreshes
- * when it closes, so the list or card then shows "Cancelled".
+ * Cancelling a registration: the consequences, then `cancelRegistrationAction`. The
+ * outcome is shown by `CancelOutcomeProvider`, which must wrap the page. Offline,
+ * nothing is sent and the person is told why; a refusal is shown in place.
  */
 export function CancelRegistration({
   cardToken,
@@ -46,14 +106,13 @@ export function CancelRegistration({
   eventSlug,
   mode,
   trigger,
-  closeHref,
+  keepHref,
 }: Props) {
   const t = useTranslations("cancelRegistration");
   const locale = useLocale() as Locale;
-  const router = useRouter();
+  const showOutcome = use(OutcomeContext);
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
-  const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function confirm() {
@@ -64,65 +123,34 @@ export function CancelRegistration({
     setError(null);
     startTransition(async () => {
       const result = await cancelRegistrationAction({ cardToken }, locale);
-      if (result.ok) setDone({ registerAgain: result.data.registerAgain });
-      else setError(result.error.message);
+      if (!result.ok) {
+        setError(result.error.message);
+        return;
+      }
+      setOpen(false);
+      showOutcome({
+        eventSlug,
+        registerAgain: result.data.registerAgain,
+        changed: result.data.cancelled,
+      });
     });
   }
 
-  function onOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next && done) router.refresh();
-  }
-
-  const heading = (text: string) =>
-    mode === "sheet" ? (
-      <SheetTitle className="pe-12 font-display text-h3 font-extrabold">{text}</SheetTitle>
-    ) : (
-      <h2 className="font-display text-h3 font-extrabold">{text}</h2>
-    );
-  const description = (text: ReactNode) =>
-    mode === "sheet" ? (
-      <SheetDescription className="text-body">{text}</SheetDescription>
-    ) : (
-      <p className="text-body text-muted-foreground">{text}</p>
-    );
-
-  const body = done ? (
-    <div className="flex flex-col gap-4" role="status" data-testid="cancel-done">
-      <CircleCheckIcon aria-hidden className="size-10 text-success" />
-      {heading(t("doneTitle"))}
-      {description(t("doneBody"))}
-      <div className="flex flex-col gap-2">
-        {done.registerAgain ? (
-          <Link
-            href={{ pathname: "/events/[slug]/register", params: { slug: eventSlug } }}
-            className={buttonVariants({ width: "full" })}
-          >
-            {t("again")}
-          </Link>
-        ) : null}
-        {mode === "sheet" ? (
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className={buttonVariants({ variant: "secondary", width: "full" })}
-          >
-            {t("close")}
-          </button>
-        ) : closeHref ? (
-          <Link
-            href={closeHref}
-            className={buttonVariants({ variant: "secondary", width: "full" })}
-          >
-            {t("back")}
-          </Link>
-        ) : null}
-      </div>
-    </div>
-  ) : (
+  const inSheet = mode === "sheet";
+  const body = (
     <div className="flex flex-col gap-4">
-      {heading(t("title"))}
-      {description(t("intro", { title: eventTitle }))}
+      {inSheet ? (
+        <SheetTitle className="pe-12 font-display text-h3 font-extrabold">{t("title")}</SheetTitle>
+      ) : (
+        <h2 className="font-display text-h3 font-extrabold">{t("title")}</h2>
+      )}
+      {inSheet ? (
+        <SheetDescription className="text-body">
+          {t("intro", { title: eventTitle })}
+        </SheetDescription>
+      ) : (
+        <p className="text-body text-muted-foreground">{t("intro", { title: eventTitle })}</p>
+      )}
       <ul className="flex flex-col gap-2.5 rounded-lg bg-muted p-4 text-small font-medium">
         <li className="flex items-start gap-2.5">
           <TicketIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -152,19 +180,16 @@ export function CancelRegistration({
         >
           {pending ? t("pending") : t("confirm")}
         </button>
-        {mode === "sheet" ? (
+        {inSheet ? (
           <button
             type="button"
-            onClick={() => onOpenChange(false)}
+            onClick={() => setOpen(false)}
             className={buttonVariants({ variant: "secondary", width: "full" })}
           >
             {t("keep")}
           </button>
-        ) : closeHref ? (
-          <Link
-            href={closeHref}
-            className={buttonVariants({ variant: "secondary", width: "full" })}
-          >
+        ) : keepHref ? (
+          <Link href={keepHref} className={buttonVariants({ variant: "secondary", width: "full" })}>
             {t("keep")}
           </Link>
         ) : null}
@@ -172,18 +197,15 @@ export function CancelRegistration({
     </div>
   );
 
-  if (mode === "inline") return <section aria-live="polite">{body}</section>;
+  if (!inSheet) return <section>{body}</section>;
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={<button type="button" className={trigger?.className} aria-label={trigger?.name} />}
       >
         {trigger?.label}
       </SheetTrigger>
-      <SheetContent
-        closeLabel={t("close")}
-        className="lg:mx-auto lg:mb-8 lg:max-w-lg lg:rounded-xl"
-      >
+      <SheetContent closeLabel={t("close")} className={SHEET}>
         {body}
       </SheetContent>
     </Sheet>

@@ -221,14 +221,18 @@ export async function insertRegistration(
   eventId: string,
   name: { first: string; last: string },
   status: "confirmed" | "cancelled" = "confirmed",
+  /** The signed-in test account's email, to register that person instead of a new one. */
+  ownerEmail?: string,
 ) {
   const pool = connect();
   try {
     const db = drizzle(pool);
-    const [person] = await db
-      .insert(user)
-      .values({ id: randomUUID(), name: name.first, email: `card-${v7()}@example.test` })
-      .returning({ id: user.id });
+    const [person] = ownerEmail
+      ? await db.select({ id: user.id }).from(user).where(eq(user.email, ownerEmail)).limit(1)
+      : await db
+          .insert(user)
+          .values({ id: randomUUID(), name: name.first, email: `card-${v7()}@example.test` })
+          .returning({ id: user.id });
     if (!person) throw new Error("Person fixture was not inserted");
     const cardToken = randomBytes(16).toString("base64url");
     await db.insert(registrations).values({
@@ -244,6 +248,16 @@ export async function insertRegistration(
       createdBy: person.id,
     });
     return cardToken;
+  } finally {
+    await pool.end();
+  }
+}
+
+/** The organizer cancelled the event (status only; registrations stay confirmed). */
+export async function cancelEvent(eventId: string) {
+  const pool = connect();
+  try {
+    await drizzle(pool).update(events).set({ status: "cancelled" }).where(eq(events.id, eventId));
   } finally {
     await pool.end();
   }

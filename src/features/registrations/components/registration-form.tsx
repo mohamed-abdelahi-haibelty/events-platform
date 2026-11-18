@@ -153,7 +153,12 @@ export function RegistrationForm({
         consent: { policyVersion: accepted ? policyVersion : "", fields: consentFields },
       };
     },
-    onSuccess: (data) => setOutcome({ kind: "done", emailDelayed: data.emailDelayed }),
+    onSuccess: (data) => {
+      setOutcome({ kind: "done", emailDelayed: data.emailDelayed });
+      // The confirmation's card link comes from the page: refresh it, as the action's
+      // count refresh (throttled per event) does not always re-render it.
+      router.refresh();
+    },
   });
 
   if (outcome.kind === "done")

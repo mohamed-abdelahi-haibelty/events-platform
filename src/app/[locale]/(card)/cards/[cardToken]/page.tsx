@@ -14,7 +14,10 @@ import { CardOfflineStatus } from "@/features/cards/components/card-offline-stat
 import { CardPrintSheet } from "@/features/cards/components/card-print-sheet";
 import { RegistrationCard } from "@/features/cards/components/registration-card";
 import { getCardByToken } from "@/features/cards/queries";
-import { CancelRegistration } from "@/features/registrations/components/cancel-registration";
+import {
+  CancelOutcomeProvider,
+  CancelRegistration,
+} from "@/features/registrations/components/cancel-registration";
 import { canCancelRegistration } from "@/features/registrations/lib/my-events";
 import { getSession } from "@/lib/authz";
 import type { Locale } from "@/lib/config";
@@ -81,169 +84,173 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
 
   return (
     <CardMessagesProvider>
-      <div className={cn("print:hidden", isOwner && "hidden lg:block")}>
-        <SiteHeader />
-      </div>
-      <MainContent className="max-w-md px-4 pb-8 lg:max-w-content lg:px-8 print:m-0 print:max-w-none print:p-0">
-        {isOwner ? (
-          <>
-            <div className="flex items-center pt-3 lg:hidden print:hidden">
-              <Link href="/registrations" className={buttonVariants({ variant: "icon" })}>
-                <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
-                <span className="sr-only">{t("back")}</span>
-              </Link>
-            </div>
-            <nav aria-label={t("breadcrumb.label")} className="hidden lg:block print:hidden">
-              <ol className="flex items-center gap-2 text-small font-medium text-muted-foreground">
-                <li>
-                  <Link href="/profile" className={CRUMB}>
-                    {t("breadcrumb.account")}
-                  </Link>
-                </li>
-                <ChevronRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
-                <li>
-                  <Link href="/registrations" className={CRUMB}>
-                    {t("breadcrumb.registrations")}
-                  </Link>
-                </li>
-                <ChevronRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
-                <li aria-current="page" className="font-bold text-foreground">
-                  {event.title}
-                </li>
-              </ol>
-            </nav>
-          </>
-        ) : null}
+      <CancelOutcomeProvider>
+        <div className={cn("print:hidden", isOwner && "hidden lg:block")}>
+          <SiteHeader />
+        </div>
+        <MainContent className="max-w-md px-4 pb-8 lg:max-w-content lg:px-8 print:m-0 print:max-w-none print:p-0">
+          {isOwner ? (
+            <>
+              <div className="flex items-center pt-3 lg:hidden print:hidden">
+                <Link href="/registrations" className={buttonVariants({ variant: "icon" })}>
+                  <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+                  <span className="sr-only">{t("back")}</span>
+                </Link>
+              </div>
+              <nav aria-label={t("breadcrumb.label")} className="hidden lg:block print:hidden">
+                <ol className="flex items-center gap-2 text-small font-medium text-muted-foreground">
+                  <li>
+                    <Link href="/profile" className={CRUMB}>
+                      {t("breadcrumb.account")}
+                    </Link>
+                  </li>
+                  <ChevronRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
+                  <li>
+                    <Link href="/registrations" className={CRUMB}>
+                      {t("breadcrumb.registrations")}
+                    </Link>
+                  </li>
+                  <ChevronRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
+                  <li aria-current="page" className="font-bold text-foreground">
+                    {event.title}
+                  </li>
+                </ol>
+              </nav>
+            </>
+          ) : null}
 
-        <div className="grid items-start gap-gutter lg:grid-cols-[34.5rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-4 print:block">
-          <header className="flex flex-col gap-3 lg:col-start-2 lg:row-start-1 print:hidden">
-            {isOwner ? null : (
-              <p className="flex items-start gap-3 rounded-lg bg-brand-sky p-4 text-small font-medium lg:items-center lg:rounded-md lg:px-4 lg:py-2.5">
-                <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0 lg:mt-0" />
-                {t("linkNotice")}
-              </p>
-            )}
-            <div className={cn(!isOwner && "sr-only lg:not-sr-only")}>
-              <h1 className="font-display text-h1 font-extrabold lg:text-display">
-                {isOwner ? (
-                  <>
-                    <span className="lg:hidden">{t("title")}</span>
-                    <span className="hidden lg:inline">
-                      {t("titleFor", { title: event.title })}
-                    </span>
-                  </>
-                ) : (
-                  t("linkTitle")
-                )}
-              </h1>
-              {isOwner ? (
-                <>
-                  <p className="text-small font-medium text-muted-foreground lg:hidden">
-                    {t("subtitle", { title: event.title, date })}
-                  </p>
-                  <p className="hidden items-center gap-2 text-small text-muted-foreground lg:mt-1 lg:flex">
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-0.5 text-caption font-bold text-foreground",
-                        status === "confirmed" && "bg-brand-lime",
-                        (status === "cancelled" || status === "event_cancelled") &&
-                          "bg-destructive text-destructive-foreground",
-                        status === "past" && "bg-brand-peach",
-                      )}
-                    >
-                      {statusLabel[status]}
-                    </span>
-                    {t("registeredOn", {
-                      date: format.dateTime(card.registeredAt, "eventDayMonth"),
-                    })}
-                    {status === "confirmed" ? ` · ${t("validOn", { date })}` : null}
-                  </p>
-                </>
-              ) : (
-                <p className="text-body text-muted-foreground lg:mt-2">
-                  {card.organizer
-                    ? t("linkSubtitleWith", {
-                        title: event.title,
-                        date: dateTime,
-                        organizer: card.organizer.name,
-                      })
-                    : t("linkSubtitle", { title: event.title, date: dateTime })}
+          <div className="grid items-start gap-gutter lg:grid-cols-[34.5rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-4 print:block">
+            <header className="flex flex-col gap-3 lg:col-start-2 lg:row-start-1 print:hidden">
+              {isOwner ? null : (
+                <p className="flex items-start gap-3 rounded-lg bg-brand-sky p-4 text-small font-medium lg:items-center lg:rounded-md lg:px-4 lg:py-2.5">
+                  <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0 lg:mt-0" />
+                  {t("linkNotice")}
                 </p>
               )}
+              <div className={cn(!isOwner && "sr-only lg:not-sr-only")}>
+                <h1 className="font-display text-h1 font-extrabold lg:text-display">
+                  {isOwner ? (
+                    <>
+                      <span className="lg:hidden">{t("title")}</span>
+                      <span className="hidden lg:inline">
+                        {t("titleFor", { title: event.title })}
+                      </span>
+                    </>
+                  ) : (
+                    t("linkTitle")
+                  )}
+                </h1>
+                {isOwner ? (
+                  <>
+                    <p className="text-small font-medium text-muted-foreground lg:hidden">
+                      {t("subtitle", { title: event.title, date })}
+                    </p>
+                    <p className="hidden items-center gap-2 text-small text-muted-foreground lg:mt-1 lg:flex">
+                      <span
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-caption font-bold text-foreground",
+                          status === "confirmed" && "bg-brand-lime",
+                          (status === "cancelled" || status === "event_cancelled") &&
+                            "bg-destructive text-destructive-foreground",
+                          status === "past" && "bg-brand-peach",
+                        )}
+                      >
+                        {statusLabel[status]}
+                      </span>
+                      {t("registeredOn", {
+                        date: format.dateTime(card.registeredAt, "eventDayMonth"),
+                      })}
+                      {status === "confirmed" ? ` · ${t("validOn", { date })}` : null}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-body text-muted-foreground lg:mt-2">
+                    {card.organizer
+                      ? t("linkSubtitleWith", {
+                          title: event.title,
+                          date: dateTime,
+                          organizer: card.organizer.name,
+                        })
+                      : t("linkSubtitle", { title: event.title, date: dateTime })}
+                  </p>
+                )}
+              </div>
+            </header>
+
+            <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:rounded-xl lg:bg-card/50 lg:px-16.5 lg:py-9 print:p-0">
+              <CardPrintSheet
+                title={event.title}
+                summary={[name, dateTime, venue].filter(Boolean).join(" · ")}
+                reference={card.reference}
+              >
+                <RegistrationCard card={card} priority />
+              </CardPrintSheet>
             </div>
-          </header>
 
-          <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:rounded-xl lg:bg-card/50 lg:px-16.5 lg:py-9 print:p-0">
-            <CardPrintSheet
-              title={event.title}
-              summary={[name, dateTime, venue].filter(Boolean).join(" · ")}
-              reference={card.reference}
-            >
-              <RegistrationCard card={card} priority />
-            </CardPrintSheet>
-          </div>
-
-          <div className="flex flex-col gap-gutter lg:col-start-2 lg:row-start-2 lg:gap-4 print:hidden">
-            <CardActions
-              qr={
-                card.qrToken
-                  ? {
-                      ...qrPath(card.qrToken),
-                      name,
-                      eventLine: [
-                        event.title,
-                        format.dateTime(event.startsAt, "cardDate"),
-                        time,
-                      ].join(" · "),
-                      reference: card.reference,
-                    }
-                  : null
-              }
-              icsHref={`/api/events/${encodeURIComponent(event.slug)}/ics?locale=${locale}`}
-              imageName={`card-${card.reference}.png`}
-            />
-            <CardOfflineStatus
-              card={{
-                cardToken,
-                path,
-                title: event.title,
-                startsAt: event.startsAt.toISOString(),
-                timeZone: event.timeZone,
-                status:
-                  state === "cancelled" || state === "event_cancelled" ? "cancelled" : "confirmed",
-              }}
-              alsoSave={isOwner ? [listPath] : []}
-            />
-            {isOwner && status === "confirmed" ? (
-              <section className="hidden rounded-lg bg-brand-sky p-4.5 lg:block">
-                <h2 className="text-body font-bold">{t("door.title")}</h2>
-                <ul className="mt-2 flex flex-col gap-1.5 text-small">
-                  {doorTips.map((tip) => (
-                    <li key={tip} className="flex items-center gap-2">
-                      <CheckIcon aria-hidden className="size-4 shrink-0" />
-                      {tip}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-            {cancellable ? (
-              <CancelRegistration
-                mode="sheet"
-                cardToken={cardToken}
-                eventTitle={event.title}
-                eventSlug={event.slug}
-                trigger={{
-                  label: tCancel("link"),
-                  name: tCancel("link"),
-                  className: buttonVariants({ variant: "ghost", width: "full" }),
-                }}
+            <div className="flex flex-col gap-gutter lg:col-start-2 lg:row-start-2 lg:gap-4 print:hidden">
+              <CardActions
+                qr={
+                  card.qrToken
+                    ? {
+                        ...qrPath(card.qrToken),
+                        name,
+                        eventLine: [
+                          event.title,
+                          format.dateTime(event.startsAt, "cardDate"),
+                          time,
+                        ].join(" · "),
+                        reference: card.reference,
+                      }
+                    : null
+                }
+                icsHref={`/api/events/${encodeURIComponent(event.slug)}/ics?locale=${locale}`}
+                imageName={`card-${card.reference}.png`}
               />
-            ) : null}
-            {isOwner ? null : <CardInstallTile />}
+              <CardOfflineStatus
+                card={{
+                  cardToken,
+                  path,
+                  title: event.title,
+                  startsAt: event.startsAt.toISOString(),
+                  timeZone: event.timeZone,
+                  status:
+                    state === "cancelled" || state === "event_cancelled"
+                      ? "cancelled"
+                      : "confirmed",
+                }}
+                alsoSave={isOwner ? [listPath] : []}
+              />
+              {isOwner && status === "confirmed" ? (
+                <section className="hidden rounded-lg bg-brand-sky p-4.5 lg:block">
+                  <h2 className="text-body font-bold">{t("door.title")}</h2>
+                  <ul className="mt-2 flex flex-col gap-1.5 text-small">
+                    {doorTips.map((tip) => (
+                      <li key={tip} className="flex items-center gap-2">
+                        <CheckIcon aria-hidden className="size-4 shrink-0" />
+                        {tip}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+              {cancellable ? (
+                <CancelRegistration
+                  mode="sheet"
+                  cardToken={cardToken}
+                  eventTitle={event.title}
+                  eventSlug={event.slug}
+                  trigger={{
+                    label: tCancel("link"),
+                    name: tCancel("link"),
+                    className: buttonVariants({ variant: "ghost", width: "full" }),
+                  }}
+                />
+              ) : null}
+              {isOwner ? null : <CardInstallTile />}
+            </div>
           </div>
-        </div>
-      </MainContent>
+        </MainContent>
+      </CancelOutcomeProvider>
     </CardMessagesProvider>
   );
 }

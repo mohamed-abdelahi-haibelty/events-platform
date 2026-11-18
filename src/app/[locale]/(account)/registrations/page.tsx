@@ -13,6 +13,7 @@ import {
   MyEventsTabs,
   NextEvent,
 } from "@/features/registrations/components/my-events";
+import { CancelOutcomeProvider } from "@/features/registrations/components/cancel-registration";
 import { MyEventsTracker } from "@/features/registrations/components/my-events-tracker";
 import { parseMyEventsSearch, registrationBadge } from "@/features/registrations/lib/my-events";
 import { getMyEvents } from "@/features/registrations/my-events";
@@ -52,44 +53,46 @@ export default async function RegistrationsPage({
 
   return (
     <CardMessagesProvider>
-      <MyEventsTracker tab={scope} />
-      <MyCards
-        listPath={getPathname({ locale, href: "/registrations" })}
-        cards={cards.map((card) => ({
-          cardToken: card.cardToken,
-          path: cardPath(locale, card.cardToken),
-          title: card.title,
-          startsAt: card.startsAt.toISOString(),
-          endsAt: card.endsAt.toISOString(),
-          timeZone: card.timeZone,
-          status: card.status,
-        }))}
-      >
-        <div className="flex flex-col gap-gutter">
-          <PageHeader title={t("title")} />
-          {next ? <NextEvent item={next} locale={locale} now={data.now} /> : null}
-          <MyEventsTabs scope={scope} counts={data.counts} />
-          {data.items.length === 0 ? (
-            <EmptyState
-              message={scope === "past" ? t("empty.past") : t("empty.upcoming")}
-              action={
-                <Link href="/events" className={buttonVariants({ size: "md" })}>
-                  {t("browse")}
-                </Link>
-              }
-            />
-          ) : (
-            <MyEventsList
-              items={data.items}
-              scope={scope}
-              nextCursor={data.nextCursor}
-              isFirstPage={!cursor}
-              locale={locale}
-              now={data.now}
-            />
-          )}
-        </div>
-      </MyCards>
+      <CancelOutcomeProvider>
+        <MyEventsTracker tab={scope} />
+        <MyCards
+          listPath={getPathname({ locale, href: "/registrations" })}
+          cards={cards.map((card) => ({
+            cardToken: card.cardToken,
+            path: cardPath(locale, card.cardToken),
+            title: card.title,
+            startsAt: card.startsAt.toISOString(),
+            endsAt: card.endsAt.toISOString(),
+            timeZone: card.timeZone,
+            status: card.status,
+          }))}
+        >
+          <div className="flex flex-col gap-gutter">
+            <PageHeader title={t("title")} />
+            {next ? <NextEvent item={next} locale={locale} now={data.now} /> : null}
+            <MyEventsTabs scope={scope} counts={data.counts} />
+            {data.items.length === 0 ? (
+              <EmptyState
+                message={scope === "past" ? t("empty.past") : t("empty.upcoming")}
+                action={
+                  <Link href="/events" className={buttonVariants({ size: "md" })}>
+                    {t("browse")}
+                  </Link>
+                }
+              />
+            ) : (
+              <MyEventsList
+                items={data.items}
+                scope={scope}
+                nextCursor={data.nextCursor}
+                isFirstPage={!cursor}
+                locale={locale}
+                now={data.now}
+              />
+            )}
+          </div>
+        </MyCards>
+      </CancelOutcomeProvider>
     </CardMessagesProvider>
   );
 }

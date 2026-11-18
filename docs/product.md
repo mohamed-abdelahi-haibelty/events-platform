@@ -109,6 +109,7 @@ apps.
 | Registration questions: shared profile fields, custom questions, template     | Built   |
 | Registration engine: capacity-safe register and cancel (server side)          | Built   |
 | Registration screen: profile step, questions, consent, outcomes, offline      | Built   |
+| My events (upcoming/past), cancellation, cancelled-event notices              | Built   |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |
@@ -118,4 +119,4 @@ apps.
 
 Standard registration cards are **Built**: account and private-link access, offline
 viewing, signed QR when enabled, Arabic layout, email, image export and printing.
-Custom cards, scanner and cancellation screens remain **Planned**. See [cards](cards.md).
+Custom cards and the scanner remain **Planned**; attendance shows "—" until check-ins exist. See [cards](cards.md).

@@ -147,6 +147,8 @@ describe("RegistrationForm", () => {
     fireEvent.click(accept());
     fireEvent.click(submit());
     await screen.findByRole("heading", { name: DONE });
+    // The page is refreshed for the card's address, whatever the count refresh did.
+    expect(refresh).toHaveBeenCalledTimes(1);
     // The server now knows the registration: same component, confirmation kept.
     act(() => view.rerender(form(action, [], ["first_name", "last_name"], true)));
     expect(screen.getByRole("heading", { name: DONE })).toBeTruthy();

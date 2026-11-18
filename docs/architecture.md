@@ -193,7 +193,12 @@ supporting documents in `organizer_documents` (authenticated Cloudinary assets),
 status page in the account, and a workspace whose pages render only for an approved owner.
 The registration engine is built (no screens yet): `src/features/registrations` holds the
 `registrations` table rules, the register and cancel services (one transaction each,
-event row locked first) and their Server Actions; see [registrations](registrations.md).
+event row locked first) and their Server Actions; see [registrations](registrations.md). My events
+(`/registrations`) lists the participant's registrations in two keyset-paginated tabs
+(event time zone) and offers cancellation from the list, the card page and the card
+email's signed-in link. Cancelling an event queues one low-priority email per confirmed
+registrant: a bounded batch in the cancelling transaction, the rest by the daily step
+`event-cancelled-notices`.
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with

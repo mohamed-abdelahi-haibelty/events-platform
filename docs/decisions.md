@@ -833,3 +833,30 @@ Choices that follow from the platform:
   not). Both reload the questions and list and ask for the policy again.
 - Data for added events (no organizer account yet) is shown as going to the event's
   organizer name, else the platform.
+
+## My events and cancellation (2026-11-18)
+
+- My events is the account home (the "Inscriptions" tab): the "next event" tile sits at
+  its top rather than on a separate page.
+- One item per event: after cancelling and registering again, the list shows the newest
+  registration only; the old card link still shows "Cancelled".
+- Upcoming/past split at the end of the event's last day in its time zone, the same
+  instant the card turns `past`, so a late evening stays "upcoming" with a valid card.
+  Cancelling stays refused after `ends_at` (unchanged rule).
+- A cancellation expires the public count immediately (not throttled like
+  registrations): otherwise "Register again" right after cancelling showed the event as
+  full. Cancellations are bounded by the per-user registration limit.
+- The registration form refreshes the page after a successful registration: the
+  confirmation's card link comes from the page, and the throttled count refresh did not
+  always re-render it (re-registering within a minute linked to the list).
+- The cancel outcome lives in a page-level provider: the action re-renders the page,
+  which removes the cancel button that opened the sheet.
+- The card email's cancel link opens a signed-in page in the focused registration layout
+  (a dynamic route cannot use the account layout's URL-reading navigation outside
+  Suspense). Older queued card emails keep linking to the card.
+- Event cancelled: registrations stay confirmed (cards show "Event cancelled"); emails
+  use a new lowest priority `bulk`, 200 queued by the cancelling request and the rest by
+  the daily job (1000 per run) until the event's end, so no request loops over every
+  registrant. Outbox ids are generated in the application, so the batch is a bounded
+  select followed by one insert.
+- The refusal after a check-in waits for check-ins (no table yet).
