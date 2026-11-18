@@ -212,6 +212,20 @@ export const EVENT_CANCELLATION = {
   cronBatch: 1000,
 } as const;
 
+/** Reminder emails before an event (D-3 and D-1), queued by the daily job. */
+export const REMINDERS = {
+  /** Days a reminder stays due after its own day, so a missed daily run catches up. */
+  catchUpDays: 1,
+  /** Registrations read per query by the daily job (keyset batches). */
+  batchSize: 500,
+  /** Registrations read per daily run, across all events; the rest waits for the next run. */
+  maxPerRun: 20_000,
+  /** How far ahead the daily job looks for events (D-3 in any time zone). */
+  lookaheadDays: 4,
+  /** Lifetime of the "turn off reminders" link in the email. */
+  optOutLinkDays: 60,
+} as const;
+
 /** The participant's "My events" tabs. */
 export const MY_EVENTS = {
   /** Registrations per page (keyset pagination). */
