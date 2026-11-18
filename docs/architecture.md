@@ -202,7 +202,9 @@ event row locked first) and their Server Actions; see [registrations](registrati
 (event time zone) and offers cancellation from the list, the card page and the card
 email's signed-in link. Cancelling an event queues one low-priority email per confirmed
 registrant: a bounded batch in the cancelling transaction, the rest by the daily step
-`event-cancelled-notices`.
+`event-cancelled-notices`. Organizers have an event dashboard and a live registrant
+list with audited, streamed Excel/CSV exports that read only the consented snapshot
+(see [registrations](registrations.md#registrant-list-and-export-built)).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with

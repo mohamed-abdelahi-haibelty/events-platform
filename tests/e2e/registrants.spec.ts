@@ -1,0 +1,105 @@
+import { mkdir } from "node:fs/promises";
+
+import { expect, test } from "@playwright/test";
+
+import { authenticate } from "./helpers/auth";
+import { giveEventTo, readExportAudits } from "./helpers/registrants";
+import {
+  completeProfile,
+  insertRegistration,
+  seedRegistrationEvent,
+} from "./helpers/registrations";
+
+// These journeys write fixtures straight into the local test database.
+test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
+test.use({ viewport: { width: 360, height: 800 } });
+
+const SCREENS = "/tmp/hec-registrants-screens";
+
+test("the organizer follows, filters and exports the registrants; the export is logged", async ({
+  page,
+}, testInfo) => {
+  const event = await seedRegistrationEvent({ title: "Salon des écoles", capacity: 50 });
+  await insertRegistration(event.id, { first: "Aïcha", last: "Mint Ahmed" });
+  await insertRegistration(event.id, { first: "Omar", last: "Ba" });
+  await insertRegistration(event.id, { first: "Sara", last: "Harbi" }, "cancelled");
+  const email = await authenticate(page);
+  await completeProfile(email);
+  await giveEventTo(event.id, email);
+
+  await page.goto(`/fr/organizer/events/${event.id}/overview`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Salon des écoles");
+  await page.getByRole("link", { name: /Inscrits et export/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Inscrits" })).toBeVisible();
+  await expect(page.getByText("3 inscrits", { exact: true })).toBeVisible();
+
+  // A new registration appears on refresh without a page reload, highlighted.
+  await insertRegistration(event.id, { first: "Nora", last: "Dosari" });
+  await page.getByRole("button", { name: "Actualiser" }).click();
+  await expect(page.getByText("4 inscrits", { exact: true })).toBeVisible();
+  await expect(page.locator("li[data-fresh]")).toContainText("Nora Dosari");
+
+  // Detail sheet: the snapshot and the consent.
+  await page.getByRole("button", { name: /^Aïcha Mint Ahmed/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Aïcha Mint Ahmed" });
+  await expect(sheet).toContainText("Consentement");
+  await expect(sheet).toContainText("version fixture");
+  await sheet.getByRole("button", { name: "Fermer" }).click();
+
+  // Filters.
+  await page.getByRole("link", { name: "Annulés" }).click();
+  await expect(page).toHaveURL(/status=cancelled/);
+  await expect(page.getByText("1 inscrit", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Sara Harbi/ })).toBeVisible();
+  await page.getByRole("link", { name: "Tous" }).click();
+  await expect(page.getByText("4 inscrits", { exact: true })).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Rechercher par nom ou téléphone" });
+  await search.fill("omar");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/q=omar/);
+  await expect(page.getByText("1 inscrit", { exact: true })).toBeVisible();
+
+  if (testInfo.project.name === "mobile-chromium") {
+    await mkdir(SCREENS, { recursive: true });
+    await page.screenshot({ path: `${SCREENS}/fr-list-360.png`, fullPage: true });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+  }
+
+  // Export the filtered list: the notice, the file, and one audit row.
+  await page.getByRole("button", { name: "Exporter (Excel)" }).click();
+  const dialog = page.getByRole("dialog", { name: "Exporter la liste" });
+  await expect(dialog).toContainText("Vous êtes responsable des données exportées.");
+  await expect(dialog).toContainText("1 inscrit sera exporté");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    dialog.getByRole("link", { name: "Exporter (Excel)" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^salon-des-[\w-]+-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  await expect
+    .poll(async () => (await readExportAudits(event.id)).map((row) => row.metadata))
+    .toEqual([{ count: 1, format: "xlsx", filters: { search: true } }]);
+
+  // Arabic, right to left, at 360 px.
+  await page.goto(`/ar/organizer/events/${event.id}/registrants`);
+  await expect(page.getByRole("heading", { level: 1, name: "المسجّلون" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  if (testInfo.project.name === "mobile-chromium") {
+    await page.screenshot({ path: `${SCREENS}/ar-list-360.png`, fullPage: true });
+    await page.goto(`/ar/organizer/events/${event.id}/overview`);
+    await expect(page.getByRole("heading", { level: 2, name: "اختصارات" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+    await page.screenshot({ path: `${SCREENS}/ar-overview-360.png`, fullPage: true });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/fr/organizer/events/${event.id}/registrants`);
+    await expect(page.getByRole("table")).toBeVisible();
+    await page.screenshot({ path: `${SCREENS}/fr-list-1280.png`, fullPage: true });
+    await page.goto(`/fr/organizer/events/${event.id}/overview`);
+    await expect(page.getByRole("heading", { level: 2, name: "Raccourcis" })).toBeVisible();
+    await page.screenshot({ path: `${SCREENS}/fr-overview-1280.png`, fullPage: true });
+  }
+});

@@ -127,7 +127,8 @@
     "EVENT_NOT_CLAIMABLE": "Cette fiche ne peut pas ou plus être revendiquée.",
     "CLAIM_PENDING": "Vous avez déjà une revendication en cours pour cette fiche.",
     "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche.",
-    "QUESTION_CHANGE_REFUSED": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des questions facultatives ou des choix, et archiver une question, mais pas supprimer ni changer ce qui a déjà reçu des réponses."
+    "QUESTION_CHANGE_REFUSED": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des questions facultatives ou des choix, et archiver une question, mais pas supprimer ni changer ce qui a déjà reçu des réponses.",
+    "EXPORT_TOO_LARGE": "Cet export est trop volumineux : affinez les filtres."
   },
   "pages": {
     "about": {
@@ -1215,7 +1216,8 @@
       "previewShared": "Partagé depuis le profil",
       "register": "S’inscrire",
       "summary": "Le participant répond à {questions, plural, =0 {aucune question} one {# question} other {# questions}} : {fields, plural, one {# information vient} other {# informations viennent}} de son profil."
-    }
+    },
+    "overview": "Tableau de bord de l’événement"
   },
   "seededEvents": {
     "source": {
@@ -1757,6 +1759,124 @@
       "blockedTitle": "Bloquées par le navigateur",
       "blockedText": "Tout fonctionne sans elles. Pour les réactiver : icône à gauche de l’adresse → Autorisations → Notifications → Autoriser.",
       "emailNote": "L’email reste le canal principal : cartes, rappels et confirmations arrivent toujours par email."
+    }
+  },
+  "registrants": {
+    "metaTitle": "Inscrits",
+    "title": "Inscrits",
+    "back": "Retour au tableau de bord de l’événement",
+    "summary": {
+      "confirmed": "Confirmés",
+      "cancelled": "Annulés",
+      "remaining": "Places restantes",
+      "unlimited": "Illimitées"
+    },
+    "live": {
+      "refresh": "Actualiser",
+      "auto": "Mise à jour automatique toutes les 30 secondes",
+      "manual": "Actualisée à chaque retour sur l’onglet",
+      "newRows": "{count, plural, one {# nouvelle inscription} other {# nouvelles inscriptions}}"
+    },
+    "filters": {
+      "searchLabel": "Rechercher par nom ou téléphone",
+      "searchPlaceholder": "Nom ou téléphone",
+      "statusGroup": "Statut",
+      "all": "Tous",
+      "confirmed": "Confirmés",
+      "cancelled": "Annulés",
+      "more": "Filtres",
+      "title": "Filtrer les inscrits",
+      "source": "Provenance",
+      "anySource": "Toutes",
+      "from": "Inscrits à partir du",
+      "to": "Inscrits jusqu’au",
+      "pickDate": "Choisir une date",
+      "question": "Question à choix",
+      "anyQuestion": "Aucune",
+      "option": "Réponse",
+      "anyOption": "Choisir une réponse",
+      "apply": "Appliquer",
+      "reset": "Effacer les filtres",
+      "close": "Fermer",
+      "sourceOnline": "En ligne",
+      "sourceWalkIn": "Sur place"
+    },
+    "results": "{count, plural, =0 {Aucun inscrit} one {# inscrit} other {# inscrits}}",
+    "empty": "Aucune inscription pour l’instant.",
+    "emptyFiltered": "Aucun inscrit ne correspond à ces filtres.",
+    "nextPage": "Inscrits suivants",
+    "firstPage": "Revenir au début",
+    "columns": {
+      "name": "Participant",
+      "registeredAt": "Inscrit le",
+      "status": "Statut",
+      "source": "Provenance",
+      "checkIn": "Présence",
+      "email": "Email",
+      "phone": "Téléphone",
+      "city": "Ville",
+      "birthDate": "Date de naissance"
+    },
+    "chooser": "Colonnes",
+    "status": {
+      "confirmed": "Confirmé",
+      "cancelled": "Annulé"
+    },
+    "source": {
+      "online": "En ligne",
+      "walkIn": "Sur place"
+    },
+    "checkInPending": "Non pointé",
+    "detail": {
+      "open": "Voir les détails",
+      "consent": "Consentement",
+      "consentAt": "Accepté le {date}",
+      "policy": "Politique de confidentialité, version {version}",
+      "noConsent": "Inscrit sur place, sans compte",
+      "shared": "Informations partagées et réponses",
+      "none": "Non renseigné",
+      "close": "Fermer"
+    },
+    "privacy": "Seules les données acceptées par les participants sont affichées. Chaque export est enregistré dans le journal.",
+    "export": {
+      "excel": "Exporter (Excel)",
+      "csv": "CSV",
+      "title": "Exporter la liste",
+      "rows": "{count, plural, =0 {Aucun inscrit à exporter} one {# inscrit sera exporté} other {# inscrits seront exportés}} avec les filtres actuels.",
+      "notice": "Vous êtes responsable des données exportées. Elles ne contiennent que ce que les participants ont accepté de partager. Chaque export est enregistré dans le journal des actions sensibles.",
+      "tooLarge": "Plus de {max} inscrits : affinez les filtres pour exporter.",
+      "close": "Fermer",
+      "sheetName": "Inscrits"
+    }
+  },
+  "eventOverview": {
+    "metaTitle": "Tableau de bord de l’événement",
+    "subtitle": "Tableau de bord de l’événement",
+    "back": "Retour à mes événements",
+    "publicPage": "Voir la fiche publique",
+    "edit": "Modifier",
+    "stats": {
+      "registered": "Inscrits",
+      "dDay": "Jour J",
+      "cancelled": "Annulations",
+      "places": "Places",
+      "daysLeft": "{count, plural, =0 {Aujourd’hui} one {# jour} other {# jours}}",
+      "ongoing": "En cours",
+      "ended": "Terminé",
+      "unlimited": "Illimitées",
+      "remaining": "restantes sur {capacity}"
+    },
+    "shortcuts": {
+      "title": "Raccourcis",
+      "registrants": "Inscrits et export",
+      "registrantsHint": "Liste, filtres, Excel ou CSV",
+      "questions": "Questions",
+      "questionsHint": "Ce que vous demandez aux inscrits",
+      "share": "Partager",
+      "shareHint": "Lien, QR code et réseaux",
+      "options": "Options",
+      "checkIn": "Contrôle des présences",
+      "soon": "Bientôt disponible"
     }
   }
 }

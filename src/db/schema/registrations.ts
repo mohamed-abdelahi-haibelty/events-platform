@@ -68,6 +68,8 @@ export const registrations = pgTable(
       .on(t.eventId, t.userId)
       .where(sql`${t.status} = 'confirmed' and ${t.userId} is not null`),
     index("registrations_event_status_idx").on(t.eventId, t.status),
+    // The organizer's registrant list and exports: keyset on registration time within an event.
+    index("registrations_event_created_idx").on(t.eventId, t.createdAt, t.id),
     index("registrations_user_created_idx").on(t.userId, t.createdAt),
     index("registrations_created_by_idx").on(t.createdBy),
     // Name and phone search within an event's registrant list (trigram, any substring).

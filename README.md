@@ -105,6 +105,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > and a one-click "turn off reminders" link that works without signing in. Turning
 > reminders off, cancelling a registration or the event removes queued reminders (see
 > [registrations](docs/registrations.md#reminders-built)).
+> Organizers have an event dashboard and a registrant list that refreshes while the
+> event is active, filters by status, source, date and choice answer, searches by name
+> or phone, and exports to Excel or CSV (only what participants agreed to share; every
+> export is recorded in the audit log before the file is sent; see
+> [registrations](docs/registrations.md#registrant-list-and-export-built)).
 > Web push is built for participants: after a registration (never on page load) our
 > sheet offers notifications, and only its button asks the browser; iPhones not
 > installed as an app are shown how to add it first. Event day, day before, changes,

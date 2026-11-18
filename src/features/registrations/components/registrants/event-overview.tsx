@@ -1,0 +1,213 @@
+import { TZDate } from "@date-fns/tz";
+import { differenceInCalendarDays } from "date-fns";
+import {
+  ArrowLeftIcon,
+  ChevronRightIcon,
+  GlobeIcon,
+  ListChecksIcon,
+  PencilIcon,
+  ScanLineIcon,
+  Share2Icon,
+  SparklesIcon,
+  UsersIcon,
+  type LucideIcon,
+} from "lucide-react";
+import { getTranslations } from "next-intl/server";
+
+import { Stat } from "@/components/stat";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Card } from "@/components/ui/card";
+import type { Locale } from "@/lib/config";
+import { getAppFormatter } from "@/lib/i18n/format";
+import { Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
+
+import type { getEventOverview } from "../../registrants";
+
+type Props = {
+  overview: NonNullable<Awaited<ReturnType<typeof getEventOverview>>>;
+  locale: Locale;
+};
+
+type Shortcut = {
+  key: string;
+  icon: LucideIcon;
+  title: string;
+  hint: string;
+  href: React.ComponentProps<typeof Link>["href"] | null;
+  tone: "sky" | "peach" | "default";
+};
+
+/** The event's dashboard: key numbers, then shortcuts to what an organizer does next. */
+export async function EventOverview({ overview, locale }: Props) {
+  const t = await getTranslations("eventOverview");
+  const { event, summary, now } = overview;
+  const format = getAppFormatter({ locale, timeZone: event.timeZone });
+  const editor = { pathname: "/organizer/events/[id]" as const, params: { id: event.id } };
+  const daysLeft = differenceInCalendarDays(
+    new TZDate(event.startsAt, event.timeZone),
+    new TZDate(now, event.timeZone),
+  );
+  const dDay =
+    now < event.startsAt
+      ? t("stats.daysLeft", { count: Math.max(daysLeft, 0) })
+      : now <= event.endsAt
+        ? t("stats.ongoing")
+        : t("stats.ended");
+
+  const shortcuts: Shortcut[] = [
+    {
+      key: "registrants",
+      icon: UsersIcon,
+      title: t("shortcuts.registrants"),
+      hint: t("shortcuts.registrantsHint"),
+      href: { pathname: "/organizer/events/[id]/registrants", params: { id: event.id } },
+      tone: "sky",
+    },
+    {
+      key: "questions",
+      icon: ListChecksIcon,
+      title: t("shortcuts.questions"),
+      hint: t("shortcuts.questionsHint"),
+      href: { ...editor, query: { step: "questions" } },
+      tone: "peach",
+    },
+    ...(event.status === "published"
+      ? [
+          {
+            key: "share",
+            icon: Share2Icon,
+            title: t("shortcuts.share"),
+            hint: t("shortcuts.shareHint"),
+            href: editor,
+            tone: "default" as const,
+          },
+        ]
+      : []),
+    {
+      key: "options",
+      icon: SparklesIcon,
+      title: t("shortcuts.options"),
+      hint: t("shortcuts.soon"),
+      href: null,
+      tone: "default",
+    },
+    {
+      key: "check-in",
+      icon: ScanLineIcon,
+      title: t("shortcuts.checkIn"),
+      hint: t("shortcuts.soon"),
+      href: null,
+      tone: "default",
+    },
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Link
+        href="/organizer/events"
+        className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+        aria-label={t("back")}
+      >
+        <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+      </Link>
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-display text-h1 wrap-break-word">
+            <bdi>{event.title}</bdi>
+          </h1>
+          <p className="text-small text-muted-foreground">
+            {t("subtitle")} · {format.dateTime(event.startsAt, "eventCardDate")}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {event.status === "published" ? (
+            <Link
+              href={{ pathname: "/events/[slug]", params: { slug: event.slug } }}
+              className={buttonVariants({ variant: "ghost", className: "bg-card" })}
+            >
+              <GlobeIcon aria-hidden />
+              {t("publicPage")}
+            </Link>
+          ) : null}
+          <Link
+            href={editor}
+            className={buttonVariants({
+              variant: "secondary",
+              className: "bg-primary text-primary-foreground",
+            })}
+          >
+            <PencilIcon aria-hidden />
+            {t("edit")}
+          </Link>
+        </div>
+      </div>
+      <section aria-label={t("subtitle")} className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <Stat label={t("stats.registered")} value={format.number(summary.confirmed)} />
+        <Stat
+          tone="lime"
+          label={t("stats.dDay")}
+          value={dDay}
+          delta={format.dateTime(event.startsAt, "cardDate")}
+        />
+        <Card className="gap-1 px-4 py-3.5">
+          <p className="text-xs font-semibold">{t("stats.cancelled")}</p>
+          <p className="font-display text-stat tabular-nums">{format.number(summary.cancelled)}</p>
+        </Card>
+        <Card className="gap-1 px-4 py-3.5">
+          <p className="text-xs font-semibold">{t("stats.places")}</p>
+          <p className="font-display text-stat tabular-nums">
+            {summary.remaining === null ? t("stats.unlimited") : format.number(summary.remaining)}
+          </p>
+          {event.capacity !== null ? (
+            <p className="text-xs font-semibold text-muted-foreground">
+              {t("stats.remaining", { capacity: format.number(event.capacity) })}
+            </p>
+          ) : null}
+        </Card>
+      </section>
+      <section aria-labelledby="shortcuts" className="flex flex-col gap-2.5">
+        <h2 id="shortcuts" className="font-display text-h2">
+          {t("shortcuts.title")}
+        </h2>
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {shortcuts.map(({ key, icon: Icon, title, hint, href, tone }) => {
+            const body = (
+              <>
+                <Icon aria-hidden className="size-5 shrink-0" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-display text-h3 font-extrabold">{title}</span>
+                  <span className="text-small">{hint}</span>
+                </span>
+              </>
+            );
+            const tile = cn(
+              "flex min-h-20 items-center gap-3 rounded-lg p-4",
+              tone === "sky" ? "bg-brand-sky" : tone === "peach" ? "bg-brand-peach" : "bg-card",
+            );
+            return (
+              <li key={key}>
+                {href ? (
+                  <Link
+                    href={href}
+                    className={cn(
+                      tile,
+                      "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    )}
+                  >
+                    {body}
+                    <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
+                  </Link>
+                ) : (
+                  <div aria-disabled className={cn(tile, "text-muted-foreground")}>
+                    {body}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+  );
+}

@@ -1,4 +1,11 @@
-import { ArrowLeftIcon, ClockIcon, ExternalLinkIcon, InfoIcon, XCircleIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  InfoIcon,
+  LayoutDashboardIcon,
+  XCircleIcon,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -478,6 +485,18 @@ export async function EventEditor({
           <StatusBadge status={EVENT_BADGE[event.status]} label={status[event.status]} />
           <Heading className="font-display text-h1 wrap-break-word">{title}</Heading>
         </div>
+        {area === "organizer" &&
+        (event.status === "published" ||
+          event.status === "cancelled" ||
+          event.status === "archived") ? (
+          <Link
+            href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
+            className={cn(buttonVariants({ variant: "ghost" }), "self-start bg-card")}
+          >
+            <LayoutDashboardIcon aria-hidden />
+            {t("overview")}
+          </Link>
+        ) : null}
         {banner}
         {event.status === "published" ? (
           <SharePanel

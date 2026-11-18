@@ -54,6 +54,24 @@ export function readPreference(email: string) {
   });
 }
 
+/**
+ * No quiet hours for the account (start = end), so a journey that expects an immediate
+ * push does not depend on the time of day it runs.
+ */
+export function disableQuietHours(email: string) {
+  return withDb(async (db) => {
+    const [account] = await db.select({ id: user.id }).from(user).where(eq(user.email, email));
+    if (!account) throw new Error("No account for the fixture email");
+    await db
+      .insert(notificationPreferences)
+      .values({ userId: account.id, quietStart: "00:00", quietEnd: "00:00" })
+      .onConflictDoUpdate({
+        target: notificationPreferences.userId,
+        set: { quietStart: "00:00", quietEnd: "00:00" },
+      });
+  });
+}
+
 /** The latest push captured for a device (E2E transport), or null. */
 export function readCapturedPush(endpoint: string) {
   return withDb(async (db) => {

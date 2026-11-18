@@ -35,6 +35,19 @@ const entrySchema = z.strictObject({
       from: stateCode.optional(),
       to: stateCode.optional(),
       reason: z.string().trim().min(1).max(ADMIN.reasonMaxLength).optional(),
+      /** An export's file format and the filters it applied (codes, dates, ids only). */
+      format: z.enum(["csv", "xlsx"]).optional(),
+      filters: z
+        .strictObject({
+          status: stateCode.optional(),
+          source: stateCode.optional(),
+          from: z.iso.date().optional(),
+          to: z.iso.date().optional(),
+          question: z.uuid().optional(),
+          option: z.uuid().optional(),
+          search: z.literal(true).optional(),
+        })
+        .optional(),
     })
     .default({}),
   ipHash: z
