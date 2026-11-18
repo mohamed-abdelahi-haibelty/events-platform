@@ -51,6 +51,8 @@ export const ERROR_CODES = [
   // Upload
   "FILE_TOO_LARGE",
   "FILE_TYPE_NOT_ALLOWED",
+  // Export
+  "EXPORT_TOO_LARGE",
   // Bugs and outages
   "UNEXPECTED",
 ] as const;

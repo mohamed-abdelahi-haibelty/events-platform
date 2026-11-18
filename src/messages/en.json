@@ -127,7 +127,8 @@
     "EVENT_NOT_CLAIMABLE": "This event cannot be claimed, or no longer.",
     "CLAIM_PENDING": "You already have a pending claim for this event.",
     "ORGANIZER_REQUIRED": "Create your organizer profile first to claim an event.",
-    "QUESTION_CHANGE_REFUSED": "People have already registered: you can edit texts, add optional questions or choices, and archive a question, but not remove or change what already has answers."
+    "QUESTION_CHANGE_REFUSED": "People have already registered: you can edit texts, add optional questions or choices, and archive a question, but not remove or change what already has answers.",
+    "EXPORT_TOO_LARGE": "This export is too large: narrow the filters."
   },
   "pages": {
     "about": {
@@ -1215,7 +1216,8 @@
       "previewShared": "Shared from the profile",
       "register": "Register",
       "summary": "Participants answer {questions, plural, =0 {no questions} one {# question} other {# questions}}: {fields, plural, one {# detail comes} other {# details come}} from their profile."
-    }
+    },
+    "overview": "Event dashboard"
   },
   "seededEvents": {
     "source": {
@@ -1757,6 +1759,124 @@
       "blockedTitle": "Blocked by the browser",
       "blockedText": "Everything works without them. To allow them again: icon next to the address → Permissions → Notifications → Allow.",
       "emailNote": "Email stays the main channel: cards, reminders and confirmations always arrive by email."
+    }
+  },
+  "registrants": {
+    "metaTitle": "Registrants",
+    "title": "Registrants",
+    "back": "Back to the event dashboard",
+    "summary": {
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "remaining": "Places left",
+      "unlimited": "Unlimited"
+    },
+    "live": {
+      "refresh": "Refresh",
+      "auto": "Updates automatically every 30 seconds",
+      "manual": "Updates when you come back to the tab",
+      "newRows": "{count, plural, one {# new registration} other {# new registrations}}"
+    },
+    "filters": {
+      "searchLabel": "Search by name or phone",
+      "searchPlaceholder": "Name or phone",
+      "search": "Search",
+      "statusGroup": "Status",
+      "all": "All",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "more": "Filters",
+      "title": "Filter registrants",
+      "source": "Source",
+      "anySource": "All",
+      "from": "Registered from",
+      "to": "Registered until",
+      "pickDate": "Pick a date",
+      "question": "Choice question",
+      "anyQuestion": "None",
+      "option": "Answer",
+      "anyOption": "Pick an answer",
+      "apply": "Apply",
+      "reset": "Clear filters",
+      "close": "Close"
+    },
+    "results": "{count, plural, =0 {No registrants} one {# registrant} other {# registrants}}",
+    "empty": "No registrations yet.",
+    "emptyFiltered": "No registrants match these filters.",
+    "nextPage": "Next registrants",
+    "firstPage": "Back to the start",
+    "columns": {
+      "name": "Participant",
+      "registeredAt": "Registered on",
+      "status": "Status",
+      "source": "Source",
+      "checkIn": "Attendance",
+      "email": "Email",
+      "phone": "Phone",
+      "city": "City",
+      "birthDate": "Date of birth"
+    },
+    "chooser": "Columns",
+    "status": {
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled"
+    },
+    "source": {
+      "online": "Online",
+      "walkIn": "On site"
+    },
+    "checkInPending": "Not checked in",
+    "detail": {
+      "open": "View details",
+      "consent": "Consent",
+      "consentAt": "Accepted on {date}",
+      "policy": "Privacy policy, version {version}",
+      "noConsent": "Registered on site, without an account",
+      "shared": "Shared details and answers",
+      "none": "Not provided",
+      "close": "Close"
+    },
+    "privacy": "Only the data participants agreed to share is shown. Every export is recorded in the log.",
+    "export": {
+      "open": "Export",
+      "excel": "Export (Excel)",
+      "csv": "CSV",
+      "title": "Export the list",
+      "rows": "{count, plural, =0 {No registrants to export} one {# registrant will be exported} other {# registrants will be exported}} with the current filters.",
+      "notice": "You are responsible for the exported data. It contains only what participants agreed to share. Every export is recorded in the sensitive-actions log.",
+      "tooLarge": "More than {max} registrants: narrow the filters to export.",
+      "close": "Close",
+      "sheetName": "Registrants"
+    }
+  },
+  "eventOverview": {
+    "metaTitle": "Event dashboard",
+    "subtitle": "Event dashboard",
+    "back": "Back to my events",
+    "publicPage": "View the public page",
+    "edit": "Edit",
+    "stats": {
+      "registered": "Registrants",
+      "dDay": "Event day",
+      "cancelled": "Cancellations",
+      "places": "Places",
+      "daysLeft": "{count, plural, =0 {Today} one {# day} other {# days}}",
+      "ongoing": "Ongoing",
+      "ended": "Ended",
+      "unlimited": "Unlimited",
+      "remaining": "left of {capacity}"
+    },
+    "shortcuts": {
+      "title": "Shortcuts",
+      "registrants": "Registrants and export",
+      "registrantsHint": "List, filters, Excel or CSV",
+      "questions": "Questions",
+      "questionsHint": "What you ask registrants",
+      "share": "Share",
+      "shareHint": "Link, QR code and networks",
+      "options": "Options",
+      "checkIn": "Attendance check",
+      "soon": "Coming soon"
     }
   }
 }

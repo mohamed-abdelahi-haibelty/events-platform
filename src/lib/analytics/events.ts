@@ -68,6 +68,12 @@ export const eventSchemas = {
   push_clicked: z.strictObject({ category: z.enum(PUSH_CATEGORIES) }),
   /** The account's "My events" list, by tab. */
   my_events_viewed: z.strictObject({ tab: z.enum(["upcoming", "past"]) }),
+  /** The organizer's registrant list and exports: the format and a row-count bucket only. */
+  registrants_viewed: z.strictObject({}),
+  registrants_exported: z.strictObject({
+    format: z.enum(["xlsx", "csv"]),
+    rows: z.enum(["0", "1-50", "51-500", "501-5000", "5001+"]),
+  }),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,
