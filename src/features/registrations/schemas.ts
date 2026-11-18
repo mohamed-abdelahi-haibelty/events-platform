@@ -26,4 +26,11 @@ export const registerSchema = z.object({
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
-export const cancelRegistrationSchema = z.object({ registrationId: z.uuid() });
+/** A card link token: 128 random bits in base64url (`generateCardToken`). */
+export const cardTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
+
+/** The registration to cancel: by id (account lists) or by card link token (card page, email). */
+export const cancelRegistrationSchema = z.union([
+  z.object({ registrationId: z.uuid() }),
+  z.object({ cardToken: cardTokenSchema }),
+]);

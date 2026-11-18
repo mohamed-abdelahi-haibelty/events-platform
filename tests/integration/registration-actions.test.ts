@@ -186,17 +186,61 @@ describe("cancelRegistrationAction", () => {
     if (!registered.ok) throw new Error(registered.error.code);
     const registrationId = registered.data.registrationId;
 
+    // The event still takes registrations: the success state offers "Register again".
     expect(await cancelRegistrationAction({ registrationId }, "fr")).toEqual({
       ok: true,
-      data: { cancelled: true },
+      data: { cancelled: true, registerAgain: true },
     });
     expect(await cancelRegistrationAction({ registrationId }, "fr")).toEqual({
       ok: true,
-      data: { cancelled: false },
+      data: { cancelled: false, registerAgain: true },
     });
     expect(tracked("registration_cancelled")).toEqual([{}]);
     const [event] = await database.db.select().from(events).where(eq(events.id, eventId));
     expect(event?.registeredCount).toBe(0);
+  });
+
+  test("expires the public count at once, even right after registering", async () => {
+    const registered = await registerAction(input(), "fr");
+    if (!registered.ok) throw new Error(registered.error.code);
+    const before = countRefreshes();
+    await cancelRegistrationAction({ registrationId: registered.data.registrationId }, "fr");
+    expect(countRefreshes()).toBe(before + 1);
+    expect(spies.kickOutbox).toHaveBeenCalled();
+  });
+
+  test("cancels the caller's own registration by its card token", async () => {
+    const registered = await registerAction(input(), "fr");
+    if (!registered.ok) throw new Error(registered.error.code);
+    const [row] = await database.db
+      .select({ cardToken: registrations.cardToken })
+      .from(registrations)
+      .where(eq(registrations.id, registered.data.registrationId));
+    if (!row) throw new Error("Registration not found");
+    expect(await cancelRegistrationAction({ cardToken: row.cardToken }, "fr")).toMatchObject({
+      ok: true,
+      data: { cancelled: true },
+    });
+  });
+
+  test("another person's card token is not found, and nothing changes", async () => {
+    const registered = await registerAction(input(), "fr");
+    if (!registered.ok) throw new Error(registered.error.code);
+    const [row] = await database.db
+      .select({ cardToken: registrations.cardToken })
+      .from(registrations)
+      .where(eq(registrations.id, registered.data.registrationId));
+    if (!row) throw new Error("Registration not found");
+    state.userId = (await participant()).id;
+    expect(await cancelRegistrationAction({ cardToken: row.cardToken }, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    const [after] = await database.db
+      .select({ status: registrations.status })
+      .from(registrations)
+      .where(eq(registrations.id, registered.data.registrationId));
+    expect(after?.status).toBe("confirmed");
   });
 
   test("another person's registration is not found", async () => {

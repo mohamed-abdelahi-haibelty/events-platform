@@ -61,6 +61,11 @@ export const routing = defineRouting({
     "/privacy": { fr: "/confidentialite", ar: "/privacy", en: "/privacy" },
     "/terms": { fr: "/conditions", ar: "/terms", en: "/terms" },
     "/registrations": { fr: "/inscriptions", ar: "/registrations", en: "/registrations" },
+    "/registrations/cancel/[cardToken]": {
+      fr: "/inscriptions/annuler/[cardToken]",
+      ar: "/registrations/cancel/[cardToken]",
+      en: "/registrations/cancel/[cardToken]",
+    },
     "/cards/[cardToken]": {
       fr: "/carte/[cardToken]",
       ar: "/cards/[cardToken]",

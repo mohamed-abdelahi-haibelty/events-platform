@@ -6,9 +6,10 @@ import { cleanOrphanedMedia } from "../cloudinary/orphans";
 import { MEDIA_KIND_RULES } from "../cloudinary/media";
 import { sendAdminDailySummary } from "../admin/daily-summary";
 import { purgeRejectedOrganizerDocuments } from "../retention/organizer-documents";
-import { EMAIL, MEDIA } from "../config";
+import { EMAIL, EVENT_CANCELLATION, MEDIA } from "../config";
 import { purgeEmail } from "../email/maintenance";
 import { serverEnv } from "../env";
+import { queueEventCancelledEmails } from "../email/event-cancelled";
 import { drainOutbox } from "../email/outbox";
 import { runCronSteps, type CronStep } from "./run-steps";
 
@@ -38,6 +39,14 @@ export const DAILY_STEPS: CronStep[] = [
     run: async (now) => {
       const { db } = await import("@/db");
       return sendAdminDailySummary(db, now);
+    },
+  },
+  // Registrants of a cancelled event the cancelling request did not reach (large events).
+  {
+    name: "event-cancelled-notices",
+    run: async (now) => {
+      const { db } = await import("@/db");
+      return queueEventCancelledEmails(db, { now, limit: EVENT_CANCELLATION.cronBatch });
     },
   },
   { name: "email-outbox", run: (now) => drainOutbox({ limit: EMAIL.cronBatchSize, now }) },

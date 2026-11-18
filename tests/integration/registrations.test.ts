@@ -407,7 +407,9 @@ describe("cancelling", () => {
 
     expect(await cancel(first.id, mine.registrationId)).toEqual({
       eventId: event.id,
+      eventSlug: event.slug,
       cancelled: true,
+      registerAgain: true,
     });
     const [row] = await database.db
       .select()
@@ -433,7 +435,9 @@ describe("cancelling", () => {
     expect(results.filter((result) => result.cancelled)).toHaveLength(1);
     expect(await cancel(person.id, mine.registrationId)).toEqual({
       eventId: event.id,
+      eventSlug: event.slug,
       cancelled: false,
+      registerAgain: true,
     });
     expect(await countOf(event.id)).toBe(1);
   });
@@ -447,6 +451,62 @@ describe("cancelling", () => {
       code: "NOT_FOUND",
     });
     expect(await countOf(event.id)).toBe(1);
+  });
+
+  test("queues one cancellation email in the registrant's language", async () => {
+    const event = await openEvent();
+    const person = await participant();
+    const mine = await register(person.id, event.id);
+    await cancel(person.id, mine.registrationId);
+    await cancel(person.id, mine.registrationId);
+    const queued = await database.db
+      .select()
+      .from(emailOutbox)
+      .where(eq(emailOutbox.template, "registration-cancelled"));
+    expect(queued).toHaveLength(1);
+    expect(queued[0]).toMatchObject({
+      toAddress: person.email,
+      locale: "ar",
+      dedupeKey: `cancelled:${mine.registrationId}`,
+      payload: {
+        eventTitle: "Forum MauriSup",
+        cancelledAt: NOW.toISOString(),
+        eventUrl: expect.stringContaining(`/ar/events/${event.slug}`),
+      },
+    });
+  });
+
+  test("by card token, only the owner's registration", async () => {
+    const event = await openEvent();
+    const [person, stranger] = await participants(2);
+    if (!person || !stranger) throw new Error("Fixtures missing");
+    const mine = await register(person.id, event.id);
+    const [row] = await database.db
+      .select({ cardToken: registrations.cardToken })
+      .from(registrations)
+      .where(eq(registrations.id, mine.registrationId));
+    if (!row) throw new Error("Registration not found");
+    await expect(
+      cancelRegistration(database.db, { userId: stranger.id, cardToken: row.cardToken, now: NOW }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(await countOf(event.id)).toBe(1);
+    expect(
+      await cancelRegistration(database.db, {
+        userId: person.id,
+        cardToken: row.cardToken,
+        now: NOW,
+      }),
+    ).toMatchObject({ cancelled: true });
+    expect(await countOf(event.id)).toBe(0);
+  });
+
+  test("does not offer registering again when the event is closed to registration", async () => {
+    const event = await openEvent({ registrationClosesAt: new Date("2026-11-12T00:00Z") });
+    const person = await participant();
+    const mine = await register(person.id, event.id);
+    expect(
+      await cancel(person.id, mine.registrationId, new Date("2026-11-15T00:00Z")),
+    ).toMatchObject({ cancelled: true, registerAgain: false });
   });
 
   test("is refused once the event has ended", async () => {
@@ -476,7 +536,13 @@ describe("cancelling", () => {
     expect(new Set(rows.map((row) => row.cardToken)).size).toBe(2);
     expect(new Set(rows.map((row) => row.qrNonce)).size).toBe(2);
     expect(await countOf(event.id)).toBe(1);
-    expect(await database.db.select().from(emailOutbox)).toHaveLength(2);
+    // Two card emails, plus the cancellation email in between.
+    const templates = (await database.db.select().from(emailOutbox)).map((row) => row.template);
+    expect(templates.sort()).toEqual([
+      "registration-cancelled",
+      "registration-card",
+      "registration-card",
+    ]);
   });
 
   test("a random burst of cancels and registrations at full capacity keeps the count exact", async () => {

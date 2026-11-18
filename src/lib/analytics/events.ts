@@ -55,6 +55,8 @@ export const eventSchemas = {
   registration_completed: z.strictObject({}),
   registration_failed: z.strictObject({ code: z.enum(REGISTRATION_FAILURE_CODES) }),
   registration_cancelled: z.strictObject({}),
+  /** The account's "My events" list, by tab. */
+  my_events_viewed: z.strictObject({ tab: z.enum(["upcoming", "past"]) }),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,

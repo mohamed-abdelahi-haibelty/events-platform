@@ -9,14 +9,18 @@ import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import { getCardEmailPayload } from "@/features/cards/queries";
+import { getRegistrationState } from "@/features/events/lib/registration-window";
 import { listQuestions } from "@/features/events/questions";
 import { enqueue } from "@/lib/email/outbox";
+import { publicEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors/app-error";
+import { getPathname } from "@/lib/i18n/navigation";
 
 import { buildAnswerSchema } from "./lib/answer-schema";
 import { generateCardToken, generateQrNonce } from "./lib/card-token";
 import { buildConsentFieldList } from "./lib/consent-fields";
 import { decideEligibility } from "./lib/eligibility";
+import { hasEnded } from "./lib/my-events";
 import { buildSharedProfile } from "./lib/snapshot";
 import type { RegisterInput } from "./schemas";
 
@@ -197,55 +201,110 @@ export type Cancelled = {
   eventId: string;
   /** False when it was already cancelled: nothing changed (idempotent). */
   cancelled: boolean;
+  /** Whether the event takes registrations right now, so the person could register again. */
+  registerAgain: boolean;
+  eventSlug: string;
 };
+
+/** The registration to cancel: by id (account) or by its card link token (card page). */
+export type CancelTarget = { registrationId: string } | { cardToken: string };
 
 /**
  * Cancels the participant's own registration, in one transaction: confirmed →
- * cancelled with `cancelled_at`, and one place released by a guarded decrement. The
- * card token dies with the status. Repeating it changes nothing; once the event has
- * ended it is refused (`INVALID_TRANSITION`). The event row is locked before the
- * registration, in the same order as registering.
+ * cancelled with `cancelled_at`, one place released by a guarded decrement, and the
+ * `registration-cancelled` email queued. The card token and QR die with the status.
+ * Someone else's registration is `NOT_FOUND`, whether named by id or by card token.
+ * Repeating it changes nothing; once the event has ended it is refused
+ * (`INVALID_TRANSITION`). The event row is locked before the registration, in the same
+ * order as registering.
  */
 export async function cancelRegistration(
   db: Connection,
-  {
-    userId,
-    registrationId,
-    now = new Date(),
-  }: { userId: string; registrationId: string; now?: Date },
+  { userId, now = new Date(), ...target }: { userId: string; now?: Date } & CancelTarget,
 ): Promise<Cancelled> {
   return db.transaction(async (tx) => {
     const [found] = await tx
-      .select({ eventId: registrations.eventId, status: registrations.status })
+      .select({
+        id: registrations.id,
+        eventId: registrations.eventId,
+        status: registrations.status,
+        cardToken: registrations.cardToken,
+        email: user.email,
+        locale: user.locale,
+      })
       .from(registrations)
-      .where(and(eq(registrations.id, registrationId), eq(registrations.userId, userId)))
+      .innerJoin(user, eq(user.id, registrations.userId))
+      .where(
+        and(
+          "registrationId" in target
+            ? eq(registrations.id, target.registrationId)
+            : eq(registrations.cardToken, target.cardToken),
+          eq(registrations.userId, userId),
+        ),
+      )
       .limit(1);
     if (!found) throw new AppError("NOT_FOUND");
-    const unchanged = { eventId: found.eventId, cancelled: false };
-    if (found.status === "cancelled") return unchanged;
 
     const [event] = await tx
-      .select({ endsAt: events.endsAt })
+      .select({
+        slug: events.slug,
+        status: events.status,
+        ctaMode: events.ctaMode,
+        startsAt: events.startsAt,
+        endsAt: events.endsAt,
+        registrationOpensAt: events.registrationOpensAt,
+        registrationClosesAt: events.registrationClosesAt,
+        capacity: events.capacity,
+        registeredCount: events.registeredCount,
+      })
       .from(events)
       .where(eq(events.id, found.eventId))
       .limit(1)
       .for("no key update");
     if (!event) throw new Error("Registration without event");
-    if (now > event.endsAt) throw new AppError("INVALID_TRANSITION");
+    const result = (cancelled: boolean, registeredCount: number) => ({
+      eventId: found.eventId,
+      eventSlug: event.slug,
+      cancelled,
+      registerAgain: getRegistrationState({ ...event, registeredCount }, now) === "open",
+    });
+    if (found.status === "cancelled") return result(false, event.registeredCount);
+    if (hasEnded(event.endsAt, now)) throw new AppError("INVALID_TRANSITION");
 
     const [cancelled] = await tx
       .update(registrations)
       .set({ status: "cancelled", cancelledAt: now })
-      .where(and(eq(registrations.id, registrationId), eq(registrations.status, "confirmed")))
+      .where(and(eq(registrations.id, found.id), eq(registrations.status, "confirmed")))
       .returning({ id: registrations.id });
     // A concurrent cancel committed first and released the place.
-    if (!cancelled) return unchanged;
+    if (!cancelled) return result(false, event.registeredCount);
     const [released] = await tx
       .update(events)
       .set({ registeredCount: sql`${events.registeredCount} - 1` })
       .where(and(eq(events.id, found.eventId), gt(events.registeredCount, 0)))
-      .returning({ id: events.id });
+      .returning({ registeredCount: events.registeredCount });
     if (!released) throw new Error("registered_count is out of step with registrations");
-    return { eventId: found.eventId, cancelled: true };
+
+    const { locale } = found;
+    const card = await getCardEmailPayload(tx, found.cardToken, locale, now);
+    const eventPath = getPathname({
+      locale,
+      href: { pathname: "/events/[slug]", params: { slug: event.slug } },
+    });
+    await enqueue(
+      tx,
+      "registration-cancelled",
+      found.email,
+      {
+        eventTitle: card.eventTitle,
+        startsAt: card.startsAt,
+        timeZone: card.timeZone,
+        venue: card.isOnline ? null : card.venue,
+        cancelledAt: now.toISOString(),
+        eventUrl: new URL(eventPath, publicEnv.NEXT_PUBLIC_APP_URL).href,
+      },
+      { locale, priority: "notice", dedupeKey: `cancelled:${found.id}` },
+    );
+    return result(true, released.registeredCount);
   });
 }

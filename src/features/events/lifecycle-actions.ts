@@ -114,7 +114,7 @@ export const withdrawSubmissionAction = createSafeAction({
 
 /**
  * Published → cancelled, with the organizer's reason in the audit log. The public page
- * shows the event as cancelled at once. (Registrants are told by a later feature.)
+ * shows the event as cancelled at once; every confirmed registrant is emailed once.
  */
 export const cancelEventAction = createSafeAction({
   name: "events.cancel",
@@ -122,8 +122,13 @@ export const cancelEventAction = createSafeAction({
   guard,
   async handler({ eventId, reason }, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
-    const { db } = await import("@/db");
-    const event = await db.transaction(async (tx) => {
+    // Lazy: the outbox opens the database pool on import (builds have no database).
+    const [{ db }, { notifyEventCancelled }, { kickOutbox }] = await Promise.all([
+      import("@/db"),
+      import("@/lib/email/event-cancelled"),
+      import("@/lib/email/kick"),
+    ]);
+    const { event, notified } = await db.transaction(async (tx) => {
       const locked = await lockForTransition(tx, eventId, "cancelled");
       await tx.update(events).set({ status: "cancelled" }).where(eq(events.id, eventId));
       await writeAudit(tx, {
@@ -134,8 +139,9 @@ export const cancelEventAction = createSafeAction({
         entityId: eventId,
         metadata: { reason },
       });
-      return locked;
+      return { event: locked, notified: await notifyEventCancelled(tx, eventId) };
     });
+    if (notified.queued > 0) kickOutbox();
     invalidatePublicEvent(event);
     return ok({ eventId, status: "cancelled" as const });
   },

@@ -103,6 +103,17 @@ describe("RegistrationCard", () => {
     expect(screen.getByText("Annulée")).toBeInTheDocument();
   });
 
+  test("event cancelled: greyed out with the event's cancellation, no QR", () => {
+    renderCard({ ...base, state: "event_cancelled", qrToken: null });
+    expect(screen.getByTestId("registration-card")).toHaveAttribute(
+      "data-state",
+      "event_cancelled",
+    );
+    expect(screen.queryByTestId("card-qr")).toBeNull();
+    expect(screen.getByText(fr.card.eventCancelled.title)).toBeInTheDocument();
+    expect(screen.getByText(fr.card.eventCancelled.band)).toBeInTheDocument();
+  });
+
   test("past: the thank-you with the mascot instead of the code", () => {
     renderCard({ ...base, state: "past", qrToken: null });
     expect(screen.getByTestId("registration-card")).toHaveAttribute("data-state", "past");

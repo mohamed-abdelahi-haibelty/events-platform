@@ -3,13 +3,13 @@ import "server-only";
 import type { Database, Transaction } from "@/db";
 
 import { and, desc, eq, isNull, or, type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
 
 import { cardTemplates } from "@/db/schema/card-templates";
 import { events, eventTranslations } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import { cities, eventTypes } from "@/db/schema/taxonomy";
+import { cardTokenSchema } from "@/features/registrations/schemas";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import { getSession, requireAdmin } from "@/lib/authz";
 import { deliveryUrl } from "@/lib/cloudinary/url";
@@ -24,18 +24,17 @@ import { templateConfigOf } from "./lib/template";
 
 type Connection = Database | Transaction;
 
-/** A card link token: 128 random bits in base64url (`generateCardToken`). */
-export const cardTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
+export { cardTokenSchema };
 
 /** The event title in `locale`, else French, English, Arabic (one indexed subquery). */
-function titleIn(locale: Locale): SQL<string> {
+export function titleIn(locale: Locale): SQL<string> {
   return sql<string>`(select ${eventTranslations.title} from ${eventTranslations}
     where ${eventTranslations.eventId} = ${events.id}
     order by case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end
     limit 1)`;
 }
 
-const nameColumns = (table: typeof cities | typeof eventTypes) => ({
+export const nameColumns = (table: typeof cities | typeof eventTypes) => ({
   slug: table.slug,
   fr: table.nameFr,
   ar: table.nameAr,
@@ -47,7 +46,7 @@ const nameColumns = (table: typeof cities | typeof eventTypes) => ({
  * null for the whole object when the event has no entry.
  */
 type Names = { slug: string | null; fr: string | null; ar: string | null; en: string | null };
-const nameOf = (entry: Names | null, locale: Locale) =>
+export const nameOf = (entry: Names | null, locale: Locale) =>
   entry?.slug
     ? localizedName(
         { slug: entry.slug, names: { fr: entry.fr ?? "", ar: entry.ar ?? "", en: entry.en ?? "" } },
@@ -118,6 +117,7 @@ async function readCard(
       firstName: sql<string>`${registrations.sharedProfile} ->> 'first_name'`,
       lastName: sql<string>`${registrations.sharedProfile} ->> 'last_name'`,
       eventId: events.id,
+      eventStatus: events.status,
       slug: events.slug,
       title: titleIn(locale),
       qrEnabled: events.qrEnabled,
@@ -158,6 +158,7 @@ async function readCard(
 
   const state = cardState({
     status: row.status,
+    eventStatus: row.eventStatus,
     qrEnabled: row.qrEnabled,
     endsAt: row.endsAt,
     timeZone: row.timeZone,
@@ -223,7 +224,9 @@ export async function listOwnCards(locale: Locale): Promise<OwnCard[]> {
   return db
     .select({
       cardToken: registrations.cardToken,
-      status: registrations.status,
+      // A cancelled event's card no longer works: the device drops it like a cancelled one.
+      status: sql<OwnCard["status"]>`case when ${events.status} = 'cancelled' then 'cancelled'
+        else ${registrations.status}::text end`,
       title: titleIn(locale),
       startsAt: events.startsAt,
       endsAt: events.endsAt,
@@ -250,7 +253,7 @@ export async function getCardEmailPayload(
   cardToken: string,
   locale: Locale,
   now: Date,
-): Promise<EmailPayload<"registration-card">> {
+): Promise<Extract<EmailPayload<"registration-card">, { cardUrl: string }>> {
   const card = await readCard(tx, cardToken, locale, now, false);
   if (!card) throw new Error("Card not found in its own transaction");
   const origin = publicEnv.NEXT_PUBLIC_APP_URL;
@@ -275,6 +278,13 @@ export async function getCardEmailPayload(
     calendarUrl: new URL(`/api/events/${slug}/ics?locale=${locale}`, origin).href,
     coverUrl: card.event.coverPublicId ? deliveryUrl("og_image", card.event.coverPublicId) : null,
     typeName: card.event.typeName,
+    cancelUrl: new URL(
+      getPathname({
+        locale,
+        href: { pathname: "/registrations/cancel/[cardToken]", params: { cardToken } },
+      }),
+      origin,
+    ).href,
   };
 }
 
@@ -291,6 +301,7 @@ export async function getCardQrToken(token: string, now: Date = new Date()) {
       status: registrations.status,
       qrNonce: registrations.qrNonce,
       eventId: events.id,
+      eventStatus: events.status,
       qrEnabled: events.qrEnabled,
       endsAt: events.endsAt,
       timeZone: events.timezone,

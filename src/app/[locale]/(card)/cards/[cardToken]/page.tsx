@@ -14,6 +14,8 @@ import { CardOfflineStatus } from "@/features/cards/components/card-offline-stat
 import { CardPrintSheet } from "@/features/cards/components/card-print-sheet";
 import { RegistrationCard } from "@/features/cards/components/registration-card";
 import { getCardByToken } from "@/features/cards/queries";
+import { CancelRegistration } from "@/features/registrations/components/cancel-registration";
+import { canCancelRegistration } from "@/features/registrations/lib/my-events";
 import { getSession } from "@/lib/authz";
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
@@ -57,12 +59,24 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
   const dateTime = format.dateTime(event.startsAt, "eventDateTime");
   const time = format.dateTime(event.startsAt, "eventTime");
   const venue = event.isOnline ? null : event.venue;
-  const status = state === "cancelled" ? "cancelled" : state === "past" ? "past" : "confirmed";
+  const status =
+    state === "cancelled" || state === "event_cancelled" || state === "past" ? state : "confirmed";
   const statusLabel = {
     confirmed: t("status.confirmed"),
     cancelled: t("status.cancelled"),
+    event_cancelled: t("status.eventCancelled"),
     past: t("status.past"),
   };
+  // Only the signed-in owner may cancel, and only while it is allowed.
+  const cancellable =
+    isOwner &&
+    canCancelRegistration({
+      status: state === "cancelled" ? "cancelled" : "confirmed",
+      eventStatus: state === "event_cancelled" ? "cancelled" : "published",
+      endsAt: event.endsAt,
+      now: new Date(),
+    });
+  const tCancel = await getTranslations("cancelRegistration");
   const doorTips = [t("door.show"), t("door.personal"), t("door.noQr")];
 
   return (
@@ -132,7 +146,8 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                       className={cn(
                         "rounded-full px-2.5 py-0.5 text-caption font-bold text-foreground",
                         status === "confirmed" && "bg-brand-lime",
-                        status === "cancelled" && "bg-destructive text-destructive-foreground",
+                        (status === "cancelled" || status === "event_cancelled") &&
+                          "bg-destructive text-destructive-foreground",
                         status === "past" && "bg-brand-peach",
                       )}
                     >
@@ -194,7 +209,8 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                 title: event.title,
                 startsAt: event.startsAt.toISOString(),
                 timeZone: event.timeZone,
-                status: state === "cancelled" ? "cancelled" : "confirmed",
+                status:
+                  state === "cancelled" || state === "event_cancelled" ? "cancelled" : "confirmed",
               }}
               alsoSave={isOwner ? [listPath] : []}
             />
@@ -210,6 +226,19 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                   ))}
                 </ul>
               </section>
+            ) : null}
+            {cancellable ? (
+              <CancelRegistration
+                mode="sheet"
+                cardToken={cardToken}
+                eventTitle={event.title}
+                eventSlug={event.slug}
+                trigger={{
+                  label: tCancel("link"),
+                  name: tCancel("link"),
+                  className: buttonVariants({ variant: "ghost", width: "full" }),
+                }}
+              />
             ) : null}
             {isOwner ? null : <CardInstallTile />}
           </div>
