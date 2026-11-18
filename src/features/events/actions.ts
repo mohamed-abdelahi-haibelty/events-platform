@@ -199,6 +199,7 @@ async function saveSchedule(
     isOnline: input.isOnline,
   };
   let recheck = false;
+  let sensitive: ("dates" | "venue")[] = [];
   if (event.status === "published") {
     const before = { ...event, days: await listDays(tx, event.id) };
     const changes = publishedChanges(before, {
@@ -209,6 +210,7 @@ async function saveSchedule(
       days: built.days,
     });
     if (changes.sensitive.length && !input.confirmed) throw new AppError("CONFIRMATION_REQUIRED");
+    sensitive = [...changes.sensitive];
     for (const change of changes.sensitive)
       await writeAudit(tx, {
         actorId: userId,
@@ -230,6 +232,15 @@ async function saveSchedule(
     })
     .where(eq(events.id, event.id));
   await replaceDays(tx, event.id, built.days);
+  if (!sensitive.length) return 0;
+  // Registrants hear about a new date, time or venue (in-app list and push).
+  const { notifyEventChanged } = await import("@/lib/push/event-notices");
+  const notified = await notifyEventChanged(tx, {
+    eventId: event.id,
+    changes: sensitive,
+    previousStartsAt: event.startsAt,
+  });
+  return notified.queued;
 }
 
 async function saveProgramme(
@@ -297,6 +308,7 @@ async function saveStep(input: StepInput, userId: string) {
       if (!verified.ok) return verified;
     }
   }
+  let pushQueued = 0;
   const saved = await db.transaction(async (tx) => {
     const event = await lockEvent(tx, input.eventId);
     if (!EDITABLE.has(event.status)) throw new AppError("EVENT_NOT_EDITABLE");
@@ -308,7 +320,7 @@ async function saveStep(input: StepInput, userId: string) {
         await saveBasics(tx, event, input);
         break;
       case "schedule":
-        await saveSchedule(tx, event, input, userId);
+        pushQueued = await saveSchedule(tx, event, input, userId);
         break;
       case "programme":
         await saveProgramme(tx, event, input);
@@ -350,6 +362,7 @@ async function saveStep(input: StepInput, userId: string) {
     return event;
   });
   if (saved.status === "published") invalidatePublicEvent(saved);
+  if (pushQueued > 0) (await import("@/lib/email/kick")).kickOutbox();
   return ok({ eventId: saved.id, savedAt: new Date().toISOString() });
 }
 

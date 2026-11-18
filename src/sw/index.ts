@@ -28,6 +28,7 @@ import {
   type WorkerRequest,
 } from "@/lib/pwa/protocol";
 import { createWorkerReporter } from "./report";
+import { clickTarget, ownPageUrl, parsePushPayload } from "./push";
 import {
   classifyRequest,
   isCacheablePageResponse,
@@ -223,15 +224,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/** Same-origin page addresses only: never the API or another site. */
-function ownPageUrl(value: string): string | null {
-  try {
-    const url = new URL(value, ORIGIN);
-    return url.origin === ORIGIN && !url.pathname.startsWith("/api/") ? url.href : null;
-  } catch {
-    return null;
-  }
-}
+const ownPage = (value: string) => ownPageUrl(value, ORIGIN);
 
 async function handle(message: WorkerRequest, source: Client | null): Promise<WorkerReply | null> {
   switch (message.type) {
@@ -241,7 +234,7 @@ async function handle(message: WorkerRequest, source: Client | null): Promise<Wo
     case "CACHE_URLS": {
       const cache = await caches.open(CACHE_NAMES.user);
       let cached = 0;
-      for (const url of message.urls.map(ownPageUrl)) {
+      for (const url of message.urls.map(ownPage)) {
         if (!url) continue;
         const response = await fetch(url, { credentials: "same-origin" }).catch(() => null);
         if (response?.status === 200 && !response.redirected) {
@@ -254,7 +247,7 @@ async function handle(message: WorkerRequest, source: Client | null): Promise<Wo
     case "REMOVE_URLS": {
       const cache = await caches.open(CACHE_NAMES.user);
       let removed = 0;
-      for (const url of message.urls.map(ownPageUrl))
+      for (const url of message.urls.map(ownPage))
         if (url && (await cache.delete(url))) removed += 1;
       return { type: "REMOVE_URLS", removed };
     }
@@ -317,6 +310,86 @@ self.addEventListener("fetch", (event) => {
         }),
       })
       .catch(() => undefined),
+  );
+});
+
+/** Notification buttons: not in TypeScript's `NotificationOptions` any more. */
+type PushNotificationOptions = NotificationOptions & {
+  actions?: { action: string; title: string }[];
+};
+
+/** A push from the server: shown with its tag, so a newer one replaces the older. */
+self.addEventListener("push", (event) => {
+  let data: unknown = null;
+  try {
+    data = event.data?.json();
+  } catch {
+    return;
+  }
+  const push = parsePushPayload(data, ORIGIN);
+  if (!push) return;
+  const options: PushNotificationOptions = {
+    body: push.body,
+    icon: push.icon,
+    badge: push.badge,
+    tag: push.tag,
+    dir: "auto",
+    data: push,
+    actions: push.actions.map(({ action, title }) => ({ action, title })),
+  };
+  event.waitUntil(self.registration.showNotification(push.title, options));
+});
+
+/**
+ * A click focuses a tab already on that page, or opens it (same origin only), and
+ * tells the server the notification was read.
+ */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const push = parsePushPayload(event.notification.data, ORIGIN);
+  if (!push) return;
+  const target = clickTarget(push, event.action);
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((client) => client.url === target);
+      if (open) await open.focus();
+      else await self.clients.openWindow(target);
+      await fetch("/api/notifications/opened", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: push.id }),
+      }).catch(() => undefined);
+    })(),
+  );
+});
+
+/** The browser renewed or dropped the subscription: subscribe again and tell the server. */
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      const key = event.oldSubscription?.options.applicationServerKey;
+      const renewed =
+        event.newSubscription ??
+        (key
+          ? await self.registration.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: key,
+            })
+          : null);
+      if (!renewed) return;
+      await fetch("/api/push/subscription", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          oldEndpoint: event.oldSubscription?.endpoint ?? null,
+          subscription: renewed.toJSON(),
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      });
+    })().catch((error: unknown) => report(error)),
   );
 });
 

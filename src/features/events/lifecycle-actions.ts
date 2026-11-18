@@ -123,12 +123,14 @@ export const cancelEventAction = createSafeAction({
   async handler({ eventId, reason }, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
     // Lazy: the outbox opens the database pool on import (builds have no database).
-    const [{ db }, { notifyEventCancelled }, { kickOutbox }] = await Promise.all([
-      import("@/db"),
-      import("@/lib/email/event-cancelled"),
-      import("@/lib/email/kick"),
-    ]);
-    const { event, notified } = await db.transaction(async (tx) => {
+    const [{ db }, { notifyEventCancelled }, { notifyEventCancelledPush }, { kickOutbox }] =
+      await Promise.all([
+        import("@/db"),
+        import("@/lib/email/event-cancelled"),
+        import("@/lib/push/event-notices"),
+        import("@/lib/email/kick"),
+      ]);
+    const { event, notified, pushed } = await db.transaction(async (tx) => {
       const locked = await lockForTransition(tx, eventId, "cancelled");
       await tx.update(events).set({ status: "cancelled" }).where(eq(events.id, eventId));
       await writeAudit(tx, {
@@ -139,9 +141,10 @@ export const cancelEventAction = createSafeAction({
         entityId: eventId,
         metadata: { reason },
       });
-      return { event: locked, notified: await notifyEventCancelled(tx, eventId) };
+      const pushed = await notifyEventCancelledPush(tx, eventId);
+      return { event: locked, notified: await notifyEventCancelled(tx, eventId), pushed };
     });
-    if (notified.queued > 0) kickOutbox();
+    if (notified.queued > 0 || pushed.queued > 0) kickOutbox();
     invalidatePublicEvent(event);
     return ok({ eventId, status: "cancelled" as const });
   },

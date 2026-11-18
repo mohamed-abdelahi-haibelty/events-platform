@@ -88,8 +88,12 @@ describe("daily cron route", () => {
         { step: "admin-summary", ok: true, waiting: 0, queued: 0 },
         { step: "event-cancelled-notices", ok: true, queued: 0 },
         { step: "reminders", ok: true, events: 0, enqueued: 0 },
+        { step: "day-notifications", ok: true, events: 0, created: 0 },
         { step: "email-outbox", ok: true, sent: 1 },
+        // No VAPID keys in this test environment: push stays off, nothing is claimed.
+        { step: "push-outbox", ok: true, processed: 0 },
         { step: "email-purge", ok: true, outbox: 1 },
+        { step: "push-purge", ok: true, notifications: 0 },
         { step: "media-orphans", ok: true, skipped: 1 },
       ],
     });

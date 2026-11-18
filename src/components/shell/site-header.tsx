@@ -1,5 +1,6 @@
 import { MenuIcon, PlusIcon, UserIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
@@ -16,9 +17,10 @@ const NAV_PILL_CLASSES =
 /**
  * Header of the participant-facing areas. Mobile: the logo with the wordmark and an
  * account button (the bottom bar carries the navigation). Desktop (`lg`): the top bar
- * with the navigation pills, the language switcher and the account button.
+ * with the navigation pills, the language switcher and the account button. The signed-in
+ * area adds the notification bell (`bell`); public pages stay a cached shell without it.
  */
-export async function SiteHeader() {
+export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
   const t = await getTranslations("navigation");
   const tCommon = await getTranslations("common");
   const actions = await getTranslations("actions");
@@ -41,6 +43,7 @@ export async function SiteHeader() {
 
       <div className="flex items-center gap-2">
         <LanguageSwitcher className="hidden lg:block" />
+        {bell}
         <details className="group relative">
           <summary
             role="button"

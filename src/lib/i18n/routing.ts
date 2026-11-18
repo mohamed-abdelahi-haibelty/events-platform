@@ -87,6 +87,12 @@ export const routing = defineRouting({
       ar: "/profile/preferences",
       en: "/profile/preferences",
     },
+    "/profile/notifications": {
+      fr: "/profil/notifications",
+      ar: "/profile/notifications",
+      en: "/profile/notifications",
+    },
+    "/notifications": "/notifications",
     "/profile/organizer": {
       fr: "/profil/organisateur",
       ar: "/profile/organizer",

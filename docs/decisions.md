@@ -879,3 +879,23 @@ Choices that follow from the platform:
   and is single-use through a recorded nonce, so replaying an old link after reminders
   were turned back on changes nothing. A mail scanner opening the link first turns
   reminders off, which is reversible in the account. The landing pages are static.
+
+## Web push: sibling outbox, four switches, 08:00 cron (2026-11-18)
+
+- Push has its own `push_outbox` instead of a `channel` on `email_outbox`: one row per
+  user is sent to every device of the user, with no address and no email budget, and its
+  statuses differ (`skipped` by the rules). The drain reuses the email retry schedule.
+- The in-app `notifications` row is the source of each push's text and its dedupe key;
+  a category turned off writes neither row.
+- Preferences follow the settings screen: four switches (event day and day before,
+  changes and cancellations, card updated, for you) rather than one per category.
+- Quiet hours use the time zone of the user's newest device (the outbox is per user).
+- The daily cron moved from 07:00 to 08:00 UTC: at 07:00 the morning push would fall in
+  the default quiet hours (22:00–08:00 in Nouakchott, UTC+0) and wait for the next kick.
+  Reminder emails now go out an hour later.
+- Push is offered only where a service worker is active. "Not now" is recorded with a
+  plain request rather than a Server Action, so it never re-applies a navigation.
+- `web-push` 3.6.7 (server only) sends with VAPID, a 5 s timeout and a 12 h TTL.
+- The browser suite stands in for the push service only (automated Chromium has none)
+  and runs those journeys on Playwright's full Chromium build: its headless shell
+  refuses the notification permission.

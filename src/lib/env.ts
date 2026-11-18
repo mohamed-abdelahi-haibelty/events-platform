@@ -92,6 +92,19 @@ export const serverEnvSchema = z
       z.string().regex(/^[A-Za-z0-9]{1,16}$/, "must be 1–16 letters or digits"),
     ),
 
+    /** Web push (`scripts/generate-vapid-keys.ts`): all three, or none (push off). */
+    VAPID_PUBLIC_KEY: optional(
+      z.string().regex(/^[A-Za-z0-9_-]{87}$/, "must be a base64url P-256 public key"),
+    ),
+    VAPID_PRIVATE_KEY: optional(
+      z.string().regex(/^[A-Za-z0-9_-]{43}$/, "must be a base64url P-256 private key"),
+    ),
+    VAPID_SUBJECT: optional(
+      z
+        .string()
+        .regex(/^(mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/, "must be a mailto: or https: URL"),
+    ),
+
     SENTRY_DSN: optional(httpsOrLocalUrl),
     SENTRY_AUTH_TOKEN: optional(z.string().min(1)),
     SENTRY_ORG: optional(z.string().min(1)),
@@ -106,6 +119,16 @@ export const serverEnvSchema = z
         .transform((v) => v === "1" || v === "true"),
     ),
   })
+  .refine(
+    (env) =>
+      [env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY, env.VAPID_SUBJECT].filter(Boolean).length %
+        3 ===
+      0,
+    {
+      path: ["VAPID_PUBLIC_KEY"],
+      error: "set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT together",
+    },
+  )
   .refine((env) => !(env.APP_ENV === "production" && env.E2E_TEST_MODE === true), {
     path: ["E2E_TEST_MODE"],
     error: "must never be enabled in production",

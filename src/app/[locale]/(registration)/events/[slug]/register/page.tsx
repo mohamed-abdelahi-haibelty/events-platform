@@ -21,6 +21,7 @@ import { RegistrationForm } from "@/features/registrations/components/registrati
 import { RegistrationHeader } from "@/features/registrations/components/registration-header";
 import { RegistrationMessagesProvider } from "@/features/registrations/components/registration-messages-provider";
 import { RegistrationSuccess } from "@/features/registrations/components/registration-success";
+import { RegistrationPushOffer } from "@/features/notifications/components/registration-push-offer";
 import { SharedDetails, type DetailRow } from "@/features/registrations/components/shared-details";
 import { buildConsentFieldList } from "@/features/registrations/lib/consent-fields";
 import { activeQuestions, toShownQuestions } from "@/features/registrations/lib/questions";
@@ -244,6 +245,7 @@ export default async function RegistrationPage({
               cardToken={existing?.cardToken ?? null}
               icsHref={`/api/events/${encodeURIComponent(slug)}/ics?locale=${locale}`}
               whatsappHref={shareTargets(event.translation.title, canonical).whatsapp}
+              after={<RegistrationPushOffer />}
             />
           }
           back={backLink}

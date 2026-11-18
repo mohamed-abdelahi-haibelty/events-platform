@@ -181,7 +181,7 @@ it states the date rather than "tomorrow" because a busy outbox may deliver it l
 ## Daily cron
 
 `GET /api/cron/daily` (`src/app/api/cron/daily/route.ts`) is scheduled once a day at
-07:00 UTC in `vercel.json` (Hobby runs it within that hour; cron runs on production
+08:00 UTC in `vercel.json` (Hobby runs it within that hour; cron runs on production
 deployments only). Vercel sends `Authorization: Bearer <CRON_SECRET>`; anything else
 gets 401 `UNAUTHENTICATED`, and without a configured secret every call is refused.
 
