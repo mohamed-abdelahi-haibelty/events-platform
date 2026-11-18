@@ -1,5 +1,27 @@
 # Decisions
 
+## Registration card finish: geometry, past state, print sheet (2026-11-18)
+
+- The card's zones live in `src/lib/cards/geometry.ts` (millimetres) and are applied as
+  inline logical em offsets; the stylesheet only styles them. One source for screen,
+  print, image and custom-card plates.
+- `past` starts at midnight after the event's end in the event's time zone, not at the
+  end instant: a late arrival on the last evening still has a QR. Cancelled beats past.
+- The email cover reuses the existing `og_image` JPEG (1.9:1) instead of a new 93:37
+  named transformation, which would need a Cloudinary configuration change; JPEG is
+  also the safest format for mail clients. The email date badge sits beside the title
+  rather than overlapping the image (negative margins do not work in Outlook).
+- The ink-saving choice is a device preference in `localStorage`, applied through
+  `data-print-eco` on `<html>` so the browser's own print command honours it too.
+- The card-by-link install tile appears only when the browser has offered installation
+  (captured prompt); the guided install for other browsers is the install-experience
+  work. The cancel link on the card page comes with the cancellation screen.
+- Dependency audit: GHSA-fc5q-39xc-vjpf (picomatch ReDoS, high) has no fixed release;
+  picomatch only matches our own glob patterns in tooling. Owner-approved ignore in
+  `pnpm-workspace.yaml` (`auditConfig.ignoreGhsas`), to remove once picomatch 4.0.8 ships.
+- `jsqr` 1.4.0 (dev only, no dependencies) decodes QR codes from screenshots in the
+  browser tests.
+
 ## Standard registration cards
 
 - HTML/CSS preserves Arabic shaping and renders A6 print cards without storing files.
