@@ -30,10 +30,11 @@ export const decideEventAction = createSafeAction({
   async handler(input, { userId, locale }) {
     if (!userId) return fail("UNAUTHENTICATED");
     // Lazy: the outbox opens the database pool on import (builds have no database).
-    const [{ db }, { enqueue }, { kickOutbox }] = await Promise.all([
+    const [{ db }, { enqueue }, { kickOutbox }, { notifyEventCancelled }] = await Promise.all([
       import("@/db"),
       import("@/lib/email/outbox"),
       import("@/lib/email/kick"),
+      import("@/lib/email/event-cancelled"),
     ]);
     const plan = planEventDecision(input.decision);
     const reason = plan.needsReason ? (input.reason ?? null) : null;
@@ -118,7 +119,13 @@ export const decideEventAction = createSafeAction({
             options,
           );
       }
-      return ok({ slug: current.slug, emailed: plan.email !== null && !!current.ownerEmail });
+      // Every confirmed registrant of a cancelled event is told once.
+      const notified =
+        plan.to === "cancelled" ? (await notifyEventCancelled(tx, input.eventId)).queued : 0;
+      return ok({
+        slug: current.slug,
+        emailed: (plan.email !== null && !!current.ownerEmail) || notified > 0,
+      });
     });
     if (!decided.ok) return decided;
     if (decided.value.emailed) kickOutbox();

@@ -151,11 +151,17 @@ Templates in use: `verification-code` (sent immediately);
 queued with `notice` priority in the applicant's saved language; `admin-daily-summary`
 (waiting items per queue, each linking to its console page); `registration-card`
 (email-safe card HTML with frozen participant names, both logos when available, an
-inline PNG QR when enabled, card/calendar links and a link back to the card for future
-cancellation), queued with `card` priority and dedupe key `card:<registrationId>` in the
+inline PNG QR when enabled, card/calendar links and a link to the signed-in cancel page), queued with `card` priority and dedupe key `card:<registrationId>` in the
 registration transaction. Old confirmation-only payloads remain renderable. Arabic
 uses RTL tables and intact names; the reference stays LTR. The QR route rechecks the
-registration and option before serving. Cancellation UI remains planned.
+registration and option before serving. `registration-cancelled` (event, date, venue,
+cancellation date, a way back to the event page) is queued with `notice` priority and
+dedupe key `cancelled:<registrationId>` in the cancel transaction. `event-cancelled`
+(one per confirmed registrant, dedupe key `event-cancelled:<registrationId>`) uses the
+lowest priority, `bulk`: `notifyEventCancelled` queues the first
+`EVENT_CANCELLATION.requestBatch` (200) in the cancelling transaction and the daily step
+`event-cancelled-notices` queues the rest (`cronBatch` 1000 per run) until the event's
+end; the outbox sends them as the daily budget allows, across days if needed.
 
 ### Adding a template
 

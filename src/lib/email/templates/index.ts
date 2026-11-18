@@ -12,11 +12,13 @@ import { adminDailySummaryTemplate } from "./admin-daily-summary";
 import { claimApprovedTemplate } from "./claim-approved";
 import { claimReceivedTemplate } from "./claim-received";
 import { claimRejectedTemplate } from "./claim-rejected";
+import { eventCancelledTemplate } from "./event-cancelled";
 import { eventPublishedTemplate } from "./event-published";
 import { eventReturnedTemplate } from "./event-returned";
 import { organizerApplicationReceivedTemplate } from "./organizer-application-received";
 import { organizerApprovedTemplate } from "./organizer-approved";
 import { organizerRejectedTemplate } from "./organizer-rejected";
+import { registrationCancelledTemplate } from "./registration-cancelled";
 import { registrationCardTemplate } from "./registration-card";
 import { verificationCodeTemplate } from "./verification-code";
 
@@ -35,6 +37,8 @@ export const EMAIL_TEMPLATES = {
   "claim-rejected": claimRejectedTemplate,
   "admin-daily-summary": adminDailySummaryTemplate,
   "registration-card": registrationCardTemplate,
+  "registration-cancelled": registrationCancelledTemplate,
+  "event-cancelled": eventCancelledTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

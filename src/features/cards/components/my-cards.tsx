@@ -2,7 +2,7 @@
 
 import { ChevronRightIcon, TicketIcon, WifiOffIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import type { OfflineCard } from "@/lib/pwa/idb";
 
@@ -12,12 +12,21 @@ import { readOfflineCards, syncOwnCards } from "../offline";
 type Shown = Pick<OfflineCard, "cardToken" | "path" | "title" | "startsAt" | "timeZone" | "status">;
 
 /**
- * The signed-in person's cards. Online, the account's list is written to the device
- * (IndexedDB) and upcoming cards are saved for offline use; offline (this page then
- * comes from the device), the list is read back from IndexedDB. Links are full page
- * loads, so the worker can answer them from its saved copies without a network.
+ * Keeps the signed-in person's cards on the device. Online, the account's list is
+ * written to the device (IndexedDB), upcoming cards are saved for offline use and
+ * cancelled ones removed, and `children` (the account's list) is shown. Offline (this
+ * page then comes from the device), the cards are read back from IndexedDB and listed
+ * instead. Links are full page loads, so the worker answers them from its saved copies.
  */
-export function MyCards({ cards, listPath }: { cards: SyncedCard[]; listPath: string }) {
+export function MyCards({
+  cards,
+  listPath,
+  children,
+}: {
+  cards: SyncedCard[];
+  listPath: string;
+  children: ReactNode;
+}) {
   const t = useTranslations("cardPage.myCards");
   const format = useFormatter();
   const [shown, setShown] = useState<Shown[]>(cards);
@@ -34,19 +43,16 @@ export function MyCards({ cards, listPath }: { cards: SyncedCard[]; listPath: st
     });
   }, [cards, listPath]);
 
+  if (!offline) return children;
   return (
     <section className="flex flex-col gap-3" aria-labelledby="my-cards-title">
       <h2 id="my-cards-title" className="font-display text-h3 font-extrabold">
         {t("title")}
       </h2>
-      {offline ? (
-        <p className="flex items-center gap-2 rounded-lg bg-brand-sky p-4 text-small font-medium">
-          <WifiOffIcon aria-hidden className="size-5 shrink-0" />
-          {t("offline")}
-        </p>
-      ) : (
-        <p className="text-small text-muted-foreground">{t("intro")}</p>
-      )}
+      <p className="flex items-center gap-2 rounded-lg bg-brand-sky p-4 text-small font-medium">
+        <WifiOffIcon aria-hidden className="size-5 shrink-0" />
+        {t("offline")}
+      </p>
       <ul className="flex flex-col gap-2.5" data-testid="my-cards">
         {shown.map((card) => (
           <li key={card.cardToken}>

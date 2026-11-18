@@ -7,11 +7,13 @@ import { addDays, startOfDay } from "date-fns";
  * - `no_qr`: confirmed, no QR option → the reference in large type for manual checks;
  * - `checked_in`: the entry was validated (declared here; set once check-ins exist);
  * - `past`: the event's last day is over → no QR, a thank-you; the card stays;
- * - `cancelled`: the registration was cancelled → greyed out, no QR.
- * Precedence: cancelled > past > no_qr / valid. The QR option is read on every view,
+ * - `cancelled`: the registration was cancelled → greyed out, no QR;
+ * - `event_cancelled`: the organizer or an administrator cancelled the event → greyed
+ *   out, no QR (the registration itself stays confirmed).
+ * Precedence: cancelled > event_cancelled > past > no_qr / valid. The QR option is read on every view,
  * so turning it on shows codes on existing cards.
  */
-export type CardState = "valid" | "no_qr" | "checked_in" | "past" | "cancelled";
+export type CardState = "valid" | "no_qr" | "checked_in" | "past" | "cancelled" | "event_cancelled";
 
 /**
  * The end of the event's last day: the next midnight after `endsAt` in the event's
@@ -26,12 +28,14 @@ export function lastDayEnd(endsAt: Date, timeZone: string): Date {
 
 export function cardState(input: {
   status: "confirmed" | "cancelled";
+  eventStatus: "draft" | "submitted" | "rejected" | "published" | "cancelled" | "archived";
   qrEnabled: boolean;
   endsAt: Date;
   timeZone: string;
   now: Date;
 }): CardState {
   if (input.status === "cancelled") return "cancelled";
+  if (input.eventStatus === "cancelled") return "event_cancelled";
   if (input.now.getTime() >= lastDayEnd(input.endsAt, input.timeZone).getTime()) return "past";
   return input.qrEnabled ? "valid" : "no_qr";
 }

@@ -190,9 +190,9 @@ export function RegistrationCard({ card, priority = false }: Props) {
             </div>
           ) : null}
           <div className="rc-perforation" aria-hidden />
-          {state === "cancelled" ? (
+          {state === "cancelled" || state === "event_cancelled" ? (
             <div className="rc-band" aria-hidden>
-              <span>{t("cancelled.band")}</span>
+              <span>{state === "cancelled" ? t("cancelled.band") : t("eventCancelled.band")}</span>
             </div>
           ) : null}
         </div>
@@ -253,6 +253,13 @@ function StubBox({
               ? t("cancelled.on", { date: format.dateTime(card.cancelledAt, "eventDayMonth") })
               : t("cancelled.title")}
           </span>
+        </div>
+      );
+    case "event_cancelled":
+      return (
+        <div className="rc-zone rc-cancelled-box" style={style}>
+          <CircleXIcon aria-hidden strokeWidth={1.75} />
+          <span>{t("eventCancelled.title")}</span>
         </div>
       );
     default: {

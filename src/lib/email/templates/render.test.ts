@@ -316,6 +316,61 @@ describe("registration emails", () => {
     },
   );
 
+  test("the cancel link leads to the signed-in cancel page; older cards to the card", async () => {
+    const cancelUrl = "http://localhost:3000/fr/inscriptions/annuler/AbCdEfGhIjKlMnOpQrStUv";
+    const email = await renderEmail("registration-card", card("fr", { cancelUrl }), "fr");
+    expect(email.html).toContain(`href="${cancelUrl}"`);
+    expect(email.html).toContain("annuler mon inscription");
+    const older = await renderEmail("registration-card", card("fr"), "fr");
+    const cardLinks = (html: string) => html.split(`href="${card("fr").cardUrl}"`).length - 1;
+    // The older email's cancel link falls back to the card: one more card link.
+    expect(cardLinks(older.html)).toBe(cardLinks(email.html) + 1);
+    expect(older.html).not.toContain(cancelUrl);
+  });
+
+  test.each(["fr", "ar", "en"] as const)(
+    "the cancellation email renders in %s: the event, the date, the way back",
+    async (locale) => {
+      const eventUrl = `http://localhost:3000/${locale}/events/english-night`;
+      const email = await renderEmail(
+        "registration-cancelled",
+        {
+          eventTitle: locale === "ar" ? "ليلة إنجليزية" : "English Night",
+          startsAt: "2026-11-20T21:00:00.000Z",
+          timeZone: "Africa/Nouakchott",
+          venue: "Mukhraj 8, Nouakchott",
+          cancelledAt: "2026-11-12T10:00:00.000Z",
+          eventUrl,
+        },
+        locale,
+      );
+      expect(email.subject).toContain(locale === "ar" ? "ليلة إنجليزية" : "English Night");
+      expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+      for (const text of ["21:00", "Mukhraj 8", `href="${eventUrl}"`])
+        expect(email.html).toContain(text);
+      if (locale === "fr") expect(email.html).toContain("Annulée le 12 nov.");
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
+    "the event-cancelled email renders in %s with the event's date",
+    async (locale) => {
+      const email = await renderEmail(
+        "event-cancelled",
+        {
+          eventTitle: "English Night",
+          startsAt: "2026-11-20T21:00:00.000Z",
+          timeZone: "Africa/Nouakchott",
+        },
+        locale,
+      );
+      expect(email.subject).toContain("English Night");
+      expect(email.html).toContain("2026");
+      expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+      if (locale === "fr") expect(email.html).toContain("vendredi 20 novembre 2026");
+    },
+  );
+
   test("an Arabic name is kept whole (no letter-by-letter escaping) in an RTL email", async () => {
     const email = await renderEmail("registration-card", card("ar"), "ar");
     expect(email.html).toContain("سارة");

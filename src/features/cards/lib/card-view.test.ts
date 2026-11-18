@@ -5,7 +5,12 @@ import { cardState, lastDayEnd, registrationReference, showsQr } from "./card-vi
 // Nouakchott is UTC+0 all year; Riyadh is UTC+3; Paris is UTC+1 in November.
 const ENDS_AT = new Date("2026-11-20T23:00:00Z");
 const BEFORE = new Date("2026-11-20T20:00:00Z");
-const base = { status: "confirmed" as const, qrEnabled: true, timeZone: "Africa/Nouakchott" };
+const base = {
+  status: "confirmed" as const,
+  eventStatus: "published" as const,
+  qrEnabled: true,
+  timeZone: "Africa/Nouakchott",
+};
 
 describe("lastDayEnd", () => {
   test("the end of the event's last day, at midnight in the event time zone", () => {
@@ -25,6 +30,23 @@ describe("lastDayEnd", () => {
 });
 
 describe("cardState", () => {
+  test("a cancelled event shows no QR, before or after its end; a cancellation outranks it", () => {
+    for (const now of [BEFORE, new Date("2026-11-22T00:00:00Z")]) {
+      const state = cardState({ ...base, eventStatus: "cancelled", endsAt: ENDS_AT, now });
+      expect(state).toBe("event_cancelled");
+      expect(showsQr(state)).toBe(false);
+    }
+    expect(
+      cardState({
+        ...base,
+        status: "cancelled",
+        eventStatus: "cancelled",
+        endsAt: ENDS_AT,
+        now: BEFORE,
+      }),
+    ).toBe("cancelled");
+  });
+
   test("a confirmed registration of a QR event shows the QR", () => {
     const state = cardState({ ...base, endsAt: ENDS_AT, now: BEFORE });
     expect(state).toBe("valid");

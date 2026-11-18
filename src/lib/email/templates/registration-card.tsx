@@ -36,6 +36,8 @@ const cardPayloadSchema = z.object({
   /** Added later: cards queued before have no cover or subtitle. */
   coverUrl: httpUrl.nullable().default(null),
   typeName: z.string().trim().min(1).max(200).nullable().default(null),
+  /** The signed-in cancel page; cards queued before it existed link to the card instead. */
+  cancelUrl: httpUrl.nullable().default(null),
 });
 
 /** Queued before cards existed: the title and the event page only. */
@@ -614,7 +616,10 @@ export const registrationCardTemplate = defineTemplate({
               style={{ margin: "16px 0 0", fontSize: "13px", color: emailTheme.muted }}
             >
               {`${t("cancelHint")} `}
-              <Link href={payload.cardUrl} style={{ color: emailTheme.ink, fontWeight: 700 }}>
+              <Link
+                href={payload.cancelUrl ?? payload.cardUrl}
+                style={{ color: emailTheme.ink, fontWeight: 700 }}
+              >
                 {t("cancelLink")}
               </Link>
             </Text>

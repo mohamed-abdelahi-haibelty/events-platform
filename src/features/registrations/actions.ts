@@ -1,10 +1,12 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 
 import { trackServer } from "@/lib/analytics/server";
 import { REGISTRATION_FAILURE_CODES, type RegistrationFailureCode } from "@/lib/analytics/events";
 import { requireUser } from "@/lib/authz";
+import { eventCountTag } from "@/lib/cache/tags";
 import { REGISTRATION } from "@/lib/config";
 import { serverEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors/app-error";
@@ -72,22 +74,24 @@ export const registerAction = createSafeAction({
   },
 });
 
-/** Cancels the participant's own registration; repeating it changes nothing. */
+/**
+ * Cancels the participant's own registration (by id or card token); repeating it
+ * changes nothing. The public count is expired at once (not throttled like
+ * registrations), so the released place shows to others and to "Register again".
+ */
 export const cancelRegistrationAction = createSafeAction({
   name: "registrations.cancel",
   schema: cancelRegistrationSchema,
   guard: requireUser,
   async handler(input, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
-    const [{ db }, { cancelRegistration }, { refreshRegisteredCount }] = await load();
-    const result = await cancelRegistration(db, {
-      userId,
-      registrationId: input.registrationId,
-    });
+    const [{ db }, { cancelRegistration }, , { kickOutbox }] = await load();
+    const result = await cancelRegistration(db, { userId, ...input });
     if (result.cancelled) {
-      await refreshRegisteredCount(db, result.eventId);
+      kickOutbox();
+      updateTag(eventCountTag(result.eventId));
       trackServer((await headers()).get("dnt"), "registration_cancelled", {});
     }
-    return ok({ cancelled: result.cancelled });
+    return ok({ cancelled: result.cancelled, registerAgain: result.registerAgain });
   },
 });

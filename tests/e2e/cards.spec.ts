@@ -229,7 +229,7 @@ test.describe("offline card", () => {
 
     // The account list, synced to the device.
     await page.goto("/fr/inscriptions");
-    await expect(page.getByTestId("my-cards")).toContainText("Nuit des sciences");
+    await expect(page.getByTestId("my-events")).toContainText("Nuit des sciences");
     await expect
       .poll(() =>
         page.evaluate(async () => {

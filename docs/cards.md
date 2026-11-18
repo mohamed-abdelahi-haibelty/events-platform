@@ -4,7 +4,8 @@
 account list, offline storage, full-screen QR, A4 print sheet with crop marks and an
 ink-saving option, 1240 × 1748 px image download, calendar links, signed QR,
 registration email and read-only administrator template preview. Custom templates,
-scanning, the "entry validated" state and the cancellation screen remain planned.
+scanning and the "entry validated" state remain planned. The signed-in owner can cancel
+from the card page; a cancelled event shows the `event_cancelled` state (no QR).
 
 ## Rendering and access
 
@@ -92,8 +93,8 @@ from the snapshot, event summary, logos, inline PNG QR when enabled and card/cal
 links. The card block mirrors the card in table layout (lime top with the cover as the
 `og_image` JPEG, date badge, title and tiles; dashed perforation; white stub with QR or
 manual reference, person and reference kept LTR). Payloads queued before `coverUrl` and
-`typeName` existed still render. Older confirmation-only queued messages remain supported. The cancellation
-link currently opens the card, ready for the planned cancellation screen.
+`typeName` existed still render. Older confirmation-only queued messages remain supported. The email's cancel
+link (`cancelUrl`) opens the signed-in cancel page; older payloads link to the card.
 
 ## Verification
 

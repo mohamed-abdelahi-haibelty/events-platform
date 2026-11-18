@@ -1,11 +1,15 @@
+import { randomBytes } from "node:crypto";
+
 import { and, eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/authz/session";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 import { createTestDatabase } from "../helpers/db";
 import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 import { auditLog } from "@/db/schema/audit";
+import { emailOutbox } from "@/db/schema/email";
 import { eventDays, events, eventTranslations } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
+import { registrations } from "@/db/schema/registrations";
 import { cities, domains, eventTypes } from "@/db/schema/taxonomy";
 
 const state = vi.hoisted(() => {
@@ -20,6 +24,7 @@ vi.mock("next/headers", () => ({
 vi.mock("next/cache", () => ({ updateTag: vi.fn(), cacheTag: vi.fn(), cacheLife: vi.fn() }));
 vi.mock("@/lib/auth/server", () => ({ auth: {} }));
 vi.mock("@/lib/analytics/server", () => ({ trackServer: vi.fn() }));
+vi.mock("@/lib/email/kick", () => ({ kickOutbox: vi.fn() }));
 vi.mock("@/lib/authz/session", async (original) => ({
   ...(await original<typeof SessionModule>()),
   readSession: async () => ({ ok: true, value: { userId: state.actor.userId, role: "user" } }),
@@ -245,6 +250,26 @@ test("edited day labels and hours are kept by date", async () => {
   });
 });
 
+/** A confirmed registrant of the event (direct insert). */
+async function addRegistrant(eventId: string) {
+  const person = await createUser(database.db);
+  const [row] = await database.db
+    .insert(registrations)
+    .values({
+      eventId,
+      userId: person.id,
+      sharedProfile: { first_name: "Aïcha", last_name: "Mint Ahmed" },
+      consentPolicyVersion: "fixture",
+      consentedAt: new Date(),
+      cardToken: randomBytes(16).toString("base64url"),
+      qrNonce: randomBytes(12).toString("base64url"),
+      createdBy: person.id,
+    })
+    .returning({ id: registrations.id });
+  if (!row) throw new Error("Registration fixture was not inserted");
+  return row.id;
+}
+
 describe("ownership", () => {
   test("an organizer cannot read, edit or submit another organizer's event", async () => {
     const eventId = await completeDraft();
@@ -391,6 +416,7 @@ describe("published events", () => {
 
   test("cancelling records the reason and invalidates the public page", async () => {
     const event = await published();
+    const registrationId = await addRegistrant(event.id);
     expect(
       await cancelEventAction({ eventId: event.id, reason: "", confirm: true }, "fr"),
     ).toMatchObject({ ok: false, error: { code: "VALIDATION_FAILED" } });
@@ -402,6 +428,12 @@ describe("published events", () => {
     ).toMatchObject({ ok: true });
     const [after] = await database.db.select().from(events).where(eq(events.id, event.id));
     expect(after?.status).toBe("cancelled");
+    // The registrant is told once.
+    const notices = await database.db
+      .select({ dedupeKey: emailOutbox.dedupeKey })
+      .from(emailOutbox)
+      .where(eq(emailOutbox.template, "event-cancelled"));
+    expect(notices).toEqual([{ dedupeKey: `event-cancelled:${registrationId}` }]);
     const [audit] = await database.db
       .select()
       .from(auditLog)

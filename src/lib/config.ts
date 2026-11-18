@@ -70,7 +70,8 @@ export const EMAIL = {
 } as const;
 
 /** Queue order: lower first. Verification codes are never queued (`sendNow`). */
-export const EMAIL_PRIORITY = { card: 1, notice: 2, reminder: 3 } as const;
+/** Lower sends first; `bulk` (one email per registrant of a cancelled event) goes last. */
+export const EMAIL_PRIORITY = { card: 1, notice: 2, reminder: 3, bulk: 4 } as const;
 export type EmailPriority = keyof typeof EMAIL_PRIORITY;
 
 /** Passwordless authentication policy. All durations are seconds. */
@@ -201,6 +202,20 @@ export const REGISTRATION = {
 export const CARDS = {
   /** Cards listed in the account and kept on the device, newest first. */
   listLimit: 50,
+} as const;
+
+/** Telling registrants that an event was cancelled (one email each, low priority). */
+export const EVENT_CANCELLATION = {
+  /** Emails queued by the cancelling request itself; the daily job queues the rest. */
+  requestBatch: 200,
+  /** Emails queued per daily run, across all cancelled events. */
+  cronBatch: 1000,
+} as const;
+
+/** The participant's "My events" tabs. */
+export const MY_EVENTS = {
+  /** Registrations per page (keyset pagination). */
+  pageSize: 20,
 } as const;
 
 /** Organizer applications (one organizer per user in this version). */

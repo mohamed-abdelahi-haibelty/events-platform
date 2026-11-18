@@ -349,8 +349,29 @@
       "openCard": "Open my card",
       "calendar": "Add to calendar",
       "offlineNote": "The card stays in your account, even offline. You can also print it in A6 size.",
-      "cancelHint": "Can’t make it? Your registration is managed from your card:",
-      "cancelLink": "open my card"
+      "cancelHint": "Can’t make it? Free your place for someone else:",
+      "cancelLink": "cancel my registration"
+    },
+    "registrationCancelled": {
+      "label": "Registration cancelled",
+      "subject": "Registration cancelled: {title}",
+      "preview": "Your place is released. The card is no longer valid.",
+      "cancelledOn": "Cancelled on {date}",
+      "body": "Your card and its QR code are no longer valid. It will disappear from your phone the next time you are online.",
+      "action": "See other events",
+      "mistake": "Cancelled by mistake? You can register again while places remain:",
+      "registerAgain": "event page",
+      "reason": "You are receiving this email because your registration for {title} was cancelled from your account."
+    },
+    "eventCancelled": {
+      "label": "Event cancelled",
+      "subject": "Event cancelled: {title}",
+      "preview": "{title} will not take place. Your card is no longer valid.",
+      "title": "Event cancelled",
+      "intro": "\"{title}\", planned for {date}, is cancelled.",
+      "body": "There is nothing for you to do: your registration is closed and your card is no longer valid.",
+      "action": "See other events",
+      "reason": "You are receiving this email because you were registered for {title}."
     }
   },
   "auth": {
@@ -1413,6 +1434,10 @@
       "band": "Cancelled",
       "title": "Registration cancelled",
       "on": "Registration cancelled on {date}"
+    },
+    "eventCancelled": {
+      "band": "Cancelled",
+      "title": "Event cancelled"
     }
   },
   "cardPage": {
@@ -1441,9 +1466,6 @@
     },
     "myCards": {
       "title": "My cards",
-      "intro": "Your registration cards, also available offline on this phone.",
-      "empty": "No cards yet. Register for an event to get yours.",
-      "browse": "Browse events",
       "offline": "Offline: these are the cards saved on this phone.",
       "cancelled": "Cancelled",
       "open": "Open the card"
@@ -1462,7 +1484,8 @@
     "status": {
       "confirmed": "Confirmed",
       "cancelled": "Cancelled",
-      "past": "Ended"
+      "past": "Ended",
+      "eventCancelled": "Event cancelled"
     },
     "registeredOn": "Registered on {date}",
     "validOn": "valid on {date}",
@@ -1550,5 +1573,62 @@
       "venue": "Palais des congrès, Nouakchott",
       "organizer": "Comedy Pod"
     }
+  },
+  "myEvents": {
+    "title": "My registrations",
+    "tabs": {
+      "label": "My events",
+      "upcoming": "Upcoming · {count}",
+      "past": "Past · {count}"
+    },
+    "next": {
+      "label": "Next event",
+      "days": "{days, plural, =0 {Today} =1 {Tomorrow} other {In # days}}",
+      "ongoing": "Happening now"
+    },
+    "status": {
+      "confirmed": "Confirmed",
+      "confirmedQr": "Confirmed · QR card",
+      "cancelled": "Cancelled",
+      "eventCancelled": "Event cancelled"
+    },
+    "attendance": {
+      "label": "Attendance",
+      "unknown": "Attendance not recorded yet"
+    },
+    "actions": {
+      "card": "View my card",
+      "calendar": "Add to calendar",
+      "cancel": "Cancel",
+      "cancelFor": "Cancel my registration for {title}"
+    },
+    "dateCity": "{date} · {city}",
+    "empty": {
+      "upcoming": "No upcoming events. Find your next outing in the calendar.",
+      "past": "No past events yet."
+    },
+    "browse": "Browse events",
+    "more": "Show more",
+    "first": "Back to the start"
+  },
+  "cancelRegistration": {
+    "title": "Cancel your registration?",
+    "intro": "Your registration for {title}.",
+    "place": "Your place will be released for someone else.",
+    "code": "Your card and its QR code will stop working.",
+    "reminders": "You will no longer get reminders for this event.",
+    "confirm": "Yes, cancel my registration",
+    "keep": "Keep my place",
+    "pending": "Cancelling…",
+    "offline": "You are offline. Reconnect to cancel.",
+    "doneTitle": "Registration cancelled",
+    "doneBody": "Your place is released and your card no longer works. A confirmation email is on its way.",
+    "again": "Register again",
+    "close": "Close",
+    "link": "Cancel my registration",
+    "pageTitle": "Cancel a registration",
+    "back": "Back to my registrations",
+    "notAllowed": "This registration can no longer be cancelled: the event has ended or was cancelled.",
+    "already": "This registration is already cancelled."
   }
 }

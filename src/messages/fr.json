@@ -349,8 +349,29 @@
       "openCard": "Ouvrir ma carte",
       "calendar": "Ajouter à l’agenda",
       "offlineNote": "La carte reste dans votre compte, même sans connexion. Vous pouvez aussi l’imprimer au format A6.",
-      "cancelHint": "Un empêchement ? Votre inscription se gère depuis votre carte :",
-      "cancelLink": "ouvrir ma carte"
+      "cancelHint": "Un empêchement ? Libérez votre place pour quelqu’un d’autre :",
+      "cancelLink": "annuler mon inscription"
+    },
+    "registrationCancelled": {
+      "label": "Inscription annulée",
+      "subject": "Inscription annulée : {title}",
+      "preview": "Votre place est libérée. La carte n’est plus valable.",
+      "cancelledOn": "Annulée le {date}",
+      "body": "Votre carte et son QR ne sont plus valables. Elle disparaîtra de votre téléphone à la prochaine connexion.",
+      "action": "Voir d’autres événements",
+      "mistake": "Annulé par erreur ? Vous pouvez vous réinscrire tant qu’il reste des places :",
+      "registerAgain": "page de l’événement",
+      "reason": "Vous recevez cet email parce que votre inscription à {title} a été annulée depuis votre compte."
+    },
+    "eventCancelled": {
+      "label": "Événement annulé",
+      "subject": "Événement annulé : {title}",
+      "preview": "{title} n’aura pas lieu. Votre carte n’est plus valable.",
+      "title": "Événement annulé",
+      "intro": "« {title} », prévu le {date}, est annulé.",
+      "body": "Vous n’avez rien à faire : votre inscription est close et votre carte n’est plus valable.",
+      "action": "Voir d’autres événements",
+      "reason": "Vous recevez cet email parce que vous étiez inscrit·e à {title}."
     }
   },
   "auth": {
@@ -1413,6 +1434,10 @@
       "band": "Annulée",
       "title": "Inscription annulée",
       "on": "Inscription annulée le {date}"
+    },
+    "eventCancelled": {
+      "band": "Annulé",
+      "title": "Événement annulé"
     }
   },
   "cardPage": {
@@ -1441,9 +1466,6 @@
     },
     "myCards": {
       "title": "Mes cartes",
-      "intro": "Vos cartes d’inscription, aussi disponibles sans connexion sur ce téléphone.",
-      "empty": "Aucune carte pour l’instant. Inscrivez-vous à un événement pour recevoir la vôtre.",
-      "browse": "Voir les événements",
       "offline": "Hors connexion : voici les cartes enregistrées sur ce téléphone.",
       "cancelled": "Annulée",
       "open": "Ouvrir la carte"
@@ -1462,7 +1484,8 @@
     "status": {
       "confirmed": "Confirmée",
       "cancelled": "Annulée",
-      "past": "Terminée"
+      "past": "Terminée",
+      "eventCancelled": "Événement annulé"
     },
     "registeredOn": "Inscription le {date}",
     "validOn": "valable le {date}",
@@ -1550,5 +1573,62 @@
       "venue": "Palais des congrès, Nouakchott",
       "organizer": "Comedy Pod"
     }
+  },
+  "myEvents": {
+    "title": "Mes inscriptions",
+    "tabs": {
+      "label": "Mes événements",
+      "upcoming": "À venir · {count}",
+      "past": "Passés · {count}"
+    },
+    "next": {
+      "label": "Prochain événement",
+      "days": "{days, plural, =0 {Aujourd’hui} =1 {Demain} other {Dans # jours}}",
+      "ongoing": "En cours"
+    },
+    "status": {
+      "confirmed": "Confirmée",
+      "confirmedQr": "Confirmée · carte QR",
+      "cancelled": "Annulée",
+      "eventCancelled": "Événement annulé"
+    },
+    "attendance": {
+      "label": "Présence",
+      "unknown": "Présence pas encore enregistrée"
+    },
+    "actions": {
+      "card": "Voir ma carte",
+      "calendar": "Ajouter au calendrier",
+      "cancel": "Annuler",
+      "cancelFor": "Annuler mon inscription à {title}"
+    },
+    "dateCity": "{date} · {city}",
+    "empty": {
+      "upcoming": "Aucun événement à venir. Trouvez votre prochaine sortie dans le calendrier.",
+      "past": "Pas encore d’événement passé."
+    },
+    "browse": "Voir les événements",
+    "more": "Voir la suite",
+    "first": "Revenir au début"
+  },
+  "cancelRegistration": {
+    "title": "Annuler votre inscription ?",
+    "intro": "Votre inscription à {title}.",
+    "place": "Votre place sera libérée pour quelqu’un d’autre.",
+    "code": "Votre carte et son code QR ne fonctionneront plus.",
+    "reminders": "Vous ne recevrez plus de rappels pour cet événement.",
+    "confirm": "Oui, annuler mon inscription",
+    "keep": "Garder ma place",
+    "pending": "Annulation…",
+    "offline": "Vous êtes hors connexion. Reconnectez-vous pour annuler.",
+    "doneTitle": "Inscription annulée",
+    "doneBody": "Votre place est libérée et votre carte ne fonctionne plus. Un email de confirmation vous est envoyé.",
+    "again": "S’inscrire à nouveau",
+    "close": "Fermer",
+    "link": "Annuler mon inscription",
+    "pageTitle": "Annuler une inscription",
+    "back": "Retour à mes inscriptions",
+    "notAllowed": "Cette inscription ne peut plus être annulée : l’événement est terminé ou annulé.",
+    "already": "Cette inscription est déjà annulée."
   }
 }

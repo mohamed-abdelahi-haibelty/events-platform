@@ -8,11 +8,23 @@ import type { ActionResult } from "@/lib/errors/result";
 import fr from "@/messages/fr.json";
 
 import type { ConsentField, CustomQuestion } from "../lib/questions";
+import { RegisteredCardLink } from "./registered-card-link";
 import { RegistrationForm, type RegisterResult } from "./registration-form";
 
 const refresh = vi.hoisted(() => vi.fn());
 const tracked = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/i18n/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("@/lib/i18n/navigation", () => ({
+  useRouter: () => ({ refresh }),
+  Link: ({
+    href,
+    children,
+  }: {
+    href: string | { params: { cardToken: string } };
+    children: React.ReactNode;
+  }) => (
+    <a href={typeof href === "string" ? href : `/cards/${href.params.cardToken}`}>{children}</a>
+  ),
+}));
 vi.mock("@/lib/analytics/track", () => ({ track: tracked }));
 
 const EVENT_ID = "019a0000-0000-7000-8000-0000000000aa";
@@ -51,6 +63,7 @@ function form(
   questions: CustomQuestion[],
   consentFields: ConsentField[],
   registered = false,
+  success: React.ReactNode = <h2>{DONE}</h2>,
 ) {
   return (
     <NextIntlClientProvider
@@ -68,7 +81,7 @@ function form(
         action={action}
         details={<p>{DETAILS}</p>}
         acceptLabel={ACCEPT}
-        success={<h2>{DONE}</h2>}
+        success={success}
         back={<span role="link">{BACK}</span>}
         labels={{
           questionsTitle: "Questions de l’organisateur",
@@ -95,7 +108,13 @@ const consentList = () =>
   );
 const ok = (data: Partial<RegisterResult> = {}): ActionResult<RegisterResult> => ({
   ok: true,
-  data: { registrationId: "r1", created: true, emailDelayed: false, ...data },
+  data: {
+    registrationId: "r1",
+    created: true,
+    cardToken: "AbCdEfGhIjKlMnOpQrStUv",
+    emailDelayed: false,
+    ...data,
+  },
 });
 const refused = (code: string, message: string) =>
   ({ ok: false, error: { code, message } }) as ActionResult<RegisterResult>;
@@ -151,6 +170,26 @@ describe("RegistrationForm", () => {
     act(() => view.rerender(form(action, [], ["first_name", "last_name"], true)));
     expect(screen.getByRole("heading", { name: DONE })).toBeTruthy();
     expect(screen.getByText(fr.registration.success.emailDelayed)).toBeTruthy();
+  });
+
+  it("links the confirmation to the card the action returned, without a page refresh", async () => {
+    const action = vi.fn<Action>(async () => ok());
+    render(
+      form(
+        action,
+        [],
+        ["first_name", "last_name"],
+        false,
+        <RegisteredCardLink cardToken={null} className="">
+          {DONE}
+        </RegisteredCardLink>,
+      ),
+    );
+    fireEvent.click(accept());
+    fireEvent.click(submit());
+    const link = await screen.findByRole("link", { name: DONE });
+    expect(link.getAttribute("href")).toBe("/cards/AbCdEfGhIjKlMnOpQrStUv");
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it("opened again right after registering, shows the confirmation", () => {

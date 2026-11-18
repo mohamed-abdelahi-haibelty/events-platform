@@ -18,8 +18,14 @@ import type { SafeAction } from "@/lib/safe-action";
 import { buildAnswerSchema } from "../lib/answer-schema";
 import type { ConsentField, CustomQuestion } from "../lib/questions";
 import { registerSchema } from "../schemas";
+import { RegisteredCardContext } from "./registered-card-link";
 
-export type RegisterResult = { registrationId: string; created: boolean; emailDelayed: boolean };
+export type RegisterResult = {
+  registrationId: string;
+  created: boolean;
+  cardToken: string;
+  emailDelayed: boolean;
+};
 
 export type RegistrationFormLabels = {
   questionsTitle: string;
@@ -46,7 +52,9 @@ const CLOSING: readonly ErrorCode[] = [
 const ANSWER = "answers.";
 
 type Outcome =
-  { kind: "form" } | { kind: "done"; emailDelayed: boolean } | { kind: "closed"; message: string };
+  | { kind: "form" }
+  | { kind: "done"; emailDelayed: boolean; cardToken: string | null }
+  | { kind: "closed"; message: string };
 
 /**
  * The registration form: the shared details (`details`), the organizer's questions and
@@ -90,7 +98,9 @@ export function RegistrationForm({
   const router = useRouter();
   const [state, setOutcome] = useState<Outcome>({ kind: "form" });
   const outcome: Outcome =
-    registered && state.kind === "form" ? { kind: "done", emailDelayed: false } : state;
+    registered && state.kind === "form"
+      ? { kind: "done", emailDelayed: false, cardToken: null }
+      : state;
   const [offline, setOffline] = useState(false);
   // Acceptance holds for the list it was given for; a new list must be accepted again.
   const listKey = consentFields.join(",");
@@ -153,13 +163,14 @@ export function RegistrationForm({
         consent: { policyVersion: accepted ? policyVersion : "", fields: consentFields },
       };
     },
-    onSuccess: (data) => setOutcome({ kind: "done", emailDelayed: data.emailDelayed }),
+    onSuccess: (data) =>
+      setOutcome({ kind: "done", emailDelayed: data.emailDelayed, cardToken: data.cardToken }),
   });
 
   if (outcome.kind === "done")
     return (
       <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-gutter outline-none">
-        {success}
+        <RegisteredCardContext value={outcome.cardToken}>{success}</RegisteredCardContext>
         {outcome.emailDelayed ? (
           <p role="status" className="rounded-md bg-card p-4 text-small font-medium">
             {labels.emailDelayed}

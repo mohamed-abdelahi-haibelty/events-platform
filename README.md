@@ -92,7 +92,13 @@ else. The repository and deployment keep the technical name `events-platform`.
 > Ed25519 codes; cancelled and past registrations show no code. The QR opens full screen
 > for the entrance, the card prints at real size on A4 with crop marks (with an
 > ink-saving option), downloads as an A6 300 dpi image and adds to calendars; a
-> read-only admin template preview is built (see [cards](docs/cards.md)).
+> read-only admin template preview is built (see [cards](docs/cards.md)). "My
+> registrations" lists upcoming and past events in two tabs with the next event
+> highlighted; participants cancel from the list, the card or the card email's link
+> (signed in, owner only), which releases the place at once, kills the QR and sends a
+> confirmation email. When an event is cancelled, each confirmed registrant is emailed
+> once and their card shows the event as cancelled (see
+> [registrations](docs/registrations.md#my-events-built)).
 > This README is kept up to date as features land.
 
 ## Documentation

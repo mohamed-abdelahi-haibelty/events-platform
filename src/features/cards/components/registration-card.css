@@ -499,8 +499,9 @@
   }
 }
 
-/* Cancelled: the whole card greyed out, with a red band across the cover. */
-.rc-card[data-state="cancelled"] .rc-clip > :not(.rc-band) {
+/* Cancelled (registration or event): the whole card greyed out, a red band across the cover. */
+.rc-card[data-state="cancelled"] .rc-clip > :not(.rc-band),
+.rc-card[data-state="event_cancelled"] .rc-clip > :not(.rc-band) {
   filter: grayscale(1);
   opacity: 0.55;
 }

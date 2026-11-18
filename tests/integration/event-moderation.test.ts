@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { eq } from "drizzle-orm";
 import type * as AuditModule from "@/lib/audit";
 import type * as OutboxModule from "@/lib/email/outbox";
@@ -9,6 +11,7 @@ import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
 import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
+import { registrations } from "@/db/schema/registrations";
 import type { ListQuery } from "@/features/events/lib/calendar-filters";
 
 type Caller = { kind: "anonymous" } | { kind: "user" | "admin"; userId: string };
@@ -133,6 +136,26 @@ const row = async (id: string) =>
 const audits = () => database.db.select().from(auditLog);
 const publicTitles = async () =>
   (await listPublishedEvents(ALL, null, "fr")).items.map((item) => item.title);
+
+/** A confirmed registrant of the event (direct insert). */
+async function addRegistrant(eventId: string) {
+  const person = await createUser(database.db);
+  const [row] = await database.db
+    .insert(registrations)
+    .values({
+      eventId,
+      userId: person.id,
+      sharedProfile: { first_name: "Aïcha", last_name: "Mint Ahmed" },
+      consentPolicyVersion: "fixture",
+      consentedAt: new Date(),
+      cardToken: randomBytes(16).toString("base64url"),
+      qrNonce: randomBytes(12).toString("base64url"),
+      createdBy: person.id,
+    })
+    .returning({ id: registrations.id });
+  if (!row) throw new Error("Registration fixture was not inserted");
+  return row.id;
+}
 
 describe("authorization and validation", () => {
   test("only an administrator can decide or read the moderation queue", async () => {
@@ -284,11 +307,18 @@ describe("publication", () => {
   test("an administrator's cancellation keeps the page public as cancelled, with the reason", async () => {
     const event = await submitted();
     await decide({ eventId: event.id, decision: "publish", ...checks });
+    const registrationId = await addRegistrant(event.id);
     expect(await decide({ eventId: event.id, decision: "cancel", reason: REASON })).toMatchObject({
       ok: true,
       data: { status: "cancelled" },
     });
     expect(await row(event.id)).toMatchObject({ status: "cancelled", moderationReason: REASON });
+    // The registrant is told once.
+    const notices = await database.db
+      .select({ dedupeKey: emailOutbox.dedupeKey })
+      .from(emailOutbox)
+      .where(eq(emailOutbox.template, "event-cancelled"));
+    expect(notices).toEqual([{ dedupeKey: `event-cancelled:${registrationId}` }]);
     expect(await getPublishedEventBySlug(event.slug, "fr")).toMatchObject({ status: "cancelled" });
     expect(await publicTitles()).toEqual([]);
   });
