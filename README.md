@@ -89,8 +89,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > consented snapshot stored on each registration. A registered person sees "View my
 > card" on the event page. Cards open by private link without signing in, save for offline
 > use, appear in the account and arrive by email. QR-enabled events receive signed
-> Ed25519 codes; cancelled registrations show no code. Print, image download, calendar
-> links and a read-only admin template preview are built (see [cards](docs/cards.md)).
+> Ed25519 codes; cancelled and past registrations show no code. The QR opens full screen
+> for the entrance, the card prints at real size on A4 with crop marks (with an
+> ink-saving option), downloads as an A6 300 dpi image and adds to calendars; a
+> read-only admin template preview is built (see [cards](docs/cards.md)).
 > This README is kept up to date as features land.
 
 ## Documentation

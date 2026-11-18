@@ -1,28 +1,29 @@
 import { Suspense } from "react";
 
 import { DeveloperCredit } from "@/components/shell/developer-credit";
-import { LoadingRegion } from "@/components/shell/skeletons";
 import { MainContent } from "@/components/shell/main-content";
+import { LoadingRegion } from "@/components/shell/skeletons";
 import { CardSkeleton } from "@/features/cards/components/card-skeleton";
 
 /**
- * The registration card: one narrow column, no navigation bars (the page has its own
- * way back). Per request and private (the proxy sets `private, no-store` and noindex).
+ * The registration card. The page draws its own header (the site header for a visitor
+ * by link and on desktop, a back button for the owner on phones) and its `<main>`.
+ * Per request and private (the proxy sets `private, no-store` and noindex).
  */
 export default function CardLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <>
-      <MainContent className="max-w-md pb-8 lg:px-4">
-        <Suspense
-          fallback={
+      <Suspense
+        fallback={
+          <MainContent className="max-w-md px-4 pb-8 lg:max-w-content lg:px-8">
             <LoadingRegion>
               <CardSkeleton />
             </LoadingRegion>
-          }
-        >
-          {children}
-        </Suspense>
-      </MainContent>
+          </MainContent>
+        }
+      >
+        {children}
+      </Suspense>
       <div className="pb-8 print:hidden">
         <DeveloperCredit />
       </div>

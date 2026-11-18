@@ -192,6 +192,8 @@ describe("registering", () => {
           reference: expect.stringMatching(/^[0-9A-F]{4}-[0-9A-F]{4}$/),
           cardUrl: `http://localhost:3000/ar/cards/${row?.cardToken}`,
           qrImageUrl: null,
+          // An event without a cover image: the card block draws the ink placeholder.
+          coverUrl: null,
           calendarUrl: `http://localhost:3000/api/events/${event.slug}/ics?locale=ar`,
         }),
       }),

@@ -1405,7 +1405,7 @@
       "title": "Manual check-in",
       "hint": "Show this card and an ID"
     },
-    "ended": {
+    "past": {
       "thanks": "Thanks for coming!",
       "line": "Event ended on {date}"
     },
@@ -1428,7 +1428,12 @@
     "qr": {
       "title": "Show this code at the entrance",
       "brightness": "Turn your screen brightness up for a quick scan.",
-      "close": "Close"
+      "close": "Close",
+      "distance": "Hold the phone 20 cm from the reader.",
+      "brightnessPill": "Maximum brightness",
+      "label": "QR code to scan at the entrance",
+      "offline": "Works offline",
+      "awake": "Screen kept on"
     },
     "offline": {
       "title": "Available offline",
@@ -1443,7 +1448,77 @@
       "cancelled": "Cancelled",
       "open": "Open the card"
     },
-    "subtitle": "{title} · {date}"
+    "subtitle": "{title} · {date}",
+    "titleFor": "Your card for {title}",
+    "linkTitle": "Registration card",
+    "linkSubtitle": "{title} · {date}",
+    "linkSubtitleWith": "{title} · {date} · {organizer}",
+    "referencePrefix": "No.",
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "account": "My account",
+      "registrations": "My registrations"
+    },
+    "status": {
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "past": "Ended"
+    },
+    "registeredOn": "Registered on {date}",
+    "validOn": "valid on {date}",
+    "door": {
+      "title": "At the entrance",
+      "show": "Show the stub on your phone or on paper.",
+      "personal": "One card per person, in your name.",
+      "noQr": "No QR? Give your name and the reference."
+    },
+    "actions": {
+      "enlarge": "Enlarge the QR",
+      "enlargeHint": "Full screen, maximum brightness.",
+      "printHint": "A6 at real size, with crop marks.",
+      "image": "Download the image",
+      "imageHint": "PNG, to keep on your phone.",
+      "calendar": "Add to calendar",
+      "calendarHint": "Google, Apple or Outlook."
+    },
+    "printSheet": {
+      "title": "Print the card",
+      "intro": "The card prints at real size (A6, 105 × 148 mm) on an A4 page, with crop marks.",
+      "eco": "Save ink",
+      "ecoHint": "White background and black outline instead of the lime background.",
+      "action": "Print",
+      "scale": "Print at 100 % · real size",
+      "heading": "Registration card — {title}",
+      "size": "105 × 148 mm (A6)",
+      "personal": "Personal card: do not share or publish it.",
+      "footerRef": "Ref. <ltr>{reference}</ltr> · printed on {date}",
+      "tips": {
+        "cut": {
+          "title": "Cut along the crop marks",
+          "text": "Rounded corners optional (5 mm corner cutter)."
+        },
+        "paper": {
+          "title": "Recommended paper",
+          "text": "Matte white card, 250 to 300 g/m². Plain paper works too."
+        },
+        "holder": {
+          "title": "A6 badge holder",
+          "text": "The card fits a standard A6 badge holder."
+        },
+        "qr": {
+          "title": "Keep the QR clean",
+          "text": "No fold and no glossy plastic over the code."
+        }
+      }
+    },
+    "install": {
+      "text": "Install the app to find all your cards, even without a network.",
+      "action": "Install"
+    },
+    "loading": {
+      "title": "Preparing your card…",
+      "text": "It will stay available offline."
+    }
   },
   "cardTemplates": {
     "title": "Card templates",

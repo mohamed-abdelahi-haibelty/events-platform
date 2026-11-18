@@ -11,3 +11,11 @@ allowBuilds:
 # The patched release retains the Client methods used by get-uri.
 overrides:
   "get-uri>basic-ftp": "6.2.6"
+
+# GHSA-fc5q-39xc-vjpf (picomatch ReDoS, high): no fixed release exists yet (needs
+# >= 4.0.8; latest is 4.0.7). picomatch only matches the project's own glob patterns
+# in build and test tooling, never user input. Owner-approved on 2026-11-18; remove
+# this entry once picomatch 4.0.8 is published and the lockfile is updated.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-fc5q-39xc-vjpf

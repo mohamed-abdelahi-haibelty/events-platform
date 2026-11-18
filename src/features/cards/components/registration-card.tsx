@@ -1,17 +1,16 @@
 import { CircleXIcon, LockIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import type * as React from "react";
 
 import { Logo } from "@/components/logo";
 import { CloudImage } from "@/components/media/cloud-image";
+import { CARD_OVERLAYS, CARD_ZONES, titleFontSize, zoneStyle } from "@/lib/cards/geometry";
 import { APP_NAME, type Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { qrPath } from "@/lib/qr/matrix";
 
 import type { CardView } from "../queries";
 import "./registration-card.css";
-
-/** Titles longer than this switch to the two-line size so they stay in their zone. */
-const LONG_TITLE = 18;
 
 function initials(name: string): string {
   return name
@@ -23,60 +22,57 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-function QrCode({ token, label }: { token: string; label: string }) {
+/** The signed QR, quiet zone included, filling its 42 mm box. */
+export function QrSvg({ token, label }: { token: string; label?: string }) {
   const { size, path } = qrPath(token);
   return (
-    // The box mirrors with the card; the code inside it never does.
-    <div className="rc-qr">
-      <div dir="ltr" data-testid="card-qr" data-token={token}>
-        <svg
-          viewBox={`0 0 ${size} ${size}`}
-          shapeRendering="crispEdges"
-          role="img"
-          aria-label={label}
-        >
-          <rect width={size} height={size} fill="white" />
-          <path d={path} fill="black" />
-        </svg>
-      </div>
-    </div>
+    <svg
+      viewBox={`0 0 ${size} ${size}`}
+      shapeRendering="crispEdges"
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+    >
+      <rect width={size} height={size} fill="white" />
+      <path d={path} fill="black" />
+    </svg>
   );
 }
 
 type Props = {
   card: CardView;
-  /** Card shown in a list or preview: no priority image loading. */
+  /** The card is the page's main image: load its cover first. */
   priority?: boolean;
 };
 
 /**
  * The registration card (HTML/CSS, never an image: Arabic names shape correctly and
- * nothing is stored). One layout from the template config; the stub shows the QR,
- * the manual-validation reference, the thank-you, or the cancelled state.
+ * nothing is stored), drawn in millimetres from `src/lib/cards/geometry.ts`. One layout;
+ * only the stub box changes with the state: QR, manual reference, thanks, or cancelled.
  */
 export function RegistrationCard({ card, priority = false }: Props) {
   const t = useTranslations("card");
   const locale = useLocale() as Locale;
   const format = getAppFormatter({ locale, timeZone: card.event.timeZone });
-  const { event, template } = card;
+  const { event, template, state } = card;
   const organizer = template.logoSlots.organizer ? card.organizer : null;
-  const cancelled = card.state === "cancelled";
-  const ended = card.state === "ended";
+  const reference = (
+    <>
+      <span>{t("referencePrefix")}</span>
+      <span>{card.reference}</span>
+    </>
+  );
 
   return (
     <div className="rc-frame">
       <article
-        className={["rc-card", cancelled ? "rc-cancelled" : "", ended ? "rc-ended-card" : ""]
-          .filter(Boolean)
-          .join(" ")}
+        className="rc-card"
         aria-label={t("label")}
         data-testid="registration-card"
-        data-state={card.state}
+        data-state={state}
       >
         <div className="rc-clip">
           <div className="rc-top">
             {template.logoSlots.platform ? (
-              <div className="rc-brand">
+              <div className="rc-zone rc-brand" style={zoneStyle(CARD_ZONES.brand)}>
                 <span className="rc-brand-mark" aria-hidden>
                   <Logo size={36} label={APP_NAME} />
                 </span>
@@ -84,7 +80,7 @@ export function RegistrationCard({ card, priority = false }: Props) {
               </div>
             ) : null}
             {organizer ? (
-              <div className="rc-organizer">
+              <div className="rc-zone rc-organizer" style={zoneStyle(CARD_ZONES.organizer)}>
                 <span className="rc-organizer-pill">
                   <span className="rc-organizer-logo" aria-hidden>
                     {organizer.logoPublicId ? (
@@ -103,25 +99,29 @@ export function RegistrationCard({ card, priority = false }: Props) {
                 </span>
               </div>
             ) : null}
-            <div className="rc-kind-row">
+            <div className="rc-zone rc-kind-row" style={zoneStyle(CARD_ZONES.kind)}>
               <span className="rc-kind">{t("label")}</span>
               <span className="rc-entry">
                 <span>{event.isFree ? t("free") : (event.priceText ?? t("paid"))}</span>
               </span>
             </div>
-            <div className="rc-cover">
+            <div className="rc-zone rc-cover" style={zoneStyle(CARD_ZONES.cover)}>
               {event.coverPublicId ? (
                 <CloudImage
                   family="cover"
                   publicId={event.coverPublicId}
                   alt=""
-                  sizes="(min-width: 640px) 400px, 100vw"
+                  sizes="(min-width: 640px) 420px, 100vw"
                   priority={priority}
                   className="rc-cover-image"
                 />
               ) : null}
             </div>
-            <div className="rc-date-badge" aria-hidden>
+            <div
+              className="rc-zone rc-date-badge"
+              style={zoneStyle(CARD_OVERLAYS.dateBadge)}
+              aria-hidden
+            >
               <span className="rc-date-day">
                 {format.dateTime(event.startsAt, "eventDayNumber")}
               </span>
@@ -129,17 +129,13 @@ export function RegistrationCard({ card, priority = false }: Props) {
                 {format.dateTime(event.startsAt, "eventMonthShort").replace(".", "")}
               </span>
             </div>
-            <div className="rc-title-block">
-              <h2
-                className={["rc-title", event.title.length > LONG_TITLE ? "rc-title-long" : ""]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
+            <div className="rc-zone rc-title-block" style={zoneStyle(CARD_ZONES.title)}>
+              <h2 className="rc-title" style={{ fontSize: `${titleFontSize(event.title)}em` }}>
                 {event.title}
               </h2>
               {event.typeName ? <span className="rc-subtitle">{event.typeName}</span> : null}
             </div>
-            <dl className="rc-tiles">
+            <dl className="rc-zone rc-tiles" style={zoneStyle(CARD_ZONES.tiles)}>
               <div className="rc-tile">
                 <dt className="rc-tile-label">{t("date")}</dt>
                 <dd className="rc-tile-value">{format.dateTime(event.startsAt, "cardDate")}</dd>
@@ -159,74 +155,109 @@ export function RegistrationCard({ card, priority = false }: Props) {
             </dl>
           </div>
 
-          {card.qrToken ? (
-            <QrCode token={card.qrToken} label={t("qrLabel")} />
-          ) : card.state === "manual" ? (
-            <div className="rc-manual">
-              <span className="rc-manual-title">{t("manual.title")}</span>
-              <span className="rc-manual-number" dir="ltr">
-                <span>{t("referencePrefix")}</span>
-                <span>{card.reference}</span>
-              </span>
-              <span className="rc-manual-hint">{t("manual.hint")}</span>
-            </div>
-          ) : ended ? (
-            <div className="rc-ended">
-              <span className="rc-mascot">
-                <Logo size={64} variant="celebrate" label={APP_NAME} />
-              </span>
-              <span>{t("ended.thanks")}</span>
-            </div>
-          ) : (
-            <div className="rc-cancelled-box">
-              <CircleXIcon aria-hidden strokeWidth={1.75} />
-              <span>
-                {card.cancelledAt
-                  ? t("cancelled.on", { date: format.dateTime(card.cancelledAt, "eventDayMonth") })
-                  : t("cancelled.title")}
-              </span>
-            </div>
-          )}
+          <StubBox card={card} reference={reference} format={format} />
 
-          <div className="rc-person">
+          <div className="rc-zone rc-person" style={zoneStyle(CARD_ZONES.person)}>
             <span className="rc-person-label">{t("participant")}</span>
             <p className="rc-person-name">
               <span>{card.firstName}</span>
               <span>{card.lastName}</span>
             </p>
             <span className="rc-person-line">
-              {ended
-                ? t("ended.line", { date: format.dateTime(event.endsAt, "eventDayMonth") })
+              {state === "past"
+                ? t("past.line", { date: format.dateTime(event.endsAt, "eventDayMonth") })
                 : organizer
                   ? t("personLineWith", { organizer: organizer.name })
                   : t("personLine")}
             </span>
             <span className="rc-reference" dir="ltr" data-testid="card-reference">
-              <span>{t("referencePrefix")}</span>
-              <span>{card.reference}</span>
+              {reference}
             </span>
           </div>
-          <div className="rc-personal">
+          <div className="rc-zone rc-personal" style={zoneStyle(CARD_ZONES.personal)}>
             <LockIcon aria-hidden strokeWidth={2} />
             <span>{t("personal")}</span>
           </div>
           {template.logoSlots.platform ? (
-            <div className="rc-stub-mascot" aria-hidden>
-              <span className="rc-mascot">
+            <div
+              className="rc-zone rc-stub-mascot"
+              style={zoneStyle(CARD_ZONES.mascot)}
+              aria-hidden
+            >
+              <span className="rc-mascot rc-bob">
                 <Logo size={48} label={APP_NAME} />
               </span>
             </div>
           ) : null}
           <div className="rc-perforation" aria-hidden />
-          {cancelled ? (
+          {state === "cancelled" ? (
             <div className="rc-band" aria-hidden>
               <span>{t("cancelled.band")}</span>
             </div>
           ) : null}
         </div>
-        <span className="rc-notch-start" aria-hidden />
-        <span className="rc-notch-end" aria-hidden />
+        <span className="rc-notch rc-notch-start" aria-hidden />
+        <span className="rc-notch rc-notch-end" aria-hidden />
       </article>
     </div>
   );
+}
+
+function StubBox({
+  card,
+  reference,
+  format,
+}: {
+  card: CardView;
+  reference: React.ReactNode;
+  format: ReturnType<typeof getAppFormatter>;
+}) {
+  const t = useTranslations("card");
+  const style = zoneStyle(CARD_ZONES.stub);
+  switch (card.state) {
+    case "valid":
+    case "checked_in":
+      return card.qrToken ? (
+        // The box mirrors with the card; the code inside it never does.
+        <div className="rc-zone rc-qr" style={style}>
+          <div dir="ltr" data-testid="card-qr" data-token={card.qrToken}>
+            <QrSvg token={card.qrToken} label={t("qrLabel")} />
+          </div>
+        </div>
+      ) : null;
+    case "no_qr":
+      return (
+        <div className="rc-zone rc-manual" style={style}>
+          <span className="rc-manual-title">{t("manual.title")}</span>
+          <span className="rc-manual-number" dir="ltr">
+            {reference}
+          </span>
+          <span className="rc-manual-hint">{t("manual.hint")}</span>
+        </div>
+      );
+    case "past":
+      return (
+        <div className="rc-zone rc-past" style={style}>
+          <span className="rc-mascot">
+            <Logo size={64} variant="celebrate" label={APP_NAME} />
+          </span>
+          <span>{t("past.thanks")}</span>
+        </div>
+      );
+    case "cancelled":
+      return (
+        <div className="rc-zone rc-cancelled-box" style={style}>
+          <CircleXIcon aria-hidden strokeWidth={1.75} />
+          <span>
+            {card.cancelledAt
+              ? t("cancelled.on", { date: format.dateTime(card.cancelledAt, "eventDayMonth") })
+              : t("cancelled.title")}
+          </span>
+        </div>
+      );
+    default: {
+      const unreachable: never = card.state;
+      return unreachable;
+    }
+  }
 }

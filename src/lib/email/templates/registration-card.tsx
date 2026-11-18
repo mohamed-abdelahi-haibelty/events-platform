@@ -33,6 +33,9 @@ const cardPayloadSchema = z.object({
   /** The QR image route; null when the event has no QR option at registration time. */
   qrImageUrl: httpUrl.nullable(),
   calendarUrl: httpUrl,
+  /** Added later: cards queued before have no cover or subtitle. */
+  coverUrl: httpUrl.nullable().default(null),
+  typeName: z.string().trim().min(1).max(200).nullable().default(null),
 });
 
 /** Queued before cards existed: the title and the event page only. */
@@ -50,20 +53,41 @@ type CardPayload = z.infer<typeof cardPayloadSchema>;
 type CardText = {
   label: string;
   entry: string;
+  day: string;
+  month: string;
   date: [string, string];
   time: [string, string];
   venue: [string, string];
   participant: string;
   personLine: string;
   referencePrefix: string;
+  personal: string;
   manualTitle: string;
   manualHint: string;
   qrAlt: string;
 };
 
-const small = { margin: 0, fontSize: "11px", fontWeight: 800, letterSpacing: "0.08em" } as const;
+/** The card's width in the email; 1 mm of the A6 card is about 3.24 px. */
+const CARD_WIDTH = 340;
+const INNER = CARD_WIDTH - 36;
 
-/** The card as email-safe tables: lime top with the event, white stub with the person. */
+const caps = { textTransform: "uppercase", fontWeight: 800 } as const;
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
+
+/**
+ * The card as email-safe tables (`email-02-carte`): a lime top with the event (cover,
+ * date badge, title, three tiles), a dashed perforation and a white stub with the QR
+ * (or the manual reference) and the person. Columns follow `dir`, so Arabic mirrors.
+ */
 function CardBlock({
   chrome,
   payload,
@@ -76,204 +100,412 @@ function CardBlock({
   const dir = getDirection(chrome.locale);
   const align = dir === "rtl" ? "right" : "left";
   const end = dir === "rtl" ? "left" : "right";
-  const tile = (label: string, value: string, ltr = false) => (
+  const display = fontFor(chrome.locale, true);
+  const padStart = (value: string) =>
+    dir === "rtl" ? { paddingRight: value } : { paddingLeft: value };
+  const tile = (width: string, [label, value]: [string, string], ltr = false) => (
     <Column
       style={{
+        width,
         backgroundColor: emailTheme.tile,
-        borderRadius: "12px",
-        padding: "10px 12px",
+        borderRadius: "8px",
+        padding: "7px 8px",
         verticalAlign: "top",
       }}
     >
-      <Text style={{ ...small, color: emailTheme.muted, textTransform: "uppercase" }}>{label}</Text>
+      <Text style={{ ...caps, margin: 0, fontSize: "8px", color: emailTheme.muted }}>{label}</Text>
       <Text
-        style={{ margin: "4px 0 0", fontSize: "14px", fontWeight: 700, color: emailTheme.ink }}
+        style={{
+          margin: "2px 0 0",
+          fontSize: "11px",
+          fontWeight: 700,
+          color: emailTheme.ink,
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        }}
         {...(ltr ? { dir: "ltr" } : {})}
       >
         {value}
       </Text>
     </Column>
   );
-  const gap = <Column style={{ width: "8px" }} />;
+  const gap = <Column style={{ width: "5px" }} />;
   return (
     <Section
       dir={dir}
       style={{
         marginTop: "20px",
-        borderRadius: emailTheme.tileRadius,
-        overflow: "hidden",
-        backgroundColor: emailTheme.tile,
-        border: `1px solid ${emailTheme.line}`,
-        textAlign: align,
+        borderRadius: emailTheme.blockRadius,
+        backgroundColor: emailTheme.surface,
+        padding: "24px 12px",
       }}
     >
-      <Section dir={dir} style={{ backgroundColor: emailTheme.accent, padding: "20px" }}>
-        <Row dir={dir}>
-          <Column style={{ verticalAlign: "middle" }}>
-            <Img src={chrome.logoUrl} width="30" height="34" alt="" />
-            <Text
-              style={{
-                margin: 0,
-                fontFamily: fontFor(chrome.locale, true),
-                fontWeight: 800,
-                fontSize: "16px",
-                color: emailTheme.ink,
-              }}
-            >
-              {chrome.appName}
-            </Text>
-          </Column>
-          {payload.organizerName ? (
-            <Column style={{ verticalAlign: "middle", textAlign: end }}>
-              {payload.organizerLogoUrl ? (
-                <Img
-                  src={payload.organizerLogoUrl}
-                  width="32"
-                  height="32"
-                  alt=""
-                  style={{ display: "inline-block", verticalAlign: "middle" }}
-                />
-              ) : null}
+      <Section
+        dir={dir}
+        width={CARD_WIDTH}
+        style={{
+          width: `${CARD_WIDTH}px`,
+          maxWidth: "100%",
+          margin: "0 auto",
+          borderRadius: "16px",
+          overflow: "hidden",
+          backgroundColor: emailTheme.tile,
+          textAlign: align,
+        }}
+      >
+        <Section
+          dir={dir}
+          data-card="top"
+          style={{ backgroundColor: emailTheme.accent, padding: "18px 18px 16px" }}
+        >
+          <Row dir={dir}>
+            <Column style={{ verticalAlign: "middle" }}>
+              <Img
+                src={chrome.logoUrl}
+                width="26"
+                height="30"
+                alt=""
+                style={{ display: "inline-block", verticalAlign: "middle" }}
+              />
               <span
                 style={{
-                  display: "inline-block",
-                  backgroundColor: emailTheme.tile,
-                  borderRadius: "9999px",
-                  padding: "6px 12px",
+                  ...padStart("6px"),
+                  fontFamily: display,
                   fontSize: "13px",
-                  fontWeight: 700,
+                  fontWeight: 800,
+                  color: emailTheme.ink,
+                  verticalAlign: "middle",
+                }}
+              >
+                {chrome.appName}
+              </span>
+            </Column>
+            {payload.organizerName ? (
+              <Column style={{ verticalAlign: "middle", textAlign: end }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    backgroundColor: emailTheme.tile,
+                    borderRadius: "9999px",
+                    padding: "4px 10px 4px 4px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {payload.organizerLogoUrl ? (
+                    <Img
+                      src={payload.organizerLogoUrl}
+                      width="22"
+                      height="22"
+                      alt=""
+                      style={{
+                        display: "inline-block",
+                        verticalAlign: "middle",
+                        borderRadius: "11px",
+                      }}
+                    />
+                  ) : (
+                    <span
+                      style={{
+                        display: "inline-block",
+                        width: "22px",
+                        height: "22px",
+                        lineHeight: "22px",
+                        borderRadius: "11px",
+                        textAlign: "center",
+                        backgroundColor: emailTheme.ink,
+                        color: emailTheme.accent,
+                        fontSize: "9px",
+                        fontWeight: 800,
+                        verticalAlign: "middle",
+                      }}
+                    >
+                      {initials(payload.organizerName)}
+                    </span>
+                  )}
+                  <span
+                    style={{
+                      ...padStart("6px"),
+                      fontSize: "10px",
+                      fontWeight: 700,
+                      color: emailTheme.ink,
+                      verticalAlign: "middle",
+                    }}
+                  >
+                    {payload.organizerName}
+                  </span>
+                </span>
+              </Column>
+            ) : null}
+          </Row>
+          <Row dir={dir} style={{ marginTop: "12px" }}>
+            <Column style={{ verticalAlign: "middle" }}>
+              <Text
+                style={{
+                  ...caps,
+                  margin: 0,
+                  fontSize: "8px",
+                  letterSpacing: "0.14em",
                   color: emailTheme.ink,
                 }}
               >
-                {payload.organizerName}
+                {text.label}
+              </Text>
+            </Column>
+            <Column style={{ verticalAlign: "middle", textAlign: end }}>
+              <span
+                style={{
+                  display: "inline-block",
+                  backgroundColor: emailTheme.ink,
+                  color: emailTheme.tile,
+                  borderRadius: "9999px",
+                  padding: "3px 8px",
+                  fontSize: "8px",
+                  fontWeight: 700,
+                }}
+              >
+                {text.entry}
               </span>
             </Column>
-          ) : null}
-        </Row>
-        <Row dir={dir} style={{ marginTop: "14px" }}>
-          <Column>
-            <Text style={{ ...small, color: emailTheme.ink, textTransform: "uppercase" }}>
-              {text.label}
-            </Text>
-          </Column>
-          <Column style={{ textAlign: end }}>
-            <span
+          </Row>
+          {payload.coverUrl ? (
+            <Img
+              src={payload.coverUrl}
+              width={INNER}
+              alt=""
               style={{
-                display: "inline-block",
+                display: "block",
+                width: "100%",
+                maxWidth: `${INNER}px`,
+                height: "auto",
+                marginTop: "10px",
+                borderRadius: "12px",
+              }}
+            />
+          ) : (
+            <Section
+              style={{
+                marginTop: "10px",
+                height: "96px",
+                borderRadius: "12px",
                 backgroundColor: emailTheme.ink,
-                color: emailTheme.tile,
-                borderRadius: "9999px",
-                padding: "4px 10px",
-                fontSize: "12px",
-                fontWeight: 700,
               }}
             >
-              {text.entry}
-            </span>
-          </Column>
-        </Row>
-        <Text
-          style={{
-            margin: "16px 0 14px",
-            fontFamily: fontFor(chrome.locale, true),
-            fontWeight: 800,
-            fontSize: "26px",
-            lineHeight: 1.1,
-            color: emailTheme.ink,
-          }}
-        >
-          {payload.eventTitle}
-        </Text>
-        <Row dir={dir}>
-          {tile(...text.date)}
-          {gap}
-          {tile(...text.time, true)}
-          {gap}
-          {tile(...text.venue)}
-        </Row>
-      </Section>
-      <Section dir={dir} style={{ padding: "20px", borderTop: `2px dashed ${emailTheme.line}` }}>
-        <Row dir={dir}>
-          <Column style={{ width: "184px", verticalAlign: "top" }}>
-            {payload.qrImageUrl ? (
-              <Img
-                src={payload.qrImageUrl}
-                width="168"
-                height="168"
-                alt={text.qrAlt}
-                style={{
-                  display: "block",
-                  border: `1px solid ${emailTheme.line}`,
-                  borderRadius: "12px",
-                }}
-              />
-            ) : (
+              <Text style={{ margin: 0, fontSize: "1px", lineHeight: "1px" }}>&nbsp;</Text>
+            </Section>
+          )}
+          <Row dir={dir} style={{ marginTop: "10px" }}>
+            <Column style={{ width: "52px", verticalAlign: "top" }}>
               <Section
-                style={{ backgroundColor: emailTheme.sky, borderRadius: "12px", padding: "14px" }}
+                data-card="badge"
+                style={{
+                  width: "50px",
+                  borderRadius: "10px",
+                  backgroundColor: emailTheme.ink,
+                  textAlign: "center",
+                  padding: "7px 0",
+                }}
               >
-                <Text style={{ margin: 0, fontSize: "13px", fontWeight: 800 }}>
-                  {text.manualTitle}
+                <Text
+                  style={{
+                    margin: 0,
+                    fontFamily: display,
+                    fontSize: "22px",
+                    lineHeight: "22px",
+                    fontWeight: 800,
+                    color: emailTheme.accent,
+                  }}
+                >
+                  {text.day}
                 </Text>
                 <Text
+                  style={{
+                    ...caps,
+                    margin: "2px 0 0",
+                    fontSize: "8px",
+                    letterSpacing: "0.12em",
+                    color: emailTheme.tile,
+                  }}
+                >
+                  {text.month}
+                </Text>
+              </Section>
+            </Column>
+            <Column style={{ verticalAlign: "middle", ...padStart("10px") }}>
+              <Text
+                style={{
+                  margin: 0,
+                  fontFamily: display,
+                  fontWeight: 800,
+                  fontSize: "24px",
+                  lineHeight: 1.1,
+                  letterSpacing: "-0.02em",
+                  color: emailTheme.ink,
+                }}
+              >
+                {payload.eventTitle}
+              </Text>
+              {payload.typeName ? (
+                <Text
+                  style={{
+                    margin: "2px 0 0",
+                    fontSize: "10px",
+                    fontWeight: 600,
+                    color: emailTheme.ink,
+                  }}
+                >
+                  {payload.typeName}
+                </Text>
+              ) : null}
+            </Column>
+          </Row>
+          <Row dir={dir} style={{ marginTop: "10px" }}>
+            {tile("30%", text.date)}
+            {gap}
+            {tile("22%", text.time, true)}
+            {gap}
+            {tile("38%", text.venue)}
+          </Row>
+        </Section>
+        <Section
+          dir={dir}
+          data-card="stub"
+          style={{ borderTop: `2px dashed ${emailTheme.muted}`, padding: "14px 14px 16px" }}
+        >
+          <Row dir={dir}>
+            <Column style={{ width: "140px", verticalAlign: "top" }}>
+              {payload.qrImageUrl ? (
+                <Img
+                  src={payload.qrImageUrl}
+                  width="136"
+                  height="136"
+                  alt={text.qrAlt}
+                  style={{
+                    display: "block",
+                    border: `1px solid ${emailTheme.line}`,
+                    borderRadius: "10px",
+                  }}
+                />
+              ) : (
+                <Section
+                  style={{
+                    width: "136px",
+                    backgroundColor: emailTheme.sky,
+                    borderRadius: "10px",
+                    padding: "12px",
+                  }}
+                >
+                  <Text style={{ margin: 0, fontSize: "10px", fontWeight: 800 }}>
+                    {text.manualTitle}
+                  </Text>
+                  <Text style={{ margin: "10px 0 0", fontSize: "10px", fontWeight: 700 }}>
+                    {text.referencePrefix}
+                  </Text>
+                  <Text
+                    dir="ltr"
+                    style={{
+                      margin: "0 0 10px",
+                      fontFamily: display,
+                      fontSize: "17px",
+                      fontWeight: 800,
+                      whiteSpace: "nowrap",
+                      textAlign: align,
+                      color: emailTheme.ink,
+                    }}
+                  >
+                    {payload.reference}
+                  </Text>
+                  <Text style={{ margin: 0, fontSize: "9px", lineHeight: 1.35 }}>
+                    {text.manualHint}
+                  </Text>
+                </Section>
+              )}
+            </Column>
+            <Column style={{ verticalAlign: "top", ...padStart("12px") }}>
+              <Text
+                style={{
+                  ...caps,
+                  margin: 0,
+                  fontSize: "8px",
+                  letterSpacing: "0.12em",
+                  color: emailTheme.muted,
+                }}
+              >
+                {text.participant}
+              </Text>
+              <Text
+                style={{
+                  margin: "6px 0 4px",
+                  fontFamily: display,
+                  fontWeight: 800,
+                  fontSize: "20px",
+                  lineHeight: 1.05,
+                  letterSpacing: "-0.02em",
+                  color: emailTheme.ink,
+                }}
+              >
+                {payload.firstName}
+                <br />
+                {payload.lastName}
+              </Text>
+              <Text
+                style={{
+                  margin: "0 0 8px",
+                  fontSize: "9px",
+                  fontWeight: 600,
+                  color: emailTheme.muted,
+                }}
+              >
+                {text.personLine}
+              </Text>
+              <Text
+                style={{
+                  margin: 0,
+                  display: "inline-block",
+                  backgroundColor: emailTheme.surface,
+                  borderRadius: "6px",
+                  padding: "4px 8px",
+                  fontSize: "9px",
+                  fontWeight: 700,
+                  color: emailTheme.muted,
+                }}
+              >
+                {text.referencePrefix}
+                <span
                   dir="ltr"
                   style={{
-                    margin: "10px 0",
-                    fontSize: "22px",
+                    ...padStart("5px"),
+                    unicodeBidi: "isolate",
+                    fontFamily: display,
+                    fontSize: "11px",
                     fontWeight: 800,
                     color: emailTheme.ink,
                   }}
                 >
-                  {`${text.referencePrefix} ${payload.reference}`}
-                </Text>
-                <Text style={{ margin: 0, fontSize: "12px", lineHeight: 1.4 }}>
-                  {text.manualHint}
-                </Text>
-              </Section>
-            )}
-          </Column>
-          <Column
-            style={{
-              verticalAlign: "top",
-              ...(dir === "rtl" ? { paddingRight: "12px" } : { paddingLeft: "12px" }),
-            }}
-          >
-            <Text style={{ ...small, color: emailTheme.muted, textTransform: "uppercase" }}>
-              {text.participant}
-            </Text>
-            <Text
-              style={{
-                margin: "8px 0",
-                fontFamily: fontFor(chrome.locale, true),
-                fontWeight: 800,
-                fontSize: "24px",
-                lineHeight: 1.1,
-                color: emailTheme.ink,
-              }}
-            >
-              {payload.firstName}
-              <br />
-              {payload.lastName}
-            </Text>
-            <Text style={{ margin: "0 0 10px", fontSize: "13px", color: emailTheme.muted }}>
-              {text.personLine}
-            </Text>
-            <Text
-              dir="ltr"
-              style={{
-                margin: 0,
-                display: "inline-block",
-                backgroundColor: emailTheme.surface,
-                borderRadius: "10px",
-                padding: "6px 12px",
-                fontSize: "15px",
-                fontWeight: 800,
-                color: emailTheme.ink,
-              }}
-            >
-              {`${text.referencePrefix} ${payload.reference}`}
-            </Text>
-          </Column>
-        </Row>
+                  {payload.reference}
+                </span>
+              </Text>
+              <Row dir={dir} style={{ marginTop: "10px" }}>
+                <Column style={{ verticalAlign: "bottom" }}>
+                  <Text
+                    style={{ margin: 0, fontSize: "8px", lineHeight: 1.3, color: emailTheme.muted }}
+                  >
+                    {text.personal}
+                  </Text>
+                </Column>
+                <Column style={{ width: "34px", verticalAlign: "bottom", textAlign: end }}>
+                  <Img
+                    src={chrome.logoUrl}
+                    width="30"
+                    height="34"
+                    alt=""
+                    style={{ display: "inline-block" }}
+                  />
+                </Column>
+              </Row>
+            </Column>
+          </Row>
+        </Section>
       </Section>
     </Section>
   );
@@ -325,6 +557,8 @@ export const registrationCardTemplate = defineTemplate({
     const text: CardText = {
       label: card("label"),
       entry: payload.isFree ? card("free") : (payload.priceText ?? card("paid")),
+      day: format.dateTime(startsAt, "eventDayNumber"),
+      month: format.dateTime(startsAt, "eventMonthShort").replace(".", ""),
       date: [card("date"), format.dateTime(startsAt, "cardDate")],
       time: [card("time"), format.dateTime(startsAt, "eventTime")],
       venue: [
@@ -336,6 +570,7 @@ export const registrationCardTemplate = defineTemplate({
         ? card("personLineWith", { organizer: payload.organizerName })
         : card("personLine"),
       referencePrefix: card("referencePrefix"),
+      personal: card("personal"),
       manualTitle: card("manual.title"),
       manualHint: card("manual.hint"),
       qrAlt: card("qrLabel"),

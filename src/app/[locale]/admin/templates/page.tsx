@@ -39,6 +39,7 @@ export default async function AdminTemplatesPage() {
     firstName: t("sample.firstName"),
     lastName: t("sample.lastName"),
     reference: "3E4F-5A6B",
+    registeredAt: SAMPLE_STARTS_AT,
     cancelledAt: null,
     event: {
       slug: "sample",
@@ -132,7 +133,7 @@ export default async function AdminTemplatesPage() {
             </figure>
             <figure className="flex flex-col gap-2">
               <figcaption className="text-small font-bold">{t("withoutQr")}</figcaption>
-              <RegistrationCard card={{ ...sample, state: "manual" }} />
+              <RegistrationCard card={{ ...sample, state: "no_qr" }} />
             </figure>
           </div>
         </section>

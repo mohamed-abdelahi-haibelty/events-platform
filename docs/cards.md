@@ -1,9 +1,10 @@
 # Registration cards
 
-**Built:** the standard HTML/CSS card, private link, account list, offline storage,
-image download, A6 print layout, calendar links, signed QR, registration email and
-read-only administrator template preview. Custom templates, scanning and cancellation
-screens remain planned.
+**Built:** the standard HTML/CSS card drawn from shared A6 geometry, private link,
+account list, offline storage, full-screen QR, A4 print sheet with crop marks and an
+ink-saving option, 1240 × 1748 px image download, calendar links, signed QR,
+registration email and read-only administrator template preview. Custom templates,
+scanning, the "entry validated" state and the cancellation screen remain planned.
 
 ## Rendering and access
 
@@ -16,12 +17,42 @@ content are displayed. Signed-in owners can return to their account list.
 The standard template is seeded once, approved, in `card_templates`. Its config
 controls the logo slots. Cards display the platform logo, the organizer logo (initials
 when absent), names, event details and reference. Arabic uses normal text shaping;
-QR and reference remain LTR. Cancelled cards show a clear cancelled state without QR;
-ended cards show a thank-you. Changing `qr_enabled` takes effect on the next view.
+QR and reference remain LTR. Changing `qr_enabled` takes effect on the next view.
 
-`RegistrationCard` uses relative A6 geometry in CSS. `CardActions` loads
-`html-to-image` only for image download; nothing is generated or stored on the server.
-The enlarged QR offers a brightness hint and a screen wake lock where supported.
+States (`src/features/cards/lib/card-view.ts`, pure and unit tested): `valid` (QR),
+`no_qr` (reference in large type for manual validation), `past` (thank-you with the
+mascot, no QR), `cancelled` (greyed out, red band, no QR) and `checked_in` (declared
+for the scanner work). Precedence: cancelled, then past, then no_qr/valid. A card turns
+`past` at midnight after the event's end, in the event's time zone (`lastDayEnd`), so a
+late evening keeps its QR until the day is over.
+
+## Geometry, print and image
+
+`src/lib/cards/geometry.ts` is the single source of the card's measurements in
+millimetres: card 105 × 148 mm, perforation at 96 mm, and every zone (brand, organizer,
+kind, cover, title, tiles, stub box, person, personal note, mascot) plus the date badge
+overlay. A unit test checks that zones fit the card and never overlap. The card's root
+font size is its width / 105, so 1 em = 1 mm; zones are placed inline with
+`inset-inline-start`/`top` in em, which mirrors Arabic by itself. The same component
+renders at 358 px on a phone, 420 px on desktop and 105 mm on paper. Custom-card plates
+reuse these constants.
+
+- **Full-screen QR** (`qr-fullscreen.tsx`): an ink modal with the code on a 310 px
+  white plate (quiet zone included), the name, event and reference. Focus stays inside;
+  Escape or the close button returns to the card. It keeps a screen wake lock and
+  reminds to raise brightness. Everything comes from the page, so it works offline.
+- **Print** (`card-print-sheet.tsx` + `.css`, loaded only by the card page):
+  `@page { size: A4; margin: 0 }`, the card at exactly 105 × 148 mm, crop marks 6 mm
+  long and 3 mm outside the corners, four tips and a footer with the reference and the
+  print date. "Économiser l'encre" sets `data-print-eco` on `<html>` (white top, ink
+  outlines); the choice is kept in `localStorage` on the device only.
+- **Image**: `html-to-image`, loaded on demand, renders the card to a 1240 × 1748 px PNG
+  (A6 at 300 dpi). Nothing is generated or stored on the server.
+
+The page follows the phone layout (back button, card, actions) for the owner and the
+card-by-link layout (site header, personal-link notice, install tile when the browser
+offers installation) for visitors; on desktop the card sits in a panel beside the
+action tiles. Cancellation from the card page arrives with the cancellation screen.
 
 ## Keys and QR
 
@@ -58,16 +89,23 @@ until the next sync. See [offline behaviour](pwa.md).
 
 Registration queues email-safe HTML in the participant's saved language, with names
 from the snapshot, event summary, logos, inline PNG QR when enabled and card/calendar
-links. Older confirmation-only queued messages remain supported. The cancellation
+links. The card block mirrors the card in table layout (lime top with the cover as the
+`og_image` JPEG, date badge, title and tiles; dashed perforation; white stub with QR or
+manual reference, person and reference kept LTR). Payloads queued before `coverUrl` and
+`typeName` existed still render. Older confirmation-only queued messages remain supported. The cancellation
 link currently opens the card, ready for the planned cancellation screen.
 
 ## Verification
 
 - Token tests cover round trips, every single-character mutation, wrong/unknown keys,
   malformed input, fallback verification and payload minimisation.
-- Card component and view-state tests cover names, logos, RTL, manual, ended and
-  cancelled states. Integration tests cover indexed token access, unique QR codes,
+- Geometry tests cover fit, no overlap, the perforation and the 300 dpi image size.
+- Card component and view-state tests cover names, logos, RTL, no_qr, past (time zone
+  and last day) and cancelled states and their precedence. Integration tests cover indexed token access, unique QR codes,
   option changes, account ownership and private PNG delivery/refusals.
 - Email tests cover all three languages and old queued payloads.
-- Browser journeys cover public-link access, Arabic names, cancellation, the offline
-  account-to-card journey and administrator previews at phone and desktop sizes.
+- Browser journeys cover public-link access, Arabic names, cancellation, the past
+  state, the full-screen QR decoded from a screenshot (also offline, with `jsqr`), the
+  print box at 105 × 148 mm ± 0.5 mm on one A4 PDF page, the ink-saving option, the
+  1240 × 1748 px image, accessibility in French and Arabic, the offline
+  account-to-card journey and administrator previews.

@@ -34,6 +34,7 @@ export async function seedRegistrationEvent({
   registered = 0,
   studentForum = false,
   qrEnabled = false,
+  startsInDays = 20,
 }: {
   title: string;
   titleAr?: string;
@@ -41,6 +42,8 @@ export async function seedRegistrationEvent({
   registered?: number;
   studentForum?: boolean;
   qrEnabled?: boolean;
+  /** Negative for an event that is already over (a past card). */
+  startsInDays?: number;
 }) {
   const pool = connect();
   try {
@@ -49,7 +52,7 @@ export async function seedRegistrationEvent({
     const [type] = await db.select({ id: eventTypes.id }).from(eventTypes).limit(1);
     const [city] = await db.select({ id: cities.id }).from(cities).limit(1);
     if (!domain || !type || !city) throw new Error("Missing seeded taxonomy");
-    const startsAt = new Date(Date.now() + 20 * 86_400_000);
+    const startsAt = new Date(Date.now() + startsInDays * 86_400_000);
     const endsAt = new Date(startsAt.getTime() + 3 * 3_600_000);
     const suffix = v7().slice(-8);
     return await db.transaction(async (tx) => {

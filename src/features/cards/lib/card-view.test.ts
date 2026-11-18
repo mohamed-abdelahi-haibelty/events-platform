@@ -1,50 +1,82 @@
 import { describe, expect, test } from "vitest";
 
-import { cardState, registrationReference, showsQr } from "./card-view";
+import { cardState, lastDayEnd, registrationReference, showsQr } from "./card-view";
 
+// Nouakchott is UTC+0 all year; Riyadh is UTC+3; Paris is UTC+1 in November.
 const ENDS_AT = new Date("2026-11-20T23:00:00Z");
 const BEFORE = new Date("2026-11-20T20:00:00Z");
-const AFTER = new Date("2026-11-21T00:00:00Z");
+const base = { status: "confirmed" as const, qrEnabled: true, timeZone: "Africa/Nouakchott" };
+
+describe("lastDayEnd", () => {
+  test("the end of the event's last day, at midnight in the event time zone", () => {
+    expect(lastDayEnd(ENDS_AT, "Africa/Nouakchott")).toEqual(new Date("2026-11-21T00:00:00Z"));
+    // 23:00 UTC is already 02:00 on the 21st in Riyadh: the last day is the 21st there.
+    expect(lastDayEnd(ENDS_AT, "Asia/Riyadh")).toEqual(new Date("2026-11-21T21:00:00Z"));
+    // 22:00 UTC is 23:00 in Paris: the day ends one hour later, at local midnight.
+    expect(lastDayEnd(new Date("2026-11-20T22:00:00Z"), "Europe/Paris")).toEqual(
+      new Date("2026-11-20T23:00:00Z"),
+    );
+  });
+
+  test("an event ending exactly at local midnight ends with that midnight", () => {
+    const midnight = new Date("2026-11-21T00:00:00Z");
+    expect(lastDayEnd(midnight, "Africa/Nouakchott")).toEqual(midnight);
+  });
+});
 
 describe("cardState", () => {
   test("a confirmed registration of a QR event shows the QR", () => {
-    const state = cardState({ status: "confirmed", qrEnabled: true, endsAt: ENDS_AT, now: BEFORE });
+    const state = cardState({ ...base, endsAt: ENDS_AT, now: BEFORE });
     expect(state).toBe("valid");
     expect(showsQr(state)).toBe(true);
   });
 
   test("without the QR option the card is for manual validation, no QR", () => {
-    const state = cardState({
-      status: "confirmed",
-      qrEnabled: false,
-      endsAt: ENDS_AT,
-      now: BEFORE,
-    });
-    expect(state).toBe("manual");
+    const state = cardState({ ...base, qrEnabled: false, endsAt: ENDS_AT, now: BEFORE });
+    expect(state).toBe("no_qr");
     expect(showsQr(state)).toBe(false);
   });
 
-  test("a cancelled registration never shows a QR, option or not, ended or not", () => {
+  test("the card stays valid for the rest of the last day, then thanks the participant", () => {
+    const afterEnd = new Date("2026-11-20T23:30:00Z");
+    expect(cardState({ ...base, endsAt: ENDS_AT, now: afterEnd })).toBe("valid");
+    const nextDay = new Date("2026-11-21T00:00:00Z");
+    const state = cardState({ ...base, endsAt: ENDS_AT, now: nextDay });
+    expect(state).toBe("past");
+    expect(showsQr(state)).toBe(false);
+  });
+
+  test("past follows the event time zone, not UTC", () => {
+    const now = new Date("2026-11-21T10:00:00Z");
+    expect(cardState({ ...base, endsAt: ENDS_AT, now })).toBe("past");
+    // Still the 21st in Riyadh, where the event's last day is the 21st.
+    expect(cardState({ ...base, timeZone: "Asia/Riyadh", endsAt: ENDS_AT, now })).toBe("valid");
+    expect(
+      cardState({
+        ...base,
+        timeZone: "Asia/Riyadh",
+        endsAt: ENDS_AT,
+        now: new Date("2026-11-21T21:00:00Z"),
+      }),
+    ).toBe("past");
+  });
+
+  test("a past event without the QR option is past too", () => {
+    const now = new Date("2026-11-22T00:00:00Z");
+    expect(cardState({ ...base, qrEnabled: false, endsAt: ENDS_AT, now })).toBe("past");
+  });
+
+  test("cancelled beats past: a cancelled card never shows a QR, before or after", () => {
     for (const qrEnabled of [true, false])
-      for (const now of [BEFORE, AFTER]) {
-        const state = cardState({ status: "cancelled", qrEnabled, endsAt: ENDS_AT, now });
+      for (const now of [BEFORE, new Date("2026-12-01T00:00:00Z")]) {
+        const state = cardState({ ...base, status: "cancelled", qrEnabled, endsAt: ENDS_AT, now });
         expect(state).toBe("cancelled");
         expect(showsQr(state)).toBe(false);
       }
   });
 
-  test("once the event has ended the card stays, without a QR", () => {
-    const state = cardState({ status: "confirmed", qrEnabled: true, endsAt: ENDS_AT, now: AFTER });
-    expect(state).toBe("ended");
-    expect(showsQr(state)).toBe(false);
-    // The end instant itself still admits.
-    expect(cardState({ status: "confirmed", qrEnabled: true, endsAt: ENDS_AT, now: ENDS_AT })).toBe(
-      "valid",
-    );
-  });
-
   test("turning the option on later shows the QR on the next view, no migration", () => {
-    const input = { status: "confirmed" as const, endsAt: ENDS_AT, now: BEFORE };
+    const input = { ...base, endsAt: ENDS_AT, now: BEFORE };
     expect(showsQr(cardState({ ...input, qrEnabled: false }))).toBe(false);
     expect(showsQr(cardState({ ...input, qrEnabled: true }))).toBe(true);
   });

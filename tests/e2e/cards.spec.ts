@@ -3,8 +3,9 @@ import { mkdir } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 import { authenticate } from "./helpers/auth";
-import { expectNoAccessibilityViolations } from "./helpers/axe";
+import { BASE_UI_FOCUS_GUARDS, expectNoAccessibilityViolations } from "./helpers/axe";
 import { waitForWorker } from "./helpers/pwa";
+import { decodeQrScreenshot, pngSize } from "./helpers/qr";
 import {
   completeProfile,
   insertRegistration,
@@ -16,6 +17,20 @@ test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
 
 const SCREENS = "/tmp/hec-card-screens";
 const card = (page: Page) => page.getByTestId("registration-card");
+const MM = 96 / 25.4;
+
+/** Opens the enlarged QR, reads it from a screenshot and checks it is the card's token. */
+async function expectEnlargedQrScans(page: Page, name: string) {
+  const token = await page.getByTestId("card-qr").getAttribute("data-token");
+  const trigger = page.getByRole("button", { name });
+  await trigger.click();
+  const view = page.getByTestId("qr-fullscreen");
+  await expect(view).toBeVisible();
+  const plate = page.getByTestId("qr-plate");
+  expect((await plate.boundingBox())?.width).toBeLessThanOrEqual(310);
+  expect(await decodeQrScreenshot(page, plate)).toBe(token);
+  return { view, trigger };
+}
 
 test.describe("card by its link", () => {
   test.use({ viewport: { width: 360, height: 800 } });
@@ -37,10 +52,17 @@ test.describe("card by its link", () => {
     await expect(page.getByText(/Ouverte par votre lien personnel/)).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
 
-    // The enlarged code for the door.
-    await page.getByRole("button", { name: "Agrandir le QR pour l’entrée" }).click();
-    await expect(page.getByRole("dialog")).toContainText("Présentez ce code à l’entrée");
+    // The enlarged code for the door: full screen, scannable, closes with Escape.
+    const { view, trigger } = await expectEnlargedQrScans(page, "Agrandir le QR pour l’entrée");
+    await expect(page.getByRole("dialog")).toContainText("Montrez ce code à l’entrée");
+    await expect(view).toContainText("Sara Al Harbi");
+    await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
+    await page.keyboard.press("Escape");
+    await expect(view).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expectEnlargedQrScans(page, "Agrandir le QR pour l’entrée");
     await page.getByRole("button", { name: "Fermer" }).click();
+    await expect(view).toBeHidden();
     await expectNoAccessibilityViolations(page);
     if (testInfo.project.name === "mobile-chromium") {
       await mkdir(SCREENS, { recursive: true });
@@ -64,6 +86,10 @@ test.describe("card by its link", () => {
     await expect(page.getByTestId("card-reference")).toHaveAttribute("dir", "ltr");
     await expect(card(page).getByText("سارة", { exact: true })).toBeVisible();
     await expectNoAccessibilityViolations(page);
+    const { view } = await expectEnlargedQrScans(page, "تكبير رمز QR عند الدخول");
+    await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
+    await page.keyboard.press("Escape");
+    await expect(view).toBeHidden();
     if (testInfo.project.name === "mobile-chromium") {
       await mkdir(SCREENS, { recursive: true });
       await page.screenshot({ path: `${SCREENS}/ar-valid.png`, fullPage: true });
@@ -74,7 +100,7 @@ test.describe("card by its link", () => {
     const event = await seedRegistrationEvent({ title: "Atelier sans QR" });
     const token = await insertRegistration(event.id, { first: "Amadou", last: "Ba" });
     await page.goto(`/fr/carte/${token}`);
-    await expect(card(page)).toHaveAttribute("data-state", "manual");
+    await expect(card(page)).toHaveAttribute("data-state", "no_qr");
     await expect(page.getByTestId("card-qr")).toHaveCount(0);
     await expect(card(page)).toContainText("Validation manuelle");
   });
@@ -96,10 +122,86 @@ test.describe("card by its link", () => {
     }
   });
 
+  test("after the event's last day: the thank-you and no QR", async ({ page }) => {
+    const event = await seedRegistrationEvent({
+      title: "Soirée passée",
+      qrEnabled: true,
+      startsInDays: -3,
+    });
+    const token = await insertRegistration(event.id, { first: "Aïcha", last: "Kane" });
+    await page.goto(`/fr/carte/${token}`);
+    await expect(card(page)).toHaveAttribute("data-state", "past");
+    await expect(page.getByTestId("card-qr")).toHaveCount(0);
+    await expect(card(page)).toContainText("Merci d’être venu·e !");
+    await expect(page.getByRole("button", { name: /Agrandir le QR/ })).toHaveCount(0);
+  });
+
   test("an unknown token shows the not-found page", async ({ page }) => {
     await page.goto("/fr/carte/AAAAAAAAAAAAAAAAAAAAAA");
     await expect(card(page)).toHaveCount(0);
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+  });
+});
+
+test.describe("printing and the image", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  test("prints at 105 × 148 mm on A4 with crop marks; ink saving is remembered", async ({
+    page,
+    browserName,
+  }) => {
+    const event = await seedRegistrationEvent({ title: "Carte imprimée", qrEnabled: true });
+    const token = await insertRegistration(event.id, { first: "Sara", last: "Al Harbi" });
+    await page.goto(`/fr/carte/${token}`);
+    await expect(card(page)).toBeVisible();
+
+    await page.emulateMedia({ media: "print" });
+    const box = await card(page).boundingBox();
+    expect(Math.abs((box?.width ?? 0) / MM - 105)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs((box?.height ?? 0) / MM - 148)).toBeLessThanOrEqual(0.5);
+    const mark = await page.locator(".cp-mark-ts").boundingBox();
+    expect(mark?.width).toBeCloseTo(6 * MM, 0);
+    expect(Math.round(((box?.x ?? 0) - (mark?.x ?? 0) - (mark?.width ?? 0)) / MM)).toBe(3);
+    await expect(page.getByText("Imprimez à 100 % · taille réelle")).toBeVisible();
+    await expect(page.getByText(/^Réf\. .+ · imprimée le \d{2}\/\d{2}\/\d{4}$/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Imprimer" })).toBeHidden();
+    const lime = await page
+      .locator(".rc-top")
+      .evaluate((node) => getComputedStyle(node).backgroundColor);
+    if (browserName === "chromium") {
+      const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+      const text = pdf.toString("latin1");
+      expect(text.match(/\/Type\s*\/Page[^s]/g)).toHaveLength(1);
+      expect(text).toMatch(/MediaBox\s*\[0 0 594\.9\d* 841\.9\d*\]/);
+    }
+
+    // "Économiser l'encre": white top in print, kept on this device only.
+    await page.emulateMedia({ media: "screen" });
+    await page.getByRole("button", { name: "Imprimer" }).click();
+    await page.getByRole("switch", { name: /Économiser l’encre/ }).click();
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-print-eco", "");
+    await page.emulateMedia({ media: "print" });
+    const eco = await page
+      .locator(".rc-top")
+      .evaluate((node) => getComputedStyle(node).backgroundColor);
+    expect(eco).toBe("rgb(255, 255, 255)");
+    expect(eco).not.toBe(lime);
+  });
+
+  test("the downloaded image is A6 at 300 dpi", async ({ page }) => {
+    const event = await seedRegistrationEvent({ title: "Carte en image", qrEnabled: true });
+    const token = await insertRegistration(event.id, { first: "Sara", last: "Al Harbi" });
+    await page.goto(`/fr/carte/${token}`);
+    await expect(card(page)).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Image" }).click(),
+    ]);
+    const path = await download.path();
+    const { readFile } = await import("node:fs/promises");
+    expect(pngSize(await readFile(path))).toEqual({ width: 1240, height: 1748 });
   });
 });
 
@@ -144,6 +246,8 @@ test.describe("offline card", () => {
     await expect(page).toHaveURL(cardUrl);
     await expect(card(page)).toHaveAttribute("data-state", "valid");
     await expect(page.getByTestId("card-qr")).toBeVisible();
+    // The enlarged code works from the saved card, offline.
+    await expectEnlargedQrScans(page, "Agrandir le QR pour l’entrée");
     await context.setOffline(false);
   });
 });
