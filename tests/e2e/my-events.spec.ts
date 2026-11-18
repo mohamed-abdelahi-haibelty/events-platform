@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 import { authenticate } from "./helpers/auth";
+import { closePushOffer } from "./helpers/push";
 import {
   cancelEvent,
   completeProfile,
@@ -23,6 +24,7 @@ async function registerThroughTheForm(page: Page, slug: string) {
   await page.goto(`/fr/evenements/${slug}/inscription`);
   await page.locator("[data-consent]").getByRole("checkbox").click();
   await page.getByRole("button", { name: "S’inscrire" }).click();
+  await closePushOffer(page);
   // The confirmation links to the list until the refreshed page brings the card's address.
   const cardLink = page.getByRole("link", { name: "Voir ma carte" });
   await expect(cardLink).toHaveAttribute("href", /\/fr\/carte\//);

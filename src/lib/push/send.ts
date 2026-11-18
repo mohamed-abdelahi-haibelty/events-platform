@@ -62,3 +62,15 @@ export function webPushTransport(keys: VapidKeys): PushTransport {
     }
   };
 }
+
+/**
+ * The transport for this environment: the browser's push service, or the test capture
+ * in E2E test mode. Null without VAPID keys (push is off).
+ */
+export async function defaultPushTransport(): Promise<PushTransport | null> {
+  const keys = vapidKeys();
+  if (!keys) return null;
+  if (serverEnv.E2E_TEST_MODE === true)
+    return (await import("./test-capture")).capturePushTransport;
+  return webPushTransport(keys);
+}

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { headers } from "next/headers";
 
 import { notificationPreferences, notifications, pushOutbox } from "@/db/schema/notifications";
@@ -74,29 +74,6 @@ export const removePushDeviceAction = createSafeAction({
     const { db } = await import("@/db");
     const removed = await revokePushSubscription(db, userId, { id: deviceId });
     return removed ? ok({ removed }) : fail("NOT_FOUND");
-  },
-});
-
-/** "Pas maintenant": counted, so the sheet waits 30 days and stops after three. */
-export const dismissPushPromptAction = createSafeAction({
-  name: "notifications.dismissPrompt",
-  schema: emptySchema,
-  guard: requireUser,
-  async handler(_input, { userId }) {
-    if (!userId) return fail("UNAUTHENTICATED");
-    const { db } = await import("@/db");
-    const now = new Date();
-    await db
-      .insert(notificationPreferences)
-      .values({ userId, pushPromptDismissCount: 1, pushPromptDismissedAt: now })
-      .onConflictDoUpdate({
-        target: notificationPreferences.userId,
-        set: {
-          pushPromptDismissCount: sql`least(${notificationPreferences.pushPromptDismissCount} + 1, 100)`,
-          pushPromptDismissedAt: now,
-        },
-      });
-    return ok({ dismissed: true });
   },
 });
 

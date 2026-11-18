@@ -47,6 +47,12 @@ describe("when the notification sheet is offered", () => {
     expect(promptFor("request", "supported", on, now)).toBe("none");
   });
 
+  test("the iPhone steps follow the same spacing after a registration", () => {
+    const dismissed = { ...fresh, dismissCount: 1, dismissedAt: daysAgo(2) };
+    expect(promptFor("registration", "ios-install", dismissed, now)).toBe("none");
+    expect(promptFor("request", "ios-install", dismissed, now)).toBe("ios");
+  });
+
   test("an iPhone not installed as an app is shown how to install first", () => {
     expect(promptFor("registration", "ios-install", fresh, now)).toBe("ios");
     expect(promptFor("request", "ios-install", fresh, now)).toBe("ios");

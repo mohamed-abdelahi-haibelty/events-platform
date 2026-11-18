@@ -29,8 +29,7 @@ export function promptFor(
 ): PromptView {
   if (trigger === "visit" || support === "unsupported") return "none";
   if (state.permission === "granted" && state.subscribed) return "none";
-  if (support === "ios-install") return "ios";
-  if (state.permission === "denied") return trigger === "request" ? "blocked" : "none";
+  // The automatic offer, iPhone steps included: every 30 days at most, three times in all.
   if (trigger === "registration") {
     if (state.dismissCount >= PUSH.promptMaxDismissals) return "none";
     if (
@@ -39,6 +38,8 @@ export function promptFor(
     )
       return "none";
   }
+  if (support === "ios-install") return "ios";
+  if (state.permission === "denied") return trigger === "request" ? "blocked" : "none";
   return "sheet";
 }
 

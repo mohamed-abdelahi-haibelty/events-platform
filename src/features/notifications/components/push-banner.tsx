@@ -29,7 +29,7 @@ export function PushBanner({
     if (!context.publicKey) return;
     let active = true;
     void import("@/lib/pwa/push-client").then(async (client) => {
-      const support = client.pushSupport();
+      const support = await client.pushReadiness();
       const offer =
         support === "ios-install" ||
         (support === "supported" &&

@@ -2,7 +2,7 @@
 
 import { BellRingIcon, ShareIcon, SmartphoneIcon, SquarePlusIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { notify } from "@/components/notify";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { track } from "@/lib/analytics/track";
 import { promptFor, type PromptTrigger, type PromptView } from "@/lib/push/prompt";
 
-import { dismissPushPromptAction, subscribePushAction } from "../actions";
+import { subscribePushAction } from "../actions";
 
 export type PushOfferContext = {
   publicKey: string | null;
@@ -49,15 +49,19 @@ export function PushOffer({
   const [view, setView] = useState<View | null>(null);
   const [pending, startTransition] = useTransition();
 
+  // The automatic offer runs once per screen, even if the page data refreshes.
+  const offered = useRef(false);
+
   useEffect(() => {
     if (!context.publicKey || (trigger === "request" && requested === 0)) return;
+    if (trigger === "registration" && offered.current) return;
     let active = true;
     void (async () => {
       const client = await import("@/lib/pwa/push-client");
       const subscription = await client.currentPushSubscription();
       const next = promptFor(
         trigger,
-        client.pushSupport(),
+        await client.pushReadiness(),
         {
           permission: client.pushPermission(),
           subscribed: subscription !== null,
@@ -67,6 +71,7 @@ export function PushOffer({
         new Date(),
       );
       if (!active || next === "none") return;
+      offered.current = true;
       setView(next);
       track("push_prompt_shown", { source });
     })();
@@ -81,8 +86,16 @@ export function PushOffer({
 
   function notNow() {
     track("push_prompt_dismissed", { source });
-    close();
-    if (trigger === "registration") void dismissPushPromptAction({}, locale);
+    // Recorded before closing: the page stays as it is until the choice is saved.
+    startTransition(async () => {
+      if (trigger === "registration")
+        await fetch("/api/notifications/prompt-dismissed", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        }).catch(() => undefined);
+      close();
+    });
   }
 
   function enable() {

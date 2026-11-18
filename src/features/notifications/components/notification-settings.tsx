@@ -75,7 +75,7 @@ export function NotificationSettings({
   useEffect(() => {
     let active = true;
     void import("@/lib/pwa/push-client").then(async (client) => {
-      const support: PushSupport = client.pushSupport();
+      const support: PushSupport = await client.pushReadiness();
       const subscription = support === "supported" ? await client.currentPushSubscription() : null;
       const next: DeviceState =
         support === "ios-install"

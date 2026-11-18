@@ -14,6 +14,18 @@ export function pushSupport(): PushSupport {
   });
 }
 
+/**
+ * `pushSupport`, and also an active service worker: push is delivered to the worker, so
+ * without one (blocked, or not registered yet) nothing is offered.
+ */
+export async function pushReadiness(): Promise<PushSupport> {
+  const support = pushSupport();
+  if (support !== "supported") return support;
+  // On a first visit the worker is still installing: wait a little for it.
+  const registration = await readyRegistration(5_000);
+  return registration?.active ? "supported" : "unsupported";
+}
+
 export function pushPermission(): NotificationPermission {
   return "Notification" in window ? Notification.permission : "default";
 }

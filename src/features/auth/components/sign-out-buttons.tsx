@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/forms/form-alert";
 import { signOutAction } from "@/lib/auth/session-actions";
+import { currentPushSubscription } from "@/lib/pwa/push-client";
 import { getPathname } from "@/lib/i18n/navigation";
 
 const subscribe = () => () => {};
@@ -22,7 +23,6 @@ export function SignOutButtons({ labels }: { labels: { one: string; all: string 
   function signOut(everywhere: boolean) {
     startTransition(async () => {
       // This browser's push subscription belongs to the account: forgotten with it.
-      const { currentPushSubscription } = await import("@/lib/pwa/push-client");
       const subscription = await currentPushSubscription();
       const result = await signOutAction(
         { everywhere, ...(subscription ? { pushEndpoint: subscription.endpoint } : {}) },

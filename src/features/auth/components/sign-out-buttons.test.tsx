@@ -12,6 +12,8 @@ vi.mock("next-intl", () => ({ useLocale: () => "en" }));
 vi.mock("@/lib/auth/session-actions", () => ({ signOutAction: signOut }));
 vi.mock("@/lib/i18n/navigation", () => ({ getPathname: () => "/en/sign-in" }));
 vi.mock("@/lib/pwa/offline-cache", () => ({ clearUserOfflineData: clearOfflineData }));
+// No push subscription in this browser: signing out sends no endpoint.
+vi.mock("@/lib/pwa/push-client", () => ({ currentPushSubscription: async () => null }));
 import { SignOutButtons } from "./sign-out-buttons";
 
 test("sign-out cannot accept a click before hydration and becomes usable afterward", async () => {

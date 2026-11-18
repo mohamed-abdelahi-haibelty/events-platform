@@ -42,8 +42,10 @@ export async function pushTexts(locale: Locale, timeZone: string) {
       change: { startsAt: Date; previousStartsAt: Date; dates: boolean; venue: string | null },
     ) => {
       const sameDay = isSameLocalDay(change.startsAt, change.previousStartsAt, timeZone);
+      // A change below the minute (or none) shows nothing: "19:59 instead of 19:59".
+      const moved = !sameDay || time(change.startsAt) !== time(change.previousStartsAt);
       const parts = [
-        ...(change.dates
+        ...(change.dates && moved
           ? [
               sameDay
                 ? t("changedTime", {
@@ -161,15 +163,17 @@ export async function notifyEventChanged(
   for (const recipient of recipients) {
     const text = texts.get(recipient.locale) ?? (await pushTexts(recipient.locale, event.timezone));
     texts.set(recipient.locale, text);
+    const notice = text.changed(titleIn(titles, recipient.locale, event.contentLocale), {
+      startsAt: event.startsAt,
+      previousStartsAt,
+      dates: changes.includes("dates"),
+      venue: changes.includes("venue") && !event.isOnline ? venueOf(event) : null,
+    });
+    if (!notice.body) continue;
     drafts.push({
       userId: recipient.userId,
       category: "event_changed",
-      ...text.changed(titleIn(titles, recipient.locale, event.contentLocale), {
-        startsAt: event.startsAt,
-        previousStartsAt,
-        dates: changes.includes("dates"),
-        venue: changes.includes("venue") && !event.isOnline ? venueOf(event) : null,
-      }),
+      ...notice,
       url: eventPagePath(recipient.locale, event.slug),
       tag: eventTag(event.id),
       dedupeKey: `event_changed:${recipient.id}:${now.getTime()}`,

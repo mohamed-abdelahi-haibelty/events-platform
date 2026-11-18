@@ -22,7 +22,7 @@ import {
   type PushAction,
   type PushCategory,
 } from "./policy";
-import { webPushTransport, vapidKeys, type PushTransport } from "./send";
+import { defaultPushTransport, type PushTransport } from "./send";
 
 export type PushDrainSummary = {
   processed: number;
@@ -161,8 +161,7 @@ export async function drainPushOutbox({
     failed: 0,
     revoked: 0,
   };
-  const keys = vapidKeys();
-  const send = transport ?? (keys ? webPushTransport(keys) : null);
+  const send = transport ?? (await defaultPushTransport());
   if (!send) return summary;
   const rows = await claimDue(limit, now);
   summary.processed = rows.length;

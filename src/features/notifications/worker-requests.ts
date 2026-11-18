@@ -1,11 +1,11 @@
 import "server-only";
 
 import { createTranslator } from "next-intl";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
 
 import { user } from "@/db/schema/auth";
-import { notifications } from "@/db/schema/notifications";
+import { notificationPreferences, notifications } from "@/db/schema/notifications";
 import { requireUser } from "@/lib/authz";
 import { DEFAULT_LOCALE, PUSH } from "@/lib/config";
 import { serverEnv } from "@/lib/env";
@@ -15,7 +15,7 @@ import { loadMessages } from "@/lib/i18n/messages";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
 import { deviceLabel } from "./lib/device-label";
-import { notificationIdSchema, resubscribePushSchema } from "./schemas";
+import { emptySchema, notificationIdSchema, resubscribePushSchema } from "./schemas";
 import { savePushSubscription } from "./subscriptions";
 
 async function refuse(code: ErrorCode) {
@@ -27,7 +27,7 @@ async function refuse(code: ErrorCode) {
   return errorResponse(code, t(code));
 }
 
-/** The service worker's own requests: same origin, JSON, a signed-in session. */
+/** Requests from the worker or a page script: same origin, JSON, a signed-in session. */
 async function readRequest<S extends z.ZodType>(request: Request, schema: S) {
   const site = request.headers.get("sec-fetch-site");
   if ((site && site !== "same-origin") || !request.headers.get("content-type")?.includes("json"))
@@ -93,5 +93,24 @@ export async function handleOpened(request: Request): Promise<Response> {
     const { trackServer } = await import("@/lib/analytics/server");
     trackServer(request.headers.get("dnt"), "push_clicked", { category: opened.category });
   }
+  return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+}
+
+/** "Pas maintenant": counted, so the sheet waits 30 days and stops after three. */
+export async function handlePromptDismissed(request: Request): Promise<Response> {
+  const read = await readRequest(request, emptySchema);
+  if ("response" in read) return read.response;
+  const { db } = await import("@/db");
+  const now = new Date();
+  await db
+    .insert(notificationPreferences)
+    .values({ userId: read.userId, pushPromptDismissCount: 1, pushPromptDismissedAt: now })
+    .onConflictDoUpdate({
+      target: notificationPreferences.userId,
+      set: {
+        pushPromptDismissCount: sql`least(${notificationPreferences.pushPromptDismissCount} + 1, 100)`,
+        pushPromptDismissedAt: now,
+      },
+    });
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }
