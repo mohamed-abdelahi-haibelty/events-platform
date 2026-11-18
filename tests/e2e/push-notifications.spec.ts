@@ -8,6 +8,7 @@ import { waitForWorker } from "./helpers/pwa";
 import {
   adoptEvent,
   deliverPush,
+  disableQuietHours,
   fakePushService,
   readCapturedPush,
   readPreference,
@@ -68,6 +69,7 @@ test.describe("web push in Chromium", () => {
     await expect.poll(async () => (await readSubscriptions(email)).length).toBe(1);
     const [device] = await readSubscriptions(email);
     if (!device) throw new Error("No subscription saved");
+    await disableQuietHours(email);
 
     // The organizer moves the event to another venue.
     const organizerContext = await browser.newContext();
