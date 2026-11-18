@@ -6,12 +6,19 @@ import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import { MainContent } from "@/components/shell/main-content";
 import { ParticipantBottomBar } from "@/components/shell/participant-bottom-bar";
 import { SiteHeader } from "@/components/shell/site-header";
+import { AccountBell } from "@/features/notifications/components/account-bell";
 
 /** The participant's own area: same header and bottom bar as the public pages. */
 export default function AccountLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader
+        bell={
+          <Suspense fallback={null}>
+            <AccountBell />
+          </Suspense>
+        }
+      />
       <MainContent>
         <Suspense
           fallback={

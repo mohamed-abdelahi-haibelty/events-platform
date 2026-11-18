@@ -33,6 +33,7 @@ export function protectedPath(pathname: string) {
   const sections = [
     "/profile",
     "/registrations",
+    "/notifications",
     "/welcome",
     "/become-organizer",
     "/organizer",

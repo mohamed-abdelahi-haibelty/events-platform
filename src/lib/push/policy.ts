@@ -1,20 +1,13 @@
 import { TZDate } from "@date-fns/tz";
 
 import { PUSH } from "../config";
+import { PUSH_CATEGORIES, type PushCategory } from "./categories";
 
 /**
  * Web push sending rules (pure). The outbox drain asks `decidePush` for each queued
  * row; enqueueing writes the in-app row whatever the outcome.
  */
-export const PUSH_CATEGORIES = [
-  "event_day",
-  "reminder_d1",
-  "event_changed",
-  "event_cancelled",
-  "card_updated",
-  "for_you",
-] as const;
-export type PushCategory = (typeof PUSH_CATEGORIES)[number];
+export { PUSH_CATEGORIES, type PushCategory };
 
 /** The settings switch each category belongs to (`notification_preferences` columns). */
 export const PREFERENCE_OF = {

@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { CalendarPlusIcon, QrCodeIcon, Share2Icon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
@@ -16,12 +17,15 @@ export async function RegistrationSuccess({
   cardToken,
   icsHref,
   whatsappHref,
+  after,
 }: {
   eventTitle: string;
   /** Null only before the registration exists (the action re-renders the page). */
   cardToken: string | null;
   icsHref: string;
   whatsappHref: string;
+  /** Shown once registered, after the card (the notification offer). */
+  after?: React.ReactNode;
 }) {
   const t = await getTranslations("registration.success");
   // On the white tile, the white secondary pill needs the muted fill to read as a button.
@@ -49,6 +53,7 @@ export async function RegistrationSuccess({
           {t("share")}
         </a>
       </div>
+      {after}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { cleanOrphanedMedia } from "../cloudinary/orphans";
 import { MEDIA_KIND_RULES } from "../cloudinary/media";
 import { sendAdminDailySummary } from "../admin/daily-summary";
 import { purgeRejectedOrganizerDocuments } from "../retention/organizer-documents";
-import { EMAIL, EVENT_CANCELLATION, MEDIA } from "../config";
+import { EMAIL, EVENT_CANCELLATION, MEDIA, PUSH } from "../config";
 import { purgeEmail } from "../email/maintenance";
 import { serverEnv } from "../env";
 import { queueEventCancelledEmails } from "../email/event-cancelled";
@@ -60,8 +60,30 @@ export const DAILY_STEPS: CronStep[] = [
       return enqueueReminders(db, { now });
     },
   },
+  // Event day, day before and the weekly "for you": in-app rows and push, before the drain.
+  {
+    name: "day-notifications",
+    run: async (now) => {
+      const [{ db }, { enqueueDayNotifications }] = await Promise.all([
+        import("@/db"),
+        import("@/features/notifications/daily"),
+      ]);
+      return enqueueDayNotifications(db, { now });
+    },
+  },
   { name: "email-outbox", run: (now) => drainOutbox({ limit: EMAIL.cronBatchSize, now }) },
+  {
+    name: "push-outbox",
+    run: async (now) => {
+      const { drainPushOutbox } = await import("../push/outbox");
+      return drainPushOutbox({ limit: PUSH.cronBatchSize, now });
+    },
+  },
   { name: "email-purge", run: (now) => purgeEmail(now) },
+  {
+    name: "push-purge",
+    run: async (now) => (await import("../push/maintenance")).purgePush(now),
+  },
   {
     name: "media-orphans",
     run: async (now) => {

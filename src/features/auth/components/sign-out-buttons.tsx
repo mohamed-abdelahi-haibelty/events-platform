@@ -21,11 +21,18 @@ export function SignOutButtons({ labels }: { labels: { one: string; all: string 
   const [error, setError] = useState<string>();
   function signOut(everywhere: boolean) {
     startTransition(async () => {
-      const result = await signOutAction({ everywhere }, locale);
+      // This browser's push subscription belongs to the account: forgotten with it.
+      const { currentPushSubscription } = await import("@/lib/pwa/push-client");
+      const subscription = await currentPushSubscription();
+      const result = await signOutAction(
+        { everywhere, ...(subscription ? { pushEndpoint: subscription.endpoint } : {}) },
+        locale,
+      );
       if (!result.ok) {
         setError(result.error.message);
         return;
       }
+      await subscription?.unsubscribe().catch(() => false);
       // Saved cards and offline data belong to this account: remove them from the device.
       const { clearUserOfflineData } = await import("@/lib/pwa/offline-cache");
       await clearUserOfflineData();
