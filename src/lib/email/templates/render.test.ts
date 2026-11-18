@@ -330,6 +330,25 @@ describe("registration emails", () => {
     expect(email.html).toContain("3E4F-5A6B");
   });
 
+  test("the card block follows the card: lime top, cover, date badge, perforation, white stub", async () => {
+    const coverUrl = "https://res.cloudinary.com/demo/image/upload/t_og_image/prod/cover/x";
+    const payload = card("fr", { coverUrl, typeName: "Stand-up en anglais" });
+    const email = await renderEmail("registration-card", payload, "fr");
+    expect(email.html).toContain(`src="${coverUrl}"`);
+    expect(email.html).toContain("Stand-up en anglais");
+    expect(email.html).toContain('data-card="badge"');
+    expect(email.html).toMatch(/data-card="badge"[\s\S]*>20<[\s\S]*>nov</);
+    expect(email.html).toMatch(/data-card="stub"[^>]*border-top:2px dashed/);
+    expect(email.html).toContain("Carte d’inscription");
+    expect(email.html).toContain("Personnelle · à présenter à l’entrée");
+  });
+
+  test("a card queued before the cover and subtitle were added still renders", async () => {
+    const email = await renderEmail("registration-card", card("fr"), "fr");
+    expect(email.html).toContain("English Night");
+    expect(email.html).not.toContain("t_og_image");
+  });
+
   test("a confirmation queued before cards existed still renders", async () => {
     const eventUrl = "http://localhost:3000/fr/events/english-night-a1b2c3d4";
     const email = await renderEmail(

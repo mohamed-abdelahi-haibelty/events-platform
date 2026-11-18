@@ -273,6 +273,8 @@ export async function getCardEmailPayload(
     cardUrl: new URL(cardPath(locale, cardToken), origin).href,
     qrImageUrl: showsQr(card.state) ? new URL(`/api/cards/${cardToken}/qr.png`, origin).href : null,
     calendarUrl: new URL(`/api/events/${slug}/ics?locale=${locale}`, origin).href,
+    coverUrl: card.event.coverPublicId ? deliveryUrl("og_image", card.event.coverPublicId) : null,
+    typeName: card.event.typeName,
   };
 }
 
