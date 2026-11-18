@@ -1,0 +1,202 @@
+/*
+ * The card's print sheet (A4, no margins). Only this page loads it, so `@page` never
+ * applies to other pages. Lengths in millimetres: the card is printed at real size.
+ */
+.cp-only,
+.cp-mark {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: white !important;
+  }
+
+  .cp-sheet {
+    box-sizing: border-box;
+    width: 210mm;
+    height: 296mm;
+    padding: 12mm 14mm 10mm;
+    display: flex;
+    flex-direction: column;
+    color: var(--foreground);
+    overflow: hidden;
+    break-inside: avoid;
+  }
+
+  .cp-only {
+    display: flex;
+  }
+
+  .cp-head {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cp-brand {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    font-family: var(--font-display);
+    font-size: 7mm;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .cp-brand-mark {
+    width: 10mm;
+  }
+
+  .cp-brand-mark svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cp-scale {
+    border: 0.35mm solid var(--foreground);
+    border-radius: 99mm;
+    padding: 1.6mm 4mm;
+    font-size: 3.6mm;
+    font-weight: 700;
+  }
+
+  .cp-title {
+    flex-direction: column;
+    gap: 1mm;
+    margin-top: 7mm;
+  }
+
+  .cp-heading {
+    font-family: var(--font-display);
+    font-size: 7mm;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .cp-summary {
+    font-size: 3.8mm;
+    color: var(--muted-foreground);
+  }
+
+  .cp-marks {
+    position: relative;
+    width: 105mm;
+    margin: 18mm auto 0;
+  }
+
+  .cp-mark {
+    display: block;
+    position: absolute;
+    width: 6mm;
+    height: 6mm;
+    border-color: var(--foreground);
+    border-style: solid;
+    border-width: 0;
+  }
+
+  /* An L of two 6 mm strokes per corner, 3 mm outside the trim. */
+  .cp-mark-ts {
+    top: -9mm;
+    inset-inline-start: -9mm;
+    border-block-end-width: 0.25mm;
+    border-inline-end-width: 0.25mm;
+  }
+
+  .cp-mark-te {
+    top: -9mm;
+    inset-inline-end: -9mm;
+    border-block-end-width: 0.25mm;
+    border-inline-start-width: 0.25mm;
+  }
+
+  .cp-mark-bs {
+    bottom: -9mm;
+    inset-inline-start: -9mm;
+    border-block-start-width: 0.25mm;
+    border-inline-end-width: 0.25mm;
+  }
+
+  .cp-mark-be {
+    bottom: -9mm;
+    inset-inline-end: -9mm;
+    border-block-start-width: 0.25mm;
+    border-inline-start-width: 0.25mm;
+  }
+
+  .cp-size {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(100% + 4mm);
+    translate: 0 -50%;
+    font-size: 3.2mm;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+
+  /* Turned on its own inner box, so the outer box keeps horizontal logical insets. */
+  .cp-size > span {
+    display: flex;
+    align-items: center;
+    gap: 1.5mm;
+    writing-mode: vertical-rl;
+  }
+
+  .cp-size svg {
+    width: 3.6mm;
+    height: 3.6mm;
+  }
+
+  .cp-tips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+    margin-top: auto;
+  }
+
+  .cp-tips li {
+    display: flex;
+    gap: 3mm;
+    border: 0.3mm solid var(--border);
+    border-radius: 4mm;
+    padding: 4mm;
+    font-size: 3.4mm;
+    line-height: 1.4;
+  }
+
+  .cp-tips li > svg {
+    flex-shrink: 0;
+    width: 5mm;
+    height: 5mm;
+  }
+
+  .cp-tips li > span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6mm;
+    color: var(--muted-foreground);
+  }
+
+  .cp-tips strong {
+    font-size: 3.8mm;
+    color: var(--foreground);
+  }
+
+  .cp-foot {
+    justify-content: space-between;
+    gap: 6mm;
+    margin-top: 5mm;
+    padding-top: 4mm;
+    border-top: 0.3mm solid var(--border);
+    font-size: 3.2mm;
+    color: var(--muted-foreground);
+  }
+}
