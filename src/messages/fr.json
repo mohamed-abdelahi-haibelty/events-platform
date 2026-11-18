@@ -1780,7 +1780,6 @@
     "filters": {
       "searchLabel": "Rechercher par nom ou téléphone",
       "searchPlaceholder": "Nom ou téléphone",
-      "search": "Rechercher",
       "statusGroup": "Statut",
       "all": "Tous",
       "confirmed": "Confirmés",
@@ -1798,7 +1797,9 @@
       "anyOption": "Choisir une réponse",
       "apply": "Appliquer",
       "reset": "Effacer les filtres",
-      "close": "Fermer"
+      "close": "Fermer",
+      "sourceOnline": "En ligne",
+      "sourceWalkIn": "Sur place"
     },
     "results": "{count, plural, =0 {Aucun inscrit} one {# inscrit} other {# inscrits}}",
     "empty": "Aucune inscription pour l’instant.",
@@ -1838,7 +1839,6 @@
     },
     "privacy": "Seules les données acceptées par les participants sont affichées. Chaque export est enregistré dans le journal.",
     "export": {
-      "open": "Exporter",
       "excel": "Exporter (Excel)",
       "csv": "CSV",
       "title": "Exporter la liste",

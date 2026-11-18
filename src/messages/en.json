@@ -1780,7 +1780,6 @@
     "filters": {
       "searchLabel": "Search by name or phone",
       "searchPlaceholder": "Name or phone",
-      "search": "Search",
       "statusGroup": "Status",
       "all": "All",
       "confirmed": "Confirmed",
@@ -1798,7 +1797,9 @@
       "anyOption": "Pick an answer",
       "apply": "Apply",
       "reset": "Clear filters",
-      "close": "Close"
+      "close": "Close",
+      "sourceOnline": "Online",
+      "sourceWalkIn": "On site"
     },
     "results": "{count, plural, =0 {No registrants} one {# registrant} other {# registrants}}",
     "empty": "No registrations yet.",
@@ -1838,7 +1839,6 @@
     },
     "privacy": "Only the data participants agreed to share is shown. Every export is recorded in the log.",
     "export": {
-      "open": "Export",
       "excel": "Export (Excel)",
       "csv": "CSV",
       "title": "Export the list",
