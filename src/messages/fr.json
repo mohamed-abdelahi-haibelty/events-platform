@@ -1405,7 +1405,7 @@
       "title": "Validation manuelle",
       "hint": "Montrez cette carte et une pièce d’identité"
     },
-    "ended": {
+    "past": {
       "thanks": "Merci d’être venu·e !",
       "line": "Événement terminé le {date}"
     },
@@ -1426,9 +1426,14 @@
     "calendar": "Agenda",
     "imageFailed": "L’image n’a pas pu être créée. Utilisez « Imprimer » à la place.",
     "qr": {
-      "title": "Présentez ce code à l’entrée",
+      "title": "Montrez ce code à l’entrée",
       "brightness": "Montez la luminosité de l’écran au maximum pour un scan rapide.",
-      "close": "Fermer"
+      "close": "Fermer",
+      "distance": "Tenez le téléphone à 20 cm du lecteur.",
+      "brightnessPill": "Luminosité au maximum",
+      "label": "Code QR à scanner à l’entrée",
+      "offline": "Marche hors ligne",
+      "awake": "Écran maintenu allumé"
     },
     "offline": {
       "title": "Disponible hors ligne",
@@ -1443,7 +1448,77 @@
       "cancelled": "Annulée",
       "open": "Ouvrir la carte"
     },
-    "subtitle": "{title} · {date}"
+    "subtitle": "{title} · {date}",
+    "titleFor": "Votre carte pour {title}",
+    "linkTitle": "Carte d’inscription",
+    "linkSubtitle": "{title} · {date}",
+    "linkSubtitleWith": "{title} · {date} · {organizer}",
+    "referencePrefix": "N°",
+    "breadcrumb": {
+      "label": "Fil d’Ariane",
+      "account": "Mon compte",
+      "registrations": "Mes inscriptions"
+    },
+    "status": {
+      "confirmed": "Confirmée",
+      "cancelled": "Annulée",
+      "past": "Terminée"
+    },
+    "registeredOn": "Inscription le {date}",
+    "validOn": "valable le {date}",
+    "door": {
+      "title": "À l’entrée",
+      "show": "Présentez le talon sur votre téléphone ou sur papier.",
+      "personal": "Une carte par personne, nominative.",
+      "noQr": "Pas de QR ? Donnez votre nom et la référence."
+    },
+    "actions": {
+      "enlarge": "Agrandir le QR",
+      "enlargeHint": "Plein écran, luminosité au maximum.",
+      "printHint": "A6 à taille réelle, avec traits de coupe.",
+      "image": "Télécharger l’image",
+      "imageHint": "PNG, pour l’envoyer sur votre téléphone.",
+      "calendar": "Ajouter à l’agenda",
+      "calendarHint": "Google, Apple ou Outlook."
+    },
+    "printSheet": {
+      "title": "Imprimer la carte",
+      "intro": "La carte s’imprime à taille réelle (A6, 105 × 148 mm) sur une page A4, avec des traits de coupe.",
+      "eco": "Économiser l’encre",
+      "ecoHint": "Fond blanc et contour noir au lieu du fond citron.",
+      "action": "Imprimer",
+      "scale": "Imprimez à 100 % · taille réelle",
+      "heading": "Carte d’inscription — {title}",
+      "size": "105 × 148 mm (A6)",
+      "personal": "Carte personnelle : ne la partagez pas, ne la publiez pas.",
+      "footerRef": "Réf. <ltr>{reference}</ltr> · imprimée le {date}",
+      "tips": {
+        "cut": {
+          "title": "Découpez sur les traits de coupe",
+          "text": "Coins arrondis facultatifs (coupe-coins 5 mm)."
+        },
+        "paper": {
+          "title": "Papier conseillé",
+          "text": "Carte blanche mate 250 à 300 g/m². Le papier normal fonctionne aussi."
+        },
+        "holder": {
+          "title": "Porte-badge A6",
+          "text": "La carte entre dans un porte-badge A6 standard."
+        },
+        "qr": {
+          "title": "Gardez le QR net",
+          "text": "Pas de pli ni de plastique brillant sur le code."
+        }
+      }
+    },
+    "install": {
+      "text": "Installez l’application pour retrouver toutes vos cartes, même sans réseau.",
+      "action": "Installer"
+    },
+    "loading": {
+      "title": "Préparation de votre carte…",
+      "text": "Elle restera disponible sans connexion."
+    }
   },
   "cardTemplates": {
     "title": "Modèles de carte",

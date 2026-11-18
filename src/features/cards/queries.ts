@@ -63,6 +63,7 @@ export type CardView = {
   firstName: string;
   lastName: string;
   reference: string;
+  registeredAt: Date;
   cancelledAt: Date | null;
   event: {
     slug: string;
@@ -112,6 +113,7 @@ async function readCard(
       userId: registrations.userId,
       status: registrations.status,
       cancelledAt: registrations.cancelledAt,
+      registeredAt: registrations.createdAt,
       qrNonce: registrations.qrNonce,
       firstName: sql<string>`${registrations.sharedProfile} ->> 'first_name'`,
       lastName: sql<string>`${registrations.sharedProfile} ->> 'last_name'`,
@@ -158,6 +160,7 @@ async function readCard(
     status: row.status,
     qrEnabled: row.qrEnabled,
     endsAt: row.endsAt,
+    timeZone: row.timeZone,
     now,
   });
   const city = nameOf(row.city, locale);
@@ -177,6 +180,7 @@ async function readCard(
     firstName: row.firstName,
     lastName: row.lastName,
     reference: registrationReference(row.id),
+    registeredAt: row.registeredAt,
     cancelledAt: row.cancelledAt,
     event: {
       slug: row.slug,
@@ -287,6 +291,7 @@ export async function getCardQrToken(token: string, now: Date = new Date()) {
       eventId: events.id,
       qrEnabled: events.qrEnabled,
       endsAt: events.endsAt,
+      timeZone: events.timezone,
     })
     .from(registrations)
     .innerJoin(events, eq(events.id, registrations.eventId))

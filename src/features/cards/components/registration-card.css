@@ -1,8 +1,10 @@
 /*
  * The standard registration card, drawn in millimetres: 1em = 1mm of the A6 card
- * (105 × 148 mm). Global classes with an `rc-` prefix: the Tailwind loader serves
- * every stylesheet as global CSS, so CSS Modules would lose their class names. On screen the font size is the container width / 105, so every zone
- * keeps its printed proportions; in print the card is exactly 105 mm wide.
+ * (105 × 148 mm). Zone positions come from src/lib/cards/geometry.ts as inline
+ * `inset-inline-start`/`top` in em; this file only gives them their look. Global
+ * classes with an `rc-` prefix: the Tailwind loader serves every stylesheet as global
+ * CSS, so CSS Modules would lose their class names. On screen the font size is the
+ * container width / 105 (358 px on a phone, 420 px on desktop); in print it is 1mm.
  * Logical properties only: the layout mirrors in Arabic; the QR and reference stay LTR.
  */
 .rc-frame {
@@ -16,8 +18,7 @@
   aspect-ratio: 105 / 148;
   font-size: calc(100cqi / 105);
   color: var(--foreground);
-  filter: drop-shadow(0 1.6em 2.6em rgb(24 24 27 / 0.14))
-    drop-shadow(0 0.2em 0.4em rgb(24 24 27 / 0.08));
+  filter: drop-shadow(0 18px 30px rgb(24 24 27 / 0.16));
 }
 
 .rc-clip {
@@ -26,6 +27,11 @@
   border-radius: 5em;
   overflow: hidden;
   background: var(--card);
+}
+
+.rc-zone {
+  position: absolute;
+  min-width: 0;
 }
 
 .rc-top {
@@ -38,9 +44,6 @@
 }
 
 .rc-brand {
-  position: absolute;
-  inset-inline-start: 6em;
-  top: 5.4em;
   display: flex;
   align-items: center;
   gap: 1.8em;
@@ -48,6 +51,7 @@
 
 .rc-brand-mark {
   display: block;
+  flex-shrink: 0;
   width: 8.6em;
 }
 
@@ -68,13 +72,9 @@
 }
 
 .rc-organizer {
-  position: absolute;
-  inset-inline-end: 6em;
-  top: 5.4em;
-  height: 10em;
-  max-width: 50em;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .rc-organizer-pill {
@@ -122,10 +122,6 @@
 }
 
 .rc-kind-row {
-  position: absolute;
-  inset-inline-start: 6em;
-  top: 19.2em;
-  width: 93em;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -138,6 +134,7 @@
   line-height: 1.15;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .rc-entry {
@@ -159,11 +156,6 @@
 }
 
 .rc-cover {
-  position: absolute;
-  inset-inline-start: 6em;
-  top: 26em;
-  width: 93em;
-  height: 37em;
   border-radius: 3.6em;
   overflow: hidden;
   background: var(--primary);
@@ -175,11 +167,6 @@
 }
 
 .rc-date-badge {
-  position: absolute;
-  inset-inline-start: 10em;
-  top: 49em;
-  width: 15.5em;
-  height: 17.5em;
   background: var(--primary);
   border-radius: 3em;
   display: flex;
@@ -209,37 +196,21 @@
 }
 
 .rc-title-block {
-  position: absolute;
-  inset-inline-start: 28.5em;
-  top: 65.2em;
-  width: 70.5em;
-  height: 13.6em;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 0.8em;
+  gap: 0;
 }
 
+/* One line; the font size (8.2 mm, smaller for long titles) is set inline. */
 .rc-title {
   font-family: var(--font-display);
-  font-size: 8.2em;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: -0.035em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* Long titles: two lines at a smaller size, still inside the same zone. */
-.rc-title-long {
-  font-size: 4.6em;
-  line-height: 1.05;
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  letter-spacing: -0.02em;
 }
 
 .rc-subtitle {
@@ -253,14 +224,9 @@
 }
 
 .rc-tiles {
-  position: absolute;
-  inset-inline-start: 6em;
-  top: 80em;
-  width: 94em;
-  height: 12.5em;
   display: grid;
   grid-template-columns: 30fr 22fr 38fr;
-  gap: 2em;
+  gap: 1.5em;
 }
 
 .rc-tile {
@@ -291,47 +257,41 @@
   text-overflow: ellipsis;
 }
 
+/* Perforation at 96 mm: 2.2 mm dashes, 1.8 mm gaps, ink at 35 %, between the notches. */
 .rc-perforation {
   position: absolute;
-  inset-inline-start: 8em;
+  inset-inline-start: 6em;
   top: 95.75em;
-  width: 89em;
+  width: 93em;
   height: 0.5em;
   background: repeating-linear-gradient(90deg, var(--foreground) 0 2.2em, transparent 2.2em 4em);
   opacity: 0.35;
 }
 
-.rc-notch-start {
+.rc-notch {
   position: absolute;
   top: 91.4em;
   width: 9.2em;
   height: 9.2em;
   border-radius: 50%;
   background: var(--card-notch, var(--background));
+}
+
+.rc-notch-start {
   inset-inline-start: -4.6em;
 }
 
 .rc-notch-end {
-  position: absolute;
-  top: 91.4em;
-  width: 9.2em;
-  height: 9.2em;
-  border-radius: 50%;
-  background: var(--card-notch, var(--background));
   inset-inline-end: -4.6em;
 }
 
+/* The QR box: white, 0.35 mm ring; the SVG (quiet zone included) fills it. */
 .rc-qr {
-  position: absolute;
-  inset-inline-start: 5em;
-  top: 101em;
-  width: 42em;
-  height: 42em;
   border-radius: 3.2em;
   overflow: hidden;
-  background: var(--card);
+  background: white;
   box-shadow: inset 0 0 0 0.35em var(--border);
-  padding: 0.6em;
+  padding: 0.35em;
 }
 
 .rc-qr > div {
@@ -346,11 +306,6 @@
 }
 
 .rc-manual {
-  position: absolute;
-  inset-inline-start: 5em;
-  top: 101em;
-  width: 42em;
-  height: 42em;
   border-radius: 3.2em;
   overflow: hidden;
   background: var(--brand-sky);
@@ -392,12 +347,8 @@
   line-height: 1.3;
 }
 
-.rc-ended {
-  position: absolute;
-  inset-inline-start: 5em;
-  top: 101em;
-  width: 42em;
-  height: 42em;
+/* Past: the lime box with the mascot and the thank-you. */
+.rc-past {
   border-radius: 3.2em;
   overflow: hidden;
   background: var(--brand-lime);
@@ -410,22 +361,17 @@
   text-align: center;
 }
 
-.rc-ended .rc-mascot {
+.rc-past .rc-mascot {
   width: 18em;
 }
 
-.rc-ended > span:last-child {
+.rc-past > span:last-child {
   font-size: 2.6em;
   font-weight: 800;
   line-height: 1.2;
 }
 
 .rc-cancelled-box {
-  position: absolute;
-  inset-inline-start: 5em;
-  top: 101em;
-  width: 42em;
-  height: 42em;
   border-radius: 3.2em;
   overflow: hidden;
   background: var(--muted);
@@ -451,13 +397,10 @@
 }
 
 .rc-person {
-  position: absolute;
-  inset-inline-start: 51em;
-  top: 103em;
-  width: 49em;
   display: flex;
   flex-direction: column;
   gap: 1.6em;
+  padding-top: 2em;
 }
 
 .rc-person-label {
@@ -469,17 +412,13 @@
   text-transform: uppercase;
 }
 
+/* The name on two lines (first name, last name); a long one ends with an ellipsis. */
 .rc-person-name {
   font-family: var(--font-display);
   font-size: 6.2em;
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .rc-person-name > span {
@@ -526,10 +465,6 @@
 }
 
 .rc-personal {
-  position: absolute;
-  inset-inline-start: 51em;
-  top: 137.4em;
-  width: 38em;
   display: flex;
   align-items: center;
   gap: 1.2em;
@@ -548,22 +483,24 @@
   line-height: 1.25;
 }
 
-.rc-stub-mascot {
-  position: absolute;
-  inset-inline-start: 91em;
-  top: 128em;
-  width: 11.5em;
-}
-
 .rc-mascot {
   display: block;
 }
 
-/* Cancelled: greyed out with a red band across the cover; nothing to scan. */
-.rc-cancelled .rc-top,
-.rc-cancelled .rc-person,
-.rc-cancelled .rc-stub-mascot,
-.rc-cancelled .rc-personal {
+@media (prefers-reduced-motion: no-preference) {
+  .rc-bob {
+    animation: rc-bob 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes rc-bob {
+  50% {
+    transform: translateY(-0.8em);
+  }
+}
+
+/* Cancelled: the whole card greyed out, with a red band across the cover. */
+.rc-card[data-state="cancelled"] .rc-clip > :not(.rc-band) {
   filter: grayscale(1);
   opacity: 0.55;
 }
@@ -591,9 +528,13 @@
   text-transform: uppercase;
 }
 
-/* Ended: the top fades a little; the stub thanks the participant. */
-.rc-ended-card .rc-cover {
-  filter: saturate(0.4);
+/* Past: the top fades; the stub thanks the participant. */
+.rc-card[data-state="past"] .rc-top {
+  opacity: 0.72;
+}
+
+.rc-card[data-state="past"] .rc-cover {
+  filter: sepia(0.35) saturate(0.6);
 }
 
 @media print {
@@ -607,5 +548,45 @@
     filter: none;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .rc-notch {
+    --card-notch: white;
+  }
+
+  .rc-bob {
+    animation: none;
+  }
+
+  /* Ink saving: white top, 0.35 mm ink outline, outlined date badge and price pill. */
+  :root[data-print-eco] .rc-clip {
+    box-shadow: inset 0 0 0 0.35em var(--foreground);
+  }
+
+  :root[data-print-eco] .rc-top {
+    background: white;
+  }
+
+  :root[data-print-eco] .rc-tile {
+    background: var(--muted);
+  }
+
+  :root[data-print-eco] .rc-date-badge {
+    background: white;
+    box-shadow: inset 0 0 0 0.35em var(--foreground);
+  }
+
+  :root[data-print-eco] .rc-date-day,
+  :root[data-print-eco] .rc-date-month {
+    color: var(--foreground);
+  }
+
+  :root[data-print-eco] .rc-entry {
+    background: white;
+    box-shadow: inset 0 0 0 0.3em var(--foreground);
+  }
+
+  :root[data-print-eco] .rc-entry > span {
+    color: var(--foreground);
   }
 }

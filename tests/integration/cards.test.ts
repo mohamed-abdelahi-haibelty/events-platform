@@ -158,7 +158,7 @@ describe("getCardByToken", () => {
   test("no QR without the option; turning it on shows the QR on the next view", async () => {
     const { event, registration } = await fixture(false);
     expect(await getCardByToken(registration.cardToken, "fr", BEFORE)).toMatchObject({
-      state: "manual",
+      state: "no_qr",
       qrToken: null,
     });
     await db.update(events).set({ qrEnabled: true }).where(eq(events.id, event.id));

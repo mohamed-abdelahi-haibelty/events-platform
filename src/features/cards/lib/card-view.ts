@@ -1,22 +1,39 @@
+import { TZDate } from "@date-fns/tz";
+import { addDays, startOfDay } from "date-fns";
+
 /**
  * What a registration card shows. One layout; only the stub changes with the state:
  * - `valid`: confirmed, the event has the QR option → the signed QR code;
- * - `manual`: confirmed, no QR option → the reference in large type for manual checks;
- * - `ended`: the event is over → no QR, a thank-you; the card stays in the history;
+ * - `no_qr`: confirmed, no QR option → the reference in large type for manual checks;
+ * - `checked_in`: the entry was validated (declared here; set once check-ins exist);
+ * - `past`: the event's last day is over → no QR, a thank-you; the card stays;
  * - `cancelled`: the registration was cancelled → greyed out, no QR.
- * The QR option is read on every view, so turning it on shows codes on existing cards.
+ * Precedence: cancelled > past > no_qr / valid. The QR option is read on every view,
+ * so turning it on shows codes on existing cards.
  */
-export type CardState = "valid" | "manual" | "ended" | "cancelled";
+export type CardState = "valid" | "no_qr" | "checked_in" | "past" | "cancelled";
+
+/**
+ * The end of the event's last day: the next midnight after `endsAt` in the event's
+ * time zone (or `endsAt` itself when it falls exactly on midnight). The card keeps its
+ * QR until then, so a late or long evening never loses its entry.
+ */
+export function lastDayEnd(endsAt: Date, timeZone: string): Date {
+  const dayStart = startOfDay(new TZDate(endsAt.getTime(), timeZone));
+  if (dayStart.getTime() === endsAt.getTime()) return endsAt;
+  return new Date(addDays(dayStart, 1).getTime());
+}
 
 export function cardState(input: {
   status: "confirmed" | "cancelled";
   qrEnabled: boolean;
   endsAt: Date;
+  timeZone: string;
   now: Date;
 }): CardState {
   if (input.status === "cancelled") return "cancelled";
-  if (input.now.getTime() > input.endsAt.getTime()) return "ended";
-  return input.qrEnabled ? "valid" : "manual";
+  if (input.now.getTime() >= lastDayEnd(input.endsAt, input.timeZone).getTime()) return "past";
+  return input.qrEnabled ? "valid" : "no_qr";
 }
 
 export function showsQr(state: CardState): boolean {

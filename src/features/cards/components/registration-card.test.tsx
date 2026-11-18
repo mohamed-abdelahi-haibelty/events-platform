@@ -19,6 +19,7 @@ const base: CardView = {
   firstName: "Sara",
   lastName: "Al Harbi",
   reference: "3E4F-5A6B",
+  registeredAt: new Date("2026-11-12T10:00:00Z"),
   cancelledAt: null,
   event: {
     slug: "english-night",
@@ -83,7 +84,7 @@ describe("RegistrationCard", () => {
   });
 
   test("no QR option: no code, the reference in large type for manual validation", () => {
-    renderCard({ ...base, state: "manual", qrToken: null });
+    renderCard({ ...base, state: "no_qr", qrToken: null });
     expect(screen.queryByTestId("card-qr")).toBeNull();
     expect(screen.getByText(fr.card.manual.title)).toBeInTheDocument();
     expect(screen.getAllByText("3E4F-5A6B")).toHaveLength(2);
@@ -102,10 +103,34 @@ describe("RegistrationCard", () => {
     expect(screen.getByText("Annulée")).toBeInTheDocument();
   });
 
-  test("ended: the thank-you instead of the code", () => {
-    renderCard({ ...base, state: "ended", qrToken: null });
+  test("past: the thank-you with the mascot instead of the code", () => {
+    renderCard({ ...base, state: "past", qrToken: null });
+    expect(screen.getByTestId("registration-card")).toHaveAttribute("data-state", "past");
     expect(screen.queryByTestId("card-qr")).toBeNull();
-    expect(screen.getByText(fr.card.ended.thanks)).toBeInTheDocument();
+    expect(screen.getByText(fr.card.past.thanks)).toBeInTheDocument();
+    expect(screen.getByText("Événement terminé le 20 nov.")).toBeInTheDocument();
+  });
+
+  test("zones are placed from the millimetre geometry with logical properties", () => {
+    const { container } = renderCard(base);
+    const cover = container.querySelector<HTMLElement>(".rc-cover");
+    expect(cover?.style.insetInlineStart).toBe("6em");
+    expect(cover?.style.top).toBe("26em");
+    expect(cover?.style.width).toBe("93em");
+    const qr = container.querySelector<HTMLElement>(".rc-qr");
+    expect(qr?.style.width).toBe("42em");
+    expect(qr?.style.height).toBe("42em");
+  });
+
+  test("a long title shrinks to stay on one line", () => {
+    const { container } = renderCard({
+      ...base,
+      event: { ...base.event, title: "Forum national des études supérieures" },
+    });
+    const size = Number.parseFloat(
+      container.querySelector<HTMLElement>(".rc-title")?.style.fontSize ?? "",
+    );
+    expect(size).toBeLessThan(8.2);
   });
 
   test("the organizer slot follows the template, and added events show their organizer name", () => {
