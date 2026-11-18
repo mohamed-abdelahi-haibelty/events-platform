@@ -49,6 +49,17 @@ export const DAILY_STEPS: CronStep[] = [
       return queueEventCancelledEmails(db, { now, limit: EVENT_CANCELLATION.cronBatch });
     },
   },
+  // Before the outbox drain, so the first reminders go out in the same morning run.
+  {
+    name: "reminders",
+    run: async (now) => {
+      const [{ db }, { enqueueReminders }] = await Promise.all([
+        import("@/db"),
+        import("@/features/registrations/reminders"),
+      ]);
+      return enqueueReminders(db, { now });
+    },
+  },
   { name: "email-outbox", run: (now) => drainOutbox({ limit: EMAIL.cronBatchSize, now }) },
   { name: "email-purge", run: (now) => purgeEmail(now) },
   {

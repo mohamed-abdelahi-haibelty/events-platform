@@ -10,6 +10,7 @@ import { events, eventTranslations } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
 
 import { EMAIL_PRIORITY, EVENT_CANCELLATION } from "../config";
+import { dropQueuedReminders } from "./reminder-cleanup";
 import { eventCancelledPayloadSchema } from "./templates/event-cancelled";
 
 /** One `event-cancelled` email per registration: a second call never sends another. */
@@ -81,7 +82,13 @@ export async function queueEventCancelledEmails(
 /**
  * The event was just cancelled (inside the cancelling transaction): queue the first
  * `EVENT_CANCELLATION.requestBatch` emails now; the daily job queues any remainder.
+ * Reminders not sent yet are removed.
  */
-export function notifyEventCancelled(tx: Transaction, eventId: string, now: Date = new Date()) {
+export async function notifyEventCancelled(
+  tx: Transaction,
+  eventId: string,
+  now: Date = new Date(),
+) {
+  await dropQueuedReminders(tx, { eventId });
   return queueEventCancelledEmails(tx, { eventId, now, limit: EVENT_CANCELLATION.requestBatch });
 }

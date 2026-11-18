@@ -6,6 +6,10 @@ import { testMailbox } from "@/db/test-support/test-mailbox";
 
 const { afterCallbacks } = vi.hoisted(() => ({ afterCallbacks: [] as (() => Promise<void>)[] }));
 vi.mock("server-only", () => ({}));
+// The reminder step builds card paths; the router's navigation module needs a Next runtime.
+vi.mock("@/lib/i18n/navigation", () => ({
+  getPathname: ({ locale }: { locale: string }) => `/${locale}`,
+}));
 vi.mock("next/server", () => ({
   connection: vi.fn(),
   after: (callback: () => Promise<void>) => afterCallbacks.push(callback),
@@ -74,8 +78,8 @@ describe("daily cron route", () => {
       updatedAt: old,
     });
     const response = await GET(cronRequest(`Bearer ${secret}`));
-    expect(response.status).toBe(200);
     const body = (await response.json()) as { ok: boolean; steps: { step: string }[] };
+    expect(response.status).toBe(200);
     expect(body).toMatchObject({
       ok: true,
       steps: [
@@ -83,6 +87,7 @@ describe("daily cron route", () => {
         { step: "organizer-documents-retention", ok: true, deleted: 0 },
         { step: "admin-summary", ok: true, waiting: 0, queued: 0 },
         { step: "event-cancelled-notices", ok: true, queued: 0 },
+        { step: "reminders", ok: true, events: 0, enqueued: 0 },
         { step: "email-outbox", ok: true, sent: 1 },
         { step: "email-purge", ok: true, outbox: 1 },
         { step: "media-orphans", ok: true, skipped: 1 },
@@ -155,7 +160,7 @@ describe("purge", () => {
         createdAt: days(1),
       },
     ]);
-    expect(await purgeEmail(now)).toEqual({ outbox: 2, usage: 1, testMailbox: 1 });
+    expect(await purgeEmail(now)).toEqual({ outbox: 2, usage: 1, testMailbox: 1, linkUses: 0 });
     const keys = await database.db.select({ key: emailOutbox.dedupeKey }).from(emailOutbox);
     expect(keys.map((row) => row.key).sort()).toEqual(["old-queued", "recent-sent"]);
   });

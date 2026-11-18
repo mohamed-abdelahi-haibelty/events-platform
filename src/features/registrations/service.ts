@@ -12,6 +12,7 @@ import { getCardEmailPayload } from "@/features/cards/queries";
 import { getRegistrationState } from "@/features/events/lib/registration-window";
 import { listQuestions } from "@/features/events/questions";
 import { enqueue } from "@/lib/email/outbox";
+import { dropQueuedReminders } from "@/lib/email/reminder-cleanup";
 import { publicEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors/app-error";
 import { getPathname } from "@/lib/i18n/navigation";
@@ -215,7 +216,8 @@ export type CancelTarget = { registrationId: string } | { cardToken: string };
 /**
  * Cancels the participant's own registration, in one transaction: confirmed →
  * cancelled with `cancelled_at`, one place released by a guarded decrement, and the
- * `registration-cancelled` email queued. The card token and QR die with the status.
+ * `registration-cancelled` email queued, its reminders not sent yet removed. The card
+ * token and QR die with the status.
  * Someone else's registration is `NOT_FOUND`, whether named by id or by card token.
  * Repeating it changes nothing; once the event has ended it is refused
  * (`INVALID_TRANSITION`). The event row is locked before the registration, in the same
@@ -287,6 +289,7 @@ export async function cancelRegistration(
       .where(and(eq(events.id, found.eventId), gt(events.registeredCount, 0)))
       .returning({ registeredCount: events.registeredCount });
     if (!released) throw new Error("registered_count is out of step with registrations");
+    await dropQueuedReminders(tx, { registrationId: found.id });
 
     const { locale } = found;
     const card = await getCardEmailPayload(tx, found.cardToken, locale, now);

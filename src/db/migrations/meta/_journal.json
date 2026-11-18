@@ -113,6 +113,13 @@
       "when": 1794864485612,
       "tag": "0015_card-templates",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795026395788,
+      "tag": "0016_email-link-uses",
+      "breakpoints": true
     }
   ]
 }

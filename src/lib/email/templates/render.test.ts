@@ -371,6 +371,64 @@ describe("registration emails", () => {
     },
   );
 
+  test.each(["fr", "ar", "en"] as const)(
+    "the reminder email renders in %s with the date, venue, map, card, calendar and turn-off link",
+    async (locale) => {
+      const links = {
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=18.08%2C-15.97",
+        cardUrl: "https://hec.example/fr/carte/abc",
+        calendarUrl: "https://hec.example/api/events/english-night/ics?locale=fr",
+        turnOffUrl: "https://hec.example/api/reminders/off?token=t0ken",
+      };
+      const email = await renderEmail(
+        "reminder",
+        {
+          kind: "d1",
+          eventTitle: "English Night",
+          startsAt: "2026-11-20T21:00:00.000Z",
+          timeZone: "Africa/Nouakchott",
+          venue: "Mukhraj 8, Nouakchott",
+          isOnline: false,
+          ...links,
+        },
+        locale,
+      );
+      expect(email.subject).toContain("English Night");
+      expect(email.subject).toContain("21:00");
+      expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+      for (const text of [
+        "Mukhraj 8",
+        ...Object.values(links).map((url) => `href="${url.replace(/&/g, "&amp;")}"`),
+      ])
+        expect(email.html).toContain(text);
+      if (locale === "fr") {
+        expect(email.html).toContain("vendredi 20 novembre 2026");
+        expect(email.text).toContain("Désactiver les rappels");
+      }
+    },
+  );
+
+  test("an online reminder says so and has no map link", async () => {
+    const email = await renderEmail(
+      "reminder",
+      {
+        kind: "d3",
+        eventTitle: "Webinaire",
+        startsAt: "2026-11-20T21:00:00.000Z",
+        timeZone: "Africa/Nouakchott",
+        venue: null,
+        isOnline: true,
+        mapUrl: null,
+        cardUrl: "https://hec.example/fr/carte/abc",
+        calendarUrl: "https://hec.example/api/events/webinaire/ics?locale=fr",
+        turnOffUrl: "https://hec.example/api/reminders/off?token=t0ken",
+      },
+      "fr",
+    );
+    expect(email.html).toContain("En ligne");
+    expect(email.html).not.toContain("Voir le plan");
+  });
+
   test("an Arabic name is kept whole (no letter-by-letter escaping) in an RTL email", async () => {
     const email = await renderEmail("registration-card", card("ar"), "ar");
     expect(email.html).toContain("سارة");

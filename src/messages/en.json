@@ -372,6 +372,20 @@
       "body": "There is nothing for you to do: your registration is closed and your card is no longer valid.",
       "action": "See other events",
       "reason": "You are receiving this email because you were registered for {title}."
+    },
+    "reminder": {
+      "label": "Reminder",
+      "subject": "Reminder: {title}, {date} at {time}",
+      "preview": "{date} at {time}. Your card for “{title}” is ready.",
+      "introSoon": "“{title}” is coming up. Here is what you need to be there.",
+      "introTomorrow": "“{title}” is very soon. Open your card once to keep it even without a connection.",
+      "labelSuffix": ":",
+      "map": "View map",
+      "openCard": "Open my card",
+      "calendar": "Add to calendar",
+      "turnOffHint": "Don’t want reminders any more?",
+      "turnOff": "Turn off reminders",
+      "reason": "You are receiving this reminder because you registered for “{title}” on {appName}."
     }
   },
   "auth": {
@@ -1630,5 +1644,26 @@
     "back": "Back to my registrations",
     "notAllowed": "This registration can no longer be cancelled: the event has ended or was cancelled.",
     "already": "This registration is already cancelled."
+  },
+  "remindersOff": {
+    "pageTitle": "Email reminders",
+    "done": {
+      "title": "Reminders turned off",
+      "body": "You will no longer receive reminders before your events. Your registrations and cards do not change."
+    },
+    "used": {
+      "title": "Link already used",
+      "body": "This link has already been used. You can manage reminders at any time in your account."
+    },
+    "invalid": {
+      "title": "Link not valid",
+      "body": "This link has expired or is not valid. You can manage reminders in your account."
+    },
+    "account": "Manage my reminders",
+    "events": "Browse events",
+    "limited": {
+      "title": "Too many attempts",
+      "body": "Try again in an hour, or manage reminders in your account."
+    }
   }
 }

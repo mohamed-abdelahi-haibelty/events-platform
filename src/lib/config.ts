@@ -222,6 +222,10 @@ export const REMINDERS = {
   maxPerRun: 20_000,
   /** How far ahead the daily job looks for events (D-3 in any time zone). */
   lookaheadDays: 4,
+  /** Events the daily job looks at per run (soonest first). */
+  eventsPerRun: 500,
+  /** "Turn off reminders" link uses per IP address and hour. */
+  optOutPerIpPerHour: 30,
   /** Lifetime of the "turn off reminders" link in the email. */
   optOutLinkDays: 60,
 } as const;

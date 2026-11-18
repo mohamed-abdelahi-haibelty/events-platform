@@ -68,3 +68,17 @@ export const emailDailyUsage = pgTable(
   },
   (table) => [check("email_daily_usage_sent_count_check", sql`${table.sentCount} >= 0`)],
 );
+
+/**
+ * Signed one-click links in emails (the reminder "turn off" link) that were used: a link
+ * works once. Kept until the link expires, then purged by the daily job.
+ */
+export const emailLinkUses = pgTable(
+  "email_link_uses",
+  {
+    nonce: text("nonce").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [index("email_link_uses_expires_idx").on(table.expiresAt)],
+);

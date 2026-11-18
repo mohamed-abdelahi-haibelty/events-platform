@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/authz";
 import { createSafeAction } from "@/lib/safe-action";
 import { fail, ok } from "@/lib/errors/result";
 import { preferencesSchema, interestsSchema, profileSchema } from "./schemas";
+import { dropQueuedReminders } from "@/lib/email/reminder-cleanup";
 
 export const saveProfileAction = createSafeAction({
   name: "profile.save",
@@ -106,7 +107,11 @@ export const savePreferencesAction = createSafeAction({
   async handler(input, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
     const { db } = await import("@/db");
-    await db.update(user).set(input).where(eq(user.id, userId));
+    await db.transaction(async (tx) => {
+      await tx.update(user).set(input).where(eq(user.id, userId));
+      // Turning reminders off also removes the ones queued and not sent yet.
+      if (!input.remindersEnabled) await dropQueuedReminders(tx, { userId });
+    });
     (await cookies()).set("NEXT_LOCALE", input.locale, {
       path: "/",
       sameSite: "lax",

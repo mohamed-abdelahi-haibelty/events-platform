@@ -5,7 +5,7 @@ import { serverEnv } from "@/lib/env";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
 /** Vercel owns this header; an absent address shares a restrictive fallback bucket. */
-function clientAddress(headers: Headers) {
+export function clientAddress(headers: Headers) {
   return (
     headers
       .get(process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : "x-forwarded-for")
