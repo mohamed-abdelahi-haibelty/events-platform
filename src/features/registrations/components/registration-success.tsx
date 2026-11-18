@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server";
 
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+import { RegisteredCardLink } from "./registered-card-link";
 
 /**
  * "You're in": the celebration (SuccessTile), then the card, adding to a calendar and
@@ -35,15 +36,10 @@ export async function RegistrationSuccess({
         </div>
       </div>
       <div className="flex flex-col gap-2.5 rounded-lg bg-card p-tile">
-        <Link
-          href={
-            cardToken ? { pathname: "/cards/[cardToken]", params: { cardToken } } : "/registrations"
-          }
-          className={buttonVariants({ width: "full" })}
-        >
+        <RegisteredCardLink cardToken={cardToken} className={buttonVariants({ width: "full" })}>
           <QrCodeIcon aria-hidden />
           {t("card")}
-        </Link>
+        </RegisteredCardLink>
         <a href={icsHref} download className={secondary}>
           <CalendarPlusIcon aria-hidden />
           {t("calendar")}

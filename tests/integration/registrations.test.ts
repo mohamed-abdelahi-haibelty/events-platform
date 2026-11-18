@@ -526,7 +526,11 @@ describe("cancelling", () => {
     await cancel(person.id, first.registrationId);
     const second = await register(person.id, event.id);
 
-    expect(second).toEqual({ registrationId: expect.any(String), created: true });
+    expect(second).toEqual({
+      registrationId: expect.any(String),
+      created: true,
+      cardToken: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/),
+    });
     expect(second.registrationId).not.toBe(first.registrationId);
     const rows = await database.db
       .select()

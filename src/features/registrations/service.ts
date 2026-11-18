@@ -32,11 +32,13 @@ export type Registered = {
   registrationId: string;
   /** False when the person was already registered: the existing registration is returned. */
   created: boolean;
+  /** The card link token, so the confirmation can link to the card at once. */
+  cardToken: string;
 };
 
 async function findConfirmed(db: Connection, eventId: string, userId: string) {
   const [row] = await db
-    .select({ id: registrations.id })
+    .select({ id: registrations.id, cardToken: registrations.cardToken })
     .from(registrations)
     .where(
       and(
@@ -134,7 +136,8 @@ async function registerInTransaction(
     throw new AppError("NOT_FOUND");
   // Under the lock: a concurrent submit of the same person has committed or not started.
   const existing = await findConfirmed(tx, event.id, userId);
-  if (existing) return { registrationId: existing.id, created: false };
+  if (existing)
+    return { registrationId: existing.id, created: false, cardToken: existing.cardToken };
 
   const profile = await readProfile(tx, userId);
   const questions = await listQuestions(tx, event.id);
@@ -172,7 +175,7 @@ async function registerInTransaction(
     await getCardEmailPayload(tx, created.cardToken, locale, now),
     { locale, priority: "card", dedupeKey: `card:${created.id}` },
   );
-  return { registrationId: created.id, created: true };
+  return { registrationId: created.id, created: true, cardToken: created.cardToken };
 }
 
 /**
@@ -193,7 +196,7 @@ export async function registerForEvent(
     if (!isUniqueViolation(error, CONFIRMED_UNIQUE)) throw error;
     const existing = await findConfirmed(db, input.eventId, userId);
     if (!existing) throw new AppError("ALREADY_REGISTERED", { cause: error });
-    return { registrationId: existing.id, created: false };
+    return { registrationId: existing.id, created: false, cardToken: existing.cardToken };
   }
 }
 

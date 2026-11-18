@@ -93,7 +93,8 @@ with the released place) and the event slug.
 
 In `src/features/registrations/actions.ts`, both guarded by `requireUser`:
 
-- `registerAction(input, locale)` → `{ registrationId, created, emailDelayed }`. Limited
+- `registerAction(input, locale)` → `{ registrationId, created, cardToken, emailDelayed }`
+  (the confirmation links to the card with `cardToken` at once). Limited
   to `REGISTRATION.attemptsPerHour` attempts per user (repeats included). A new
   registration sends its email right after the response (`kickOutbox`); `emailDelayed`
   is true when today's budget for queued email is spent (`isQueuedEmailDelayed`), so the

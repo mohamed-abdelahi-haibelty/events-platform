@@ -846,9 +846,10 @@ Choices that follow from the platform:
 - A cancellation expires the public count immediately (not throttled like
   registrations): otherwise "Register again" right after cancelling showed the event as
   full. Cancellations are bounded by the per-user registration limit.
-- The registration form refreshes the page after a successful registration: the
-  confirmation's card link comes from the page, and the throttled count refresh did not
-  always re-render it (re-registering within a minute linked to the list).
+- The register action now returns the card token, and the confirmation's "View my card"
+  uses it (`RegisteredCardLink`): the link used to come only from a page re-render, which
+  the throttled count refresh did not always trigger (re-registering within a minute
+  linked to the list). No extra page refresh is made.
 - The cancel outcome lives in a page-level provider: the action re-renders the page,
   which removes the cancel button that opened the sheet.
 - The card email's cancel link opens a signed-in page in the focused registration layout

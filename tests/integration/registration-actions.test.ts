@@ -95,7 +95,12 @@ describe("registerAction", () => {
     const result = await registerAction(input(), "fr");
     expect(result).toEqual({
       ok: true,
-      data: { registrationId: expect.any(String), created: true, emailDelayed: false },
+      data: {
+        registrationId: expect.any(String),
+        created: true,
+        cardToken: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/),
+        emailDelayed: false,
+      },
     });
     expect(spies.kickOutbox).toHaveBeenCalled();
     expect(countRefreshes()).toBe(1);
@@ -108,6 +113,7 @@ describe("registerAction", () => {
       data: {
         registrationId: result.ok && result.data.registrationId,
         created: false,
+        cardToken: result.ok && result.data.cardToken,
         emailDelayed: false,
       },
     });
