@@ -89,12 +89,17 @@ test("the organizer follows, filters and exports the registrants; the export is 
   if (testInfo.project.name === "mobile-chromium") {
     await page.screenshot({ path: `${SCREENS}/ar-list-360.png`, fullPage: true });
     await page.goto(`/ar/organizer/events/${event.id}/overview`);
+    await expect(page.getByRole("heading", { level: 2, name: "اختصارات" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
     await page.screenshot({ path: `${SCREENS}/ar-overview-360.png`, fullPage: true });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`/fr/organizer/events/${event.id}/registrants`);
     await expect(page.getByRole("table")).toBeVisible();
     await page.screenshot({ path: `${SCREENS}/fr-list-1280.png`, fullPage: true });
     await page.goto(`/fr/organizer/events/${event.id}/overview`);
+    await expect(page.getByRole("heading", { level: 2, name: "Raccourcis" })).toBeVisible();
     await page.screenshot({ path: `${SCREENS}/fr-overview-1280.png`, fullPage: true });
   }
 });

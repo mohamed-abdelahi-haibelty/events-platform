@@ -140,6 +140,7 @@ describe("the projection", () => {
     await register({ userId: participant.id });
 
     const result = await view();
+    expect(result?.event.title).toBe("Événement exemple");
     expect(result?.page.rows).toHaveLength(1);
     expect(Object.keys(result?.page.rows[0]?.sharedProfile ?? {}).sort()).toEqual([
       "first_name",

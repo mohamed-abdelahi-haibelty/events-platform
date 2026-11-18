@@ -3,10 +3,10 @@ import "server-only";
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 
 import type { Database } from "@/db";
-import { events } from "@/db/schema/events";
+import { events, eventTranslations } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
 import { cities } from "@/db/schema/taxonomy";
-import { nameColumns, nameOf, titleIn } from "@/features/cards/queries";
+import { nameColumns, nameOf } from "@/features/cards/queries";
 import { listQuestions } from "@/features/events/questions";
 import { requireEventAccess } from "@/lib/authz";
 import { REGISTRANTS, type Locale } from "@/lib/config";
@@ -199,13 +199,24 @@ export async function answeredQuestionIds(db: Database, eventId: string): Promis
   return new Set(rows.rows.map((row) => row.key));
 }
 
+/**
+ * The event title in `locale`, else French, English, Arabic. A single-table select does
+ * not qualify its columns, so the subquery names the outer event explicitly.
+ */
+function eventTitle(locale: Locale) {
+  return sql<string>`(select ${eventTranslations.title} from ${eventTranslations}
+    where ${eventTranslations.eventId} = "events"."id"
+    order by case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end
+    limit 1)`;
+}
+
 /** What the registrant screens show of the event itself. */
 export async function getRegistrantEvent(db: Database, eventId: string, locale: Locale) {
   const [event] = await db
     .select({
       id: events.id,
       slug: events.slug,
-      title: titleIn(locale),
+      title: eventTitle(locale),
       status: events.status,
       contentLocale: events.contentLocale,
       timeZone: events.timezone,
