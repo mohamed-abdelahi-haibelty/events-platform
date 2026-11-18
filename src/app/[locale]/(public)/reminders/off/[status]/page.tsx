@@ -29,12 +29,18 @@ export default async function RemindersOffPage({
   if (!isOptOutStatus(status)) notFound();
   const t = await getTranslations("remindersOff");
   const Icon = status === "done" ? BellOffIcon : CircleAlertIcon;
+  const copy = {
+    done: { title: t("done.title"), body: t("done.body") },
+    used: { title: t("used.title"), body: t("used.body") },
+    invalid: { title: t("invalid.title"), body: t("invalid.body") },
+    limited: { title: t("limited.title"), body: t("limited.body") },
+  }[status];
   return (
     <div className="flex flex-col gap-2.5 lg:mx-auto lg:w-full lg:max-w-2xl lg:gap-4">
       <Card tone={status === "done" ? "primary" : "default"} className="gap-3 p-5 lg:p-8">
         <Icon aria-hidden className="size-7" />
-        <h1 className="font-display text-h1">{t(`${status}.title`)}</h1>
-        <p className="text-body">{t(`${status}.body`)}</p>
+        <h1 className="font-display text-h1">{copy.title}</h1>
+        <p className="text-body">{copy.body}</p>
         <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
           <Link href="/profile/preferences" className={buttonVariants({ size: "md" })}>
             {t("account")}

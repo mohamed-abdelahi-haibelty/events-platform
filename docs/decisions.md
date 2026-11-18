@@ -861,3 +861,21 @@ Choices that follow from the platform:
   registrant. Outbox ids are generated in the application, so the batch is a bounded
   select followed by one insert.
 - The refusal after a check-in waits for check-ins (no table yet).
+
+## Reminders: calendar days, morning cron, one-use opt-out link (2026-11-18)
+
+- D-3 and D-1 are calendar days in the event's time zone, counted to its first day, not
+  72/24-hour offsets: an event at 01:00 is still reminded "the day before".
+- Each reminder stays due one extra day, so one missed daily run still reminds (D-3 on
+  day 2, D-1 on the event day before the start); the windows never overlap.
+- The daily cron moved from 03:00 to 07:00 UTC so D-1 reminders reach Mauritania
+  (UTC+0) in the morning; the other daily steps are not time-sensitive.
+- The email shows the full date instead of "tomorrow": on the free email plan a large
+  event's reminders can go out later than planned. Reminders still queued when the event
+  starts are deleted rather than sent late.
+- Each registrant's payload is built when queued (title in their language, links), like
+  the card email, so sending needs no query.
+- The one-click opt-out acts on `GET` (it must work in one click from any mail client)
+  and is single-use through a recorded nonce, so replaying an old link after reminders
+  were turned back on changes nothing. A mail scanner opening the link first turns
+  reminders off, which is reversible in the account. The landing pages are static.

@@ -69,7 +69,7 @@ export const reminderTemplate = defineTemplate({
           <CardReminderContent
             chrome={shared}
             title={payload.eventTitle}
-            intro={t(payload.kind === "d3" ? "introSoon" : "introTomorrow", values)}
+            intro={payload.kind === "d3" ? t("introSoon", values) : t("introTomorrow", values)}
           >
             <Text dir={dir} style={{ ...line, marginTop: "16px" }}>
               <strong>

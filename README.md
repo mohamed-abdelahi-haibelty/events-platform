@@ -99,6 +99,12 @@ else. The repository and deployment keep the technical name `events-platform`.
 > confirmation email. When an event is cancelled, each confirmed registrant is emailed
 > once and their card shows the event as cancelled (see
 > [registrations](docs/registrations.md#my-events-built)).
+> Reminders are built: confirmed registrants get one email three days and one the day
+> before the event (calendar days in its time zone), queued by the daily job at 07:00 UTC
+> so the D-1 reminder arrives in the Mauritanian morning, with the card, calendar, map
+> and a one-click "turn off reminders" link that works without signing in. Turning
+> reminders off, cancelling a registration or the event removes queued reminders (see
+> [registrations](docs/registrations.md#reminders-built)).
 > This README is kept up to date as features land.
 
 ## Documentation
@@ -250,7 +256,8 @@ src/
                        dev/ holds development-only reference pages (404 in production)
     global-error.tsx   Last-resort error page with its own small dictionary
     api/health/        Health endpoint
-    api/cron/daily/    Daily cron (secret-protected): email outbox and purge, media orphans
+    api/cron/daily/    Daily cron (secret-protected): reminders, email outbox and purge, media orphans
+    api/reminders/off/ One-click "turn off reminders" link from the reminder email
     api/uploads/sign/  Signed direct-upload parameters for signed-in users
   proxy.ts             Locale negotiation and redirects (pages only)
   features/<domain>/   Domain logic: queries.ts, actions.ts, schemas.ts, lib/, components/

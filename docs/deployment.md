@@ -27,7 +27,7 @@ Git integration deploys `main`.
 `vercel.json` enables Git deployments but its `ignoreCommand` skips every branch except
 `main`, so pushes to topic branches and PRs never build or migrate anything. There are
 no per-PR preview deployments or preview databases any more. `vercel.json` also declares
-one cron, `/api/cron/daily` at 03:00 UTC (see [email](email.md#daily-cron)); Vercel runs
+one cron, `/api/cron/daily` at 07:00 UTC (see [email](email.md#daily-cron)); Vercel runs
 crons on production only.
 
 ## Project and credentials

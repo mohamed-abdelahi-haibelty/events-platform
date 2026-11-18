@@ -46,7 +46,9 @@ native editing and grouped-code paste; entry never submits automatically.
 Sign-up records the initial viewing language. Profile edits always keep the saved
 preference, including before completion. Authentication emails use the stored
 language; email-change codes also use it. Future email-producing features must read
-this preference and `remindersEnabled` when selecting recipients.
+this preference and `remindersEnabled` when selecting recipients. Turning reminders off
+(here or with the reminder email's one-click link) also deletes the user's reminders not
+sent yet (see [registrations](registrations.md#reminders-built)).
 
 ## Storage and authorization
 
