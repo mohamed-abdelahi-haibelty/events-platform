@@ -228,7 +228,7 @@ calendar day (D-1) before the event's first day, counted in the event's time zon
   in the registrant's language, venue, maps link, card and calendar URLs, a fresh
   opt-out link). It logs `reminders_enqueued` (events, enqueued, skipped opt-outs,
   dropped, duration) besides the cron run line.
-- Timing: the cron runs at 07:00 UTC (07:00 in Nouakchott, no daylight saving) and the
+- Timing: the cron runs at 08:00 UTC (08:00 in Nouakchott, no daylight saving) and the
   outbox drain follows in the same run, so D-1 reminders arrive in the morning. On the
   free Resend plan (100 a day, 30 kept for codes), reminders have the lowest priority but
   one: a large event's reminders are spread over the day's opportunistic sends and the

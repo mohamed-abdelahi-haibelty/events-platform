@@ -79,6 +79,9 @@ serves the worker from a `force-static` route handler, which Cache Components fo
   `next.config.ts`. The site has no page-level CSP yet; it is planned with the security
   hardening work.
 
+Web push: the worker also handles `push`, `notificationclick` and
+`pushsubscriptionchange`; see [notifications](notifications.md#service-worker).
+
 ## Registration and updates
 
 - `PwaRuntime` (`src/components/pwa/`) in the root layout registers the worker after the

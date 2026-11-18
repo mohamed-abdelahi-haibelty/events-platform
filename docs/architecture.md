@@ -66,6 +66,10 @@ rendering is still planned.
 
 ## Built so far
 
+- Web push and the in-app notification list for participants: VAPID keys, a sibling
+  `push_outbox` drained by the daily job and `kickOutbox()`, pure sending rules (category,
+  quiet hours, three a day, expiry), the bell and Account → Notifications. See
+  [notifications](notifications.md).
 - Administrator console: overview with queue counts, organizer verification queue and
   review, audited decisions with reasons, admin-only private-document links, daily
   summary email and document retention. See [administrator console](admin.md).
