@@ -170,6 +170,20 @@ export const EVENT_AUTHORING = {
   listPageSize: 20,
 } as const;
 
+/** The organizer's registrant list and its exports. */
+export const REGISTRANTS = {
+  /** Rows per page of the list (keyset pagination). */
+  pageSize: 50,
+  /** Longest name or phone search. */
+  searchMaxLength: 80,
+  /** Rows read per database round trip while an export streams. */
+  exportChunkSize: 500,
+  /** Largest export; a bigger one is refused with a request to narrow the filters. */
+  exportMaxRows: 20_000,
+  /** The live list's poll while the tab is visible and the event is active. */
+  pollIntervalMs: 30_000,
+} as const;
+
 /** Registration questions an event asks (profile fields shared + its own questions). */
 export const REGISTRATION_QUESTIONS = {
   /** Custom questions in use (archived ones excluded). */

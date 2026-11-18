@@ -1,0 +1,286 @@
+import "server-only";
+
+import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
+
+import type { Database } from "@/db";
+import { events } from "@/db/schema/events";
+import { registrations } from "@/db/schema/registrations";
+import { cities } from "@/db/schema/taxonomy";
+import { nameColumns, nameOf, titleIn } from "@/features/cards/queries";
+import { listQuestions } from "@/features/events/questions";
+import { requireEventAccess } from "@/lib/authz";
+import { REGISTRANTS, type Locale } from "@/lib/config";
+import type { KeysetCursor } from "@/lib/keyset-cursor";
+
+import {
+  buildRegistrantColumns,
+  isListLive,
+  type RegistrantFilters,
+  type RegistrantRow,
+} from "./lib/registrants";
+
+/*
+ * The organizer's view of registrations. Every read here projects the consented
+ * snapshot (`shared_profile`), the answers, status and dates: the `user` table is never
+ * joined, so a profile field the event did not ask for cannot appear, and later
+ * profile edits never change what the organizer sees.
+ */
+
+/** Postgres keeps microseconds; the cursor must too, or rows sharing a millisecond repeat. */
+const createdAtText = sql<string>`to_char(${registrations.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+/** The same expression as `registrations_search_idx`, so the trigram index serves it. */
+const searchText = sql`lower(coalesce(${registrations.sharedProfile} ->> 'first_name', '') || ' ' || coalesce(${registrations.sharedProfile} ->> 'last_name', '') || ' ' || coalesce(${registrations.sharedProfile} ->> 'phone', ''))`;
+
+/** A phone typed with spaces or dashes matches the stored international form. */
+function searchTerm(q: string): string {
+  const term = /^[+\d\s().-]+$/.test(q) ? q.replace(/[\s().-]/g, "") : q;
+  return `%${term.toLowerCase().replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+}
+
+function filterConditions(eventId: string, filters: RegistrantFilters, timeZone: string): SQL[] {
+  const localDay = sql`(${registrations.createdAt} at time zone ${timeZone})::date`;
+  return [
+    eq(registrations.eventId, eventId),
+    ...(filters.status ? [eq(registrations.status, filters.status)] : []),
+    ...(filters.source ? [eq(registrations.source, filters.source)] : []),
+    ...(filters.from ? [sql`${localDay} >= ${filters.from}::date`] : []),
+    ...(filters.to ? [sql`${localDay} <= ${filters.to}::date`] : []),
+    // A single choice is a string, a multiple choice an array: containment matches both.
+    ...(filters.question && filters.option
+      ? [
+          sql`${registrations.answers} -> ${filters.question}::text @> to_jsonb(${filters.option}::text)`,
+        ]
+      : []),
+    ...(filters.q ? [sql`${searchText} like ${searchTerm(filters.q)}`] : []),
+  ];
+}
+
+const projection = {
+  id: registrations.id,
+  status: registrations.status,
+  source: registrations.source,
+  sharedProfile: registrations.sharedProfile,
+  answers: registrations.answers,
+  createdAt: registrations.createdAt,
+  cursorAt: createdAtText,
+  cancelledAt: registrations.cancelledAt,
+  consentedAt: registrations.consentedAt,
+  consentPolicyVersion: registrations.consentPolicyVersion,
+  city: nameColumns(cities),
+};
+
+type Query = {
+  eventId: string;
+  filters: RegistrantFilters;
+  /** The event's time zone: the date filters are calendar days there. */
+  timeZone: string;
+  locale: Locale;
+};
+
+async function selectRows(
+  db: Database,
+  query: Query,
+  {
+    cursor,
+    limit,
+    order,
+  }: { cursor: KeysetCursor | null; limit: number; order: "newest" | "oldest" },
+) {
+  const newest = order === "newest";
+  const position = cursor
+    ? sql`(${registrations.createdAt}, ${registrations.id}) ${newest ? sql`<` : sql`>`} (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
+    : undefined;
+  const rows = await db
+    .select(projection)
+    .from(registrations)
+    .leftJoin(cities, sql`${cities.id}::text = ${registrations.sharedProfile} ->> 'city'`)
+    .where(and(...filterConditions(query.eventId, query.filters, query.timeZone), position))
+    .orderBy(
+      ...(newest
+        ? [desc(registrations.createdAt), desc(registrations.id)]
+        : [asc(registrations.createdAt), asc(registrations.id)]),
+    )
+    .limit(limit);
+  return rows.map(({ city, cursorAt, ...row }) => ({
+    row: { ...row, cityName: nameOf(city, query.locale) } satisfies RegistrantRow,
+    cursor: { at: cursorAt, id: row.id },
+  }));
+}
+
+export type RegistrantPage = { rows: RegistrantRow[]; nextCursor: KeysetCursor | null };
+
+/** One page of an event's registrants, newest first (keyset on registration time, id). */
+export async function listRegistrants(
+  db: Database,
+  query: Query & { cursor: KeysetCursor | null; limit?: number },
+): Promise<RegistrantPage> {
+  const limit = query.limit ?? REGISTRANTS.pageSize;
+  const found = await selectRows(db, query, {
+    cursor: query.cursor,
+    limit: limit + 1,
+    order: "newest",
+  });
+  const page = found.slice(0, limit);
+  return {
+    rows: page.map((entry) => entry.row),
+    nextCursor: found.length > limit ? (page.at(-1)?.cursor ?? null) : null,
+  };
+}
+
+/** How many registrants the filters match (the export's row count). */
+export async function countRegistrants(db: Database, query: Omit<Query, "locale">) {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(registrations)
+    .where(and(...filterConditions(query.eventId, query.filters, query.timeZone)));
+  return row?.count ?? 0;
+}
+
+/**
+ * The matching registrants in registration order, a bounded chunk per round trip, at
+ * most `max` rows: an export never holds the whole list and never runs unbounded.
+ */
+export async function* registrantChunks(
+  db: Database,
+  query: Query & { max: number; chunkSize?: number },
+): AsyncGenerator<RegistrantRow[]> {
+  const chunkSize = query.chunkSize ?? REGISTRANTS.exportChunkSize;
+  let cursor: KeysetCursor | null = null;
+  let left = query.max;
+  while (left > 0) {
+    const found = await selectRows(db, query, {
+      cursor,
+      limit: Math.min(chunkSize, left),
+      order: "oldest",
+    });
+    if (!found.length) return;
+    left -= found.length;
+    cursor = found.at(-1)?.cursor ?? null;
+    yield found.map((entry) => entry.row);
+    if (found.length < chunkSize) return;
+  }
+}
+
+export type RegistrantSummary = {
+  confirmed: number;
+  cancelled: number;
+  /** Places left, or null when the event has no capacity. */
+  remaining: number | null;
+};
+
+/** The list's summary: confirmed, cancelled and places left, in one aggregate. */
+export async function getRegistrantSummary(
+  db: Database,
+  eventId: string,
+  capacity: number | null,
+): Promise<RegistrantSummary> {
+  const [row] = await db
+    .select({
+      confirmed: sql<number>`(count(*) filter (where ${registrations.status} = 'confirmed'))::int`,
+      cancelled: sql<number>`(count(*) filter (where ${registrations.status} = 'cancelled'))::int`,
+    })
+    .from(registrations)
+    .where(eq(registrations.eventId, eventId));
+  const confirmed = row?.confirmed ?? 0;
+  return {
+    confirmed,
+    cancelled: row?.cancelled ?? 0,
+    remaining: capacity === null ? null : Math.max(capacity - confirmed, 0),
+  };
+}
+
+/** Questions some registrant answered (archived ones keep their column while answered). */
+export async function answeredQuestionIds(db: Database, eventId: string): Promise<Set<string>> {
+  const rows = await db.execute<{ key: string }>(
+    sql`select distinct jsonb_object_keys(${registrations.answers}) as key
+      from ${registrations} where ${registrations.eventId} = ${eventId}`,
+  );
+  return new Set(rows.rows.map((row) => row.key));
+}
+
+/** What the registrant screens show of the event itself. */
+export async function getRegistrantEvent(db: Database, eventId: string, locale: Locale) {
+  const [event] = await db
+    .select({
+      id: events.id,
+      slug: events.slug,
+      title: titleIn(locale),
+      status: events.status,
+      contentLocale: events.contentLocale,
+      timeZone: events.timezone,
+      startsAt: events.startsAt,
+      endsAt: events.endsAt,
+      capacity: events.capacity,
+      registrationOpensAt: events.registrationOpensAt,
+      publishedAt: events.publishedAt,
+    })
+    .from(events)
+    .where(eq(events.id, eventId))
+    .limit(1);
+  return event ?? null;
+}
+export type RegistrantEvent = NonNullable<Awaited<ReturnType<typeof getRegistrantEvent>>>;
+
+/** The event's list columns: its profile fields and questions, archived ones while answered. */
+export async function getRegistrantColumns(db: Database, eventId: string) {
+  const [questions, answered] = await Promise.all([
+    listQuestions(db, eventId),
+    answeredQuestionIds(db, eventId),
+  ]);
+  return buildRegistrantColumns(questions, answered);
+}
+
+/**
+ * Authorizes the organizer of an event for its registrants: `manage` access to an
+ * event that belongs to an organizer. The platform's own added events have no
+ * registrant owner, so an administrator gets nothing here (no bulk access).
+ */
+export async function authorizeRegistrants(eventId: string) {
+  const access = await requireEventAccess(eventId, "manage");
+  if (!access.ok || access.value.organizerId === null) return null;
+  return access.value;
+}
+
+/**
+ * The registrant list page: event, summary, columns, one page of rows and how many
+ * match. Authorized on every call; the clock is read after the session.
+ */
+export async function getRegistrantsView({
+  eventId,
+  filters,
+  cursor,
+  locale,
+}: {
+  eventId: string;
+  filters: RegistrantFilters;
+  cursor: KeysetCursor | null;
+  locale: Locale;
+}) {
+  const access = await authorizeRegistrants(eventId);
+  if (!access) return null;
+  const now = new Date();
+  const { db } = await import("@/db");
+  const event = await getRegistrantEvent(db, eventId, locale);
+  if (!event) return null;
+  const query = { eventId, filters, timeZone: event.timeZone, locale };
+  const [summary, columns, page, matching] = await Promise.all([
+    getRegistrantSummary(db, eventId, event.capacity),
+    getRegistrantColumns(db, eventId),
+    listRegistrants(db, { ...query, cursor }),
+    countRegistrants(db, query),
+  ]);
+  return { event, summary, columns, page, matching, now, live: isListLive(event, now) };
+}
+
+/** The event's dashboard: the event and its key numbers. Authorized like the list. */
+export async function getEventOverview(eventId: string, locale: Locale) {
+  const access = await authorizeRegistrants(eventId);
+  if (!access) return null;
+  const now = new Date();
+  const { db } = await import("@/db");
+  const event = await getRegistrantEvent(db, eventId, locale);
+  if (!event) return null;
+  const summary = await getRegistrantSummary(db, eventId, event.capacity);
+  return { event, summary, now };
+}
