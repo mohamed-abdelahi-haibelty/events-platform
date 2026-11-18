@@ -120,6 +120,13 @@
       "when": 1795026395788,
       "tag": "0016_email-link-uses",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795029573266,
+      "tag": "0017_push-notifications",
+      "breakpoints": true
     }
   ]
 }

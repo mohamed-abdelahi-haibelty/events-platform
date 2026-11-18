@@ -230,6 +230,58 @@ export const REMINDERS = {
   optOutLinkDays: 60,
 } as const;
 
+/** Web push and the in-app notification list (participants). */
+export const PUSH = {
+  /** How long the push service keeps an undelivered notification. */
+  ttlSeconds: 12 * 60 * 60,
+  /** Pushes per user and local day, cancellations and changes excepted. */
+  dailyCap: 3,
+  titleMaxLength: 40,
+  bodyMaxLength: 110,
+  maxActions: 2,
+  /** Waiting for the push service before the attempt counts as a timeout. */
+  providerTimeoutMs: 5_000,
+  /** Queued rows sent right after a response by `kickOutbox()`. */
+  kickBatchSize: 20,
+  /** Queued rows sent by one daily run. */
+  cronBatchSize: 1_000,
+  claimLeaseSeconds: 5 * 60,
+  /** Registrants notified per event change or cancellation (one bounded insert). */
+  recipientsPerEvent: 5_000,
+  /** Active devices per account; the oldest is revoked beyond it. */
+  maxDevicesPerUser: 10,
+  /** Subscription saves per user and hour (page and service worker). */
+  subscribesPerHour: 30,
+  /** In-app notifications kept, then purged by the daily job. */
+  keepDays: 30,
+  /** Rows in the in-app list and the desktop panel. */
+  listLimit: 50,
+  panelLimit: 5,
+  /** Finished outbox rows are purged after this many days. */
+  retentionDays: 30,
+  /** Rows deleted per purge statement. */
+  purgeBatchSize: 1_000,
+  /** "For you": at most one a week, on this local weekday (0 Sunday … 4 Thursday). */
+  forYouWeekday: 4,
+  forYouUsersPerRun: 2_000,
+  /** The offer after a registration: at most every 30 days, three times in all. */
+  promptSpacingDays: 30,
+  promptMaxDismissals: 3,
+  defaultQuietHours: { start: "22:00", end: "08:00" },
+  icon: "/notifications/icon-192.png",
+  badge: "/notifications/badge-96.png",
+} as const;
+
+/** Push queue order: lower first. Service information goes before the rest. */
+export const PUSH_PRIORITY = {
+  event_cancelled: 1,
+  event_changed: 1,
+  event_day: 2,
+  reminder_d1: 3,
+  card_updated: 4,
+  for_you: 5,
+} as const;
+
 /** The participant's "My events" tabs. */
 export const MY_EVENTS = {
   /** Registrations per page (keyset pagination). */
