@@ -18,9 +18,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
-  // Three workers share one local server: with four, WebKit journeys on an 8-core,
-  // 8 GB laptop hit the forms' server-timeout message. Override with E2E_WORKERS.
-  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : 3,
+  // Two workers share one local server: with more, the 8 GB laptop swaps and WebKit
+  // journeys fail on timing. Override with E2E_WORKERS (never above 2 on that laptop).
+  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : 2,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
