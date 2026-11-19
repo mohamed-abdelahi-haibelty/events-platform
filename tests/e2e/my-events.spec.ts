@@ -30,6 +30,8 @@ async function registerThroughTheForm(page: Page, slug: string) {
   await expect(cardLink).toHaveAttribute("href", /\/fr\/carte\//);
   await cardLink.click();
   await expect(page).toHaveURL(/\/fr\/carte\/[A-Za-z0-9_-]{22}$/);
+  // WebKit changes the URL before the card page has loaded: wait for the card itself.
+  await expect(page.getByTestId("registration-card")).toBeVisible();
   return new URL(page.url()).pathname;
 }
 
