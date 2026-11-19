@@ -112,6 +112,7 @@ apps.
 | Registration screen: profile step, questions, consent, outcomes, offline      | Built   |
 | My events (upcoming/past), cancellation, cancelled-event notices              | Built   |
 | Organizer event dashboard, live registrant list, audited Excel/CSV export     | Built   |
+| Manual check-in, walk-ins and per-day attendance (organizers)                 | Built   |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |

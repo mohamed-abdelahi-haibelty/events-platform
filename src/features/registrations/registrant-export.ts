@@ -85,6 +85,7 @@ export async function exportRegistrants({
     locale,
     contentLocale: event.contentLocale,
     timeZone: event.timeZone,
+    dayCount: event.dayCount,
     labels: labels.cells,
   };
   const header = columns.map((column) => columnLabel(column, labels.columns, context));

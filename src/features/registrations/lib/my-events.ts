@@ -36,17 +36,19 @@ type EventStatus = "draft" | "submitted" | "rejected" | "published" | "cancelled
 
 /**
  * Whether the list and the card offer "Cancel": a confirmed registration of an event
- * that is neither cancelled nor over. (Checked-in registrations join this rule when
- * attendance is recorded.)
+ * that is neither cancelled nor over, and not checked in on any day (`daysPresent`,
+ * when the caller knows it; the server refuses it anyway).
  */
 export function canCancelRegistration(input: {
   status: RegistrationStatus;
   eventStatus: EventStatus;
   endsAt: Date;
   now: Date;
+  daysPresent?: number;
 }): boolean {
   return (
     input.status === "confirmed" &&
+    (input.daysPresent ?? 0) === 0 &&
     input.eventStatus !== "cancelled" &&
     !hasEnded(input.endsAt, input.now)
   );
@@ -61,6 +63,17 @@ export function registrationBadge(input: {
 }): RegistrationBadge {
   if (input.status === "cancelled") return "cancelled";
   return input.eventStatus === "cancelled" ? "event_cancelled" : "confirmed";
+}
+
+/** What "My events" says of attendance: from the days checked in and the event's days. */
+export type Attendance =
+  { kind: "unknown" } | { kind: "present" } | { kind: "days"; count: number; total: number };
+
+export function attendanceOf(daysPresent: number, dayCount: number): Attendance {
+  if (daysPresent <= 0) return { kind: "unknown" };
+  return dayCount <= 1
+    ? { kind: "present" }
+    : { kind: "days", count: daysPresent, total: dayCount };
 }
 
 /** Attendance is shown for events that have started (ongoing or past). */

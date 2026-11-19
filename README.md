@@ -110,6 +110,14 @@ else. The repository and deployment keep the technical name `events-platform`.
 > or phone, and exports to Excel or CSV (only what participants agreed to share; every
 > export is recorded in the audit log before the file is sent; see
 > [registrations](docs/registrations.md#registrant-list-and-export-built)).
+> On-site check-in is built (free): from the event dashboard, "Attendance" picks the
+> event day (today by default; another day is an explicit correction), finds a
+> registrant by name or phone and validates in one tap, with a 10-second undo and later
+> corrections with a reason. Someone who walks in is registered and marked present in
+> one short form, within capacity. A person counts at most once per day; the registrant
+> list, exports and My events show attendance per day. Every manual validation, walk-in
+> and correction is in the audit log (see
+> [registrations](docs/registrations.md#on-site-check-in-and-walk-ins-built)).
 > Web push is built for participants: after a registration (never on page load) our
 > sheet offers notifications, and only its button asks the browser; iPhones not
 > installed as an app are shown how to add it first. Event day, day before, changes,

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { encodeKeysetCursor } from "@/lib/keyset-cursor";
 
 import {
+  attendanceOf,
   canCancelRegistration,
   nextEventCountdown,
   parseMyEventsSearch,
@@ -39,6 +40,11 @@ describe("parseMyEventsSearch", () => {
 
 describe("canCancelRegistration", () => {
   const base = { status: "confirmed", eventStatus: "published", endsAt, now } as const;
+
+  test("not once the person was checked in on some day", () => {
+    expect(canCancelRegistration({ ...base, daysPresent: 1 })).toBe(false);
+    expect(canCancelRegistration({ ...base, daysPresent: 0 })).toBe(true);
+  });
 
   test("allows a confirmed registration until the event ends (inclusive)", () => {
     expect(canCancelRegistration(base)).toBe(true);
@@ -82,5 +88,20 @@ describe("nextEventCountdown", () => {
 
   test("is ongoing once the event has started", () => {
     expect(nextEventCountdown(now, now, "Africa/Nouakchott")).toEqual({ kind: "ongoing" });
+  });
+});
+
+describe("attendanceOf", () => {
+  test("not checked in: unknown (nothing recorded yet)", () => {
+    expect(attendanceOf(0, 1)).toEqual({ kind: "unknown" });
+    expect(attendanceOf(0, 3)).toEqual({ kind: "unknown" });
+  });
+
+  test("a one-day event: present", () => {
+    expect(attendanceOf(1, 1)).toEqual({ kind: "present" });
+  });
+
+  test("a multi-day event: present on some days out of all", () => {
+    expect(attendanceOf(2, 3)).toEqual({ kind: "days", count: 2, total: 3 });
   });
 });

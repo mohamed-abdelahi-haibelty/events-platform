@@ -16,6 +16,7 @@ import {
   type MyEventsScope,
   nextEventCountdown,
   registrationBadge,
+  attendanceOf,
   showsAttendance,
 } from "../lib/my-events";
 import type { MyRegistration } from "../my-events";
@@ -128,11 +129,13 @@ async function MyEventItem({
     event_cancelled: { status: "cancelled", label: t("status.eventCancelled") },
   };
   const active = badge === "confirmed";
+  const attendance = attendanceOf(item.daysPresent, item.dayCount);
   const cancellable = canCancelRegistration({
     status: item.status,
     eventStatus: event.status,
     endsAt: event.endsAt,
     now,
+    daysPresent: item.daysPresent,
   });
   return (
     <li
@@ -159,7 +162,17 @@ async function MyEventItem({
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge {...badges[badge]} />
-            {active && showsAttendance(event.startsAt, now) ? (
+            {attendance.kind === "present" ? (
+              <StatusBadge status="present" label={t("attendance.present")} />
+            ) : attendance.kind === "days" ? (
+              <StatusBadge
+                status="present"
+                label={t("attendance.days", {
+                  count: String(attendance.count),
+                  total: String(attendance.total),
+                })}
+              />
+            ) : active && showsAttendance(event.startsAt, now) ? (
               // Attendance is recorded at the door (check-ins); until then it is unknown.
               <span className="text-small text-muted-foreground">
                 {t("attendance.label")} <span aria-hidden>—</span>

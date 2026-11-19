@@ -58,6 +58,7 @@ export default async function CancelRegistrationPage({
     eventStatus: event.status,
     endsAt: event.endsAt,
     now,
+    daysPresent: item.daysPresent,
   });
 
   return (

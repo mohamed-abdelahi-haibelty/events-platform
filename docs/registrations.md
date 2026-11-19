@@ -82,7 +82,8 @@ choice may arrive comma-joined.
 own registration only, named by id or card token (`NOT_FOUND` otherwise, nothing changes). It locks the event, moves `confirmed` →
 `cancelled` with `cancelled_at`, and releases one place with a guarded decrement
 (`registered_count > 0`). Cancelling again changes nothing (`cancelled: false`); after
-the event's end it is refused (`INVALID_TRANSITION`). Tokens are not rotated: a cancelled
+the event's end, or once the person was checked in on some day, it is refused
+(`INVALID_TRANSITION`; My events then hides "Cancel"). Tokens are not rotated: a cancelled
 registration's card shows a cancelled state and no QR; QR delivery and the future
 scanner accept only a confirmed registration. Registering again afterwards creates a new registration with new tokens.
 The same transaction queues the `registration-cancelled` email. The result also says
@@ -289,6 +290,50 @@ has been published.
 - **Analytics**: `registrants_viewed` and `registrants_exported` (format and a row-count
   bucket only).
 
+## On-site check-in and walk-ins (Built)
+
+Code: `src/features/checkin` (`lib/`, `service.ts`, `walk-in.ts`, `queries.ts`,
+`actions.ts`, `components/`), page `/[locale]/organizer/events/[id]/check-in`, linked
+from the event dashboard. Free for every organizer; scan agents arrive with the scanner.
+
+- **Table `check_ins`** (migration 0019): `registration_id`, `event_day_id`, `method`
+  (`qr`/`manual`/`walk_in`), `checked_in_by`, `checked_in_at` (device time),
+  `received_at`, `device_id`, `client_uuid` (unique), `removed_at`/`removed_by`. A
+  partial unique index allows one live check-in per registration and day; a removed
+  (mistaken) check-in stays as history.
+- **Day rules** (`lib/current-day.ts`): "today" is the day whose hours contain now (a
+  day running past midnight stays today), else the day with today's local date in the
+  event's time zone, else none (`NOT_EVENT_DAY`). Any other day needs an explicit
+  `override`: the screen shows that each validation is then a correction.
+- **Decision** (`lib/decide.ts`, shared later by the scanner): `wrong_event`, then
+  `cancelled`, then `not_event_day`, then `already_used` (with when and how), else
+  `valid`. Codes: `QR_WRONG_EVENT`, `REGISTRATION_CANCELLED`, `NOT_EVENT_DAY`,
+  `QR_ALREADY_USED`.
+- **Service** `checkIn`: replay by `client_uuid` returns the first result; the event row
+  is locked `FOR SHARE` (cancellations and walk-ins take it for update, so a check-in
+  and a cancellation never cross); insert `ON CONFLICT DO NOTHING`, the loser reads the
+  winning row. Manual and walk-in check-ins write `check_in.manual` / `check_in.walk_in`
+  audit rows in the same transaction. `removeCheckIn`: without a reason only by the
+  person who validated, within `CHECKIN.undoSeconds` (10 s, plus 5 s grace) →
+  `check_in.undone`; otherwise a reason is required → `check_in.removed`.
+- **Walk-ins** `registerWalkIn`: one transaction locks the event, checks the day and the
+  event's required custom questions, takes a place with the conditional counter update
+  (published + capacity; no online window; full → `EVENT_FULL`, no override), inserts a
+  `walk_in` registration without an account (snapshot = names and the optional phone and
+  email typed; consent = current policy version, time, organizer as creator), audits
+  `registration.walk_in`, then checks in. No email is sent.
+- **Screen**: day chips, counters (present on the day out of confirmed, walk-ins, all
+  days' attendances for multi-day events), a debounced (`300 ms`, ≥ 2 characters)
+  name/phone search in the address (`?q=`) served by the trigram snapshot index, one-tap
+  "Validate" with pending, failed and retry states (nothing is queued offline; the
+  attempt keeps its UUID across retries), undo, correction with a reason, and the
+  walk-in form. Attendance totals per day are operational counters; attendance rates
+  belong to the paid report.
+- **Attendance elsewhere**: the registrant list and exports show "Present · time ·
+  method" for a one-day event and "2/3 days: dates" for a multi-day one; My events
+  shows "Present" or "Present 2/3 days".
+- **Analytics**: `checkin_manual`, `walkin_registered` (no properties).
+
 ## Tests
 
 - Unit: `snapshot.test.ts`, `eligibility.test.ts`, `card-token.test.ts`.
@@ -333,12 +378,20 @@ has been published.
   time and memory bounds); browser `tests/e2e/registrants.spec.ts` (refresh, detail,
   filters, search, export and its audit row, Arabic at 360 px).
 
+- Check-in: unit `checkin/lib/current-day.test.ts` (around midnight in two time zones,
+  multi-day, override) and `decide.test.ts` (every outcome and their order);
+  integration `tests/integration/checkin.test.ts` (two concurrent check-ins → one row,
+  three days counted per day and in total, `client_uuid` replay, atomic audit rows,
+  undo and correction, cancelled and other-event refusals, cancelling a checked-in
+  registration refused, walk-in at capacity creates nothing, required questions,
+  another organizer refused, search by phone and name, attendance in the list and My
+  events); browser `tests/e2e/checkin.spec.ts` (phone search → validate → counter →
+  undo → walk-in present; Arabic at 360 px).
+
 ## For later work
 
-- Check-in (attendance) replaces the "Not checked in" placeholder column of the
-  registrant list and export.
-
-- Walk-ins must take the event lock and the same conditional counter update.
-- Once check-ins exist, cancelling must be refused for a checked-in registration (service
-  and `canCancelRegistration`), and attendance replaces "—" in My events.
+- The scanner (QR, offline, scan agents) reuses `decideCheckIn`, `chooseCheckInDay` and
+  `checkIn` with `method: "qr"`; scan agents must not remove check-ins.
+- The card page does not yet hide "Cancel" for a checked-in registration (the server
+  refuses it); the card's checked-in state comes with the scanner work.
 - Account deletion releases places through `cancelRegistration`.
