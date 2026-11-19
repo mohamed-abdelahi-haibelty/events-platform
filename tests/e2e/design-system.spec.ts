@@ -98,7 +98,8 @@ test("top progress waits 300 ms and cleans up when loading ends", async ({ page 
   await openReferencePage(page, "fr");
   const now = new Date();
   await page.clock.install({ time: now });
-  await page.clock.pauseAt(now);
+  // Pause a second ahead: on a busy machine real time can pass `now` before this call.
+  await page.clock.pauseAt(new Date(now.getTime() + 1000));
   await page
     .getByRole("button", { name: "Afficher la progression" })
     .evaluate((button) => (button as HTMLButtonElement).click());
