@@ -199,6 +199,25 @@ export const REGISTRATION_QUESTIONS = {
   longAnswerMaxLength: 2000,
 } as const;
 
+/** On-site check-in: manual validation and walk-ins. */
+export const CHECKIN = {
+  /** Shortest name or phone search (characters). */
+  searchMinLength: 2,
+  searchMaxLength: 80,
+  /** Pause after typing before the search runs. */
+  searchDebounceMs: 300,
+  /** Results shown for one search. */
+  searchLimit: 20,
+  /** A validation can be undone without a reason for this long, by the person who made it. */
+  undoSeconds: 10,
+  /** Grace for a slow connection on top of `undoSeconds` (server side only). */
+  undoGraceSeconds: 5,
+  /** Correction reason length. */
+  reasonMinLength: 3,
+  reasonMaxLength: 500,
+  nameMaxLength: 80,
+} as const;
+
 /** Registering for events. */
 export const REGISTRATION = {
   /** Register attempts per user per hour (repeated submits included). */

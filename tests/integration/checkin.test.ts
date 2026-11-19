@@ -1,0 +1,441 @@
+import { and, eq, sql } from "drizzle-orm";
+import { v7 } from "uuid";
+import type * as AuditModule from "@/lib/audit";
+import type * as SessionModule from "@/lib/authz/session";
+import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
+
+import { auditLog } from "@/db/schema/audit";
+import { checkIns } from "@/db/schema/checkins";
+import { eventDays, events } from "@/db/schema/events";
+import { eventQuestions } from "@/db/schema/questions";
+import { registrations } from "@/db/schema/registrations";
+import { PRIVACY_POLICY_VERSION } from "@/lib/config";
+
+import { createTestDatabase } from "../helpers/db";
+import { createEvent, createOrganizer, createUser } from "../helpers/factories";
+
+const state = vi.hoisted(() => {
+  process.env.APP_ENV = "test";
+  process.env.BETTER_AUTH_SECRET = "integration-checkin-secret-32-chars!!";
+  return { userId: "", failAudit: false };
+});
+vi.mock("server-only", () => ({}));
+vi.mock("next/server", () => ({
+  connection: async () => undefined,
+  after: (task: () => unknown) => task(),
+}));
+vi.mock("next/cache", () => ({ updateTag: () => undefined }));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => `[${key}]`,
+}));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ cookie: "hec.session_token=fixture" }),
+}));
+vi.mock("@/lib/auth/server", () => ({ auth: {} }));
+vi.mock("@/lib/analytics/server", () => ({ trackServer: () => undefined }));
+vi.mock("@/lib/i18n/navigation", () => ({ getPathname: () => "/" }));
+vi.mock("@/lib/authz/session", async (original) => ({
+  ...(await original<typeof SessionModule>()),
+  readSession: async () =>
+    state.userId
+      ? { ok: true, value: { userId: state.userId, role: "user" } }
+      : { ok: false, code: "UNAUTHENTICATED" },
+}));
+vi.mock("@/lib/audit", async (original) => {
+  const actual = await original<typeof AuditModule>();
+  return {
+    ...actual,
+    writeAudit: async (...args: Parameters<typeof actual.writeAudit>) => {
+      if (state.failAudit) throw new Error("audit store unavailable");
+      return actual.writeAudit(...args);
+    },
+  };
+});
+const database = createTestDatabase(inject("databaseName"));
+vi.mock("@/db", () => ({
+  get db() {
+    return database.db;
+  },
+}));
+
+const { checkIn, removeCheckIn } = await import("@/features/checkin/service");
+const { registerWalkIn } = await import("@/features/checkin/walk-in");
+const { getCheckInScreen } = await import("@/features/checkin/queries");
+const { checkInAction, walkInAction } = await import("@/features/checkin/actions");
+const { cancelRegistration } = await import("@/features/registrations/service");
+
+const db = database.db;
+const TZ = "Africa/Nouakchott";
+// A three-day event, 09:00 → 17:00 each day; "now" is the second day.
+const NOW = new Date("2026-11-21T10:00:00Z");
+let ownerId: string;
+let actor: { userId: string; role: "user" };
+let eventId: string;
+let dayIds: string[];
+let tokenSeq = 0;
+
+beforeEach(async () => {
+  await database.reset();
+  state.failAudit = false;
+  const organizer = await createOrganizer(db);
+  ownerId = organizer.ownerUserId;
+  state.userId = ownerId;
+  actor = { userId: ownerId, role: "user" };
+  const event = await createEvent(
+    db,
+    {
+      organizerId: organizer.id,
+      status: "published",
+      timezone: TZ,
+      capacity: 100,
+      startsAt: new Date("2026-11-20T09:00:00Z"),
+      endsAt: new Date("2026-11-22T17:00:00Z"),
+    },
+    {
+      days: ["20", "21", "22"].map((date) => ({
+        dayDate: `2026-11-${date}`,
+        startsAt: new Date(`2026-11-${date}T09:00:00Z`),
+        endsAt: new Date(`2026-11-${date}T17:00:00Z`),
+      })),
+    },
+  );
+  eventId = event.id;
+  dayIds = (
+    await db
+      .select({ id: eventDays.id })
+      .from(eventDays)
+      .where(eq(eventDays.eventId, eventId))
+      .orderBy(eventDays.dayDate)
+  ).map((row) => row.id);
+});
+afterAll(() => database.close());
+
+async function register(overrides: Partial<typeof registrations.$inferInsert> = {}) {
+  const userId = overrides.userId ?? (await createUser(db)).id;
+  tokenSeq += 1;
+  const [row] = await db
+    .insert(registrations)
+    .values({
+      eventId,
+      userId,
+      sharedProfile: { first_name: "Aïcha", last_name: "Mint Ahmed", phone: "+22236001122" },
+      consentPolicyVersion: PRIVACY_POLICY_VERSION,
+      consentedAt: new Date("2026-11-10T10:00Z"),
+      cardToken: `card-token-${tokenSeq}-${userId.slice(-8)}`.padEnd(22, "x").slice(0, 22),
+      qrNonce: `nonce-${tokenSeq}`,
+      ...overrides,
+    })
+    .returning();
+  if (!row) throw new Error("registration not inserted");
+  await db
+    .update(events)
+    .set({ registeredCount: sql`${events.registeredCount} + 1` })
+    .where(eq(events.id, eventId));
+  return row;
+}
+
+function attempt(
+  registrationId: string,
+  day = 1,
+  extra: Partial<Parameters<typeof checkIn>[1]> = {},
+) {
+  return {
+    eventId,
+    registrationId,
+    eventDayId: dayIds[day] ?? "",
+    override: false,
+    method: "manual" as const,
+    actor,
+    at: NOW,
+    clientUuid: v7(),
+    now: NOW,
+    ...extra,
+  };
+}
+
+const liveCheckIns = (registrationId: string) =>
+  db
+    .select()
+    .from(checkIns)
+    .where(and(eq(checkIns.registrationId, registrationId), sql`${checkIns.removedAt} is null`));
+const audits = (action: string) => db.select().from(auditLog).where(eq(auditLog.action, action));
+
+function walkIn(extra: Record<string, unknown> = {}) {
+  return {
+    eventId,
+    eventDayId: dayIds[1] ?? "",
+    override: false,
+    clientUuid: v7(),
+    firstName: "Sidi",
+    lastName: "Ould Cheikh",
+    phone: "+22236998877",
+    answers: {},
+    ...extra,
+  };
+}
+
+describe("checkIn", () => {
+  test("two concurrent check-ins for the same registration and day: one row, one QR_ALREADY_USED", async () => {
+    const registration = await register();
+    const results = await Promise.all([
+      checkIn(db, attempt(registration.id)),
+      checkIn(db, attempt(registration.id)),
+    ]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    const refused = results.find((result) => !result.ok);
+    const winner = results.find((result) => result.ok);
+    expect(refused).toMatchObject({ ok: false, code: "QR_ALREADY_USED" });
+    if (refused?.ok === false && refused.code === "QR_ALREADY_USED" && winner?.ok)
+      expect(refused.original).toEqual({
+        id: winner.checkIn.id,
+        at: winner.checkIn.at,
+        method: "manual",
+      });
+    expect(await liveCheckIns(registration.id)).toHaveLength(1);
+  });
+
+  test("once per day on each of three days; per-day and total counts are right", async () => {
+    const a = await register();
+    const b = await register();
+    for (const day of [0, 1, 2])
+      expect((await checkIn(db, attempt(a.id, day, { override: day !== 1 }))).ok).toBe(true);
+    expect((await checkIn(db, attempt(b.id, 1))).ok).toBe(true);
+    expect((await checkIn(db, attempt(a.id, 2, { override: true }))).ok).toBe(false);
+
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    try {
+      const screen = await getCheckInScreen({ eventId, dayId: null, q: null, locale: "fr" });
+      expect(screen?.selectedDay.id).toBe(dayIds[1]);
+      expect(screen?.counts).toEqual({ present: 2, registered: 2, total: 4, walkIns: 0 });
+      const first = await getCheckInScreen({
+        eventId,
+        dayId: dayIds[0] ?? null,
+        q: null,
+        locale: "fr",
+      });
+      expect(first?.counts.present).toBe(1);
+      expect(first?.override).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("a replay with the same client_uuid returns the original result", async () => {
+    const registration = await register();
+    const input = attempt(registration.id);
+    const first = await checkIn(db, input);
+    const again = await checkIn(db, { ...input, at: new Date("2026-11-21T10:05:00Z") });
+    expect(first.ok && again.ok).toBe(true);
+    if (first.ok && again.ok) {
+      expect(again.replayed).toBe(true);
+      expect(again.checkIn).toEqual(first.checkIn);
+    }
+    expect(await liveCheckIns(registration.id)).toHaveLength(1);
+    expect(await audits("check_in.manual")).toHaveLength(1);
+  });
+
+  test("a manual check-in writes its audit row atomically", async () => {
+    const registration = await register();
+    const result = await checkIn(db, attempt(registration.id));
+    const [row] = await audits("check_in.manual");
+    expect(result.ok && row?.entityId === result.checkIn.id).toBe(true);
+    expect(row?.metadata).toEqual({ relatedId: registration.id });
+
+    const other = await register();
+    state.failAudit = true;
+    await expect(checkIn(db, attempt(other.id))).rejects.toThrow("audit store unavailable");
+    expect(await liveCheckIns(other.id)).toHaveLength(0);
+  });
+
+  test("a cancelled registration, another event's registration and a wrong day are refused", async () => {
+    const cancelled = await register({ status: "cancelled", cancelledAt: NOW });
+    expect(await checkIn(db, attempt(cancelled.id))).toEqual({
+      ok: false,
+      code: "REGISTRATION_CANCELLED",
+    });
+
+    const otherEvent = await createEvent(db, { status: "published", timezone: TZ });
+    const stranger = await register({ eventId: otherEvent.id });
+    expect(await checkIn(db, attempt(stranger.id))).toEqual({ ok: false, code: "QR_WRONG_EVENT" });
+
+    const confirmed = await register();
+    expect(await checkIn(db, attempt(confirmed.id, 0))).toEqual({
+      ok: false,
+      code: "NOT_EVENT_DAY",
+    });
+    expect(await liveCheckIns(cancelled.id)).toHaveLength(0);
+  });
+
+  test("a checked-in registration can no longer be cancelled by the participant", async () => {
+    const registration = await register();
+    await checkIn(db, attempt(registration.id));
+    await expect(
+      cancelRegistration(db, {
+        userId: registration.userId ?? "",
+        registrationId: registration.id,
+        now: NOW,
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_TRANSITION" });
+  });
+});
+
+describe("removeCheckIn", () => {
+  test("undo within the window needs no reason; afterwards a reason is required; both audited", async () => {
+    const registration = await register();
+    const result = await checkIn(db, attempt(registration.id));
+    if (!result.ok) throw new Error("check-in refused");
+    const [row] = await db.select().from(checkIns).where(eq(checkIns.id, result.checkIn.id));
+    const created = row?.createdAt ?? NOW;
+
+    await expect(
+      removeCheckIn(db, {
+        eventId,
+        checkInId: result.checkIn.id,
+        actor,
+        reason: null,
+        now: new Date(created.getTime() + 60_000),
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    expect(
+      await removeCheckIn(db, {
+        eventId,
+        checkInId: result.checkIn.id,
+        actor,
+        reason: null,
+        now: new Date(created.getTime() + 3_000),
+      }),
+    ).toEqual({ removed: true, registrationId: registration.id });
+    expect(await liveCheckIns(registration.id)).toHaveLength(0);
+    expect(await audits("check_in.undone")).toHaveLength(1);
+
+    // Present again after the undo, then corrected later with a reason.
+    const again = await checkIn(db, attempt(registration.id));
+    if (!again.ok) throw new Error("second check-in refused");
+    await removeCheckIn(db, {
+      eventId,
+      checkInId: again.checkIn.id,
+      actor,
+      reason: "Mauvaise personne",
+    });
+    const [correction] = await audits("check_in.removed");
+    expect(correction?.metadata).toEqual({
+      relatedId: registration.id,
+      reason: "Mauvaise personne",
+    });
+    // Both rows are kept as history.
+    expect(
+      await db.select().from(checkIns).where(eq(checkIns.registrationId, registration.id)),
+    ).toHaveLength(2);
+  });
+});
+
+describe("walk-ins", () => {
+  test("registers, consents on site and checks in, with both audit rows, in one go", async () => {
+    const result = await registerWalkIn(db, { input: walkIn(), actor, now: NOW });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const [registration] = await db
+      .select()
+      .from(registrations)
+      .where(eq(registrations.id, result.registrationId));
+    expect(registration).toMatchObject({
+      source: "walk_in",
+      userId: null,
+      status: "confirmed",
+      createdBy: ownerId,
+      consentPolicyVersion: PRIVACY_POLICY_VERSION,
+      consentedAt: NOW,
+      sharedProfile: { first_name: "Sidi", last_name: "Ould Cheikh", phone: "+22236998877" },
+    });
+    expect(await liveCheckIns(result.registrationId)).toMatchObject([{ method: "walk_in" }]);
+    expect(await audits("registration.walk_in")).toHaveLength(1);
+    expect(await audits("check_in.walk_in")).toHaveLength(1);
+    const [event] = await db.select().from(events).where(eq(events.id, eventId));
+    expect(event?.registeredCount).toBe(1);
+  });
+
+  test("a failing audit leaves nothing behind", async () => {
+    state.failAudit = true;
+    await expect(registerWalkIn(db, { input: walkIn(), actor, now: NOW })).rejects.toThrow();
+    expect(await db.select().from(registrations)).toHaveLength(0);
+    const [event] = await db.select().from(events).where(eq(events.id, eventId));
+    expect(event?.registeredCount).toBe(0);
+  });
+
+  test("at full capacity it is refused and creates nothing", async () => {
+    await db.update(events).set({ capacity: 1 }).where(eq(events.id, eventId));
+    await register();
+    await expect(registerWalkIn(db, { input: walkIn(), actor, now: NOW })).rejects.toMatchObject({
+      code: "EVENT_FULL",
+    });
+    expect(await db.select().from(registrations)).toHaveLength(1);
+    expect(await db.select().from(checkIns)).toHaveLength(0);
+  });
+
+  test("required questions must be answered; a replay returns the first registration", async () => {
+    const [question] = await db
+      .insert(eventQuestions)
+      .values({
+        eventId,
+        kind: "short_text",
+        position: 0,
+        label: { fr: "Établissement" },
+        isRequired: true,
+      })
+      .returning();
+    await expect(registerWalkIn(db, { input: walkIn(), actor, now: NOW })).rejects.toMatchObject({
+      code: "VALIDATION_FAILED",
+    });
+    const input = walkIn({ answers: { [question?.id ?? ""]: "Lycée" } });
+    const first = await registerWalkIn(db, { input, actor, now: NOW });
+    const again = await registerWalkIn(db, { input, actor, now: NOW });
+    expect(first.ok && again.ok && again.registrationId === first.registrationId).toBe(true);
+    expect(await db.select().from(registrations)).toHaveLength(1);
+  });
+});
+
+describe("authorization", () => {
+  test("another organizer can neither check in, register a walk-in, nor search", async () => {
+    const registration = await register();
+    const other = await createOrganizer(db);
+    state.userId = other.ownerUserId;
+    const input = {
+      eventId,
+      registrationId: registration.id,
+      eventDayId: dayIds[1],
+      override: true,
+      clientUuid: v7(),
+    };
+    expect(await checkInAction(input, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await walkInAction(walkIn({ override: true }), "fr")).toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await getCheckInScreen({ eventId, dayId: null, q: "aïcha", locale: "fr" })).toBeNull();
+    expect(await db.select().from(checkIns)).toHaveLength(0);
+  });
+
+  test("the owner's search finds by name or phone, with the day's check-in", async () => {
+    const registration = await register();
+    await checkIn(db, attempt(registration.id, 0, { override: true }));
+    const byPhone = await getCheckInScreen({
+      eventId,
+      dayId: dayIds[0] ?? null,
+      q: "36 00 11",
+      locale: "fr",
+    });
+    expect(byPhone?.candidates).toMatchObject([
+      { id: registration.id, phone: "+22236001122", checkIn: { method: "manual" } },
+    ]);
+    const byName = await getCheckInScreen({
+      eventId,
+      dayId: dayIds[2] ?? null,
+      q: "mint",
+      locale: "fr",
+    });
+    expect(byName?.candidates).toMatchObject([{ id: registration.id, checkIn: null }]);
+  });
+});

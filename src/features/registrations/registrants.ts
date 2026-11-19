@@ -30,10 +30,10 @@ import {
 const createdAtText = sql<string>`to_char(${registrations.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
 /** The same expression as `registrations_search_idx`, so the trigram index serves it. */
-const searchText = sql`lower(coalesce(${registrations.sharedProfile} ->> 'first_name', '') || ' ' || coalesce(${registrations.sharedProfile} ->> 'last_name', '') || ' ' || coalesce(${registrations.sharedProfile} ->> 'phone', ''))`;
+export const searchText = sql`lower(coalesce(${registrations.sharedProfile} ->> 'first_name', '') || ' ' || coalesce(${registrations.sharedProfile} ->> 'last_name', '') || ' ' || coalesce(${registrations.sharedProfile} ->> 'phone', ''))`;
 
 /** A phone typed with spaces or dashes matches the stored international form. */
-function searchTerm(q: string): string {
+export function searchTerm(q: string): string {
   const term = /^[+\d\s().-]+$/.test(q) ? q.replace(/[\s().-]/g, "") : q;
   return `%${term.toLowerCase().replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }

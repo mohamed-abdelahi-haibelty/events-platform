@@ -5,6 +5,7 @@ import { and, eq, gt, gte, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { Database, Transaction } from "@/db";
 import { isUniqueViolation } from "@/db/errors";
 import { user } from "@/db/schema/auth";
+import { checkIns } from "@/db/schema/checkins";
 import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
@@ -219,8 +220,8 @@ export type CancelTarget = { registrationId: string } | { cardToken: string };
  * `registration-cancelled` email queued, its reminders not sent yet removed. The card
  * token and QR die with the status.
  * Someone else's registration is `NOT_FOUND`, whether named by id or by card token.
- * Repeating it changes nothing; once the event has ended it is refused
- * (`INVALID_TRANSITION`). The event row is locked before the registration, in the same
+ * Repeating it changes nothing; once the event has ended, or once the person has been
+ * checked in on some day, it is refused (`INVALID_TRANSITION`). The event row is locked before the registration, in the same
  * order as registering.
  */
 export async function cancelRegistration(
@@ -275,6 +276,14 @@ export async function cancelRegistration(
     });
     if (found.status === "cancelled") return result(false, event.registeredCount);
     if (hasEnded(event.endsAt, now)) throw new AppError("INVALID_TRANSITION");
+    // Present on a day already: attendance is kept, so the registration stays. Check-ins
+    // lock the event row in share mode, so none can slip in after this read.
+    const [present] = await tx
+      .select({ id: checkIns.id })
+      .from(checkIns)
+      .where(and(eq(checkIns.registrationId, found.id), isNull(checkIns.removedAt)))
+      .limit(1);
+    if (present) throw new AppError("INVALID_TRANSITION");
 
     const [cancelled] = await tx
       .update(registrations)

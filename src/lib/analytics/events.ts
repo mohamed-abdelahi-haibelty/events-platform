@@ -74,6 +74,9 @@ export const eventSchemas = {
     format: z.enum(["xlsx", "csv"]),
     rows: z.enum(["0", "1-50", "51-500", "501-5000", "5001+"]),
   }),
+  /** On-site check-in by the organizer: no person, event or count. */
+  checkin_manual: z.strictObject({}),
+  walkin_registered: z.strictObject({}),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,
