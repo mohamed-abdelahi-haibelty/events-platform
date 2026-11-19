@@ -1611,7 +1611,9 @@
     },
     "attendance": {
       "label": "Attendance",
-      "unknown": "Attendance not recorded yet"
+      "unknown": "Attendance not recorded yet",
+      "present": "Present",
+      "days": "Present {count}/{total} days"
     },
     "actions": {
       "card": "View my card",
@@ -1847,6 +1849,13 @@
       "tooLarge": "More than {max} registrants: narrow the filters to export.",
       "close": "Close",
       "sheetName": "Registrants"
+    },
+    "checkInPresent": "Present · {time} · {method}",
+    "checkInDays": "{count}/{total} days: {dates}",
+    "checkInMethod": {
+      "qr": "QR",
+      "manual": "manual",
+      "walk_in": "on site"
     }
   },
   "eventOverview": {
@@ -1876,7 +1885,73 @@
       "shareHint": "Link, QR code and networks",
       "options": "Options",
       "checkIn": "Attendance check",
-      "soon": "Coming soon"
+      "soon": "Coming soon",
+      "checkInHint": "Manual check-in and on-site registration"
+    }
+  },
+  "checkIn": {
+    "metaTitle": "Attendance",
+    "back": "Back to the dashboard",
+    "title": "Attendance",
+    "subtitle": "Manual check-in and on-site registration",
+    "days": "Days",
+    "dayLabel": "Day {number} · {date}",
+    "today": "today",
+    "notEventDay": "Today is not a day of the event. Choose a day to correct attendance: each validation is then a correction.",
+    "correction": "This day is not today: each validation is a correction of attendance.",
+    "closed": "This event is not published: check-in and on-site registration are closed.",
+    "stats": {
+      "present": "Present",
+      "presentOf": "of {count} registered",
+      "total": "All days",
+      "totalHint": "attendances in total",
+      "walkIns": "On site",
+      "walkInsHint": "registered at the door"
+    },
+    "search": {
+      "label": "Name or phone",
+      "hint": "Type at least {count} characters to search.",
+      "empty": "Nobody matches “{q}”.",
+      "results": "{count, plural, one {# result} other {# results}}"
+    },
+    "manualNote": "Each manual validation is marked as such in the report.",
+    "method": {
+      "qr": "QR",
+      "manual": "manual",
+      "walk_in": "on site"
+    },
+    "row": {
+      "validate": "Validate",
+      "validating": "Validating…",
+      "present": "Present · {time} · {method}",
+      "notArrived": "Not arrived yet",
+      "cancelled": "Registration cancelled",
+      "undo": "Undo",
+      "justValidated": "Validated. You can undo for {seconds} s.",
+      "undone": "Validation undone.",
+      "alreadyPresent": "Already present since {time} ({method}).",
+      "failed": "The validation failed. Try again.",
+      "offline": "No connection: nothing was saved. Try again when the network is back.",
+      "retry": "Try again",
+      "correct": "Correct",
+      "reasonLabel": "Why remove this attendance?",
+      "reasonPlaceholder": "E.g. the wrong person was validated",
+      "remove": "Remove attendance",
+      "keep": "Keep",
+      "removed": "Attendance removed."
+    },
+    "walkIn": {
+      "title": "On-site registration",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone (optional)",
+      "email": "Email (optional)",
+      "emailPlaceholder": "name@example.com",
+      "questions": "Required questions",
+      "consent": "This information is collected on site by the organizer, under the privacy policy.",
+      "submit": "Register and mark present",
+      "pending": "Registering…",
+      "done": "{name} is registered and present."
     }
   }
 }

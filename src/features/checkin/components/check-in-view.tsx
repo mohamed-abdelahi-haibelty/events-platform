@@ -1,0 +1,221 @@
+import { ArrowLeftIcon, CalendarClockIcon, PlusIcon } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+
+import { Stat } from "@/components/stat";
+import { StatusBadge } from "@/components/status-badge";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Card } from "@/components/ui/card";
+import { toShownQuestions } from "@/features/registrations/lib/questions";
+import { registrantName } from "@/features/registrations/lib/registrants";
+import { CHECKIN, type Locale } from "@/lib/config";
+import { getAppFormatter } from "@/lib/i18n/format";
+import { Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
+
+import type { CheckInScreen } from "../queries";
+import { CheckInButton } from "./check-in-button";
+import { CheckInMessagesProvider } from "./check-in-messages-provider";
+import { CheckInSearch } from "./check-in-search";
+import { WalkInForm } from "./walk-in-form";
+
+const initials = (first: string, last: string) =>
+  `${first.charAt(0)}${last.charAt(0)}`.toLocaleUpperCase();
+
+/**
+ * The organizer's check-in screen for one event: the day selector (today by default),
+ * counters, the name/phone search with one-tap validation, and the walk-in form.
+ * Choosing another day than today makes each validation an explicit correction.
+ */
+export async function CheckInView({ screen, locale }: { screen: CheckInScreen; locale: Locale }) {
+  const t = await getTranslations("checkIn");
+  const { event, days, selectedDay, todayDayId, override, counts, q, candidates } = screen;
+  const format = getAppFormatter({ locale, timeZone: event.timeZone });
+  const time = (at: Date) => format.dateTime(at, "eventTime");
+  const methods = {
+    qr: t("method.qr"),
+    manual: t("method.manual"),
+    walk_in: t("method.walk_in"),
+  } as const;
+  const pathname = "/organizer/events/[id]/check-in" as const;
+  const base = { eventId: event.id, eventDayId: selectedDay.id, override };
+
+  return (
+    <CheckInMessagesProvider>
+      <div className="flex flex-col gap-4">
+        <Link
+          href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
+          className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+          aria-label={t("back")}
+        >
+          <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+        </Link>
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="text-small font-semibold text-muted-foreground">
+            <bdi>{event.title}</bdi>
+          </p>
+          <h1 className="font-display text-h1">{t("title")}</h1>
+          <p className="text-small text-muted-foreground">{t("subtitle")}</p>
+        </div>
+
+        {days.length > 1 ? (
+          <nav aria-label={t("days")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {days.map((day, index) => {
+              const current = day.id === selectedDay.id;
+              const date = format.dateTime(day.startsAt, "cardDate");
+              return (
+                <Link
+                  key={day.id}
+                  href={{
+                    pathname,
+                    params: { id: event.id },
+                    query: { day: day.id, ...(q ? { q } : {}) },
+                  }}
+                  aria-current={current ? "page" : undefined}
+                  data-day={day.dayDate}
+                  className={cn(
+                    "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-small font-semibold whitespace-nowrap",
+                    current ? "bg-primary text-primary-foreground" : "bg-card",
+                  )}
+                >
+                  {t("dayLabel", { number: String(index + 1), date })}
+                  {day.id === todayDayId ? ` · ${t("today")}` : null}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
+
+        {!screen.isOpen ? (
+          <p role="status" className="rounded-md bg-muted p-4 text-small font-medium">
+            {t("closed")}
+          </p>
+        ) : override ? (
+          <p
+            role="status"
+            data-correction
+            className="flex items-start gap-2.5 rounded-md bg-warning px-3.5 py-3 text-small font-medium text-warning-foreground"
+          >
+            <CalendarClockIcon aria-hidden className="mt-0.5 size-4.5 shrink-0" />
+            {todayDayId ? t("correction") : t("notEventDay")}
+          </p>
+        ) : null}
+
+        <section
+          aria-label={t("title")}
+          className="grid grid-cols-2 gap-2.5 lg:grid-cols-3"
+          data-testid="check-in-counts"
+        >
+          <Stat
+            tone="lime"
+            label={t("stats.present")}
+            value={format.number(counts.present)}
+            delta={t("stats.presentOf", { count: format.number(counts.registered) })}
+          />
+          <Card className="gap-1 px-4 py-3.5">
+            <p className="text-xs font-semibold">{t("stats.walkIns")}</p>
+            <p className="font-display text-stat tabular-nums">{format.number(counts.walkIns)}</p>
+            <p className="text-xs font-semibold text-muted-foreground">{t("stats.walkInsHint")}</p>
+          </Card>
+          {days.length > 1 ? (
+            <Card className="col-span-2 gap-1 px-4 py-3.5 lg:col-span-1">
+              <p className="text-xs font-semibold">{t("stats.total")}</p>
+              <p className="font-display text-stat tabular-nums">{format.number(counts.total)}</p>
+              <p className="text-xs font-semibold text-muted-foreground">{t("stats.totalHint")}</p>
+            </Card>
+          ) : null}
+        </section>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+          <section className="flex flex-col gap-2.5" aria-label={t("search.label")}>
+            <CheckInSearch eventId={event.id} dayId={selectedDay.id} q={q ?? ""} />
+            {candidates === null ? (
+              <p className="px-1 text-small text-muted-foreground">
+                {t("search.hint", { count: String(CHECKIN.searchMinLength) })}
+              </p>
+            ) : candidates.length === 0 ? (
+              <p role="status" className="rounded-lg bg-card p-4 text-small font-medium">
+                {t("search.empty", { q: q ?? "" })}
+              </p>
+            ) : (
+              <>
+                <p role="status" className="sr-only">
+                  {t("search.results", { count: candidates.length })}
+                </p>
+                <ul className="flex flex-col rounded-lg bg-card px-3.5 py-1">
+                  {candidates.map((candidate) => (
+                    <li
+                      key={candidate.id}
+                      data-testid="check-in-candidate"
+                      className="flex flex-wrap items-center gap-2.5 border-border py-2.5 not-first:border-t"
+                    >
+                      <span
+                        aria-hidden
+                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-sky text-[0.6875rem] font-bold"
+                      >
+                        {initials(candidate.firstName, candidate.lastName)}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate font-bold">
+                          <bdi>
+                            {registrantName({
+                              first_name: candidate.firstName,
+                              last_name: candidate.lastName,
+                            })}
+                          </bdi>
+                        </span>
+                        {candidate.phone ? (
+                          <span className="text-xs text-muted-foreground" dir="ltr">
+                            {candidate.phone}
+                          </span>
+                        ) : null}
+                      </span>
+                      {candidate.status === "cancelled" ? (
+                        <StatusBadge status="cancelled" label={t("row.cancelled")} />
+                      ) : (
+                        <CheckInButton
+                          {...base}
+                          registrationId={candidate.id}
+                          disabled={!screen.isOpen}
+                          present={
+                            candidate.checkIn
+                              ? {
+                                  id: candidate.checkIn.id,
+                                  label: t("row.present", {
+                                    time: time(candidate.checkIn.at),
+                                    method: methods[candidate.checkIn.method],
+                                  }),
+                                }
+                              : null
+                          }
+                          timeZone={event.timeZone}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <p className="px-1 text-xs font-medium text-muted-foreground">{t("manualNote")}</p>
+          </section>
+
+          {screen.isOpen ? (
+            <section
+              aria-labelledby="walk-in-title"
+              className="flex flex-col gap-3 rounded-lg bg-brand-peach p-4"
+            >
+              <h2 id="walk-in-title" className="flex items-center gap-2.5 font-display text-h3">
+                <PlusIcon aria-hidden className="size-5.5" />
+                {t("walkIn.title")}
+              </h2>
+              <WalkInForm
+                {...base}
+                questions={screen.questions}
+                shown={toShownQuestions(screen.questions, locale, event.contentLocale)}
+              />
+            </section>
+          ) : null}
+        </div>
+      </div>
+    </CheckInMessagesProvider>
+  );
+}

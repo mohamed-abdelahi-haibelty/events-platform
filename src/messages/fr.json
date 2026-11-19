@@ -1611,7 +1611,9 @@
     },
     "attendance": {
       "label": "Présence",
-      "unknown": "Présence pas encore enregistrée"
+      "unknown": "Présence pas encore enregistrée",
+      "present": "Présent",
+      "days": "Présent {count}/{total} jours"
     },
     "actions": {
       "card": "Voir ma carte",
@@ -1847,6 +1849,13 @@
       "tooLarge": "Plus de {max} inscrits : affinez les filtres pour exporter.",
       "close": "Fermer",
       "sheetName": "Inscrits"
+    },
+    "checkInPresent": "Présent · {time} · {method}",
+    "checkInDays": "{count}/{total} jours : {dates}",
+    "checkInMethod": {
+      "qr": "QR",
+      "manual": "manuel",
+      "walk_in": "sur place"
     }
   },
   "eventOverview": {
@@ -1876,7 +1885,73 @@
       "shareHint": "Lien, QR code et réseaux",
       "options": "Options",
       "checkIn": "Contrôle des présences",
-      "soon": "Bientôt disponible"
+      "soon": "Bientôt disponible",
+      "checkInHint": "Validation manuelle et inscriptions sur place"
+    }
+  },
+  "checkIn": {
+    "metaTitle": "Présences",
+    "back": "Retour au tableau de bord",
+    "title": "Présences",
+    "subtitle": "Validation manuelle et inscriptions sur place",
+    "days": "Journées",
+    "dayLabel": "Jour {number} · {date}",
+    "today": "aujourd’hui",
+    "notEventDay": "Ce n’est pas un jour de l’événement. Choisissez une journée pour corriger les présences : chaque validation est alors une correction.",
+    "correction": "Cette journée n’est pas aujourd’hui : chaque validation est une correction des présences.",
+    "closed": "Cet événement n’est pas publié : la validation et l’inscription sur place sont fermées.",
+    "stats": {
+      "present": "Présents",
+      "presentOf": "sur {count} inscrits",
+      "total": "Toutes journées",
+      "totalHint": "présences cumulées",
+      "walkIns": "Sur place",
+      "walkInsHint": "inscriptions à l’entrée"
+    },
+    "search": {
+      "label": "Nom ou téléphone",
+      "hint": "Tapez au moins {count} caractères pour chercher.",
+      "empty": "Personne ne correspond à « {q} ».",
+      "results": "{count, plural, one {# résultat} other {# résultats}}"
+    },
+    "manualNote": "Chaque validation manuelle est marquée comme telle dans le rapport.",
+    "method": {
+      "qr": "QR",
+      "manual": "manuel",
+      "walk_in": "sur place"
+    },
+    "row": {
+      "validate": "Valider",
+      "validating": "Validation…",
+      "present": "Présent · {time} · {method}",
+      "notArrived": "Pas encore arrivé",
+      "cancelled": "Inscription annulée",
+      "undo": "Annuler",
+      "justValidated": "Validé. Annulable pendant {seconds} s.",
+      "undone": "Validation annulée.",
+      "alreadyPresent": "Déjà présent depuis {time} ({method}).",
+      "failed": "La validation a échoué. Réessayez.",
+      "offline": "Pas de connexion : rien n’a été enregistré. Réessayez quand le réseau revient.",
+      "retry": "Réessayer",
+      "correct": "Corriger",
+      "reasonLabel": "Pourquoi retirer cette présence ?",
+      "reasonPlaceholder": "Ex. : mauvaise personne validée",
+      "remove": "Retirer la présence",
+      "keep": "Garder",
+      "removed": "Présence retirée."
+    },
+    "walkIn": {
+      "title": "Inscription sur place",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "phone": "Téléphone (facultatif)",
+      "email": "Email (facultatif)",
+      "emailPlaceholder": "nom@exemple.com",
+      "questions": "Questions obligatoires",
+      "consent": "Ces informations sont recueillies sur place par l’organisateur, selon la politique de confidentialité.",
+      "submit": "Inscrire et valider la présence",
+      "pending": "Inscription…",
+      "done": "{name} est inscrit et présent."
     }
   }
 }

@@ -111,6 +111,7 @@ export const routing = defineRouting({
     "/organizer/events/[id]": "/organizer/events/[id]",
     "/organizer/events/[id]/overview": "/organizer/events/[id]/overview",
     "/organizer/events/[id]/registrants": "/organizer/events/[id]/registrants",
+    "/organizer/events/[id]/check-in": "/organizer/events/[id]/check-in",
     "/organizer/settings": "/organizer/settings",
     "/admin": "/admin",
     "/admin/organizers": "/admin/organizers",

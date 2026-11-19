@@ -96,8 +96,8 @@ export async function EventOverview({ overview, locale }: Props) {
       key: "check-in",
       icon: ScanLineIcon,
       title: t("shortcuts.checkIn"),
-      hint: t("shortcuts.soon"),
-      href: null,
+      hint: t("shortcuts.checkInHint"),
+      href: { pathname: "/organizer/events/[id]/check-in", params: { id: event.id } },
       tone: "default",
     },
   ];
