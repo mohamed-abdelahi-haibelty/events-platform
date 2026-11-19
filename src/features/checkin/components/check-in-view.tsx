@@ -164,8 +164,8 @@ export async function CheckInView({ screen, locale }: { screen: CheckInScreen; l
                           </bdi>
                         </span>
                         {candidate.phone ? (
-                          <span className="text-xs text-muted-foreground" dir="ltr">
-                            {candidate.phone}
+                          <span className="text-xs text-muted-foreground">
+                            <bdi dir="ltr">{candidate.phone}</bdi>
                           </span>
                         ) : null}
                       </span>

@@ -2,7 +2,7 @@
 
 import { SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useTransition } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,11 +25,13 @@ export function CheckInSearch({
 }) {
   const t = useTranslations("checkIn.search");
   const router = useRouter();
-  const [value, setValue] = useState(q);
   const [pending, startTransition] = useTransition();
   const sent = useRef(q);
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   function go(next: string) {
+    clearTimeout(timer.current);
     const term = next.trim();
     const query = term.length >= CHECKIN.searchMinLength ? term : "";
     if (query === sent.current) return;
@@ -46,12 +48,18 @@ export function CheckInSearch({
     );
   }
 
+  function schedule(next: string) {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => go(next), CHECKIN.searchDebounceMs);
+  }
+
+  // Text typed before the page was interactive is in the field: search it too.
   useEffect(() => {
-    const timer = setTimeout(() => go(value), CHECKIN.searchDebounceMs);
-    return () => clearTimeout(timer);
-    // `go` reads the latest props; only typing restarts the pause.
+    schedule(input.current?.value ?? "");
+    return () => clearTimeout(timer.current);
+    // Once, on mount: later typing schedules through onChange.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, []);
 
   return (
     <form
@@ -59,7 +67,7 @@ export function CheckInSearch({
       className="relative"
       onSubmit={(event) => {
         event.preventDefault();
-        go(value);
+        go(input.current?.value ?? "");
       }}
     >
       <Label htmlFor="check-in-search" className="sr-only">
@@ -75,8 +83,9 @@ export function CheckInSearch({
         type="search"
         inputMode="search"
         autoComplete="off"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
+        ref={input}
+        defaultValue={q}
+        onChange={(event) => schedule(event.target.value)}
         placeholder={t("label")}
         maxLength={CHECKIN.searchMaxLength}
         aria-busy={pending || undefined}

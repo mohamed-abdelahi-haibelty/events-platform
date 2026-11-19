@@ -2,7 +2,7 @@
 
 import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
@@ -18,6 +18,7 @@ import { walkInAction } from "../actions";
 import { walkInSchema } from "../schemas";
 
 const ANSWER = "answers.";
+const subscribe = () => () => undefined;
 
 /**
  * The walk-in form: names, optional phone and email, the event's required questions.
@@ -42,6 +43,12 @@ export function WalkInForm({
   const router = useRouter();
   const attempt = useRef<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // Before hydration a submit would be a plain GET carrying the names in the address.
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
   const form = useActionForm<{ registrationId: string; checkInId: string }>({
     schema: walkInSchema.extend({ answers: buildAnswerSchema(questions) }),
@@ -128,7 +135,13 @@ export function WalkInForm({
       ) : null}
       <p className="text-xs font-medium">{t("consent")}</p>
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} size="md" width="full" aria-busy={form.pending || undefined}>
+      <Button
+        {...form.submitProps}
+        disabled={form.submitProps.disabled || !hydrated}
+        size="md"
+        width="full"
+        aria-busy={form.pending || undefined}
+      >
         <CheckIcon aria-hidden />
         {form.pending ? t("pending") : t("submit")}
       </Button>

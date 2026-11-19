@@ -219,7 +219,7 @@ export async function ageRegistrations(eventId: string) {
  */
 export async function insertRegistration(
   eventId: string,
-  name: { first: string; last: string },
+  name: { first: string; last: string; phone?: string },
   status: "confirmed" | "cancelled" = "confirmed",
   /** The signed-in test account's email, to register that person instead of a new one. */
   ownerEmail?: string,
@@ -240,7 +240,11 @@ export async function insertRegistration(
       userId: person.id,
       status,
       cancelledAt: status === "cancelled" ? new Date() : null,
-      sharedProfile: { first_name: name.first, last_name: name.last },
+      sharedProfile: {
+        first_name: name.first,
+        last_name: name.last,
+        ...(name.phone ? { phone: name.phone } : {}),
+      },
       consentPolicyVersion: "fixture",
       consentedAt: new Date(),
       cardToken,
