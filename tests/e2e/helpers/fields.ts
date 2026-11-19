@@ -16,8 +16,11 @@ export async function chooseOption(page: Page, trigger: Locator, name?: string |
     ? listbox.getByRole("option", { name, exact: typeof name === "string" })
     : listbox.getByRole("option").first();
   const label = (await option.textContent())?.trim() ?? "";
-  await option.click();
-  await expect(listbox).toBeHidden();
+  // Retried too: on a busy WebKit a tap during the opening animation can be ignored.
+  await expect(async () => {
+    if (await listbox.isVisible()) await option.click({ timeout: 1_000 });
+    await expect(listbox).toBeHidden({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   return label;
 }
 
