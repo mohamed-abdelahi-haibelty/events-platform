@@ -12,6 +12,11 @@ describe("hasOption", () => {
     expect(hasOption(cardOnly, "custom_card")).toBe(true);
   });
 
+  test("a flag the caller did not read counts as off", () => {
+    expect(hasOption({ qrEnabled: true }, "custom_card")).toBe(false);
+    expect(hasOption({}, "qr_scan")).toBe(false);
+  });
+
   test("the free plan has neither", () => {
     const free = { qrEnabled: false, customCardEnabled: false };
     expect(hasOption(free, "qr_scan")).toBe(false);

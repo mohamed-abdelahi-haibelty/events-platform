@@ -77,6 +77,10 @@ export const eventSchemas = {
   /** On-site check-in by the organizer: no person, event or count. */
   checkin_manual: z.strictObject({}),
   walkin_registered: z.strictObject({}),
+  /** Paid options: the option name only (no event, organizer or amount). */
+  option_requested: z.strictObject({ option: z.enum(["qr_scan", "custom_card"]) }),
+  option_quote_accepted: z.strictObject({ option: z.enum(["qr_scan", "custom_card"]) }),
+  option_activated: z.strictObject({ option: z.enum(["qr_scan", "custom_card"]) }),
   $pageview: z.strictObject(pageShape),
   web_vital: z.strictObject({
     ...pageShape,

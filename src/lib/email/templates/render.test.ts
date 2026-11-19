@@ -240,6 +240,72 @@ describe("event claim emails", () => {
   );
 
   test.each(["fr", "ar", "en"] as const)(
+    "an option quote renders in %s with the amount, validity, note and options link",
+    async (locale) => {
+      const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
+      const email = await renderEmail(
+        "option-quote-sent",
+        {
+          eventId,
+          eventTitle: "Soirée au théâtre",
+          option: "qr_scan",
+          amount: 1_500_050,
+          currency: "MRU",
+          validUntil: "2026-12-01",
+          note: "Deux jours <inclus>.",
+        },
+        locale,
+      );
+      expect(email.subject).toContain("Soirée au théâtre");
+      expect(email.text).toMatch(/15[\s\u00a0\u202f,.]?000[.,]50/);
+      expect(email.text).toContain("2026");
+      expect(email.html).toContain("Deux jours &lt;inclus&gt;.");
+      expect(email.html).toContain(
+        `http://localhost:3000/${locale}/organizer/events/${eventId}/options`,
+      );
+      expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+      // Arabic keeps Western digits.
+      expect(email.text).not.toMatch(/[\u0660-\u0669]/);
+      const open = await renderEmail(
+        "option-quote-sent",
+        {
+          eventId,
+          eventTitle: "Soirée",
+          option: "custom_card",
+          amount: 100,
+          currency: "EUR",
+          validUntil: null,
+          note: null,
+        },
+        locale,
+      );
+      expect(open.text).not.toContain("2026");
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
+    "an option activation renders in %s, worded for each option",
+    async (locale) => {
+      const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
+      const qr = await renderEmail(
+        "option-activated",
+        { eventId, eventTitle: "Soirée au théâtre", option: "qr_scan" },
+        locale,
+      );
+      const card = await renderEmail(
+        "option-activated",
+        { eventId, eventTitle: "Soirée au théâtre", option: "custom_card" },
+        locale,
+      );
+      expect(qr.subject).toContain("Soirée au théâtre");
+      expect(qr.text).not.toEqual(card.text);
+      expect(qr.html).toContain(
+        `http://localhost:3000/${locale}/organizer/events/${eventId}/options`,
+      );
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
     "refusal renders in %s with the reason, or the superseded explanation",
     async (locale) => {
       const refused = await renderEmail(

@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { encodeKeysetCursor, type KeysetCursor } from "@/lib/keyset-cursor";
 import { Link } from "@/lib/i18n/navigation";
+import { hasOption } from "@/features/options/lib/has-option";
 import { cn } from "@/lib/utils";
 
 import {
@@ -123,7 +124,7 @@ async function MyEventItem({
   const badges: Record<typeof badge, { status: Status; label: string }> = {
     confirmed: {
       status: "confirmed",
-      label: event.qrEnabled ? t("status.confirmedQr") : t("status.confirmed"),
+      label: hasOption(event, "qr_scan") ? t("status.confirmedQr") : t("status.confirmed"),
     },
     cancelled: { status: "cancelled", label: t("status.cancelled") },
     event_cancelled: { status: "cancelled", label: t("status.eventCancelled") },

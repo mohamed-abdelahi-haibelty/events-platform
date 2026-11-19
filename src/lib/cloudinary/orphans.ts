@@ -2,6 +2,7 @@ import { inArray } from "drizzle-orm";
 
 import type { Database } from "@/db";
 import { eventClaims } from "@/db/schema/claims";
+import { optionRequests } from "@/db/schema/options";
 import { events } from "@/db/schema/events";
 import { organizerDocuments, organizers } from "@/db/schema/organizers";
 
@@ -29,7 +30,7 @@ const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Pro
         .from(organizers)
         .where(inArray(organizers.logoPublicId, ids))
     ).flatMap((row) => (row.id ? [row.id] : [])),
-  // Organizer supporting documents and claim evidence share the private folder.
+  // Organizer supporting documents, claim evidence and option invoices share the private folder.
   private_document: async (db, ids) => [
     ...(
       await db
@@ -42,6 +43,12 @@ const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Pro
         .select({ id: eventClaims.evidencePublicId })
         .from(eventClaims)
         .where(inArray(eventClaims.evidencePublicId, ids))
+    ).flatMap((row) => (row.id ? [row.id] : [])),
+    ...(
+      await db
+        .select({ id: optionRequests.invoicePublicId })
+        .from(optionRequests)
+        .where(inArray(optionRequests.invoicePublicId, ids))
     ).flatMap((row) => (row.id ? [row.id] : [])),
   ],
 };
