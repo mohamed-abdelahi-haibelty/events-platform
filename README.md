@@ -125,6 +125,12 @@ else. The repository and deployment keep the technical name `events-platform`.
 > quiet hours, and every notification is also listed behind the bell; Account →
 > Notifications holds the switches, quiet hours and devices (see
 > [notifications](docs/notifications.md)).
+> Paid options are built: from the event dashboard an organizer compares Free with the
+> paid options and requests "QR and scan" or "Custom card"; the agency sends a quote
+> (MRU by default), the organizer accepts it and pays offline, and an administrator
+> records the payment with the agency's invoice number (and optional private invoice
+> file) and activates the option. Activation turns on the event's QR cards; every step
+> is kept in the history and the audit log (see [paid options](docs/options.md)).
 > This README is kept up to date as features land.
 
 ## Documentation

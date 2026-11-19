@@ -166,7 +166,10 @@ end; the outbox sends them as the daily budget allows, across days if needed.
 add-to-calendar and a one-click "turn off reminders" link) is queued by the daily step
 `reminders` with `reminder` priority and dedupe key `reminder:<d3|d1>:<registrationId>`;
 it states the date rather than "tomorrow" because a busy outbox may deliver it later (see
-[registrations](registrations.md#reminders-built)).
+[registrations](registrations.md#reminders-built)). `option-quote-sent` (amount,
+validity, note, how to pay offline) and `option-activated` go to the organizer's owner
+with `notice` priority; a new quote has its own dedupe key, so a replaced quote is sent
+again (see [paid options](options.md)).
 
 ### Adding a template
 

@@ -1,5 +1,22 @@
 # Decisions
 
+## Paid options: offline payment, flags, deactivation (2026-11-19)
+
+- An option's state lives in `option_requests`; what a capability checks is the event
+  flag (`qr_enabled`, new `custom_card_enabled`), written only by activation and
+  deactivation in the same transaction. `hasOption` reads the flags, so cached reads and
+  the offline card need no extra query.
+- Deactivation is its own final status, `deactivated` (not `cancelled`, which means
+  "stopped before activation"), so the history says exactly what happened.
+- A new request is possible after a request is declined, cancelled or deactivated; one
+  open request per event and option. Requesting again while one is open returns it.
+- An administrator can send a new quote while one is waiting (correction or expiry).
+- New requests reach administrators through the console's `options` queue and the daily
+  summary rather than an immediate email (shared daily email budget).
+- Quotes accept MRU (default), EUR and USD; amounts are integer minor units.
+- Organizers can request options on draft and published events, not on cancelled or
+  archived ones.
+
 ## Registration card finish: geometry, past state, print sheet (2026-11-18)
 
 - The card's zones live in `src/lib/cards/geometry.ts` (millimetres) and are applied as
