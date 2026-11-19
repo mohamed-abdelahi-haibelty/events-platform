@@ -88,7 +88,9 @@ export const events = pgTable(
     seekingSponsors: boolean("seeking_sponsors").notNull().default(false),
     sponsorContactName: text("sponsor_contact_name"),
     sponsorContactEmail: text("sponsor_contact_email"),
+    /** Paid options, set only by activation (read through `hasOption`). */
     qrEnabled: boolean("qr_enabled").notNull().default(false),
+    customCardEnabled: boolean("custom_card_enabled").notNull().default(false),
     /** A custom card for this event; null means the standard card. */
     cardTemplateId: uuid("card_template_id").references(() => cardTemplates.id, {
       onDelete: "restrict",

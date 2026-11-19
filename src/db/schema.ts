@@ -15,6 +15,7 @@ import * as questions from "./schema/questions";
 import * as registrations from "./schema/registrations";
 import * as cardTemplates from "./schema/card-templates";
 import * as checkIns from "./schema/checkins";
+import * as options from "./schema/options";
 
 export const schema = {
   ...organizers,
@@ -24,6 +25,7 @@ export const schema = {
   ...registrations,
   ...cardTemplates,
   ...checkIns,
+  ...options,
   ...rateLimits,
   ...audit,
   ...appMeta,
