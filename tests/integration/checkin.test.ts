@@ -63,6 +63,8 @@ const { registerWalkIn } = await import("@/features/checkin/walk-in");
 const { getCheckInScreen } = await import("@/features/checkin/queries");
 const { checkInAction, walkInAction } = await import("@/features/checkin/actions");
 const { cancelRegistration } = await import("@/features/registrations/service");
+const { listRegistrants } = await import("@/features/registrations/registrants");
+const { listMyRegistrations } = await import("@/features/registrations/my-events");
 
 const db = database.db;
 const TZ = "Africa/Nouakchott";
@@ -276,6 +278,37 @@ describe("checkIn", () => {
         now: NOW,
       }),
     ).rejects.toMatchObject({ code: "INVALID_TRANSITION" });
+  });
+});
+
+describe("attendance where it is read", () => {
+  test("the registrant list and My events show each day present, removed check-ins excluded", async () => {
+    const registration = await register();
+    await checkIn(db, attempt(registration.id, 0, { override: true }));
+    const second = await checkIn(db, attempt(registration.id, 1));
+    await checkIn(db, attempt(registration.id, 2, { override: true }));
+    if (!second.ok) throw new Error("check-in refused");
+    await removeCheckIn(db, { eventId, checkInId: second.checkIn.id, actor, reason: "Erreur" });
+
+    const page = await listRegistrants(db, {
+      eventId,
+      filters: {},
+      timeZone: TZ,
+      locale: "fr",
+      cursor: null,
+    });
+    expect(page.rows[0]?.checkIns.map((row) => [row.dayDate, row.method])).toEqual([
+      ["2026-11-20", "manual"],
+      ["2026-11-22", "manual"],
+    ]);
+    const mine = await listMyRegistrations(db, {
+      userId: registration.userId ?? "",
+      scope: "past",
+      cursor: null,
+      locale: "fr",
+      now: new Date("2026-12-01T00:00:00Z"),
+    });
+    expect(mine.items[0]).toMatchObject({ daysPresent: 2, dayCount: 3 });
   });
 });
 

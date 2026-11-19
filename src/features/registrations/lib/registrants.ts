@@ -3,6 +3,7 @@ import { format as formatDate } from "date-fns";
 import { z } from "zod";
 
 import type { RegistrationAnswers, SharedProfile } from "@/db/schema/registrations";
+import type { CheckInMethod } from "@/features/checkin/lib/decide";
 import { REGISTRANTS, type Locale } from "@/lib/config";
 
 import {
@@ -167,20 +168,29 @@ export type RegistrantRow = {
   cancelledAt: Date | null;
   consentedAt: Date | null;
   consentPolicyVersion: string | null;
+  /** Live check-ins, one per event day present, in day order. */
+  checkIns: { dayDate: string; at: Date; method: CheckInMethod }[];
 };
 
 /** Words a cell needs, from the catalogue of the reader's language. */
 export type CellLabels = {
   status: Record<RegistrantRow["status"], string>;
   source: Record<RegistrantRow["source"], string>;
-  /** Attendance arrives with check-in; until then every registrant reads the same. */
+  /** Not checked in on any day. */
   checkInPending: string;
+  checkInMethod: Record<CheckInMethod, string>;
+  /** A one-day event: present at `time`, recorded by `method`. */
+  checkInPresent: (time: string, method: string) => string;
+  /** A multi-day event: present `count` days of `total`, on `dates` (YYYY-MM-DD). */
+  checkInDays: (count: number, total: number, dates: string) => string;
 };
 
 export type CellContext = {
   locale: Locale;
   contentLocale: Locale;
   timeZone: string;
+  /** The event's number of days: attendance reads per day when it has several. */
+  dayCount: number;
   labels: CellLabels;
 };
 
@@ -225,6 +235,23 @@ function answerValue(
     .join(", ");
 }
 
+/** Attendance: per day for a multi-day event, the time and method for a one-day event. */
+function attendanceText(row: RegistrantRow, context: CellContext): string {
+  const { labels } = context;
+  const [first] = row.checkIns;
+  if (!first) return labels.checkInPending;
+  if (context.dayCount <= 1)
+    return labels.checkInPresent(
+      formatDate(new TZDate(first.at, context.timeZone), "HH:mm"),
+      labels.checkInMethod[first.method],
+    );
+  return labels.checkInDays(
+    row.checkIns.length,
+    context.dayCount,
+    row.checkIns.map((checkIn) => checkIn.dayDate).join(", "),
+  );
+}
+
 function fixedValue(
   row: RegistrantRow,
   key: Extract<RegistrantColumn, { kind: "fixed" }>["key"],
@@ -240,7 +267,7 @@ function fixedValue(
     case "source":
       return context.labels.source[row.source];
     case "check_in":
-      return context.labels.checkInPending;
+      return attendanceText(row, context);
   }
 }
 

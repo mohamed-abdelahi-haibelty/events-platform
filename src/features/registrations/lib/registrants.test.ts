@@ -131,10 +131,14 @@ describe("cells", () => {
     locale: "fr",
     contentLocale: "fr",
     timeZone: "Africa/Nouakchott",
+    dayCount: 1,
     labels: {
       status: { confirmed: "Confirmé", cancelled: "Annulé" },
       source: { online: "En ligne", walk_in: "Sur place" },
       checkInPending: "—",
+      checkInMethod: { qr: "QR", manual: "manuel", walk_in: "sur place" },
+      checkInPresent: (time, method) => `Présent · ${time} · ${method}`,
+      checkInDays: (count, total, dates) => `${count}/${total} jours : ${dates}`,
     },
   };
   const row: RegistrantRow = {
@@ -153,6 +157,7 @@ describe("cells", () => {
     cancelledAt: null,
     consentedAt: new Date("2026-11-10T23:30:00Z"),
     consentPolicyVersion: "2026-11-01",
+    checkIns: [],
   };
   const columns = buildRegistrantColumns(questions, new Set([Q2]));
   const cells = Object.fromEntries(
@@ -187,6 +192,64 @@ describe("cells", () => {
         { ...context, timeZone: "Asia/Riyadh" },
       ),
     ).toBe("2026-11-11 02:30");
+  });
+});
+
+describe("attendance cell", () => {
+  const base = {
+    locale: "fr" as const,
+    contentLocale: "fr" as const,
+    timeZone: "Asia/Riyadh",
+    labels: {
+      status: { confirmed: "Confirmé", cancelled: "Annulé" },
+      source: { online: "En ligne", walk_in: "Sur place" },
+      checkInPending: "Non pointé",
+      checkInMethod: { qr: "QR", manual: "manuel", walk_in: "sur place" },
+      checkInPresent: (time: string, method: string) => `Présent · ${time} · ${method}`,
+      checkInDays: (count: number, total: number, dates: string) =>
+        `${count}/${total} jours : ${dates}`,
+    },
+  };
+  const column = { key: "check_in", kind: "fixed" } as const;
+  const row = (checkIns: RegistrantRow["checkIns"]): RegistrantRow => ({
+    id: "r",
+    status: "confirmed",
+    source: "online",
+    sharedProfile: { first_name: "A", last_name: "B" },
+    answers: {},
+    cityName: null,
+    createdAt: new Date("2026-11-10T10:00:00Z"),
+    cancelledAt: null,
+    consentedAt: null,
+    consentPolicyVersion: null,
+    checkIns,
+  });
+  const day1 = {
+    dayDate: "2026-11-20",
+    at: new Date("2026-11-20T17:52:00Z"),
+    method: "manual" as const,
+  };
+  const day3 = {
+    dayDate: "2026-11-22",
+    at: new Date("2026-11-22T06:05:00Z"),
+    method: "qr" as const,
+  };
+
+  test("not checked in yet", () => {
+    expect(cellText(row([]), column, { ...base, dayCount: 1 })).toBe("Non pointé");
+    expect(cellText(row([]), column, { ...base, dayCount: 3 })).toBe("Non pointé");
+  });
+
+  test("a one-day event: the time in the event's zone and how", () => {
+    expect(cellText(row([day1]), column, { ...base, dayCount: 1 })).toBe(
+      "Présent · 20:52 · manuel",
+    );
+  });
+
+  test("a multi-day event: days present out of the event's days, and which", () => {
+    expect(cellText(row([day1, day3]), column, { ...base, dayCount: 3 })).toBe(
+      "2/3 jours : 2026-11-20, 2026-11-22",
+    );
   });
 });
 

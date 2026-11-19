@@ -9,6 +9,7 @@ import { cities } from "@/db/schema/taxonomy";
 import { nameColumns, nameOf } from "@/features/cards/queries";
 import { listQuestions } from "@/features/events/questions";
 import { requireEventAccess } from "@/lib/authz";
+import type { CheckInMethod } from "@/features/checkin/lib/decide";
 import { REGISTRANTS, type Locale } from "@/lib/config";
 import type { KeysetCursor } from "@/lib/keyset-cursor";
 
@@ -68,6 +69,10 @@ const projection = {
   consentedAt: registrations.consentedAt,
   consentPolicyVersion: registrations.consentPolicyVersion,
   city: nameColumns(cities),
+  checkIns: sql<{ dayDate: string; at: string; method: CheckInMethod }[]>`coalesce((
+    select jsonb_agg(jsonb_build_object('dayDate', d."day_date", 'at', c."checked_in_at", 'method', c."method") order by d."day_date")
+    from "check_ins" c inner join "event_days" d on d."id" = c."event_day_id"
+    where c."registration_id" = "registrations"."id" and c."removed_at" is null), '[]'::jsonb)`,
 };
 
 type Query = {
@@ -102,8 +107,12 @@ async function selectRows(
         : [asc(registrations.createdAt), asc(registrations.id)]),
     )
     .limit(limit);
-  return rows.map(({ city, cursorAt, ...row }) => ({
-    row: { ...row, cityName: nameOf(city, query.locale) } satisfies RegistrantRow,
+  return rows.map(({ city, cursorAt, checkIns, ...row }) => ({
+    row: {
+      ...row,
+      cityName: nameOf(city, query.locale),
+      checkIns: checkIns.map((checkIn) => ({ ...checkIn, at: new Date(checkIn.at) })),
+    } satisfies RegistrantRow,
     cursor: { at: cursorAt, id: row.id },
   }));
 }
@@ -225,6 +234,7 @@ export async function getRegistrantEvent(db: Database, eventId: string, locale: 
       capacity: events.capacity,
       registrationOpensAt: events.registrationOpensAt,
       publishedAt: events.publishedAt,
+      dayCount: sql<number>`(select count(*)::int from "event_days" where "event_days"."event_id" = "events"."id")`,
     })
     .from(events)
     .where(eq(events.id, eventId))

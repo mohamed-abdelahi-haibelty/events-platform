@@ -49,6 +49,7 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
     locale,
     contentLocale: event.contentLocale,
     timeZone: event.timeZone,
+    dayCount: event.dayCount,
     labels: labels.cells,
   };
   const listColumns = columns.map((column) => ({

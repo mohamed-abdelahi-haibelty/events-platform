@@ -63,6 +63,17 @@ export function registrationBadge(input: {
   return input.eventStatus === "cancelled" ? "event_cancelled" : "confirmed";
 }
 
+/** What "My events" says of attendance: from the days checked in and the event's days. */
+export type Attendance =
+  { kind: "unknown" } | { kind: "present" } | { kind: "days"; count: number; total: number };
+
+export function attendanceOf(daysPresent: number, dayCount: number): Attendance {
+  if (daysPresent <= 0) return { kind: "unknown" };
+  return dayCount <= 1
+    ? { kind: "present" }
+    : { kind: "days", count: daysPresent, total: dayCount };
+}
+
 /** Attendance is shown for events that have started (ongoing or past). */
 export function showsAttendance(startsAt: Date, now: Date): boolean {
   return now.getTime() >= startsAt.getTime();

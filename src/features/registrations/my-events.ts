@@ -47,6 +47,9 @@ export type MyRegistration = {
   registrationId: string;
   cardToken: string;
   status: "confirmed" | "cancelled";
+  /** Event days this registration was checked in on, and the event's number of days. */
+  daysPresent: number;
+  dayCount: number;
   event: {
     slug: string;
     status: "draft" | "submitted" | "rejected" | "published" | "cancelled" | "archived";
@@ -58,6 +61,14 @@ export type MyRegistration = {
     coverPublicId: string | null;
     qrEnabled: boolean;
   };
+};
+
+/** Days checked in (live check-ins) and the event's days, for the attendance status. */
+const attendanceColumns = {
+  daysPresent: sql<number>`(select count(*)::int from "check_ins" c
+    where c."registration_id" = "registrations"."id" and c."removed_at" is null)`,
+  dayCount: sql<number>`(select count(*)::int from "event_days" d
+    where d."event_id" = "events"."id")`,
 };
 
 export type MyRegistrationsPage = { items: MyRegistration[]; nextCursor: KeysetCursor | null };
@@ -104,6 +115,7 @@ export async function listMyRegistrations(
       coverPublicId: events.coverPublicId,
       qrEnabled: events.qrEnabled,
       city: nameColumns(cities),
+      ...attendanceColumns,
     })
     .from(registrations)
     .innerJoin(events, eq(events.id, registrations.eventId))
@@ -123,6 +135,8 @@ export async function listMyRegistrations(
       registrationId: row.registrationId,
       cardToken: row.cardToken,
       status: row.status,
+      daysPresent: row.daysPresent,
+      dayCount: row.dayCount,
       event: {
         slug: row.slug,
         status: row.eventStatus,
@@ -204,6 +218,7 @@ export async function getMyRegistrationByCard(cardToken: string, locale: Locale)
       coverPublicId: events.coverPublicId,
       qrEnabled: events.qrEnabled,
       city: nameColumns(cities),
+      ...attendanceColumns,
     })
     .from(registrations)
     .innerJoin(events, eq(events.id, registrations.eventId))
@@ -217,6 +232,8 @@ export async function getMyRegistrationByCard(cardToken: string, locale: Locale)
     registrationId: row.registrationId,
     cardToken: row.cardToken,
     status: row.status,
+    daysPresent: row.daysPresent,
+    dayCount: row.dayCount,
     event: {
       slug: row.slug,
       status: row.eventStatus,

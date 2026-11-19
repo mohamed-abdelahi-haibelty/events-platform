@@ -25,6 +25,14 @@ export async function getRegistrantLabels(locale: Locale): Promise<ExportLabels>
       status: { confirmed: t("status.confirmed"), cancelled: t("status.cancelled") },
       source: { online: t("source.online"), walk_in: t("source.walkIn") },
       checkInPending: t("checkInPending"),
+      checkInMethod: {
+        qr: t("checkInMethod.qr"),
+        manual: t("checkInMethod.manual"),
+        walk_in: t("checkInMethod.walk_in"),
+      },
+      checkInPresent: (time, method) => t("checkInPresent", { time, method }),
+      checkInDays: (count, total, dates) =>
+        t("checkInDays", { count: String(count), total: String(total), dates }),
     },
     sheetName: t("export.sheetName"),
   };
