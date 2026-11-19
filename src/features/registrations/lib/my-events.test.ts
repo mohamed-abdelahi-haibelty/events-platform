@@ -41,6 +41,11 @@ describe("parseMyEventsSearch", () => {
 describe("canCancelRegistration", () => {
   const base = { status: "confirmed", eventStatus: "published", endsAt, now } as const;
 
+  test("not once the person was checked in on some day", () => {
+    expect(canCancelRegistration({ ...base, daysPresent: 1 })).toBe(false);
+    expect(canCancelRegistration({ ...base, daysPresent: 0 })).toBe(true);
+  });
+
   test("allows a confirmed registration until the event ends (inclusive)", () => {
     expect(canCancelRegistration(base)).toBe(true);
     expect(canCancelRegistration({ ...base, now: endsAt })).toBe(true);

@@ -205,6 +205,12 @@ registrant: a bounded batch in the cancelling transaction, the rest by the daily
 `event-cancelled-notices`. Organizers have an event dashboard and a live registrant
 list with audited, streamed Excel/CSV exports that read only the consented snapshot
 (see [registrations](registrations.md#registrant-list-and-export-built)).
+On-site check-in is built in `src/features/checkin`: `check_ins` (one live row per
+registration and event day, removed rows kept as history, device `client_uuid` unique),
+pure day and decision rules shared with the future scanner, a check-in service that
+locks the event row in share mode, and walk-ins that take the same conditional counter
+update as online registration (see
+[registrations](registrations.md#on-site-check-in-and-walk-ins-built)).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with
@@ -282,7 +288,11 @@ cache key. A shared remote cache is a paid option (see decisions).
   through an `email_outbox` table with priority and deduplication, sent after the
   response or by the daily cron within the daily sending budget. See [email](email.md).
 - **Audit log**: sensitive actions write an append-only `audit_log` row in the same
-  transaction as the action.
+  transaction as the action (built for exports, manual check-ins, walk-ins and
+  check-in corrections, among others).
+- **One attendance per day** (built for manual check-in): a partial unique index on
+  `check_ins (registration_id, event_day_id) WHERE removed_at IS NULL`; concurrent
+  attempts insert with `ON CONFLICT DO NOTHING` and the loser gets the original row.
 
 ## Invariants
 

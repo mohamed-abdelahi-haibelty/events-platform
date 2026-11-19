@@ -36,17 +36,19 @@ type EventStatus = "draft" | "submitted" | "rejected" | "published" | "cancelled
 
 /**
  * Whether the list and the card offer "Cancel": a confirmed registration of an event
- * that is neither cancelled nor over. (Checked-in registrations join this rule when
- * attendance is recorded.)
+ * that is neither cancelled nor over, and not checked in on any day (`daysPresent`,
+ * when the caller knows it; the server refuses it anyway).
  */
 export function canCancelRegistration(input: {
   status: RegistrationStatus;
   eventStatus: EventStatus;
   endsAt: Date;
   now: Date;
+  daysPresent?: number;
 }): boolean {
   return (
     input.status === "confirmed" &&
+    (input.daysPresent ?? 0) === 0 &&
     input.eventStatus !== "cancelled" &&
     !hasEnded(input.endsAt, input.now)
   );

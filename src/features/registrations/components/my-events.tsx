@@ -135,6 +135,7 @@ async function MyEventItem({
     eventStatus: event.status,
     endsAt: event.endsAt,
     now,
+    daysPresent: item.daysPresent,
   });
   return (
     <li

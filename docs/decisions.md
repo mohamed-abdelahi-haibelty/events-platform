@@ -900,6 +900,23 @@ Choices that follow from the platform:
   and runs those journeys on Playwright's full Chromium build: its headless shell
   refuses the notification permission.
 
+## On-site check-in: soft removal, share lock, walk-ins without the online window (2026-11-19)
+
+- A mistaken check-in is removed softly (`removed_at`, `removed_by`) and the unique
+  "once per day" index is partial on live rows, so a corrected person can be validated
+  again while the history stays for the audit and reports.
+- A check-in locks the event row in share mode: check-ins of one event run in
+  parallel, while a cancellation (which now refuses a checked-in registration) or a
+  walk-in waits, so the two can never cross.
+- Walk-ins use the same conditional counter update as online registration but not the
+  online registration window (on site, registration has usually closed): a published
+  event with a place left. Full is final; the stories give no override.
+- The search is a server render driven by `?q=` (debounced) rather than a separate API,
+  reusing the registrant list's trigram index and keeping one projection.
+- Walk-ins get no card email: the email is optional and the person is already in.
+- Event days referenced by check-ins cannot be deleted (`ON DELETE RESTRICT`): changing
+  the dates of an event after check-ins started fails rather than losing attendance.
+
 ## Registrant exports: own xlsx writer, audit first, a row cap (2026-11-18)
 
 - Excel files are written by a small streamed writer (`lib/spreadsheet.ts`) on
