@@ -269,6 +269,16 @@ export const CARDS = {
   listLimit: 50,
 } as const;
 
+/** Card design constraints shared by the editor and renderers. */
+export const CARD_DESIGN = {
+  minimumContrast: 4.5,
+  qrMin: 128,
+  qrMax: 200,
+  logoMin: 32,
+  logoMax: 96,
+  customLineMax: 100,
+} as const;
+
 /** Telling registrants that an event was cancelled (one email each, low priority). */
 export const EVENT_CANCELLATION = {
   /** Emails queued by the cancelling request itself; the daily job queues the rest. */
