@@ -511,6 +511,17 @@
       "subject": "Nouvelle demande de carte pour {title}",
       "intro": "Un organisateur a envoyé un design de carte pour {title}. D’autres demandes du jour peuvent attendre dans la même liste.",
       "action": "Voir les demandes"
+    },
+    "reportReady": {
+      "subject": "Le rapport de « {title} » est prêt",
+      "label": "Rapport",
+      "preview": "« {title} » est terminé : les chiffres de participation sont disponibles.",
+      "title": "Votre rapport est prêt",
+      "intro": "« {title} » est terminé.",
+      "registered": "{count, plural, one {{count, number, integer} inscrit} other {{count, number, integer} inscrits}}",
+      "present": "{count, plural, one {{count, number, integer} présent} other {{count, number, integer} présents}} ({rate, number, percent})",
+      "action": "Voir le rapport",
+      "reason": "Vous recevez cet e-mail car vous organisez « {title} » sur {appName}."
     }
   },
   "auth": {
@@ -2094,7 +2105,9 @@
       "options": "Options",
       "checkIn": "Contrôle des présences",
       "checkInHint": "Validation manuelle et inscriptions sur place",
-      "optionsHint": "QR code, carte personnalisée, devis"
+      "optionsHint": "QR code, carte personnalisée, devis",
+      "report": "Rapport",
+      "reportHint": "Inscriptions, réponses, présence ; Excel ou PDF"
     }
   },
   "checkIn": {
@@ -2471,6 +2484,96 @@
       "templateName": "Visuel de l’organisateur",
       "file": "{width} × {height} px · {format} · {size} Mo",
       "briefLine": "#{first} · #{second} · {note}"
+    }
+  },
+  "report": {
+    "metaTitle": "Rapport de participation",
+    "title": "Rapport de participation",
+    "back": "Retour au tableau de bord",
+    "exportExcel": "Exporter (Excel)",
+    "savePdf": "Enregistrer en PDF",
+    "printFailed": "Le rapport n’a pas pu être préparé pour l’impression. Réessayez.",
+    "organizer": "Organisé par {name}",
+    "generatedAt": "Rapport du {date}",
+    "footer": "Rapport réalisé avec {appName}",
+    "showData": "Voir les données",
+    "registrations": {
+      "title": "Inscriptions",
+      "confirmed": "Inscrits",
+      "cancelled": "Annulations",
+      "online": "En ligne",
+      "walkIn": "Sur place",
+      "byDay": "Inscriptions par jour",
+      "chart": "Courbe des inscriptions par jour, du {from} au {to}",
+      "date": "Date",
+      "count": "Inscriptions",
+      "empty": "Aucune inscription pour le moment."
+    },
+    "breakdown": {
+      "title": "Répartition des réponses",
+      "empty": "Cet événement ne pose pas de question à choix.",
+      "option": "Réponse",
+      "count": "Nombre",
+      "share": "Part",
+      "respondents": "{count, plural, =0 {Aucune réponse} one {{count, number, integer} réponse} other {{count, number, integer} réponses}}",
+      "respondentsLabel": "Réponses",
+      "multiple": "Plusieurs choix possibles",
+      "archived": "question retirée",
+      "city": "Ville",
+      "otherCities": "Autres villes",
+      "notShared": "Non renseigné",
+      "age": "Âge le jour de l’événement",
+      "ageBands": {
+        "under18": "Moins de 18 ans",
+        "18to24": "18 à 24 ans",
+        "25to34": "25 à 34 ans",
+        "35to44": "35 à 44 ans",
+        "45to54": "45 à 54 ans",
+        "55to64": "55 à 64 ans",
+        "65plus": "65 ans et plus"
+      }
+    },
+    "attendance": {
+      "title": "Présence",
+      "present": "Présents",
+      "presentHint": "Personnes venues au moins une journée",
+      "rate": "Taux de présence",
+      "rateHint": "Présents sur inscrits confirmés",
+      "noRate": "—",
+      "duplicates": "Scans en double",
+      "duplicatesHint": "Signalés, jamais comptés comme présence",
+      "byDay": "Présence par jour",
+      "day": "Jour",
+      "dayLabel": "Jour {number} · {date}",
+      "total": "Total (personnes uniques)",
+      "byHour": "Affluence par heure",
+      "chart": "Histogramme des arrivées par heure, {date}",
+      "hour": "Heure",
+      "arrivals": "Arrivées",
+      "noArrivals": "Aucune arrivée enregistrée ce jour.",
+      "methods": "Mode de validation",
+      "methodQr": "Code QR",
+      "methodManual": "Validation manuelle",
+      "methodWalkIn": "Inscription sur place"
+    },
+    "locked": {
+      "badge": "Option payante",
+      "title": "Présence et affluence",
+      "body": "Avec l’option carte QR et scan, ce rapport ajoute les présents, le taux de présence, l’affluence par heure et les scans en double.",
+      "manual": "Les validations manuelles restent visibles, personne par personne, dans la liste des inscrits.",
+      "action": "Découvrir l’option"
+    },
+    "export": {
+      "summary": "Résumé",
+      "breakdown": "Répartition",
+      "attendanceByDay": "Présence par jour",
+      "attendanceByHour": "Présence par heure",
+      "event": "Événement",
+      "organizer": "Organisateur",
+      "dates": "Dates",
+      "generatedAt": "Rapport du",
+      "metric": "Indicateur",
+      "value": "Valeur"
     }
   }
 }

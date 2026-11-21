@@ -511,6 +511,17 @@
       "subject": "طلب بطاقة جديد لـ {title}",
       "intro": "أرسل منظّم تصميم بطاقة لـ {title}. قد تنتظر طلبات أخرى من اليوم في القائمة نفسها.",
       "action": "عرض الطلبات"
+    },
+    "reportReady": {
+      "subject": "تقرير «{title}» جاهز",
+      "label": "التقرير",
+      "preview": "انتهى «{title}»: أرقام المشاركة متاحة الآن.",
+      "title": "تقريرك جاهز",
+      "intro": "انتهى «{title}».",
+      "registered": "{count, plural, one {مسجّل واحد} two {مسجّلان} few {{count, number, integer} مسجّلين} many {{count, number, integer} مسجّلًا} other {{count, number, integer} مسجّل}}",
+      "present": "{count, plural, one {حاضر واحد} two {حاضران} few {{count, number, integer} حاضرين} many {{count, number, integer} حاضرًا} other {{count, number, integer} حاضر}} ({rate, number, percent})",
+      "action": "عرض التقرير",
+      "reason": "تصلك هذه الرسالة لأنك تنظّم «{title}» على {appName}."
     }
   },
   "auth": {
@@ -2094,7 +2105,9 @@
       "options": "الخيارات",
       "checkIn": "مراقبة الحضور",
       "checkInHint": "التحقق اليدوي والتسجيل في المكان",
-      "optionsHint": "رمز QR، بطاقة مخصصة، عروض الأسعار"
+      "optionsHint": "رمز QR، بطاقة مخصصة، عروض الأسعار",
+      "report": "التقرير",
+      "reportHint": "التسجيلات والإجابات والحضور؛ Excel أو PDF"
     }
   },
   "checkIn": {
@@ -2471,6 +2484,96 @@
       "templateName": "تصميم المنظّم",
       "file": "{width} × {height} بكسل · {format} · {size} ميغابايت",
       "briefLine": "#{first} · #{second} · {note}"
+    }
+  },
+  "report": {
+    "metaTitle": "تقرير المشاركة",
+    "title": "تقرير المشاركة",
+    "back": "العودة إلى لوحة التحكم",
+    "exportExcel": "تصدير (Excel)",
+    "savePdf": "حفظ بصيغة PDF",
+    "printFailed": "تعذّر تجهيز التقرير للطباعة. حاول مرة أخرى.",
+    "organizer": "تنظيم {name}",
+    "generatedAt": "تقرير بتاريخ {date}",
+    "footer": "تقرير أُعدّ باستخدام {appName}",
+    "showData": "عرض البيانات",
+    "registrations": {
+      "title": "التسجيلات",
+      "confirmed": "المسجّلون",
+      "cancelled": "الإلغاءات",
+      "online": "عبر الإنترنت",
+      "walkIn": "في عين المكان",
+      "byDay": "التسجيلات حسب اليوم",
+      "chart": "منحنى التسجيلات حسب اليوم، من {from} إلى {to}",
+      "date": "التاريخ",
+      "count": "التسجيلات",
+      "empty": "لا توجد تسجيلات حتى الآن."
+    },
+    "breakdown": {
+      "title": "توزيع الإجابات",
+      "empty": "لا يطرح هذا الحدث أي سؤال اختيار.",
+      "option": "الإجابة",
+      "count": "العدد",
+      "share": "النسبة",
+      "respondents": "{count, plural, =0 {لا توجد إجابات} one {إجابة واحدة} two {إجابتان} few {{count, number, integer} إجابات} many {{count, number, integer} إجابة} other {{count, number, integer} إجابة}}",
+      "respondentsLabel": "الإجابات",
+      "multiple": "يمكن اختيار أكثر من إجابة",
+      "archived": "سؤال محذوف",
+      "city": "المدينة",
+      "otherCities": "مدن أخرى",
+      "notShared": "غير محدد",
+      "age": "العمر يوم الحدث",
+      "ageBands": {
+        "under18": "أقل من 18 سنة",
+        "18to24": "من 18 إلى 24 سنة",
+        "25to34": "من 25 إلى 34 سنة",
+        "35to44": "من 35 إلى 44 سنة",
+        "45to54": "من 45 إلى 54 سنة",
+        "55to64": "من 55 إلى 64 سنة",
+        "65plus": "65 سنة فأكثر"
+      }
+    },
+    "attendance": {
+      "title": "الحضور",
+      "present": "الحاضرون",
+      "presentHint": "الأشخاص الذين حضروا يومًا واحدًا على الأقل",
+      "rate": "نسبة الحضور",
+      "rateHint": "الحاضرون من بين المسجّلين المؤكَّدين",
+      "noRate": "—",
+      "duplicates": "عمليات مسح مكررة",
+      "duplicatesHint": "مُبلَّغ عنها ولا تُحتسب حضورًا أبدًا",
+      "byDay": "الحضور حسب اليوم",
+      "day": "اليوم",
+      "dayLabel": "اليوم {number} · {date}",
+      "total": "المجموع (أشخاص دون تكرار)",
+      "byHour": "التوافد حسب الساعة",
+      "chart": "مخطط أعمدة للوافدين حسب الساعة، {date}",
+      "hour": "الساعة",
+      "arrivals": "الوافدون",
+      "noArrivals": "لم يُسجَّل أي وافد في هذا اليوم.",
+      "methods": "طريقة التحقق",
+      "methodQr": "رمز QR",
+      "methodManual": "تحقق يدوي",
+      "methodWalkIn": "تسجيل في عين المكان"
+    },
+    "locked": {
+      "badge": "خيار مدفوع",
+      "title": "الحضور والتوافد",
+      "body": "مع خيار بطاقة QR والمسح، يضيف هذا التقرير الحاضرين ونسبة الحضور والتوافد حسب الساعة وعمليات المسح المكررة.",
+      "manual": "تبقى عمليات التحقق اليدوي ظاهرة، شخصًا بشخص، في قائمة المسجّلين.",
+      "action": "اكتشف الخيار"
+    },
+    "export": {
+      "summary": "ملخص",
+      "breakdown": "التوزيع",
+      "attendanceByDay": "الحضور حسب اليوم",
+      "attendanceByHour": "الحضور حسب الساعة",
+      "event": "الحدث",
+      "organizer": "المنظِّم",
+      "dates": "التواريخ",
+      "generatedAt": "تقرير بتاريخ",
+      "metric": "المؤشر",
+      "value": "القيمة"
     }
   }
 }

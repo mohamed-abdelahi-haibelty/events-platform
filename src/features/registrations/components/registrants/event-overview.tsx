@@ -2,6 +2,7 @@ import { TZDate } from "@date-fns/tz";
 import { differenceInCalendarDays } from "date-fns";
 import {
   ArrowLeftIcon,
+  ChartColumnIcon,
   ChevronRightIcon,
   GlobeIcon,
   ListChecksIcon,
@@ -63,6 +64,14 @@ export async function EventOverview({ overview, locale }: Props) {
       hint: t("shortcuts.registrantsHint"),
       href: { pathname: "/organizer/events/[id]/registrants", params: { id: event.id } },
       tone: "sky",
+    },
+    {
+      key: "report",
+      icon: ChartColumnIcon,
+      title: t("shortcuts.report"),
+      hint: t("shortcuts.reportHint"),
+      href: { pathname: "/organizer/events/[id]/report", params: { id: event.id } },
+      tone: "default",
     },
     {
       key: "questions",

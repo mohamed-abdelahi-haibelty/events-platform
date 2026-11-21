@@ -1,0 +1,53 @@
+/*
+ * The report's print version (Save as PDF): A4, the workspace navigation hidden, a
+ * header with the event and the organizer, blocks kept whole across pages. Only the
+ * report page loads this file, so `@page` never applies to other pages.
+ */
+.rp-print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: white !important;
+  }
+
+  header:not(.rp-print-only),
+  nav,
+  [data-rp-screen-only],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .rp-print-only {
+    display: block;
+  }
+
+  .rp-block {
+    break-inside: avoid;
+  }
+
+  .rp-section {
+    break-before: auto;
+  }
+
+  .rp-section + .rp-section {
+    margin-top: 6mm;
+  }
+
+  .rp-print-footer {
+    margin-top: 8mm;
+    text-align: center;
+    font-size: 9pt;
+  }
+}

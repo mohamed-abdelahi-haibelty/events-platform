@@ -36,7 +36,7 @@ const entrySchema = z.strictObject({
       to: stateCode.optional(),
       reason: z.string().trim().min(1).max(ADMIN.reasonMaxLength).optional(),
       /** An export's file format and the filters it applied (codes, dates, ids only). */
-      format: z.enum(["csv", "xlsx"]).optional(),
+      format: z.enum(["csv", "xlsx", "pdf"]).optional(),
       filters: z
         .strictObject({
           status: stateCode.optional(),
