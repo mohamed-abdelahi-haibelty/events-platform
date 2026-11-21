@@ -2,6 +2,8 @@ import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 
 import { createTestDatabase } from "../helpers/db";
 import { createEvent, createOrganizer } from "../helpers/factories";
+import { cardTemplates } from "@/db/schema/card-templates";
+import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
 import { eventClaims } from "@/db/schema/claims";
 import { organizerDocuments } from "@/db/schema/organizers";
 import type { CloudinaryAsset } from "@/lib/cloudinary/admin";
@@ -56,6 +58,12 @@ test("deletes only unreferenced uploads older than 48 hours, per kind and type",
     evidenceFormat: "pdf",
     submittedBy: organizer.ownerUserId,
   });
+  await database.db.insert(cardTemplates).values({
+    kind: "custom",
+    organizerId: organizer.id,
+    name: "Custom",
+    config: { ...DEFAULT_CARD_DESIGN, artworkPublicId: "prod/card_artwork/kept" },
+  });
   const fake = cloud({
     "prod/event_cover": [
       [
@@ -72,6 +80,9 @@ test("deletes only unreferenced uploads older than 48 hours, per kind and type",
     "prod/organizer_logo": [
       [asset("prod/organizer_logo/used-logo", 90), asset("prod/organizer_logo/old", 90)],
     ],
+    "prod/card_artwork": [
+      [asset("prod/card_artwork/kept", 90), asset("prod/card_artwork/old", 90)],
+    ],
     "prod/private_document": [
       [
         asset("prod/private_document/kept", 900, "authenticated"),
@@ -86,10 +97,10 @@ test("deletes only unreferenced uploads older than 48 hours, per kind and type",
     [["prod/event_cover/abandoned"], "upload"],
     [["prod/event_cover/abandoned-2"], "upload"],
     [["prod/organizer_logo/old"], "upload"],
+    [["prod/card_artwork/old"], "upload"],
     [["prod/private_document/abandoned"], "authenticated"],
   ]);
-  expect(result).toEqual({ scanned: 12, deleted: 4 });
-  expect(fake.list.mock.calls.map(([folder]) => folder)).not.toContain("prod/card_artwork");
+  expect(result).toEqual({ scanned: 14, deleted: 5 });
 });
 
 test("reads a bounded number of pages per folder", async () => {

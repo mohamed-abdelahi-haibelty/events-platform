@@ -1,3 +1,5 @@
+import { eq } from "drizzle-orm";
+import { user } from "@/db/schema/auth";
 import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 
 import { createTestDatabase } from "../helpers/db";
@@ -86,6 +88,22 @@ test("a signed-in user gets a no-store signature bound to the kind's folder and 
   expect((await response.json()).params).toMatchObject({
     asset_folder: "prod/event_cover",
     upload_preset: "event_cover",
+  });
+});
+
+test("card artwork signatures require an administrator", async () => {
+  const email = "designer@example.test";
+  const headers = await sessionHeaders(email);
+  const artwork = { kind: "card_artwork", type: "image/png", size: 50_000 };
+  const refused = await sign(headers, artwork);
+  expect(refused.response.status).toBe(403);
+  expect(refused.sign).not.toHaveBeenCalled();
+  await database.db.update(user).set({ role: "admin" }).where(eq(user.email, email));
+  const allowed = await sign(headers, artwork);
+  expect(allowed.response.status).toBe(200);
+  expect((await allowed.response.json()).params).toMatchObject({
+    asset_folder: "prod/card_artwork",
+    upload_preset: "card_artwork",
   });
 });
 

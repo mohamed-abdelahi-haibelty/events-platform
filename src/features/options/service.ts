@@ -340,7 +340,11 @@ export async function cancelRequest(
 async function setOptionFlag(tx: Transaction, eventId: string, option: PaidOption, on: boolean) {
   await tx
     .update(events)
-    .set(option === "qr_scan" ? { qrEnabled: on } : { customCardEnabled: on })
+    .set(
+      option === "qr_scan"
+        ? { qrEnabled: on }
+        : { customCardEnabled: on, ...(!on ? { cardTemplateId: null } : {}) },
+    )
     .where(eq(events.id, eventId));
 }
 

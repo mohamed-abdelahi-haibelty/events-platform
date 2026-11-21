@@ -165,6 +165,7 @@ async function registerInTransaction(
       cardToken: generateCardToken(),
       qrNonce: generateQrNonce(),
       createdBy: userId,
+      createdAt: sql`clock_timestamp()`,
     })
     .returning({ id: registrations.id, cardToken: registrations.cardToken });
   if (!created) throw new Error("Registration insert returned nothing");

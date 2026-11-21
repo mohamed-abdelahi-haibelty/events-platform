@@ -2,10 +2,13 @@ import { createTranslator } from "next-intl";
 import { Column, Img, Link, Row, Section, Text } from "react-email";
 import { z } from "zod";
 
+import { cardDesignSchema } from "../../cards/design";
+import { deliveryUrl } from "../../cloudinary/url";
 import { EVENT_AUTHORING } from "../../config";
 import { getDirection } from "../../i18n/direction";
 import { getAppFormatter } from "../../i18n/format";
 import { formats } from "../../i18n/formats";
+import { DesignedEmailCard } from "./designed-email-card";
 import { defineTemplate } from "./define";
 import { type EmailChrome, EmailLayout, fontFor } from "./layout";
 import { CardReminderContent, EmailAction } from "./patterns";
@@ -23,6 +26,8 @@ const cardPayloadSchema = z.object({
   organizerName: z.string().trim().min(1).max(200).nullable(),
   organizerLogoUrl: httpUrl.nullable().default(null),
   startsAt: z.iso.datetime({ offset: true }),
+  endsAt: z.iso.datetime({ offset: true }).optional(),
+  design: cardDesignSchema.optional(),
   timeZone: z.string().min(1).max(64),
   venue: z.string().trim().min(1).max(400).nullable(),
   isOnline: z.boolean(),
@@ -204,6 +209,7 @@ function CardBlock({
                         display: "inline-block",
                         verticalAlign: "middle",
                         borderRadius: "11px",
+                        backgroundColor: emailTheme.organizerLogoSurface,
                       }}
                     />
                   ) : (
@@ -578,6 +584,11 @@ export const registrationCardTemplate = defineTemplate({
       qrAlt: card("qrLabel"),
     };
     const dir = getDirection(locale);
+    const ends = payload.endsAt
+      ? format.dateTime(new Date(payload.endsAt), "cardDate")
+      : text.date[1];
+    const dateRange =
+      text.date[1] === ends ? ends : card("design.dateRange", { starts: text.date[1], ends });
     return {
       subject: t("cardSubject", values),
       textLead: t("cardPreview", { ...values, date: text.date[1], time: text.time[1] }),
@@ -593,7 +604,28 @@ export const registrationCardTemplate = defineTemplate({
             title={t("cardTitle", { name: payload.firstName })}
             intro={t("cardIntro", values)}
           >
-            <CardBlock chrome={shared} payload={payload} text={text} />
+            {payload.design ? (
+              <DesignedEmailCard
+                chrome={shared}
+                design={payload.design}
+                artworkUrl={
+                  payload.design.artworkPublicId
+                    ? deliveryUrl("cover_page", payload.design.artworkPublicId)
+                    : null
+                }
+                organizerLogoUrl={payload.organizerLogoUrl}
+                organizerName={payload.organizerName}
+                qrImageUrl={payload.qrImageUrl}
+                qrAlt={text.qrAlt}
+                name={`${payload.firstName} ${payload.lastName}`}
+                title={payload.eventTitle}
+                dates={`${dateRange} · ${text.time[1]}`}
+                venue={text.venue[1]}
+                reference={`${text.referencePrefix} ${payload.reference}`}
+              />
+            ) : (
+              <CardBlock chrome={shared} payload={payload} text={text} />
+            )}
             <EmailAction href={payload.cardUrl}>{t("openCard")}</EmailAction>
             <EmailAction href={payload.calendarUrl} variant="secondary">
               {t("calendar")}

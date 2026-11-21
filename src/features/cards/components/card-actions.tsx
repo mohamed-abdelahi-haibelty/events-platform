@@ -46,15 +46,20 @@ function writeEco(eco: boolean) {
   }
 }
 
-/** A6 at 300 dpi, rendered in the browser from the card itself (nothing is stored). */
+/** Render the existing card, preserving the shape of an edited design. */
 async function downloadCardImage(name: string) {
   const node = document.querySelector<HTMLElement>("[data-testid='registration-card']");
   if (!node) throw new Error("Card not found");
   const { toPng } = await import("html-to-image");
+  const { offsetWidth, offsetHeight, dataset } = node;
+  const width = dataset.orientation === "landscape" ? CARD_IMAGE.height : CARD_IMAGE.width;
+  const height = dataset.orientation
+    ? Math.round((width * offsetHeight) / offsetWidth)
+    : CARD_IMAGE.height;
   const url = await toPng(node, {
     pixelRatio: 1,
-    canvasWidth: CARD_IMAGE.width,
-    canvasHeight: CARD_IMAGE.height,
+    canvasWidth: width,
+    canvasHeight: height,
     style: { filter: "none" },
     // A cover that cannot be read (CORS, offline) is left blank instead of failing.
     imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",

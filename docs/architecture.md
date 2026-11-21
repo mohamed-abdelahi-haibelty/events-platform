@@ -335,7 +335,7 @@ These must hold at all times. A change that breaks one is wrong, whatever else i
 
 ## Registration cards (Built)
 
-`features/cards` owns token-indexed private reads, the standard template and HTML/CSS
+`features/cards` owns token-indexed private reads, template resolution and the HTML/CSS
 card, account list and device sync. The token link is a capability: no account session
 is required, and only card content is shown. These routes are explicit exceptions to
 anonymous public-page caching and session authorization: they are private/noindex,
@@ -343,10 +343,15 @@ never shared-cache data. Admin template reads still require `requireAdmin`.
 
 The private card and account reads batch the current event-day lookup and join only
 live attendance. The only attendance field projected is the check-in timestamp.
-Saved pages and IndexedDB update through the existing card and account sync.
+Saved pages and IndexedDB update through card and account sync. A revision on
+each resolved design refreshes previously saved card HTML after edits, assignment or
+deactivation.
 
 `lib/qr/token.ts` verifies Ed25519 tokens with WebCrypto and a lazy audited noble
 fallback. `lib/qr/sign.ts` imports the environment private key on the server only.
 Payloads contain registration/event UUIDs and a nonce, never personal details.
 Migration `0015_card-templates` adds the template table and event foreign key. The
-idempotent deployment seed inserts the approved standard template. See [cards](cards.md).
+idempotent deployment seed inserts the approved standard template. Event review and
+resend records use additive migrations. Review, assignment and approval audit rows
+commit together with the organizer notification. The existing daily outbox job limits
+resend batches and shares the email budget. See [cards](cards.md).

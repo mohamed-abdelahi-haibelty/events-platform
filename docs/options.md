@@ -7,10 +7,10 @@ activates the option. There is no online payment anywhere in the product.
 | Option      | Code          | What activation does                                                               |
 | ----------- | ------------- | ---------------------------------------------------------------------------------- |
 | QR and scan | `qr_scan`     | Sets `events.qr_enabled`: enables signed QR cards, scan agents and online scanning |
-| Custom card | `custom_card` | Sets `events.custom_card_enabled`: unlocks the custom-card workflow (planned)      |
+| Custom card | `custom_card` | Sets `events.custom_card_enabled`: unlocks the custom-card workflow                |
 
 The custom card replaces the standard card only once an approved template is assigned to
-the event; activation alone does not change any card.
+the event. See [template workflow](cards.md#template-workflow).
 
 ## Status
 
@@ -20,7 +20,8 @@ the event; activation alone does not change any card.
 | Organizer page "Plan and options", admin queue and request page, invoice file    | Built   |
 | Emails `option-quote-sent`, `option-activated`; queue in the admin daily summary | Built   |
 | Scan agents and online QR scanning                                               | Built   |
-| Offline scanning, custom-card templates, and attendance reports                  | Planned |
+| Offline scanning and custom-card templates                                       | Built   |
+| Attendance reports                                                               | Planned |
 
 ## Flow and who may act
 
@@ -57,7 +58,7 @@ action, state and actor):
   forever. Both screens show it as the history; organizers see administrators as "the
   agency".
 - `events.qr_enabled`, `events.custom_card_enabled`: written only by activation and
-  deactivation.
+  deactivation. Deactivating the custom-card option also clears its assignment.
 
 ## Enforcement
 

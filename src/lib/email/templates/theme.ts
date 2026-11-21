@@ -14,6 +14,7 @@ export const emailTheme = {
   peach: "#ffc2a1",
   line: "#e4e4e7",
   onInk: "#d4d4d8",
+  organizerLogoSurface: "#767676",
   tileRadius: "24px",
   blockRadius: "18px",
   /** Web fonts are not loaded in email; these are the closest widely installed stacks. */
@@ -37,4 +38,5 @@ export const EMAIL_THEME_TOKENS = {
   peach: "--brand-peach",
   line: "--border",
   onInk: "--on-primary-muted",
+  organizerLogoSurface: "--organizer-logo-surface",
 } as const satisfies Partial<Record<keyof typeof emailTheme, string>>;

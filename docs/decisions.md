@@ -1,5 +1,17 @@
 # Decisions
 
+## Custom card review and delivery (2026-11-21)
+
+- Approved custom designs are immutable and scoped to their organizer. An event uses
+  one while the option is active and its assigned configuration validates. Drafts
+  freeze during review and each submission gets a fresh ID. Approval and assignment
+  share the transaction and event row lock used by option changes.
+- The artwork is public Cloudinary media and uses the existing fixed cover variants.
+  Opaque text surfaces and a fixed black-on-white QR preserve legibility over artwork.
+- A resend records one durable request per event and advances an outbox batch cursor
+  in the same transaction. The email links to the live card, so the link follows
+  later design or registration state changes. Routine sender limits still apply.
+
 ## Stable attendance and expiring scanner manifests (2026-11-21)
 
 - Manifest deltas use the database clock and registration or check-in modification

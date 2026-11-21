@@ -26,13 +26,16 @@ export function deliveryChain(name: NamedTransformation) {
 
 type Variant = { width: number; name: NamedTransformation };
 
+const COVER_VARIANTS = [
+  { width: 400, name: "cover_card" },
+  { width: 800, name: "cover_page" },
+  { width: 1200, name: "cover_wide" },
+] as const;
+
 /** Width-selectable variants per family, ascending. */
 export const VARIANT_FAMILIES = {
-  cover: [
-    { width: 400, name: "cover_card" },
-    { width: 800, name: "cover_page" },
-    { width: 1200, name: "cover_wide" },
-  ],
+  cover: COVER_VARIANTS,
+  artwork: COVER_VARIANTS,
   logo: [
     { width: 96, name: "logo_small" },
     { width: 256, name: "logo_card" },
@@ -41,7 +44,11 @@ export const VARIANT_FAMILIES = {
 export type VariantFamily = keyof typeof VARIANT_FAMILIES;
 
 /** Kind of upload each family displays. */
-export const FAMILY_KIND = { cover: "event_cover", logo: "organizer_logo" } as const;
+export const FAMILY_KIND = {
+  cover: "event_cover",
+  logo: "organizer_logo",
+  artwork: "card_artwork",
+} as const;
 
 /** `next.config.ts` image widths: the only widths next/image will ever request. */
 export const IMAGE_WIDTHS = {

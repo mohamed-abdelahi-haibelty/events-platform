@@ -281,6 +281,23 @@
     "older": "See earlier invitations"
   },
   "email": {
+    "updatedCard": {
+      "label": "Updated card",
+      "subject": "Your updated card for {event}",
+      "intro": "Your card for {event} has a new design. Open your card to see the update.",
+      "action": "Open my card",
+      "reason": "You’re receiving this email because you registered for this event."
+    },
+    "cardTemplate": {
+      "label": "Custom card",
+      "reason": "You’re receiving this email because you organize this event.",
+      "reviewSubject": "Review your card for {title}",
+      "reviewIntro": "Your custom card for {title} is ready for your review.",
+      "reviewAction": "Preview and review",
+      "approvedSubject": "Custom card approved for {title}",
+      "approvedIntro": "Your approved card now appears on registrant cards for {title}.",
+      "approvedAction": "View the design"
+    },
     "scanAgentInvited": {
       "label": "Scan invitation",
       "preview": "You’re invited to validate attendance for {title}.",
@@ -1526,6 +1543,7 @@
     }
   },
   "card": {
+    "design": { "dateRange": "{starts} to {ends}" },
     "label": "Registration card",
     "free": "Free entry",
     "paid": "Paid entry",
@@ -1628,15 +1646,16 @@
     },
     "printSheet": {
       "title": "Print the card",
-      "intro": "The card prints at real size (A6, 105 × 148 mm) on an A4 page, with crop marks.",
+      "intro": "The card prints at A6 size on an A4 page with crop marks.",
       "eco": "Save ink",
-      "ecoHint": "White background and black outline instead of the lime background.",
+      "ecoHint": "White background and black outline to save ink.",
       "action": "Print",
       "scale": "Print at 100 % · real size",
       "heading": "Registration card — {title}",
       "size": "105 × 148 mm (A6)",
       "personal": "Personal card: do not share or publish it.",
       "footerRef": "Ref. <ltr>{reference}</ltr> · printed on {date}",
+      "landscapeSize": "148 × 105 mm (A6)",
       "tips": {
         "cut": {
           "title": "Cut along the crop marks",
@@ -1666,26 +1685,26 @@
     }
   },
   "cardTemplates": {
+    "first": "First page",
+    "more": "More templates",
+    "resend": {
+      "title": "Notify registrants",
+      "help": "Send one email with a link to the updated card to current confirmed registrants.",
+      "send": "Send updated card email",
+      "queued": "The update has been queued for delivery."
+    },
     "title": "Card templates",
-    "intro": "The standard card serves every event. Custom templates come with the paid option.",
+    "intro": "Design custom cards for organizers with the paid option, or edit the shared standard card.",
     "list": "Templates",
-    "standardScope": "All events",
     "approved": "Approved",
     "draft": "Draft",
     "preview": "Preview (sample data)",
     "withQr": "With QR",
     "withoutQr": "Without QR",
     "fields": "Card fields",
-    "always": "Always",
-    "shown": "Shown",
-    "hidden": "Hidden",
     "field": {
       "qr": "QR code (when the option is on)",
-      "name": "Participant name",
-      "reference": "Reference",
-      "event": "Title, date, time and venue",
-      "organizerLogo": "Organizer logo",
-      "platformLogo": "HEC logo"
+      "organizerLogo": "Organizer logo"
     },
     "sample": {
       "firstName": "Sara",
@@ -1694,6 +1713,78 @@
       "type": "Stand-up",
       "venue": "Palais des congrès, Nouakchott",
       "organizer": "Comedy Pod"
+    },
+    "editor": {
+      "create": "New custom template",
+      "editTitle": "Edit {name}",
+      "back": "Back to templates",
+      "name": "Template name",
+      "organizer": "Organizer",
+      "noOrganizers": "No organizers have an active custom-card option.",
+      "orientation": "Orientation",
+      "colors": "Colors",
+      "color": {
+        "background": "Background",
+        "text": "Text",
+        "name": "Participant name",
+        "accent": "Accent"
+      },
+      "contrast": "Use a text and name color that contrasts with the background by at least 4.5 to 1.",
+      "artwork": "Background artwork",
+      "position": "Position",
+      "size": "Size",
+      "frame": "Frame",
+      "field": {
+        "name": "Participant name",
+        "title": "Event title",
+        "dates": "Dates and time",
+        "venue": "Venue",
+        "reference": "Reference",
+        "customLine": "Custom line"
+      },
+      "customText": "Custom line text",
+      "choices": {
+        "portrait": "Portrait",
+        "landscape": "Landscape",
+        "start": "Start",
+        "center": "Center",
+        "end": "End",
+        "top": "Top",
+        "details": "Details",
+        "bottom": "Bottom",
+        "hidden": "Hidden",
+        "plain": "Plain",
+        "accent": "Accent"
+      },
+      "language": {
+        "fr": "French",
+        "ar": "Arabic"
+      },
+      "saveDraft": "Save draft",
+      "saveStandard": "Save standard template",
+      "saved": "Template saved.",
+      "open": "Open",
+      "openTitle": "Open {name}"
+    },
+    "review": {
+      "title": "Custom card",
+      "back": "Back to paid options",
+      "eventPreview": "Preview with event details",
+      "sampleParticipant": "This preview uses a sample participant name and QR code.",
+      "waiting": "The agency is preparing your design.",
+      "pending": "Awaiting organizer approval",
+      "changesRequested": "Changes requested",
+      "live": "This design is live on registrant cards.",
+      "event": "Event",
+      "send": "Send saved draft for review",
+      "assign": "Assign approved design",
+      "assignment": "Assign to an event",
+      "noEvents": "There are no eligible events for this action.",
+      "approve": "Approve design",
+      "requestChanges": "Request changes",
+      "comment": "Describe the changes",
+      "submitChanges": "Send change request",
+      "cancel": "Back to approval"
     }
   },
   "myEvents": {

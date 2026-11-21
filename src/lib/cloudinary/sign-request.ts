@@ -15,7 +15,7 @@ const requestSchema = z.object({
 });
 
 type Deps = {
-  actor: Result<{ userId: string }>;
+  actor: Result<{ userId: string; role?: "user" | "admin" }>;
   consume: (userId: string) => Promise<{ allowed: boolean; retryAfter: number }>;
   sign: (kind: (typeof MEDIA_KINDS)[number]) => ReturnType<typeof signUpload>;
   message: (code: ExpectedErrorCode) => string;
@@ -38,6 +38,7 @@ export async function handleSignRequest(request: Request, deps: Deps): Promise<R
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return refuse("VALIDATION_FAILED");
   const { kind, type, size } = parsed.data;
+  if (kind === "card_artwork" && deps.actor.value.role !== "admin") return refuse("FORBIDDEN");
   if (!MEDIA_KIND_RULES[kind].mimeTypes.includes(type)) return refuse("FILE_TYPE_NOT_ALLOWED");
   if (size > MEDIA.maxUploadBytes) return refuse("FILE_TOO_LARGE");
   const limit = await deps.consume(deps.actor.value.userId);

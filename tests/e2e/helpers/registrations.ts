@@ -34,6 +34,9 @@ export async function seedRegistrationEvent({
   registered = 0,
   studentForum = false,
   qrEnabled = false,
+  customCardEnabled = false,
+  organizerName = ORGANIZER_NAME,
+  organizerLogoPublicId,
   startsInDays = 20,
 }: {
   title: string;
@@ -42,6 +45,9 @@ export async function seedRegistrationEvent({
   registered?: number;
   studentForum?: boolean;
   qrEnabled?: boolean;
+  customCardEnabled?: boolean;
+  organizerName?: string;
+  organizerLogoPublicId?: string;
   /** Negative for an event that is already over (a past card). */
   startsInDays?: number;
 }) {
@@ -65,7 +71,8 @@ export async function seedRegistrationEvent({
         .insert(organizers)
         .values({
           ownerUserId: owner.id,
-          name: ORGANIZER_NAME,
+          name: organizerName,
+          logoPublicId: organizerLogoPublicId ?? null,
           slug: `forum-des-etudes-${suffix}`,
           status: "approved",
           description: "Organisation fictive pour les tests d’inscription.",
@@ -89,6 +96,7 @@ export async function seedRegistrationEvent({
           registeredCount: registered,
           ctaMode: "register",
           qrEnabled,
+          customCardEnabled,
         })
         .returning({ id: events.id, slug: events.slug });
       if (!event) throw new Error("Event fixture was not inserted");

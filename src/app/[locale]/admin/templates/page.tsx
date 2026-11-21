@@ -1,142 +1,244 @@
-import { CheckIcon, LockIcon, XIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { z } from "zod";
+
+import { NextIntlClientProvider } from "next-intl";
 
 import { EmptyState } from "@/components/empty-state";
+import { MediaMessagesProvider } from "@/components/media/media-messages-provider";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
-import { RegistrationCard } from "@/features/cards/components/registration-card";
-import { STANDARD_CARD_TEMPLATE } from "@/features/cards/lib/template";
-import { type CardView, listCardTemplates } from "@/features/cards/queries";
-import { DEFAULT_TIME_ZONE } from "@/lib/config";
+import { AdminTemplateReview } from "@/features/cards/components/admin-template-review";
+import { TemplateEditor } from "@/features/cards/components/template-editor";
+import { TemplatePreview } from "@/features/cards/components/template-preview";
+import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
+import {
+  getAdminTemplate,
+  listCardTemplates,
+  listTemplateEvents,
+  listTemplateOrganizers,
+} from "@/features/cards/template-queries";
+import { templateSample } from "@/features/cards/template-samples";
+import type { Locale } from "@/lib/config";
+import { Link } from "@/lib/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("cardTemplates");
   return { title: t("title") };
 }
 
-/** A fixed sample date (20 November, 21:00) so the preview never depends on today. */
-const SAMPLE_STARTS_AT = new Date("2026-11-20T21:00:00Z");
+const searchSchema = z.object({
+  edit: z.uuid().optional(),
+  create: z.literal("1").optional(),
+  after: z.uuid().optional(),
+});
 
-/**
- * Card templates, read-only: the standard template, which fields it shows and a live
- * preview with sample data, with and without the QR option. Custom templates (with
- * their editing and approval) come with the paid card option.
- */
-export default async function AdminTemplatesPage() {
-  const result = await listCardTemplates();
+export default async function AdminTemplatesPage({
+  searchParams,
+}: PageProps<"/[locale]/admin/templates">) {
+  const search = searchSchema.safeParse(await searchParams);
+  if (!search.success) notFound();
+  const { create, edit, after } = search.data;
+  const t = await getTranslations("cardTemplates");
+  if (edit || create) {
+    const existing = edit ? await getAdminTemplate(edit) : null;
+    if (edit && !existing) notFound();
+    const locale = (await getLocale()) as Locale;
+    const pending = existing?.review?.status === "pending";
+    const locked = pending || (existing?.status === "approved" && existing.kind === "custom");
+    const eventOptions =
+      existing?.organizerId && !pending
+        ? listTemplateEvents(existing.organizerId, locale)
+        : Promise.resolve([]);
+    if (locked && existing) {
+      const [sample, events, messages] = await Promise.all([
+        templateSample(locale),
+        eventOptions,
+        getMessages(),
+      ]);
+      return (
+        <>
+          <Link className="inline-flex min-h-11 items-center underline" href="/admin/templates">
+            {t("editor.back")}
+          </Link>
+          <PageHeader title={existing.name} />
+          <p>{existing.organizerName}</p>
+          {pending ? (
+            <p role="status">{t("review.pending")}</p>
+          ) : (
+            <section className="grid gap-3 rounded-lg bg-card p-tile">
+              <h2 className="font-display text-h3 font-extrabold">{t("review.assignment")}</h2>
+              <NextIntlClientProvider
+                messages={{
+                  cardTemplates: messages.cardTemplates,
+                  boundary: messages.boundary,
+                  forms: messages.forms,
+                  validation: messages.validation,
+                }}
+              >
+                <AdminTemplateReview
+                  approved
+                  templateId={existing.id}
+                  events={events.filter((event) => event.templateId !== existing.id)}
+                />
+              </NextIntlClientProvider>
+            </section>
+          )}
+          {existing.config ? (
+            <section className="grid min-w-0 gap-3 rounded-lg bg-card p-tile">
+              <h2 className="font-display text-h3 font-extrabold">{t("preview")}</h2>
+              <TemplatePreview
+                card={{ ...sample, template: existing.config }}
+                withQr={t("withQr")}
+                withoutQr={t("withoutQr")}
+              />
+            </section>
+          ) : null}
+        </>
+      );
+    }
+    const [fr, ar, frMessages, arMessages, organizers] = await Promise.all([
+      templateSample("fr"),
+      templateSample("ar"),
+      getMessages({ locale: "fr" }),
+      getMessages({ locale: "ar" }),
+      create ? listTemplateOrganizers() : Promise.resolve(undefined),
+    ]);
+    const [messages, events] = await Promise.all([getMessages(), eventOptions]);
+    return (
+      <>
+        <Link className="inline-flex min-h-11 items-center underline" href="/admin/templates">
+          {t("editor.back")}
+        </Link>
+        <PageHeader
+          title={existing ? t("editor.editTitle", { name: existing.name }) : t("editor.create")}
+        />
+        {existing?.organizerName ? <p>{existing.organizerName}</p> : null}
+        {existing?.review?.status === "changes_requested" ? (
+          <div className="rounded-lg bg-muted p-tile">
+            <p className="font-bold">{t("review.changesRequested")}</p>
+            <p dir="auto" className="wrap-anywhere">
+              {existing.review.comment}
+            </p>
+          </div>
+        ) : null}
+        {organizers?.length === 0 ? <EmptyState message={t("editor.noOrganizers")} /> : null}
+        <MediaMessagesProvider extraMessages={{ cardTemplates: messages.cardTemplates }}>
+          <TemplateEditor
+            key={existing?.id ?? "create"}
+            id={existing?.id ?? null}
+            organizerId={existing?.organizerId ?? null}
+            name={existing?.name ?? ""}
+            initial={
+              existing?.config ??
+              (existing?.kind === "standard"
+                ? { ...DEFAULT_CARD_DESIGN, kind: "standard", showAgencyLogo: true }
+                : DEFAULT_CARD_DESIGN)
+            }
+            {...(organizers ? { organizers } : {})}
+            samples={{
+              fr: { card: fr, messages: { card: frMessages.card } },
+              ar: { card: ar, messages: { card: arMessages.card } },
+            }}
+          />
+        </MediaMessagesProvider>
+        {existing?.kind === "custom" ? (
+          <section className="grid gap-3 rounded-lg bg-card p-tile">
+            <h2 className="font-display text-h3 font-extrabold">{t("review.title")}</h2>
+            <NextIntlClientProvider
+              messages={{
+                cardTemplates: messages.cardTemplates,
+                boundary: messages.boundary,
+                forms: messages.forms,
+                validation: messages.validation,
+              }}
+            >
+              <AdminTemplateReview
+                approved={false}
+                templateId={existing.id}
+                events={events}
+                recentEvent={existing.review?.eventId}
+              />
+            </NextIntlClientProvider>
+          </section>
+        ) : null}
+      </>
+    );
+  }
+  const result = await listCardTemplates(after);
   if (!result.ok) {
     const tErrors = await getTranslations("errors");
     return <EmptyState message={tErrors(result.code)} />;
   }
-  const t = await getTranslations("cardTemplates");
-  const templates = result.value;
-  const standard = templates.find((template) => template.kind === "standard");
-  const config = standard?.config ?? STANDARD_CARD_TEMPLATE.config;
-  const sample: CardView = {
-    checkedInAt: null,
-    state: "valid",
-    qrToken: null,
-    firstName: t("sample.firstName"),
-    lastName: t("sample.lastName"),
-    reference: "3E4F-5A6B",
-    registeredAt: SAMPLE_STARTS_AT,
-    cancelledAt: null,
-    event: {
-      slug: "sample",
-      title: t("sample.title"),
-      typeName: t("sample.type"),
-      isFree: true,
-      priceText: null,
-      startsAt: SAMPLE_STARTS_AT,
-      endsAt: SAMPLE_STARTS_AT,
-      timeZone: DEFAULT_TIME_ZONE,
-      venue: t("sample.venue"),
-      isOnline: false,
-      coverPublicId: null,
-    },
-    organizer: { name: t("sample.organizer"), logoPublicId: null },
-    template: config,
-  };
-  const fields = [
-    { label: t("field.qr"), state: "always" },
-    { label: t("field.name"), state: "always" },
-    { label: t("field.reference"), state: "always" },
-    { label: t("field.event"), state: "always" },
-    { label: t("field.organizerLogo"), state: config.logoSlots.organizer ? "shown" : "hidden" },
-    { label: t("field.platformLogo"), state: config.logoSlots.platform ? "shown" : "hidden" },
-  ] as const;
-  const states = {
-    always: { icon: LockIcon, label: t("always") },
-    shown: { icon: CheckIcon, label: t("shown") },
-    hidden: { icon: XIcon, label: t("hidden") },
-  } as const;
-
+  const sample = await templateSample();
+  const { standard, templates, next } = result.value;
   return (
     <>
       <PageHeader title={t("title")} />
       <p className="text-small text-muted-foreground">{t("intro")}</p>
-      <div className="grid gap-gutter lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <div className="flex flex-col gap-gutter">
-          <section className="flex flex-col gap-3 rounded-lg bg-card p-tile">
-            <h2 className="font-display text-h3 font-extrabold">{t("list")}</h2>
-            <ul className="flex flex-col gap-2">
-              {templates.map((template) => (
-                <li
-                  key={template.id}
-                  className="flex items-center gap-3 rounded-md bg-muted p-3"
-                  data-template={template.kind}
+      <div className="grid items-start gap-gutter lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <section className="flex min-w-0 flex-col gap-3 rounded-lg bg-card p-tile">
+          <h2 className="font-display text-h3 font-extrabold">{t("list")}</h2>
+          <Link
+            className="inline-flex min-h-11 w-fit items-center font-bold underline"
+            href={{
+              pathname: "/admin/templates",
+              query: { create: "1" },
+            }}
+          >
+            {t("editor.create")}
+          </Link>
+          <ul className="flex flex-col gap-2">
+            {templates.map((template) => (
+              <li
+                key={template.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted p-3"
+                data-template={template.kind}
+              >
+                <span className="min-w-0 font-bold wrap-anywhere">{template.name}</span>
+                <StatusBadge
+                  status={template.status}
+                  label={template.status === "approved" ? t("approved") : t("draft")}
+                />
+                <Link
+                  className="inline-flex min-h-11 items-center underline"
+                  href={{ pathname: "/admin/templates", query: { edit: template.id } }}
+                  aria-label={t("editor.openTitle", { name: template.name })}
                 >
-                  <span aria-hidden className="size-10 shrink-0 rounded-sm bg-brand-lime" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-bold">{template.name}</span>
-                    {template.kind === "standard" ? (
-                      <span className="block text-small text-muted-foreground">
-                        {t("standardScope")}
-                      </span>
-                    ) : null}
-                  </span>
-                  <StatusBadge
-                    status={template.status === "approved" ? "approved" : "draft"}
-                    label={template.status === "approved" ? t("approved") : t("draft")}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="flex flex-col gap-3 rounded-lg bg-card p-tile">
-            <h2 className="font-display text-h3 font-extrabold">{t("fields")}</h2>
-            <dl className="flex flex-col gap-2.5">
-              {fields.map((field) => {
-                const { icon: Icon, label } = states[field.state];
-                return (
-                  <div key={field.label} className="flex items-center justify-between gap-3">
-                    <dt className="font-medium">{field.label}</dt>
-                    <dd className="flex items-center gap-1.5 text-small font-bold text-muted-foreground">
-                      <Icon aria-hidden className="size-4" />
-                      {label}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </section>
-        </div>
-        <section
-          className="flex flex-col gap-3 rounded-lg bg-card p-tile"
-          data-testid="template-preview"
-        >
+                  {t("editor.open")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {after || next ? (
+            <nav className="flex flex-wrap gap-3" aria-label={t("list")}>
+              {after ? (
+                <Link
+                  className="inline-flex min-h-11 items-center underline"
+                  href="/admin/templates"
+                >
+                  {t("first")}
+                </Link>
+              ) : null}
+              {next ? (
+                <Link
+                  className="inline-flex min-h-11 items-center underline"
+                  href={{ pathname: "/admin/templates", query: { after: next } }}
+                >
+                  {t("more")}
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+        </section>
+        <section className="flex min-w-0 flex-col gap-3 rounded-lg bg-card p-tile">
           <h2 className="font-display text-h3 font-extrabold">{t("preview")}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <figure className="flex flex-col gap-2">
-              <figcaption className="text-small font-bold">{t("withQr")}</figcaption>
-              <RegistrationCard card={{ ...sample, qrToken: "v1.sample.preview" }} />
-            </figure>
-            <figure className="flex flex-col gap-2">
-              <figcaption className="text-small font-bold">{t("withoutQr")}</figcaption>
-              <RegistrationCard card={{ ...sample, state: "no_qr" }} />
-            </figure>
-          </div>
+          <TemplatePreview
+            card={{ ...sample, template: standard }}
+            withQr={t("withQr")}
+            withoutQr={t("withoutQr")}
+          />
         </section>
       </div>
     </>

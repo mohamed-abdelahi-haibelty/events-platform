@@ -38,6 +38,7 @@ import { createWorkerReporter } from "./report";
 import { clickTarget, ownPageUrl, parsePushPayload } from "./push";
 import {
   canExplicitlyCache,
+  cardImageUrls,
   classifyRequest,
   isCacheablePageResponse,
   type RequestKind,
@@ -133,6 +134,24 @@ const staticAssets = new CacheFirst({
   ],
 });
 
+const cloudImages = new StaleWhileRevalidate({
+  cacheName: CACHE_NAMES.images,
+  plugins: [
+    // Images are requested without CORS; Cloudinary allows CORS, and a CORS
+    // response is stored at its real size (an opaque one counts as megabytes).
+    {
+      requestWillFetch: async ({ request }) =>
+        new Request(request.url, { mode: "cors", credentials: "omit" }),
+    },
+    { cacheWillUpdate: async ({ response }) => (response.status === 200 ? response : null) },
+    new ExpirationPlugin({
+      maxEntries: 120,
+      maxAgeSeconds: 30 * DAY,
+      purgeOnQuotaError: true,
+    }),
+  ],
+});
+
 const pages = new NetworkFirst({
   cacheName: CACHE_NAMES.pages,
   networkTimeoutSeconds: NAVIGATION_TIMEOUT_SECONDS,
@@ -179,23 +198,7 @@ const serwist = new Serwist({
     },
     {
       matcher: kind("image"),
-      handler: new StaleWhileRevalidate({
-        cacheName: CACHE_NAMES.images,
-        plugins: [
-          // Images are requested without CORS; Cloudinary allows CORS, and a CORS
-          // response is stored at its real size (an opaque one counts as megabytes).
-          {
-            requestWillFetch: async ({ request }) =>
-              new Request(request.url, { mode: "cors", credentials: "omit" }),
-          },
-          { cacheWillUpdate: async ({ response }) => (response.status === 200 ? response : null) },
-          new ExpirationPlugin({
-            maxEntries: 120,
-            maxAgeSeconds: 30 * DAY,
-            purgeOnQuotaError: true,
-          }),
-        ],
-      }),
+      handler: cloudImages,
     },
     { matcher: kind("public-page"), handler: pages },
     {
@@ -259,7 +262,11 @@ self.addEventListener("activate", (event) => {
 
 const ownPage = (value: string) => ownPageUrl(value, ORIGIN);
 
-async function handle(message: WorkerRequest, source: Client | null): Promise<WorkerReply | null> {
+async function handle(
+  message: WorkerRequest,
+  source: Client | null,
+  event: ExtendableMessageEvent,
+): Promise<WorkerReply | null> {
   switch (message.type) {
     case "SKIP_WAITING":
       await self.skipWaiting();
@@ -271,8 +278,24 @@ async function handle(message: WorkerRequest, source: Client | null): Promise<Wo
         if (!url || !canExplicitlyCache(new URL(url).pathname)) continue;
         const response = await fetch(url, { credentials: "same-origin" }).catch(() => null);
         if (response?.status === 200 && !response.redirected) {
+          const images = /\/(?:cards|carte)\/[^/]+$/.test(new URL(url).pathname)
+            ? cardImageUrls(await response.clone().text())
+            : [];
           await cache.put(url, response);
           cached += 1;
+          if (images.length) {
+            const imageCache = await caches.open(CACHE_NAMES.images);
+            await Promise.allSettled(
+              images.map(async (image) => {
+                if (!(await imageCache.match(image))) {
+                  await cloudImages.handle({
+                    event,
+                    request: new Request(image, { mode: "cors" }),
+                  });
+                }
+              }),
+            );
+          }
         }
       }
       return { type: "CACHE_URLS", cached };
@@ -304,7 +327,7 @@ self.addEventListener("message", (event) => {
   if (!message) return;
   const source = event.source instanceof Client ? event.source : null;
   event.waitUntil(
-    handle(message, source).then(
+    handle(message, source, event).then(
       (reply) => {
         if (reply) event.ports[0]?.postMessage(reply);
       },

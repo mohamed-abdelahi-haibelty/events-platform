@@ -1,3 +1,5 @@
+import { cardColorStyle } from "@/lib/cards/appearance";
+import type { CardColors } from "@/lib/cards/design";
 import { CalendarPlusIcon, QrCodeIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
@@ -113,11 +115,13 @@ async function MyEventItem({
   locale,
   now,
   checkedInAt,
+  cardColors,
 }: {
   item: MyRegistration;
   locale: Locale;
   now: Date;
   checkedInAt: Date | null;
+  cardColors: CardColors | null;
 }) {
   const t = await getTranslations("myEvents");
   const { event } = item;
@@ -194,6 +198,7 @@ async function MyEventItem({
         <a
           href={cardPath(locale, item.cardToken)}
           className={buttonVariants({ size: "md", className: "col-span-2 sm:col-span-1" })}
+          style={cardColorStyle(cardColors)}
         >
           <QrCodeIcon aria-hidden />
           {t("actions.card")}
@@ -228,7 +233,7 @@ async function MyEventItem({
 /** The registrations of one tab, one page at a time ("Show more" follows the cursor). */
 export async function MyEventsList({
   items,
-  checkedInTimes,
+  cardDetails,
   scope,
   nextCursor,
   isFirstPage,
@@ -236,7 +241,7 @@ export async function MyEventsList({
   now,
 }: {
   items: MyRegistration[];
-  checkedInTimes: ReadonlyMap<string, Date | null>;
+  cardDetails: ReadonlyMap<string, { checkedInAt: Date | null; cardColors: CardColors | null }>;
   scope: MyEventsScope;
   nextCursor: KeysetCursor | null;
   isFirstPage: boolean;
@@ -254,7 +259,8 @@ export async function MyEventsList({
             item={item}
             locale={locale}
             now={now}
-            checkedInAt={checkedInTimes.get(item.cardToken) ?? null}
+            checkedInAt={cardDetails.get(item.cardToken)?.checkedInAt ?? null}
+            cardColors={cardDetails.get(item.cardToken)?.cardColors ?? null}
           />
         ))}
       </ul>

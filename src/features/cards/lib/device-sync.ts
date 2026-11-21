@@ -1,7 +1,10 @@
 import type { OfflineCard } from "@/lib/pwa/idb";
 
 /** A card as the account lists it (ISO instants, so it crosses to the browser as is). */
-export type SyncedCard = Omit<OfflineCard, "savedAt" | "savedCheckedInAt"> & { endsAt: string };
+export type SyncedCard = Omit<
+  OfflineCard,
+  "savedAt" | "savedCheckedInAt" | "savedDesignRevision"
+> & { endsAt: string };
 
 export type CardSyncPlan = {
   /** Device entries to write (the account's current list, saved dates kept). */
@@ -34,9 +37,18 @@ export function planCardSync(
     const savedAt = existing?.savedAt ?? null;
     const savedCheckedInAt = existing?.savedCheckedInAt ?? null;
     const checkedInAt = entry.checkedInAt ?? null;
-    plan.keep.push({ ...entry, savedAt, savedCheckedInAt });
+    const savedDesignRevision = existing?.savedDesignRevision ?? null;
+    const designRevision = entry.designRevision ?? null;
+    plan.keep.push({
+      ...entry,
+      savedAt,
+      savedCheckedInAt,
+      ...(entry.designRevision !== undefined || existing?.savedDesignRevision !== undefined
+        ? { savedDesignRevision }
+        : {}),
+    });
     const needsSave = savedAt
-      ? savedCheckedInAt !== checkedInAt
+      ? savedCheckedInAt !== checkedInAt || savedDesignRevision !== designRevision
       : checkedInAt !== null || new Date(endsAt).getTime() >= now.getTime();
     if (needsSave) plan.save.push(entry.path);
   }

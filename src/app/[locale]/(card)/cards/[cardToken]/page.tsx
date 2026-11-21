@@ -183,6 +183,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                 title={event.title}
                 summary={[name, dateTime, venue].filter(Boolean).join(" · ")}
                 reference={card.reference}
+                landscape={"version" in card.template && card.template.orientation === "landscape"}
               >
                 <RegistrationCard card={card} priority />
               </CardPrintSheet>
@@ -217,6 +218,8 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                   startsAt: event.startsAt.toISOString(),
                   timeZone: event.timeZone,
                   checkedInAt: card.checkedInAt?.toISOString() ?? null,
+                  designRevision: card.designRevision,
+                  cardColors: card.cardColors,
                   status:
                     state === "cancelled" || state === "event_cancelled"
                       ? "cancelled"

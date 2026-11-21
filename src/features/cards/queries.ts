@@ -4,7 +4,6 @@ import type { Database, Transaction } from "@/db";
 
 import { and, asc, desc, eq, gte, isNull, lte, or, type SQL, sql } from "drizzle-orm";
 
-import { cardTemplates } from "@/db/schema/card-templates";
 import { checkIns } from "@/db/schema/checkins";
 import { eventDays, events, eventTranslations } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
@@ -14,7 +13,8 @@ import { resolveToday } from "@/features/checkin/lib/current-day";
 import { getTodayInEventTimezone } from "@/features/events/lib/days";
 import { cardTokenSchema } from "@/features/registrations/schemas";
 import { localizedName } from "@/features/taxonomy/lib/names";
-import { getSession, requireAdmin } from "@/lib/authz";
+import { getSession } from "@/lib/authz";
+import type { CardColors } from "@/lib/cards/design";
 import { deliveryUrl } from "@/lib/cloudinary/url";
 import { CARDS, EVENT_AUTHORING, type Locale } from "@/lib/config";
 import type { EmailPayload } from "@/lib/email/templates";
@@ -23,16 +23,23 @@ import { getPathname } from "@/lib/i18n/navigation";
 import { signRegistrationToken } from "@/lib/qr/sign";
 
 import { type CardState, cardState, registrationReference, showsQr } from "./lib/card-view";
-import { templateConfigOf } from "./lib/template";
+import type { CardTemplateConfig } from "./lib/template";
+
+import {
+  assignedTemplateJoin,
+  cardTemplateColumns,
+  cardTemplateData,
+  standardTemplateJoin,
+} from "./template-read";
 
 type Connection = Database | Transaction;
 
 export { cardTokenSchema };
 
-/** The event title in `locale`, else French, English, Arabic (one indexed subquery). */
-export function titleIn(locale: Locale): SQL<string> {
+/** The outer id stays qualified even in a single-table Drizzle projection. */
+export function titleIn(locale: Locale | SQL<string>): SQL<string> {
   return sql<string>`(select ${eventTranslations.title} from ${eventTranslations}
-    where ${eventTranslations.eventId} = ${events.id}
+    where ${eventTranslations.eventId} = ${events}.${sql.identifier(events.id.name)}
     order by case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end
     limit 1)`;
 }
@@ -83,7 +90,7 @@ export type CardView = {
     coverPublicId: string | null;
   };
   organizer: { name: string; logoPublicId: string | null } | null;
-  template: ReturnType<typeof templateConfigOf>;
+  template: CardTemplateConfig;
 };
 
 /**
@@ -101,7 +108,12 @@ export async function getCardByToken(
   return readCard(db, token, locale, now, true);
 }
 
-type CardRecord = CardView & { registrationId: string; ownerId: string | null };
+type CardRecord = CardView & {
+  registrationId: string;
+  ownerId: string | null;
+  designRevision: string | null;
+  cardColors: CardColors | null;
+};
 
 type CheckInCard = {
   id: string;
@@ -194,7 +206,6 @@ async function readCard(
       eventStatus: events.status,
       slug: events.slug,
       title: titleIn(locale),
-      qrEnabled: events.qrEnabled,
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       timeZone: events.timezone,
@@ -208,7 +219,7 @@ async function readCard(
       organizerLogo: organizers.logoPublicId,
       city: nameColumns(cities),
       type: nameColumns(eventTypes),
-      templateConfig: cardTemplates.config,
+      ...cardTemplateColumns,
     })
     .from(registrations)
     .innerJoin(events, eq(events.id, registrations.eventId))
@@ -218,14 +229,8 @@ async function readCard(
     )
     .leftJoin(cities, eq(cities.id, events.cityId))
     .leftJoin(eventTypes, eq(eventTypes.id, events.eventTypeId))
-    // The event's approved custom card, else the standard one.
-    .leftJoin(
-      cardTemplates,
-      or(
-        and(eq(cardTemplates.id, events.cardTemplateId), eq(cardTemplates.status, "approved")),
-        and(isNull(events.cardTemplateId), eq(cardTemplates.kind, "standard")),
-      ),
-    )
+    .leftJoin(standardTemplateJoin.table, standardTemplateJoin.on)
+    .leftJoin(assignedTemplateJoin.table, assignedTemplateJoin.on)
     .where(eq(registrations.cardToken, token))
     .limit(1);
   if (!row) return null;
@@ -268,7 +273,7 @@ async function readCard(
     organizer: organizerName
       ? { name: organizerName, logoPublicId: row.organizerLogo ?? null }
       : null,
-    template: templateConfigOf(row.templateConfig),
+    ...cardTemplateData(row),
   };
 }
 
@@ -281,6 +286,8 @@ export type OwnCard = {
   endsAt: Date;
   timeZone: string;
   checkedInAt: Date | null;
+  designRevision: string | null;
+  cardColors: CardColors | null;
 };
 
 /**
@@ -303,22 +310,30 @@ export async function listOwnCards(locale: Locale, now?: Date): Promise<OwnCard[
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       timeZone: events.timezone,
+      ...cardTemplateColumns,
     })
     .from(registrations)
     .innerJoin(events, eq(events.id, registrations.eventId))
+    .leftJoin(standardTemplateJoin.table, standardTemplateJoin.on)
+    .leftJoin(assignedTemplateJoin.table, assignedTemplateJoin.on)
     .where(eq(registrations.userId, actor.value.userId))
     .orderBy(desc(registrations.createdAt), desc(registrations.id))
     .limit(CARDS.listLimit);
   const times = await currentCheckIns(db, rows, now ?? new Date());
-  return rows.map((row) => ({
-    cardToken: row.cardToken,
-    status: row.status,
-    title: row.title,
-    startsAt: row.startsAt,
-    endsAt: row.endsAt,
-    timeZone: row.timeZone,
-    checkedInAt: times.get(row.id) ?? null,
-  }));
+  return rows.map((row) => {
+    const { designRevision, cardColors } = cardTemplateData(row);
+    return {
+      cardToken: row.cardToken,
+      status: row.status,
+      title: row.title,
+      startsAt: row.startsAt,
+      endsAt: row.endsAt,
+      timeZone: row.timeZone,
+      checkedInAt: times.get(row.id) ?? null,
+      designRevision,
+      cardColors,
+    };
+  });
 }
 
 /** The card page address, absolute (emails) or as a path (pages and the device). */
@@ -350,6 +365,12 @@ export async function getCardEmailPayload(
       ? deliveryUrl("logo_small", card.organizer.logoPublicId)
       : null,
     startsAt: card.event.startsAt.toISOString(),
+    ...("version" in card.template
+      ? {
+          endsAt: card.event.endsAt.toISOString(),
+          design: card.template,
+        }
+      : {}),
     timeZone: card.event.timeZone,
     venue: card.event.venue,
     isOnline: card.event.isOnline,
@@ -398,29 +419,4 @@ export async function getCardQrToken(token: string, now: Date = new Date()) {
     eventId: row.eventId,
     nonce: row.qrNonce,
   });
-}
-
-/**
- * Card templates for the administrator console (read-only until custom templates):
- * the standard one first. Admin only, uncached; at most 100 rows.
- */
-export async function listCardTemplates() {
-  const actor = await requireAdmin();
-  if (!actor.ok) return actor;
-  const { db } = await import("@/db");
-  const rows = await db
-    .select({
-      id: cardTemplates.id,
-      kind: cardTemplates.kind,
-      name: cardTemplates.name,
-      status: cardTemplates.status,
-      config: cardTemplates.config,
-    })
-    .from(cardTemplates)
-    .orderBy(cardTemplates.kind, cardTemplates.name, cardTemplates.id)
-    .limit(100);
-  return {
-    ok: true as const,
-    value: rows.map((row) => ({ ...row, config: templateConfigOf(row.config) })),
-  };
 }

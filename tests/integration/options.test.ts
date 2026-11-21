@@ -3,6 +3,8 @@ import type * as AuditModule from "@/lib/audit";
 import type * as SessionModule from "@/lib/authz/session";
 import { beforeEach, describe, expect, inject, test, vi } from "vitest";
 
+import { cardTemplates } from "@/db/schema/card-templates";
+import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
 import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
 import { events } from "@/db/schema/events";
@@ -487,7 +489,7 @@ describe("payment and activation", () => {
     expect(mails).toHaveLength(1);
   });
 
-  test("activating the custom card sets only its own flag", async () => {
+  test("the custom card toggles only its own flag and deactivation clears assignment", async () => {
     const requested = await service.requestOption(db, {
       eventId,
       option: "custom_card",
@@ -523,5 +525,37 @@ describe("payment and activation", () => {
       now: NOW,
     });
     expect(await flags()).toEqual({ qrEnabled: false, customCardEnabled: true });
+    const [event] = await db
+      .select({ organizerId: events.organizerId })
+      .from(events)
+      .where(eq(events.id, eventId))
+      .limit(1);
+    const [template] = await db
+      .insert(cardTemplates)
+      .values({
+        organizerId: event?.organizerId ?? null,
+        name: "Approved card",
+        kind: "custom",
+        status: "approved",
+        approvedBy: ownerId,
+        config: DEFAULT_CARD_DESIGN,
+      })
+      .returning({ id: cardTemplates.id });
+    if (!template) throw new Error("Missing assigned template fixture");
+    await db.update(events).set({ cardTemplateId: template.id }).where(eq(events.id, eventId));
+    const result = await service.deactivateOption(db, {
+      requestId,
+      reason: "Option retirée",
+      actor: admin(),
+      now: NOW,
+    });
+    expect(result).toMatchObject({ ok: true });
+    expect(await flags()).toEqual({ qrEnabled: false, customCardEnabled: false });
+    const [after] = await db
+      .select({ cardTemplateId: events.cardTemplateId })
+      .from(events)
+      .where(eq(events.id, eventId))
+      .limit(1);
+    expect(after?.cardTemplateId).toBeNull();
   });
 });

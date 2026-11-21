@@ -1,14 +1,40 @@
 import { z } from "zod";
 
-import type { CardTemplateConfig } from "@/db/schema/card-templates";
+import { cardDesignSchema, type CardDesign } from "@/lib/cards/design";
 
-export const cardTemplateConfigSchema = z.object({
+export { cardDesignSchema, cardFieldPositions, type CardDesign } from "@/lib/cards/design";
+
+const legacyConfigSchema = z.strictObject({
   layout: z.literal("standard"),
   palette: z.literal("citron"),
   logoSlots: z.object({ platform: z.boolean(), organizer: z.boolean() }),
-}) satisfies z.ZodType<CardTemplateConfig>;
+});
 
-/** The shared card every event uses unless it has an approved custom card. */
+export const cardTemplateConfigSchema = z.union([legacyConfigSchema, cardDesignSchema]);
+export type CardTemplateConfig = z.infer<typeof cardTemplateConfigSchema>;
+
+/** The default design for a new custom draft or for editing the original standard card. */
+export const DEFAULT_CARD_DESIGN = {
+  version: 1,
+  kind: "custom",
+  showAgencyLogo: false,
+  orientation: "portrait",
+  colors: { background: "FFFFFF", text: "18181B", name: "18181B", accent: "0F766E" },
+  artworkPublicId: null,
+  logo: { position: "start", size: 48 },
+  fields: {
+    name: "top",
+    title: "top",
+    dates: "details",
+    venue: "details",
+    reference: "bottom",
+    customLine: "hidden",
+  },
+  customLine: "",
+  qr: { position: "end", frame: "accent", size: 144, quietZone: 4 },
+} as const satisfies CardDesign;
+
+/** Kept for existing seed rows and cards without a valid stored standard design. */
 export const STANDARD_CARD_TEMPLATE = {
   name: "Standard",
   config: {
@@ -18,11 +44,31 @@ export const STANDARD_CARD_TEMPLATE = {
   },
 } as const satisfies { name: string; config: CardTemplateConfig };
 
-/**
- * A stored config, validated. A config this version cannot read falls back to the
- * standard card: a participant's card must always render.
- */
-export function templateConfigOf(value: unknown): CardTemplateConfig {
-  const parsed = cardTemplateConfigSchema.safeParse(value);
-  return parsed.success ? parsed.data : STANDARD_CARD_TEMPLATE.config;
+type CustomCandidate = {
+  customCardEnabled: boolean;
+  assigned: boolean;
+  sameOrganizer: boolean;
+  status: string | null;
+  config: unknown;
+};
+
+export function resolveCardTemplate(
+  standard: unknown,
+  custom: CustomCandidate | null,
+): CardTemplateConfig {
+  if (
+    custom?.customCardEnabled &&
+    custom.assigned &&
+    custom.sameOrganizer &&
+    custom.status === "approved"
+  ) {
+    const parsed = cardDesignSchema.safeParse(custom.config);
+    if (parsed.success && parsed.data.kind === "custom") return parsed.data;
+  }
+
+  const parsed = cardDesignSchema.safeParse(standard);
+  if (parsed.success && parsed.data.kind === "standard") return parsed.data;
+  // The original standard card always shows both logos. The legacy decoder is
+  // kept for rows authored before versioned designs.
+  return STANDARD_CARD_TEMPLATE.config;
 }

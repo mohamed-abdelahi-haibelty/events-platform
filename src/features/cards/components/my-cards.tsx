@@ -4,6 +4,7 @@ import { ChevronRightIcon, TicketIcon, WifiOffIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 
+import { cardColorStyle } from "@/lib/cards/appearance";
 import type { OfflineCard } from "@/lib/pwa/idb";
 
 import type { SyncedCard } from "../lib/device-sync";
@@ -12,7 +13,7 @@ import { CheckInStamp } from "@/components/check-in-stamp";
 
 type Shown = Pick<
   OfflineCard,
-  "cardToken" | "path" | "title" | "startsAt" | "timeZone" | "status" | "checkedInAt"
+  "cardToken" | "path" | "title" | "startsAt" | "timeZone" | "status" | "checkedInAt" | "cardColors"
 >;
 
 /**
@@ -64,7 +65,10 @@ export function MyCards({
               href={card.path}
               className="flex min-h-16 items-center gap-3 rounded-lg bg-card p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-lime">
+              <span
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-lime"
+                style={cardColorStyle(card.cardColors)}
+              >
                 <TicketIcon aria-hidden className="size-5" />
               </span>
               <span className="min-w-0 flex-1">

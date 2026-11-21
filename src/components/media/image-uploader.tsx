@@ -19,7 +19,7 @@ type State =
   | { status: "uploading"; progress: number }
   | { status: "error"; code: ErrorCode | "NETWORK"; file: File | null };
 
-const PREVIEW = { event_cover: "cover", organizer_logo: "logo", card_artwork: null } as const;
+const PREVIEW = { event_cover: "cover", organizer_logo: "logo", card_artwork: "artwork" } as const;
 
 type Props = {
   kind: ImageKind;

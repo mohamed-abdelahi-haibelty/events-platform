@@ -66,6 +66,8 @@ export default async function RegistrationsPage({
             timeZone: card.timeZone,
             status: card.status,
             checkedInAt: card.checkedInAt?.toISOString() ?? null,
+            designRevision: card.designRevision,
+            cardColors: card.cardColors,
           }))}
         >
           <div className="flex flex-col gap-gutter">
@@ -84,7 +86,17 @@ export default async function RegistrationsPage({
             ) : (
               <MyEventsList
                 items={data.items}
-                checkedInTimes={new Map(cards.map((card) => [card.cardToken, card.checkedInAt]))}
+                cardDetails={
+                  new Map(
+                    cards.map((card) => [
+                      card.cardToken,
+                      {
+                        checkedInAt: card.checkedInAt,
+                        cardColors: card.cardColors,
+                      },
+                    ]),
+                  )
+                }
                 scope={scope}
                 nextCursor={data.nextCursor}
                 isFirstPage={!cursor}

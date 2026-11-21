@@ -19,12 +19,14 @@ export async function CardPrintSheet({
   title,
   summary,
   reference,
+  landscape = false,
   children,
 }: {
   title: string;
   /** "Sara Al Harbi · Ven. 20 nov. 2026, 21:00 · Mukhraj 8, Riyad" */
   summary: string;
   reference: string;
+  landscape?: boolean;
   children: React.ReactNode;
 }) {
   const t = await getTranslations("cardPage.printSheet");
@@ -49,7 +51,11 @@ export async function CardPrintSheet({
         <p className="cp-heading">{t("heading", { title })}</p>
         <p className="cp-summary">{summary}</p>
       </div>
-      <div className="cp-marks" data-testid="card-print-area">
+      <div
+        className="cp-marks"
+        data-landscape={landscape ? "" : undefined}
+        data-testid="card-print-area"
+      >
         {children}
         {MARKS.map((corner) => (
           <span key={corner} className={`cp-mark cp-mark-${corner}`} aria-hidden />
@@ -57,7 +63,7 @@ export async function CardPrintSheet({
         <span className="cp-only cp-size" aria-hidden>
           <span>
             <ScissorsIcon />
-            <span dir="ltr">{t("size")}</span>
+            <span dir="ltr">{landscape ? t("landscapeSize") : t("size")}</span>
           </span>
         </span>
       </div>

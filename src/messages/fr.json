@@ -281,6 +281,23 @@
     "older": "Voir les invitations précédentes"
   },
   "email": {
+    "updatedCard": {
+      "label": "Carte mise à jour",
+      "subject": "Votre carte mise à jour pour {event}",
+      "intro": "Votre carte pour {event} a changé de modèle. Ouvrez votre carte pour voir la mise à jour.",
+      "action": "Ouvrir ma carte",
+      "reason": "Vous recevez cet e-mail car vous vous êtes inscrit à cet événement."
+    },
+    "cardTemplate": {
+      "label": "Carte personnalisée",
+      "reason": "Vous recevez cet e-mail car vous organisez cet événement.",
+      "reviewSubject": "Validez votre carte pour {title}",
+      "reviewIntro": "Votre carte personnalisée pour {title} attend votre validation.",
+      "reviewAction": "Voir et valider",
+      "approvedSubject": "Carte personnalisée approuvée pour {title}",
+      "approvedIntro": "Votre modèle approuvé est maintenant utilisé sur les cartes des participants à {title}.",
+      "approvedAction": "Voir le modèle"
+    },
     "scanAgentInvited": {
       "label": "Invitation à scanner",
       "preview": "Vous êtes invité à valider les entrées pour {title}.",
@@ -1526,6 +1543,7 @@
     }
   },
   "card": {
+    "design": { "dateRange": "{starts} au {ends}" },
     "label": "Carte d’inscription",
     "free": "Entrée gratuite",
     "paid": "Entrée payante",
@@ -1628,15 +1646,16 @@
     },
     "printSheet": {
       "title": "Imprimer la carte",
-      "intro": "La carte s’imprime à taille réelle (A6, 105 × 148 mm) sur une page A4, avec des traits de coupe.",
+      "intro": "La carte s’imprime au format A6 sur une page A4, avec des traits de coupe.",
       "eco": "Économiser l’encre",
-      "ecoHint": "Fond blanc et contour noir au lieu du fond citron.",
+      "ecoHint": "Fond blanc et contour noir pour économiser l’encre.",
       "action": "Imprimer",
       "scale": "Imprimez à 100 % · taille réelle",
       "heading": "Carte d’inscription — {title}",
       "size": "105 × 148 mm (A6)",
       "personal": "Carte personnelle : ne la partagez pas, ne la publiez pas.",
       "footerRef": "Réf. <ltr>{reference}</ltr> · imprimée le {date}",
+      "landscapeSize": "148 × 105 mm (A6)",
       "tips": {
         "cut": {
           "title": "Découpez sur les traits de coupe",
@@ -1666,26 +1685,26 @@
     }
   },
   "cardTemplates": {
+    "first": "Première page",
+    "more": "Plus de modèles",
+    "resend": {
+      "title": "Prévenir les personnes inscrites",
+      "help": "Envoyez un e-mail contenant le lien vers la carte mise à jour aux personnes dont l’inscription est actuellement confirmée.",
+      "send": "Envoyer l’e-mail de mise à jour",
+      "queued": "L’envoi de la mise à jour a été mis en file d’attente."
+    },
     "title": "Modèles de carte",
-    "intro": "La carte standard sert à tous les événements. Les modèles personnalisés arriveront avec l’option payante.",
+    "intro": "Créez des cartes personnalisées pour les organisateurs qui ont activé l’option, ou modifiez le modèle standard.",
     "list": "Modèles",
-    "standardScope": "Tous les événements",
     "approved": "Approuvé",
     "draft": "Brouillon",
     "preview": "Aperçu (données d’exemple)",
     "withQr": "Avec QR",
     "withoutQr": "Sans QR",
     "fields": "Champs de la carte",
-    "always": "Toujours",
-    "shown": "Affiché",
-    "hidden": "Masqué",
     "field": {
       "qr": "QR code (si l’option est active)",
-      "name": "Nom du participant",
-      "reference": "Référence",
-      "event": "Titre, date, heure et lieu",
-      "organizerLogo": "Logo de l’organisateur",
-      "platformLogo": "Logo HEC"
+      "organizerLogo": "Logo de l’organisateur"
     },
     "sample": {
       "firstName": "Sara",
@@ -1694,6 +1713,78 @@
       "type": "Stand-up",
       "venue": "Palais des congrès, Nouakchott",
       "organizer": "Comedy Pod"
+    },
+    "editor": {
+      "create": "Nouveau modèle personnalisé",
+      "editTitle": "Modifier {name}",
+      "back": "Retour aux modèles",
+      "name": "Nom du modèle",
+      "organizer": "Organisateur",
+      "noOrganizers": "Aucun organisateur n’a activé l’option de carte personnalisée.",
+      "orientation": "Orientation",
+      "colors": "Couleurs",
+      "color": {
+        "background": "Fond",
+        "text": "Texte",
+        "name": "Nom du participant",
+        "accent": "Accent"
+      },
+      "contrast": "Le nom et le texte doivent présenter un contraste d’au moins 4,5 pour 1 avec le fond.",
+      "artwork": "Image de fond",
+      "position": "Position",
+      "size": "Taille",
+      "frame": "Cadre",
+      "field": {
+        "name": "Nom du participant",
+        "title": "Titre de l’événement",
+        "dates": "Dates et heure",
+        "venue": "Lieu",
+        "reference": "Référence",
+        "customLine": "Ligne personnalisée"
+      },
+      "customText": "Texte de la ligne personnalisée",
+      "choices": {
+        "portrait": "Portrait",
+        "landscape": "Paysage",
+        "start": "Début",
+        "center": "Centre",
+        "end": "Fin",
+        "top": "Haut",
+        "details": "Détails",
+        "bottom": "Bas",
+        "hidden": "Masqué",
+        "plain": "Simple",
+        "accent": "Accent"
+      },
+      "language": {
+        "fr": "Français",
+        "ar": "Arabe"
+      },
+      "saveDraft": "Enregistrer le brouillon",
+      "saveStandard": "Enregistrer le modèle standard",
+      "saved": "Modèle enregistré.",
+      "open": "Ouvrir",
+      "openTitle": "Ouvrir {name}"
+    },
+    "review": {
+      "title": "Carte personnalisée",
+      "back": "Retour aux options payantes",
+      "eventPreview": "Aperçu avec les détails de l’événement",
+      "sampleParticipant": "Cet aperçu utilise un nom de participant et un code QR d’exemple.",
+      "waiting": "L’agence prépare votre modèle.",
+      "pending": "En attente de l’approbation de l’organisateur",
+      "changesRequested": "Modifications demandées",
+      "live": "Ce modèle est utilisé sur les cartes des participants.",
+      "event": "Événement",
+      "send": "Envoyer le brouillon enregistré pour validation",
+      "assign": "Attribuer le modèle approuvé",
+      "assignment": "Attribuer à un événement",
+      "noEvents": "Aucun événement n’est éligible à cette action.",
+      "approve": "Approuver le modèle",
+      "requestChanges": "Demander des modifications",
+      "comment": "Décrivez les modifications",
+      "submitChanges": "Envoyer la demande de modifications",
+      "cancel": "Retour à l’approbation"
     }
   },
   "myEvents": {
