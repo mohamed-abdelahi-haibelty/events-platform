@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { resolveToday } from "@/features/checkin/lib/current-day";
+import { type Ed25519Fallback, warmTokenVerifier } from "@/lib/qr/token";
 
 import { hydrateScanDays, scanOnDevice } from "../device-scan";
 import { ScannerAccessChanged } from "../device-store";
@@ -51,6 +52,7 @@ export function Scanner({
   manualContent,
   startInManual = false,
   offlineReader,
+  offlineVerifier,
 }: {
   eventId: string;
   accountId?: string;
@@ -61,6 +63,7 @@ export function Scanner({
   manualContent?: ReactNode;
   startInManual?: boolean;
   offlineReader?: PixelReader;
+  offlineVerifier?: Ed25519Fallback;
 }) {
   const t = useTranslations("scanner");
   const errors = useTranslations("errors");
@@ -109,15 +112,16 @@ export function Scanner({
   const debounce = useRef<ReturnType<typeof createScanDebounce> | null>(null);
   const audio = useRef<AudioContext | null>(null);
 
+  const publicKeys = manifest?.publicKeys;
   const canScan = !!(hydrated && manifest?.cursor && dayId && decoderReady);
   const useServerManual = online && !!manualContent && view !== null && device.problem !== "access";
   const showLocalMode = !online || !!offlineReader || (!!manualContent && !useServerManual);
   useScanLeaveWarning(pendingScans.length > 0, t("leavePending"), eventId);
 
   useEffect(() => {
-    if (!online || offlineReader || decoderReady) return;
+    if (!online || publicKeys === undefined || offlineReader || decoderReady) return;
     let active = true;
-    void warmDecoder().then(
+    void Promise.all([warmDecoder(), warmTokenVerifier(publicKeys)]).then(
       () => {
         if (active) setDecoderReady(true);
       },
@@ -128,7 +132,7 @@ export function Scanner({
     return () => {
       active = false;
     };
-  }, [online, offlineReader, decoderReady]);
+  }, [online, offlineReader, decoderReady, publicKeys]);
 
   useEffect(
     () => () => {
@@ -175,6 +179,7 @@ export function Scanner({
         eventId,
         dayId,
         publicKeys: manifest.publicKeys,
+        verifier: offlineVerifier,
         proof,
       });
       show(
@@ -211,6 +216,16 @@ export function Scanner({
   return (
     <div className="flex flex-col gap-3">
       <ScanDeviceStatus online={online} device={device} timeZone={timeZone} />
+      {online && offlineReader && (
+        <Button
+          type="button"
+          variant="secondary"
+          className="self-start"
+          onClick={() => window.location.reload()}
+        >
+          {t("retry")}
+        </Button>
+      )}
       {online && navigation}
       {showLocalMode && manifest?.cursor && (
         <nav aria-label={t("mode")} className="flex flex-wrap gap-2">

@@ -6,7 +6,11 @@ import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { authenticate } from "./helpers/auth";
 import { giveEventTo } from "./helpers/registrants";
-import { insertRegistration, seedRegistrationEvent } from "./helpers/registrations";
+import {
+  cancelRegistrationFixture,
+  insertRegistration,
+  seedRegistrationEvent,
+} from "./helpers/registrations";
 import { waitForWorker } from "./helpers/pwa";
 
 test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
@@ -241,6 +245,8 @@ test.describe("offline scanner shell", () => {
     await page.getByRole("button", { name: fr.scanner.cameraStart }).click();
     await expect(page.getByText(fr.scanner.aim, { exact: true })).toBeVisible();
 
+    const lateCard = await insertRegistration(event.id, { first: "Mariem", last: "Ba" });
+    const lateToken = await cardCode(page, lateCard);
     await context.setOffline(true);
     await expect(page.getByTestId("scan-connection")).toHaveText(fr.scanner.offline);
     const start = performance.now();
@@ -276,6 +282,10 @@ test.describe("offline scanner shell", () => {
     await expect(page.getByText(ar.scanner.aim, { exact: true })).toBeVisible();
     await showCode(page, token);
     await expect(page.getByRole("heading", { name: ar.scanner.alreadyUsed })).toBeVisible();
+    await page.getByRole("button", { name: ar.scanner.next }).click();
+    await showCode(page, lateToken);
+    await expect(page.getByRole("heading", { name: ar.scanner.validProvisional })).toBeVisible();
+    await cancelRegistrationFixture(lateCard);
 
     await page.getByRole("button", { name: ar.scanner.manualTab }).click();
     await page.getByRole("searchbox", { name: ar.scanner.manualName }).fill("Omar");
@@ -285,11 +295,18 @@ test.describe("offline scanner shell", () => {
       await page.screenshot({ path: info.outputPath("ar-offline-search.png"), fullPage: true });
     await page.getByRole("button", { name: ar.scanner.manualValidate }).click();
     await expect(page.getByRole("heading", { name: ar.scanner.valid })).toBeVisible();
-    expect(await scannerStoreCount(page, "queue")).toBe(2);
+    expect(await scannerStoreCount(page, "queue")).toBe(3);
 
     await context.setOffline(false);
     await expect(page.getByTestId("scan-connection")).toHaveText(ar.scanner.online);
-    await expect.poll(() => scannerStoreCount(page, "queue")).toBe(0);
+    await expect(page.getByTestId("scan-rejections")).toContainText(
+      ar.errors.REGISTRATION_CANCELLED,
+    );
+    await expect.poll(() => scannerStoreCount(page, "queue")).toBe(1);
+    await expect(page.getByTestId("scan-queue-count")).toHaveText(
+      "لا توجد عمليات مسح بانتظار المزامنة",
+    );
+    await fitsPhone(page);
     await page.goto(path);
     await expect(page.getByTestId("scan-present")).toHaveText("2");
     const manifest = await (await page.request.get(`/api/scan/${event.id}/manifest`)).json();
@@ -305,5 +322,11 @@ test.describe("offline scanner shell", () => {
         }),
       ]),
     );
+    await context.setOffline(true);
+    await page.clock.setFixedTime(Date.now() + 72 * 60 * 60 * 1000);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect.poll(() => scannerStoreCount(page, "manifest")).toBe(0);
+    await expect(page.getByRole("button", { name: fr.scanner.cameraStart })).toBeDisabled();
+    expect(await scannerStoreCount(page, "queue")).toBe(1);
   });
 });

@@ -1942,6 +1942,7 @@
     },
     "privacy": "Seules les données acceptées par les participants sont affichées. Chaque export est enregistré dans le journal.",
     "export": {
+      "duplicateScans": "Scans en double",
       "excel": "Exporter (Excel)",
       "csv": "CSV",
       "title": "Exporter la liste",
@@ -1960,6 +1961,7 @@
     }
   },
   "eventOverview": {
+    "duplicateScans": "{count, plural, one {# scan en double détecté} other {# scans en double détectés}}",
     "metaTitle": "Tableau de bord de l’événement",
     "subtitle": "Tableau de bord de l’événement",
     "back": "Retour à mes événements",

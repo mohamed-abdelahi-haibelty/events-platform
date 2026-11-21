@@ -66,7 +66,14 @@ export function SignInForm({
   });
   const verify = useActionForm({
     schema: verifyCodeSchema,
-    action: verifyCodeAction,
+    action: async (input, locale) => {
+      const result = await verifyCodeAction(input, locale);
+      if (result.ok) {
+        const { resetScannerSession } = await import("@/lib/pwa/offline-cache");
+        await resetScannerSession();
+      }
+      return result;
+    },
     onSuccess(data) {
       window.location.replace(data.destination);
     },

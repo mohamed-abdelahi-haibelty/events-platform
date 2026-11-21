@@ -37,6 +37,7 @@ import {
 import { createWorkerReporter } from "./report";
 import { clickTarget, ownPageUrl, parsePushPayload } from "./push";
 import {
+  canExplicitlyCache,
   classifyRequest,
   isCacheablePageResponse,
   type RequestKind,
@@ -117,6 +118,7 @@ const savedUserPage: SerwistPlugin = {
         }
       }
     }
+    if (area === "scan") return serwist.matchPrecache(offlinePageFor(request.url));
     return (
       (await caches.open(CACHE_NAMES.user).then((cache) => cache.match(request))) ??
       (await serwist.matchPrecache(offlinePageFor(request.url)))
@@ -266,7 +268,7 @@ async function handle(message: WorkerRequest, source: Client | null): Promise<Wo
       const cache = await caches.open(CACHE_NAMES.user);
       let cached = 0;
       for (const url of message.urls.map(ownPage)) {
-        if (!url) continue;
+        if (!url || !canExplicitlyCache(new URL(url).pathname)) continue;
         const response = await fetch(url, { credentials: "same-origin" }).catch(() => null);
         if (response?.status === 200 && !response.redirected) {
           await cache.put(url, response);

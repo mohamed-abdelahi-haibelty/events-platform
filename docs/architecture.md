@@ -14,8 +14,8 @@
 | Auth           | Better Auth 1.7.22 (Drizzle adapter)            | Email-code sign-in, sessions, roles, suspension                     | Built   |
 | Email          | Resend + React Email                            | Codes, cards, workflow notices and event reminders                  | Built   |
 | Media          | Cloudinary                                      | Event covers, logos, card artwork, private documents                | Built   |
-| PWA            | Serwist + Web App Manifest                      | Installability, offline cards and online scanner shell              | Built   |
-| Client storage | IndexedDB (`idb`)                               | Offline card list; scanner data and check-in queue planned          | Built   |
+| PWA            | Serwist + Web App Manifest                      | Installability, offline cards and scanner                           | Built   |
+| Client storage | IndexedDB (`idb`)                               | Offline cards, scanner manifests and check-in queues                | Built   |
 | Monitoring     | Sentry, PostHog                                 | Deferred error capture, private source maps, typed manual analytics | Built   |
 | Hosting        | Vercel Fluid compute                            | Git deploys of `main`, migrations in the build, smoke and rollback  | Built   |
 | Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                                  | Planned |
@@ -38,7 +38,7 @@ Vercel functions and the database run in the same region (default: Frankfurt,
 | `src/app/[locale]/(account)/`   | Signed-in participant area; never cached across users                                          |
 | `src/app/[locale]/organizer/`   | Organizer workspace                                                                            |
 | `src/app/[locale]/admin/`       | Administrator console                                                                          |
-| `src/app/[locale]/scan/`        | Online scanner workspace                                                                       |
+| `src/app/[locale]/scan/`        | QR and manual scanner workspace                                                                |
 | `src/app/[locale]/dev/`         | Development-only pages (design system, form, skeleton and error demos); 404 in production      |
 | `src/app/[locale]/[...rest]/`   | Unknown addresses: answers 404 with the translated not-found page                              |
 | `src/proxy.ts`                  | Locale negotiation only; never a security boundary, never a database call                      |
@@ -216,10 +216,11 @@ history `option_request_events`, a pure state machine per actor, and a service t
 changes status, the event flag (`qr_enabled` / `custom_card_enabled`), history and audit
 in one transaction under the event lock. `hasOption` is the single check for paid
 capabilities (see [paid options](options.md)).
-Online scanning lives in `src/features/scan`. An organizer manages per-event
-`event_staff` grants. The scanner validates signed registrations through the shared
-check-in service and gates the camera and manual tab with the live grant and QR flag.
-See [online scanning](scanning.md).
+QR scanning lives in `src/features/scan`. Organizers manage per-event `event_staff`
+grants. A private manifest and local queue let prepared devices validate signed codes
+and names offline. Sync keeps the earliest eligible check-in per registration and
+event day, and records conflicting attempts in `check_in_duplicates`.
+See [QR scanning](scanning.md).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with
@@ -252,7 +253,7 @@ cache key. A shared remote cache is a paid option (see decisions).
 6. Cloudflare never caches HTML, so Next.js tag invalidation stays the single source of
    cache truth.
 7. The service worker caches static assets, anonymous public pages, and explicitly
-   saved cards. It precaches a data-free reconnect shell for scanner navigation.
+   saved cards. It precaches a data-free scanner shell for event navigation.
    See [installable app](pwa.md).
 
 ## Storage model (planned)
@@ -280,7 +281,7 @@ cache key. A shared remote cache is a paid option (see decisions).
 - Organizers read registrant data only through queries that return the consented
   snapshot. Administrators have no bulk access to an organizer's registrants.
 
-## Key mechanisms (planned)
+## Key mechanisms
 
 - **Capacity-safe registration** (built): one transaction locks the event row, returns an
   existing confirmed registration unchanged, then takes a place with a conditional

@@ -66,12 +66,12 @@ export function openOfflineDb(): Promise<IDBPDatabase<OfflineSchema>> {
 }
 
 /** Erases private data without deleting the unsent scan queue. */
-export async function clearOfflineData(): Promise<void> {
+export async function clearOfflineData({ includeCards = true } = {}): Promise<void> {
   const db = await openOfflineDb();
   try {
     const tx = db.transaction(["cards", "manifest", "checkins_local", "meta"], "readwrite");
     await Promise.all([
-      tx.objectStore("cards").clear(),
+      ...(includeCards ? [tx.objectStore("cards").clear()] : []),
       tx.objectStore("manifest").clear(),
       tx.objectStore("checkins_local").clear(),
       tx.objectStore("meta").clear(),

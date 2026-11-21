@@ -48,14 +48,12 @@ async function wipeEvent(
   tx: IDBPTransaction<OfflineSchema, typeof wipeStores, "readwrite">,
   key: string,
 ) {
-  for (const name of ["manifest", "checkins_local"] as const) {
-    let cursor = await tx.objectStore(name).index("scope").openCursor(key);
-    while (cursor) {
-      await cursor.delete();
-      cursor = await cursor.continue();
-    }
-  }
-  await tx.objectStore("meta").delete(key);
+  const keys = IDBKeyRange.bound(`${key}/`, `${key}/\uffff`);
+  await Promise.all([
+    tx.objectStore("manifest").delete(keys),
+    tx.objectStore("checkins_local").delete(keys),
+    tx.objectStore("meta").delete(key),
+  ]);
 }
 
 export function expireScannerManifests(now = Date.now()) {
@@ -222,9 +220,9 @@ export function queueScan(
       attempts: 0,
       state: { kind: "pending" },
     };
-    await Promise.all([
-      meta.put({ key: DEVICE, kind: "device", id: deviceId }),
-      local.add({
+    try {
+      await tx.objectStore("queue").add(item);
+      await local.add({
         key,
         scope: scope.key,
         clientUuid: attempt.clientUuid,
@@ -232,10 +230,18 @@ export function queueScan(
         dayId: attempt.eventDayId,
         at: attempt.scannedAt,
         method: attempt.method,
-      }),
-      tx.objectStore("queue").add(item),
-      tx.done,
-    ]);
+      });
+      await meta.put({ key: DEVICE, kind: "device", id: deviceId });
+      await tx.done;
+    } catch (error) {
+      try {
+        tx.abort();
+      } catch {
+        // A failed IndexedDB request can already have aborted the transaction.
+      }
+      await tx.done.catch(() => undefined);
+      throw error;
+    }
     notifyScannerDataChange();
     return { outcome: "queued" as const };
   });

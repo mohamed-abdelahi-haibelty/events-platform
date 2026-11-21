@@ -114,14 +114,14 @@ apps.
 | Organizer event dashboard, live registrant list, audited Excel/CSV export     | Built   |
 | Manual check-in, walk-ins and per-day attendance (organizers)                 | Built   |
 | Paid options: request, quote, offline payment with invoice, activation        | Built   |
-| Scan agent invitations, revocation, online QR scanning and manual search      | Built   |
+| Scan agent grants, offline QR and manual check-in, sync and duplicate counts  | Built   |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |
 | Installable app, service worker caching, offline page and update prompt       | Built   |
-| Install sheet and guide, offline scanner                                      | Planned |
+| Install sheet and guide                                                       | Planned |
 | Everything else listed on this page                                           | Planned |
 
 Standard registration cards are **Built**: account and private-link access, offline
 viewing, signed QR when enabled, Arabic layout, email, image export and printing.
-Custom cards and offline scanner synchronization are **Planned**. See [cards](cards.md) and [online scanning](scanning.md).
+Custom cards are **Planned**. See [cards](cards.md) and [QR scanning](scanning.md).

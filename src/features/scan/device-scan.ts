@@ -1,6 +1,6 @@
 import { chooseCheckInDay } from "@/features/checkin/lib/current-day";
 import type { ManifestDay } from "@/lib/pwa/scanner-types";
-import { parsePublicKeys, verifyToken } from "@/lib/qr/token";
+import { type Ed25519Fallback, parsePublicKeys, verifyToken } from "@/lib/qr/token";
 
 import { queueScan, readScanFacts, type DeviceScope } from "./device-store";
 import { decideLocalScan, type LocalScanDecision } from "./lib/local-decision";
@@ -18,17 +18,21 @@ export async function scanOnDevice({
   eventId,
   dayId,
   publicKeys,
+  verifier,
   proof,
 }: {
   scope: DeviceScope;
   eventId: string;
   dayId: string;
   publicKeys: string;
+  verifier?: Ed25519Fallback | undefined;
   proof: { method: "qr"; token: string } | { method: "manual"; registrationId: string };
 }): Promise<{ decision: LocalScanDecision; clientUuid?: string }> {
   const scannedAt = new Date();
   const verified =
-    proof.method === "qr" ? await verifyToken(proof.token, parsePublicKeys(publicKeys)) : null;
+    proof.method === "qr"
+      ? await verifyToken(proof.token, parsePublicKeys(publicKeys), verifier)
+      : null;
   if (verified && !verified.ok) return { decision: { outcome: "invalid", code: "QR_INVALID" } };
   if (verified && verified.payload.eventId !== eventId)
     return { decision: { outcome: "invalid", code: "QR_WRONG_EVENT" } };

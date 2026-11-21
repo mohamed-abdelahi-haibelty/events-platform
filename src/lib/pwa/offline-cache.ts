@@ -36,3 +36,19 @@ export async function clearUserOfflineData(timeoutMs = 3_000): Promise<void> {
   // Sign-out remains available if device storage or the worker stalls.
   await Promise.race([cleared, new Promise((resolve) => setTimeout(resolve, timeoutMs))]);
 }
+
+/** A new session must not inherit the previous scanner identity on a shared device. */
+export async function resetScannerSession(timeoutMs = 3_000): Promise<void> {
+  if (!("indexedDB" in globalThis)) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      clearOfflineData({ includeCards: false }).catch(() => undefined),
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

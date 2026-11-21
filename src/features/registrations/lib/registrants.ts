@@ -170,6 +170,7 @@ export type RegistrantRow = {
   consentPolicyVersion: string | null;
   /** Live check-ins, one per event day present, in day order. */
   checkIns: { dayDate: string; at: Date; method: CheckInMethod }[];
+  duplicateScans?: number;
 };
 
 /** Words a cell needs, from the catalogue of the reader's language. */

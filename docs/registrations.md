@@ -290,6 +290,10 @@ has been published.
 - **Analytics**: `registrants_viewed` and `registrants_exported` (format and a row-count
   bucket only).
 
+QR-enabled events and events with recorded scan duplicates include a per-registrant
+duplicate count in both export formats. The event overview shows the total. See
+[QR scanning](scanning.md).
+
 ## On-site check-in and walk-ins (Built)
 
 Code: `src/features/checkin` (`lib/`, `service.ts`, `walk-in.ts`, `queries.ts`,
@@ -390,7 +394,7 @@ from the event dashboard. Free for every organizer. Appointed agents use the sam
 
 ## For later work
 
-- The [online scanner](scanning.md) shares the day and decision rules and the check-in
+- The [scanner](scanning.md) shares the day and decision rules and the check-in
   service. Offline validation and synchronization are planned.
 - The card page does not yet hide "Cancel" for a checked-in registration (the server
   refuses it); the card’s checked-in state is planned.

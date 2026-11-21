@@ -869,6 +869,20 @@ describe("offline scanner sync", () => {
     expect(replay.manifest.registrations).toMatchObject([
       { id: registration.id, used: [{ dayId, method: "manual" }] },
     ]);
+
+    const { getEventOverview } = await import("@/features/registrations/registrants");
+    const { GET: exportReport } =
+      await import("@/app/api/organizer/events/[id]/registrants/export/route");
+    await expect(getEventOverview(eventId, "fr")).resolves.toMatchObject({ duplicateScans: 1 });
+    const report = await exportReport(
+      new Request(
+        `http://localhost/api/organizer/events/${eventId}/registrants/export?format=csv&locale=fr`,
+      ),
+      { params: Promise.resolve({ id: eventId }) },
+    );
+    const [header, row] = (await report.text()).trim().split("\r\n");
+    expect(header).toMatch(/,\[export\.duplicateScans\]$/);
+    expect(row).toMatch(/,1$/);
   });
 
   test("returns per-item failures and saves the rest of a mixed batch once", async () => {
@@ -897,6 +911,54 @@ describe("offline scanner sync", () => {
     expect(
       await db.select().from(auditLog).where(eq(auditLog.action, "check_in.manual")),
     ).toHaveLength(1);
+  });
+
+  test("a late queue sync records the scan without delivering an expired manifest", async () => {
+    const registration = await register();
+    const attempt = offlineAttempt(registration.id);
+    vi.setSystemTime(new Date("2026-11-25T10:00:00Z"));
+    const { GET } = await import("@/app/api/scan/[eventId]/manifest/route");
+    const request = new Request(`http://localhost/api/scan/${eventId}/manifest`);
+    expect((await GET(request, context())).status).toBe(403);
+    const response = await (await send([attempt])).json();
+    expect(response.manifest.registrations).toEqual([]);
+    expect(response.results).toEqual([{ clientUuid: attempt.clientUuid, outcome: "synced" }]);
+    expect(await db.select().from(checkIns)).toHaveLength(1);
+  });
+
+  test("two authorized agents syncing in parallel keep one attendance and one duplicate", async () => {
+    const { inviteScanAgent } = await import("@/features/scan/staff");
+    const agents = await Promise.all([
+      createUser(db, { emailVerified: true }),
+      createUser(db, { emailVerified: true }),
+    ]);
+    for (const agent of agents)
+      expect(
+        (await inviteScanAgent(db, { eventId, actor, email: agent.email, locale: "fr" })).ok,
+      ).toBe(true);
+    const registration = await register();
+    const [first, second] = [
+      offlineAttempt(registration.id),
+      { ...offlineAttempt(registration.id), deviceId: v7() },
+    ];
+    const { syncScans } = await import("@/features/scan/sync");
+    await Promise.all(
+      agents.map((agent, index) =>
+        syncScans(db, {
+          eventId,
+          actor: { userId: agent.id, role: "user", scanAgent: true },
+          cursor: null,
+          attempts: [index === 0 ? first : second],
+          receivedAt: NOW,
+          publicKeys: "",
+        }),
+      ),
+    );
+    const { checkInDuplicates } = await import("@/db/schema/checkins");
+    expect(await db.select().from(checkIns)).toMatchObject([{ clientUuid: first.clientUuid }]);
+    expect(await db.select().from(checkInDuplicates)).toMatchObject([
+      { clientUuid: second.clientUuid },
+    ]);
   });
 
   test("denies both endpoints to a revoked agent", async () => {

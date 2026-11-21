@@ -1,10 +1,10 @@
 "use client";
 
+import { verifyAsync } from "@noble/ed25519";
 import jsQR from "jsqr";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
-import { Button } from "@/components/ui/button";
 import { SCAN_EVENT_PATH } from "@/lib/pwa/scanner-route";
 
 import { ScanReconnect } from "./scan-reconnect";
@@ -26,21 +26,12 @@ export function OfflineScannerShell() {
   const dayId = url.searchParams.get("day");
 
   return (
-    <>
-      <Button
-        type="button"
-        variant="secondary"
-        className="self-start"
-        onClick={() => window.location.reload()}
-      >
-        {t("retry")}
-      </Button>
-      <Scanner
-        eventId={eventId}
-        {...(dayId ? { dayId } : {})}
-        startInManual={url.searchParams.get("tab") === "manual"}
-        offlineReader={jsQR}
-      />
-    </>
+    <Scanner
+      eventId={eventId}
+      {...(dayId ? { dayId } : {})}
+      startInManual={url.searchParams.get("tab") === "manual"}
+      offlineReader={jsQR}
+      offlineVerifier={verifyAsync}
+    />
   );
 }

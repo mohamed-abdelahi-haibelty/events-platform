@@ -83,3 +83,9 @@ export function isCacheablePageResponse(response: ResponseFacts): boolean {
     !response.headers.has(SESSION_HEADER)
   );
 }
+
+/** Scanner documents and API results stay out of every Cache Storage cache. */
+export function canExplicitlyCache(pathname: string) {
+  const [, first = "", area] = pathname.split("/");
+  return first !== "api" && !(LOCALES.some((locale) => locale === first) && area === "scan");
+}

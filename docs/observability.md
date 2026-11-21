@@ -22,7 +22,8 @@ routes become `unknown`. Add future routes to the existing internationalised rou
 
 Expected error codes, navigation control flow and browser-extension noise are dropped.
 Browser network noise is ignored. Unexpected errors are sampled at 100%; traces are
-disabled (0%, within the 5% ceiling), as are replay, logs and breadcrumbs. The browser
+disabled (0%, within the 5% ceiling), as are replay and logs. The only retained
+breadcrumbs carry the scanner sync batch size. The browser
 explicitly enables Sentry's event-filter integration so the configured noise lists
 apply before message redaction. User-info
 collection is explicitly disabled so the SDK instructs ingestion never to infer IPs.

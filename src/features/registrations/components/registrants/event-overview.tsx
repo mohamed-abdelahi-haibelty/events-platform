@@ -41,7 +41,7 @@ type Shortcut = {
 /** The event's dashboard: key numbers, then shortcuts to what an organizer does next. */
 export async function EventOverview({ overview, locale }: Props) {
   const t = await getTranslations("eventOverview");
-  const { event, summary, now } = overview;
+  const { event, summary, duplicateScans, now } = overview;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
   const editor = { pathname: "/organizer/events/[id]" as const, params: { id: event.id } };
   const daysLeft = differenceInCalendarDays(
@@ -166,6 +166,11 @@ export async function EventOverview({ overview, locale }: Props) {
           ) : null}
         </Card>
       </section>
+      {duplicateScans > 0 && (
+        <p className="rounded-md bg-warning px-4 py-3 text-small text-warning-foreground">
+          {t("duplicateScans", { count: duplicateScans })}
+        </p>
+      )}
       <section aria-labelledby="shortcuts" className="flex flex-col gap-2.5">
         <h2 id="shortcuts" className="font-display text-h2">
           {t("shortcuts.title")}

@@ -14,12 +14,14 @@ import {
 export class ScannerNetworkError extends Error {}
 
 async function scannerRequest<T>(scope: DeviceScope, path: string, init?: RequestInit) {
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), SCAN_SYNC.requestTimeoutMs);
   try {
     const response = await fetch(path, {
       ...init,
       cache: "no-store",
       credentials: "same-origin",
-      signal: AbortSignal.timeout(SCAN_SYNC.requestTimeoutMs),
+      signal: abort.signal,
       headers: { ...init?.headers, "X-Scanner-Account": scope.accountId },
     });
     if (response.status === 403) throw new ScannerAccessChanged();
@@ -28,6 +30,8 @@ async function scannerRequest<T>(scope: DeviceScope, path: string, init?: Reques
   } catch (error) {
     if (error instanceof ScannerAccessChanged) throw error;
     throw new ScannerNetworkError();
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

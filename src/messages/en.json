@@ -1942,6 +1942,7 @@
     },
     "privacy": "Only the data participants agreed to share is shown. Every export is recorded in the log.",
     "export": {
+      "duplicateScans": "Duplicate scans",
       "excel": "Export (Excel)",
       "csv": "CSV",
       "title": "Export the list",
@@ -1960,6 +1961,7 @@
     }
   },
   "eventOverview": {
+    "duplicateScans": "{count, plural, one {# duplicate scan detected} other {# duplicate scans detected}}",
     "metaTitle": "Event dashboard",
     "subtitle": "Event dashboard",
     "back": "Back to my events",

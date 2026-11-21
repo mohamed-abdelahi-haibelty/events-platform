@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { SESSION_HEADER } from "@/lib/pwa/protocol";
 import {
+  canExplicitlyCache,
   classifyRequest,
   isCacheablePageResponse,
   routerNavigationPage,
@@ -173,4 +174,11 @@ describe("routerNavigationPage", () => {
     expect(data("/fr/evenements", {})).toBeNull();
     expect(routerNavigationPage(navigate("/fr/evenements"), ORIGIN)).toBeNull();
   });
+});
+
+it("refuses explicit offline caching for scanner documents and API responses", () => {
+  expect(canExplicitlyCache("/fr/scan")).toBe(false);
+  expect(canExplicitlyCache("/ar/scan/event-id")).toBe(false);
+  expect(canExplicitlyCache("/api/scan/event-id/manifest")).toBe(false);
+  expect(canExplicitlyCache("/fr/carte/card-token")).toBe(true);
 });
