@@ -9,7 +9,9 @@ import { EmptyState } from "@/components/empty-state";
 import { MediaMessagesProvider } from "@/components/media/media-messages-provider";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
+import { listArtworkSubmissions } from "@/features/cards/artwork-queries";
 import { AdminTemplateReview } from "@/features/cards/components/admin-template-review";
+import { CreateTemplateFromArtwork } from "@/features/cards/components/create-template-from-artwork";
 import { TemplateEditor } from "@/features/cards/components/template-editor";
 import { TemplatePreview } from "@/features/cards/components/template-preview";
 import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
@@ -200,12 +202,99 @@ export default async function AdminTemplatesPage({
     const tErrors = await getTranslations("errors");
     return <EmptyState message={tErrors(result.code)} />;
   }
-  const sample = await templateSample();
+  const locale = (await getLocale()) as Locale;
+  const [sample, requests, messages] = await Promise.all([
+    templateSample(),
+    listArtworkSubmissions(locale),
+    getMessages(),
+  ]);
+  const tArtwork = await getTranslations("cardArtwork");
   const { standard, templates, next } = result.value;
+  const warnings = { no_bleed: tArtwork("file.noBleed") };
   return (
     <>
       <PageHeader title={t("title")} />
       <p className="text-small text-muted-foreground">{t("intro")}</p>
+      <section
+        className="flex min-w-0 flex-col gap-3 rounded-lg bg-card p-tile"
+        aria-labelledby="artwork-requests"
+        data-testid="artwork-requests"
+      >
+        <h2 id="artwork-requests" className="font-display text-h3 font-extrabold">
+          {tArtwork("admin.title")}
+        </h2>
+        {requests.length === 0 ? (
+          <p className="text-small text-muted-foreground">{tArtwork("admin.empty")}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {requests.map((request) => (
+              <li
+                key={request.id}
+                className="grid gap-1 rounded-md bg-muted p-3"
+                data-kind={request.kind}
+              >
+                <p className="font-bold wrap-anywhere">
+                  {request.eventTitle} · <bdi>{request.organizerName}</bdi>
+                </p>
+                <p className="text-small">
+                  {request.kind === "artwork" ? tArtwork("admin.artwork") : tArtwork("admin.brief")}
+                  {" · "}
+                  {request.status === "submitted"
+                    ? tArtwork("admin.submitted")
+                    : tArtwork("admin.inProgress")}
+                </p>
+                {request.kind === "artwork" && request.config ? (
+                  <>
+                    <p className="text-small">
+                      {tArtwork("admin.file", {
+                        width: String(request.width),
+                        height: String(request.height),
+                        format: request.format ?? "",
+                        size: ((request.bytes ?? 0) / 1048576).toFixed(1),
+                      })}
+                    </p>
+                    <p className="text-small">
+                      {request.check?.warnings.length
+                        ? request.check.warnings
+                            .map((warning) => warnings[warning as keyof typeof warnings] ?? warning)
+                            .join(" · ")
+                        : tArtwork("admin.checksPassed")}
+                    </p>
+                  </>
+                ) : null}
+                {request.brief ? (
+                  <p className="text-small wrap-anywhere" dir="auto">
+                    {tArtwork("admin.briefLine", {
+                      first: request.brief.colors[0],
+                      second: request.brief.colors[1],
+                      note: request.brief.note || "—",
+                    })}
+                  </p>
+                ) : null}
+                {request.templateId ? (
+                  <Link
+                    className="inline-flex min-h-11 w-fit items-center underline"
+                    href={{ pathname: "/admin/templates", query: { edit: request.templateId } }}
+                  >
+                    {tArtwork("admin.openTemplate")}
+                  </Link>
+                ) : request.kind === "artwork" ? (
+                  <NextIntlClientProvider
+                    messages={{
+                      cardArtwork: messages.cardArtwork,
+                      boundary: messages.boundary,
+                      forms: messages.forms,
+                      validation: messages.validation,
+                    }}
+                  >
+                    <CreateTemplateFromArtwork submissionId={request.id} />
+                  </NextIntlClientProvider>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <div className="grid items-start gap-gutter lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <section className="flex min-w-0 flex-col gap-3 rounded-lg bg-card p-tile">
           <h2 className="font-display text-h3 font-extrabold">{t("list")}</h2>
