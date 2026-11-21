@@ -34,7 +34,7 @@ type Shortcut = {
   icon: LucideIcon;
   title: string;
   hint: string;
-  href: React.ComponentProps<typeof Link>["href"] | null;
+  href: React.ComponentProps<typeof Link>["href"];
   tone: "sky" | "peach" | "default";
 };
 
@@ -88,8 +88,8 @@ export async function EventOverview({ overview, locale }: Props) {
       key: "options",
       icon: SparklesIcon,
       title: t("shortcuts.options"),
-      hint: t("shortcuts.soon"),
-      href: null,
+      hint: t("shortcuts.optionsHint"),
+      href: { pathname: "/organizer/events/[id]/options", params: { id: event.id } },
       tone: "default",
     },
     {
@@ -187,22 +187,16 @@ export async function EventOverview({ overview, locale }: Props) {
             );
             return (
               <li key={key}>
-                {href ? (
-                  <Link
-                    href={href}
-                    className={cn(
-                      tile,
-                      "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    )}
-                  >
-                    {body}
-                    <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
-                  </Link>
-                ) : (
-                  <div aria-disabled className={cn(tile, "text-muted-foreground")}>
-                    {body}
-                  </div>
-                )}
+                <Link
+                  href={href}
+                  className={cn(
+                    tile,
+                    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  )}
+                >
+                  {body}
+                  <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
+                </Link>
               </li>
             );
           })}

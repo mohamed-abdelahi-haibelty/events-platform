@@ -170,6 +170,25 @@ export const EVENT_AUTHORING = {
   listPageSize: 20,
 } as const;
 
+/** Paid options (QR code and scanning, custom card): quotes, payments, activation. */
+export const OPTIONS = {
+  /** Currencies an administrator can quote in; the first is the default. */
+  currencies: ["MRU", "EUR", "USD"] as const,
+  /** Largest quote, in minor units (20 million in major units; an integer column). */
+  maxQuoteMinorUnits: 2_000_000_000,
+  /** Organizer's note with a request (expected attendance, dates). */
+  requestNoteMaxLength: 1000,
+  /** Administrator's note with a quote. */
+  quoteNoteMaxLength: 1000,
+  /** Payment method as typed by the administrator ("virement", "espèces"). */
+  paymentMethodMaxLength: 120,
+  invoiceNumberMaxLength: 60,
+  /** Requests per page of the administrator's queue (keyset pagination). */
+  queuePageSize: 25,
+  /** History entries shown with a request. */
+  historyLimit: 50,
+} as const;
+
 /** The organizer's registrant list and its exports. */
 export const REGISTRANTS = {
   /** Rows per page of the list (keyset pagination). */

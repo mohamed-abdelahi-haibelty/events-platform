@@ -1,0 +1,128 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  date,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+import { createdAt, id, updatedAt } from "./_shared";
+import { user } from "./auth";
+import { events } from "./events";
+
+// Same lists as features/options/lib/status.ts (a unit test keeps them equal).
+export const paidOption = pgEnum("paid_option", ["qr_scan", "custom_card"]);
+export const optionRequestStatus = pgEnum("option_request_status", [
+  "requested",
+  "quoted",
+  "accepted",
+  "paid",
+  "active",
+  "declined",
+  "cancelled",
+  "deactivated",
+]);
+export const optionActorRole = pgEnum("option_actor_role", ["organizer", "admin"]);
+
+/**
+ * An organizer's request for one paid option on one event, from the request to the
+ * activation. Payment happens offline: an administrator records the quote, then the
+ * payment with the invoice number issued by the agency, then activates. At most one
+ * open request per event and option; a closed one (declined, cancelled, deactivated)
+ * stays as history and a new request can follow it.
+ */
+export const optionRequests = pgTable(
+  "option_requests",
+  {
+    id: id(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "restrict" }),
+    option: paidOption("option").notNull(),
+    status: optionRequestStatus("status").notNull().default("requested"),
+    /** The organizer's note: expected attendance, dates. */
+    requestNote: text("request_note"),
+    /** Minor units (two decimals), with an ISO 4217 code. */
+    quoteAmount: integer("quote_amount"),
+    quoteCurrency: text("quote_currency"),
+    /** Last day the quote can be accepted (agency time zone); null: no limit. */
+    quoteValidUntil: date("quote_valid_until", { mode: "string" }),
+    quoteNote: text("quote_note"),
+    quotedAt: timestamp("quoted_at", { withTimezone: true }),
+    paymentDate: date("payment_date", { mode: "string" }),
+    paymentMethod: text("payment_method"),
+    invoiceNumber: text("invoice_number"),
+    /** Optional invoice file: an authenticated Cloudinary asset (private document). */
+    invoicePublicId: text("invoice_public_id").unique(),
+    invoiceFormat: text("invoice_format"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    activatedAt: timestamp("activated_at", { withTimezone: true }),
+    /** When it was declined, cancelled or deactivated, and why. */
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    closingReason: text("closing_reason"),
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    /** The administrator who took the latest step. */
+    handledBy: text("handled_by").references(() => user.id, { onDelete: "restrict" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("option_requests_open_unique")
+      .on(t.eventId, t.option)
+      .where(sql`${t.status} in ('requested', 'quoted', 'accepted', 'paid', 'active')`),
+    index("option_requests_event_idx").on(t.eventId, t.createdAt),
+    index("option_requests_status_created_idx").on(t.status, t.createdAt, t.id),
+    index("option_requests_requested_by_idx").on(t.requestedBy),
+    index("option_requests_handled_by_idx").on(t.handledBy),
+    check(
+      "option_requests_quote_check",
+      sql`(${t.quoteAmount} is null) = (${t.quoteCurrency} is null) and (${t.quoteAmount} is null or ${t.quoteAmount} > 0) and (${t.quoteCurrency} is null or ${t.quoteCurrency} ~ '^[A-Z]{3}$')`,
+    ),
+    check(
+      "option_requests_quoted_check",
+      sql`${t.status} not in ('quoted', 'accepted', 'paid', 'active') or ${t.quoteAmount} is not null`,
+    ),
+    // No payment without the agency's invoice number.
+    check(
+      "option_requests_payment_check",
+      sql`${t.status} not in ('paid', 'active', 'deactivated') or (${t.invoiceNumber} is not null and btrim(${t.invoiceNumber}) <> '' and ${t.paymentDate} is not null)`,
+    ),
+    check(
+      "option_requests_invoice_file_check",
+      sql`(${t.invoicePublicId} is null) = (${t.invoiceFormat} is null)`,
+    ),
+  ],
+);
+
+/** Every status change of a request, kept forever: the history shown to both sides. */
+export const optionRequestEvents = pgTable(
+  "option_request_events",
+  {
+    id: id(),
+    optionRequestId: uuid("option_request_id")
+      .notNull()
+      .references(() => optionRequests.id, { onDelete: "restrict" }),
+    /** Null for the request itself. */
+    fromStatus: optionRequestStatus("from_status"),
+    toStatus: optionRequestStatus("to_status").notNull(),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    actorRole: optionActorRole("actor_role").notNull(),
+    /** A reason (cancellation, deactivation) or the organizer's request note. */
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("option_request_events_request_idx").on(t.optionRequestId, t.createdAt),
+    index("option_request_events_actor_idx").on(t.actorId),
+  ],
+);

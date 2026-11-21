@@ -1,0 +1,200 @@
+import "server-only";
+
+import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { z } from "zod";
+
+import { user } from "@/db/schema/auth";
+import { events, eventTranslations } from "@/db/schema/events";
+import { optionRequestEvents, optionRequests } from "@/db/schema/options";
+import { organizers } from "@/db/schema/organizers";
+import { requireAdmin, requireEventAccess } from "@/lib/authz";
+import { OPTIONS, type Locale } from "@/lib/config";
+import { AppError } from "@/lib/errors/app-error";
+import type { KeysetCursor } from "@/lib/keyset-cursor";
+
+import { PAID_OPTIONS, type OptionStatus } from "./lib/status";
+
+/** The event title in `locale`, else its content language, else any. */
+function titleIn(locale: Locale) {
+  return sql<string>`(select ${eventTranslations.title} from ${eventTranslations}
+    where ${eventTranslations.eventId} = ${events.id}
+    order by case when ${eventTranslations.locale} = ${locale} then 0
+      when ${eventTranslations.locale} = ${events.contentLocale} then 1 else 2 end
+    limit 1)`;
+}
+
+const requestColumns = {
+  id: optionRequests.id,
+  option: optionRequests.option,
+  status: optionRequests.status,
+  requestNote: optionRequests.requestNote,
+  quoteAmount: optionRequests.quoteAmount,
+  quoteCurrency: optionRequests.quoteCurrency,
+  quoteValidUntil: optionRequests.quoteValidUntil,
+  quoteNote: optionRequests.quoteNote,
+  quotedAt: optionRequests.quotedAt,
+  paymentDate: optionRequests.paymentDate,
+  paymentMethod: optionRequests.paymentMethod,
+  invoiceNumber: optionRequests.invoiceNumber,
+  hasInvoiceFile: sql<boolean>`${optionRequests.invoicePublicId} is not null`,
+  activatedAt: optionRequests.activatedAt,
+  closingReason: optionRequests.closingReason,
+  createdAt: optionRequests.createdAt,
+};
+
+async function historyOf(requestIds: string[]) {
+  if (requestIds.length === 0) return [];
+  const { db } = await import("@/db");
+  return db
+    .select({
+      id: optionRequestEvents.id,
+      requestId: optionRequestEvents.optionRequestId,
+      from: optionRequestEvents.fromStatus,
+      to: optionRequestEvents.toStatus,
+      actorRole: optionRequestEvents.actorRole,
+      actorName: user.name,
+      note: optionRequestEvents.note,
+      at: optionRequestEvents.createdAt,
+    })
+    .from(optionRequestEvents)
+    .innerJoin(user, eq(user.id, optionRequestEvents.actorId))
+    .where(inArray(optionRequestEvents.optionRequestId, requestIds))
+    .orderBy(desc(optionRequestEvents.createdAt), desc(optionRequestEvents.id))
+    .limit(OPTIONS.historyLimit);
+}
+export type OptionHistoryEntry = Awaited<ReturnType<typeof historyOf>>[number];
+
+/**
+ * The organizer's plan and options page: the event, and for each option its latest
+ * request (or none) with every earlier request's history. Authorized on every call:
+ * `manage` access to an event that belongs to an organizer. Uncached.
+ */
+export async function getEventOptions(eventId: string, locale: Locale) {
+  if (!z.uuid().safeParse(eventId).success) return null;
+  const access = await requireEventAccess(eventId, "manage");
+  if (!access.ok || access.value.organizerId === null) return null;
+  const now = new Date();
+  const { db } = await import("@/db");
+  const [event] = await db
+    .select({
+      id: events.id,
+      title: titleIn(locale),
+      status: events.status,
+      qrEnabled: events.qrEnabled,
+      customCardEnabled: events.customCardEnabled,
+    })
+    .from(events)
+    .where(eq(events.id, eventId))
+    .limit(1);
+  if (!event) return null;
+  const requests = await db
+    .select(requestColumns)
+    .from(optionRequests)
+    .where(eq(optionRequests.eventId, eventId))
+    .orderBy(desc(optionRequests.createdAt), desc(optionRequests.id))
+    .limit(OPTIONS.historyLimit);
+  const history = await historyOf(requests.map((request) => request.id));
+  const options = PAID_OPTIONS.map((option) => ({
+    option,
+    request: requests.find((request) => request.option === option) ?? null,
+    history: history.filter((entry) =>
+      requests.some((request) => request.id === entry.requestId && request.option === option),
+    ),
+  }));
+  return { event, options, now };
+}
+export type EventOptions = NonNullable<Awaited<ReturnType<typeof getEventOptions>>>;
+export type OptionRequestView = NonNullable<EventOptions["options"][number]["request"]>;
+
+/** The administrator's tabs: what needs an administrator now, each step, and closed. */
+export const QUEUE_TABS = [
+  "todo",
+  "requested",
+  "quoted",
+  "accepted",
+  "paid",
+  "active",
+  "closed",
+] as const;
+export type QueueTab = (typeof QUEUE_TABS)[number];
+
+const TAB_STATUSES: Record<QueueTab, readonly OptionStatus[]> = {
+  todo: ["requested", "accepted", "paid"],
+  requested: ["requested"],
+  quoted: ["quoted"],
+  accepted: ["accepted"],
+  paid: ["paid"],
+  active: ["active"],
+  closed: ["declined", "cancelled", "deactivated"],
+};
+
+/** One page of the administrator's options queue, newest first (keyset). */
+export async function listOptionQueue(
+  params: { tab: QueueTab; cursor: KeysetCursor | null },
+  locale: Locale,
+) {
+  const actor = await requireAdmin();
+  if (!actor.ok) throw new AppError(actor.code);
+  const { db } = await import("@/db");
+  const conditions: SQL[] = [inArray(optionRequests.status, [...TAB_STATUSES[params.tab]])];
+  if (params.cursor)
+    conditions.push(
+      sql`(${optionRequests.createdAt}, ${optionRequests.id}) < (${params.cursor.at}::timestamptz, ${params.cursor.id}::uuid)`,
+    );
+  const rows = await db
+    .select({
+      id: optionRequests.id,
+      option: optionRequests.option,
+      status: optionRequests.status,
+      invoiceNumber: optionRequests.invoiceNumber,
+      createdAt: optionRequests.createdAt,
+      cursorAt: sql<string>`to_char(${optionRequests.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+      eventTitle: titleIn(locale),
+      organizerName: organizers.name,
+    })
+    .from(optionRequests)
+    .innerJoin(events, eq(events.id, optionRequests.eventId))
+    .innerJoin(organizers, eq(organizers.id, events.organizerId))
+    .where(and(...conditions))
+    .orderBy(desc(optionRequests.createdAt), desc(optionRequests.id))
+    .limit(OPTIONS.queuePageSize + 1);
+  const page = rows.slice(0, OPTIONS.queuePageSize);
+  const last = page.at(-1);
+  return {
+    rows: page,
+    next: rows.length > OPTIONS.queuePageSize && last ? { at: last.cursorAt, id: last.id } : null,
+  };
+}
+export type OptionQueueRow = Awaited<ReturnType<typeof listOptionQueue>>["rows"][number];
+
+/** One request as an administrator handles it: event, organizer, the request and its history. */
+export async function getOptionRequestForAdmin(requestId: string, locale: Locale) {
+  const actor = await requireAdmin();
+  if (!actor.ok) throw new AppError(actor.code);
+  if (!z.uuid().safeParse(requestId).success) return null;
+  const now = new Date();
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({
+      ...requestColumns,
+      event: {
+        id: events.id,
+        slug: events.slug,
+        title: titleIn(locale),
+        status: events.status,
+        startsAt: events.startsAt,
+        timezone: events.timezone,
+        registeredCount: events.registeredCount,
+      },
+      organizer: { id: organizers.id, name: organizers.name, status: organizers.status },
+    })
+    .from(optionRequests)
+    .innerJoin(events, eq(events.id, optionRequests.eventId))
+    .innerJoin(organizers, eq(organizers.id, events.organizerId))
+    .where(eq(optionRequests.id, requestId))
+    .limit(1);
+  if (!row) return null;
+  const history = await historyOf([row.id]);
+  return { request: row, history, now };
+}
+export type AdminOptionRequest = NonNullable<Awaited<ReturnType<typeof getOptionRequestForAdmin>>>;

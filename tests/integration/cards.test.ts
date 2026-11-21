@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { cardTemplates } from "@/db/schema/card-templates";
 import { events } from "@/db/schema/events";
@@ -248,6 +248,12 @@ describe("listOwnCards", () => {
 });
 
 describe("GET /api/cards/[cardToken]/qr.png", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(BEFORE);
+  });
+  afterEach(() => vi.useRealTimers());
+
   const fetchQr = (cardToken: string) =>
     GET(new Request(`http://localhost:3000/api/cards/${cardToken}/qr.png`), {
       params: Promise.resolve({ cardToken }),

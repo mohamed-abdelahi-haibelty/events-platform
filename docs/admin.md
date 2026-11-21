@@ -48,7 +48,9 @@ UTC day, so it is sent at most once a day per administrator.
 
 Queues: `organizers` (pending applications), `moderation` (submitted events plus
 published events whose date or venue changed) and `claims` (pending claims of added
-events; its page is `/admin/events`, whose "Claims to review" tab lists them). A queue whose console page is not built
+events; its page is `/admin/events`, whose "Claims to review" tab lists them) and
+`options` (paid option requests to quote, to record payment for, or to activate; page
+`/admin/options`, see [paid options](options.md)). A queue whose console page is not built
 yet has `path: null`: the overview shows its count without a link and the email links
 to `/admin`.
 
@@ -186,6 +188,10 @@ Documents stay attached after any decision. The daily step
 documents of organizers rejected more than `RETENTION.rejectedOrganizerDocumentsDays`
 (90) days ago, `RETENTION.documentBatchSize` per run: rows first, then the files; a file
 whose deletion fails is removed later by the orphan cleanup.
+
+Option invoice files use the same pattern at `GET /api/option-invoices/[id]`, open to
+administrators and the organizer of the event, audited as `option_invoice.viewed` (see
+[paid options](options.md)).
 
 ## Tests
 

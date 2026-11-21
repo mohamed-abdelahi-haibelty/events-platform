@@ -15,6 +15,8 @@ import { claimRejectedTemplate } from "./claim-rejected";
 import { eventCancelledTemplate } from "./event-cancelled";
 import { eventPublishedTemplate } from "./event-published";
 import { eventReturnedTemplate } from "./event-returned";
+import { optionActivatedTemplate } from "./option-activated";
+import { optionQuoteSentTemplate } from "./option-quote-sent";
 import { organizerApplicationReceivedTemplate } from "./organizer-application-received";
 import { organizerApprovedTemplate } from "./organizer-approved";
 import { organizerRejectedTemplate } from "./organizer-rejected";
@@ -41,6 +43,8 @@ export const EMAIL_TEMPLATES = {
   "registration-cancelled": registrationCancelledTemplate,
   "event-cancelled": eventCancelledTemplate,
   reminder: reminderTemplate,
+  "option-quote-sent": optionQuoteSentTemplate,
+  "option-activated": optionActivatedTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

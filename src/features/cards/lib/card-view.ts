@@ -1,6 +1,8 @@
 import { TZDate } from "@date-fns/tz";
 import { addDays, startOfDay } from "date-fns";
 
+import { hasOption } from "@/features/options/lib/has-option";
+
 /**
  * What a registration card shows. One layout; only the stub changes with the state:
  * - `valid`: confirmed, the event has the QR option → the signed QR code;
@@ -37,7 +39,7 @@ export function cardState(input: {
   if (input.status === "cancelled") return "cancelled";
   if (input.eventStatus === "cancelled") return "event_cancelled";
   if (input.now.getTime() >= lastDayEnd(input.endsAt, input.timeZone).getTime()) return "past";
-  return input.qrEnabled ? "valid" : "no_qr";
+  return hasOption(input, "qr_scan") ? "valid" : "no_qr";
 }
 
 export function showsQr(state: CardState): boolean {

@@ -211,6 +211,11 @@ pure day and decision rules shared with the future scanner, a check-in service t
 locks the event row in share mode, and walk-ins that take the same conditional counter
 update as online registration (see
 [registrations](registrations.md#on-site-check-in-and-walk-ins-built)).
+Paid options are built in `src/features/options`: `option_requests` and their permanent
+history `option_request_events`, a pure state machine per actor, and a service that
+changes status, the event flag (`qr_enabled` / `custom_card_enabled`), history and audit
+in one transaction under the event lock. `hasOption` is the single check for paid
+capabilities (see [paid options](options.md)).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with

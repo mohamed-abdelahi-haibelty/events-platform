@@ -18,6 +18,7 @@ root [README](../README.md) to get the app running, then read these in order.
 | [Administrator console](admin.md)   | Console shell, queues, organizer verification, private documents, daily summary |
 | [Events and organizers](events.md)  | Schema, pure rules, ownership guards and development/preview fixtures           |
 | [Registrations](registrations.md)   | Capacity-safe registering and cancelling, consent snapshot, actions, tests      |
+| [Paid options](options.md)          | Quotes, offline payment, activation, `hasOption`, invoices, history             |
 | [Search and discovery](seo.md)      | Metadata, structured data, landing pages, sitemaps and preview budgets          |
 | [Media](media.md)                   | Cloudinary uploads, variants, loader, private documents, cleanup, credits       |
 | [Installable app](pwa.md)           | Manifest, service worker caching, offline page, updates, offline hooks          |

@@ -52,11 +52,28 @@ test.describe("card by its link", () => {
     await expect(page.getByText(/Ouverte par votre lien personnel/)).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
 
-    // The enlarged code for the door: full screen, scannable, closes with Escape.
-    const { view, trigger } = await expectEnlargedQrScans(page, "Agrandir le QR pour l’entrée");
+    // The enlarged code for the door: full screen and scannable.
+    const { view } = await expectEnlargedQrScans(page, "Agrandir le QR pour l’entrée");
     await expect(page.getByRole("dialog")).toContainText("Montrez ce code à l’entrée");
     await expect(view).toContainText("Sara Al Harbi");
+    if (testInfo.project.name === "mobile-chromium") {
+      await mkdir(SCREENS, { recursive: true });
+      await page.screenshot({ path: `${SCREENS}/fr-valid.png`, fullPage: true });
+    }
+  });
+
+  // Split from the journey above: each accessibility scan is heavy on a busy machine.
+  test("the card and its enlarged QR are accessible and keyboard-operable", async ({ page }) => {
+    const event = await seedRegistrationEvent({ title: "English Night", qrEnabled: true });
+    const token = await insertRegistration(event.id, { first: "Sara", last: "Al Harbi" });
+    await page.goto(`/fr/carte/${token}`);
+    await expect(card(page)).toHaveAttribute("data-state", "valid");
+    const trigger = page.getByRole("button", { name: "Agrandir le QR pour l’entrée" });
+    const view = page.getByTestId("qr-fullscreen");
+    await trigger.click();
+    await expect(view).toBeVisible();
     await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
+    // Escape closes and gives focus back; it opens again and still scans.
     await page.keyboard.press("Escape");
     await expect(view).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -64,10 +81,6 @@ test.describe("card by its link", () => {
     await page.getByRole("button", { name: "Fermer" }).click();
     await expect(view).toBeHidden();
     await expectNoAccessibilityViolations(page);
-    if (testInfo.project.name === "mobile-chromium") {
-      await mkdir(SCREENS, { recursive: true });
-      await page.screenshot({ path: `${SCREENS}/fr-valid.png`, fullPage: true });
-    }
   });
 
   test("an Arabic name renders in RTL; QR and reference stay LTR", async ({ page }, testInfo) => {
@@ -85,15 +98,28 @@ test.describe("card by its link", () => {
     await expect(page.getByTestId("card-qr")).toHaveAttribute("dir", "ltr");
     await expect(page.getByTestId("card-reference")).toHaveAttribute("dir", "ltr");
     await expect(card(page).getByText("سارة", { exact: true })).toBeVisible();
-    await expectNoAccessibilityViolations(page);
     const { view } = await expectEnlargedQrScans(page, "تكبير رمز QR عند الدخول");
-    await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
     await page.keyboard.press("Escape");
     await expect(view).toBeHidden();
     if (testInfo.project.name === "mobile-chromium") {
       await mkdir(SCREENS, { recursive: true });
       await page.screenshot({ path: `${SCREENS}/ar-valid.png`, fullPage: true });
     }
+  });
+
+  test("the Arabic card and its enlarged QR are accessible", async ({ page }) => {
+    const event = await seedRegistrationEvent({
+      title: "Forum des études",
+      titleAr: "منتدى الدراسات",
+      qrEnabled: true,
+    });
+    const token = await insertRegistration(event.id, { first: "سارة", last: "الحربي" });
+    await page.goto(`/ar/cards/${token}`);
+    await expect(card(page)).toContainText("سارة");
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole("button", { name: "تكبير رمز QR عند الدخول" }).click();
+    await expect(page.getByTestId("qr-fullscreen")).toBeVisible();
+    await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
   });
 
   test("without the QR option: the reference for manual validation", async ({ page }) => {

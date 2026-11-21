@@ -5,6 +5,7 @@ import {
   CalendarPlusIcon,
   LayoutGridIcon,
   PaletteIcon,
+  ReceiptIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from "lucide-react";
@@ -19,6 +20,7 @@ type SidebarLabels = {
   organizers: string;
   moderation: string;
   events: string;
+  options: string;
   templates: string;
 };
 
@@ -43,6 +45,7 @@ function AdminSidebar({
           icon: <ShieldCheckIcon aria-hidden />,
         },
         { href: "/admin/events", label: labels.events, icon: <CalendarPlusIcon aria-hidden /> },
+        { href: "/admin/options", label: labels.options, icon: <ReceiptIcon aria-hidden /> },
         { href: "/admin/templates", label: labels.templates, icon: <PaletteIcon aria-hidden /> },
       ]}
       withoutCurrent={withoutCurrent}
@@ -64,6 +67,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
     organizers: t("organizers"),
     moderation: t("moderation"),
     events: t("adminEvents"),
+    options: t("adminOptions"),
     templates: t("adminTemplates"),
   };
 
