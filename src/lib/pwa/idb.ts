@@ -11,6 +11,14 @@ import type { LocalUsed, ManifestEntry, OfflineScanMeta, QueuedScan } from "./sc
  */
 export const OFFLINE_DB_NAME = "hec-offline";
 export const OFFLINE_DB_VERSION = 3;
+export const SCANNER_DATA_CHANNEL = "hec-scanner-data";
+
+export function notifyScannerDataChange() {
+  if (typeof BroadcastChannel !== "function") return;
+  const channel = new BroadcastChannel(SCANNER_DATA_CHANNEL);
+  channel.postMessage(null);
+  channel.close();
+}
 
 /** A registration card kept on the device ("My cards" without a network). */
 export type OfflineCard = {
@@ -75,6 +83,7 @@ export async function clearOfflineData(): Promise<void> {
       }),
       tx.done,
     ]);
+    notifyScannerDataChange();
   } finally {
     db.close();
   }

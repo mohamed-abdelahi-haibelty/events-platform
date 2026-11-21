@@ -9,8 +9,8 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { CheckInView } from "@/features/checkin/components/check-in-view";
 import { getCheckInScreen, normalizeCheckInQuery } from "@/features/checkin/queries";
 import { Scanner } from "@/features/scan/components/scanner";
+import { scannerMessages } from "@/features/scan/components/scan-messages";
 import { getScanScreen } from "@/features/scan/queries";
-import { publicEnv } from "@/lib/env";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { loadMessages } from "@/lib/i18n/messages";
 import { Link } from "@/lib/i18n/navigation";
@@ -47,6 +47,29 @@ export default async function ScanEventPage({
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
   const day = days.findIndex((entry) => entry.id === selectedDay.id) + 1;
   const paramsFor = { eventId };
+  const accountId = "accountId" in screen ? screen.accountId : screen.userId;
+  const modeNavigation = (
+    <nav aria-label={t("mode")} className="flex flex-wrap gap-2">
+      <Link
+        href={{ pathname: "/scan/[eventId]", params: paramsFor, query: { day: selectedDay.id } }}
+        aria-current={manual ? undefined : "page"}
+        className={buttonVariants({ variant: manual ? "secondary" : "default", size: "md" })}
+      >
+        {t("cameraTab")}
+      </Link>
+      <Link
+        href={{
+          pathname: "/scan/[eventId]",
+          params: paramsFor,
+          query: { day: selectedDay.id, tab: "manual" },
+        }}
+        aria-current={manual ? "page" : undefined}
+        className={buttonVariants({ variant: manual ? "default" : "secondary", size: "md" })}
+      >
+        {t("manualTab")}
+      </Link>
+    </nav>
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
@@ -83,52 +106,19 @@ export default async function ScanEventPage({
           ))}
         </nav>
       )}
-      <nav aria-label={t("mode")} className="flex flex-wrap gap-2">
-        <Link
-          href={{ pathname: "/scan/[eventId]", params: paramsFor, query: { day: selectedDay.id } }}
-          aria-current={manual ? undefined : "page"}
-          className={buttonVariants({ variant: manual ? "secondary" : "default", size: "md" })}
-        >
-          {t("cameraTab")}
-        </Link>
-        <Link
-          href={{
-            pathname: "/scan/[eventId]",
-            params: paramsFor,
-            query: { day: selectedDay.id, tab: "manual" },
-          }}
-          aria-current={manual ? "page" : undefined}
-          className={buttonVariants({ variant: manual ? "default" : "secondary", size: "md" })}
-        >
-          {t("manualTab")}
-        </Link>
-      </nav>
-      {manual ? (
-        <CheckInView embedded screen={manual} locale={locale} />
-      ) : (
-        <NextIntlClientProvider
-          messages={{
-            scanner: messages.scanner,
-            checkIn: { method: messages.checkIn.method },
-            errors: {
-              QR_INVALID: messages.errors.QR_INVALID,
-              QR_WRONG_EVENT: messages.errors.QR_WRONG_EVENT,
-            },
-          }}
-        >
-          <Scanner
-            key={selectedDay.id}
-            eventId={eventId}
-            accountId={"accountId" in screen ? screen.accountId : undefined}
-            dayId={selectedDay.id}
-            day={day}
-            dayCount={days.length}
-            timeZone={event.timeZone}
-            publicKeys={publicEnv.NEXT_PUBLIC_QR_PUBLIC_KEYS}
-            initialCounts={counts}
-          />
-        </NextIntlClientProvider>
-      )}
+      <NextIntlClientProvider messages={scannerMessages(messages)}>
+        <Scanner
+          key={`${selectedDay.id}/${manual ? "manual" : "camera"}`}
+          eventId={eventId}
+          accountId={accountId}
+          dayId={selectedDay.id}
+          timeZone={event.timeZone}
+          initialCounts={counts}
+          navigation={modeNavigation}
+          startInManual={!!manual}
+          manualContent={manual ? <CheckInView embedded screen={manual} locale={locale} /> : null}
+        />
+      </NextIntlClientProvider>
     </div>
   );
 }

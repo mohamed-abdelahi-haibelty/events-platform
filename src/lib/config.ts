@@ -241,6 +241,7 @@ export const CHECKIN = {
 export const SCAN_SYNC = {
   manifestPageSize: 500,
   batchSize: 100,
+  batchesPerMinute: 90,
   pollMs: 30_000,
   retryBaseMs: 1_000,
   retryMaxMs: 60_000,

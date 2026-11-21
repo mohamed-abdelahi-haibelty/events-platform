@@ -93,6 +93,8 @@ export type ScannerManifest = Omit<ManifestPage, "registrations" | "next" | "cur
   cursor: string | null;
   lastSync: string | null;
   count: number;
+  confirmed: number;
+  usedByDay: Record<string, number>;
 };
 
 export type OfflineScanMeta =

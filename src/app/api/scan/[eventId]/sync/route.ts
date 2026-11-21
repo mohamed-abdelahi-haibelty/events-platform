@@ -2,8 +2,10 @@ import { z } from "zod";
 
 import { syncRequestSchema } from "@/features/scan/schemas";
 import { requireEventAccess } from "@/lib/authz";
-import { publicEnv } from "@/lib/env";
+import { SCAN_SYNC } from "@/lib/config";
+import { publicEnv, serverEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors/app-error";
+import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
 const headers = { "Cache-Control": "private, no-store" };
 
@@ -26,6 +28,15 @@ export async function POST(request: Request, { params }: RouteContext<"/api/scan
     import("@/db"),
     import("@/features/scan/sync"),
   ]);
+  const secret = serverEnv.BETTER_AUTH_SECRET;
+  if (!secret) throw new Error("BETTER_AUTH_SECRET is not set");
+  const limit = await consumeRateLimit(
+    db,
+    rateLimitKey("scan.sync", access.value.userId, secret),
+    SCAN_SYNC.batchesPerMinute,
+    60,
+  );
+  if (!limit.allowed) return new Response(null, { status: 429, headers });
   try {
     const result = await syncScans(db, {
       ...body.data,

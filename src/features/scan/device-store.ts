@@ -1,4 +1,4 @@
-import { openOfflineDb, type OfflineSchema } from "@/lib/pwa/idb";
+import { notifyScannerDataChange, openOfflineDb, type OfflineSchema } from "@/lib/pwa/idb";
 import type { IDBPDatabase, IDBPTransaction } from "idb";
 
 import type {
@@ -11,6 +11,8 @@ import type {
   ScanProof,
   SyncItem,
 } from "@/lib/pwa/scanner-types";
+
+import { scanTransition } from "./lib/queue-state";
 
 const SESSION = "scanner-session";
 const DEVICE = "scanner-device";
@@ -40,7 +42,7 @@ function usedKey(scope: DeviceScope, registrationId: string, dayId: string) {
   return `${entryKey(scope, registrationId)}/${dayId}`;
 }
 
-const wipeStores = ["meta", "manifest", "checkins_local"] as const;
+const wipeStores = ["meta", "manifest", "checkins_local", "queue"] as const;
 
 async function wipeEvent(
   tx: IDBPTransaction<OfflineSchema, typeof wipeStores, "readwrite">,
@@ -70,9 +72,13 @@ export function wipeScannerManifest(scope: DeviceScope) {
   return withDb(async (db) => {
     const tx = db.transaction(wipeStores, "readwrite");
     const session = await tx.objectStore("meta").get(SESSION);
-    if (isCurrent(session?.kind === "session" ? session : undefined, scope))
+    if (isCurrent(session?.kind === "session" ? session : undefined, scope)) {
       await wipeEvent(tx, scope.key);
-    await tx.done;
+      await tx.done;
+      notifyScannerDataChange();
+    } else {
+      await tx.done;
+    }
   });
 }
 
@@ -91,7 +97,8 @@ export async function openScannerScope(eventId: string, accountId?: string) {
     const meta = tx.objectStore("meta");
     const stored = await meta.get(SESSION);
     let session = stored?.kind === "session" ? stored : undefined;
-    if (accountId && session?.accountId !== accountId) {
+    const changed = !!accountId && session?.accountId !== accountId;
+    if (accountId && changed) {
       await Promise.all([
         tx.objectStore("manifest").clear(),
         tx.objectStore("checkins_local").clear(),
@@ -100,13 +107,36 @@ export async function openScannerScope(eventId: string, accountId?: string) {
       session = { key: SESSION, kind: "session", accountId, generation: crypto.randomUUID() };
       await meta.put(session);
     }
-    await tx.done;
-    if (!session?.accountId) return null;
-    return {
+    if (!session?.accountId) {
+      await tx.done;
+      return null;
+    }
+    const scope = {
       key: scopeKey(session.accountId, eventId),
       accountId: session.accountId,
       generation: session.generation,
     };
+    if (changed) {
+      const pending = await tx.objectStore("queue").index("scope").getAll(scope.key);
+      await Promise.all(
+        pending
+          .filter((item) => item.state.kind === "pending")
+          .map((item) =>
+            tx.objectStore("checkins_local").put({
+              key: usedKey(scope, item.registrationId, item.eventDayId),
+              scope: scope.key,
+              clientUuid: item.clientUuid,
+              registrationId: item.registrationId,
+              dayId: item.eventDayId,
+              at: item.scannedAt,
+              method: item.method,
+            }),
+          ),
+      );
+    }
+    await tx.done;
+    if (changed) notifyScannerDataChange();
+    return scope;
   });
 }
 
@@ -154,7 +184,7 @@ export function queueScan(
   attempt: Omit<OfflineAttempt, "deviceId" | "method"> & ScanProof,
 ) {
   return withDb(async (db) => {
-    const tx = db.transaction(["meta", "manifest", "checkins_local", "queue"], "readwrite");
+    const tx = db.transaction(wipeStores, "readwrite");
     const meta = tx.objectStore("meta");
     const local = tx.objectStore("checkins_local");
     const key = usedKey(scope, attempt.registrationId, attempt.eventDayId);
@@ -168,6 +198,7 @@ export function queueScan(
     if (
       !isCurrent(session?.kind === "session" ? session : undefined, scope) ||
       header?.kind !== "manifest" ||
+      !header.cursor ||
       header.expiresAt <= Date.now()
     ) {
       await tx.done;
@@ -205,6 +236,7 @@ export function queueScan(
       tx.objectStore("queue").add(item),
       tx.done,
     ]);
+    notifyScannerDataChange();
     return { outcome: "queued" as const };
   });
 }
@@ -216,7 +248,7 @@ export function applyManifest(
   results: readonly SyncItem[] = [],
 ) {
   return withDb(async (db) => {
-    const tx = db.transaction(["meta", "manifest", "checkins_local", "queue"], "readwrite");
+    const tx = db.transaction(wipeStores, "readwrite");
     const meta = tx.objectStore("meta");
     const manifest = tx.objectStore("manifest");
     const local = tx.objectStore("checkins_local");
@@ -233,24 +265,43 @@ export function applyManifest(
       await tx.done;
       return;
     }
-    for (const registration of page.registrations) {
-      await manifest.put({
-        ...registration,
-        key: entryKey(scope, registration.id),
-        scope: scope.key,
-      });
-    }
+    const old = previous?.kind === "manifest" ? previous : null;
+    const usedByDay = { ...old?.usedByDay };
+    let confirmed = old?.confirmed ?? 0;
+    const priorEntries = await Promise.all(
+      page.registrations.map((registration) => manifest.get(entryKey(scope, registration.id))),
+    );
+    await Promise.all(
+      page.registrations.map((registration, index) => {
+        const prior = priorEntries[index];
+        confirmed +=
+          Number(registration.status === "confirmed") - Number(prior?.status === "confirmed");
+        for (const { dayId } of prior?.used ?? []) usedByDay[dayId] = (usedByDay[dayId] ?? 0) - 1;
+        for (const { dayId } of registration.used) usedByDay[dayId] = (usedByDay[dayId] ?? 0) + 1;
+        return manifest.put({
+          ...registration,
+          key: entryKey(scope, registration.id),
+          scope: scope.key,
+        });
+      }),
+    );
     for (const result of results) {
+      const transition = scanTransition(result);
       const item = await queue.get(result.clientUuid);
-      if (!item || item.scope !== scope.key || result.outcome === "retry") continue;
+      if (!item || item.scope !== scope.key || transition.kind === "keep") continue;
       const key = usedKey(scope, item.registrationId, item.eventDayId);
       const used = await local.get(key);
       if (used?.clientUuid === result.clientUuid) await local.delete(key);
-      if (result.outcome === "rejected")
-        await queue.put({ ...item, state: { kind: "rejected", code: result.code } });
+      if (transition.kind === "reject")
+        await queue.put({ ...item, state: { kind: "rejected", code: transition.code } });
       else await queue.delete(result.clientUuid);
     }
-    const old = previous?.kind === "manifest" ? previous : null;
+    if (page.expiresAt <= Date.now()) {
+      await wipeEvent(tx, scope.key);
+      await tx.done;
+      notifyScannerDataChange();
+      return;
+    }
     const finalCursor =
       completedCursor && (!old?.cursor || completedCursor > old.cursor)
         ? completedCursor
@@ -268,8 +319,11 @@ export function applyManifest(
       cursor: finalCursor,
       lastSync: finalCursor,
       count: await manifest.index("scope").count(scope.key),
+      confirmed,
+      usedByDay,
     };
     await Promise.all([meta.put(state), tx.done]);
+    if (completedCursor) notifyScannerDataChange();
   });
 }
 
@@ -308,4 +362,31 @@ export function searchManifest(scope: DeviceScope, query: string, limit: number)
     await tx.done;
     return matches;
   });
+}
+
+/** Only called after the server confirms organizer ownership for this event. */
+export function discardEventQueue(scope: DeviceScope, eventId: string) {
+  return withDb(async (db) => {
+    const tx = db.transaction(["meta", "queue", "checkins_local"], "readwrite");
+    const session = await tx.objectStore("meta").get(SESSION);
+    if (!isCurrent(session?.kind === "session" ? session : undefined, scope)) {
+      await tx.done;
+      throw new ScannerAccessChanged();
+    }
+    const queue = tx.objectStore("queue").index("eventId");
+    const local = tx.objectStore("checkins_local");
+    let cursor = await queue.openCursor(eventId);
+    while (cursor) {
+      const { scope: key, registrationId, eventDayId } = cursor.value;
+      await local.delete(usedKey({ ...scope, key }, registrationId, eventDayId));
+      await cursor.delete();
+      cursor = await cursor.continue();
+    }
+    await tx.done;
+    notifyScannerDataChange();
+  });
+}
+
+export function countEventQueue(eventId: string) {
+  return withDb((db) => db.countFromIndex("queue", "eventId", eventId));
 }

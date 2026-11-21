@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import type { ScanAnswer } from "../validate";
 
 export type VisibleScanResult =
-  ScanAnswer | { outcome: "invalid"; reason: string; terminal?: boolean };
+  | ScanAnswer
+  | { outcome: "valid"; name: string | null; provisional: boolean }
+  | { outcome: "invalid"; reason: string; terminal?: boolean };
 
 const presentation = {
   valid: { icon: CircleCheckIcon, style: "bg-success text-success-foreground" },
@@ -45,19 +47,31 @@ export function ScanResult({
     const timeout = setTimeout(onContinue, 3000);
     return () => clearTimeout(timeout);
   }, [result, onContinue]);
-  const { icon: Icon, style } = presentation[result.outcome];
+  const provisional = result.outcome === "valid" && "provisional" in result && result.provisional;
+  const { icon: Icon, style } = provisional
+    ? presentation.already_used
+    : presentation[result.outcome];
   return (
     <section
       className={`flex min-h-64 w-full flex-col justify-center gap-4 rounded-lg p-5 text-center ${style}`}
     >
-      <div role="status" aria-atomic="true" className="flex flex-col items-center gap-2">
+      <div
+        role="status"
+        aria-atomic="true"
+        data-testid="scan-result"
+        className="flex flex-col items-center gap-2"
+      >
         <Icon aria-hidden className="size-14" />
-        <h2 className="font-display text-h1">{labels[result.outcome]}</h2>
+        <h2 className="font-display text-h1">
+          {provisional ? t("validProvisional") : labels[result.outcome]}
+        </h2>
         {result.outcome === "valid" ? (
           <>
-            <p className="font-display text-h2">
-              <bdi>{result.name}</bdi>
-            </p>
+            {result.name && (
+              <p className="font-display text-h2">
+                <bdi>{result.name}</bdi>
+              </p>
+            )}
             {dayCount > 1 && (
               <p>{t("day", { day: format.number(day), total: format.number(dayCount) })}</p>
             )}

@@ -17,7 +17,14 @@ import {
   StaleWhileRevalidate,
 } from "serwist";
 
+import { scannerSyncEventId, syncDevice } from "@/features/scan/device-network";
+import {
+  expireScannerManifests,
+  openScannerScope,
+  ScannerAccessChanged,
+} from "@/features/scan/device-store";
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/config";
+import { SCAN_EVENT_PATH, SCANNER_PERMISSIONS_POLICY } from "@/lib/pwa/scanner-route";
 import {
   CACHE_NAMES,
   CURRENT_RUNTIME_CACHES,
@@ -104,6 +111,8 @@ const savedUserPage: SerwistPlugin = {
           const headers = new Headers(response.headers);
           headers.delete("content-encoding");
           headers.delete("content-length");
+          if (SCAN_EVENT_PATH.test(new URL(request.url).pathname))
+            headers.set("permissions-policy", SCANNER_PERMISSIONS_POLICY);
           return new Response(response.body, { headers });
         }
       }
@@ -226,6 +235,7 @@ async function cacheOfflinePageAssets(event: ExtendableEvent) {
 
 /** Versioned caches: anything this app owns that the current version does not use goes. */
 self.addEventListener("activate", (event) => {
+  event.waitUntil(expireScannerManifests().catch(() => undefined));
   event.waitUntil(cacheOfflinePageAssets(event).catch((error: unknown) => report(error)));
   event.waitUntil(
     caches
@@ -309,8 +319,13 @@ self.addEventListener("message", (event) => {
  * strategy (session rule and expiry included), so it stays readable offline. The
  * router request itself is left untouched; this runs after it, in the background.
  */
+let nextManifestCleanup = 0;
 self.addEventListener("fetch", (event) => {
   const { request } = event;
+  if (request.mode === "navigate" && nextManifestCleanup <= Date.now()) {
+    nextManifestCleanup = Date.now() + 60 * 60 * 1_000;
+    event.waitUntil(expireScannerManifests().catch(() => undefined));
+  }
   const page = routerNavigationPage(
     {
       url: new URL(request.url),
@@ -411,6 +426,26 @@ self.addEventListener("pushsubscriptionchange", (event) => {
         }),
       });
     })().catch((error: unknown) => report(error)),
+  );
+});
+
+// Background Sync is an extra trigger. The open page drives sync in every browser.
+self.addEventListener("sync", (event) => {
+  if (!("tag" in event) || typeof event.tag !== "string" || !("waitUntil" in event)) return;
+  const eventId = scannerSyncEventId(event.tag);
+  if (!eventId) return;
+  (event as ExtendableEvent).waitUntil(
+    (async () => {
+      const scope = await openScannerScope(eventId);
+      if (!scope) return;
+      try {
+        const result = await syncDevice(scope, eventId, false);
+        if (result.more || result.results.some((item) => item.outcome === "retry"))
+          throw new Error("Scanner batch needs another sync");
+      } catch (error) {
+        if (!(error instanceof ScannerAccessChanged)) throw error;
+      }
+    })(),
   );
 });
 

@@ -10,6 +10,7 @@ import { IMAGE_WIDTHS } from "./src/lib/cloudinary/variants";
 import { resolveCommitSha } from "./src/lib/observability/commit-sha";
 import { requireMonitoringEnv } from "./src/lib/observability/deployment-env";
 import { uploadSourceMaps } from "./src/lib/observability/source-maps";
+import { SCANNER_PERMISSIONS_POLICY } from "./src/lib/pwa/scanner-route";
 
 if (process.env.VERCEL === "1" && ["preview", "production"].includes(serverEnv.APP_ENV)) {
   requireMonitoringEnv(process.env);
@@ -48,9 +49,7 @@ const nextConfig: NextConfig = {
     },
     {
       source: "/:locale(fr|ar|en)/scan/:eventId",
-      headers: [
-        { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
-      ],
+      headers: [{ key: "Permissions-Policy", value: SCANNER_PERMISSIONS_POLICY }],
     },
     {
       // Always revalidated, so a new deployment's worker is found on the next visit. The

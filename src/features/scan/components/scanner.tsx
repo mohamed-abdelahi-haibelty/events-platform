@@ -1,21 +1,35 @@
 "use client";
 
 import { CameraIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { resolveToday } from "@/features/checkin/lib/current-day";
 
-import { scanCheckInAction } from "../actions";
+import { hydrateScanDays, scanOnDevice } from "../device-scan";
+import { ScannerAccessChanged } from "../device-store";
 import { createScanDebounce } from "../lib/debounce";
+import { type PixelReader, warmDecoder } from "../lib/decoder";
 import { Camera } from "./camera";
-import { useScanDevice } from "./use-scan-device";
+import { OfflineManualSearch } from "./offline-manual-search";
+import { ScanDeviceStatus } from "./scan-device-status";
 import { ScanResult, type VisibleScanResult } from "./scan-result";
+import { useScanDevice } from "./use-scan-device";
+import { useScanLeaveWarning } from "./use-scan-leave-warning";
 
-type Attempt = { token: string; clientUuid: string; scannedAt: string };
 type Counts = { present: number; registered: number; total: number };
+type Proof = Parameters<typeof scanOnDevice>[0]["proof"];
 
+const emptyCounts: Counts = { present: 0, registered: 0, total: 0 };
 const subscribeToHydration = () => () => undefined;
 
 function subscribeToConnection(update: () => void) {
@@ -30,27 +44,27 @@ function subscribeToConnection(update: () => void) {
 export function Scanner({
   eventId,
   accountId,
-  dayId,
-  day,
-  dayCount,
-  timeZone,
-  publicKeys,
-  initialCounts,
+  dayId: requestedDayId,
+  timeZone: initialTimeZone = "UTC",
+  initialCounts = emptyCounts,
+  navigation,
+  manualContent,
+  startInManual = false,
+  offlineReader,
 }: {
   eventId: string;
-  accountId: string | undefined;
-  dayId: string;
-  day: number;
-  dayCount: number;
-  timeZone: string;
-  publicKeys: string | undefined;
-  initialCounts: Counts;
+  accountId?: string;
+  dayId?: string;
+  timeZone?: string;
+  initialCounts?: Counts;
+  navigation?: ReactNode;
+  manualContent?: ReactNode;
+  startInManual?: boolean;
+  offlineReader?: PixelReader;
 }) {
   const t = useTranslations("scanner");
   const errors = useTranslations("errors");
-  const locale = useLocale();
   const format = useFormatter();
-  const { manifest, failed } = useScanDevice(eventId, accountId);
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     () => true,
@@ -61,15 +75,60 @@ export function Scanner({
     () => navigator.onLine,
     () => true,
   );
+  const device = useScanDevice(eventId, accountId);
+  const { view } = device;
+  const manifest = view?.manifest;
+  const timeZone = manifest?.timeZone ?? initialTimeZone;
+  const days = manifest ? hydrateScanDays(manifest.days) : [];
+  const today = days.length ? resolveToday(days, timeZone, new Date()) : null;
+  const dayId = requestedDayId ?? (today?.kind === "day" ? today.day.id : today?.nearest?.id);
+  const day = Math.max(1, days.findIndex((entry) => entry.id === dayId) + 1);
+  const pendingScans = view?.pending ?? [];
+  const counts: Counts =
+    manifest && dayId
+      ? {
+          present:
+            (manifest.usedByDay[dayId] ?? 0) +
+            pendingScans.filter((item) => item.eventDayId === dayId).length,
+          registered: manifest.confirmed,
+          total: Object.values(manifest.usedByDay).reduce(
+            (total, count) => total + count,
+            pendingScans.length,
+          ),
+        }
+      : initialCounts;
+
   const [camera, setCamera] = useState(0);
-  const [counts, setCounts] = useState(initialCounts);
   const [feedback, setFeedback] = useState(true);
-  const [result, setResult] = useState<VisibleScanResult | null>(null);
-  const [phase, setPhase] = useState<"ready" | "pending" | "interrupted">("ready");
-  const attempt = useRef<Attempt | null>(null);
+  const [lastResult, setResult] = useState<VisibleScanResult | null>(null);
+  const result = manifest?.cursor && device.problem !== "access" ? lastResult : null;
+  const [pending, setPending] = useState(false);
+  const [manualMode, setManualMode] = useState(startInManual);
+  const [decoderReady, setDecoderReady] = useState(!!offlineReader);
   const busy = useRef(false);
   const debounce = useRef<ReturnType<typeof createScanDebounce> | null>(null);
   const audio = useRef<AudioContext | null>(null);
+
+  const canScan = !!(hydrated && manifest?.cursor && dayId && decoderReady);
+  const useServerManual = online && !!manualContent && view !== null && device.problem !== "access";
+  const showLocalMode = !online || !!offlineReader || (!!manualContent && !useServerManual);
+  useScanLeaveWarning(pendingScans.length > 0, t("leavePending"), eventId);
+
+  useEffect(() => {
+    if (!online || offlineReader || decoderReady) return;
+    let active = true;
+    void warmDecoder().then(
+      () => {
+        if (active) setDecoderReady(true);
+      },
+      () => {
+        if (active) setDecoderReady(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [online, offlineReader, decoderReady]);
 
   useEffect(
     () => () => {
@@ -85,7 +144,7 @@ export function Scanner({
       audio.current = new AudioContext();
       void audio.current.resume().catch(() => undefined);
     } catch {
-      // Camera access and visible results are available without device audio.
+      // Visible feedback remains available without device audio.
     }
   }
 
@@ -106,157 +165,159 @@ export function Scanner({
     oscillator.stop(context.currentTime + 0.15);
   }
 
-  async function submit(scan: Attempt) {
-    attempt.current = scan;
+  async function validate(proof: Proof) {
+    if (busy.current || !view || !manifest || !dayId) return;
     busy.current = true;
-    setPhase("pending");
+    setPending(true);
     try {
-      const response = await scanCheckInAction({ ...scan, eventId, eventDayId: dayId }, locale);
-      if (!response.ok && response.error.code === "UNEXPECTED") {
-        setPhase("interrupted");
-        return;
+      const { decision, clientUuid } = await scanOnDevice({
+        scope: view.scope,
+        eventId,
+        dayId,
+        publicKeys: manifest.publicKeys,
+        proof,
+      });
+      show(
+        decision.outcome === "invalid"
+          ? { outcome: "invalid", reason: errors(decision.code) }
+          : decision.outcome === "already_used"
+            ? { ...decision, code: "QR_ALREADY_USED" }
+            : decision,
+      );
+      if (clientUuid) device.onQueued();
+      if (proof.method === "qr") {
+        void import("@/lib/analytics/track")
+          .then(({ track }) => track("scan_result", { outcome: decision.outcome }))
+          .catch(() => undefined);
       }
-      if (response.ok) {
-        if (response.data.outcome === "valid") setCounts(response.data);
-        show(response.data);
-      } else {
-        const terminal = [
-          "FORBIDDEN",
-          "UNAUTHENTICATED",
-          "ACCOUNT_SUSPENDED",
-          "OPTION_NOT_ACTIVE",
-          "EVENT_CANCELLED",
-        ].includes(response.error.code);
-        show({ outcome: "invalid", reason: response.error.message, terminal });
-        if (terminal) setCamera(0);
-      }
-      attempt.current = null;
-      setPhase("ready");
-    } catch {
-      setPhase("interrupted");
+    } catch (error) {
+      show({
+        outcome: "invalid",
+        reason: error instanceof ScannerAccessChanged ? t("offlineAccess") : t("offlineStorage"),
+      });
     } finally {
       busy.current = false;
-    }
-  }
-
-  async function verifyAndSubmit(token: string) {
-    busy.current = true;
-    setPhase("pending");
-    try {
-      const { verifyToken, parsePublicKeys } = await import("@/lib/qr/token");
-      const verified = await verifyToken(token, parsePublicKeys(publicKeys));
-      if (!verified.ok || verified.payload.eventId !== eventId) {
-        show({
-          outcome: "invalid",
-          reason: errors(verified.ok ? "QR_WRONG_EVENT" : "QR_INVALID"),
-        });
-        void import("@/lib/analytics/track").then(({ track }) =>
-          track("scan_result", { outcome: "invalid" }),
-        );
-        setPhase("ready");
-        return;
-      }
-      await submit({ token, clientUuid: crypto.randomUUID(), scannedAt: new Date().toISOString() });
-    } catch {
-      show({ outcome: "invalid", reason: errors("QR_INVALID") });
-      setPhase("ready");
-    } finally {
-      busy.current = false;
+      setPending(false);
     }
   }
 
   function onFrame(token: string | null) {
     debounce.current ??= createScanDebounce();
-    if (token === null) {
-      debounce.current(null);
-    } else if (!busy.current && phase === "ready" && !result && online && debounce.current(token)) {
-      void verifyAndSubmit(token);
-    }
+    if (token === null) debounce.current(null);
+    else if (canScan && !busy.current && !result && debounce.current(token))
+      void validate({ method: "qr", token });
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-small text-muted-foreground">
-        {manifest?.lastSync
-          ? t("offlineReady", {
-              count: format.number(manifest.count),
-              time: format.dateTime(new Date(manifest.lastSync), { timeStyle: "short", timeZone }),
-            })
-          : failed
-            ? t("offlineStorage")
-            : t("offlineUnprepared")}
-      </p>
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="ghost"
-          aria-pressed={feedback}
-          onClick={() => setFeedback((enabled) => !enabled)}
-        >
-          {feedback ? <Volume2Icon aria-hidden /> : <VolumeXIcon aria-hidden />}
-          {t("feedback")}
-        </Button>
-      </div>
-      {!online && (
-        <p role="status" className="rounded-md bg-warning p-3 text-warning-foreground">
-          {t("reconnecting")}
-        </p>
-      )}
-      <div hidden={result !== null}>
-        {camera > 0 ? (
-          <Camera key={camera} onFrame={onFrame} enabled={online} onRetry={startCamera} />
-        ) : (
-          <Card className="items-center gap-3 p-5 text-center">
-            <p>{t("cameraHint")}</p>
-            <Button type="button" onClick={startCamera} disabled={!online || !hydrated}>
-              <CameraIcon aria-hidden />
-              {t("cameraStart")}
-            </Button>
-          </Card>
-        )}
-      </div>
-      {phase === "pending" && online && <p role="status">{t("pending")}</p>}
-      {phase === "interrupted" && online && (
-        <Card className="gap-3 p-4">
-          <p role="status">{t("reconnecting")}</p>
-          <p>{t("connectionError")}</p>
+      <ScanDeviceStatus online={online} device={device} timeZone={timeZone} />
+      {online && navigation}
+      {showLocalMode && manifest?.cursor && (
+        <nav aria-label={t("mode")} className="flex flex-wrap gap-2">
           <Button
             type="button"
+            aria-pressed={!manualMode}
+            variant={manualMode ? "secondary" : "default"}
             onClick={() => {
-              if (attempt.current && !busy.current) void submit(attempt.current);
+              setManualMode(false);
+              setResult(null);
             }}
           >
-            {t("retry")}
+            {t("cameraTab")}
           </Button>
-        </Card>
+          <Button
+            type="button"
+            aria-pressed={manualMode}
+            variant={manualMode ? "default" : "secondary"}
+            onClick={() => {
+              setManualMode(true);
+              setResult(null);
+            }}
+          >
+            {t("manualTab")}
+          </Button>
+        </nav>
       )}
-      {result && (
-        <ScanResult
-          result={result}
-          day={day}
-          dayCount={dayCount}
-          timeZone={timeZone}
-          onContinue={continueScanning}
-        />
+      {useServerManual ? (
+        manualContent
+      ) : (
+        <>
+          {manualMode ? (
+            !result &&
+            view &&
+            manifest?.cursor && (
+              <OfflineManualSearch
+                scope={view.scope}
+                pending={pending}
+                onValidate={(registrationId) => void validate({ method: "manual", registrationId })}
+              />
+            )
+          ) : (
+            <>
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-pressed={feedback}
+                  onClick={() => setFeedback((enabled) => !enabled)}
+                >
+                  {feedback ? <Volume2Icon aria-hidden /> : <VolumeXIcon aria-hidden />}
+                  {t("feedback")}
+                </Button>
+              </div>
+              <div hidden={result !== null}>
+                {camera > 0 && canScan ? (
+                  <Camera
+                    key={camera}
+                    onFrame={onFrame}
+                    enabled={canScan}
+                    onRetry={startCamera}
+                    offlineReader={offlineReader}
+                  />
+                ) : (
+                  <Card className="items-center gap-3 p-5 text-center">
+                    <p>{t("cameraHint")}</p>
+                    <Button type="button" onClick={startCamera} disabled={!canScan}>
+                      <CameraIcon aria-hidden />
+                      {t("cameraStart")}
+                    </Button>
+                  </Card>
+                )}
+              </div>
+            </>
+          )}
+          {pending && <p role="status">{t("pending")}</p>}
+          {result && (
+            <ScanResult
+              result={result}
+              day={day}
+              dayCount={days.length}
+              timeZone={timeZone}
+              onContinue={continueScanning}
+            />
+          )}
+          <dl className={`grid gap-2 ${days.length > 1 ? "grid-cols-3" : "grid-cols-2"}`}>
+            <div className="rounded-md bg-brand-lime p-2.5">
+              <dt className="text-xs">{t("present")}</dt>
+              <dd className="font-display text-h2 tabular-nums" data-testid="scan-present">
+                {format.number(counts.present)}
+              </dd>
+            </div>
+            <div className="rounded-md bg-card p-2.5">
+              <dt className="text-xs">{t("registered")}</dt>
+              <dd className="font-display text-h2 tabular-nums">
+                {format.number(counts.registered)}
+              </dd>
+            </div>
+            {days.length > 1 && (
+              <div className="rounded-md bg-card p-2.5">
+                <dt className="text-xs">{t("total")}</dt>
+                <dd className="font-display text-h2 tabular-nums">{format.number(counts.total)}</dd>
+              </div>
+            )}
+          </dl>
+        </>
       )}
-      <dl className={`grid gap-2 ${dayCount > 1 ? "grid-cols-3" : "grid-cols-2"}`}>
-        <div className="rounded-md bg-brand-lime p-2.5">
-          <dt className="text-xs">{t("present")}</dt>
-          <dd className="font-display text-h2 tabular-nums" data-testid="scan-present">
-            {format.number(counts.present)}
-          </dd>
-        </div>
-        <div className="rounded-md bg-card p-2.5">
-          <dt className="text-xs">{t("registered")}</dt>
-          <dd className="font-display text-h2 tabular-nums">{format.number(counts.registered)}</dd>
-        </div>
-        {dayCount > 1 && (
-          <div className="rounded-md bg-card p-2.5">
-            <dt className="text-xs">{t("total")}</dt>
-            <dd className="font-display text-h2 tabular-nums">{format.number(counts.total)}</dd>
-          </div>
-        )}
-      </dl>
     </div>
   );
 }

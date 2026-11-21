@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { OFFLINE_DB_NAME } from "../../src/lib/pwa/idb";
 import { EVENT_PAGE_FIXTURES as F } from "../helpers/event-page-fixtures";
 import { authenticate } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/profile";
@@ -250,24 +251,39 @@ test.describe("service worker", () => {
         }),
     );
     expect(saved).toEqual({ type: "CACHE_URLS", cached: 1 });
-    await page.evaluate(
-      () =>
-        new Promise((resolve) => {
-          const request = indexedDB.open("hec-offline", 1);
-          request.onupgradeneeded = () => request.result.createObjectStore("probe");
-          request.onsuccess = () => {
-            request.result.close();
-            resolve(null);
-          };
-        }),
-    );
+    const writeOfflineStores = (write: boolean) =>
+      page.evaluate(
+        ({ name, write }) =>
+          new Promise<number[]>((resolve, reject) => {
+            const request = indexedDB.open(name);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+              const db = request.result;
+              const tx = db.transaction(
+                ["cards", "manifest", "queue"],
+                write ? "readwrite" : "readonly",
+              );
+              tx.onabort = () => reject(tx.error);
+              if (write) {
+                tx.objectStore("cards").put({ cardToken: "cached-card" });
+                tx.objectStore("manifest").put({ key: "cached-manifest" });
+                tx.objectStore("queue").put({ clientUuid: "unsynced-scan" });
+              }
+              const counts = ["cards", "manifest", "queue"].map((store) =>
+                tx.objectStore(store).count(),
+              );
+              tx.oncomplete = () => resolve(counts.map((count) => count.result));
+              db.close();
+            };
+          }),
+        { name: OFFLINE_DB_NAME, write },
+      );
+    expect(await writeOfflineStores(true)).toEqual([1, 1, 1]);
     expect(await page.evaluate((name) => caches.has(name), USER_CACHE)).toBe(true);
 
     await page.getByRole("button", { name: "Se déconnecter", exact: true }).click();
     await expect(page).toHaveURL(/\/fr\/connexion$/);
     expect(await page.evaluate((name) => caches.has(name), USER_CACHE)).toBe(false);
-    expect(
-      await page.evaluate(async () => (await indexedDB.databases()).map((db) => db.name)),
-    ).not.toContain("hec-offline");
+    expect(await writeOfflineStores(false)).toEqual([0, 0, 1]);
   });
 });
