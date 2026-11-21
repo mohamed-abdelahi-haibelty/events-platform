@@ -135,7 +135,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > With the custom-card option active, the agency sends a draft for organizer review
 > using the event’s details. Approval applies the design to issued cards, account and
 > offline views, and new card emails. The organizer can queue one update email for
-> confirmed registrants. See [card templates](docs/cards.md#template-workflow).
+> confirmed registrants. Organizers can instead upload their own artwork (checked against
+> the template in the browser and again on the server) around a fixed info plate, or ask
+> the agency to design it from a brief; the agency turns it into a template they approve.
+> See [card templates](docs/cards.md#template-workflow) and
+> [organizer artwork](docs/cards.md#organizer-artwork-own-design-around-a-fixed-info-plate).
 >
 > QR scanning is built for connected and offline use. Organizers invite event-specific
 > agents, prepare a scanner on each device and see duplicates in the event overview

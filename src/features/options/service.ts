@@ -338,6 +338,10 @@ export async function cancelRequest(
 
 /** Sets or clears the event flag an option controls (custom card: unlocks templates). */
 async function setOptionFlag(tx: Transaction, eventId: string, option: PaidOption, on: boolean) {
+  if (option === "custom_card" && !on) {
+    const { withdrawOpenSubmissions } = await import("@/features/cards/artwork-lifecycle");
+    await withdrawOpenSubmissions(tx, eventId);
+  }
   await tx
     .update(events)
     .set(

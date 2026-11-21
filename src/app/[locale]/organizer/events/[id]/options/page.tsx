@@ -34,6 +34,14 @@ export default async function EventOptionsPage({
           {t("review.title")}
         </Link>
       ) : null}
+      {view.event.customCardEnabled && view.event.status !== "cancelled" ? (
+        <Link
+          href={{ pathname: "/organizer/events/[id]/card", params: { id } }}
+          className="inline-flex min-h-11 w-fit items-center font-bold underline"
+        >
+          {t("artworkLink")}
+        </Link>
+      ) : null}
     </>
   );
 }

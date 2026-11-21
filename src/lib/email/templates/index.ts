@@ -8,6 +8,7 @@ import { formats } from "../../i18n/formats";
 import { loadMessages } from "../../i18n/messages";
 import type { EmailTemplate } from "./define";
 import { absoluteUrl } from "./links";
+import { cardArtworkSubmittedTemplate } from "./card-artwork-submitted";
 import { cardTemplateApproved, cardTemplateReadyForReview } from "./card-template-review";
 import { adminDailySummaryTemplate } from "./admin-daily-summary";
 import { claimApprovedTemplate } from "./claim-approved";
@@ -46,6 +47,7 @@ export const EMAIL_TEMPLATES = {
   "registration-card-updated": registrationCardUpdatedTemplate,
   "card-template-ready-for-review": cardTemplateReadyForReview,
   "card-template-approved": cardTemplateApproved,
+  "card-artwork-submitted": cardArtworkSubmittedTemplate,
   "registration-cancelled": registrationCancelledTemplate,
   "event-cancelled": eventCancelledTemplate,
   reminder: reminderTemplate,

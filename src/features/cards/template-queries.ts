@@ -13,7 +13,7 @@ import { cities, eventTypes } from "@/db/schema/taxonomy";
 import { requireAdmin, requireEventAccess } from "@/lib/authz";
 import { CARD_DESIGN, type Locale } from "@/lib/config";
 import { nameColumns, nameOf, titleIn } from "./queries";
-import { cardDesignSchema, resolveCardTemplate } from "./lib/template";
+import { cardDesignSchema, customDesignSchema, resolveCardTemplate } from "./lib/template";
 
 /** The shared standard card and the newest custom designs, with an ID cursor. */
 export async function listCardTemplates(after?: string) {
@@ -75,7 +75,9 @@ export async function getAdminTemplate(id: string) {
     .where(eq(cardTemplates.id, id))
     .limit(1);
   if (!row) return null;
-  const design = cardDesignSchema.safeParse(row.config).data;
+  const design = (row.kind === "custom" ? customDesignSchema : cardDesignSchema).safeParse(
+    row.config,
+  ).data;
   return { ...row, config: design?.kind === row.kind ? design : null };
 }
 
@@ -190,8 +192,8 @@ export async function getOrganizerTemplateReview(eventId: string, locale: Locale
     )
     .limit(1);
   if (!row) return null;
-  const draft = cardDesignSchema.safeParse(row.draftConfig).data;
-  const live = cardDesignSchema.safeParse(row.assignedConfig).data;
+  const draft = customDesignSchema.safeParse(row.draftConfig).data;
+  const live = customDesignSchema.safeParse(row.assignedConfig).data;
   return {
     qrEnabled: row.qrEnabled,
     organizer: { name: row.organizerName, logoPublicId: row.logoPublicId },

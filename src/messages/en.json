@@ -504,6 +504,13 @@
         "qrScan": "QR card and scanning",
         "customCard": "Custom card"
       }
+    },
+    "cardArtwork": {
+      "label": "Custom card",
+      "reason": "You receive this email because you administer HEC Événements.",
+      "subject": "New card request for {title}",
+      "intro": "An organizer sent a card design for {title}. Other requests from today may be waiting in the same list.",
+      "action": "See the requests"
     }
   },
   "auth": {
@@ -1543,7 +1550,9 @@
     }
   },
   "card": {
-    "design": { "dateRange": "{starts} to {ends}" },
+    "design": {
+      "dateRange": "{starts} to {ends}"
+    },
     "label": "Registration card",
     "free": "Free entry",
     "paid": "Paid entry",
@@ -1785,7 +1794,8 @@
       "comment": "Describe the changes",
       "submitChanges": "Send change request",
       "cancel": "Back to approval"
-    }
+    },
+    "artworkLink": "Design my card"
   },
   "myEvents": {
     "title": "My registrations",
@@ -2343,6 +2353,124 @@
         "method": "Method",
         "invoice": "Invoice"
       }
+    }
+  },
+  "cardArtwork": {
+    "title": "Custom card",
+    "back": "Back to options",
+    "steps": {
+      "label": "Your card’s steps",
+      "design": "Your design",
+      "check": "Check",
+      "hec": "HEC fine-tuning",
+      "approval": "Your approval",
+      "live": "Live",
+      "item": "{number}. {label}"
+    },
+    "status": {
+      "submitted": "Your card was sent. HEC is checking it; you can still replace the file.",
+      "inProgress": "HEC is preparing your card from what you sent.",
+      "approval": "Your card is ready: approve it to put it live.",
+      "live": "Your custom card is live.",
+      "review": "View and approve",
+      "seeLive": "View the live card"
+    },
+    "template": {
+      "title": "Download the template",
+      "hint": "Design the whole card around the info plate (QR, name, reference): it always stays in the same place.",
+      "portrait": "Portrait",
+      "landscape": "Landscape",
+      "link": "{orientation} · {format}"
+    },
+    "samples": {
+      "arabicFirst": "سارة",
+      "arabicLast": "الحربي",
+      "longFirst": "Marie-Christine",
+      "longLast": "Ould Mohamed Lemine Abdallahi"
+    },
+    "withdraw": "Withdraw my request",
+    "sent": "Sent to HEC. You will get an email when the card is ready to approve.",
+    "upload": {
+      "network": "Connection lost. Try again.",
+      "progress": "Sending the file"
+    },
+    "refused": {
+      "title": "This file does not fit",
+      "nothingSent": "Nothing was sent. Fix it and try again.",
+      "blocking": "What blocks it",
+      "howTo": "How to fix it",
+      "type": "Format not accepted: JPEG, PNG or WebP only.",
+      "tooLarge": "Size {size} MB. Maximum 5 MB: export as JPG quality 90 or WebP.",
+      "size": "Dimensions {width} × {height} px. Expected: 1311 × 1819 px (portrait) or 1819 × 1311 px (landscape), A6 format.",
+      "step1": "Download the portrait or landscape template.",
+      "step2": "Place your artwork on it, background up to the red edge.",
+      "step3": "Hide the guides and export as PNG 1311 × 1819 px.",
+      "retry": "Choose another file",
+      "letHec": "Let HEC design the card"
+    },
+    "plate": {
+      "title": "Plate",
+      "white": "White",
+      "ink": "Ink",
+      "accent": "Accent",
+      "accentColor": "Accent colour",
+      "contrast": "This colour is too dark for ink text (minimum contrast 4.5:1).",
+      "always": "The QR code, the participant’s name and the reference always show."
+    },
+    "choice": {
+      "legend": "Who designs the card?",
+      "artwork": "My design",
+      "brief": "HEC designs it"
+    },
+    "brief": {
+      "intro": "Send your logo, two colours and your ideas: HEC designs the card and sends it to you.",
+      "logo": "Logo",
+      "colors": "Colours",
+      "color1": "Main colour",
+      "color2": "Second colour",
+      "note": "Your ideas (optional)",
+      "submit": "Send the request to HEC"
+    },
+    "file": {
+      "title": "Your artwork",
+      "hint": "{width} × {height} px (A6 at 300 dpi, 3 mm bleed), JPEG, PNG or WebP, {size} MB maximum.",
+      "megabytes": "{size} MB",
+      "noBleed": "File without bleed: a white edge may show when cut.",
+      "replace": "Replace the file",
+      "choose": "Choose the file",
+      "dimensions": "{width} × {height} px"
+    },
+    "fields": {
+      "dateTime": "Date and time",
+      "freeLine": "Free line",
+      "freeLineHint": "Same text for everyone (zone, door, table).",
+      "qrSize": "QR size: {size} mm"
+    },
+    "confirm": {
+      "title": "Checks",
+      "plate": "Nothing important under the reserved area",
+      "noCodes": "No QR code, barcode or fake name in the artwork",
+      "rights": "I have the rights to the images and logos used"
+    },
+    "submit": "Send to HEC for review",
+    "preview": {
+      "title": "Preview",
+      "guides": "Guides",
+      "empty": "Choose a file to see the preview."
+    },
+    "admin": {
+      "title": "Requests",
+      "empty": "No request waiting.",
+      "artwork": "Organizer artwork",
+      "brief": "Brief: HEC designs it",
+      "submitted": "Received",
+      "inProgress": "In preparation",
+      "checksPassed": "Checks passed",
+      "openTemplate": "Open the template",
+      "create": "Create the template from this artwork",
+      "templateName": "Organizer artwork",
+      "file": "{width} × {height} px · {format} · {size} MB",
+      "briefLine": "#{first} · #{second} · {note}"
     }
   }
 }

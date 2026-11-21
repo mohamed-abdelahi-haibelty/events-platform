@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { parsePublicId } from "@/lib/cloudinary/media";
-import { CARD_DESIGN } from "@/lib/config";
+import { CARD_ARTWORK, CARD_DESIGN } from "@/lib/config";
 
 export const cardFieldPositions = ["top", "details", "bottom", "hidden"] as const;
 const fieldPosition = z.enum(cardFieldPositions);
@@ -79,3 +79,42 @@ export const cardDesignSchema = z
 
 export type CardDesign = z.infer<typeof cardDesignSchema>;
 export type CardColors = CardDesign["colors"];
+
+/**
+ * Version 2: the organizer's own artwork around a fixed info plate (QR, name, date,
+ * reference). The plate is always in the same place; only its style changes. The QR is
+ * always dark on white and the agency logo never shows.
+ */
+export const artworkPlateSchema = z
+  .strictObject({
+    version: z.literal(2),
+    layout: z.literal("artwork_plate"),
+    kind: z.literal("custom"),
+    showAgencyLogo: z.literal(false),
+    orientation: z.enum(["portrait", "landscape"]),
+    artworkPublicId: z.string().refine((value) => parsePublicId(value)?.kind === "card_artwork"),
+    plate: z.strictObject({
+      style: z.enum(["white", "ink", "accent"]),
+      accent: hexColor.optional(),
+    }),
+    fields: z.strictObject({
+      dateTime: z.boolean(),
+      freeLine: z.string().trim().min(1).max(CARD_ARTWORK.freeLineMax).optional(),
+    }),
+    qrSizeMm: z.number().int().min(CARD_ARTWORK.qrMinMm).max(CARD_ARTWORK.qrMaxMm),
+  })
+  .superRefine(({ plate }, ctx) => {
+    if ((plate.style === "accent") !== (plate.accent !== undefined))
+      ctx.addIssue({ code: "custom", path: ["plate", "accent"], message: "accent" });
+    if (plate.accent && contrast(plate.accent, CARD_ARTWORK.ink) < CARD_DESIGN.minimumContrast)
+      ctx.addIssue({ code: "custom", path: ["plate", "accent"], message: "contrast" });
+  });
+
+export type ArtworkPlateDesign = z.infer<typeof artworkPlateSchema>;
+
+/** Any custom design an organizer's event can use. */
+export const customDesignSchema = z.union([
+  cardDesignSchema.refine((design) => design.kind === "custom"),
+  artworkPlateSchema,
+]);
+export type CustomDesign = z.infer<typeof customDesignSchema>;

@@ -25,9 +25,31 @@ describe("verifyUpload (saving a public ID)", () => {
     const d = deps();
     expect(await verifyUpload("event_cover", "prod/event_cover/abc", d)).toEqual({
       ok: true,
-      value: { publicId: "prod/event_cover/abc", format: "jpg" },
+      value: {
+        publicId: "prod/event_cover/abc",
+        format: "jpg",
+        bytes: 200_000,
+        width: 1600,
+        height: 900,
+      },
     });
     expect(d.getAsset).toHaveBeenCalledWith("prod/event_cover/abc", "upload");
+  });
+
+  test("card artwork keeps its exact print size (no edge limit) and reports its metadata", async () => {
+    const d = deps(
+      asset({
+        public_id: "prod/card_artwork/abc",
+        asset_folder: "prod/card_artwork",
+        format: "png",
+        width: 1311,
+        height: 1819,
+      }),
+    );
+    expect(await verifyUpload("card_artwork", "prod/card_artwork/abc", d)).toMatchObject({
+      ok: true,
+      value: { width: 1311, height: 1819, format: "png" },
+    });
   });
 
   test.each([

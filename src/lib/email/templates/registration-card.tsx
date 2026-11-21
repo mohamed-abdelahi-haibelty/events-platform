@@ -2,12 +2,13 @@ import { createTranslator } from "next-intl";
 import { Column, Img, Link, Row, Section, Text } from "react-email";
 import { z } from "zod";
 
-import { cardDesignSchema } from "../../cards/design";
+import { artworkPlateSchema, cardDesignSchema } from "../../cards/design";
 import { deliveryUrl } from "../../cloudinary/url";
 import { EVENT_AUTHORING } from "../../config";
 import { getDirection } from "../../i18n/direction";
 import { getAppFormatter } from "../../i18n/format";
 import { formats } from "../../i18n/formats";
+import { ArtworkPlateEmailCard } from "./artwork-plate-email-card";
 import { DesignedEmailCard } from "./designed-email-card";
 import { defineTemplate } from "./define";
 import { type EmailChrome, EmailLayout, fontFor } from "./layout";
@@ -27,7 +28,7 @@ const cardPayloadSchema = z.object({
   organizerLogoUrl: httpUrl.nullable().default(null),
   startsAt: z.iso.datetime({ offset: true }),
   endsAt: z.iso.datetime({ offset: true }).optional(),
-  design: cardDesignSchema.optional(),
+  design: z.union([cardDesignSchema, artworkPlateSchema]).optional(),
   timeZone: z.string().min(1).max(64),
   venue: z.string().trim().min(1).max(400).nullable(),
   isOnline: z.boolean(),
@@ -604,7 +605,19 @@ export const registrationCardTemplate = defineTemplate({
             title={t("cardTitle", { name: payload.firstName })}
             intro={t("cardIntro", values)}
           >
-            {payload.design ? (
+            {payload.design?.version === 2 ? (
+              <ArtworkPlateEmailCard
+                chrome={shared}
+                design={payload.design}
+                artworkUrl={deliveryUrl("card_art_screen", payload.design.artworkPublicId)}
+                cardUrl={payload.cardUrl}
+                qrImageUrl={payload.qrImageUrl}
+                qrAlt={text.qrAlt}
+                name={`${payload.firstName} ${payload.lastName}`}
+                dateTime={`${text.date[1]} · ${text.time[1]}`}
+                reference={`${text.referencePrefix} ${payload.reference}`}
+              />
+            ) : payload.design ? (
               <DesignedEmailCard
                 chrome={shared}
                 design={payload.design}

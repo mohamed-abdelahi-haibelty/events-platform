@@ -44,9 +44,10 @@ export function cardTemplateData(row: {
     customCardEnabled: row.customCardEnabled,
   });
   const design = "version" in template ? template : null;
+  const colors = design && "colors" in design ? design.colors : null;
   return {
     template,
-    cardColors: design?.colors ?? null,
+    cardColors: colors,
     designRevision: design
       ? createHash("sha256")
           .update(JSON.stringify([design, row.qrEnabled]))

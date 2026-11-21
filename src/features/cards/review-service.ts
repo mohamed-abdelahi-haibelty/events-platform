@@ -15,7 +15,7 @@ import { writeAudit } from "@/lib/audit";
 import { enqueue } from "@/lib/email/outbox";
 import { AppError } from "@/lib/errors/app-error";
 
-import { cardDesignSchema } from "./lib/template";
+import { customDesignSchema } from "./lib/template";
 import { titleIn } from "./queries";
 import type { templateAssignmentSchema, templateDecisionSchema } from "./schemas";
 
@@ -62,7 +62,7 @@ export async function lockCustomTemplate(tx: Transaction, templateId: string, or
     .limit(1)
     .for("update");
   if (!row) throw new AppError("NOT_FOUND");
-  if (cardDesignSchema.safeParse(row.config).data?.kind !== "custom")
+  if (customDesignSchema.safeParse(row.config).data?.kind !== "custom")
     throw new AppError("INVALID_TRANSITION");
   return row;
 }
@@ -151,6 +151,8 @@ export async function sendCardTemplateForReview(db: Database, target: Target, ad
       { userId: adminId, role: "admin" },
       "card_template.sent_for_review",
     );
+    const { markSubmissionTemplateReady } = await import("./artwork-lifecycle");
+    await markSubmissionTemplateReady(tx, event.id, target.templateId);
     await notifyOwner(tx, event, reviewId, "card-template-ready-for-review");
     return { reviewId };
   });

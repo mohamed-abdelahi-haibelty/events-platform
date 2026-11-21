@@ -504,6 +504,13 @@
         "qrScan": "Carte QR et scan",
         "customCard": "Carte personnalisée"
       }
+    },
+    "cardArtwork": {
+      "label": "Carte personnalisée",
+      "reason": "Vous recevez cet e-mail car vous administrez HEC Événements.",
+      "subject": "Nouvelle demande de carte pour {title}",
+      "intro": "Un organisateur a envoyé un design de carte pour {title}. D’autres demandes du jour peuvent attendre dans la même liste.",
+      "action": "Voir les demandes"
     }
   },
   "auth": {
@@ -1543,7 +1550,9 @@
     }
   },
   "card": {
-    "design": { "dateRange": "{starts} au {ends}" },
+    "design": {
+      "dateRange": "{starts} au {ends}"
+    },
     "label": "Carte d’inscription",
     "free": "Entrée gratuite",
     "paid": "Entrée payante",
@@ -1785,7 +1794,8 @@
       "comment": "Décrivez les modifications",
       "submitChanges": "Envoyer la demande de modifications",
       "cancel": "Retour à l’approbation"
-    }
+    },
+    "artworkLink": "Concevoir ma carte"
   },
   "myEvents": {
     "title": "Mes inscriptions",
@@ -2343,6 +2353,124 @@
         "method": "Moyen",
         "invoice": "Facture"
       }
+    }
+  },
+  "cardArtwork": {
+    "title": "Carte personnalisée",
+    "back": "Retour aux options",
+    "steps": {
+      "label": "Étapes de votre carte",
+      "design": "Votre design",
+      "check": "Vérification",
+      "hec": "Mise au point HEC",
+      "approval": "Votre accord",
+      "live": "En ligne",
+      "item": "{number}. {label}"
+    },
+    "status": {
+      "submitted": "Votre carte est envoyée. HEC la vérifie ; vous pouvez encore remplacer le fichier.",
+      "inProgress": "HEC prépare votre carte à partir de votre envoi.",
+      "approval": "Votre carte est prête : validez-la pour la mettre en ligne.",
+      "live": "Votre carte personnalisée est en ligne.",
+      "review": "Voir et valider",
+      "seeLive": "Voir la carte en ligne"
+    },
+    "template": {
+      "title": "Télécharger le gabarit",
+      "hint": "Dessinez toute la carte autour de la plaque d’information (QR, nom, référence) : elle reste toujours à la même place.",
+      "portrait": "Portrait",
+      "landscape": "Paysage",
+      "link": "{orientation} · {format}"
+    },
+    "samples": {
+      "arabicFirst": "سارة",
+      "arabicLast": "الحربي",
+      "longFirst": "Marie-Christine",
+      "longLast": "Ould Mohamed Lemine Abdallahi"
+    },
+    "withdraw": "Retirer ma demande",
+    "sent": "Envoyé à HEC. Vous recevrez un e-mail quand la carte sera prête à valider.",
+    "upload": {
+      "network": "Connexion interrompue. Réessayez.",
+      "progress": "Envoi du fichier"
+    },
+    "refused": {
+      "title": "Ce fichier ne convient pas",
+      "nothingSent": "Rien n’a été envoyé. Corrigez puis réessayez.",
+      "blocking": "Ce qui bloque",
+      "howTo": "Comment corriger",
+      "type": "Format non accepté : JPEG, PNG ou WebP uniquement.",
+      "tooLarge": "Poids {size} Mo. Maximum 5 Mo : exportez en JPG qualité 90 ou en WebP.",
+      "size": "Dimensions {width} × {height} px. Attendu : 1311 × 1819 px (portrait) ou 1819 × 1311 px (paysage), au format A6.",
+      "step1": "Téléchargez le gabarit portrait ou paysage.",
+      "step2": "Placez votre visuel dessus, fond jusqu’au bord rouge.",
+      "step3": "Masquez les repères et exportez en PNG 1311 × 1819 px.",
+      "retry": "Choisir un autre fichier",
+      "letHec": "Laisser HEC concevoir la carte"
+    },
+    "plate": {
+      "title": "Plaque",
+      "white": "Blanc",
+      "ink": "Encre",
+      "accent": "Accent",
+      "accentColor": "Couleur d’accent",
+      "contrast": "Cette couleur est trop sombre pour un texte encre (contraste minimum 4,5:1).",
+      "always": "Le QR code, le nom du participant et la référence sont toujours affichés."
+    },
+    "choice": {
+      "legend": "Qui conçoit la carte ?",
+      "artwork": "Mon design",
+      "brief": "HEC la conçoit"
+    },
+    "brief": {
+      "intro": "Envoyez votre logo, deux couleurs et vos idées : HEC conçoit la carte et vous la soumet.",
+      "logo": "Logo",
+      "colors": "Couleurs",
+      "color1": "Couleur principale",
+      "color2": "Couleur secondaire",
+      "note": "Vos idées (facultatif)",
+      "submit": "Envoyer la demande à HEC"
+    },
+    "file": {
+      "title": "Votre visuel",
+      "hint": "{width} × {height} px (A6 à 300 dpi, fond perdu 3 mm), JPEG, PNG ou WebP, {size} Mo maximum.",
+      "megabytes": "{size} Mo",
+      "noBleed": "Fichier sans fond perdu : un liseré blanc peut apparaître à la coupe.",
+      "replace": "Remplacer le fichier",
+      "choose": "Choisir le fichier",
+      "dimensions": "{width} × {height} px"
+    },
+    "fields": {
+      "dateTime": "Date et heure",
+      "freeLine": "Ligne libre",
+      "freeLineHint": "Même texte pour tous (zone, porte, table).",
+      "qrSize": "Taille du QR : {size} mm"
+    },
+    "confirm": {
+      "title": "Vérifications",
+      "plate": "Aucun texte important dans la zone réservée",
+      "noCodes": "Pas de QR, de code-barres ni de faux nom dans le visuel",
+      "rights": "J’ai les droits sur les images et les logos utilisés"
+    },
+    "submit": "Envoyer à HEC pour validation",
+    "preview": {
+      "title": "Aperçu",
+      "guides": "Repères",
+      "empty": "Choisissez un fichier pour voir l’aperçu."
+    },
+    "admin": {
+      "title": "Demandes",
+      "empty": "Aucune demande en attente.",
+      "artwork": "Visuel de l’organisateur",
+      "brief": "Brief : HEC conçoit",
+      "submitted": "Reçue",
+      "inProgress": "En préparation",
+      "checksPassed": "Vérifications réussies",
+      "openTemplate": "Ouvrir le modèle",
+      "create": "Créer le modèle depuis ce visuel",
+      "templateName": "Visuel de l’organisateur",
+      "file": "{width} × {height} px · {format} · {size} Mo",
+      "briefLine": "#{first} · #{second} · {note}"
     }
   }
 }

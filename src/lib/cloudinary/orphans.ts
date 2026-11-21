@@ -1,6 +1,7 @@
-import { inArray, sql } from "drizzle-orm";
+import { and, inArray, ne, sql } from "drizzle-orm";
 
 import type { Database } from "@/db";
+import { cardArtworkSubmissions } from "@/db/schema/card-artwork-submissions";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { eventClaims } from "@/db/schema/claims";
 import { optionRequests } from "@/db/schema/options";
@@ -20,18 +21,42 @@ const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Pro
         .from(events)
         .where(inArray(events.coverPublicId, ids))
     ).flatMap((row) => (row.id ? [row.id] : [])),
-  organizer_logo: async (db, ids) =>
-    (
-      await db
-        .select({ id: organizers.logoPublicId })
-        .from(organizers)
-        .where(inArray(organizers.logoPublicId, ids))
-    ).flatMap((row) => (row.id ? [row.id] : [])),
+  // Organizer logos, and the logo of a card brief that is still open or answered.
+  organizer_logo: async (db, ids) => {
+    const brief = sql<string>`${cardArtworkSubmissions.brief} ->> 'logoPublicId'`;
+    return [
+      ...(
+        await db
+          .select({ id: organizers.logoPublicId })
+          .from(organizers)
+          .where(inArray(organizers.logoPublicId, ids))
+      ).flatMap((row) => (row.id ? [row.id] : [])),
+      ...(
+        await db
+          .select({ id: brief })
+          .from(cardArtworkSubmissions)
+          .where(and(inArray(brief, ids), ne(cardArtworkSubmissions.status, "withdrawn")))
+      ).map((row) => row.id),
+    ];
+  },
+  // Artwork used by any card template (approved or draft) or by a submission that is
+  // not withdrawn. A replaced or withdrawn file is referenced by nothing and is deleted.
   card_artwork: async (db, ids) => {
     const id = sql<string>`${cardTemplates.config} ->> 'artworkPublicId'`;
-    return (await db.select({ id }).from(cardTemplates).where(inArray(id, ids))).map(
-      (row) => row.id,
-    );
+    return [
+      ...(await db.select({ id }).from(cardTemplates).where(inArray(id, ids))).map((row) => row.id),
+      ...(
+        await db
+          .select({ id: cardArtworkSubmissions.artworkPublicId })
+          .from(cardArtworkSubmissions)
+          .where(
+            and(
+              inArray(cardArtworkSubmissions.artworkPublicId, ids),
+              ne(cardArtworkSubmissions.status, "withdrawn"),
+            ),
+          )
+      ).flatMap((row) => (row.id ? [row.id] : [])),
+    ];
   },
   // Organizer supporting documents, claim evidence and option invoices share the private folder.
   private_document: async (db, ids) => [

@@ -9,12 +9,12 @@ public ID. The pipeline is designed so the free plan lasts.
 `pnpm cloudinary:setup` configures the account idempotently (it only creates or
 updates):
 
-| Item                  | Value                                                                                                                                                                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Folders               | `prod/`, `preview/`, `dev/` (development and tests), each with `event_cover`, `organizer_logo`, `card_artwork`, `private_document`                                                                                                                     |
-| Upload presets        | One per kind, signed only, Cloudinary-generated IDs prefixed by the folder, no overwrite. Images: JPEG, PNG or WebP, stored through `c_limit,w_1600,h_1600,q_auto:good`. `private_document`: authenticated delivery, images or PDF, stored as uploaded |
-| Named transformations | `cover_card` 400, `cover_page` 800, `cover_wide` 1200 (16:9, `g_auto`), `cover_lqip` 24 (placeholder), `logo_small` 96, `logo_card` 256, `og_image` 1200 × 630 JPEG                                                                                    |
-| Seed covers           | Six synthetic covers (`scripts/assets/seed-covers/`) as `dev/event_cover/seed-cover-N` and `preview/event_cover/seed-cover-N`                                                                                                                          |
+| Item                  | Value                                                                                                                                                                                                                                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folders               | `prod/`, `preview/`, `dev/` (development and tests), each with `event_cover`, `organizer_logo`, `card_artwork`, `private_document`                                                                                                                                                                             |
+| Upload presets        | One per kind, signed only, Cloudinary-generated IDs prefixed by the folder, no overwrite. Images: JPEG, PNG or WebP, stored through `c_limit,w_1600,h_1600,q_auto:good`, except `card_artwork` (stored at its exact print size). `private_document`: authenticated delivery, images or PDF, stored as uploaded |
+| Named transformations | `cover_card` 400, `cover_page` 800, `cover_wide` 1200 (16:9, `g_auto`), `cover_lqip` 24 (placeholder), `logo_small` 96, `logo_card` 256, `card_art_screen` 840 wide and `card_art_print` full size (card artwork, flattened on white), `og_image` 1200 × 630 JPEG                                              |
+| Seed covers           | Six synthetic covers (`scripts/assets/seed-covers/`) as `dev/event_cover/seed-cover-N` and `preview/event_cover/seed-cover-N`                                                                                                                                                                                  |
 
 Definitions live in `src/lib/cloudinary/variants.ts`; change them there and re-run the
 script. Delivery URLs are `t_<name>/f_auto/<public ID>`: `f_auto` must be in the URL,
@@ -39,7 +39,8 @@ Two settings have no API and are set once in the console under **Settings → Se
 2. `POST /api/uploads/sign` (signed-in users, JSON only, 30 signatures per user per
    hour) validates the kind and the declared type and size, then returns a signature
    bound to the kind's preset and this environment's folder. Cloudinary accepts it for
-   one hour. Card artwork signatures require an administrator.
+   one hour. Card artwork signatures require an administrator or the owner of an
+   approved organizer with a live event that has the custom-card option.
 3. The browser uploads directly to Cloudinary; the server never handles the file.
 4. **The action that saves a public ID must call `verifyUpload(kind, publicId)`**
    (`src/lib/cloudinary/server.ts`). It refuses an ID from another environment, kind or
@@ -88,6 +89,17 @@ on the device; the form receives public IDs only, and the saving action verifies
 (`verifyUpload("private_document", …)`). Signing and retries are shared with the image
 uploader (`uploadWithRetry` in `upload-client.ts`). Wrap forms with uploads in
 `MediaMessagesProvider`, which also carries the form validation messages. `pnpm cloudinary:usage` prints this month's credits.
+
+## Card artwork: the resize exception
+
+Card artwork is the one kind the browser does not resize: it must arrive at its exact
+print size (1311 × 1819 px or 1819 × 1311 px, ≤ 5 MB), checked with
+`checkCardArtwork` before upload and again from Cloudinary's metadata when submitted
+(`UPLOAD_OPTIONS` in `upload-client.ts`; no edge limit in `verifyUpload` for this
+kind). Pages show `card_art_screen` (840 px, `f_auto,q_auto`); printing uses
+`card_art_print` (full size, `q_auto:best`). Transparency is flattened on white at
+delivery. Budget: about 20 artworks a month × ~2.5 MB stored, two derived files each,
+adds well under 0.2 credits.
 
 ## Credit estimate
 
