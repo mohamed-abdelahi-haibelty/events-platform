@@ -14,6 +14,7 @@ import { RegistrationCard } from "./registration-card";
 const TOKEN = "v1.d2611.AZXzonweHUCai4wtPk9aawGV86IAAHq8je8BI0VniatZt5_C1x7e.c2lnbmF0dXJl";
 
 const base: CardView = {
+  checkedInAt: null,
   state: "valid",
   qrToken: TOKEN,
   firstName: "Sara",

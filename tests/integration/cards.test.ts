@@ -1,8 +1,10 @@
-import { eq } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { asc, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { cardTemplates } from "@/db/schema/card-templates";
-import { events } from "@/db/schema/events";
+import { checkIns } from "@/db/schema/checkins";
+import { eventDays, events } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
 import type * as SessionModule from "@/lib/authz/session";
 import { PRIVACY_POLICY_VERSION } from "@/lib/config";
@@ -79,11 +81,17 @@ async function register(
   return row;
 }
 
-async function fixture(qrEnabled: boolean) {
+async function fixture(qrEnabled: boolean, timing: Partial<typeof events.$inferInsert> = {}) {
   const organizer = await createOrganizer(db, { name: "Comedy Pod", logoPublicId: null });
   const event = await createEvent(
     db,
-    { organizerId: organizer.id, status: "published", qrEnabled, venueName: "Mukhraj 8" },
+    {
+      organizerId: organizer.id,
+      status: "published",
+      qrEnabled,
+      venueName: "Mukhraj 8",
+      ...timing,
+    },
     { translations: [{ locale: "fr", title: "English Night" }] },
   );
   const person = await createUser(db);
@@ -123,6 +131,89 @@ describe("standard template", () => {
 });
 
 describe("getCardByToken", () => {
+  test.each(["qr", "manual", "walk_in"] as const)(
+    "returns only the current live check-in time for %s attendance",
+    async (method) => {
+      const firstAt = new Date("2026-11-20T16:47Z");
+      const secondAt = new Date("2026-11-21T16:55Z");
+      const { event, person, registration } = await fixture(method === "qr", {
+        startsAt: new Date("2026-11-20T16:00Z"),
+        endsAt: new Date("2026-11-21T19:00Z"),
+        timezone: "Asia/Riyadh",
+      });
+      const [first, second] = await db
+        .select({ id: eventDays.id })
+        .from(eventDays)
+        .where(eq(eventDays.eventId, event.id))
+        .orderBy(asc(eventDays.dayDate));
+      if (!first || !second) throw new Error("Expected two fixture days");
+      const card =
+        method === "walk_in"
+          ? await register(event.id, person.id, { userId: null, source: "walk_in" })
+          : registration;
+      const deviceId = "fixture-scan-device";
+      const actorId = event.createdBy;
+      const clientUuid = randomUUID();
+      const [attendance] = await db
+        .insert(checkIns)
+        .values({
+          registrationId: card.id,
+          eventDayId: first.id,
+          method,
+          checkedInAt: firstAt,
+          checkedInBy: actorId,
+          deviceId,
+          clientUuid,
+        })
+        .returning({ id: checkIns.id });
+      if (!attendance) throw new Error("Expected a fixture check-in");
+
+      const read = (now: Date) => getCardByToken(card.cardToken, "fr", now);
+      const firstDay = new Date("2026-11-20T20:59:59Z");
+      const stamped = await read(firstDay);
+      expect(stamped).toMatchObject({ state: "checked_in", checkedInAt: firstAt });
+      expect(Boolean(stamped?.qrToken)).toBe(method === "qr");
+      const assertPrivate = (payload: unknown) => {
+        const json = JSON.stringify(payload);
+        expect(json).not.toMatch(
+          /method|actorId|checkedInBy|deviceId|clientUuid|eventDayId|receivedAt/i,
+        );
+        for (const value of [actorId, deviceId, clientUuid, attendance.id, secondAt.toISOString()])
+          expect(json).not.toContain(value);
+      };
+      assertPrivate(stamped);
+      state.userId = person.id;
+      const own = await listOwnCards("fr", firstDay);
+      expect(own).toHaveLength(1);
+      expect(own[0]?.checkedInAt).toEqual(method === "walk_in" ? null : firstAt);
+      assertPrivate(own);
+
+      const secondDay = new Date("2026-11-21T16:57Z");
+      expect(await read(secondDay)).toMatchObject({
+        state: method === "qr" ? "valid" : "no_qr",
+        checkedInAt: null,
+      });
+      await db.insert(checkIns).values({
+        registrationId: card.id,
+        eventDayId: second.id,
+        method,
+        checkedInAt: secondAt,
+        checkedInBy: actorId,
+        clientUuid: randomUUID(),
+      });
+      expect(await read(secondDay)).toMatchObject({ state: "checked_in", checkedInAt: secondAt });
+      expect(await read(new Date("2026-11-21T21:00Z"))).toMatchObject({
+        state: "past",
+        checkedInAt: null,
+      });
+      await db
+        .update(checkIns)
+        .set({ removedAt: firstDay, removedBy: actorId })
+        .where(eq(checkIns.id, attendance.id));
+      expect((await read(firstDay))?.checkedInAt).toBeNull();
+    },
+  );
+
   test("returns the card by its token, with a signed QR when the event has the option", async () => {
     const { event, registration } = await fixture(true);
     const card = await getCardByToken(registration.cardToken, "fr", BEFORE);
