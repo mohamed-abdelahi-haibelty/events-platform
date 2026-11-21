@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { trackServer } from "@/lib/analytics/server";
 import { requireEventAccess, requireUser } from "@/lib/authz";
 import { fail, ok, type Result } from "@/lib/errors/result";
+import { refreshReport } from "@/lib/cache/report-refresh";
 import { createSafeAction } from "@/lib/safe-action";
 
 import { checkInSchema, removeCheckInSchema, walkInSchema } from "./schemas";
@@ -66,7 +67,10 @@ export const checkInAction = createSafeAction({
         method: result.original.method,
       });
     }
-    if (!result.replayed) trackServer((await headers()).get("dnt"), "checkin_manual", {});
+    if (!result.replayed) {
+      await refreshReport(db, input.eventId);
+      trackServer((await headers()).get("dnt"), "checkin_manual", {});
+    }
     return ok({
       outcome: "valid",
       checkInId: result.checkIn.id,
@@ -85,6 +89,7 @@ export const removeCheckInAction = createSafeAction({
     const actor = await actorOf(userId);
     const [{ db }, { removeCheckIn }] = await Promise.all([loadDb(), import("./service")]);
     const removed = await removeCheckIn(db, { ...input, actor });
+    if (removed.removed) await refreshReport(db, input.eventId);
     return ok({ removed: removed.removed });
   },
 });
@@ -108,6 +113,7 @@ export const walkInAction = createSafeAction({
     if (!result.ok) return fail(result.code);
     if (!result.replayed) {
       await refreshRegisteredCount(db, input.eventId);
+      await refreshReport(db, input.eventId);
       trackServer((await headers()).get("dnt"), "walkin_registered", {});
     }
     return ok({ registrationId: result.registrationId, checkInId: result.checkIn.id });

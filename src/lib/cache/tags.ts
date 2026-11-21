@@ -32,3 +32,8 @@ export function organizerSlugTag(slug: string) {
 export function organizersListTag() {
   return "organizers:list";
 }
+
+/** An event's participation report (aggregates, organizer only). Expired at most once a minute. */
+export function reportTag(eventId: string) {
+  return `report:${eventId}`;
+}

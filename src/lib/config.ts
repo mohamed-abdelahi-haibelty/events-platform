@@ -292,6 +292,20 @@ export const EVENT_CANCELLATION = {
   cronBatch: 1000,
 } as const;
 
+/** The organizer's participation report (aggregates only; rendered on request). */
+export const REPORTS = {
+  /** Seconds a computed report may be reused, and the shortest gap between expiries. */
+  cacheSeconds: 60,
+  /** Longest registration span drawn day by day (longer: only days with registrations). */
+  maxSeriesDays: 366,
+  /** Cities listed by name; the others are counted together. */
+  topCities: 10,
+  /** Days after the event's last day the "report ready" email may still be queued. */
+  readyCatchUpDays: 2,
+  /** Ended events looked at per daily run for the "report ready" email. */
+  readyBatch: 200,
+} as const;
+
 /** Reminder emails before an event (D-3 and D-1), queued by the daily job. */
 export const REMINDERS = {
   /** Days a reminder stays due after its own day, so a missed daily run catches up. */

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { syncRequestSchema } from "@/features/scan/schemas";
 import { requireEventAccess } from "@/lib/authz";
+import { refreshReport } from "@/lib/cache/report-refresh";
 import { SCAN_SYNC } from "@/lib/config";
 import { publicEnv, serverEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors/app-error";
@@ -45,6 +46,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/scan
       receivedAt,
       publicKeys: publicEnv.NEXT_PUBLIC_QR_PUBLIC_KEYS ?? "",
     });
+    await refreshReport(db, eventId.data, "route");
     return Response.json(result, { headers });
   } catch (error) {
     if (error instanceof AppError) return new Response(null, { status: 403, headers });
