@@ -472,3 +472,61 @@ describe("authorization", () => {
     expect(byName?.candidates).toMatchObject([{ id: registration.id, checkIn: null }]);
   });
 });
+
+describe("scan staff", () => {
+  test("invites by email, grants only the appointed event's check-in, and revokes immediately", async () => {
+    const { requireEventAccess } = await import("@/lib/authz");
+    const { inviteScanAgent, revokeScanAgent } = await import("@/features/scan/staff");
+    const { emailOutbox } = await import("@/db/schema/email");
+    const email = "new-scan-agent@example.test";
+
+    await expect(inviteScanAgent(db, { eventId, email, actor, locale: "fr" })).resolves.toEqual({
+      ok: false,
+      code: "OPTION_NOT_ACTIVE",
+    });
+
+    await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+    const invited = await inviteScanAgent(db, { eventId, email, actor, locale: "fr" });
+    if (!invited.ok) throw new Error(invited.code);
+    await expect(inviteScanAgent(db, { eventId, email, actor, locale: "fr" })).resolves.toEqual({
+      ok: false,
+      code: "CONFLICT",
+    });
+    expect(await db.select().from(emailOutbox)).toMatchObject([
+      { template: "scan-agent-invited", toAddress: email, payload: { eventId } },
+    ]);
+
+    const agent = await createUser(db, { email });
+    state.userId = agent.id;
+    await expect(requireEventAccess(eventId, "check_in")).resolves.toEqual({
+      ok: false,
+      code: "FORBIDDEN",
+    });
+    const { user } = await import("@/db/schema/auth");
+    await db.update(user).set({ emailVerified: true }).where(eq(user.id, agent.id));
+    await expect(requireEventAccess(eventId, "check_in")).resolves.toMatchObject({
+      ok: true,
+      value: { scanAgent: true },
+    });
+    await expect(requireEventAccess(eventId, "manage")).resolves.toEqual({
+      ok: false,
+      code: "FORBIDDEN",
+    });
+    const other = await createEvent(db, { qrEnabled: true });
+    await expect(requireEventAccess(other.id, "scan")).resolves.toEqual({
+      ok: false,
+      code: "FORBIDDEN",
+    });
+
+    await expect(
+      revokeScanAgent(db, { eventId, staffId: invited.value.id, actor }),
+    ).resolves.toMatchObject({ ok: true });
+    await expect(requireEventAccess(eventId, "check_in")).resolves.toEqual({
+      ok: false,
+      code: "FORBIDDEN",
+    });
+    expect(
+      await db.select({ action: auditLog.action }).from(auditLog).orderBy(auditLog.action),
+    ).toEqual([{ action: "scan_agent.invited" }, { action: "scan_agent.revoked" }]);
+  });
+});

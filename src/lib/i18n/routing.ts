@@ -127,6 +127,8 @@ export const routing = defineRouting({
     "/admin/options": "/admin/options",
     "/admin/options/[id]": "/admin/options/[id]",
     "/scan": "/scan",
+    "/scan/[eventId]": "/scan/[eventId]",
+    "/organizer/events/[id]/scan-agents": "/organizer/events/[id]/scan-agents",
     "/dev/ui": "/dev/ui",
     "/dev/skeletons": "/dev/skeletons",
     "/dev/error": "/dev/error",

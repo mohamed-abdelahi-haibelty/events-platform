@@ -23,6 +23,7 @@ import { organizerRejectedTemplate } from "./organizer-rejected";
 import { registrationCancelledTemplate } from "./registration-cancelled";
 import { registrationCardTemplate } from "./registration-card";
 import { reminderTemplate } from "./reminder";
+import { scanAgentInvitedTemplate } from "./scan-agent-invited";
 import { verificationCodeTemplate } from "./verification-code";
 
 export { absoluteUrl };
@@ -45,6 +46,7 @@ export const EMAIL_TEMPLATES = {
   reminder: reminderTemplate,
   "option-quote-sent": optionQuoteSentTemplate,
   "option-activated": optionActivatedTemplate,
+  "scan-agent-invited": scanAgentInvitedTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

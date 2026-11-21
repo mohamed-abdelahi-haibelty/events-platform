@@ -28,14 +28,14 @@ export async function requireOrganizerAccess(organizerId: string) {
   const { db } = await import("@/db");
   return organizerAccess(db, actor.value, organizerId);
 }
-/** Staff/scanning grants remain closed until their schema and policy exist. */
+
 export async function requireEventAccess(
   eventId: string,
-  capability: "manage" | "scan" | "check_in",
+  capability: "manage" | "scan" | "check_in" | "checkin",
 ) {
   const actor = await requireUser();
   if (!actor.ok) return actor;
-  if (capability !== "manage" || !z.uuid().safeParse(eventId).success) return fail("FORBIDDEN");
+  if (!z.uuid().safeParse(eventId).success) return fail("FORBIDDEN");
   const { db } = await import("@/db");
-  return eventAccess(db, actor.value, eventId);
+  return eventAccess(db, actor.value, eventId, capability);
 }

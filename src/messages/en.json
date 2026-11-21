@@ -220,7 +220,31 @@
     "title": "Offline",
     "message": "No network right now. Everything comes back as soon as you reconnect."
   },
+  "scanner": {
+    "agents": "Scan agents",
+    "backToOptions": "Back to options",
+    "open": "Open scanner",
+    "inviteTitle": "Invite a scan agent",
+    "inviteHint": "Send an invitation by email. This access only allows attendance validation for this event.",
+    "email": "Email address",
+    "invite": "Send invitation",
+    "noAgents": "No scan agents.",
+    "invited": "Invited",
+    "active": "Active",
+    "revoked": "Revoked",
+    "revoke": "Revoke access",
+    "older": "See earlier invitations"
+  },
   "email": {
+    "scanAgentInvited": {
+      "label": "Scan invitation",
+      "preview": "You’re invited to validate attendance for {title}.",
+      "reason": "An organizer invited you to scan cards for {title}.",
+      "subject": "Scan invitation for {title}",
+      "title": "Validate attendance",
+      "intro": "Sign in with this email address. If you’re new to {appName}, the code sent by email will let you create an account.",
+      "action": "Go to scanner"
+    },
     "layout": {
       "credit": "{appName} · a platform built by {agency}",
       "reminders": "Manage my reminders",

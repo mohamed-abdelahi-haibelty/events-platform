@@ -34,7 +34,7 @@ const PLAN_ROWS = [
  * option is quoted by the agency, and payment happens outside the platform.
  */
 export async function OptionsView({ view, locale }: { view: EventOptions; locale: Locale }) {
-  const t = await getTranslations("options");
+  const [t, scan] = await Promise.all([getTranslations("options"), getTranslations("scanner")]);
   const labels = await getOptionLabels(locale);
   const { event } = view;
   const active = view.options.filter(({ option }) => hasOption(event, option));
@@ -138,6 +138,15 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
           </table>
         </div>
       </section>
+
+      {hasOption(event, "qr_scan") && (
+        <Link
+          href={{ pathname: "/organizer/events/[id]/scan-agents", params: { id: event.id } }}
+          className={buttonVariants({ variant: "secondary" })}
+        >
+          {scan("agents")}
+        </Link>
+      )}
 
       <section aria-labelledby="paid-options" className="flex flex-col gap-2.5">
         <h2 id="paid-options" className="font-display text-h2">

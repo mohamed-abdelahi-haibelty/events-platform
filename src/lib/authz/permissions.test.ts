@@ -46,3 +46,11 @@ for (const capability of organizerCapabilities) {
     }
   }
 }
+
+for (const capability of organizerCapabilities) {
+  test(`an active scan agent's event grant: ${capability}`, () => {
+    const scope = { scanAgent: true };
+    expect(can("user", capability, scope)).toBe(capability === "check_in");
+    expect(can("visitor", capability, scope)).toBe(false);
+  });
+}

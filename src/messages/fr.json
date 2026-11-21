@@ -220,7 +220,31 @@
     "title": "Hors connexion",
     "message": "Pas de réseau pour le moment. Tout revient dès que la connexion est rétablie."
   },
+  "scanner": {
+    "agents": "Agents de scan",
+    "backToOptions": "Retour aux options",
+    "open": "Ouvrir le scanner",
+    "inviteTitle": "Inviter un agent",
+    "inviteHint": "Envoyez une invitation par e-mail. Cet accès permet uniquement de valider les entrées de cet événement.",
+    "email": "Adresse e-mail",
+    "invite": "Envoyer l’invitation",
+    "noAgents": "Aucun agent de scan.",
+    "invited": "Invité",
+    "active": "Actif",
+    "revoked": "Révoqué",
+    "revoke": "Révoquer",
+    "older": "Voir les invitations précédentes"
+  },
   "email": {
+    "scanAgentInvited": {
+      "label": "Invitation à scanner",
+      "preview": "Vous êtes invité à valider les entrées pour {title}.",
+      "reason": "Un organisateur vous a invité à scanner les cartes pour {title}.",
+      "subject": "Invitation à scanner pour {title}",
+      "title": "Validez les entrées",
+      "intro": "Connectez-vous avec cette adresse e-mail. Si vous découvrez {appName}, le code reçu par e-mail vous permettra de créer votre compte.",
+      "action": "Accéder au scan"
+    },
     "layout": {
       "credit": "{appName} · une plateforme conçue par {agency}",
       "reminders": "Gérer mes rappels",
