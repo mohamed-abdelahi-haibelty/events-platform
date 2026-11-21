@@ -6,7 +6,8 @@ deployment is offered to the user instead of being forced on them.
 
 **Built:** manifest, icons, iOS tags, the service worker and its caching rules, the
 offline page, the update flow, platform helpers, install-prompt capture, the explicit
-offline cache API, the device database wrapper, registration cards and sign-out cleanup.
+offline cache API, the device database wrapper, registration cards, sign-out cleanup
+and a data-free reconnect shell for [online scanning](scanning.md).
 **Planned:** the install sheet and `/install` guide and
 the offline scanner, which use the hooks described below.
 
@@ -38,15 +39,16 @@ Source in `src/sw/`, built to `public/sw.js` (ignored by git) by
 Serwist's runtime (`serwist`) bundled with esbuild: Serwist's Turbopack integration
 serves the worker from a `force-static` route handler, which Cache Components forbids.
 
-| Request                                    | Strategy                                                  | Cache           |
-| ------------------------------------------ | --------------------------------------------------------- | --------------- |
-| Offline page (each locale) and its assets  | Precached at install, versioned by build                  | `hec-precache`  |
-| Build assets (`/_next/static`)             | Cache-first, 300 entries, 1 year                          | `hec-static-v1` |
-| Icons, brand images, screenshots           | Cache-first, 40 entries, 30 days                          | `hec-icons-v1`  |
-| Cloudinary images                          | Stale-while-revalidate (CORS fetch), 120 entries, 30 days | `hec-images-v1` |
-| Public page navigations                    | Network-first, 3 s timeout → cached page → offline page   | `hec-pages-v1`  |
-| Signed-in, sign-in, `/dev`, `/cards` pages | Network-only → saved user page → offline page             | (`hec-user-v1`) |
-| `/api/*`, Server Actions, any non-GET      | Network only, never cached                                | —               |
+| Request                                                | Strategy                                                  | Cache           |
+| ------------------------------------------------------ | --------------------------------------------------------- | --------------- |
+| Offline page and scanner reconnect shell (each locale) | Precached at install, versioned by build                  | `hec-precache`  |
+| Build assets (`/_next/static`)                         | Cache-first, 300 entries, 1 year                          | `hec-static-v1` |
+| Icons, brand images, screenshots                       | Cache-first, 40 entries, 30 days                          | `hec-icons-v1`  |
+| Cloudinary images                                      | Stale-while-revalidate (CORS fetch), 120 entries, 30 days | `hec-images-v1` |
+| Public page navigations                                | Network-first, 3 s timeout → cached page → offline page   | `hec-pages-v1`  |
+| Scanner event and home pages                           | Network-only, then the scanner reconnect shell            | —               |
+| Signed-in, sign-in, `/dev`, `/cards` pages             | Network-only → saved user page → offline page             | (`hec-user-v1`) |
+| `/api/*`, Server Actions, any non-GET                  | Network only, never cached                                | —               |
 
 - Which rule applies is decided by `classifyRequest` in `src/sw/routes.ts` (unit tested);
   signed-in sections reuse the proxy's `protectedPath` list.
@@ -98,7 +100,7 @@ Web push: the worker also handles `push`, `notificationclick` and
 - **Reload guard** (`src/lib/pwa/reload-guard.ts`): `holdReload()` returns a release
   function; while any hold exists `canReloadNow()` is false and a chosen refresh waits
   ("The update will apply as soon as the current action is finished"). `useActionForm`
-  holds during every submission; the scanner must hold while scanning.
+  holds during every submission, and the scanner holds while the camera is active.
 - When a document was answered from the pages cache, the page shows "Saved copy: this
   content may be out of date" (the worker answers a `DOCUMENT_SOURCE` message). The
   offline banner also shows while the device is offline.

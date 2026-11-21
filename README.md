@@ -131,6 +131,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > records the payment with the agency's invoice number (and optional private invoice
 > file) and activates the option. Activation turns on the event's QR cards; every step
 > is kept in the history and the audit log (see [paid options](docs/options.md)).
+>
+> Online QR scanning is built. Organizers invite and revoke event-specific agents,
+> who can use the camera or search for consented names and phone numbers at the door.
+> Each scan shows whether the card was accepted, already used, or invalid. Attendance
+> counts once per event day. See [online scanning](docs/scanning.md).
 > This README is kept up to date as features land.
 
 ## Documentation
@@ -161,7 +166,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 | Email      | Resend (REST API), React Email 6 templates, Postgres outbox and daily cron                     |
 | Media      | Cloudinary (REST API, no SDK): signed uploads, named variants, custom next/image loader        |
 | Dates      | date-fns 4 with `@date-fns/tz`; stored and computed in UTC                                     |
-| QR codes   | uqr (server-side encoder) drawn as SVG by `src/lib/qr/matrix.ts`                               |
+| QR codes   | uqr encodes cards on the server. The scanner uses native QR detection or lazy jsQR             |
 | Tests      | Vitest, Testing Library + jest-dom, Playwright (mobile Chromium and WebKit)                    |
 | Hosting    | Vercel Fluid compute in Frankfurt; deploys `main` through its Git integration                  |
 | Tooling    | pnpm, ESLint, Prettier, husky + lint-staged, local parallel quality gate, Dependabot           |

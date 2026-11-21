@@ -4,10 +4,10 @@ Publishing and registrations are free. Two paid options are sold **per event**, 
 quote, and paid **offline** to the agency; an administrator records the payment and
 activates the option. There is no online payment anywhere in the product.
 
-| Option      | Code          | What activation does                                                          |
-| ----------- | ------------- | ----------------------------------------------------------------------------- |
-| QR and scan | `qr_scan`     | Sets `events.qr_enabled`: cards show a signed QR code (scanner: planned)      |
-| Custom card | `custom_card` | Sets `events.custom_card_enabled`: unlocks the custom-card workflow (planned) |
+| Option      | Code          | What activation does                                                               |
+| ----------- | ------------- | ---------------------------------------------------------------------------------- |
+| QR and scan | `qr_scan`     | Sets `events.qr_enabled`: enables signed QR cards, scan agents and online scanning |
+| Custom card | `custom_card` | Sets `events.custom_card_enabled`: unlocks the custom-card workflow (planned)      |
 
 The custom card replaces the standard card only once an approved template is assigned to
 the event; activation alone does not change any card.
@@ -19,7 +19,8 @@ the event; activation alone does not change any card.
 | Request → quote → accept → payment with invoice number → activation, history     | Built   |
 | Organizer page "Plan and options", admin queue and request page, invoice file    | Built   |
 | Emails `option-quote-sent`, `option-activated`; queue in the admin daily summary | Built   |
-| Scanner, custom-card templates, attendance reports gated by the options          | Planned |
+| Scan agents and online QR scanning                                               | Built   |
+| Offline scanning, custom-card templates, and attendance reports                  | Planned |
 
 ## Flow and who may act
 
@@ -61,8 +62,8 @@ action, state and actor):
 ## Enforcement
 
 - `hasOption(event, option)` (`src/features/options/lib/has-option.ts`) is the single
-  check. Cards (`cardState`, the QR image route, My events) use it; the scanner, scan
-  agents and reports must use it too. A flag the caller did not read counts as off.
+  check used by cards, scan agents and online scanning. A flag the caller did not read
+  counts as off. See [online scanning](scanning.md).
 - Service functions (`src/features/options/service.ts`) lock the event row, then the
   request row, check the state machine, and write the change, the history row, the audit
   row (`option_request.quoted|paid|activated|deactivated|cancelled`) and the outbox email

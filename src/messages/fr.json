@@ -221,6 +221,7 @@
     "message": "Pas de réseau pour le moment. Tout revient dès que la connexion est rétablie."
   },
   "scanner": {
+    "mode": "Mode de validation",
     "noEvents": "Aucun événement à scanner pour le moment.",
     "reconnecting": "Reconnexion…",
     "retry": "Réessayer",
@@ -1972,6 +1973,7 @@
     }
   },
   "checkIn": {
+    "notEventDayAgent": "Vous pouvez valider les présences uniquement pour le jour en cours.",
     "metaTitle": "Présences",
     "back": "Retour au tableau de bord",
     "title": "Présences",

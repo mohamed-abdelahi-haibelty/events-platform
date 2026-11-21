@@ -26,7 +26,15 @@ const initials = (first: string, last: string) =>
  * counters, the name/phone search with one-tap validation, and the walk-in form.
  * Choosing another day than today makes each validation an explicit correction.
  */
-export async function CheckInView({ screen, locale }: { screen: CheckInScreen; locale: Locale }) {
+export async function CheckInView({
+  screen,
+  locale,
+  embedded = false,
+}: {
+  screen: CheckInScreen;
+  locale: Locale;
+  embedded?: boolean;
+}) {
   const t = await getTranslations("checkIn");
   const { event, days, selectedDay, todayDayId, override, counts, q, candidates } = screen;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
@@ -37,27 +45,35 @@ export async function CheckInView({ screen, locale }: { screen: CheckInScreen; l
     walk_in: t("method.walk_in"),
   } as const;
   const pathname = "/organizer/events/[id]/check-in" as const;
-  const base = { eventId: event.id, eventDayId: selectedDay.id, override };
+  const base = {
+    eventId: event.id,
+    eventDayId: selectedDay.id,
+    override: override && !screen.scanAgent,
+  };
+  const canValidate = screen.isOpen && (!screen.scanAgent || !override);
 
   return (
     <CheckInMessagesProvider>
       <div className="flex flex-col gap-4">
-        <Link
-          href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
-          className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
-          aria-label={t("back")}
-        >
-          <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
-        </Link>
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-small font-semibold text-muted-foreground">
-            <bdi>{event.title}</bdi>
-          </p>
-          <h1 className="font-display text-h1">{t("title")}</h1>
-          <p className="text-small text-muted-foreground">{t("subtitle")}</p>
-        </div>
-
-        {days.length > 1 ? (
+        {!embedded && (
+          <>
+            <Link
+              href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
+              className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+              aria-label={t("back")}
+            >
+              <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+            </Link>
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="text-small font-semibold text-muted-foreground">
+                <bdi>{event.title}</bdi>
+              </p>
+              <h1 className="font-display text-h1">{t("title")}</h1>
+              <p className="text-small text-muted-foreground">{t("subtitle")}</p>
+            </div>
+          </>
+        )}
+        {!embedded && days.length > 1 ? (
           <nav aria-label={t("days")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {days.map((day, index) => {
               const current = day.id === selectedDay.id;
@@ -96,7 +112,11 @@ export async function CheckInView({ screen, locale }: { screen: CheckInScreen; l
             className="flex items-start gap-2.5 rounded-md bg-warning px-3.5 py-3 text-small font-medium text-warning-foreground"
           >
             <CalendarClockIcon aria-hidden className="mt-0.5 size-4.5 shrink-0" />
-            {todayDayId ? t("correction") : t("notEventDay")}
+            {screen.scanAgent
+              ? t("notEventDayAgent")
+              : todayDayId
+                ? t("correction")
+                : t("notEventDay")}
           </p>
         ) : null}
 
@@ -111,11 +131,15 @@ export async function CheckInView({ screen, locale }: { screen: CheckInScreen; l
             value={format.number(counts.present)}
             delta={t("stats.presentOf", { count: format.number(counts.registered) })}
           />
-          <Card className="gap-1 px-4 py-3.5">
-            <p className="text-xs font-semibold">{t("stats.walkIns")}</p>
-            <p className="font-display text-stat tabular-nums">{format.number(counts.walkIns)}</p>
-            <p className="text-xs font-semibold text-muted-foreground">{t("stats.walkInsHint")}</p>
-          </Card>
+          {!embedded && (
+            <Card className="gap-1 px-4 py-3.5">
+              <p className="text-xs font-semibold">{t("stats.walkIns")}</p>
+              <p className="font-display text-stat tabular-nums">{format.number(counts.walkIns)}</p>
+              <p className="text-xs font-semibold text-muted-foreground">
+                {t("stats.walkInsHint")}
+              </p>
+            </Card>
+          )}
           {days.length > 1 ? (
             <Card className="col-span-2 gap-1 px-4 py-3.5 lg:col-span-1">
               <p className="text-xs font-semibold">{t("stats.total")}</p>
@@ -125,9 +149,19 @@ export async function CheckInView({ screen, locale }: { screen: CheckInScreen; l
           ) : null}
         </section>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-4 lg:items-start",
+            !embedded && "lg:grid-cols-[minmax(0,1fr)_22rem]",
+          )}
+        >
           <section className="flex flex-col gap-2.5" aria-label={t("search.label")}>
-            <CheckInSearch eventId={event.id} dayId={selectedDay.id} q={q ?? ""} />
+            <CheckInSearch
+              eventId={event.id}
+              dayId={selectedDay.id}
+              q={q ?? ""}
+              scanner={embedded}
+            />
             {candidates === null ? (
               <p className="px-1 text-small text-muted-foreground">
                 {t("search.hint", { count: String(CHECKIN.searchMinLength) })}
@@ -155,7 +189,7 @@ export async function CheckInView({ screen, locale }: { screen: CheckInScreen; l
                         {initials(candidate.firstName, candidate.lastName)}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate font-bold">
+                        <span className={cn("font-bold", embedded ? "wrap-anywhere" : "truncate")}>
                           <bdi>
                             {registrantName({
                               first_name: candidate.firstName,
@@ -175,7 +209,8 @@ export async function CheckInView({ screen, locale }: { screen: CheckInScreen; l
                         <CheckInButton
                           {...base}
                           registrationId={candidate.id}
-                          disabled={!screen.isOpen}
+                          disabled={!canValidate}
+                          allowCorrections={!screen.scanAgent}
                           present={
                             candidate.checkIn
                               ? {
@@ -198,7 +233,7 @@ export async function CheckInView({ screen, locale }: { screen: CheckInScreen; l
             <p className="px-1 text-xs font-medium text-muted-foreground">{t("manualNote")}</p>
           </section>
 
-          {screen.isOpen ? (
+          {!embedded && screen.isOpen ? (
             <section
               aria-labelledby="walk-in-title"
               className="flex flex-col gap-3 rounded-lg bg-brand-peach p-4"

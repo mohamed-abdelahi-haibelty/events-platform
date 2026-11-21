@@ -18,10 +18,12 @@ export function CheckInSearch({
   eventId,
   dayId,
   q,
+  scanner = false,
 }: {
   eventId: string;
   dayId: string;
   q: string;
+  scanner?: boolean;
 }) {
   const t = useTranslations("checkIn.search");
   const router = useRouter();
@@ -36,13 +38,16 @@ export function CheckInSearch({
     const query = term.length >= CHECKIN.searchMinLength ? term : "";
     if (query === sent.current) return;
     sent.current = query;
+    const search = { day: dayId, ...(query ? { q: query } : {}) };
     startTransition(() =>
       router.replace(
-        {
-          pathname: "/organizer/events/[id]/check-in",
-          params: { id: eventId },
-          query: { day: dayId, ...(query ? { q: query } : {}) },
-        },
+        scanner
+          ? {
+              pathname: "/scan/[eventId]",
+              params: { eventId },
+              query: { ...search, tab: "manual" },
+            }
+          : { pathname: "/organizer/events/[id]/check-in", params: { id: eventId }, query: search },
         { scroll: false },
       ),
     );
@@ -81,6 +86,7 @@ export function CheckInSearch({
         id="check-in-search"
         name="q"
         type="search"
+        dir="auto"
         inputMode="search"
         autoComplete="off"
         ref={input}
@@ -89,7 +95,7 @@ export function CheckInSearch({
         placeholder={t("label")}
         maxLength={CHECKIN.searchMaxLength}
         aria-busy={pending || undefined}
-        className="ps-11"
+        className="px-11"
       />
     </form>
   );

@@ -1,4 +1,5 @@
 import { ArrowLeftIcon, ScanLineIcon } from "lucide-react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
@@ -13,6 +14,11 @@ import type { Locale } from "@/lib/config";
 import { getPathname, Link } from "@/lib/i18n/navigation";
 
 const badges = { invited: "pending", active: "approved", revoked: "suspended" } as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("scanner");
+  return { title: t("agents"), robots: { index: false } };
+}
 
 export default async function ScanAgentsPage({
   params,

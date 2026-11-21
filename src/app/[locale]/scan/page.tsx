@@ -1,8 +1,9 @@
-import { ScanLineIcon } from "lucide-react";
+import { ArrowLeftIcon, ScanLineIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/empty-state";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { PageHeader } from "@/components/page-header";
 import { listScanEvents } from "@/features/scan/queries";
 import { getAppFormatter } from "@/lib/i18n/format";
@@ -14,14 +15,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ScanPage() {
-  const [locale, t, scan] = await Promise.all([
+  const [locale, t, scan, actions] = await Promise.all([
     getLocale(),
     getTranslations("navigation"),
     getTranslations("scanner"),
+    getTranslations("actions"),
   ]);
   const events = await listScanEvents(locale);
   return (
     <div className="flex flex-col gap-4">
+      <a
+        href={getPathname({ locale, href: "/profile" })}
+        aria-label={actions("back")}
+        className={buttonVariants({ variant: "icon" })}
+      >
+        <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+      </a>
       <PageHeader title={t("scan")} />
       {events.length === 0 ? (
         <EmptyState message={scan("noEvents")} />

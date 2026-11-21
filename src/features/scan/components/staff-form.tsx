@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useSyncExternalStore } from "react";
 
 import { useActionForm } from "@/components/forms/use-action-form";
 import { FormAlert } from "@/components/forms/form-alert";
@@ -12,6 +12,16 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { inviteScanAgentAction, revokeScanAgentAction } from "../staff-actions";
 import { inviteScanAgentSchema, revokeScanAgentSchema } from "../schemas";
 
+const subscribe = () => () => undefined;
+
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
+
 export function InviteAgentForm({
   eventId,
   email,
@@ -22,17 +32,17 @@ export function InviteAgentForm({
   invite: string;
 }) {
   const router = useRouter();
-  const formRef = useRef<HTMLFormElement>(null);
+  const hydrated = useHydrated();
   const form = useActionForm({
     schema: inviteScanAgentSchema,
     action: inviteScanAgentAction,
     onSuccess: () => {
-      formRef.current?.reset();
+      form.formProps.ref.current?.reset();
       router.refresh();
     },
   });
   return (
-    <form {...form.formProps} ref={formRef} className="flex flex-col gap-3">
+    <form {...form.formProps} className="flex flex-col gap-3">
       <input type="hidden" name="eventId" value={eventId} />
       <FormField form={form} name="email" label={email}>
         <Input
@@ -45,7 +55,9 @@ export function InviteAgentForm({
         />
       </FormField>
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps}>{invite}</Button>
+      <Button {...form.submitProps} disabled={form.pending || !hydrated}>
+        {invite}
+      </Button>
     </form>
   );
 }
@@ -60,6 +72,7 @@ export function RevokeAgentForm({
   label: string;
 }) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const form = useActionForm({
     schema: revokeScanAgentSchema,
     action: revokeScanAgentAction,
@@ -70,7 +83,7 @@ export function RevokeAgentForm({
       <input type="hidden" name="eventId" value={eventId} />
       <input type="hidden" name="staffId" value={staffId} />
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} variant="ghost">
+      <Button {...form.submitProps} disabled={form.pending || !hydrated} variant="ghost">
         {label}
       </Button>
     </form>

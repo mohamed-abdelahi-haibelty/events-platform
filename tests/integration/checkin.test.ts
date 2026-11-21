@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { v7 } from "uuid";
 import type * as AuditModule from "@/lib/audit";
 import type * as SessionModule from "@/lib/authz/session";
-import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { auditLog } from "@/db/schema/audit";
 import { checkIns } from "@/db/schema/checkins";
@@ -529,4 +529,221 @@ describe("scan staff", () => {
       await db.select({ action: auditLog.action }).from(auditLog).orderBy(auditLog.action),
     ).toEqual([{ action: "scan_agent.invited" }, { action: "scan_agent.revoked" }]);
   });
+});
+
+describe("online QR validation", () => {
+  async function setupScan(registration: Awaited<ReturnType<typeof register>>) {
+    const { encodeBase64Url, signToken } = await import("@/lib/qr/token");
+    const { publicEnv } = await import("@/lib/env");
+    const pair = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+    publicEnv.NEXT_PUBLIC_QR_PUBLIC_KEYS = `test:${encodeBase64Url(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)))}`;
+    const nonce = "dGVzdA";
+    await db
+      .update(registrations)
+      .set({ qrNonce: nonce })
+      .where(eq(registrations.id, registration.id));
+    return (overrides: Partial<{ eventId: string; nonce: string }> = {}) =>
+      signToken(
+        { registrationId: registration.id, eventId, nonce, ...overrides },
+        {
+          kid: "test",
+          privateKey: pair.privateKey,
+        },
+      );
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  test("refuses missing option, wrong event, forged signature, stale nonce, wrong day and cancelled registration", async () => {
+    const { scanCheckInAction } = await import("@/features/scan/actions");
+    const registration = await register();
+    const sign = await setupScan(registration);
+    const token = await sign();
+    const scan = (value: string, eventDayId = dayIds[1]) =>
+      scanCheckInAction(
+        {
+          eventId,
+          token: value,
+          eventDayId,
+          clientUuid: v7(),
+          scannedAt: NOW.toISOString(),
+        },
+        "fr",
+      );
+    await expect(scan(token)).resolves.toMatchObject({
+      ok: false,
+      error: { code: "OPTION_NOT_ACTIVE" },
+    });
+    const { getScanScreen } = await import("@/features/scan/queries");
+    await expect(getScanScreen(eventId, null, "fr")).resolves.toBeNull();
+    await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+    await expect(scan(await sign({ eventId: v7() }))).resolves.toMatchObject({
+      ok: false,
+      error: { code: "QR_WRONG_EVENT" },
+    });
+    const [version, kid, payload, signature] = token.split(".");
+    const forged = `${version}.${kid}.${payload}.${signature?.startsWith("A") ? "B" : "A"}${signature?.slice(1)}`;
+    await expect(scan(forged)).resolves.toMatchObject({ ok: false, error: { code: "QR_INVALID" } });
+    await expect(scan(await sign({ nonce: "YQ" }))).resolves.toMatchObject({
+      ok: false,
+      error: { code: "QR_INVALID" },
+    });
+    await expect(scan(token, dayIds[0])).resolves.toMatchObject({
+      ok: false,
+      error: { code: "NOT_EVENT_DAY" },
+    });
+    await db
+      .update(registrations)
+      .set({ status: "cancelled", cancelledAt: NOW })
+      .where(eq(registrations.id, registration.id));
+    await expect(scan(token)).resolves.toMatchObject({
+      ok: false,
+      error: { code: "REGISTRATION_CANCELLED" },
+    });
+    expect(await db.select().from(checkIns)).toHaveLength(0);
+  });
+
+  test("serializes concurrent devices and returns the original attendance to duplicates", async () => {
+    const { scanCheckInAction } = await import("@/features/scan/actions");
+    const { inviteScanAgent, revokeScanAgent } = await import("@/features/scan/staff");
+    const registration = await register();
+    const token = await (await setupScan(registration))();
+    const scan = (clientUuid = v7()) =>
+      scanCheckInAction(
+        {
+          eventId,
+          token,
+          eventDayId: dayIds[1],
+          clientUuid,
+          scannedAt: NOW.toISOString(),
+        },
+        "fr",
+      );
+    await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+    const agent = await createUser(db, { emailVerified: true });
+    state.userId = agent.id;
+    await expect(scan()).resolves.toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+    const invited = await inviteScanAgent(db, { eventId, email: agent.email, actor, locale: "fr" });
+    if (!invited.ok) throw new Error(invited.code);
+    const same = v7();
+    const attempt = await scan(same);
+    expect(attempt).toMatchObject({
+      ok: true,
+      data: { outcome: "valid", name: "Aïcha Mint Ahmed" },
+    });
+    await expect(scan(same)).resolves.toEqual(attempt);
+    await expect(scan()).resolves.toMatchObject({
+      ok: true,
+      data: {
+        outcome: "already_used",
+        code: "QR_ALREADY_USED",
+        method: "qr",
+        at: NOW.toISOString(),
+      },
+    });
+    const other = await register();
+    const otherToken = await (await setupScan(other))();
+    const attempts = await Promise.all(
+      [v7(), v7()].map((clientUuid) =>
+        scanCheckInAction(
+          {
+            eventId,
+            token: otherToken,
+            eventDayId: dayIds[1],
+            clientUuid,
+            scannedAt: NOW.toISOString(),
+          },
+          "fr",
+        ),
+      ),
+    );
+    expect(attempts.map((res) => res.ok && res.data.outcome).sort()).toEqual([
+      "already_used",
+      "valid",
+    ]);
+    expect(await db.select().from(checkIns)).toHaveLength(2);
+    await revokeScanAgent(db, { eventId, staffId: invited.value.id, actor });
+    await expect(scan()).resolves.toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+  });
+});
+
+test("an agent's manual validation is audited and organizer tools stay private", async () => {
+  const { inviteScanAgent, revokeScanAgent } = await import("@/features/scan/staff");
+  const { removeCheckInAction } = await import("@/features/checkin/actions");
+  const { getRegistrantsView } = await import("@/features/registrations/registrants");
+  const { parseRegistrantFilters } = await import("@/features/registrations/lib/registrants");
+  const { GET } = await import("@/app/api/organizer/events/[id]/registrants/export/route");
+  const agent = await createUser(db, { emailVerified: true });
+  const registration = await register();
+  const today = dayIds[1];
+  if (!today) throw new Error("Expected the second event day");
+  await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+  const invited = await inviteScanAgent(db, { eventId, email: agent.email, actor, locale: "fr" });
+  if (!invited.ok) throw new Error(invited.code);
+  state.userId = agent.id;
+
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  try {
+    const view = { eventId, dayId: today, q: "Aïcha", locale: "fr" as const };
+    await expect(getCheckInScreen(view)).resolves.toBeNull();
+    await expect(getCheckInScreen({ ...view, scanner: true })).resolves.toMatchObject({
+      candidates: [{ firstName: "Aïcha" }],
+      questions: [],
+      scanAgent: true,
+    });
+    const body = {
+      eventId,
+      eventDayId: today,
+      registrationId: registration.id,
+      override: false,
+      clientUuid: v7(),
+    };
+    await expect(
+      checkInAction({ ...body, eventDayId: dayIds[0], override: true }, "fr"),
+    ).resolves.toMatchObject({ ok: false, error: { code: "NOT_EVENT_DAY" } });
+    const checked = await checkInAction(body, "fr");
+    if (!checked.ok) throw new Error(checked.error.code);
+    expect(checked.data).toMatchObject({ outcome: "valid", method: "manual" });
+    expect(
+      await db.select().from(auditLog).where(eq(auditLog.action, "check_in.manual")),
+    ).toMatchObject([{ actorId: agent.id, entityId: checked.data.checkInId }]);
+
+    await expect(
+      removeCheckInAction({ eventId, checkInId: checked.data.checkInId, reason: null }, "fr"),
+    ).resolves.toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+    await expect(
+      walkInAction({ ...body, firstName: "Omar", lastName: "Ba", answers: {} }, "fr"),
+    ).resolves.toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+    await expect(
+      getRegistrantsView({
+        eventId,
+        filters: parseRegistrantFilters({}),
+        cursor: null,
+        locale: "fr",
+      }),
+    ).resolves.toBeNull();
+    const exported = await GET(
+      new Request(
+        `https://example.test/api/organizer/events/${eventId}/registrants/export?format=csv&locale=fr`,
+      ),
+      {
+        params: Promise.resolve({ id: eventId }),
+      },
+    );
+    expect(exported.status).toBe(403);
+
+    await revokeScanAgent(db, { eventId, staffId: invited.value.id, actor });
+    await expect(getCheckInScreen({ ...view, scanner: true })).resolves.toBeNull();
+    await expect(checkInAction(body, "fr")).resolves.toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+  } finally {
+    vi.useRealTimers();
+  }
 });

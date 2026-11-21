@@ -221,6 +221,7 @@
     "message": "No network right now. Everything comes back as soon as you reconnect."
   },
   "scanner": {
+    "mode": "Validation mode",
     "noEvents": "No events to scan right now.",
     "reconnecting": "Reconnecting…",
     "retry": "Try again",
@@ -1972,6 +1973,7 @@
     }
   },
   "checkIn": {
+    "notEventDayAgent": "You can validate attendance for today only.",
     "metaTitle": "Attendance",
     "back": "Back to the dashboard",
     "title": "Attendance",

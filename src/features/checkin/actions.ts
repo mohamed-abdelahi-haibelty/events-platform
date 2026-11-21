@@ -3,17 +3,14 @@
 import { headers } from "next/headers";
 
 import { trackServer } from "@/lib/analytics/server";
-import { requireEventAccess } from "@/lib/authz";
+import { requireEventAccess, requireUser } from "@/lib/authz";
 import { fail, ok, type Result } from "@/lib/errors/result";
 import { createSafeAction } from "@/lib/safe-action";
 
 import { checkInSchema, removeCheckInSchema, walkInSchema } from "./schemas";
 
-/**
- * Check-in is the organizer's: `manage` access to an event that belongs to an
- * organizer (scan agents arrive with the scanner and are not admitted here yet).
- */
-async function requireCheckInAccess({ eventId }: { eventId: string }) {
+/** Corrections and walk-ins require approved organizer ownership. */
+async function requireOrganizerCheckInAccess({ eventId }: { eventId: string }) {
   const access = await requireEventAccess(eventId, "manage");
   if (!access.ok) return access;
   if (access.value.organizerId === null) return fail("FORBIDDEN");
@@ -46,11 +43,20 @@ export type CheckInOutcome = {
 export const checkInAction = createSafeAction({
   name: "checkin.manual",
   schema: checkInSchema,
-  guard: requireCheckInAccess,
-  async handler(input, { userId }): Promise<Result<CheckInOutcome>> {
-    const actor = await actorOf(userId);
+  guard: requireUser,
+  async handler(input): Promise<Result<CheckInOutcome>> {
+    const access = await requireEventAccess(input.eventId, "check_in");
+    if (!access.ok) return access;
+    const actor = access.value;
     const [{ db }, { checkIn }] = await Promise.all([loadDb(), import("./service")]);
-    const result = await checkIn(db, { ...input, method: "manual", actor, at: new Date() });
+    const data = { ...input, method: "manual" as const, actor, at: new Date() };
+    const result = actor.scanAgent
+      ? await db.transaction(async (tx) => {
+          const { lockScanEvent } = await import("@/features/scan/lib/check-in-access");
+          await lockScanEvent(tx, input.eventId, actor.userId);
+          return checkIn(tx, { ...data, override: false });
+        })
+      : await checkIn(db, data);
     if (!result.ok) {
       if (result.code !== "QR_ALREADY_USED") return fail(result.code);
       return ok({
@@ -74,7 +80,7 @@ export const checkInAction = createSafeAction({
 export const removeCheckInAction = createSafeAction({
   name: "checkin.remove",
   schema: removeCheckInSchema,
-  guard: requireCheckInAccess,
+  guard: requireOrganizerCheckInAccess,
   async handler(input, { userId }) {
     const actor = await actorOf(userId);
     const [{ db }, { removeCheckIn }] = await Promise.all([loadDb(), import("./service")]);
@@ -90,7 +96,7 @@ export const removeCheckInAction = createSafeAction({
 export const walkInAction = createSafeAction({
   name: "checkin.walk_in",
   schema: walkInSchema,
-  guard: requireCheckInAccess,
+  guard: requireOrganizerCheckInAccess,
   async handler(input, { userId }) {
     const actor = await actorOf(userId);
     const [{ db }, { registerWalkIn }, { refreshRegisteredCount }] = await Promise.all([

@@ -294,7 +294,7 @@ has been published.
 
 Code: `src/features/checkin` (`lib/`, `service.ts`, `walk-in.ts`, `queries.ts`,
 `actions.ts`, `components/`), page `/[locale]/organizer/events/[id]/check-in`, linked
-from the event dashboard. Free for every organizer; scan agents arrive with the scanner.
+from the event dashboard. Free for every organizer. Appointed agents use the same search from the paid scanner.
 
 - **Table `check_ins`** (migration 0019): `registration_id`, `event_day_id`, `method`
   (`qr`/`manual`/`walk_in`), `checked_in_by`, `checked_in_at` (device time),
@@ -305,7 +305,7 @@ from the event dashboard. Free for every organizer; scan agents arrive with the 
   day running past midnight stays today), else the day with today's local date in the
   event's time zone, else none (`NOT_EVENT_DAY`). Any other day needs an explicit
   `override`: the screen shows that each validation is then a correction.
-- **Decision** (`lib/decide.ts`, shared later by the scanner): `wrong_event`, then
+- **Decision** (`lib/decide.ts`, shared by the scanner): `wrong_event`, then
   `cancelled`, then `not_event_day`, then `already_used` (with when and how), else
   `valid`. Codes: `QR_WRONG_EVENT`, `REGISTRATION_CANCELLED`, `NOT_EVENT_DAY`,
   `QR_ALREADY_USED`.
@@ -390,8 +390,8 @@ from the event dashboard. Free for every organizer; scan agents arrive with the 
 
 ## For later work
 
-- The scanner (QR, offline, scan agents) reuses `decideCheckIn`, `chooseCheckInDay` and
-  `checkIn` with `method: "qr"`; scan agents must not remove check-ins.
+- The [online scanner](scanning.md) shares the day and decision rules and the check-in
+  service. Offline validation and synchronization are planned.
 - The card page does not yet hide "Cancel" for a checked-in registration (the server
-  refuses it); the card's checked-in state comes with the scanner work.
+  refuses it); the card’s checked-in state is planned.
 - Account deletion releases places through `cancelRegistration`.

@@ -15,6 +15,8 @@ import { ScanResult, type VisibleScanResult } from "./scan-result";
 type Attempt = { token: string; clientUuid: string; scannedAt: string };
 type Counts = { present: number; registered: number; total: number };
 
+const subscribeToHydration = () => () => undefined;
+
 function subscribeToConnection(update: () => void) {
   window.addEventListener("offline", update);
   window.addEventListener("online", update);
@@ -45,6 +47,11 @@ export function Scanner({
   const errors = useTranslations("errors");
   const locale = useLocale();
   const format = useFormatter();
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
   const online = useSyncExternalStore(
     subscribeToConnection,
     () => navigator.onLine,
@@ -187,7 +194,7 @@ export function Scanner({
         ) : (
           <Card className="items-center gap-3 p-5 text-center">
             <p>{t("cameraHint")}</p>
-            <Button type="button" onClick={startCamera} disabled={!online}>
+            <Button type="button" onClick={startCamera} disabled={!online || !hydrated}>
               <CameraIcon aria-hidden />
               {t("cameraStart")}
             </Button>
