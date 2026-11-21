@@ -17,7 +17,7 @@ test("the organizer requests the QR option, the agency quotes, is paid and activ
 }, testInfo) => {
   // Three people (participant, organizer, administrator) and seven page loads.
   test.setTimeout(150_000);
-  const title = `Nuit des métiers (${testInfo.project.name})`;
+  const title = `Nuit des métiers ${testInfo.project.name}`;
   const event = await seedRegistrationEvent({ title });
   const cardToken = await insertRegistration(event.id, { first: "Mariem", last: "Sall" });
   const card = page.getByTestId("registration-card");
