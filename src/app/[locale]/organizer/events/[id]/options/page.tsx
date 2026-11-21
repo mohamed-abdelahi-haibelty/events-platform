@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { OptionsView } from "@/features/options/components/options-view";
 import { getEventOptions } from "@/features/options/queries";
+import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,5 +22,18 @@ export default async function EventOptionsPage({
   const locale = (await getLocale()) as Locale;
   const view = await getEventOptions(id, locale);
   if (!view) notFound();
-  return <OptionsView view={view} locale={locale} />;
+  const t = await getTranslations("cardTemplates");
+  return (
+    <>
+      <OptionsView view={view} locale={locale} />
+      {view.event.customCardEnabled && view.event.status !== "cancelled" ? (
+        <Link
+          href={{ pathname: "/organizer/events/[id]/card-template", params: { id } }}
+          className="inline-flex min-h-11 w-fit items-center font-bold underline"
+        >
+          {t("review.title")}
+        </Link>
+      ) : null}
+    </>
+  );
 }

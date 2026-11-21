@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { z } from "zod";
+
+import { NextIntlClientProvider } from "next-intl";
 
 import { EmptyState } from "@/components/empty-state";
 import { MediaMessagesProvider } from "@/components/media/media-messages-provider";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
+import { AdminTemplateReview } from "@/features/cards/components/admin-template-review";
 import { TemplateEditor } from "@/features/cards/components/template-editor";
 import { TemplatePreview } from "@/features/cards/components/template-preview";
 import { DEFAULT_CARD_DESIGN, STANDARD_CARD_TEMPLATE } from "@/features/cards/lib/template";
 import { listCardTemplates } from "@/features/cards/queries";
-import { getAdminTemplate, listTemplateOrganizers } from "@/features/cards/template-queries";
+import {
+  getAdminTemplate,
+  listTemplateEvents,
+  listTemplateOrganizers,
+} from "@/features/cards/template-queries";
 import { templateSample } from "@/features/cards/template-samples";
+import type { Locale } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +46,60 @@ export default async function AdminTemplatesPage({
   if (edit || create) {
     const existing = edit ? await getAdminTemplate(edit) : null;
     if (edit && !existing) notFound();
-    if (existing?.kind === "custom" && existing.status === "approved") notFound();
+    const locale = (await getLocale()) as Locale;
+    const pending = existing?.review?.status === "pending";
+    const locked = pending || (existing?.status === "approved" && existing.kind === "custom");
+    const eventOptions =
+      existing?.organizerId && !pending
+        ? listTemplateEvents(existing.organizerId, locale)
+        : Promise.resolve([]);
+    if (locked && existing) {
+      const [sample, events, messages] = await Promise.all([
+        templateSample(locale),
+        eventOptions,
+        getMessages(),
+      ]);
+      return (
+        <>
+          <Link className="inline-flex min-h-11 items-center underline" href="/admin/templates">
+            {t("editor.back")}
+          </Link>
+          <PageHeader title={existing.name} />
+          <p>{existing.organizerName}</p>
+          {pending ? (
+            <p role="status">{t("review.pending")}</p>
+          ) : (
+            <section className="grid gap-3 rounded-lg bg-card p-tile">
+              <h2 className="font-display text-h3 font-extrabold">{t("review.assignment")}</h2>
+              <NextIntlClientProvider
+                messages={{
+                  cardTemplates: messages.cardTemplates,
+                  boundary: messages.boundary,
+                  forms: messages.forms,
+                  validation: messages.validation,
+                }}
+              >
+                <AdminTemplateReview
+                  approved
+                  templateId={existing.id}
+                  events={events.filter((event) => event.templateId !== existing.id)}
+                />
+              </NextIntlClientProvider>
+            </section>
+          )}
+          {existing.config ? (
+            <section className="grid min-w-0 gap-3 rounded-lg bg-card p-tile">
+              <h2 className="font-display text-h3 font-extrabold">{t("preview")}</h2>
+              <TemplatePreview
+                card={{ ...sample, template: existing.config }}
+                withQr={t("withQr")}
+                withoutQr={t("withoutQr")}
+              />
+            </section>
+          ) : null}
+        </>
+      );
+    }
     const [fr, ar, frMessages, arMessages, organizers] = await Promise.all([
       templateSample("fr"),
       templateSample("ar"),
@@ -46,14 +107,24 @@ export default async function AdminTemplatesPage({
       getMessages({ locale: "ar" }),
       create ? listTemplateOrganizers() : Promise.resolve(undefined),
     ]);
-    const messages = await getMessages();
+    const [messages, events] = await Promise.all([getMessages(), eventOptions]);
     return (
       <>
-        <Link href="/admin/templates">{t("editor.back")}</Link>
+        <Link className="inline-flex min-h-11 items-center underline" href="/admin/templates">
+          {t("editor.back")}
+        </Link>
         <PageHeader
           title={existing ? t("editor.editTitle", { name: existing.name }) : t("editor.create")}
         />
         {existing?.organizerName ? <p>{existing.organizerName}</p> : null}
+        {existing?.review?.status === "changes_requested" ? (
+          <div className="rounded-lg bg-muted p-tile">
+            <p className="font-bold">{t("review.changesRequested")}</p>
+            <p dir="auto" className="wrap-anywhere">
+              {existing.review.comment}
+            </p>
+          </div>
+        ) : null}
         {organizers?.length === 0 ? <EmptyState message={t("editor.noOrganizers")} /> : null}
         <MediaMessagesProvider extraMessages={{ cardTemplates: messages.cardTemplates }}>
           <TemplateEditor
@@ -74,6 +145,26 @@ export default async function AdminTemplatesPage({
             }}
           />
         </MediaMessagesProvider>
+        {existing?.kind === "custom" ? (
+          <section className="grid gap-3 rounded-lg bg-card p-tile">
+            <h2 className="font-display text-h3 font-extrabold">{t("review.title")}</h2>
+            <NextIntlClientProvider
+              messages={{
+                cardTemplates: messages.cardTemplates,
+                boundary: messages.boundary,
+                forms: messages.forms,
+                validation: messages.validation,
+              }}
+            >
+              <AdminTemplateReview
+                approved={false}
+                templateId={existing.id}
+                events={events}
+                recentEvent={existing.review?.eventId}
+              />
+            </NextIntlClientProvider>
+          </section>
+        ) : null}
       </>
     );
   }
@@ -107,15 +198,13 @@ export default async function AdminTemplatesPage({
                   status={template.status}
                   label={template.status === "approved" ? t("approved") : t("draft")}
                 />
-                {template.kind === "standard" || template.status === "draft" ? (
-                  <Link
-                    className="inline-flex min-h-11 items-center underline"
-                    href={{ pathname: "/admin/templates", query: { edit: template.id } }}
-                    aria-label={t("editor.editTitle", { name: template.name })}
-                  >
-                    {t("editor.edit")}
-                  </Link>
-                ) : null}
+                <Link
+                  className="inline-flex min-h-11 items-center underline"
+                  href={{ pathname: "/admin/templates", query: { edit: template.id } }}
+                  aria-label={t("editor.openTitle", { name: template.name })}
+                >
+                  {t("editor.open")}
+                </Link>
               </li>
             ))}
           </ul>

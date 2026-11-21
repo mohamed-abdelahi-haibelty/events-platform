@@ -5,10 +5,12 @@ import { afterAll, afterEach, beforeEach, describe, expect, inject, test, vi } f
 import { auditLog } from "@/db/schema/audit";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { checkIns } from "@/db/schema/checkins";
+import { emailOutbox } from "@/db/schema/email";
 import { eventDays, events } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
 import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
 import type * as SessionModule from "@/lib/authz/session";
+import type * as OutboxModule from "@/lib/email/outbox";
 import { PRIVACY_POLICY_VERSION } from "@/lib/config";
 import { publicEnv } from "@/lib/env";
 import { parsePublicKeys, verifyToken } from "@/lib/qr/token";
@@ -19,10 +21,10 @@ import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 const state = vi.hoisted(() => {
   process.env.APP_ENV = "test";
   process.env.BETTER_AUTH_SECRET = "integration-registration-cards-secret-32ch";
-  return { userId: "", role: "user" as "user" | "admin" };
+  return { userId: "", role: "user" as "user" | "admin", failApprovalEmail: false };
 });
 vi.mock("server-only", () => ({}));
-vi.mock("next/server", () => ({ connection: async () => undefined }));
+vi.mock("next/server", () => ({ connection: async () => undefined, after: vi.fn() }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("@/lib/i18n/navigation", () => ({
   getPathname: ({
@@ -45,6 +47,17 @@ vi.mock("@/lib/authz/session", async (original) => ({
       ? { ok: true, value: { userId: state.userId, role: state.role } }
       : { ok: false, code: "UNAUTHENTICATED" },
 }));
+vi.mock("@/lib/email/outbox", async (original) => {
+  const actual = await original<typeof OutboxModule>();
+  return {
+    ...actual,
+    enqueue: (...args: Parameters<typeof actual.enqueue>) => {
+      if (state.failApprovalEmail && args[1] === "card-template-approved")
+        throw new Error("Fixture: refuse approval email");
+      return actual.enqueue(...args);
+    },
+  };
+});
 const database = createTestDatabase(inject("databaseName"));
 vi.mock("@/db", () => ({
   get db() {
@@ -52,6 +65,7 @@ vi.mock("@/db", () => ({
   },
 }));
 const { saveCardTemplateAction } = await import("@/features/cards/actions");
+const reviewActions = await import("@/features/cards/review-actions");
 const { getCardByToken, listOwnCards } = await import("@/features/cards/queries");
 const { seedCardTemplates } = await import("@/features/cards/seed");
 const { GET } = await import("@/app/api/cards/[cardToken]/qr.png/route");
@@ -98,7 +112,7 @@ async function fixture(qrEnabled: boolean, timing: Partial<typeof events.$inferI
     { translations: [{ locale: "fr", title: "English Night" }] },
   );
   const person = await createUser(db);
-  return { event, person, registration: await register(event.id, person.id) };
+  return { event, person, organizer, registration: await register(event.id, person.id) };
 }
 
 beforeEach(async () => {
@@ -183,6 +197,143 @@ describe("template editing", () => {
         { action: "card_template.edited", actorId: state.userId },
       ]),
     );
+  });
+});
+
+describe("organizer review", () => {
+  test("only the event owner can approve the reviewed revision; approval and assignment are atomic", async () => {
+    const { event, person, organizer } = await fixture(true, { customCardEnabled: true });
+    const admin = await createUser(db, { role: "admin" });
+    state.userId = admin.id;
+    state.role = "admin";
+    const draft = await saveCardTemplateAction(
+      {
+        id: null,
+        organizerId: organizer.id,
+        name: "Review only",
+        config: DEFAULT_CARD_DESIGN,
+      },
+      "fr",
+    );
+    if (!draft.ok) throw new Error("Draft could not be saved");
+    const templateId = draft.data.id;
+    const sent = await reviewActions.sendCardTemplateForReviewAction(
+      { eventId: event.id, templateId },
+      "fr",
+    );
+    if (!sent.ok) throw new Error(`Template could not be sent for review: ${sent.error.code}`);
+    expect(
+      (await db.select().from(events).where(eq(events.id, event.id)))[0]?.cardTemplateId,
+    ).toBeNull();
+    const approval = { eventId: event.id, reviewId: sent.data.reviewId, decision: "approve" };
+    const { event: unrelated } = await fixture(true, { customCardEnabled: true });
+    expect(
+      await reviewActions.assignCardTemplateAction({ eventId: unrelated.id, templateId }, "fr"),
+    ).toMatchObject({ ok: false });
+    expect(
+      await saveCardTemplateAction(
+        {
+          id: templateId,
+          organizerId: organizer.id,
+          name: "Changed after sending",
+          config: DEFAULT_CARD_DESIGN,
+        },
+        "fr",
+      ),
+    ).toMatchObject({ ok: false, error: { code: "INVALID_TRANSITION" } });
+
+    state.role = "user";
+    state.userId = person.id;
+    expect(await reviewActions.decideCardTemplateAction(approval, "fr")).toMatchObject({
+      ok: false,
+    });
+    state.userId = organizer.ownerUserId;
+    expect(
+      await reviewActions.decideCardTemplateAction(
+        {
+          ...approval,
+          decision: "request_changes",
+          comment: "Please use the darker green.",
+        },
+        "fr",
+      ),
+    ).toMatchObject({ ok: true });
+    expect(await reviewActions.decideCardTemplateAction(approval, "fr")).toMatchObject({
+      ok: false,
+    });
+
+    state.role = "admin";
+    state.userId = admin.id;
+    const resubmitted = await reviewActions.sendCardTemplateForReviewAction(
+      { eventId: event.id, templateId },
+      "fr",
+    );
+    if (!resubmitted.ok) throw new Error("Template could not be resubmitted");
+    state.role = "user";
+    state.userId = organizer.ownerUserId;
+    expect(await reviewActions.decideCardTemplateAction(approval, "fr")).toMatchObject({
+      ok: false,
+    });
+    const currentApproval = { ...approval, reviewId: resubmitted.data.reviewId };
+    state.failApprovalEmail = true;
+    try {
+      expect(await reviewActions.decideCardTemplateAction(currentApproval, "fr")).toMatchObject({
+        ok: false,
+        error: { code: "UNEXPECTED" },
+      });
+    } finally {
+      state.failApprovalEmail = false;
+    }
+    expect(
+      (await db.select().from(events).where(eq(events.id, event.id)))[0]?.cardTemplateId,
+    ).toBeNull();
+    expect(
+      (await db.select().from(cardTemplates).where(eq(cardTemplates.id, templateId)))[0]?.status,
+    ).toBe("draft");
+    const rolledBack = await db
+      .select({ action: auditLog.action })
+      .from(auditLog)
+      .where(eq(auditLog.entityId, templateId));
+    expect(rolledBack.map(({ action }) => action)).not.toContain("card_template.approved");
+    expect(rolledBack.map(({ action }) => action)).not.toContain("card_template.assigned");
+    expect(await reviewActions.decideCardTemplateAction(currentApproval, "fr")).toMatchObject({
+      ok: true,
+    });
+    const [assigned] = await db.select().from(events).where(eq(events.id, event.id));
+    const [approved] = await db
+      .select()
+      .from(cardTemplates)
+      .where(eq(cardTemplates.id, templateId));
+    expect(assigned?.cardTemplateId).toBe(templateId);
+    expect(approved).toMatchObject({ status: "approved", approvedBy: organizer.ownerUserId });
+    const entries = await db.select().from(auditLog).where(eq(auditLog.entityId, templateId));
+    expect(entries.map((entry) => entry.action)).toEqual(
+      expect.arrayContaining([
+        "card_template.sent_for_review",
+        "card_template.changes_requested",
+        "card_template.approved",
+        "card_template.assigned",
+      ]),
+    );
+    const messages = await db.select({ template: emailOutbox.template }).from(emailOutbox);
+    expect(messages.map((row) => row.template).sort()).toEqual([
+      "card-template-approved",
+      "card-template-ready-for-review",
+      "card-template-ready-for-review",
+    ]);
+
+    state.role = "admin";
+    state.userId = admin.id;
+    const reuse = await createEvent(db, { organizerId: organizer.id, customCardEnabled: true });
+    expect(
+      await reviewActions.assignCardTemplateAction({ eventId: reuse.id, templateId }, "fr"),
+    ).toMatchObject({ ok: true });
+    expect((await db.select().from(events).where(eq(events.id, reuse.id)))[0]?.cardTemplateId).toBe(
+      templateId,
+    );
+    expect(
+      await reviewActions.assignCardTemplateAction({ eventId: unrelated.id, templateId }, "fr"),
+    ).toMatchObject({ ok: false });
   });
 });
 

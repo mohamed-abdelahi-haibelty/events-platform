@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, eq, exists } from "drizzle-orm";
 import type { Database } from "@/db";
+import { cardTemplateReviews } from "@/db/schema/card-template-reviews";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
@@ -37,6 +38,14 @@ export async function saveCardTemplate(
         throw new AppError("NOT_FOUND");
       if (current.kind === "custom" && current.status !== "draft")
         throw new AppError("INVALID_TRANSITION");
+      const [pending] = await tx
+        .select({ id: cardTemplateReviews.id })
+        .from(cardTemplateReviews)
+        .where(
+          and(eq(cardTemplateReviews.templateId, id), eq(cardTemplateReviews.status, "pending")),
+        )
+        .limit(1);
+      if (pending) throw new AppError("INVALID_TRANSITION");
       await tx.update(cardTemplates).set({ name, config }).where(eq(cardTemplates.id, id));
       templateId = id;
     } else {

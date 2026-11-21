@@ -29,10 +29,10 @@ type Connection = Database | Transaction;
 
 export { cardTokenSchema };
 
-/** The event title in `locale`, else French, English, Arabic (one indexed subquery). */
+/** The outer id stays qualified even in a single-table Drizzle projection. */
 export function titleIn(locale: Locale): SQL<string> {
   return sql<string>`(select ${eventTranslations.title} from ${eventTranslations}
-    where ${eventTranslations.eventId} = ${events.id}
+    where ${eventTranslations.eventId} = ${events}.${sql.identifier(events.id.name)}
     order by case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end
     limit 1)`;
 }

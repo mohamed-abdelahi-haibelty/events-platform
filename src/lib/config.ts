@@ -277,6 +277,7 @@ export const CARD_DESIGN = {
   logoMin: 32,
   logoMax: 96,
   customLineMax: 100,
+  reviewsPerHour: 20,
 } as const;
 
 /** Telling registrants that an event was cancelled (one email each, low priority). */

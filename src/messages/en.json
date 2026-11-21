@@ -281,6 +281,16 @@
     "older": "See earlier invitations"
   },
   "email": {
+    "cardTemplate": {
+      "label": "Custom card",
+      "reason": "You’re receiving this email because you organize this event.",
+      "reviewSubject": "Review your card for {title}",
+      "reviewIntro": "Your custom card for {title} is ready for your review.",
+      "reviewAction": "Preview and review",
+      "approvedSubject": "Custom card approved for {title}",
+      "approvedIntro": "Your approved card now appears on registrant cards for {title}.",
+      "approvedAction": "View the design"
+    },
     "scanAgentInvited": {
       "label": "Scan invitation",
       "preview": "You’re invited to validate attendance for {title}.",
@@ -1690,7 +1700,6 @@
     },
     "editor": {
       "create": "New custom template",
-      "edit": "Edit",
       "editTitle": "Edit {name}",
       "back": "Back to templates",
       "name": "Template name",
@@ -1737,7 +1746,29 @@
       },
       "saveDraft": "Save draft",
       "saveStandard": "Save standard template",
-      "saved": "Template saved."
+      "saved": "Template saved.",
+      "open": "Open",
+      "openTitle": "Open {name}"
+    },
+    "review": {
+      "title": "Custom card",
+      "back": "Back to paid options",
+      "eventPreview": "Preview with event details",
+      "sampleParticipant": "This preview uses a sample participant name and QR code.",
+      "waiting": "The agency is preparing your design.",
+      "pending": "Awaiting organizer approval",
+      "changesRequested": "Changes requested",
+      "live": "This design is live on registrant cards.",
+      "event": "Event",
+      "send": "Send saved draft for review",
+      "assign": "Assign approved design",
+      "assignment": "Assign to an event",
+      "noEvents": "There are no eligible events for this action.",
+      "approve": "Approve design",
+      "requestChanges": "Request changes",
+      "comment": "Describe the changes",
+      "submitChanges": "Send change request",
+      "cancel": "Back to approval"
     }
   },
   "myEvents": {

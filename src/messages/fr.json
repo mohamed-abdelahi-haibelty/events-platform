@@ -281,6 +281,16 @@
     "older": "Voir les invitations précédentes"
   },
   "email": {
+    "cardTemplate": {
+      "label": "Carte personnalisée",
+      "reason": "Vous recevez cet e-mail car vous organisez cet événement.",
+      "reviewSubject": "Validez votre carte pour {title}",
+      "reviewIntro": "Votre carte personnalisée pour {title} attend votre validation.",
+      "reviewAction": "Voir et valider",
+      "approvedSubject": "Carte personnalisée approuvée pour {title}",
+      "approvedIntro": "Votre modèle approuvé est maintenant utilisé sur les cartes des participants à {title}.",
+      "approvedAction": "Voir le modèle"
+    },
     "scanAgentInvited": {
       "label": "Invitation à scanner",
       "preview": "Vous êtes invité à valider les entrées pour {title}.",
@@ -1690,7 +1700,6 @@
     },
     "editor": {
       "create": "Nouveau modèle personnalisé",
-      "edit": "Modifier",
       "editTitle": "Modifier {name}",
       "back": "Retour aux modèles",
       "name": "Nom du modèle",
@@ -1737,7 +1746,29 @@
       },
       "saveDraft": "Enregistrer le brouillon",
       "saveStandard": "Enregistrer le modèle standard",
-      "saved": "Modèle enregistré."
+      "saved": "Modèle enregistré.",
+      "open": "Ouvrir",
+      "openTitle": "Ouvrir {name}"
+    },
+    "review": {
+      "title": "Carte personnalisée",
+      "back": "Retour aux options payantes",
+      "eventPreview": "Aperçu avec les détails de l’événement",
+      "sampleParticipant": "Cet aperçu utilise un nom de participant et un code QR d’exemple.",
+      "waiting": "L’agence prépare votre modèle.",
+      "pending": "En attente de l’approbation de l’organisateur",
+      "changesRequested": "Modifications demandées",
+      "live": "Ce modèle est utilisé sur les cartes des participants.",
+      "event": "Événement",
+      "send": "Envoyer le brouillon enregistré pour validation",
+      "assign": "Attribuer le modèle approuvé",
+      "assignment": "Attribuer à un événement",
+      "noEvents": "Aucun événement n’est éligible à cette action.",
+      "approve": "Approuver le modèle",
+      "requestChanges": "Demander des modifications",
+      "comment": "Décrivez les modifications",
+      "submitChanges": "Envoyer la demande de modifications",
+      "cancel": "Retour à l’approbation"
     }
   },
   "myEvents": {
