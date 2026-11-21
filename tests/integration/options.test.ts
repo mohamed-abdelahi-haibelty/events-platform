@@ -3,6 +3,7 @@ import type * as AuditModule from "@/lib/audit";
 import type * as SessionModule from "@/lib/authz/session";
 import { beforeEach, describe, expect, inject, test, vi } from "vitest";
 
+import { cardArtworkSubmissions } from "@/db/schema/card-artwork-submissions";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
 import { auditLog } from "@/db/schema/audit";
@@ -543,6 +544,14 @@ describe("payment and activation", () => {
       .returning({ id: cardTemplates.id });
     if (!template) throw new Error("Missing assigned template fixture");
     await db.update(events).set({ cardTemplateId: template.id }).where(eq(events.id, eventId));
+    // An open card request is withdrawn with the option.
+    await db.insert(cardArtworkSubmissions).values({
+      eventId,
+      organizerId: event?.organizerId ?? "",
+      kind: "brief",
+      brief: { logoPublicId: null, colors: ["18181B", "C8F169"], note: "" },
+      createdBy: ownerId,
+    });
     const result = await service.deactivateOption(db, {
       requestId,
       reason: "Option retirée",
@@ -557,5 +566,8 @@ describe("payment and activation", () => {
       .where(eq(events.id, eventId))
       .limit(1);
     expect(after?.cardTemplateId).toBeNull();
+    expect(
+      (await db.select({ status: cardArtworkSubmissions.status }).from(cardArtworkSubmissions))[0],
+    ).toEqual({ status: "withdrawn" });
   });
 });

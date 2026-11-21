@@ -183,6 +183,13 @@
       "when": 1795296437215,
       "tag": "0025_card-template-resends",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795301498886,
+      "tag": "0026_card-artwork-submissions",
+      "breakpoints": true
     }
   ]
 }

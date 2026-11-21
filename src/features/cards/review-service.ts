@@ -151,6 +151,8 @@ export async function sendCardTemplateForReview(db: Database, target: Target, ad
       { userId: adminId, role: "admin" },
       "card_template.sent_for_review",
     );
+    const { markSubmissionTemplateReady } = await import("./artwork-lifecycle");
+    await markSubmissionTemplateReady(tx, event.id, target.templateId);
     await notifyOwner(tx, event, reviewId, "card-template-ready-for-review");
     return { reviewId };
   });
