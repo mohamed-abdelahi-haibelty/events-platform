@@ -1,3 +1,5 @@
+import type { verifyAsync } from "@noble/ed25519";
+
 /**
  * Signed QR tokens: `v1.<kid>.<payload>.<signature>`, base64url, Ed25519.
  *
@@ -20,6 +22,8 @@ export type VerifyResult =
 
 /** Raw 32-byte Ed25519 public keys by key id. */
 export type PublicKeys = Readonly<Record<string, Uint8Array>>;
+
+export type Ed25519Fallback = typeof verifyAsync;
 
 export type SigningKey = { kid: string; privateKey: CryptoKey };
 
@@ -123,6 +127,7 @@ async function verifyEd25519(
   publicKey: Uint8Array,
   signature: Uint8Array,
   message: Uint8Array,
+  fallback: Ed25519Fallback | undefined,
 ): Promise<boolean> {
   if (publicKey.length !== PUBLIC_KEY_BYTES) return false;
   let key: CryptoKey;
@@ -136,16 +141,31 @@ async function verifyEd25519(
     );
   } catch {
     // Browsers without Ed25519 in WebCrypto (Chrome < 137, Safari < 17, Firefox < 129).
-    const { verifyAsync } = await import("@noble/ed25519");
-    return verifyAsync(signature, message, publicKey).catch(() => false);
+    const verify = fallback ?? (await import("@noble/ed25519")).verifyAsync;
+    return verify(signature, message, publicKey).catch(() => false);
   }
   return crypto.subtle
     .verify("Ed25519", key, new Uint8Array(signature), new Uint8Array(message))
     .catch(() => false);
 }
 
+/** Load the fallback before leaving the network on browsers without native Ed25519. */
+export async function warmTokenVerifier(encodedKeys: string) {
+  const [key] = Object.values(parsePublicKeys(encodedKeys));
+  if (!key) return;
+  try {
+    await crypto.subtle.importKey("raw", new Uint8Array(key), "Ed25519", false, ["verify"]);
+  } catch {
+    await import("@noble/ed25519");
+  }
+}
+
 /** Checks a scanned token. Never throws: any unexpected input is `malformed`. */
-export async function verifyToken(token: unknown, publicKeys: PublicKeys): Promise<VerifyResult> {
+export async function verifyToken(
+  token: unknown,
+  publicKeys: PublicKeys,
+  fallback?: Ed25519Fallback,
+): Promise<VerifyResult> {
   if (typeof token !== "string" || token.length > MAX_TOKEN_LENGTH)
     return { ok: false, reason: "malformed" };
   const parts = token.split(".");
@@ -159,7 +179,7 @@ export async function verifyToken(token: unknown, publicKeys: PublicKeys): Promi
   const publicKey = Object.hasOwn(publicKeys, kid) ? publicKeys[kid] : undefined;
   if (!publicKey) return { ok: false, reason: "unknown_key" };
   const message = new TextEncoder().encode(`${version}.${kid}.${payloadText}`);
-  return (await verifyEd25519(publicKey, signature, message))
+  return (await verifyEd25519(publicKey, signature, message, fallback))
     ? { ok: true, kid, payload }
     : { ok: false, reason: "bad_signature" };
 }

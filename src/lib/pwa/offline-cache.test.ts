@@ -6,7 +6,12 @@ const { postToWorker, clearOfflineData } = vi.hoisted(() => ({
 }));
 vi.mock("./worker-channel", () => ({ postToWorker }));
 vi.mock("./idb", () => ({ clearOfflineData }));
-import { cacheForOffline, clearUserOfflineData, removeFromOffline } from "./offline-cache";
+import {
+  cacheForOffline,
+  clearUserOfflineData,
+  removeFromOffline,
+  resetScannerSession,
+} from "./offline-cache";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -25,7 +30,7 @@ it("asks the worker to save or remove at most 20 addresses and reports the count
   expect(await cacheForOffline([])).toBe(0);
 });
 
-it("deletes the user cache, tells the worker and deletes the database on sign-out", async () => {
+it("deletes the user cache, tells the worker and clears private device data on sign-out", async () => {
   const deleteCache = vi.fn(() => Promise.resolve(true));
   vi.stubGlobal("caches", { delete: deleteCache });
   vi.stubGlobal("indexedDB", {});
@@ -47,4 +52,12 @@ it("never holds sign-out when another tab keeps the database open", async () => 
   void clearUserOfflineData().then(done);
   await vi.advanceTimersByTimeAsync(3000);
   expect(done).toHaveBeenCalled();
+});
+
+it("clears a previous scanner identity on successful sign-in without touching saved cards", async () => {
+  vi.stubGlobal("indexedDB", {});
+  clearOfflineData.mockResolvedValue(undefined);
+  await resetScannerSession();
+  expect(clearOfflineData).toHaveBeenCalledWith({ includeCards: false });
+  expect(postToWorker).not.toHaveBeenCalled();
 });

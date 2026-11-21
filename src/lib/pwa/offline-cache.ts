@@ -23,8 +23,8 @@ export async function removeFromOffline(urls: string[]): Promise<number> {
 }
 
 /**
- * The sign-out hook: deletes everything saved for the signed-in user on this device,
- * the user cache and the offline database. Works without a worker (the page deletes
+ * The sign-out hook removes the signed-in user’s saved content and clears private
+ * display data. Works without a worker (the page deletes
  * the cache itself) and never blocks sign-out on a failure.
  */
 export async function clearUserOfflineData(timeoutMs = 3_000): Promise<void> {
@@ -33,6 +33,22 @@ export async function clearUserOfflineData(timeoutMs = 3_000): Promise<void> {
     postToWorker({ type: "CLEAR_USER_DATA" }, timeoutMs),
     "indexedDB" in globalThis ? clearOfflineData() : Promise.resolve(),
   ]);
-  // A database held open by another tab waits for it; sign-out does not.
+  // Sign-out remains available if device storage or the worker stalls.
   await Promise.race([cleared, new Promise((resolve) => setTimeout(resolve, timeoutMs))]);
+}
+
+/** A new session must not inherit the previous scanner identity on a shared device. */
+export async function resetScannerSession(timeoutMs = 3_000): Promise<void> {
+  if (!("indexedDB" in globalThis)) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      clearOfflineData({ includeCards: false }).catch(() => undefined),
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }

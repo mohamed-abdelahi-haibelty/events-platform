@@ -70,5 +70,12 @@ export async function getScanScreen(eventId: string, dayId: string | null, local
     days.find((day) => day.id === dayId) ?? (today.kind === "day" ? today.day : today.nearest);
   if (!selectedDay) return null;
   const counts = await getCheckInCounts(db, eventId, selectedDay.id);
-  return { event, days, selectedDay, todayDayId: todayDay?.id, counts };
+  return {
+    event,
+    days,
+    selectedDay,
+    todayDayId: todayDay?.id,
+    counts,
+    accountId: access.value.userId,
+  };
 }

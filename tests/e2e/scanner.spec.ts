@@ -1,11 +1,16 @@
 import { devices, expect, test, type Page } from "@playwright/test";
+import { OFFLINE_DB_NAME } from "../../src/lib/pwa/idb";
 
 import { qrPng } from "../../src/lib/qr/qr-image";
 import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { authenticate } from "./helpers/auth";
 import { giveEventTo } from "./helpers/registrants";
-import { insertRegistration, seedRegistrationEvent } from "./helpers/registrations";
+import {
+  cancelRegistrationFixture,
+  insertRegistration,
+  seedRegistrationEvent,
+} from "./helpers/registrations";
 import { waitForWorker } from "./helpers/pwa";
 
 test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
@@ -144,7 +149,7 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     await capture(agent, "camera");
     await showCode(agent, token);
     await expect(agent.getByRole("heading", { name: t.valid })).toBeVisible();
-    await expect(agent.getByRole("main").getByRole("status")).toContainText("Aïcha Ba");
+    await expect(agent.getByTestId("scan-result")).toContainText("Aïcha Ba");
     await expect(agent.getByTestId("scan-present")).toHaveText(/^[1١]$/);
     await fitsPhone(agent);
     await capture(agent, "valid");
@@ -153,17 +158,13 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
 
     await showCode(agent, token);
     await expect(agent.getByRole("heading", { name: t.alreadyUsed })).toBeVisible();
-    await expect(agent.getByRole("main").getByRole("status")).toContainText(
-      messages.checkIn.method.qr,
-    );
+    await expect(agent.getByTestId("scan-result")).toContainText(messages.checkIn.method.qr);
     await fitsPhone(agent);
     await capture(agent, "used");
     await agent.getByRole("button", { name: t.next }).click();
     await showCode(agent, "a QR code from another application");
     await expect(agent.getByRole("heading", { name: t.invalid })).toBeVisible();
-    await expect(agent.getByRole("main").getByRole("status")).toContainText(
-      messages.errors.QR_INVALID,
-    );
+    await expect(agent.getByTestId("scan-result")).toContainText(messages.errors.QR_INVALID);
     await fitsPhone(agent);
     await capture(agent, "invalid");
 
@@ -179,6 +180,9 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
 
     await grant.getByRole("button", { name: t.revoke }).click();
     await expect(grant).toContainText(t.revoked);
+    await agent.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(agent.getByText(t.offlineAccess)).toBeVisible();
+    await expect.poll(() => scannerStoreCount(agent, "manifest")).toBe(0);
     await agent.goto(`/${locale}/scan`);
     await expect(agent.getByText(t.noEvents)).toBeVisible();
     await page.goto(`/${locale}/scan/${event.id}`);
@@ -188,32 +192,141 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
   }
 });
 
+async function scannerStoreCount(page: Page, store: "manifest" | "queue") {
+  return page.evaluate(
+    ({ name, store }) =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open(name);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const count = db.transaction(store).objectStore(store).count();
+          count.onerror = () => reject(count.error);
+          count.onsuccess = () => resolve(count.result);
+          db.close();
+        };
+      }),
+    { name: OFFLINE_DB_NAME, store },
+  );
+}
+
+async function cardCode(page: Page, cardToken: string) {
+  const html = await (await page.request.get(`/fr/carte/${cardToken}`)).text();
+  const token = /data-token="(v1\.[^"]+)"/.exec(html)?.[1];
+  if (!token) throw new Error("The test card has no QR token");
+  return token;
+}
+
 test.describe("offline scanner shell", () => {
   test.use({ serviceWorkers: "allow" });
 
-  test("the worker opens a data-free reconnect screen at the event address", async ({
+  test("offline QR decisions survive a reload and sync once when the connection returns", async ({
     page,
     context,
     browserName,
-  }) => {
+  }, info) => {
     test.skip(browserName !== "chromium", "Worker offline emulation runs in Chromium");
     const event = await seedRegistrationEvent({
       title: "Scanner prive",
+      titleAr: "ماسح الفعالية",
       qrEnabled: true,
       startsInDays: 0,
     });
+    const person = await insertRegistration(event.id, { first: "Aïcha", last: "Ba" });
+    await insertRegistration(event.id, { first: "Omar", last: "Mint Ahmed" });
+    const token = await cardCode(page, person);
     const owner = await authenticate(page);
     await giveEventTo(event.id, owner);
+    await fakeCamera(page);
     const path = `/fr/scan/${event.id}`;
     await page.goto(path);
-    await expect(page.getByRole("heading", { name: /Scanner prive/ })).toBeVisible();
+    await expect(page.getByTestId("scan-ready")).toBeVisible();
     await waitForWorker(page);
+    await page.getByRole("button", { name: fr.scanner.cameraStart }).click();
+    await expect(page.getByText(fr.scanner.aim, { exact: true })).toBeVisible();
+
+    const lateCard = await insertRegistration(event.id, { first: "Mariem", last: "Ba" });
+    const lateToken = await cardCode(page, lateCard);
     await context.setOffline(true);
+    await expect(page.getByTestId("scan-connection")).toHaveText(fr.scanner.offline);
+    const start = performance.now();
+    await showCode(page, token);
+    await expect(page.getByRole("heading", { name: fr.scanner.valid })).toBeVisible();
+    expect(performance.now() - start).toBeLessThan(1000);
+    await expect(page.getByTestId("scan-queue-count")).toContainText("1 scan");
+    await showCode(page, null);
+    await expect(page.getByText(fr.scanner.aim, { exact: true })).toBeVisible();
+
+    await showCode(page, token);
+    await expect(page.getByRole("heading", { name: fr.scanner.alreadyUsed })).toBeVisible();
+    await page.getByRole("button", { name: fr.scanner.next }).click();
+    await showCode(page, "not a card token");
+    await expect(page.getByTestId("scan-result")).toContainText(fr.errors.QR_INVALID);
+
+    page.on("dialog", (dialog) => void dialog.accept());
     await page.reload();
-    await expect(page.getByRole("main").getByRole("status")).toContainText(fr.scanner.reconnecting);
+    await expect(page.getByTestId("scan-queue-count")).toContainText("1 scan");
     await expect(page.getByText(/Scanner prive/)).toHaveCount(0);
     await expect(page).toHaveURL(new RegExp(`${path}$`));
+    expect(await scannerStoreCount(page, "queue")).toBe(1);
+    await fitsPhone(page);
+    if (process.env.HEC_SCAN_SCREENSHOTS === "1")
+      await page.screenshot({ path: info.outputPath("fr-offline.png"), fullPage: true });
+
+    const arabicPath = `/ar/scan/${event.id}`;
+    const offlineResponse = await page.goto(arabicPath);
+    expect(offlineResponse?.headers()["permissions-policy"]).toContain("camera=(self)");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.getByTestId("scan-connection")).toHaveText(ar.scanner.offline);
+    await page.getByRole("button", { name: ar.scanner.cameraStart }).click();
+    await expect(page.getByText(ar.scanner.aim, { exact: true })).toBeVisible();
+    await showCode(page, token);
+    await expect(page.getByRole("heading", { name: ar.scanner.alreadyUsed })).toBeVisible();
+    await page.getByRole("button", { name: ar.scanner.next }).click();
+    await showCode(page, lateToken);
+    await expect(page.getByRole("heading", { name: ar.scanner.validProvisional })).toBeVisible();
+    await cancelRegistrationFixture(lateCard);
+
+    await page.getByRole("button", { name: ar.scanner.manualTab }).click();
+    await page.getByRole("searchbox", { name: ar.scanner.manualName }).fill("Omar");
+    await expect(page.getByText("Omar Mint Ahmed", { exact: true })).toBeVisible();
+    await fitsPhone(page);
+    if (process.env.HEC_SCAN_SCREENSHOTS === "1")
+      await page.screenshot({ path: info.outputPath("ar-offline-search.png"), fullPage: true });
+    await page.getByRole("button", { name: ar.scanner.manualValidate }).click();
+    await expect(page.getByRole("heading", { name: ar.scanner.valid })).toBeVisible();
+    expect(await scannerStoreCount(page, "queue")).toBe(3);
+
     await context.setOffline(false);
-    await expect(page.getByRole("heading", { name: /Scanner prive/ })).toBeVisible();
+    await expect(page.getByTestId("scan-connection")).toHaveText(ar.scanner.online);
+    await expect(page.getByTestId("scan-rejections")).toContainText(
+      ar.errors.REGISTRATION_CANCELLED,
+    );
+    await expect.poll(() => scannerStoreCount(page, "queue")).toBe(1);
+    await expect(page.getByTestId("scan-queue-count")).toHaveText(
+      "لا توجد عمليات مسح بانتظار المزامنة",
+    );
+    await fitsPhone(page);
+    await page.goto(path);
+    await expect(page.getByTestId("scan-present")).toHaveText("2");
+    const manifest = await (await page.request.get(`/api/scan/${event.id}/manifest`)).json();
+    expect(manifest.registrations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "Aïcha Ba",
+          used: [expect.objectContaining({ method: "qr" })],
+        }),
+        expect.objectContaining({
+          name: "Omar Mint Ahmed",
+          used: [expect.objectContaining({ method: "manual" })],
+        }),
+      ]),
+    );
+    await context.setOffline(true);
+    await page.clock.setFixedTime(Date.now() + 72 * 60 * 60 * 1000);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect.poll(() => scannerStoreCount(page, "manifest")).toBe(0);
+    await expect(page.getByRole("button", { name: fr.scanner.cameraStart })).toBeDisabled();
+    expect(await scannerStoreCount(page, "queue")).toBe(1);
   });
 });

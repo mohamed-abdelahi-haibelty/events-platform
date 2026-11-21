@@ -747,3 +747,233 @@ test("an agent's manual validation is audited and organizer tools stay private",
     vi.useRealTimers();
   }
 });
+
+test("the private scanner manifest projects names only and reports check-in and removal deltas", async () => {
+  const { GET } = await import("@/app/api/scan/[eventId]/manifest/route");
+  const registration = await register({ answers: { private: "hidden" } });
+  await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+  const path = `http://localhost/api/scan/${eventId}/manifest`;
+  const context = { params: Promise.resolve({ eventId }) };
+  const get = (query = "") => GET(new Request(path + query), context);
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  try {
+    const initial = await get();
+    expect(initial.status).toBe(200);
+    expect(initial.headers.get("cache-control")).toBe("private, no-store");
+    const manifest = await initial.json();
+    expect(manifest.registrations).toEqual([
+      {
+        id: registration.id,
+        nonce: registration.qrNonce,
+        status: "confirmed",
+        name: "Aïcha Mint Ahmed",
+        used: [],
+      },
+    ]);
+
+    const inserted = await checkIn(db, attempt(registration.id));
+    if (!inserted.ok) throw new Error(inserted.code);
+    const delta = await (await get(`?cursor=${manifest.cursor}`)).json();
+    expect(delta.registrations).toMatchObject([
+      { id: registration.id, used: [{ dayId: dayIds[1] }] },
+    ]);
+
+    await removeCheckIn(db, {
+      eventId,
+      checkInId: inserted.checkIn.id,
+      actor,
+      reason: "Correction",
+      now: NOW,
+    });
+    const removed = await (await get(`?cursor=${delta.cursor}`)).json();
+    expect(removed.registrations).toMatchObject([{ id: registration.id, used: [] }]);
+    expect((await (await get(`?cursor=${removed.cursor}`)).json()).registrations).toEqual([]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+describe("offline scanner sync", () => {
+  let dayId: string;
+  let deviceId: string;
+
+  beforeEach(async () => {
+    const selected = dayIds[1];
+    if (!selected) throw new Error("Expected the second event day");
+    dayId = selected;
+    deviceId = v7();
+    await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  function offlineAttempt(registrationId: string, scannedAt = NOW.toISOString()) {
+    return {
+      clientUuid: v7(),
+      eventDayId: dayId,
+      deviceId,
+      registrationId,
+      scannedAt,
+      method: "manual",
+    };
+  }
+
+  const context = () => ({ params: Promise.resolve({ eventId }) });
+  async function send(attempts: unknown[]) {
+    const { POST } = await import("@/app/api/scan/[eventId]/sync/route");
+    const url = `http://localhost/api/scan/${eventId}/sync`;
+    return POST(
+      new Request(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Scanner-Account": state.userId },
+        body: JSON.stringify({ attempts, cursor: null }),
+      }),
+      context(),
+    );
+  }
+
+  test("counts one attendance, gives it to the earlier scan and safely replays both devices", async () => {
+    const registration = await register();
+    const later = offlineAttempt(registration.id);
+    const earlier = {
+      ...offlineAttempt(registration.id, "2026-11-21T09:50:00.000Z"),
+      deviceId: v7(),
+    };
+    const first = await send([later]);
+    expect(first.status).toBe(200);
+    expect((await first.json()).results).toEqual([
+      { clientUuid: later.clientUuid, outcome: "synced" },
+    ]);
+    expect((await (await send([earlier])).json()).results).toEqual([
+      { clientUuid: earlier.clientUuid, outcome: "synced" },
+    ]);
+
+    const replay = await (await send([later, earlier])).json();
+    expect(replay.results).toEqual([
+      {
+        clientUuid: later.clientUuid,
+        outcome: "duplicate",
+        at: earlier.scannedAt,
+        method: "manual",
+      },
+      { clientUuid: earlier.clientUuid, outcome: "synced" },
+    ]);
+    const { checkInDuplicates } = await import("@/db/schema/checkins");
+    const live = await db.select().from(checkIns);
+    expect(live).toMatchObject([{ clientUuid: earlier.clientUuid, deviceId: earlier.deviceId }]);
+    expect(await db.select().from(checkInDuplicates)).toMatchObject([
+      { clientUuid: later.clientUuid, deviceId: later.deviceId, winningCheckInId: live[0]?.id },
+    ]);
+    expect(replay.manifest.registrations).toMatchObject([
+      { id: registration.id, used: [{ dayId, method: "manual" }] },
+    ]);
+
+    const { getEventOverview } = await import("@/features/registrations/registrants");
+    const { GET: exportReport } =
+      await import("@/app/api/organizer/events/[id]/registrants/export/route");
+    await expect(getEventOverview(eventId, "fr")).resolves.toMatchObject({ duplicateScans: 1 });
+    const report = await exportReport(
+      new Request(
+        `http://localhost/api/organizer/events/${eventId}/registrants/export?format=csv&locale=fr`,
+      ),
+      { params: Promise.resolve({ id: eventId }) },
+    );
+    const [header, row] = (await report.text()).trim().split("\r\n");
+    expect(header).toMatch(/,\[export\.duplicateScans\]$/);
+    expect(row).toMatch(/,1$/);
+  });
+
+  test("returns per-item failures and saves the rest of a mixed batch once", async () => {
+    const cancelled = await register({ status: "cancelled", cancelledAt: new Date("2026-11-20") });
+    const valid = await register();
+    const attempts = [
+      offlineAttempt(cancelled.id),
+      offlineAttempt(v7()),
+      { ...offlineAttempt(valid.id), scannedAt: "tomorrow" },
+      offlineAttempt(valid.id, "2026-11-21T10:05:01Z"),
+      offlineAttempt(valid.id),
+    ];
+    const response = await send(attempts);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    const results = (await response.json()).results;
+    expect(results).toEqual([
+      { clientUuid: attempts[0]?.clientUuid, outcome: "rejected", code: "REGISTRATION_CANCELLED" },
+      { clientUuid: attempts[1]?.clientUuid, outcome: "rejected", code: "QR_INVALID" },
+      { clientUuid: attempts[2]?.clientUuid, outcome: "rejected", code: "VALIDATION_FAILED" },
+      { clientUuid: attempts[3]?.clientUuid, outcome: "rejected", code: "NOT_EVENT_DAY" },
+      { clientUuid: attempts[4]?.clientUuid, outcome: "synced" },
+    ]);
+    expect((await (await send(attempts)).json()).results).toEqual(results);
+    expect(await db.select().from(checkIns)).toHaveLength(1);
+    expect(
+      await db.select().from(auditLog).where(eq(auditLog.action, "check_in.manual")),
+    ).toHaveLength(1);
+  });
+
+  test("a late queue sync records the scan without delivering an expired manifest", async () => {
+    const registration = await register();
+    const attempt = offlineAttempt(registration.id);
+    vi.setSystemTime(new Date("2026-11-25T10:00:00Z"));
+    const { GET } = await import("@/app/api/scan/[eventId]/manifest/route");
+    const request = new Request(`http://localhost/api/scan/${eventId}/manifest`);
+    expect((await GET(request, context())).status).toBe(403);
+    const response = await (await send([attempt])).json();
+    expect(response.manifest.registrations).toEqual([]);
+    expect(response.results).toEqual([{ clientUuid: attempt.clientUuid, outcome: "synced" }]);
+    expect(await db.select().from(checkIns)).toHaveLength(1);
+  });
+
+  test("two authorized agents syncing in parallel keep one attendance and one duplicate", async () => {
+    const { inviteScanAgent } = await import("@/features/scan/staff");
+    const agents = await Promise.all([
+      createUser(db, { emailVerified: true }),
+      createUser(db, { emailVerified: true }),
+    ]);
+    for (const agent of agents)
+      expect(
+        (await inviteScanAgent(db, { eventId, actor, email: agent.email, locale: "fr" })).ok,
+      ).toBe(true);
+    const registration = await register();
+    const [first, second] = [
+      offlineAttempt(registration.id),
+      { ...offlineAttempt(registration.id), deviceId: v7() },
+    ];
+    const { syncScans } = await import("@/features/scan/sync");
+    await Promise.all(
+      agents.map((agent, index) =>
+        syncScans(db, {
+          eventId,
+          actor: { userId: agent.id, role: "user", scanAgent: true },
+          cursor: null,
+          attempts: [index === 0 ? first : second],
+          receivedAt: NOW,
+          publicKeys: "",
+        }),
+      ),
+    );
+    const { checkInDuplicates } = await import("@/db/schema/checkins");
+    expect(await db.select().from(checkIns)).toMatchObject([{ clientUuid: first.clientUuid }]);
+    expect(await db.select().from(checkInDuplicates)).toMatchObject([
+      { clientUuid: second.clientUuid },
+    ]);
+  });
+
+  test("denies both endpoints to a revoked agent", async () => {
+    const { inviteScanAgent, revokeScanAgent } = await import("@/features/scan/staff");
+    const { GET } = await import("@/app/api/scan/[eventId]/manifest/route");
+    const agent = await createUser(db, { emailVerified: true });
+    const grant = await inviteScanAgent(db, { eventId, actor, email: agent.email, locale: "fr" });
+    if (!grant.ok) throw new Error(grant.code);
+    const request = new Request(`http://localhost/api/scan/${eventId}/manifest`);
+    state.userId = agent.id;
+    expect((await GET(request, context())).status).toBe(200);
+    expect((await send([])).status).toBe(200);
+
+    await revokeScanAgent(db, { eventId, actor, staffId: grant.value.id });
+    expect((await GET(request, context())).status).toBe(403);
+    expect((await send([])).status).toBe(403);
+  });
+});

@@ -1,5 +1,18 @@
 # Decisions
 
+## Stable attendance and expiring scanner manifests (2026-11-21)
+
+- Manifest deltas use the database clock and registration or check-in modification
+  times under the event lock. Each response returns at most 500 registrations.
+- The first attendance row keeps its ID. When an earlier eligible scan arrives, the
+  old attempt moves to `check_in_duplicates` and the attendance records the earlier
+  attempt. Timestamp ties use the client UUID. The event's local day and five-minute
+  future-skew bound apply to every queued scan.
+- The device database separates names from the attempt queue. Revocation, sign-out
+  and expiry erase names while pending attempts remain scoped to their account.
+  The offline shell contains UI and verification code. Scanner documents and APIs
+  stay network-only.
+
 ## Scoped grants and online scanner (2026-11-21)
 
 - Invitations bind to a verified account. The event and grant locks serialize

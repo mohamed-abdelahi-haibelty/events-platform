@@ -61,7 +61,9 @@ export const registrations = pgTable(
     /** The registrant online; the staff member for a walk-in. */
     createdBy: text("created_by").references(() => user.id, { onDelete: "restrict" }),
     createdAt: createdAt(),
-    updatedAt: updatedAt(),
+    updatedAt: updatedAt()
+      .default(sql`clock_timestamp()`)
+      .$onUpdate(() => sql`clock_timestamp()`),
   },
   (t) => [
     uniqueIndex("registrations_event_user_confirmed_unique")

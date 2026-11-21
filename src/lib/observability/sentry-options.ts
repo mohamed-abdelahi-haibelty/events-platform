@@ -1,4 +1,5 @@
 import { beforeSend } from "./privacy";
+import { scanSyncBreadcrumb } from "./scan-breadcrumb";
 
 export const sentryOptions = {
   sampleRate: 1,
@@ -18,7 +19,8 @@ export const sentryOptions = {
     frameContextLines: 0,
   },
   enableLogs: false,
-  maxBreadcrumbs: 0,
+  maxBreadcrumbs: 5,
+  beforeBreadcrumb: scanSyncBreadcrumb,
   defaultIntegrations: false,
   beforeSend,
 } as const;

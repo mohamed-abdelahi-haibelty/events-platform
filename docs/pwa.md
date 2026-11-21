@@ -7,9 +7,8 @@ deployment is offered to the user instead of being forced on them.
 **Built:** manifest, icons, iOS tags, the service worker and its caching rules, the
 offline page, the update flow, platform helpers, install-prompt capture, the explicit
 offline cache API, the device database wrapper, registration cards, sign-out cleanup
-and a data-free reconnect shell for [online scanning](scanning.md).
-**Planned:** the install sheet and `/install` guide and
-the offline scanner, which use the hooks described below.
+and a data-free shell for [offline scanning](scanning.md).
+**Planned:** the install sheet and `/install` guide.
 
 ## Manifest and icons
 
@@ -39,16 +38,16 @@ Source in `src/sw/`, built to `public/sw.js` (ignored by git) by
 Serwist's runtime (`serwist`) bundled with esbuild: Serwist's Turbopack integration
 serves the worker from a `force-static` route handler, which Cache Components forbids.
 
-| Request                                                | Strategy                                                  | Cache           |
-| ------------------------------------------------------ | --------------------------------------------------------- | --------------- |
-| Offline page and scanner reconnect shell (each locale) | Precached at install, versioned by build                  | `hec-precache`  |
-| Build assets (`/_next/static`)                         | Cache-first, 300 entries, 1 year                          | `hec-static-v1` |
-| Icons, brand images, screenshots                       | Cache-first, 40 entries, 30 days                          | `hec-icons-v1`  |
-| Cloudinary images                                      | Stale-while-revalidate (CORS fetch), 120 entries, 30 days | `hec-images-v1` |
-| Public page navigations                                | Network-first, 3 s timeout → cached page → offline page   | `hec-pages-v1`  |
-| Scanner event and home pages                           | Network-only, then the scanner reconnect shell            | —               |
-| Signed-in, sign-in, `/dev`, `/cards` pages             | Network-only → saved user page → offline page             | (`hec-user-v1`) |
-| `/api/*`, Server Actions, any non-GET                  | Network only, never cached                                | —               |
+| Request                                      | Strategy                                                  | Cache           |
+| -------------------------------------------- | --------------------------------------------------------- | --------------- |
+| Offline page and scanner shell (each locale) | Precached at install, versioned by build                  | `hec-precache`  |
+| Build assets (`/_next/static`)               | Cache-first, 300 entries, 1 year                          | `hec-static-v1` |
+| Icons, brand images, screenshots             | Cache-first, 40 entries, 30 days                          | `hec-icons-v1`  |
+| Cloudinary images                            | Stale-while-revalidate (CORS fetch), 120 entries, 30 days | `hec-images-v1` |
+| Public page navigations                      | Network-first, 3 s timeout → cached page → offline page   | `hec-pages-v1`  |
+| Scanner event and home pages                 | Network-only, then the data-free scanner shell            | —               |
+| Signed-in, sign-in, `/dev`, `/cards` pages   | Network-only → saved user page → offline page             | (`hec-user-v1`) |
+| `/api/*`, Server Actions, any non-GET        | Network only, never cached                                | —               |
 
 - Which rule applies is decided by `classifyRequest` in `src/sw/routes.ts` (unit tested);
   signed-in sections reuse the proxy's `protectedPath` list.
@@ -111,13 +110,13 @@ Web push: the worker also handles `push`, `notificationclick` and
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `cacheForOffline(urls)` / `removeFromOffline(urls)`            | Save or drop same-origin pages (≤ 20 per call) in the user cache; a signed-in page saved this way opens offline |
 | `openOfflineDb()` / `OFFLINE_STORES` (`src/lib/pwa/idb.ts`)    | The device database (`idb`); declare stores and bump `OFFLINE_DB_VERSION`                                       |
-| `clearUserOfflineData()`                                       | Sign-out hook: deletes the user cache and the database (bounded to 3 s)                                         |
+| `clearUserOfflineData()`                                       | Sign-out hook: clears private cached content, with a 3 s wait limit and the scanner queue preserved             |
 | `postToWorker(message)`                                        | Typed message channel to the active worker (`WorkerRequest` in `protocol.ts`)                                   |
 | `getPlatform()` / `isStandalone()` (`src/lib/pwa/platform.ts`) | `android-chromium`, `android-other`, `ios-safari`, `ios-other`, `in-app`, `desktop`                             |
 | `onInstallPromptAvailable(callback)`                           | The captured `beforeinstallprompt` event for the install sheet                                                  |
 
 Both sign-out buttons call `clearUserOfflineData()` after a successful sign-out, before
-leaving the page.
+leaving the page. A new sign-in clears the previous scanner’s private display data. Scanner APIs and event documents are ineligible for explicit caching.
 
 ## Testing
 

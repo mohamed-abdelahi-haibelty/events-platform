@@ -35,5 +35,6 @@ export async function getRegistrantLabels(locale: Locale): Promise<ExportLabels>
         t("checkInDays", { count: String(count), total: String(total), dates }),
     },
     sheetName: t("export.sheetName"),
+    duplicateScans: t("export.duplicateScans"),
   };
 }

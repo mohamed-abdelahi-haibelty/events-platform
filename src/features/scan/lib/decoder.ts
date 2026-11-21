@@ -1,3 +1,5 @@
+import type jsQR from "jsqr";
+
 type Detector = {
   detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
 };
@@ -8,9 +10,14 @@ type DetectorConstructor = {
 };
 
 type Decoder = (video: HTMLVideoElement) => Promise<string | null>;
+export type PixelReader = typeof jsQR;
 
-async function pixelDecoder(): Promise<Decoder> {
-  const { default: jsQR } = await import("jsqr");
+export function warmDecoder() {
+  return import("jsqr");
+}
+
+async function pixelDecoder(reader?: PixelReader): Promise<Decoder> {
+  const jsQR = reader ?? (await warmDecoder()).default;
   const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("Cannot create QR decoder canvas");
   return async (video) => {
@@ -28,7 +35,7 @@ async function pixelDecoder(): Promise<Decoder> {
 }
 
 /** From the camera only. The QR-only pixel decoder is loaded on demand. */
-export async function createDecoder(): Promise<Decoder> {
+export async function createDecoder(reader?: PixelReader): Promise<Decoder> {
   const NativeDetector = (globalThis as { BarcodeDetector?: DetectorConstructor }).BarcodeDetector;
   if (NativeDetector) {
     try {
@@ -40,7 +47,7 @@ export async function createDecoder(): Promise<Decoder> {
           try {
             return (await detector.detect(video))[0]?.rawValue ?? null;
           } catch {
-            fallback = await pixelDecoder();
+            fallback = await pixelDecoder(reader);
             return fallback(video);
           }
         };
@@ -49,5 +56,5 @@ export async function createDecoder(): Promise<Decoder> {
       // Some engines expose the interface without a usable implementation.
     }
   }
-  return pixelDecoder();
+  return pixelDecoder(reader);
 }

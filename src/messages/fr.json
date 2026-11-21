@@ -221,6 +221,24 @@
     "message": "Pas de réseau pour le moment. Tout revient dès que la connexion est rétablie."
   },
   "scanner": {
+    "online": "En ligne",
+    "offline": "Hors connexion",
+    "queued": "{count, plural, =0 {Aucun scan en attente} one {# scan en attente de synchronisation} other {# scans en attente de synchronisation}}",
+    "offlineAccess": "Ce scanner n’est plus accessible. Demandez à l’organisateur de vérifier votre accès.",
+    "otherDevice": "Déjà validé sur un autre appareil à {time}.",
+    "needsAttention": "Scans à vérifier",
+    "needsAttentionHelp": "Vérifiez ces inscriptions avec l’organisateur avant de valider l’entrée.",
+    "rejectedAt": "{time} · {reason}",
+    "discard": "Supprimer les scans de cet appareil",
+    "discardConfirm": "Supprimer les scans non synchronisés et les scans à vérifier de cet événement sur cet appareil ?",
+    "manualName": "Nom de la personne inscrite",
+    "manualNoMatches": "Aucun nom correspondant dans la liste enregistrée.",
+    "manualValidate": "Valider l’entrée",
+    "leavePending": "Des scans sont en attente. Ils sont enregistrés sur cet appareil. Quitter le scanner ?",
+    "validProvisional": "Valide · à confirmer",
+    "offlineReady": "Prêt hors connexion · {count} inscriptions · mis à jour à {time}",
+    "offlineUnprepared": "Ce scanner doit être préparé en ligne avant de fonctionner hors connexion.",
+    "offlineStorage": "Impossible d’enregistrer les données sur cet appareil. Libérez de l’espace et réessayez.",
     "mode": "Mode de validation",
     "noEvents": "Aucun événement à scanner pour le moment.",
     "reconnecting": "Reconnexion…",
@@ -1924,6 +1942,7 @@
     },
     "privacy": "Seules les données acceptées par les participants sont affichées. Chaque export est enregistré dans le journal.",
     "export": {
+      "duplicateScans": "Scans en double",
       "excel": "Exporter (Excel)",
       "csv": "CSV",
       "title": "Exporter la liste",
@@ -1942,6 +1961,7 @@
     }
   },
   "eventOverview": {
+    "duplicateScans": "{count, plural, one {# scan en double détecté} other {# scans en double détectés}}",
     "metaTitle": "Tableau de bord de l’événement",
     "subtitle": "Tableau de bord de l’événement",
     "back": "Retour à mes événements",

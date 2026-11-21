@@ -1,13 +1,24 @@
-import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from "idb";
+import { type DBSchema, type IDBPDatabase, openDB } from "idb";
+
+import type { LocalUsed, ManifestEntry, OfflineScanMeta, QueuedScan } from "./scanner-types";
 
 /**
  * The device database for offline features. Each feature declares its stores here
  * (the offline registration card, the offline scanner) and bumps `OFFLINE_DB_VERSION`;
  * missing stores are created on upgrade. Everything in it belongs to the signed-in
- * user and is deleted on sign-out (`clearOfflineData`).
+ * user. Sign-out removes private display data. Unsent scans remain scoped to their
+ * original account and contain only the identifiers needed to retry.
  */
 export const OFFLINE_DB_NAME = "hec-offline";
-export const OFFLINE_DB_VERSION = 2;
+export const OFFLINE_DB_VERSION = 3;
+export const SCANNER_DATA_CHANNEL = "hec-scanner-data";
+
+export function notifyScannerDataChange() {
+  if (typeof BroadcastChannel !== "function") return;
+  const channel = new BroadcastChannel(SCANNER_DATA_CHANNEL);
+  channel.postMessage(null);
+  channel.close();
+}
 
 /** A registration card kept on the device ("My cards" without a network). */
 export type OfflineCard = {
@@ -25,11 +36,19 @@ export type OfflineCard = {
 
 export interface OfflineSchema extends DBSchema {
   cards: { key: string; value: OfflineCard };
+  manifest: { key: string; value: ManifestEntry; indexes: { scope: string } };
+  checkins_local: { key: string; value: LocalUsed; indexes: { scope: string } };
+  queue: { key: string; value: QueuedScan; indexes: { scope: string; eventId: string } };
+  meta: { key: string; value: OfflineScanMeta };
 }
 
 type StoreDefinition = { keyPath: string; indexes?: Record<string, string> };
 export const OFFLINE_STORES: Record<string, StoreDefinition> = {
   cards: { keyPath: "cardToken" },
+  manifest: { keyPath: "key", indexes: { scope: "scope" } },
+  checkins_local: { keyPath: "key", indexes: { scope: "scope" } },
+  queue: { keyPath: "clientUuid", indexes: { scope: "scope", eventId: "eventId" } },
+  meta: { keyPath: "key" },
 };
 
 export function openOfflineDb(): Promise<IDBPDatabase<OfflineSchema>> {
@@ -46,7 +65,26 @@ export function openOfflineDb(): Promise<IDBPDatabase<OfflineSchema>> {
   });
 }
 
-/** Deletes the whole database (waits while another tab still has it open). */
-export function clearOfflineData(): Promise<void> {
-  return deleteDB(OFFLINE_DB_NAME);
+/** Erases private data without deleting the unsent scan queue. */
+export async function clearOfflineData({ includeCards = true } = {}): Promise<void> {
+  const db = await openOfflineDb();
+  try {
+    const tx = db.transaction(["cards", "manifest", "checkins_local", "meta"], "readwrite");
+    await Promise.all([
+      ...(includeCards ? [tx.objectStore("cards").clear()] : []),
+      tx.objectStore("manifest").clear(),
+      tx.objectStore("checkins_local").clear(),
+      tx.objectStore("meta").clear(),
+      tx.objectStore("meta").put({
+        key: "scanner-session",
+        kind: "session",
+        accountId: null,
+        generation: crypto.randomUUID(),
+      }),
+      tx.done,
+    ]);
+    notifyScannerDataChange();
+  } finally {
+    db.close();
+  }
 }

@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { holdReload } from "@/lib/pwa/reload-guard";
 
-import { createDecoder } from "../lib/decoder";
+import { createDecoder, type PixelReader } from "../lib/decoder";
 
 type TorchCapabilities = MediaTrackCapabilities & { torch?: boolean };
 type TorchConstraint = MediaTrackConstraintSet & { torch: boolean };
@@ -16,10 +16,12 @@ export function Camera({
   onFrame,
   onRetry,
   enabled,
+  offlineReader,
 }: {
   onFrame: (token: string | null) => void;
   onRetry: () => void;
   enabled: boolean;
+  offlineReader?: PixelReader | undefined;
 }) {
   const t = useTranslations("scanner");
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -65,7 +67,7 @@ export function Camera({
         }
         target.srcObject = media;
         await target.play();
-        const decode = await createDecoder();
+        const decode = await createDecoder(offlineReader);
         if (cancelled) return;
         const track = media.getVideoTracks()[0];
         trackRef.current = track ?? null;
@@ -119,7 +121,7 @@ export function Camera({
       trackRef.current = null;
       releaseReload?.();
     };
-  }, []);
+  }, [offlineReader]);
 
   async function toggleTorch() {
     const track = trackRef.current;

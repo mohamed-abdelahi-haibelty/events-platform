@@ -18,6 +18,7 @@ import {
 import {
   authorizeRegistrants,
   countRegistrants,
+  countScanDuplicates,
   getRegistrantColumns,
   getRegistrantEvent,
   registrantChunks,
@@ -31,7 +32,12 @@ export const EXPORT_CONTENT_TYPES: Record<ExportFormat, string> = {
   csv: "text/csv; charset=utf-8",
 };
 
-export type ExportLabels = { columns: ColumnLabels; cells: CellLabels; sheetName: string };
+export type ExportLabels = {
+  columns: ColumnLabels;
+  cells: CellLabels;
+  sheetName: string;
+  duplicateScans: string;
+};
 
 export type RegistrantExport = {
   stream: ReadableStream<Uint8Array>;
@@ -88,10 +94,20 @@ export async function exportRegistrants({
     dayCount: event.dayCount,
     labels: labels.cells,
   };
+  const includeScanDuplicates = event.qrEnabled || (await countScanDuplicates(db, eventId)) > 0;
   const header = columns.map((column) => columnLabel(column, labels.columns, context));
+  if (includeScanDuplicates) header.push(labels.duplicateScans);
   async function* pages() {
-    for await (const chunk of registrantChunks(db, { ...query, max: rowCount }))
-      yield chunk.map((row) => columns.map((column) => cellText(row, column, context)));
+    for await (const chunk of registrantChunks(db, {
+      ...query,
+      max: rowCount,
+      includeScanDuplicates,
+    }))
+      yield chunk.map((row) => {
+        const cells = columns.map((column) => cellText(row, column, context));
+        if (includeScanDuplicates) cells.push(String(row.duplicateScans ?? 0));
+        return cells;
+      });
   }
   // The spreadsheet writer is loaded only by an export.
   const { csvStream, xlsxStream } = await import("./lib/spreadsheet");

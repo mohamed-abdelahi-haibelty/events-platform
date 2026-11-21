@@ -3,7 +3,8 @@ import "server-only";
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 
 import type { Database } from "@/db";
-import { events, eventTranslations } from "@/db/schema/events";
+import { checkInDuplicates } from "@/db/schema/checkins";
+import { eventDays, events, eventTranslations } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
 import { cities } from "@/db/schema/taxonomy";
 import { nameColumns, nameOf } from "@/features/cards/queries";
@@ -81,6 +82,7 @@ type Query = {
   /** The event's time zone: the date filters are calendar days there. */
   timeZone: string;
   locale: Locale;
+  includeScanDuplicates?: boolean;
 };
 
 async function selectRows(
@@ -97,7 +99,13 @@ async function selectRows(
     ? sql`(${registrations.createdAt}, ${registrations.id}) ${newest ? sql`<` : sql`>`} (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
     : undefined;
   const rows = await db
-    .select(projection)
+    .select({
+      ...projection,
+      duplicateScans: query.includeScanDuplicates
+        ? sql<number>`(select count(*)::int from ${checkInDuplicates}
+          where ${checkInDuplicates.registrationId} = registrations.id)`
+        : sql<number>`0`,
+    })
     .from(registrations)
     .leftJoin(cities, sql`${cities.id}::text = ${registrations.sharedProfile} ->> 'city'`)
     .where(and(...filterConditions(query.eventId, query.filters, query.timeZone), position))
@@ -295,6 +303,16 @@ export async function getRegistrantsView({
   return { event, summary, columns, page, matching, now, live: isListLive(event, now) };
 }
 
+/** Duplicate attempts are reported separately from attendance. */
+export async function countScanDuplicates(db: Database, eventId: string) {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(checkInDuplicates)
+    .innerJoin(eventDays, eq(eventDays.id, checkInDuplicates.eventDayId))
+    .where(eq(eventDays.eventId, eventId));
+  return row?.count ?? 0;
+}
+
 /** The event's dashboard: the event and its key numbers. Authorized like the list. */
 export async function getEventOverview(eventId: string, locale: Locale) {
   const access = await authorizeRegistrants(eventId);
@@ -303,6 +321,9 @@ export async function getEventOverview(eventId: string, locale: Locale) {
   const { db } = await import("@/db");
   const event = await getRegistrantEvent(db, eventId, locale);
   if (!event) return null;
-  const summary = await getRegistrantSummary(db, eventId, event.capacity);
-  return { event, summary, now };
+  const [summary, duplicateScans] = await Promise.all([
+    getRegistrantSummary(db, eventId, event.capacity),
+    countScanDuplicates(db, eventId),
+  ]);
+  return { event, summary, duplicateScans, now };
 }

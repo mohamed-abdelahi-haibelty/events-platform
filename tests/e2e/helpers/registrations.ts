@@ -257,6 +257,19 @@ export async function insertRegistration(
   }
 }
 
+/** Cancels a fixture registration after its offline manifest has been saved. */
+export async function cancelRegistrationFixture(cardToken: string) {
+  const pool = connect();
+  try {
+    await drizzle(pool)
+      .update(registrations)
+      .set({ status: "cancelled", cancelledAt: new Date() })
+      .where(eq(registrations.cardToken, cardToken));
+  } finally {
+    await pool.end();
+  }
+}
+
 /** The organizer cancelled the event (status only; registrations stay confirmed). */
 export async function cancelEvent(eventId: string) {
   const pool = connect();

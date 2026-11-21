@@ -132,11 +132,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > file) and activates the option. Activation turns on the event's QR cards; every step
 > is kept in the history and the audit log (see [paid options](docs/options.md)).
 >
-> Online QR scanning is built. Organizers invite and revoke event-specific agents,
-> who can use the camera or search for consented names and phone numbers at the door.
-> Each scan shows whether the card was accepted, already used, or invalid. Attendance
-> counts once per event day. See [online scanning](docs/scanning.md).
-> This README is kept up to date as features land.
+> QR scanning is built for connected and offline use. Organizers invite event-specific
+> agents, prepare a scanner on each device and see duplicates in the event overview
+> and registrant exports. The scanner validates locally, keeps an IndexedDB queue
+> across reloads and syncs when the connection returns. See [QR scanning](docs/scanning.md).
 
 ## Documentation
 
