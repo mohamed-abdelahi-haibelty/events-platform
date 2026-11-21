@@ -10,7 +10,7 @@ import type { LocalUsed, ManifestEntry, OfflineScanMeta, QueuedScan } from "./sc
  * original account and contain only the identifiers needed to retry.
  */
 export const OFFLINE_DB_NAME = "hec-offline";
-export const OFFLINE_DB_VERSION = 3;
+export const OFFLINE_DB_VERSION = 4;
 export const SCANNER_DATA_CHANNEL = "hec-scanner-data";
 
 export function notifyScannerDataChange() {
@@ -30,12 +30,17 @@ export type OfflineCard = {
   startsAt: string;
   timeZone: string;
   status: "confirmed" | "cancelled";
+  /** Only the current event day's timestamp. Older device entries may omit it. */
+  checkedInAt?: string | null;
   /** When the card page was last saved for offline use; null until it is. */
   savedAt: string | null;
+  /** Timestamp represented in the cached HTML, tracked separately for refresh retries. */
+  savedCheckedInAt?: string | null;
 };
 
 export interface OfflineSchema extends DBSchema {
   cards: { key: string; value: OfflineCard };
+  card_stamps: { key: string; value: { key: string } };
   manifest: { key: string; value: ManifestEntry; indexes: { scope: string } };
   checkins_local: { key: string; value: LocalUsed; indexes: { scope: string } };
   queue: { key: string; value: QueuedScan; indexes: { scope: string; eventId: string } };
@@ -45,6 +50,7 @@ export interface OfflineSchema extends DBSchema {
 type StoreDefinition = { keyPath: string; indexes?: Record<string, string> };
 export const OFFLINE_STORES: Record<string, StoreDefinition> = {
   cards: { keyPath: "cardToken" },
+  card_stamps: { keyPath: "key" },
   manifest: { keyPath: "key", indexes: { scope: "scope" } },
   checkins_local: { keyPath: "key", indexes: { scope: "scope" } },
   queue: { keyPath: "clientUuid", indexes: { scope: "scope", eventId: "eventId" } },
@@ -69,9 +75,14 @@ export function openOfflineDb(): Promise<IDBPDatabase<OfflineSchema>> {
 export async function clearOfflineData({ includeCards = true } = {}): Promise<void> {
   const db = await openOfflineDb();
   try {
-    const tx = db.transaction(["cards", "manifest", "checkins_local", "meta"], "readwrite");
+    const tx = db.transaction(
+      ["cards", "card_stamps", "manifest", "checkins_local", "meta"],
+      "readwrite",
+    );
     await Promise.all([
-      ...(includeCards ? [tx.objectStore("cards").clear()] : []),
+      ...(includeCards
+        ? [tx.objectStore("cards").clear(), tx.objectStore("card_stamps").clear()]
+        : []),
       tx.objectStore("manifest").clear(),
       tx.objectStore("checkins_local").clear(),
       tx.objectStore("meta").clear(),

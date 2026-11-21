@@ -1559,6 +1559,10 @@
     }
   },
   "cardPage": {
+    "checkedIn": {
+      "label": "Entrée validée",
+      "when": "{date} · {time}"
+    },
     "title": "Ma carte",
     "metaTitle": "Carte d’inscription",
     "back": "Retour",

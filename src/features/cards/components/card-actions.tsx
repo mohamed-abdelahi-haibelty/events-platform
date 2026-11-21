@@ -13,7 +13,7 @@ import { CARD_IMAGE } from "@/lib/cards/geometry";
 import { type EnlargedQr, QrFullscreen } from "./qr-fullscreen";
 
 type Props = {
-  /** The enlarged code for the door (valid cards only). */
+  /** The enlarged code for the door when available. */
   qr: EnlargedQr | null;
   icsHref: string;
   imageName: string;

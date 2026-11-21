@@ -42,6 +42,17 @@
 - Organizers can request options on draft and published events, not on cancelled or
   archived ones.
 
+## Current-day entry stamp (2026-11-21)
+
+- The card and account share the scanner's event-day resolution. The private payloads
+  expose the live check-in timestamp for that day. Cancellation and the past state
+  take precedence.
+- The regular card dims the QR beneath a round stamp. The enlarged view keeps a
+  full-contrast QR and shows the same timestamp below the code.
+- The device tracks the timestamp in the saved page separately from the account's
+  latest timestamp so failed refreshes can be retried. An IndexedDB marker allows
+  the ticket animation to play once per displayed check-in.
+
 ## Registration card finish: geometry, past state, print sheet (2026-11-18)
 
 - The card's zones live in `src/lib/cards/geometry.ts` (millimetres) and are applied as

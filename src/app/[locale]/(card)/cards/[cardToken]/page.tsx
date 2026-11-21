@@ -73,6 +73,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
   // Only the signed-in owner may cancel, and only while it is allowed.
   const cancellable =
     isOwner &&
+    state !== "checked_in" &&
     canCancelRegistration({
       status: state === "cancelled" ? "cancelled" : "confirmed",
       eventStatus: state === "event_cancelled" ? "cancelled" : "published",
@@ -200,6 +201,8 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                           time,
                         ].join(" · "),
                         reference: card.reference,
+                        checkedInAt: card.checkedInAt?.toISOString() ?? null,
+                        timeZone: event.timeZone,
                       }
                     : null
                 }
@@ -213,6 +216,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                   title: event.title,
                   startsAt: event.startsAt.toISOString(),
                   timeZone: event.timeZone,
+                  checkedInAt: card.checkedInAt?.toISOString() ?? null,
                   status:
                     state === "cancelled" || state === "event_cancelled"
                       ? "cancelled"

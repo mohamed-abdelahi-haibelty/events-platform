@@ -341,6 +341,10 @@ is required, and only card content is shown. These routes are explicit exception
 anonymous public-page caching and session authorization: they are private/noindex,
 never shared-cache data. Admin template reads still require `requireAdmin`.
 
+The private card and account reads batch the current event-day lookup and join only
+live attendance. The only attendance field projected is the check-in timestamp.
+Saved pages and IndexedDB update through the existing card and account sync.
+
 `lib/qr/token.ts` verifies Ed25519 tokens with WebCrypto and a lazy audited noble
 fallback. `lib/qr/sign.ts` imports the environment private key on the server only.
 Payloads contain registration/event UUIDs and a nonce, never personal details.

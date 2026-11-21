@@ -34,6 +34,7 @@ export default async function AdminTemplatesPage() {
   const standard = templates.find((template) => template.kind === "standard");
   const config = standard?.config ?? STANDARD_CARD_TEMPLATE.config;
   const sample: CardView = {
+    checkedInAt: null,
     state: "valid",
     qrToken: null,
     firstName: t("sample.firstName"),

@@ -2,18 +2,21 @@ import "server-only";
 
 import type { Database, Transaction } from "@/db";
 
-import { and, desc, eq, isNull, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lte, or, type SQL, sql } from "drizzle-orm";
 
 import { cardTemplates } from "@/db/schema/card-templates";
-import { events, eventTranslations } from "@/db/schema/events";
+import { checkIns } from "@/db/schema/checkins";
+import { eventDays, events, eventTranslations } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import { cities, eventTypes } from "@/db/schema/taxonomy";
+import { resolveToday } from "@/features/checkin/lib/current-day";
+import { getTodayInEventTimezone } from "@/features/events/lib/days";
 import { cardTokenSchema } from "@/features/registrations/schemas";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import { getSession, requireAdmin } from "@/lib/authz";
 import { deliveryUrl } from "@/lib/cloudinary/url";
-import { CARDS, type Locale } from "@/lib/config";
+import { CARDS, EVENT_AUTHORING, type Locale } from "@/lib/config";
 import type { EmailPayload } from "@/lib/email/templates";
 import { publicEnv } from "@/lib/env";
 import { getPathname } from "@/lib/i18n/navigation";
@@ -57,7 +60,9 @@ export const nameOf = (entry: Names | null, locale: Locale) =>
 /** Everything a card shows. Personal data limited to the registered first and last name. */
 export type CardView = {
   state: CardState;
-  /** The signed QR token, only in the `valid` state. */
+  /** The participant's live check-in time for the current event day. */
+  checkedInAt: Date | null;
+  /** The signed QR token for an active card when enabled. */
   qrToken: string | null;
   firstName: string;
   lastName: string;
@@ -97,6 +102,75 @@ export async function getCardByToken(
 }
 
 type CardRecord = CardView & { registrationId: string; ownerId: string | null };
+
+type CheckInCard = {
+  id: string;
+  status: OwnCard["status"];
+  eventStatus: typeof events.$inferSelect.status;
+  startsAt: Date;
+  endsAt: Date;
+  timeZone: string;
+};
+
+/** One bounded query for the token or account batch. Only the check-in time is selected. */
+async function currentCheckIns(db: Connection, cards: CheckInCard[], now: Date) {
+  const candidates = cards.flatMap((card) => {
+    if (cardState({ ...card, now, qrEnabled: false }) !== "no_qr") return [];
+    const dayDate = getTodayInEventTimezone(card.timeZone, now);
+    if (now < card.startsAt && dayDate < getTodayInEventTimezone(card.timeZone, card.startsAt))
+      return [];
+    return [{ ...card, dayDate }];
+  });
+  const result = new Map<string, Date>();
+  if (!candidates.length) return result;
+
+  const rows = await db
+    .select({
+      registrationId: registrations.id,
+      id: eventDays.id,
+      dayDate: eventDays.dayDate,
+      startsAt: eventDays.startsAt,
+      endsAt: eventDays.endsAt,
+      checkedInAt: checkIns.checkedInAt,
+    })
+    .from(registrations)
+    .innerJoin(eventDays, eq(eventDays.eventId, registrations.eventId))
+    .leftJoin(
+      checkIns,
+      and(
+        eq(checkIns.registrationId, registrations.id),
+        eq(checkIns.eventDayId, eventDays.id),
+        isNull(checkIns.removedAt),
+      ),
+    )
+    .where(
+      or(
+        ...candidates.map((card) =>
+          and(
+            eq(registrations.id, card.id),
+            or(
+              eq(eventDays.dayDate, card.dayDate),
+              and(lte(eventDays.startsAt, now), gte(eventDays.endsAt, now)),
+            ),
+          ),
+        ),
+      ),
+    )
+    .orderBy(asc(registrations.id), asc(eventDays.dayDate))
+    .limit(candidates.length * EVENT_AUTHORING.maxDays);
+
+  const daysByRegistration = Map.groupBy(rows, (day) => day.registrationId);
+  for (const card of candidates) {
+    const days = daysByRegistration.get(card.id);
+    if (!days) continue;
+    const today = resolveToday(days, card.timeZone, now);
+    if (today.kind === "day") {
+      const at = days.find((day) => day.id === today.day.id)?.checkedInAt;
+      if (at) result.set(card.id, at);
+    }
+  }
+  return result;
+}
 
 /** The card read itself; `sign` adds the QR token (the email only needs to know). */
 async function readCard(
@@ -156,22 +230,17 @@ async function readCard(
     .limit(1);
   if (!row) return null;
 
-  const state = cardState({
-    status: row.status,
-    eventStatus: row.eventStatus,
-    qrEnabled: row.qrEnabled,
-    endsAt: row.endsAt,
-    timeZone: row.timeZone,
-    now,
-  });
+  const checkedInAt = sign ? ((await currentCheckIns(db, [row], now)).get(row.id) ?? null) : null;
+  const state = cardState({ ...row, now, checkedInAt });
   const city = nameOf(row.city, locale);
   const organizerName = row.organizerName ?? row.addedOrganizerName;
   return {
     registrationId: row.id,
     ownerId: row.userId,
     state,
+    checkedInAt,
     qrToken:
-      sign && showsQr(state)
+      sign && showsQr(state, row.qrEnabled)
         ? await signRegistrationToken({
             registrationId: row.id,
             eventId: row.eventId,
@@ -211,18 +280,21 @@ export type OwnCard = {
   startsAt: Date;
   endsAt: Date;
   timeZone: string;
+  checkedInAt: Date | null;
 };
 
 /**
  * The signed-in person's cards, newest registration first, at most `CARDS.listLimit`.
  * Private and uncached; an anonymous request returns an empty list without a query.
  */
-export async function listOwnCards(locale: Locale): Promise<OwnCard[]> {
+export async function listOwnCards(locale: Locale, now?: Date): Promise<OwnCard[]> {
   const actor = await getSession();
   if (!actor.ok) return [];
   const { db } = await import("@/db");
-  return db
+  const rows = await db
     .select({
+      id: registrations.id,
+      eventStatus: events.status,
       cardToken: registrations.cardToken,
       // A cancelled event's card no longer works: the device drops it like a cancelled one.
       status: sql<OwnCard["status"]>`case when ${events.status} = 'cancelled' then 'cancelled'
@@ -237,6 +309,16 @@ export async function listOwnCards(locale: Locale): Promise<OwnCard[]> {
     .where(eq(registrations.userId, actor.value.userId))
     .orderBy(desc(registrations.createdAt), desc(registrations.id))
     .limit(CARDS.listLimit);
+  const times = await currentCheckIns(db, rows, now ?? new Date());
+  return rows.map((row) => ({
+    cardToken: row.cardToken,
+    status: row.status,
+    title: row.title,
+    startsAt: row.startsAt,
+    endsAt: row.endsAt,
+    timeZone: row.timeZone,
+    checkedInAt: times.get(row.id) ?? null,
+  }));
 }
 
 /** The card page address, absolute (emails) or as a path (pages and the device). */

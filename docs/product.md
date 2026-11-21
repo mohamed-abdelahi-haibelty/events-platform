@@ -123,5 +123,6 @@ apps.
 | Everything else listed on this page                                           | Planned |
 
 Standard registration cards are **Built**: account and private-link access, offline
-viewing, signed QR when enabled, Arabic layout, email, image export and printing.
+viewing, signed QR when enabled, the current event day's entry stamp after check-in,
+Arabic layout, email, image export and printing.
 Custom cards are **Planned**. See [cards](cards.md) and [QR scanning](scanning.md).

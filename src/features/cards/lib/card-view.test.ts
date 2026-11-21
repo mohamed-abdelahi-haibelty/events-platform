@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import { resolveToday } from "@/features/checkin/lib/current-day";
+
 import { cardState, lastDayEnd, registrationReference, showsQr } from "./card-view";
 
 // Nouakchott is UTC+0 all year; Riyadh is UTC+3; Paris is UTC+1 in November.
@@ -30,6 +32,47 @@ describe("lastDayEnd", () => {
 });
 
 describe("cardState", () => {
+  test("an entry applies to its event day and the card resets at local midnight", () => {
+    const checkedInAt = new Date("2026-11-20T18:47:00Z");
+    const days = [
+      {
+        id: "first",
+        dayDate: "2026-11-20",
+        startsAt: new Date("2026-11-20T16:00:00Z"),
+        endsAt: new Date("2026-11-20T20:00:00Z"),
+      },
+      {
+        id: "second",
+        dayDate: "2026-11-21",
+        startsAt: new Date("2026-11-21T16:00:00Z"),
+        endsAt: new Date("2026-11-21T20:00:00Z"),
+      },
+    ];
+    const timeZone = "Asia/Riyadh";
+    const states = ["2026-11-20T20:59:59Z", "2026-11-20T21:00:00Z"].map((instant) => {
+      const now = new Date(instant);
+      const today = resolveToday(days, timeZone, now);
+      return cardState({
+        ...base,
+        now,
+        timeZone,
+        endsAt: new Date("2026-11-21T20:00:00Z"),
+        checkedInAt: today.kind === "day" && today.day.id === "first" ? checkedInAt : null,
+      });
+    });
+    expect(states).toEqual(["checked_in", "valid"]);
+  });
+
+  test("cancellation and past outrank attendance, which outranks either active state", () => {
+    const input = { ...base, endsAt: ENDS_AT, now: BEFORE, checkedInAt: BEFORE };
+    expect(cardState({ ...input, status: "cancelled" })).toBe("cancelled");
+    expect(cardState({ ...input, eventStatus: "cancelled" })).toBe("event_cancelled");
+    expect(cardState({ ...input, now: new Date("2026-11-21T00:00:00Z") })).toBe("past");
+    expect(cardState({ ...input, qrEnabled: false })).toBe("checked_in");
+    expect(showsQr("checked_in", false)).toBe(false);
+    expect(showsQr("checked_in", true)).toBe(true);
+  });
+
   test("a cancelled event shows no QR, before or after its end; a cancellation outranks it", () => {
     for (const now of [BEFORE, new Date("2026-11-22T00:00:00Z")]) {
       const state = cardState({ ...base, eventStatus: "cancelled", endsAt: ENDS_AT, now });

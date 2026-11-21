@@ -10,6 +10,8 @@ import { getAppFormatter } from "@/lib/i18n/format";
 import { qrPath } from "@/lib/qr/matrix";
 
 import type { CardView } from "../queries";
+import { AnimatedCardStamp } from "./animated-card-stamp";
+import { CheckInStamp } from "@/components/check-in-stamp";
 import "./registration-card.css";
 
 function initials(name: string): string {
@@ -215,16 +217,23 @@ function StubBox({
   const t = useTranslations("card");
   const style = zoneStyle(CARD_ZONES.stub);
   switch (card.state) {
-    case "valid":
     case "checked_in":
-      return card.qrToken ? (
+    case "valid":
+      return (
         // The box mirrors with the card; the code inside it never does.
         <div className="rc-zone rc-qr" style={style}>
-          <div dir="ltr" data-testid="card-qr" data-token={card.qrToken}>
-            <QrSvg token={card.qrToken} label={t("qrLabel")} />
-          </div>
+          {card.qrToken ? (
+            <div className="rc-qr-code" dir="ltr" data-testid="card-qr" data-token={card.qrToken}>
+              <QrSvg token={card.qrToken} label={t("qrLabel")} />
+            </div>
+          ) : null}
+          {card.checkedInAt ? (
+            <AnimatedCardStamp stampKey={`${card.reference}:${card.checkedInAt.toISOString()}`}>
+              <CheckInStamp at={card.checkedInAt} timeZone={card.event.timeZone} ticket />
+            </AnimatedCardStamp>
+          ) : null}
         </div>
-      ) : null;
+      );
     case "no_qr":
       return (
         <div className="rc-zone rc-manual" style={style}>

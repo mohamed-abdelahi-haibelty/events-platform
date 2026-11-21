@@ -5,6 +5,8 @@ import { LockIcon, ScanIcon, SunIcon, WifiOffIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { CheckInStamp } from "@/components/check-in-stamp";
+
 export type EnlargedQr = {
   /** The QR drawing, quiet zone included. */
   size: number;
@@ -13,6 +15,8 @@ export type EnlargedQr = {
   /** "English Night · Ven. 20 nov. · 21:00" */
   eventLine: string;
   reference: string;
+  checkedInAt: string | null;
+  timeZone: string;
 };
 
 /** Keeps the screen on while the code is shown, where the browser allows it. */
@@ -104,6 +108,7 @@ export function QrFullscreen({ qr }: { qr: EnlargedQr }) {
                 <path d={qr.path} fill="black" />
               </svg>
             </div>
+            {qr.checkedInAt ? <CheckInStamp at={qr.checkedInAt} timeZone={qr.timeZone} /> : null}
             <p className="mt-2 font-display text-h2 font-extrabold">{qr.name}</p>
             <p className="-mt-3 text-small text-on-primary-muted">{qr.eventLine}</p>
             <p

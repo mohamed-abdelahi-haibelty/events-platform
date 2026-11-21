@@ -8,8 +8,12 @@ import type { OfflineCard } from "@/lib/pwa/idb";
 
 import type { SyncedCard } from "../lib/device-sync";
 import { readOfflineCards, syncOwnCards } from "../offline";
+import { CheckInStamp } from "@/components/check-in-stamp";
 
-type Shown = Pick<OfflineCard, "cardToken" | "path" | "title" | "startsAt" | "timeZone" | "status">;
+type Shown = Pick<
+  OfflineCard,
+  "cardToken" | "path" | "title" | "startsAt" | "timeZone" | "status" | "checkedInAt"
+>;
 
 /**
  * Keeps the signed-in person's cards on the device. Online, the account's list is
@@ -78,6 +82,11 @@ export function MyCards({
                     <span className="ms-2 font-bold text-destructive">{t("cancelled")}</span>
                   ) : null}
                 </span>
+                {card.checkedInAt && card.status === "confirmed" ? (
+                  <span className="mt-1 block">
+                    <CheckInStamp at={card.checkedInAt} timeZone={card.timeZone} />
+                  </span>
+                ) : null}
               </span>
               <span className="sr-only">{t("open")}</span>
               <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
