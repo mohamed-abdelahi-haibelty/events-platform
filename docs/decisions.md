@@ -999,3 +999,24 @@ Choices that follow from the platform:
   organizer narrows the filters. The dialog shows the matching count first.
 - The live list uses `router.refresh()` (focus, and a 30 s poll while visible in the
   active window), so the server renders the same projection as on first load.
+
+## Organizer card artwork: fixed plate, server re-check, cleanup by reference (2026-11-21)
+
+- The info plate (QR, name, reference) has fixed physical coordinates in every
+  language. In Arabic only its content mirrors, so the QR moves to the right inside the
+  plate. Scanning staff always find the code in the same place on the card.
+- Artwork is the documented exception to the browser resize: the file must keep its
+  exact print pixels. The server repeats `checkCardArtwork` from Cloudinary's stored
+  metadata, because a browser check can be bypassed.
+- Artwork-based (version 2) drafts are not edited in the template form. HEC fixes a
+  file by asking for a new one: the organizer may replace the file while it is
+  `submitted`, or start a new submission after requesting changes. This keeps the
+  checked file and the approved design identical.
+- Replaced or withdrawn files are not deleted on the spot. They stop being referenced,
+  and the existing daily orphan cleanup deletes them after 48 hours. Files used by any
+  template stay. This needs no Cloudinary call inside database transactions.
+- `card-artwork-submitted` is batched by deduplicating per administrator per UTC day,
+  at the lowest priority, so it shares the daily email budget without a new digest job.
+- The screen variant is 840 px wide. `next.config.ts` image widths gained 840 so the
+  loader's "widths equal variant widths" rule holds; covers asked at 840 still get
+  `cover_wide`.

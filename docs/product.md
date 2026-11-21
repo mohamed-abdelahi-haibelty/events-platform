@@ -128,4 +128,7 @@ Arabic layout, email, image export and printing.
 Custom cards are **Built**. The agency designs the card and the organizer previews
 it with event data before approving or requesting changes. The approved design
 applies to issued cards while the event option is active. Organizers can send one
-update to confirmed registrants. See [cards](cards.md) and [QR scanning](scanning.md).
+update to confirmed registrants. Organizers can also upload their own artwork
+around a fixed info plate (checked before upload and on the server) or send a brief;
+HEC turns it into a template they approve. See [cards](cards.md) and
+[QR scanning](scanning.md).

@@ -62,6 +62,55 @@ Reduced motion and unavailable storage leave the stamp static.
   design. The current standard design is the fallback. Already-delivered emails
   retain their original HTML and link to the current card.
 
+## Organizer artwork (own design around a fixed info plate)
+
+With the custom-card option active, the organizer opens **Options → Design my card**
+(`/organizer/events/[id]/card`). A five-step tracker shows where the card is: your
+design → check → HEC fine-tuning → your approval → live (`lib/artwork-steps.ts`).
+
+- **Template.** PNG and SVG templates, portrait and landscape, are served from
+  `public/brand/card-template/`. The designer draws the whole A6 card (with 3 mm bleed)
+  around the info plate, which never moves.
+- **Fixed numbers** (`src/lib/cards/artwork.ts`). File 1311 × 1819 px portrait or
+  1819 × 1311 px landscape (300 dpi, 3 mm bleed), JPEG, PNG or WebP, at most 5 MB.
+  1240 × 1748 / 1748 × 1240 px (no bleed) is accepted with a warning. Plate: 95 × 47 mm
+  at x 5, y 96 mm (portrait), 47 × 95 mm at x 96, y 5 mm (landscape, on the right in
+  every language); file pixels x 94–1217, y 1169–1724 (portrait). Safe zone 5 mm.
+- **Checks.** `checkCardArtwork({ format, bytes, width, height })` is pure. The page runs
+  it before uploading. If the file fails, a refused screen lists the exact errors and how
+  to fix them, and nothing is sent. The server runs it again on Cloudinary's stored
+  metadata when the organizer submits, and never trusts the browser. Submitting also
+  requires three confirmations: nothing important under the plate; no QR, barcode or
+  fake name in the artwork; rights to the images and logos.
+- **Design v2.** The organizer picks the plate style (`white`, `ink` or `accent`; the
+  accent needs at least 4.5:1 with ink text), optional date and time, an optional free
+  line (40 characters, same for everyone) and the QR size (32–40 mm, default 37). The
+  name, reference and QR always show, and the agency logo never does. The server
+  stores these as a version 2 design (`layout: "artwork_plate"`, `artworkPublicId`,
+  `orientation`, `plate`, `fields`, `qrSizeMm`). Version 1 designs parse unchanged.
+- **Renderer.** `<ArtworkPlateCard>` draws the artwork box at 111 × 154 mm, offset by
+  −3 mm so the bleed stays hidden, then the plate on top at fixed physical coordinates.
+  In Arabic only the plate content runs right to left (the QR moves to the other side
+  inside the plate). Every card state works (valid, checked in, no QR, cancelled,
+  past). The QR is always black on white. Email shows the artwork as a linked image and
+  the plate as a table. Print uses the full-size copy over the screen copy.
+- **Brief instead.** "HEC designs it" sends a logo, two colours and a note.
+- **Submissions** (`card_artwork_submissions`). Each event has at most one open
+  submission (`submitted` or `in_progress`). The organizer can replace the file while it
+  is `submitted`, and can withdraw. Admins see the open ones in **Admin → Templates →
+  Requests** with their checks. **Create the template from this artwork** makes a draft
+  custom template from the proposed design (status `in_progress`). Sending any template
+  for review moves the event's open submission to `template_ready`, and the 035 review
+  and approval follow. Audit rows: `card_artwork.submitted`, `.replaced`, `.withdrawn`,
+  `card_template.created_from_artwork`.
+- **Emails.** `card-artwork-submitted` goes to administrators at the lowest priority,
+  at most once per administrator per UTC day. The organizer gets the existing "ready for
+  review" email.
+- **Lifecycle.** Removing the option withdraws open submissions. Files of withdrawn or
+  replaced submissions are no longer referenced, so the daily media cleanup deletes them
+  after 48 hours. Files used by any template or by a submission that is not withdrawn
+  are kept.
+
 ## Geometry, print and image
 
 `src/lib/cards/geometry.ts` is the single source of the card's measurements in
