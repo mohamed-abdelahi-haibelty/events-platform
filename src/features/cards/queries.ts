@@ -23,7 +23,7 @@ import { getPathname } from "@/lib/i18n/navigation";
 import { signRegistrationToken } from "@/lib/qr/sign";
 
 import { type CardState, cardState, registrationReference, showsQr } from "./lib/card-view";
-import { templateConfigOf } from "./lib/template";
+import { type CardTemplateConfig, resolveCardTemplate, templateConfigOf } from "./lib/template";
 
 type Connection = Database | Transaction;
 
@@ -83,7 +83,7 @@ export type CardView = {
     coverPublicId: string | null;
   };
   organizer: { name: string; logoPublicId: string | null } | null;
-  template: ReturnType<typeof templateConfigOf>;
+  template: CardTemplateConfig;
 };
 
 /**
@@ -401,7 +401,7 @@ export async function getCardQrToken(token: string, now: Date = new Date()) {
 }
 
 /**
- * Card templates for the administrator console (read-only until custom templates):
+ * Card templates for the administrator console:
  * the standard one first. Admin only, uncached; at most 100 rows.
  */
 export async function listCardTemplates() {
@@ -421,6 +421,6 @@ export async function listCardTemplates() {
     .limit(100);
   return {
     ok: true as const,
-    value: rows.map((row) => ({ ...row, config: templateConfigOf(row.config) })),
+    value: rows.map((row) => ({ ...row, config: resolveCardTemplate(row.config, null) })),
   };
 }

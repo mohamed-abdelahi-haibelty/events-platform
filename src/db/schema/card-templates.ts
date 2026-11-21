@@ -9,17 +9,6 @@ export const cardTemplateKind = pgEnum("card_template_kind", ["standard", "custo
 export const cardTemplateStatus = pgEnum("card_template_status", ["draft", "approved"]);
 
 /**
- * How a card is drawn. The standard template fixes the layout (citron top, white stub)
- * and declares its logo slots; custom templates extend this with artwork and colours.
- * Validated by `cardTemplateConfigSchema` (`src/features/cards/lib/template.ts`).
- */
-export type CardTemplateConfig = {
-  layout: "standard";
-  palette: "citron";
-  logoSlots: { platform: boolean; organizer: boolean };
-};
-
-/**
  * Card designs. Exactly one `standard` template (no organizer) serves every event
  * without its own; `custom` templates belong to one organizer and are approved by an
  * administrator before use.
@@ -31,7 +20,7 @@ export const cardTemplates = pgTable(
     kind: cardTemplateKind("kind").notNull(),
     organizerId: uuid("organizer_id").references(() => organizers.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
-    config: jsonb("config").$type<CardTemplateConfig>().notNull(),
+    config: jsonb("config").notNull(),
     status: cardTemplateStatus("status").notNull().default("draft"),
     approvedBy: text("approved_by").references(() => user.id, { onDelete: "restrict" }),
     createdAt: createdAt(),

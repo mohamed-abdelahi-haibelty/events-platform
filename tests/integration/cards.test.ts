@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
+import { auditLog } from "@/db/schema/audit";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { checkIns } from "@/db/schema/checkins";
 import { eventDays, events } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
+import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
 import type * as SessionModule from "@/lib/authz/session";
 import { PRIVACY_POLICY_VERSION } from "@/lib/config";
 import { publicEnv } from "@/lib/env";
@@ -17,7 +19,7 @@ import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 const state = vi.hoisted(() => {
   process.env.APP_ENV = "test";
   process.env.BETTER_AUTH_SECRET = "integration-registration-cards-secret-32ch";
-  return { userId: "" };
+  return { userId: "", role: "user" as "user" | "admin" };
 });
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
@@ -40,7 +42,7 @@ vi.mock("@/lib/authz/session", async (original) => ({
   ...(await original<typeof SessionModule>()),
   readSession: async () =>
     state.userId
-      ? { ok: true, value: { userId: state.userId, role: "user" } }
+      ? { ok: true, value: { userId: state.userId, role: state.role } }
       : { ok: false, code: "UNAUTHENTICATED" },
 }));
 const database = createTestDatabase(inject("databaseName"));
@@ -49,6 +51,7 @@ vi.mock("@/db", () => ({
     return database.db;
   },
 }));
+const { saveCardTemplateAction } = await import("@/features/cards/actions");
 const { getCardByToken, listOwnCards } = await import("@/features/cards/queries");
 const { seedCardTemplates } = await import("@/features/cards/seed");
 const { GET } = await import("@/app/api/cards/[cardToken]/qr.png/route");
@@ -102,6 +105,7 @@ beforeEach(async () => {
   await database.reset();
   await seedCardTemplates(db);
   state.userId = "";
+  state.role = "user";
 });
 afterAll(() => database.close());
 
@@ -111,7 +115,7 @@ describe("standard template", () => {
     const rows = await db.select().from(cardTemplates);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ kind: "standard", status: "approved", organizerId: null });
-    expect(rows[0]?.config.logoSlots).toEqual({ platform: true, organizer: true });
+    expect(rows[0]?.config).toMatchObject({ logoSlots: { platform: true, organizer: true } });
   });
 
   test("a second standard template is refused by the database", async () => {
@@ -127,6 +131,58 @@ describe("standard template", () => {
         status: "approved",
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe("template editing", () => {
+  test("only administrators can create organizer drafts or edit the standard template", async () => {
+    const { event, person } = await fixture(true, { customCardEnabled: true });
+    const [standard] = await db.select().from(cardTemplates).limit(1);
+    if (!standard) throw new Error("Missing standard template fixture");
+    const customInput = {
+      id: null,
+      organizerId: event.organizerId,
+      name: "Turquoise",
+      config: DEFAULT_CARD_DESIGN,
+    };
+    const standardInput = {
+      id: standard.id,
+      organizerId: null,
+      name: standard.name,
+      config: { ...DEFAULT_CARD_DESIGN, kind: "standard", showAgencyLogo: true },
+    };
+
+    state.userId = person.id;
+    expect(await saveCardTemplateAction(customInput, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await saveCardTemplateAction(standardInput, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+    state.userId = (await createUser(db, { role: "admin" })).id;
+    state.role = "admin";
+    expect(await saveCardTemplateAction(customInput, "fr")).toMatchObject({ ok: true });
+    expect(await saveCardTemplateAction(standardInput, "fr")).toMatchObject({ ok: true });
+    expect(await db.select().from(cardTemplates)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "standard",
+          config: standardInput.config,
+          status: "approved",
+        }),
+        expect.objectContaining({ kind: "custom", config: customInput.config, status: "draft" }),
+      ]),
+    );
+    expect(
+      await db.select({ action: auditLog.action, actorId: auditLog.actorId }).from(auditLog),
+    ).toEqual(
+      expect.arrayContaining([
+        { action: "card_template.created", actorId: state.userId },
+        { action: "card_template.edited", actorId: state.userId },
+      ]),
+    );
   });
 });
 
@@ -304,21 +360,15 @@ describe("getCardByToken", () => {
       .returning();
     await db.update(events).set({ cardTemplateId: custom?.id }).where(eq(events.id, event.id));
     // Draft: no approved template matches; the card falls back to the standard layout.
-    expect(
-      (await getCardByToken(registration.cardToken, "fr", BEFORE))?.template.logoSlots,
-    ).toEqual({
-      platform: true,
-      organizer: true,
+    expect((await getCardByToken(registration.cardToken, "fr", BEFORE))?.template).toMatchObject({
+      logoSlots: { platform: true, organizer: true },
     });
     await db
       .update(cardTemplates)
       .set({ status: "approved", approvedBy: event.createdBy })
       .where(eq(cardTemplates.kind, "custom"));
-    expect(
-      (await getCardByToken(registration.cardToken, "fr", BEFORE))?.template.logoSlots,
-    ).toEqual({
-      platform: false,
-      organizer: true,
+    expect((await getCardByToken(registration.cardToken, "fr", BEFORE))?.template).toMatchObject({
+      logoSlots: { platform: false, organizer: true },
     });
   });
 });

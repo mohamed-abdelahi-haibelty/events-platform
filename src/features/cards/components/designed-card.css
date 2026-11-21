@@ -1,0 +1,154 @@
+.dc-card {
+  --dc-pad: clamp(0.625rem, 3vw, 1.25rem);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dc-pad);
+  isolation: isolate;
+  overflow: hidden;
+  min-inline-size: 0;
+  padding: var(--dc-pad);
+  border-radius: 1rem;
+  border-block-start: 0.375rem solid var(--dc-accent);
+  color: var(--dc-text);
+  background: var(--dc-background);
+  overflow-wrap: anywhere;
+}
+
+.dc-card[data-orientation="portrait"] {
+  min-block-size: 26rem;
+}
+
+.dc-card[data-orientation="landscape"] {
+  min-block-size: 15rem;
+}
+
+.dc-artwork {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.dc-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dc-logos[data-logo-position="start"] {
+  justify-content: start;
+}
+.dc-logos[data-logo-position="center"] {
+  justify-content: center;
+}
+.dc-logos[data-logo-position="end"] {
+  justify-content: end;
+}
+
+.dc-agency,
+.dc-organizer {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--dc-background);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.dc-organizer > span {
+  inline-size: var(--dc-logo-size);
+}
+
+.dc-main {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--dc-pad);
+  align-items: center;
+}
+
+.dc-card[data-qr-position="start"] .dc-main {
+  flex-direction: row-reverse;
+}
+
+.dc-card[data-qr-position="bottom"] .dc-main {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dc-fields {
+  align-self: stretch;
+  flex: 1 0 6.5rem;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  background: var(--dc-background);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.dc-group {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.dc-group:not(:empty) + .dc-group:not(:empty) {
+  margin-block-start: 0.625rem;
+}
+
+.dc-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--dc-name);
+}
+
+.dc-fields h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.dc-stub {
+  min-inline-size: 0;
+  inline-size: var(--dc-qr-size);
+  max-inline-size: 100%;
+  margin-inline: auto;
+  font-size: 3px;
+}
+
+.dc-stub .rc-zone {
+  position: relative;
+}
+
+.dc-stub .rc-qr {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.dc-card[data-qr-frame="accent"] .rc-qr {
+  outline: 0.1875rem solid var(--dc-accent);
+}
+
+.dc-stub .rc-manual,
+.dc-stub .rc-past,
+.dc-stub .rc-cancelled-box {
+  gap: 0.5rem;
+  background: var(--dc-background);
+  color: var(--dc-text);
+}
+
+@media print {
+  .dc-card {
+    width: 105mm;
+    print-color-adjust: exact;
+  }
+}

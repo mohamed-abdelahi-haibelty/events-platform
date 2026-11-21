@@ -1,6 +1,7 @@
-import { inArray } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 
 import type { Database } from "@/db";
+import { cardTemplates } from "@/db/schema/card-templates";
 import { eventClaims } from "@/db/schema/claims";
 import { optionRequests } from "@/db/schema/options";
 import { events } from "@/db/schema/events";
@@ -10,11 +11,7 @@ import { MEDIA } from "../config";
 import type { CloudinaryAsset } from "./admin";
 import { MEDIA_KIND_RULES, mediaFolder, parsePublicId, type AppEnv, type MediaKind } from "./media";
 
-/**
- * Where each kind's public IDs are stored. Only kinds listed here are cleaned: a kind
- * whose table does not exist yet (card artwork) is never deleted
- * by guesswork. Add the kind here in the task that adds its column.
- */
+/** Where each kind's public IDs are stored. */
 const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Promise<string[]>>> = {
   event_cover: async (db, ids) =>
     (
@@ -30,6 +27,12 @@ const REFERENCES: Partial<Record<MediaKind, (db: Database, ids: string[]) => Pro
         .from(organizers)
         .where(inArray(organizers.logoPublicId, ids))
     ).flatMap((row) => (row.id ? [row.id] : [])),
+  card_artwork: async (db, ids) => {
+    const id = sql<string>`${cardTemplates.config} ->> 'artworkPublicId'`;
+    return (await db.select({ id }).from(cardTemplates).where(inArray(id, ids))).map(
+      (row) => row.id,
+    );
+  },
   // Organizer supporting documents, claim evidence and option invoices share the private folder.
   private_document: async (db, ids) => [
     ...(

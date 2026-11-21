@@ -1526,6 +1526,7 @@
     }
   },
   "card": {
+    "design": { "dateRange": "{starts} au {ends}" },
     "label": "Carte d’inscription",
     "free": "Entrée gratuite",
     "paid": "Entrée payante",
@@ -1667,25 +1668,17 @@
   },
   "cardTemplates": {
     "title": "Modèles de carte",
-    "intro": "La carte standard sert à tous les événements. Les modèles personnalisés arriveront avec l’option payante.",
+    "intro": "Créez des cartes personnalisées pour les organisateurs qui ont activé l’option, ou modifiez le modèle standard.",
     "list": "Modèles",
-    "standardScope": "Tous les événements",
     "approved": "Approuvé",
     "draft": "Brouillon",
     "preview": "Aperçu (données d’exemple)",
     "withQr": "Avec QR",
     "withoutQr": "Sans QR",
     "fields": "Champs de la carte",
-    "always": "Toujours",
-    "shown": "Affiché",
-    "hidden": "Masqué",
     "field": {
       "qr": "QR code (si l’option est active)",
-      "name": "Nom du participant",
-      "reference": "Référence",
-      "event": "Titre, date, heure et lieu",
-      "organizerLogo": "Logo de l’organisateur",
-      "platformLogo": "Logo HEC"
+      "organizerLogo": "Logo de l’organisateur"
     },
     "sample": {
       "firstName": "Sara",
@@ -1694,6 +1687,57 @@
       "type": "Stand-up",
       "venue": "Palais des congrès, Nouakchott",
       "organizer": "Comedy Pod"
+    },
+    "editor": {
+      "create": "Nouveau modèle personnalisé",
+      "edit": "Modifier",
+      "editTitle": "Modifier {name}",
+      "back": "Retour aux modèles",
+      "name": "Nom du modèle",
+      "organizer": "Organisateur",
+      "noOrganizers": "Aucun organisateur n’a activé l’option de carte personnalisée.",
+      "orientation": "Orientation",
+      "colors": "Couleurs",
+      "color": {
+        "background": "Fond",
+        "text": "Texte",
+        "name": "Nom du participant",
+        "accent": "Accent"
+      },
+      "contrast": "Le nom et le texte doivent présenter un contraste d’au moins 4,5 pour 1 avec le fond.",
+      "artwork": "Image de fond",
+      "position": "Position",
+      "size": "Taille",
+      "frame": "Cadre",
+      "field": {
+        "name": "Nom du participant",
+        "title": "Titre de l’événement",
+        "dates": "Dates et heure",
+        "venue": "Lieu",
+        "reference": "Référence",
+        "customLine": "Ligne personnalisée"
+      },
+      "customText": "Texte de la ligne personnalisée",
+      "choices": {
+        "portrait": "Portrait",
+        "landscape": "Paysage",
+        "start": "Début",
+        "center": "Centre",
+        "end": "Fin",
+        "top": "Haut",
+        "details": "Détails",
+        "bottom": "Bas",
+        "hidden": "Masqué",
+        "plain": "Simple",
+        "accent": "Accent"
+      },
+      "language": {
+        "fr": "Français",
+        "ar": "Arabe"
+      },
+      "saveDraft": "Enregistrer le brouillon",
+      "saveStandard": "Enregistrer le modèle standard",
+      "saved": "Modèle enregistré."
     }
   },
   "myEvents": {

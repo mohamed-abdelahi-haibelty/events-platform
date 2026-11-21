@@ -6,7 +6,7 @@ import { CARD_DESIGN } from "@/lib/config";
 const legacyConfigSchema = z.strictObject({
   layout: z.literal("standard"),
   palette: z.literal("citron"),
-  logoSlots: z.object({ platform: z.literal(true), organizer: z.boolean() }),
+  logoSlots: z.object({ platform: z.boolean(), organizer: z.boolean() }),
 });
 
 export const cardFieldPositions = ["top", "details", "bottom", "hidden"] as const;

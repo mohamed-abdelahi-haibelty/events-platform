@@ -10,6 +10,7 @@ import { getAppFormatter } from "@/lib/i18n/format";
 import { qrPath } from "@/lib/qr/matrix";
 
 import type { CardView } from "../queries";
+import { DesignedCard } from "./designed-card";
 import { AnimatedCardStamp } from "./animated-card-stamp";
 import { CheckInStamp } from "@/components/check-in-stamp";
 import "./registration-card.css";
@@ -55,13 +56,25 @@ export function RegistrationCard({ card, priority = false }: Props) {
   const locale = useLocale() as Locale;
   const format = getAppFormatter({ locale, timeZone: card.event.timeZone });
   const { event, template, state } = card;
-  const organizer = template.logoSlots.organizer ? card.organizer : null;
   const reference = (
     <>
       <span>{t("referencePrefix")}</span>
       <span>{card.reference}</span>
     </>
   );
+
+  if ("version" in template) {
+    return (
+      <DesignedCard
+        card={card}
+        design={template}
+        stub={<StubBox card={card} reference={reference} format={format} designed />}
+        priority={priority}
+      />
+    );
+  }
+
+  const organizer = template.logoSlots.organizer ? card.organizer : null;
 
   return (
     <div className="rc-frame">
@@ -209,13 +222,15 @@ function StubBox({
   card,
   reference,
   format,
+  designed = false,
 }: {
   card: CardView;
   reference: React.ReactNode;
   format: ReturnType<typeof getAppFormatter>;
+  designed?: boolean;
 }) {
   const t = useTranslations("card");
-  const style = zoneStyle(CARD_ZONES.stub);
+  const style = designed ? undefined : zoneStyle(CARD_ZONES.stub);
   switch (card.state) {
     case "checked_in":
     case "valid":
@@ -247,9 +262,11 @@ function StubBox({
     case "past":
       return (
         <div className="rc-zone rc-past" style={style}>
-          <span className="rc-mascot">
-            <Logo size={64} variant="celebrate" label={APP_NAME} />
-          </span>
+          {!designed || ("version" in card.template && card.template.showAgencyLogo) ? (
+            <span className="rc-mascot">
+              <Logo size={64} variant="celebrate" label={APP_NAME} />
+            </span>
+          ) : null}
           <span>{t("past.thanks")}</span>
         </div>
       );
