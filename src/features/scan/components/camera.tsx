@@ -74,6 +74,7 @@ export function Camera({
           "ended",
           () => {
             if (cancelled) return;
+            cancelled = true;
             clearTimeout(timer);
             void wakeLock?.release();
             releaseReload?.();
