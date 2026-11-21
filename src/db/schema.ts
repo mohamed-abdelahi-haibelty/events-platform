@@ -13,6 +13,7 @@ import * as events from "./schema/events";
 import * as claims from "./schema/claims";
 import * as questions from "./schema/questions";
 import * as registrations from "./schema/registrations";
+import * as cardTemplateReviews from "./schema/card-template-reviews";
 import * as cardTemplates from "./schema/card-templates";
 import * as checkIns from "./schema/checkins";
 import * as eventStaff from "./schema/event-staff";
@@ -25,6 +26,7 @@ export const schema = {
   ...questions,
   ...registrations,
   ...cardTemplates,
+  ...cardTemplateReviews,
   ...checkIns,
   ...options,
   ...eventStaff,

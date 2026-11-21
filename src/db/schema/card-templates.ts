@@ -11,7 +11,7 @@ export const cardTemplateStatus = pgEnum("card_template_status", ["draft", "appr
 /**
  * Card designs. Exactly one `standard` template (no organizer) serves every event
  * without its own; `custom` templates belong to one organizer and are approved by an
- * administrator before use.
+ * their organizer before use.
  */
 export const cardTemplates = pgTable(
   "card_templates",
@@ -33,7 +33,7 @@ export const cardTemplates = pgTable(
     index("card_templates_organizer_idx").on(t.organizerId),
     index("card_templates_approved_by_idx").on(t.approvedBy),
     check("card_templates_owner_check", sql`(${t.kind} = 'standard') = (${t.organizerId} is null)`),
-    // The standard template ships approved; a custom one needs an administrator.
+    // The standard template ships approved; a custom one needs organizer approval.
     check(
       "card_templates_approval_check",
       sql`${t.kind} = 'standard' or ${t.status} <> 'approved' or ${t.approvedBy} is not null`,

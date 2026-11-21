@@ -169,6 +169,13 @@
       "when": 1795288012188,
       "tag": "0023_scanner_duplicate_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795295876972,
+      "tag": "0024_card-template-reviews",
+      "breakpoints": true
     }
   ]
 }
