@@ -35,11 +35,19 @@ export async function verifyUpload(kind: MediaKind, publicId: unknown, deps: Dep
     !rule.formats.includes(asset.format)
   )
     return fail("FILE_TYPE_NOT_ALLOWED");
-  const isImage = asset.format !== "pdf";
+  // Card artwork is stored at its exact print size (the documented resize exception);
+  // its pixel size is checked against the template by `checkCardArtwork`.
+  const edgeLimited = asset.format !== "pdf" && kind !== "card_artwork";
   if (
     asset.bytes > MEDIA.maxUploadBytes ||
-    (isImage && Math.max(asset.width ?? 0, asset.height ?? 0) > MEDIA.maxEdgePx)
+    (edgeLimited && Math.max(asset.width ?? 0, asset.height ?? 0) > MEDIA.maxEdgePx)
   )
     return fail("FILE_TOO_LARGE");
-  return ok({ publicId, format: asset.format });
+  return ok({
+    publicId,
+    format: asset.format,
+    bytes: asset.bytes,
+    width: asset.width ?? 0,
+    height: asset.height ?? 0,
+  });
 }

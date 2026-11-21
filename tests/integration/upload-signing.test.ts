@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { user } from "@/db/schema/auth";
+import { events } from "@/db/schema/events";
 import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 
 import { createTestDatabase } from "../helpers/db";
@@ -8,6 +9,8 @@ import { readSession } from "@/lib/authz/session";
 import { handleSignRequest } from "@/lib/cloudinary/sign-request";
 import { signUpload } from "@/lib/cloudinary/signature";
 import { MEDIA } from "@/lib/config";
+import { ownsCustomCardEvent } from "@/features/cards/artwork-access";
+import { createEvent, createOrganizer } from "../helpers/factories";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
 vi.mock("server-only", () => ({}));
@@ -66,6 +69,7 @@ async function sign(
           now,
         ),
       sign,
+      canUploadArtwork: (userId) => ownsCustomCardEvent(database.db, userId),
     },
   );
   return { response, sign };
@@ -89,6 +93,19 @@ test("a signed-in user gets a no-store signature bound to the kind's folder and 
     asset_folder: "prod/event_cover",
     upload_preset: "event_cover",
   });
+});
+
+test("card artwork signatures: organizers only while an event has the custom-card option", async () => {
+  const email = "owner@example.test";
+  const headers = await sessionHeaders(email);
+  const artwork = { kind: "card_artwork", type: "image/png", size: 900_000 };
+  const [owner] = await database.db.select().from(user).where(eq(user.email, email));
+  if (!owner) throw new Error("owner missing");
+  const organizer = await createOrganizer(database.db, { ownerUserId: owner.id });
+  const event = await createEvent(database.db, { organizerId: organizer.id });
+  expect((await sign(headers, artwork)).response.status).toBe(403);
+  await database.db.update(events).set({ customCardEnabled: true }).where(eq(events.id, event.id));
+  expect((await sign(headers, artwork)).response.status).toBe(200);
 });
 
 test("card artwork signatures require an administrator", async () => {

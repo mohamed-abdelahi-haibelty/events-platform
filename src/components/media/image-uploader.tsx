@@ -11,7 +11,7 @@ import { MEDIA_KIND_RULES, type ImageKind } from "@/lib/cloudinary/media";
 import type { ErrorCode } from "@/lib/errors/codes";
 
 import { CloudImage } from "./cloud-image";
-import { checkFile, prepareImage, UploadFailure, uploadWithRetry } from "./upload-client";
+import { checkFile, prepareUpload, UploadFailure, uploadWithRetry } from "./upload-client";
 
 type State =
   | { status: "idle" }
@@ -62,7 +62,7 @@ export function ImageUploader({ kind, label, value, onChange, name }: Props) {
     setAnnouncement(t("preparing"));
     setState({ status: "preparing" });
     try {
-      const blob = await prepareImage(file, kind);
+      const blob = await prepareUpload(file, kind);
       const publicId = await uploadWithRetry(
         kind,
         blob,

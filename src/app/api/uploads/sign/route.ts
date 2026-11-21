@@ -36,5 +36,12 @@ export async function POST(request: Request) {
       );
     },
     sign: signUpload,
+    canUploadArtwork: async (userId) => {
+      const [{ db }, { ownsCustomCardEvent }] = await Promise.all([
+        import("@/db"),
+        import("@/features/cards/artwork-access"),
+      ]);
+      return ownsCustomCardEvent(db, userId);
+    },
   });
 }

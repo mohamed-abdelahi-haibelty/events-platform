@@ -64,6 +64,32 @@ export async function prepareImage(
   return blob;
 }
 
+/**
+ * Per-kind upload options. Card artwork is the one exception to the browser resize: it
+ * is sent as picked, at its exact print size, after `checkCardArtwork` passed.
+ */
+export const UPLOAD_OPTIONS = {
+  event_cover: { resize: true },
+  organizer_logo: { resize: true },
+  card_artwork: { resize: false },
+} as const satisfies Record<ImageKind, { resize: boolean }>;
+
+export function prepareUpload(file: File, kind: ImageKind): Promise<Blob> {
+  return UPLOAD_OPTIONS[kind].resize ? prepareImage(file, kind) : Promise.resolve(file);
+}
+
+/** The pixel size of a picked image, read without uploading it. */
+export async function readImageSize(file: File) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const size = { width: bitmap.width, height: bitmap.height };
+    bitmap.close();
+    return size;
+  } catch {
+    return null;
+  }
+}
+
 type Signed = {
   uploadUrl: string;
   apiKey: string;
