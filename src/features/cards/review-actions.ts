@@ -1,6 +1,7 @@
 "use server";
 
 import type { Database } from "@/db";
+import { z } from "zod";
 import { requireAdmin, requireEventAccess } from "@/lib/authz";
 import { CARD_DESIGN } from "@/lib/config";
 import { kickOutbox } from "@/lib/email/kick";
@@ -72,6 +73,23 @@ export const assignCardTemplateAction = createSafeAction({
   async handler(input, { userId }) {
     const [{ db }, { assignApprovedCardTemplate }] = await services();
     await assignApprovedCardTemplate(db, input, actorId(userId));
+    return ok(null);
+  },
+});
+
+export const resendCardsAction = createSafeAction({
+  name: "cards.resend",
+  schema: z.strictObject({ eventId: z.uuid() }),
+  guard: requireOwner,
+  async handler({ eventId }, { userId }) {
+    const [{ db }, { requestCardResend }] = await Promise.all([
+      import("@/db"),
+      import("./resend-service"),
+    ]);
+    const ownerId = actorId(userId);
+    if (!(await canNotify(db, ownerId))) return fail("RATE_LIMITED");
+    const result = await requestCardResend(db, eventId, ownerId);
+    if (result.queued > 0) kickOutbox();
     return ok(null);
   },
 });

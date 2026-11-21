@@ -3,6 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { auditLog } from "@/db/schema/audit";
+import { cardTemplateResends } from "@/db/schema/card-template-resends";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { checkIns } from "@/db/schema/checkins";
 import { emailOutbox } from "@/db/schema/email";
@@ -337,6 +338,83 @@ describe("organizer review", () => {
   });
 });
 
+describe("updated card emails", () => {
+  test("the daily batch advances a stored cursor and skips registrations after the request", async () => {
+    const { event } = await fixture(true);
+    const old = new Date("2026-11-18T11:00:00Z");
+    const first = await register(event.id, (await createUser(db)).id, { createdAt: old });
+    const remaining = await createUser(db);
+    const second = await register(event.id, remaining.id, { createdAt: old });
+    await register(event.id, (await createUser(db)).id, {
+      createdAt: new Date("2026-11-21T11:00:00Z"),
+    });
+    await db
+      .insert(cardTemplateResends)
+      .values({ eventId: event.id, requestedAt: BEFORE, cursor: first.id });
+    const { queuePendingCardResends } = await import("@/features/cards/resend-service");
+    expect(await queuePendingCardResends(db)).toEqual({ queued: 1 });
+    expect(await queuePendingCardResends(db)).toEqual({ queued: 0 });
+    const outbox = await db.select().from(emailOutbox);
+    expect(outbox).toHaveLength(1);
+    expect(outbox[0]).toMatchObject({
+      toAddress: remaining.email,
+      dedupeKey: `registration-card-updated:${second.id}`,
+    });
+    expect((await db.select().from(cardTemplateResends))[0]).toMatchObject({
+      cursor: second.id,
+      completedAt: expect.any(Date),
+    });
+  });
+
+  test("the organizer can queue only one update per event, for then-confirmed recipients", async () => {
+    const { event, person, organizer, registration } = await fixture(true, {
+      customCardEnabled: true,
+    });
+    const [design] = await db
+      .insert(cardTemplates)
+      .values({
+        kind: "custom",
+        organizerId: organizer.id,
+        name: "Approved design",
+        config: DEFAULT_CARD_DESIGN,
+        status: "approved",
+        approvedBy: organizer.ownerUserId,
+      })
+      .returning();
+    if (!design) throw new Error("Missing approved fixture");
+    await db.update(events).set({ cardTemplateId: design.id }).where(eq(events.id, event.id));
+    const second = await createUser(db, { locale: "ar" });
+    await register(event.id, second.id);
+    const cancelled = await createUser(db);
+    await register(event.id, cancelled.id, { status: "cancelled", cancelledAt: BEFORE });
+    state.userId = person.id;
+    expect(await reviewActions.resendCardsAction({ eventId: event.id }, "fr")).toMatchObject({
+      ok: false,
+    });
+    state.userId = organizer.ownerUserId;
+    const results = await Promise.all(
+      [1, 2].map(() => reviewActions.resendCardsAction({ eventId: event.id }, "fr")),
+    );
+    expect(results.every((result) => result.ok)).toBe(true);
+    await register(event.id, (await createUser(db)).id);
+    const { queuePendingCardResends } = await import("@/features/cards/resend-service");
+    expect(await queuePendingCardResends(db)).toEqual({ queued: 0 });
+    const rows = await db
+      .select()
+      .from(emailOutbox)
+      .where(eq(emailOutbox.template, "registration-card-updated"));
+    expect(rows.map((row) => row.toAddress).sort()).toEqual([person.email, second.email].sort());
+    expect(rows.every((row) => row.priority === 4)).toBe(true);
+    expect(rows.find((row) => row.toAddress === person.email)?.payload).toEqual({
+      eventTitle: "English Night",
+      cardUrl: new URL(`/fr/cards/${registration.cardToken}`, publicEnv.NEXT_PUBLIC_APP_URL).href,
+    });
+    expect(
+      await db.select().from(auditLog).where(eq(auditLog.action, "card_template.resend_requested")),
+    ).toHaveLength(1);
+  });
+});
+
 describe("getCardByToken", () => {
   test.each(["qr", "manual", "walk_in"] as const)(
     "returns only the current live check-in time for %s attendance",
@@ -493,34 +571,40 @@ describe("getCardByToken", () => {
     expect(text).not.toMatch(/Seq Scan/);
   });
 
-  test("an approved custom template of the event is used; a draft one is not", async () => {
-    const { event, registration } = await fixture(true);
+  test("issued cards follow approval, assignment and active-option changes", async () => {
+    const { event, registration, person } = await fixture(true);
+    const standardDesign = { ...DEFAULT_CARD_DESIGN, kind: "standard", showAgencyLogo: true };
+    await db
+      .update(cardTemplates)
+      .set({ config: standardDesign })
+      .where(eq(cardTemplates.kind, "standard"));
     const [custom] = await db
       .insert(cardTemplates)
       .values({
         kind: "custom",
         organizerId: event.organizerId,
         name: "Custom",
-        config: {
-          layout: "standard",
-          palette: "citron",
-          logoSlots: { platform: false, organizer: true },
-        },
+        config: DEFAULT_CARD_DESIGN,
         status: "draft",
       })
       .returning();
-    await db.update(events).set({ cardTemplateId: custom?.id }).where(eq(events.id, event.id));
-    // Draft: no approved template matches; the card falls back to the standard layout.
-    expect((await getCardByToken(registration.cardToken, "fr", BEFORE))?.template).toMatchObject({
-      logoSlots: { platform: true, organizer: true },
-    });
+    if (!custom) throw new Error("Missing custom template fixture");
+    const view = () => getCardByToken(registration.cardToken, "fr", BEFORE);
+    expect((await view())?.template).toEqual(standardDesign);
+    await db.update(events).set({ cardTemplateId: custom.id }).where(eq(events.id, event.id));
     await db
       .update(cardTemplates)
       .set({ status: "approved", approvedBy: event.createdBy })
-      .where(eq(cardTemplates.kind, "custom"));
-    expect((await getCardByToken(registration.cardToken, "fr", BEFORE))?.template).toMatchObject({
-      logoSlots: { platform: false, organizer: true },
+      .where(eq(cardTemplates.id, custom.id));
+    expect((await view())?.template).toEqual(standardDesign);
+    await db.update(events).set({ customCardEnabled: true }).where(eq(events.id, event.id));
+    expect((await view())?.template).toEqual(DEFAULT_CARD_DESIGN);
+    state.userId = person.id;
+    expect((await listOwnCards("fr", BEFORE))[0]).toMatchObject({
+      cardColors: DEFAULT_CARD_DESIGN.colors,
     });
+    await db.update(events).set({ customCardEnabled: false }).where(eq(events.id, event.id));
+    expect((await view())?.template).toEqual(standardDesign);
   });
 });
 

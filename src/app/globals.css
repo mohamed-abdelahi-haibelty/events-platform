@@ -46,6 +46,7 @@
   --brand-peach: #ffc2a1; /* 11.4:1 */
   --brand-sky: #a9d8ff; /* 11.8:1 */
   --brand-green: #1f5c45; /* dark tile, white text 7.9:1 */
+  --organizer-logo-surface: #767676; /* neutral plate for transparent black and white marks */
   --on-primary-muted: #d4d4d8; /* secondary text on ink tiles: 12.0:1; also off tracks */
 
   /* Radius base (shadcn convention); the named steps live in @theme below. */

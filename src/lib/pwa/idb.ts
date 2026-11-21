@@ -1,3 +1,4 @@
+import type { CardColors } from "@/lib/cards/design";
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 
 import type { LocalUsed, ManifestEntry, OfflineScanMeta, QueuedScan } from "./scanner-types";
@@ -36,6 +37,10 @@ export type OfflineCard = {
   savedAt: string | null;
   /** Timestamp represented in the cached HTML, tracked separately for refresh retries. */
   savedCheckedInAt?: string | null;
+  /** Version of the event's card design and the copy rendered in the saved page. */
+  designRevision?: string | null;
+  savedDesignRevision?: string | null;
+  cardColors?: CardColors | null;
 };
 
 export interface OfflineSchema extends DBSchema {

@@ -1,18 +1,54 @@
 import "server-only";
 
-import { and, asc, eq, exists, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, lt, ne, sql } from "drizzle-orm";
 
 import { alias } from "drizzle-orm/pg-core";
 
+import { cardTemplateResends } from "@/db/schema/card-template-resends";
 import { cardTemplateReviews } from "@/db/schema/card-template-reviews";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { cities, eventTypes } from "@/db/schema/taxonomy";
 import { requireAdmin, requireEventAccess } from "@/lib/authz";
-import type { Locale } from "@/lib/config";
+import { CARD_DESIGN, type Locale } from "@/lib/config";
 import { nameColumns, nameOf, titleIn } from "./queries";
-import { cardDesignSchema } from "./lib/template";
+import { cardDesignSchema, resolveCardTemplate } from "./lib/template";
+
+/** The shared standard card and the newest custom designs, with an ID cursor. */
+export async function listCardTemplates(after?: string) {
+  const actor = await requireAdmin();
+  if (!actor.ok) return actor;
+  const { db } = await import("@/db");
+  const summary = {
+    id: cardTemplates.id,
+    name: cardTemplates.name,
+    kind: cardTemplates.kind,
+    status: cardTemplates.status,
+  };
+  const [[standard], page] = await Promise.all([
+    db
+      .select({ ...summary, config: cardTemplates.config })
+      .from(cardTemplates)
+      .where(eq(cardTemplates.kind, "standard"))
+      .limit(1),
+    db
+      .select(summary)
+      .from(cardTemplates)
+      .where(and(eq(cardTemplates.kind, "custom"), after ? lt(cardTemplates.id, after) : undefined))
+      .orderBy(desc(cardTemplates.id))
+      .limit(CARD_DESIGN.pageSize + 1),
+  ]);
+  const custom = page.slice(0, CARD_DESIGN.pageSize);
+  return {
+    ok: true as const,
+    value: {
+      standard: resolveCardTemplate(standard?.config, null),
+      templates: standard ? [standard, ...custom] : custom,
+      next: page.length > CARD_DESIGN.pageSize ? custom.at(-1)?.id : undefined,
+    },
+  };
+}
 
 export async function getAdminTemplate(id: string) {
   const actor = await requireAdmin();
@@ -57,7 +93,13 @@ export async function listTemplateOrganizers() {
           db
             .select({ id: events.id })
             .from(events)
-            .where(and(eq(events.organizerId, organizers.id), eq(events.customCardEnabled, true))),
+            .where(
+              and(
+                eq(events.organizerId, organizers.id),
+                eq(events.customCardEnabled, true),
+                ne(events.status, "cancelled"),
+              ),
+            ),
         ),
       ),
     )
@@ -112,12 +154,14 @@ export async function getOrganizerTemplateReview(eventId: string, locale: Locale
       reviewComment: cardTemplateReviews.comment,
       draftConfig: cardTemplates.config,
       assignedConfig: assigned.config,
+      resendRequestedAt: cardTemplateResends.requestedAt,
     })
     .from(events)
     .innerJoin(organizers, eq(organizers.id, events.organizerId))
     .leftJoin(cities, eq(cities.id, events.cityId))
     .leftJoin(eventTypes, eq(eventTypes.id, events.eventTypeId))
     .leftJoin(cardTemplateReviews, eq(cardTemplateReviews.eventId, events.id))
+    .leftJoin(cardTemplateResends, eq(cardTemplateResends.eventId, events.id))
     .leftJoin(
       cardTemplates,
       and(
@@ -169,5 +213,6 @@ export async function getOrganizerTemplateReview(eventId: string, locale: Locale
         ? { id: row.reviewId, status: row.reviewStatus, comment: row.reviewComment, config: draft }
         : null,
     assigned: live?.kind === "custom" ? live : null,
+    alreadyResent: row.resendRequestedAt !== null,
   };
 }

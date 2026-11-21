@@ -48,7 +48,7 @@ export async function lockCardEvent(tx: Transaction, eventId: string, ownerId?: 
   return { ...event, organizerId: owner.id, ownerId: owner.userId };
 }
 
-async function lockTemplate(tx: Transaction, templateId: string, organizerId: string) {
+export async function lockCustomTemplate(tx: Transaction, templateId: string, organizerId: string) {
   const [row] = await tx
     .select({ status: cardTemplates.status, config: cardTemplates.config })
     .from(cardTemplates)
@@ -114,7 +114,7 @@ async function notifyOwner(
 export async function sendCardTemplateForReview(db: Database, target: Target, adminId: string) {
   return db.transaction(async (tx) => {
     const event = await lockCardEvent(tx, target.eventId);
-    const template = await lockTemplate(tx, target.templateId, event.organizerId);
+    const template = await lockCustomTemplate(tx, target.templateId, event.organizerId);
     if (template.status !== "draft") throw new AppError("INVALID_TRANSITION");
 
     const reviews = await tx
@@ -182,7 +182,7 @@ export async function decideCardTemplate(
       )
       .limit(1);
     if (!review || review.status !== "pending") throw new AppError("INVALID_TRANSITION");
-    const template = await lockTemplate(tx, review.templateId, event.organizerId);
+    const template = await lockCustomTemplate(tx, review.templateId, event.organizerId);
     if (template.status !== "draft") throw new AppError("INVALID_TRANSITION");
     const target = { eventId: event.id, templateId: review.templateId };
     const actor = { userId: ownerId, role: "user" } as const;
@@ -214,7 +214,7 @@ export async function decideCardTemplate(
 export async function assignApprovedCardTemplate(db: Database, target: Target, adminId: string) {
   return db.transaction(async (tx) => {
     const event = await lockCardEvent(tx, target.eventId);
-    const template = await lockTemplate(tx, target.templateId, event.organizerId);
+    const template = await lockCustomTemplate(tx, target.templateId, event.organizerId);
     if (template.status !== "approved") throw new AppError("INVALID_TRANSITION");
     const [pending] = await tx
       .select({ id: cardTemplateReviews.id })

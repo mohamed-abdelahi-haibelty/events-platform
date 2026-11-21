@@ -39,7 +39,7 @@ Two settings have no API and are set once in the console under **Settings → Se
 2. `POST /api/uploads/sign` (signed-in users, JSON only, 30 signatures per user per
    hour) validates the kind and the declared type and size, then returns a signature
    bound to the kind's preset and this environment's folder. Cloudinary accepts it for
-   one hour.
+   one hour. Card artwork signatures require an administrator.
 3. The browser uploads directly to Cloudinary; the server never handles the file.
 4. **The action that saves a public ID must call `verifyUpload(kind, publicId)`**
    (`src/lib/cloudinary/server.ts`). It refuses an ID from another environment, kind or
@@ -50,13 +50,14 @@ Two settings have no API and are set once in the console under **Settings → Se
 
 ## Displaying
 
-Use `<CloudImage family="cover" | "logo" publicId alt sizes priority? />`
+Use `<CloudImage family="cover" | "logo" | "artwork" publicId alt sizes priority? />`
 (`src/components/media/cloud-image.tsx`). It reserves the aspect ratio (16:9 or square),
 shows the blurred 24 px placeholder under covers, and `priority` preloads the page's LCP
 image. `next.config.ts` uses the custom loader `src/lib/cloudinary/loader.ts`, which
 maps any requested width to the smallest listed variant at least that wide;
 `deviceSizes`/`imageSizes` are exactly the variant widths. Vercel image optimization is
-never used; a raw `<img>` is not allowed for content images.
+never used; a raw `<img>` is not allowed for content images. Card artwork uses the
+existing cover variants for its delivery sizes.
 
 `ogImageUrl(publicId)` gives an event's link-preview image; pages without a cover use
 `DEFAULT_OG_IMAGE_PATH` (`public/og-default.jpg`, 1200 × 630, about 12 kB).
@@ -71,8 +72,8 @@ expires after at most ten minutes. Public delivery URLs for these assets answer 
 The daily cron's `media-orphans` step (production only) deletes event covers, organizer
 logos and private documents that no row references (`organizer_documents` for
 documents) and that are older than 48 hours, reading at most four pages of 500 per folder
-per run. Card artwork has no table yet and is never cleaned; add it to
-`src/lib/cloudinary/orphans.ts` with its column.
+per run. For card artwork the cleanup checks the public IDs in saved template
+configurations, including drafts. Replaced artwork is eligible after the grace period.
 
 Cloudinary's Admin API sends `null` for absent optional fields (`next_cursor` on a
 folder's last page). The response schemas in `src/lib/cloudinary/admin.ts` read `null` and a

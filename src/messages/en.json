@@ -281,6 +281,13 @@
     "older": "See earlier invitations"
   },
   "email": {
+    "updatedCard": {
+      "label": "Updated card",
+      "subject": "Your updated card for {event}",
+      "intro": "Your card for {event} has a new design. Open your card to see the update.",
+      "action": "Open my card",
+      "reason": "You’re receiving this email because you registered for this event."
+    },
     "cardTemplate": {
       "label": "Custom card",
       "reason": "You’re receiving this email because you organize this event.",
@@ -1639,15 +1646,16 @@
     },
     "printSheet": {
       "title": "Print the card",
-      "intro": "The card prints at real size (A6, 105 × 148 mm) on an A4 page, with crop marks.",
+      "intro": "The card prints at A6 size on an A4 page with crop marks.",
       "eco": "Save ink",
-      "ecoHint": "White background and black outline instead of the lime background.",
+      "ecoHint": "White background and black outline to save ink.",
       "action": "Print",
       "scale": "Print at 100 % · real size",
       "heading": "Registration card — {title}",
       "size": "105 × 148 mm (A6)",
       "personal": "Personal card: do not share or publish it.",
       "footerRef": "Ref. <ltr>{reference}</ltr> · printed on {date}",
+      "landscapeSize": "148 × 105 mm (A6)",
       "tips": {
         "cut": {
           "title": "Cut along the crop marks",
@@ -1677,6 +1685,14 @@
     }
   },
   "cardTemplates": {
+    "first": "First page",
+    "more": "More templates",
+    "resend": {
+      "title": "Notify registrants",
+      "help": "Send one email with a link to the updated card to current confirmed registrants.",
+      "send": "Send updated card email",
+      "queued": "The update has been queued for delivery."
+    },
     "title": "Card templates",
     "intro": "Design custom cards for organizers with the paid option, or edit the shared standard card.",
     "list": "Templates",

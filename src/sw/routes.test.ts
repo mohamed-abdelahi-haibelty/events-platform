@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SESSION_HEADER } from "@/lib/pwa/protocol";
 import {
   canExplicitlyCache,
+  cardImageUrls,
   classifyRequest,
   isCacheablePageResponse,
   routerNavigationPage,
@@ -181,4 +182,16 @@ it("refuses explicit offline caching for scanner documents and API responses", (
   expect(canExplicitlyCache("/ar/scan/event-id")).toBe(false);
   expect(canExplicitlyCache("/api/scan/event-id/manifest")).toBe(false);
   expect(canExplicitlyCache("/fr/carte/card-token")).toBe(true);
+});
+
+it("primes only the fixed artwork and logo variants from a card", () => {
+  const cdn = "https://res.cloudinary.com/example/image/upload";
+  const artwork = `${cdn}/t_cover_card/f_auto/dev/card_artwork/card`;
+  const logo = `${cdn}/t_logo_small/f_auto/dev/organizer_logo/logo`;
+  const cover = `${cdn}/t_cover_card/f_auto/dev/event_cover/cover`;
+  expect(
+    cardImageUrls(
+      `<img src="${artwork}" srcset="${artwork} 400w, ${logo} 96w"><img src="${cover}">`,
+    ),
+  ).toEqual([artwork, logo]);
 });

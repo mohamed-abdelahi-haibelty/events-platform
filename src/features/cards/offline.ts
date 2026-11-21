@@ -42,7 +42,7 @@ export async function claimStampAnimation(key: string): Promise<boolean> {
  * view itself came from the device (offline), or null when nothing could be saved.
  */
 export async function saveCardForOffline(
-  card: Omit<OfflineCard, "savedAt" | "savedCheckedInAt">,
+  card: Omit<OfflineCard, "savedAt" | "savedCheckedInAt" | "savedDesignRevision">,
   alsoSave: string[] = [],
 ): Promise<string | null> {
   const cached = await cacheForOffline([card.path]).catch(() => 0);
@@ -51,7 +51,12 @@ export async function saveCardForOffline(
     return (await withCards((db) => db.get("cards", card.cardToken)))?.savedAt ?? null;
   const savedAt = new Date().toISOString();
   await withCards((db) =>
-    db.put("cards", { ...card, savedAt, savedCheckedInAt: card.checkedInAt ?? null }),
+    db.put("cards", {
+      ...card,
+      savedAt,
+      savedCheckedInAt: card.checkedInAt ?? null,
+      savedDesignRevision: card.designRevision ?? null,
+    }),
   );
   return savedAt;
 }
@@ -86,7 +91,12 @@ export async function syncOwnCards(account: SyncedCard[], listPath: string): Pro
       ...plan.keep.map((entry) =>
         tx.store.put(
           saved.has(entry.path)
-            ? { ...entry, savedAt: now, savedCheckedInAt: entry.checkedInAt ?? null }
+            ? {
+                ...entry,
+                savedAt: now,
+                savedCheckedInAt: entry.checkedInAt ?? null,
+                savedDesignRevision: entry.designRevision ?? null,
+              }
             : entry,
         ),
       ),

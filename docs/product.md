@@ -125,4 +125,7 @@ apps.
 Standard registration cards are **Built**: account and private-link access, offline
 viewing, signed QR when enabled, the current event day's entry stamp after check-in,
 Arabic layout, email, image export and printing.
-Custom cards are **Planned**. See [cards](cards.md) and [QR scanning](scanning.md).
+Custom cards are **Built**. The agency designs the card and the organizer previews
+it with event data before approving or requesting changes. The approved design
+applies to issued cards while the event option is active. Organizers can send one
+update to confirmed registrants. See [cards](cards.md) and [QR scanning](scanning.md).

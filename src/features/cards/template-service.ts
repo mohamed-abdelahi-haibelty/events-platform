@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, exists } from "drizzle-orm";
+import { and, eq, exists, ne } from "drizzle-orm";
 import type { Database } from "@/db";
 import { cardTemplateReviews } from "@/db/schema/card-template-reviews";
 import { cardTemplates } from "@/db/schema/card-templates";
@@ -62,7 +62,11 @@ export async function saveCardTemplate(
                 .select({ id: events.id })
                 .from(events)
                 .where(
-                  and(eq(events.organizerId, organizers.id), eq(events.customCardEnabled, true)),
+                  and(
+                    eq(events.organizerId, organizers.id),
+                    eq(events.customCardEnabled, true),
+                    ne(events.status, "cancelled"),
+                  ),
                 ),
             ),
           ),

@@ -49,6 +49,16 @@ export const DAILY_STEPS: CronStep[] = [
       return queueEventCancelledEmails(db, { now, limit: EVENT_CANCELLATION.cronBatch });
     },
   },
+  {
+    name: "card-resend",
+    run: async () => {
+      const [{ db }, { queuePendingCardResends }] = await Promise.all([
+        import("@/db"),
+        import("@/features/cards/resend-service"),
+      ]);
+      return queuePendingCardResends(db);
+    },
+  },
   // Before the outbox drain, so the first reminders go out in the same morning run.
   {
     name: "reminders",

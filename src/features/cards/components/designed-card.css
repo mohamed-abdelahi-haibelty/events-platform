@@ -60,6 +60,7 @@
 
 .dc-organizer > span {
   inline-size: var(--dc-logo-size);
+  background: var(--organizer-logo-surface);
 }
 
 .dc-main {
@@ -148,7 +149,27 @@
 
 @media print {
   .dc-card {
-    width: 105mm;
+    inline-size: 105mm;
     print-color-adjust: exact;
+  }
+
+  .dc-card[data-orientation="portrait"] {
+    min-block-size: 148mm;
+  }
+
+  .dc-card[data-orientation="landscape"] {
+    inline-size: 148mm;
+    min-block-size: 105mm;
+  }
+
+  :root[data-print-eco] .dc-card {
+    --dc-background: white !important;
+    --dc-text: black !important;
+    --dc-name: black !important;
+    --dc-accent: black !important;
+  }
+
+  :root[data-print-eco] .dc-artwork {
+    display: none;
   }
 }

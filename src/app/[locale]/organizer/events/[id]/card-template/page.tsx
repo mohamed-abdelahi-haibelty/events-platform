@@ -7,6 +7,7 @@ import { z } from "zod";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { OrganizerTemplateDecision } from "@/features/cards/components/organizer-template-decision";
+import { ResendCardsForm } from "@/features/cards/components/resend-cards-form";
 import { RegistrationCard } from "@/features/cards/components/registration-card";
 import { getOrganizerTemplateReview } from "@/features/cards/template-queries";
 import { templateSample } from "@/features/cards/template-samples";
@@ -27,7 +28,7 @@ export default async function OrganizerCardTemplatePage({
   const view = await getOrganizerTemplateReview(id, locale);
   if (!view) notFound();
   const t = await getTranslations("cardTemplates");
-  const { review, assigned, event, organizer, qrEnabled } = view;
+  const { review, assigned, event, organizer, qrEnabled, alreadyResent } = view;
   const reviewing = review?.status === "pending";
   const template = reviewing ? review.config : (assigned ?? review?.config);
   const sample = template ? await templateSample(locale) : null;
@@ -82,6 +83,25 @@ export default async function OrganizerCardTemplatePage({
       ) : (
         <EmptyState message={t("review.waiting")} />
       )}
+      {assigned ? (
+        <section className="grid max-w-xl gap-3 rounded-lg bg-card p-tile">
+          <h2 className="font-display text-h3 font-extrabold">{t("resend.title")}</h2>
+          {alreadyResent ? (
+            <p role="status">{t("resend.queued")}</p>
+          ) : (
+            <NextIntlClientProvider
+              messages={{
+                cardTemplates: messages.cardTemplates,
+                boundary: messages.boundary,
+                forms: messages.forms,
+                validation: messages.validation,
+              }}
+            >
+              <ResendCardsForm eventId={id} />
+            </NextIntlClientProvider>
+          )}
+        </section>
+      ) : null}
     </>
   );
 }

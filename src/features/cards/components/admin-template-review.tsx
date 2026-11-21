@@ -34,7 +34,7 @@ export function AdminTemplateReview({
 
   if (!events.length) return <p>{t("review.noEvents")}</p>;
   return (
-    <form {...form.formProps} className="grid min-w-0 gap-3">
+    <form {...form.formProps} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
       <div className="grid gap-1">
         <Label {...form.labelProps("eventId")}>{t("review.event")}</Label>
         <FormSelect
@@ -48,7 +48,10 @@ export function AdminTemplateReview({
         </p>
       </div>
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} className="w-fit">
+      <Button
+        {...form.submitProps}
+        className="h-auto min-h-11 w-fit max-w-full py-2 whitespace-normal"
+      >
         {approved ? t("review.assign") : t("review.send")}
       </Button>
     </form>

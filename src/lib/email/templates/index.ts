@@ -22,6 +22,7 @@ import { organizerApplicationReceivedTemplate } from "./organizer-application-re
 import { organizerApprovedTemplate } from "./organizer-approved";
 import { organizerRejectedTemplate } from "./organizer-rejected";
 import { registrationCancelledTemplate } from "./registration-cancelled";
+import { registrationCardUpdatedTemplate } from "./registration-card-updated";
 import { registrationCardTemplate } from "./registration-card";
 import { reminderTemplate } from "./reminder";
 import { scanAgentInvitedTemplate } from "./scan-agent-invited";
@@ -42,6 +43,7 @@ export const EMAIL_TEMPLATES = {
   "claim-rejected": claimRejectedTemplate,
   "admin-daily-summary": adminDailySummaryTemplate,
   "registration-card": registrationCardTemplate,
+  "registration-card-updated": registrationCardUpdatedTemplate,
   "card-template-ready-for-review": cardTemplateReadyForReview,
   "card-template-approved": cardTemplateApproved,
   "registration-cancelled": registrationCancelledTemplate,

@@ -9,7 +9,7 @@ import type { OfflineCard } from "@/lib/pwa/idb";
 import { forgetCard, saveCardForOffline } from "../offline";
 
 type Props = {
-  card: Omit<OfflineCard, "savedAt" | "savedCheckedInAt">;
+  card: Omit<OfflineCard, "savedAt" | "savedCheckedInAt" | "savedDesignRevision">;
   /** Other pages to save with it (the account list, for the signed-in owner). */
   alsoSave: string[];
 };
@@ -22,7 +22,7 @@ export function CardOfflineStatus({ card, alsoSave }: Props) {
   const t = useTranslations("cardPage.offline");
   const format = useFormatter();
   const [savedAt, setSavedAt] = useState<string | null>(null);
-  const { cardToken, path, status, checkedInAt } = card;
+  const { cardToken, path, status, checkedInAt, designRevision } = card;
 
   useEffect(() => {
     let active = true;
@@ -36,7 +36,7 @@ export function CardOfflineStatus({ card, alsoSave }: Props) {
     };
     // The card fields are fixed for this page; saving once per view is the intent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cardToken, path, status, checkedInAt]);
+  }, [cardToken, path, status, checkedInAt, designRevision]);
 
   if (!savedAt) return null;
   return (

@@ -110,6 +110,7 @@
 .rc-organizer-logo-image {
   width: 100%;
   height: 100%;
+  background: var(--organizer-logo-surface);
 }
 
 .rc-organizer-name {

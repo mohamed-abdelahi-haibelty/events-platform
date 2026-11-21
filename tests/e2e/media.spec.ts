@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { expect, test, type FileChooser, type Page } from "@playwright/test";
 
 import { deleteAssets, getAsset, uploadFixedAsset } from "../../src/lib/cloudinary/admin";
@@ -7,6 +7,7 @@ import { signedPrivateUrl } from "../../src/lib/cloudinary/signature";
 import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { authenticate } from "./helpers/auth";
+import { insertRegistration, seedRegistrationEvent } from "./helpers/registrations";
 
 /**
  * Real uploads to the development folder of the Cloudinary account (credentials from
@@ -149,9 +150,9 @@ test("a cover is resized, uploaded from a phone, verified, replaced and removed"
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("a transparent logo is uploaded in Arabic (RTL) and keeps an alpha format", async ({
+test("a transparent square logo keeps contrast on the free card in Arabic and French", async ({
   page,
-}) => {
+}, testInfo) => {
   await authenticate(page, "user", "ar");
   watchImages(page);
   await page.goto("/ar/dev/media");
@@ -167,6 +168,47 @@ test("a transparent logo is uploaded in Arabic (RTL) and keeps an alpha format",
   expect((await getAsset(credentials(), publicId, "upload"))?.format).toMatch(/^(webp|png)$/);
   await expect(logo.getByRole("button", { name: ar.media.uploader.replace })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  if (!process.env.BASE_URL) {
+    const event = await seedRegistrationEvent({
+      title: "Carte avec logo",
+      organizerLogoPublicId: publicId,
+    });
+    const cardToken = await insertRegistration(event.id, { first: "مريم", last: "سال" });
+    for (const path of [`/ar/cards/${cardToken}`, `/fr/carte/${cardToken}`]) {
+      await page.goto(path);
+      const card = page.getByTestId("registration-card");
+      await expect(card).toContainText("HEC Événements");
+      await expect(card).toContainText("Forum des études");
+      const image = card.locator(".rc-organizer-logo-image img");
+      await expect(image).toBeVisible();
+      const plate = card.locator(".rc-organizer-logo-image");
+      await expect(plate).toHaveCSS("background-color", "rgb(118, 118, 118)");
+      await expect
+        .poll(() =>
+          image.evaluate((img: HTMLImageElement) => ({
+            loaded: img.complete && img.naturalWidth > 0,
+            square: img.naturalWidth === img.naturalHeight,
+            source: img.currentSrc,
+          })),
+        )
+        .toMatchObject({ loaded: true, square: true, source: expect.stringContaining(publicId) });
+      if (testInfo.project.name === "mobile-chromium") {
+        const screens = ".verify/custom-card-screens";
+        await mkdir(screens, { recursive: true });
+        const language = path.startsWith("/ar/") ? "ar" : "fr";
+        for (const [tone, filter] of [
+          ["dark", "brightness(0)"],
+          ["light", "brightness(0) invert(1)"],
+        ]) {
+          await image.evaluate((element: HTMLImageElement, value) => {
+            element.style.filter = value ?? "";
+          }, filter);
+          await card.screenshot({ path: `${screens}/${language}-logo-${tone}.png` });
+        }
+      }
+    }
+  }
 });
 
 test("only listed variants are generated (strict transformations)", async () => {

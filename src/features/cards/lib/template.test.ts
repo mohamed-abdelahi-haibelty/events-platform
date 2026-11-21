@@ -1,11 +1,6 @@
 import { expect, test } from "vitest";
 
-import {
-  cardTemplateConfigSchema,
-  resolveCardTemplate,
-  STANDARD_CARD_TEMPLATE,
-  templateConfigOf,
-} from "./template";
+import { cardTemplateConfigSchema, resolveCardTemplate, STANDARD_CARD_TEMPLATE } from "./template";
 
 const design = {
   version: 1,
@@ -48,12 +43,12 @@ test("a stored config is read through the schema", () => {
     palette: "citron",
     logoSlots: { platform: true, organizer: false },
   };
-  expect(templateConfigOf(config)).toEqual(config);
+  expect(cardTemplateConfigSchema.parse(config)).toEqual(config);
 });
 
 test("an unreadable config falls back to the standard card, so a card always renders", () => {
-  expect(templateConfigOf({ layout: "poster" })).toEqual(STANDARD_CARD_TEMPLATE.config);
-  expect(templateConfigOf(null)).toEqual(STANDARD_CARD_TEMPLATE.config);
+  expect(resolveCardTemplate({ layout: "poster" }, null)).toEqual(STANDARD_CARD_TEMPLATE.config);
+  expect(resolveCardTemplate(null, null)).toEqual(STANDARD_CARD_TEMPLATE.config);
 });
 
 test.each([

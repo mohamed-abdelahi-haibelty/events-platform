@@ -93,7 +93,7 @@ else. The repository and deployment keep the technical name `events-platform`.
 > entry stamp with its time. Cancelled and past registrations show no code. The QR opens full screen
 > for the entrance, the card prints at real size on A4 with crop marks (with an
 > ink-saving option), downloads as an A6 300 dpi image and adds to calendars; a
-> read-only admin template preview is built (see [cards](docs/cards.md)). "My
+> template editor in the admin console supports the standard and custom designs. "My
 > registrations" lists upcoming and past events in two tabs with the next event
 > highlighted; participants cancel from the list, the card or the card email's link
 > (signed in, owner only), which releases the place at once, kills the QR and sends a
@@ -132,6 +132,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > records the payment with the agency's invoice number (and optional private invoice
 > file) and activates the option. Activation turns on the event's QR cards; every step
 > is kept in the history and the audit log (see [paid options](docs/options.md)).
+> With the custom-card option active, the agency sends a draft for organizer review
+> using the event’s details. Approval applies the design to issued cards, account and
+> offline views, and new card emails. The organizer can queue one update email for
+> confirmed registrants. See [card templates](docs/cards.md#template-workflow).
 >
 > QR scanning is built for connected and offline use. Organizers invite event-specific
 > agents, prepare a scanner on each device and see duplicates in the event overview

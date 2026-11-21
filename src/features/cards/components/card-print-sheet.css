@@ -92,6 +92,10 @@
     margin: 18mm auto 0;
   }
 
+  .cp-marks[data-landscape] {
+    width: 148mm;
+  }
+
   .cp-mark {
     display: block;
     position: absolute;

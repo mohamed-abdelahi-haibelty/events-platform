@@ -12,10 +12,10 @@ import { StatusBadge } from "@/components/status-badge";
 import { AdminTemplateReview } from "@/features/cards/components/admin-template-review";
 import { TemplateEditor } from "@/features/cards/components/template-editor";
 import { TemplatePreview } from "@/features/cards/components/template-preview";
-import { DEFAULT_CARD_DESIGN, STANDARD_CARD_TEMPLATE } from "@/features/cards/lib/template";
-import { listCardTemplates } from "@/features/cards/queries";
+import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
 import {
   getAdminTemplate,
+  listCardTemplates,
   listTemplateEvents,
   listTemplateOrganizers,
 } from "@/features/cards/template-queries";
@@ -28,21 +28,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const searchSchema = z.object({ edit: z.uuid().optional(), create: z.literal("1").optional() });
+const searchSchema = z.object({
+  edit: z.uuid().optional(),
+  create: z.literal("1").optional(),
+  after: z.uuid().optional(),
+});
 
 export default async function AdminTemplatesPage({
   searchParams,
 }: PageProps<"/[locale]/admin/templates">) {
   const search = searchSchema.safeParse(await searchParams);
   if (!search.success) notFound();
-  const { create, edit } = search.data;
-  const templates = listCardTemplates();
+  const { create, edit, after } = search.data;
   const t = await getTranslations("cardTemplates");
-  const result = await templates;
-  if (!result.ok) {
-    const tErrors = await getTranslations("errors");
-    return <EmptyState message={tErrors(result.code)} />;
-  }
   if (edit || create) {
     const existing = edit ? await getAdminTemplate(edit) : null;
     if (edit && !existing) notFound();
@@ -168,8 +166,13 @@ export default async function AdminTemplatesPage({
       </>
     );
   }
+  const result = await listCardTemplates(after);
+  if (!result.ok) {
+    const tErrors = await getTranslations("errors");
+    return <EmptyState message={tErrors(result.code)} />;
+  }
   const sample = await templateSample();
-  const standard = result.value.find((template) => template.kind === "standard");
+  const { standard, templates, next } = result.value;
   return (
     <>
       <PageHeader title={t("title")} />
@@ -187,7 +190,7 @@ export default async function AdminTemplatesPage({
             {t("editor.create")}
           </Link>
           <ul className="flex flex-col gap-2">
-            {result.value.map((template) => (
+            {templates.map((template) => (
               <li
                 key={template.id}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted p-3"
@@ -208,11 +211,31 @@ export default async function AdminTemplatesPage({
               </li>
             ))}
           </ul>
+          {after || next ? (
+            <nav className="flex flex-wrap gap-3" aria-label={t("list")}>
+              {after ? (
+                <Link
+                  className="inline-flex min-h-11 items-center underline"
+                  href="/admin/templates"
+                >
+                  {t("first")}
+                </Link>
+              ) : null}
+              {next ? (
+                <Link
+                  className="inline-flex min-h-11 items-center underline"
+                  href={{ pathname: "/admin/templates", query: { after: next } }}
+                >
+                  {t("more")}
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
         </section>
         <section className="flex min-w-0 flex-col gap-3 rounded-lg bg-card p-tile">
           <h2 className="font-display text-h3 font-extrabold">{t("preview")}</h2>
           <TemplatePreview
-            card={{ ...sample, template: standard?.config ?? STANDARD_CARD_TEMPLATE.config }}
+            card={{ ...sample, template: standard }}
             withQr={t("withQr")}
             withoutQr={t("withoutQr")}
           />

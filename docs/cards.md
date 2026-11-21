@@ -3,8 +3,8 @@
 **Built:** the standard HTML/CSS card drawn from shared A6 geometry, private link,
 account list, offline storage, full-screen QR, A4 print sheet with crop marks and an
 ink-saving option, 1240 × 1748 px image download, calendar links, signed QR,
-registration email, current-day entry stamp and read-only administrator template preview.
-Custom templates remain planned. The signed-in owner can cancel
+registration email, current-day entry stamp and editable standard and custom templates.
+The signed-in owner can cancel
 from the card page; a cancelled event shows the `event_cancelled` state (no QR).
 
 ## Rendering and access
@@ -16,8 +16,9 @@ no shared Next.js or CDN cache. Only names from the registration snapshot and ca
 content are displayed. Signed-in owners can return to their account list.
 
 The standard template is seeded once, approved, in `card_templates`. Its config
-controls the logo slots. Cards display the platform logo, the organizer logo (initials
-when absent), names, event details and reference. Arabic uses normal text shaping;
+keeps both logo slots. Standard cards display the platform logo, the organizer logo (initials
+when absent), names, event details and reference. The neutral logo plate supports
+transparent light and dark marks. Arabic uses normal text shaping;
 QR and reference remain LTR. Changing `qr_enabled` takes effect on the next view.
 
 State precedence is `cancelled` (registration), `event_cancelled`, `past`,
@@ -34,6 +35,33 @@ full-contrast QR so the scanner can still read the code and report a repeat scan
 The ticket stamp animates on its first appearance per check-in on that device.
 Reduced motion and unavailable storage leave the stamp static.
 
+## Template workflow
+
+- **Admin → Templates** lists the shared standard template and organizer-owned custom
+  templates. The editor previews French and Arabic sample cards, with and without QR.
+  It supports the palette, background artwork, orientation, logo placement and size,
+  field groups, a custom line, and the QR position, frame and size. The versioned
+  schema enforces 4.5:1 text/background contrast, an always-visible participant
+  name, an opaque text surface over artwork, a minimum 128 px QR plate, and a
+  four-module quiet zone around black modules on white.
+- **Send for review** locks the saved draft and sends the event organizer a notice.
+  The organizer opens **Options → Custom card** to preview real event titles,
+  dates, venue and logo with sample participant data. The owner may approve or
+  request changes with a comment. Each new submission has a fresh review ID so a
+  stale tab cannot approve another revision.
+- **Approve** records the review, approves and assigns the design and queues the
+  confirmation in one transaction. Admins can assign an approved design to another
+  active-option event of the same organizer. The standard card has the HEC and
+  organizer logos. Custom cards carry the organizer’s logo and palette.
+- **Notify registrants** is an explicit one-time request per event. The email links
+  to the private card. The first batch queues up to 200 messages, and the existing
+  daily cron continues up to five pending batches per run. All updates use the
+  lowest priority and share the daily budget and authentication-code reserve.
+- Turning off the option clears the assignment. Card rendering also validates the
+  active flag, account ownership of the template, approval, assignment and readable
+  design. The current standard design is the fallback. Already-delivered emails
+  retain their original HTML and link to the current card.
+
 ## Geometry, print and image
 
 `src/lib/cards/geometry.ts` is the single source of the card's measurements in
@@ -42,8 +70,8 @@ kind, cover, title, tiles, stub box, person, personal note, mascot) plus the dat
 overlay. A unit test checks that zones fit the card and never overlap. The card's root
 font size is its width / 105, so 1 em = 1 mm; zones are placed inline with
 `inset-inline-start`/`top` in em, which mirrors Arabic by itself. The same component
-renders at 358 px on a phone, 420 px on desktop and 105 mm on paper. Custom-card plates
-reuse these constants.
+renders at 358 px on a phone, 420 px on desktop and 105 mm on paper. Edited
+designs use flow layout with three field groups and a reserved QR plate.
 
 - **Full-screen QR** (`qr-fullscreen.tsx`): an ink modal with the code on a 310 px
   white plate (quiet zone included), the name, event and reference. Focus stays inside;
@@ -54,8 +82,9 @@ reuse these constants.
   long and 3 mm outside the corners, four tips and a footer with the reference and the
   print date. "Économiser l'encre" sets `data-print-eco` on `<html>` (white top, ink
   outlines); the choice is kept in `localStorage` on the device only.
-- **Image**: `html-to-image`, loaded on demand, renders the card to a 1240 × 1748 px PNG
-  (A6 at 300 dpi). Nothing is generated or stored on the server.
+- **Image**: `html-to-image`, loaded on demand, exports the standard card as a
+  1240 × 1748 px PNG. Edited designs preserve the displayed aspect ratio. Image
+  generation runs in the participant’s browser.
 
 The page follows the phone layout (back button, card, actions) for the owner and the
 card-by-link layout (site header, personal-link notice, install tile when the browser
@@ -92,7 +121,9 @@ a five-minute maximum age; refused requests are no-store 404s.
 
 Viewing a card saves its page through `cacheForOffline`. The account list is stored
 in IndexedDB and its page is saved in the user cache. Online account sync refreshes
-saved card HTML when a stamp changes and removes cancelled or vanished registrations.
+saved card HTML when a stamp or template revision changes and removes cancelled or
+vanished registrations. The worker primes the fixed public artwork and logo variants
+when saving card HTML.
 Offline copies show the last synced state. Sign-out clears saved cards and stamp
 animation markers. See [offline behaviour](pwa.md).
 
@@ -100,7 +131,8 @@ Registration queues email-safe HTML in the participant's saved language, with na
 from the snapshot, event summary, logos, inline PNG QR when enabled and card/calendar
 links. The card block mirrors the card in table layout (lime top with the cover as the
 `og_image` JPEG, date badge, title and tiles; dashed perforation; white stub with QR or
-manual reference, person and reference kept LTR). Payloads queued before `coverUrl` and
+manual reference, person and reference kept LTR). Versioned designs use an email-safe
+block with their colors, fields, artwork, organizer logo and QR. Payloads queued before `coverUrl` and
 `typeName` existed still render. Older confirmation-only queued messages remain supported. The email's cancel
 link (`cancelUrl`) opens the signed-in cancel page; older payloads link to the card.
 

@@ -281,6 +281,13 @@
     "older": "Voir les invitations précédentes"
   },
   "email": {
+    "updatedCard": {
+      "label": "Carte mise à jour",
+      "subject": "Votre carte mise à jour pour {event}",
+      "intro": "Votre carte pour {event} a changé de modèle. Ouvrez votre carte pour voir la mise à jour.",
+      "action": "Ouvrir ma carte",
+      "reason": "Vous recevez cet e-mail car vous vous êtes inscrit à cet événement."
+    },
     "cardTemplate": {
       "label": "Carte personnalisée",
       "reason": "Vous recevez cet e-mail car vous organisez cet événement.",
@@ -1639,15 +1646,16 @@
     },
     "printSheet": {
       "title": "Imprimer la carte",
-      "intro": "La carte s’imprime à taille réelle (A6, 105 × 148 mm) sur une page A4, avec des traits de coupe.",
+      "intro": "La carte s’imprime au format A6 sur une page A4, avec des traits de coupe.",
       "eco": "Économiser l’encre",
-      "ecoHint": "Fond blanc et contour noir au lieu du fond citron.",
+      "ecoHint": "Fond blanc et contour noir pour économiser l’encre.",
       "action": "Imprimer",
       "scale": "Imprimez à 100 % · taille réelle",
       "heading": "Carte d’inscription — {title}",
       "size": "105 × 148 mm (A6)",
       "personal": "Carte personnelle : ne la partagez pas, ne la publiez pas.",
       "footerRef": "Réf. <ltr>{reference}</ltr> · imprimée le {date}",
+      "landscapeSize": "148 × 105 mm (A6)",
       "tips": {
         "cut": {
           "title": "Découpez sur les traits de coupe",
@@ -1677,6 +1685,14 @@
     }
   },
   "cardTemplates": {
+    "first": "Première page",
+    "more": "Plus de modèles",
+    "resend": {
+      "title": "Prévenir les personnes inscrites",
+      "help": "Envoyez un e-mail contenant le lien vers la carte mise à jour aux personnes dont l’inscription est actuellement confirmée.",
+      "send": "Envoyer l’e-mail de mise à jour",
+      "queued": "L’envoi de la mise à jour a été mis en file d’attente."
+    },
     "title": "Modèles de carte",
     "intro": "Créez des cartes personnalisées pour les organisateurs qui ont activé l’option, ou modifiez le modèle standard.",
     "list": "Modèles",

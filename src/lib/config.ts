@@ -278,7 +278,11 @@ export const CARD_DESIGN = {
   logoMax: 96,
   customLineMax: 100,
   reviewsPerHour: 20,
+  pageSize: 30,
 } as const;
+
+/** Bulk card updates share the free plan's existing outbox budget. */
+export const CARD_RESEND = { batchSize: 200, cronCampaignLimit: 5 } as const;
 
 /** Telling registrants that an event was cancelled (one email each, low priority). */
 export const EVENT_CANCELLATION = {

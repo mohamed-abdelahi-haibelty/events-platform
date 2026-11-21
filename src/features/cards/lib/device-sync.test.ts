@@ -74,3 +74,30 @@ describe("planCardSync", () => {
     expect(planCardSync([card("a")], [synced], afterEnd).save).toEqual([checked.path]);
   });
 });
+
+test("a design change refreshes a saved page and retries when the saved revision is older", () => {
+  const base = {
+    cardToken: "card",
+    path: "/fr/carte/card",
+    title: "Event",
+    status: "confirmed" as const,
+    timeZone: "UTC",
+    startsAt: "2026-11-20T10:00:00Z",
+  };
+  const account = {
+    ...base,
+    endsAt: "2026-11-20T18:00:00Z",
+    designRevision: "custom",
+  };
+  const device = { ...base, savedAt: "2026-11-20T09:00:00Z", savedDesignRevision: null };
+  const now = new Date("2026-11-21T10:00:00Z");
+  const changed = planCardSync([account], [device], now);
+  expect(changed.save).toEqual([base.path]);
+  expect(changed.keep[0]?.savedDesignRevision).toBeNull();
+  expect(planCardSync([account], changed.keep, now).save).toEqual([base.path]);
+  const saved = { ...device, savedDesignRevision: "custom" };
+  expect(planCardSync([account], [saved], now).save).toEqual([]);
+  expect(planCardSync([{ ...account, designRevision: null }], [saved], now).save).toEqual([
+    base.path,
+  ]);
+});
