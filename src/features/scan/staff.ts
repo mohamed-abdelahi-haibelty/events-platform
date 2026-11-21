@@ -57,7 +57,7 @@ async function getTitle(db: Database | Transaction, eventId: string, locale: Loc
     .from(eventTranslations)
     .where(eq(eventTranslations.eventId, eventId))
     .orderBy(
-      sql`case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 else 2 end`,
+      sql`case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end`,
     )
     .limit(1);
   return localized?.title;

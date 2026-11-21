@@ -26,7 +26,7 @@ export async function organizerAccess(db: Database, actor: Identity, organizerId
 export async function claimScanInvitations(
   db: Database | Transaction,
   userId: string,
-  eventId?: string,
+  eventId: string,
 ) {
   await db
     .update(eventStaff)
@@ -35,7 +35,7 @@ export async function claimScanInvitations(
       and(
         isNull(eventStaff.userId),
         isNull(eventStaff.revokedAt),
-        eventId ? eq(eventStaff.eventId, eventId) : undefined,
+        eq(eventStaff.eventId, eventId),
         eq(
           eventStaff.email,
           sql`(select lower(${user.email}) from ${user}

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { listScanEvents } from "@/features/scan/queries";
+import { getPathname } from "@/lib/i18n/navigation";
 import { PageHeader } from "@/components/page-header";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { SignOutButtons } from "@/features/auth/components/sign-out-buttons";
@@ -24,11 +27,24 @@ export default async function ProfilePage() {
   // Enter the private request before reading reference data; builds have no user database.
   const profile = await getOwnProfile();
   if (!profile) return null;
-  const [cities, labels] = await Promise.all([listCities(), getProfileLabels()]);
+  const [cities, labels, scanEvents, navigation] = await Promise.all([
+    listCities(),
+    getProfileLabels(),
+    listScanEvents(locale, 1),
+    getTranslations("navigation"),
+  ]);
   return (
     <>
       <PageHeader title={t("title")} />
       <AccountNavigation />
+      {scanEvents.length > 0 && (
+        <a
+          href={getPathname({ locale, href: "/scan" })}
+          className={buttonVariants({ variant: "secondary" })}
+        >
+          {navigation("scan")}
+        </a>
+      )}
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <FormMessagesProvider>
           <div className="flex min-w-0 flex-col gap-4">

@@ -1,21 +1,58 @@
+import { ScanLineIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
-import { WorkspacePlaceholder } from "@/components/shell/workspace-placeholder";
+import { listScanEvents } from "@/features/scan/queries";
+import { getAppFormatter } from "@/lib/i18n/format";
+import { getPathname } from "@/lib/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("navigation");
-  return { title: t("scan") };
+  return { title: t("scan"), robots: { index: false } };
 }
 
 export default async function ScanPage() {
-  const [t, tSignIn] = await Promise.all([getTranslations("navigation"), getTranslations("auth")]);
-
+  const [locale, t, scan] = await Promise.all([
+    getLocale(),
+    getTranslations("navigation"),
+    getTranslations("scanner"),
+  ]);
+  const events = await listScanEvents(locale);
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <PageHeader title={t("scan")} />
-      <WorkspacePlaceholder message={tSignIn("ready")} />
-    </>
+      {events.length === 0 ? (
+        <EmptyState message={scan("noEvents")} />
+      ) : (
+        <ul className="flex flex-col gap-2.5">
+          {events.map((event) => (
+            <li key={event.id}>
+              <a
+                href={getPathname({
+                  locale,
+                  href: { pathname: "/scan/[eventId]", params: { eventId: event.id } },
+                })}
+                className="flex min-h-16 items-center gap-3 rounded-lg bg-brand-lime p-4 text-foreground"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-h3">
+                    <bdi>{event.title}</bdi>
+                  </p>
+                  <p className="text-small">
+                    {getAppFormatter({ locale, timeZone: event.timeZone }).dateTime(
+                      event.startsAt,
+                      "cardDate",
+                    )}
+                  </p>
+                </div>
+                <ScanLineIcon aria-hidden className="size-6 shrink-0" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

@@ -5,7 +5,7 @@
  * handler, which Cache Components does not allow, so the worker is bundled here with
  * esbuild instead. The precache list is injected as `self.__SW_MANIFEST`:
  *
- * - the offline page of each locale, revisioned by the build ID;
+ * - the offline page and data-free scanner shell of each locale, revisioned by the build ID;
  * - the stylesheets, so that page renders styled. The worker caches the scripts and
  *   fonts the offline page names when it activates (src/sw/index.ts); other build
  *   assets are cached on first use: precaching every chunk would download ~1 MB on a
@@ -39,13 +39,17 @@ async function main() {
   const offlinePages = Object.fromEntries(
     LOCALES.map((locale) => [locale, `/${locale}${routing.pathnames["/offline"][locale]}`]),
   );
+  const scanShells = Object.fromEntries(LOCALES.map((locale) => [locale, `/${locale}/scan-shell`]));
   const stylesheets = (await listFiles(".next/static"))
     .filter((file) => file.endsWith(".css"))
     .map(
       (file) => `/_next/static/${path.relative(".next/static", file).split(path.sep).join("/")}`,
     );
   const manifest = [
-    ...Object.values(offlinePages).map((url) => ({ url, revision: buildId })),
+    ...[...Object.values(offlinePages), ...Object.values(scanShells)].map((url) => ({
+      url,
+      revision: buildId,
+    })),
     // Hashed file names: the URL is the revision.
     ...stylesheets.map((url) => ({ url, revision: null })),
   ];
@@ -65,6 +69,7 @@ async function main() {
       "process.env.NODE_ENV": JSON.stringify("production"),
       "self.__SW_MANIFEST": JSON.stringify(manifest),
       "self.__SW_OFFLINE_PAGES": JSON.stringify(offlinePages),
+      "self.__SW_SCAN_SHELLS": JSON.stringify(scanShells),
       "process.env.NEXT_PUBLIC_SENTRY_DSN": JSON.stringify(publicEnv.NEXT_PUBLIC_SENTRY_DSN ?? ""),
       "process.env.NEXT_PUBLIC_APP_ENV": JSON.stringify(serverEnv.APP_ENV),
       "process.env.APP_COMMIT_SHA": JSON.stringify(resolveCommitSha()),
