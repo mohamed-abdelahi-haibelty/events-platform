@@ -188,16 +188,19 @@
     border-radius: 0;
   }
 
-  /* Full-size artwork for paper; the screen copy is hidden. */
-  .ap-artwork {
-    background: white var(--ap-print) center / 100% 100% no-repeat;
+  /*
+   * Full-size artwork for paper, layered over the screen copy: if the large file is not
+   * loaded yet when printing starts, the screen copy still prints.
+   */
+  .ap-artwork::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ap-print) center / 100% 100% no-repeat;
   }
 
-  .ap-artwork-image {
-    visibility: hidden;
-  }
-
-  :root[data-print-eco] .ap-artwork {
-    background: white;
+  :root[data-print-eco] .ap-artwork::after,
+  :root[data-print-eco] .ap-artwork-image {
+    display: none;
   }
 }

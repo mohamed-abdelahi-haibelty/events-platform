@@ -28,6 +28,14 @@ export default async function EventOptionsPage({
       <OptionsView view={view} locale={locale} />
       {view.event.customCardEnabled && view.event.status !== "cancelled" ? (
         <Link
+          href={{ pathname: "/organizer/events/[id]/card-template", params: { id } }}
+          className="inline-flex min-h-11 w-fit items-center font-bold underline"
+        >
+          {t("review.title")}
+        </Link>
+      ) : null}
+      {view.event.customCardEnabled && view.event.status !== "cancelled" ? (
+        <Link
           href={{ pathname: "/organizer/events/[id]/card", params: { id } }}
           className="inline-flex min-h-11 w-fit items-center font-bold underline"
         >

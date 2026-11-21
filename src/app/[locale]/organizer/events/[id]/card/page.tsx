@@ -79,7 +79,7 @@ export default async function OrganizerCardPage({
               aria-hidden
               className={cn("h-1.5 rounded-full", index <= current ? "bg-primary" : "bg-border")}
             />
-            <span className="wrap-anywhere">
+            <span className="hyphens-auto">
               {t("steps.item", { number: String(index + 1), label: stepLabels[key] })}
             </span>
           </li>

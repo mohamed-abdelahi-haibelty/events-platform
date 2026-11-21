@@ -15,9 +15,12 @@ export function presetSettings(kind: MediaKind) {
     // Stored-size cap: the browser already resized; this enforces it for any client.
     // PDFs are stored as uploaded (they are private and never transformed). Card
     // artwork keeps its exact print pixels: it is checked against the template instead.
-    ...(kind === "private_document" || kind === "card_artwork"
-      ? {}
-      : { transformation: `c_limit,w_${MEDIA.maxEdgePx},h_${MEDIA.maxEdgePx},q_auto:good` }),
+    // An empty transformation clears the size cap a previous setup stored on the preset.
+    ...(kind === "card_artwork"
+      ? { transformation: "" }
+      : kind === "private_document"
+        ? {}
+        : { transformation: `c_limit,w_${MEDIA.maxEdgePx},h_${MEDIA.maxEdgePx},q_auto:good` }),
   };
 }
 
