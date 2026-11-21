@@ -184,7 +184,8 @@ Analytics funnel (client): `registration_started` (form shown),
   start, registration id) with "Show more" / "Back to the start".
 - Each item: cover, title, date · city, the registration status (confirmed, "confirmed ·
   QR card", cancelled, event cancelled), attendance once the event has started ("—"
-  until check-ins are recorded), and actions: view card, add to calendar (`.ics`) and
+  until check-ins are recorded) and the current event day's entry stamp when present.
+  Actions include viewing the card, adding to calendar (`.ics`) and
   cancel while allowed (`canCancelRegistration`: confirmed, event not cancelled, not
   ended).
 - Reads (`features/registrations/my-events.ts`): `listMyRegistrations` (one query with

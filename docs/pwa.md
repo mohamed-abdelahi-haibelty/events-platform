@@ -136,7 +136,10 @@ leaving the page. A new sign-in clears the previous scanner’s private display 
 Viewed cards are explicitly saved with `cacheForOffline`; the account’s My cards list
 is kept in IndexedDB and its page saved in the user cache. Card links use full page
 navigation so the worker can answer offline. The QR is inline SVG in the saved HTML.
-Online account sync removes cancelled and vanished entries; opening a cancelled card
-also removes its saved page. Sign-out clears user caches and IndexedDB. Shared public
-page caches never store card HTML. `cards.spec.ts` covers register → card → offline
-account reload → card, while `pwa.spec.ts` covers sign-out clearing.
+Online account sync updates the current-day check-in timestamp in IndexedDB and
+refreshes saved card HTML when that timestamp changes. A failed refresh leaves the
+page available and is retried on the next account sync. Online sync removes cancelled
+and vanished entries. Opening a cancelled card also removes its saved page. Sign-out
+clears the user cache, offline cards and animation markers. Shared public page caches
+never store card HTML. `cards.spec.ts`, `scanner.spec.ts` and `pwa.spec.ts` cover
+offline card access, stamp refresh and sign-out clearing.

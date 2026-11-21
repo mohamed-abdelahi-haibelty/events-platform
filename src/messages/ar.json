@@ -1559,6 +1559,10 @@
     }
   },
   "cardPage": {
+    "checkedIn": {
+      "label": "تم تأكيد الدخول",
+      "when": "{date} · {time}"
+    },
     "title": "بطاقتي",
     "metaTitle": "بطاقة التسجيل",
     "back": "رجوع",

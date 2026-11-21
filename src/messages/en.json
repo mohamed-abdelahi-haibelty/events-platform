@@ -1559,6 +1559,10 @@
     }
   },
   "cardPage": {
+    "checkedIn": {
+      "label": "Entry validated",
+      "when": "{date} · {time}"
+    },
     "title": "My card",
     "metaTitle": "Registration card",
     "back": "Back",

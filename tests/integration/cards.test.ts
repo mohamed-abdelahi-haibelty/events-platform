@@ -201,7 +201,9 @@ describe("getCardByToken", () => {
         checkedInBy: actorId,
         clientUuid: randomUUID(),
       });
-      expect(await read(secondDay)).toMatchObject({ state: "checked_in", checkedInAt: secondAt });
+      const secondCard = await read(secondDay);
+      expect(secondCard).toMatchObject({ state: "checked_in", checkedInAt: secondAt });
+      expect(JSON.stringify(secondCard)).not.toContain(firstAt.toISOString());
       expect(await read(new Date("2026-11-21T21:00Z"))).toMatchObject({
         state: "past",
         checkedInAt: null,

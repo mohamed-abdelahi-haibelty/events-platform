@@ -31,13 +31,18 @@ export async function readOfflineCards(): Promise<OfflineCard[]> {
   return (cards ?? []).sort((a, b) => b.startsAt.localeCompare(a.startsAt));
 }
 
+/** The first tab to add the marker can play the stamp animation. */
+export async function claimStampAnimation(key: string): Promise<boolean> {
+  return (await withCards((db) => db.add("card_stamps", { key }))) !== null;
+}
+
 /**
  * Saves a viewed card page for offline use (plus `alsoSave`, e.g. the account list) and
  * records it on the device. Returns when it was saved, or the earlier date when this
  * view itself came from the device (offline), or null when nothing could be saved.
  */
 export async function saveCardForOffline(
-  card: Omit<OfflineCard, "savedAt">,
+  card: Omit<OfflineCard, "savedAt" | "savedCheckedInAt">,
   alsoSave: string[] = [],
 ): Promise<string | null> {
   const cached = await cacheForOffline([card.path]).catch(() => 0);
@@ -45,7 +50,9 @@ export async function saveCardForOffline(
   if (cached === 0)
     return (await withCards((db) => db.get("cards", card.cardToken)))?.savedAt ?? null;
   const savedAt = new Date().toISOString();
-  await withCards((db) => db.put("cards", { ...card, savedAt }));
+  await withCards((db) =>
+    db.put("cards", { ...card, savedAt, savedCheckedInAt: card.checkedInAt ?? null }),
+  );
   return savedAt;
 }
 
@@ -59,7 +66,8 @@ export async function forgetCard(cardToken: string, path: string): Promise<void>
 
 /**
  * Brings the device in line with the account: keeps current cards, saves upcoming
- * ones not yet on the device, removes cancelled and vanished ones. The account list
+ * ones not yet on the device, refreshes changed stamps and removes cancelled and
+ * vanished cards. The account list
  * page itself is saved too, so it opens offline.
  */
 export async function syncOwnCards(account: SyncedCard[], listPath: string): Promise<void> {
@@ -76,7 +84,11 @@ export async function syncOwnCards(account: SyncedCard[], listPath: string): Pro
     const tx = db.transaction("cards", "readwrite");
     await Promise.all([
       ...plan.keep.map((entry) =>
-        tx.store.put(saved.has(entry.path) ? { ...entry, savedAt: now } : entry),
+        tx.store.put(
+          saved.has(entry.path)
+            ? { ...entry, savedAt: now, savedCheckedInAt: entry.checkedInAt ?? null }
+            : entry,
+        ),
       ),
       ...plan.remove.map((entry) => tx.store.delete(entry.cardToken)),
       tx.done,

@@ -57,4 +57,20 @@ describe("planCardSync", () => {
     expect(plan.keep.map((entry) => entry.cardToken)).toEqual(["p"]);
     expect(plan.save).toEqual([]);
   });
+
+  test("refreshes saved HTML when a stamp is added or cleared and retries until saved", () => {
+    const savedAt = "2026-11-20T20:00:00.000Z";
+    const checkedInAt = "2026-11-20T21:15:00.000Z";
+    const afterEnd = new Date("2026-11-20T23:30:00Z");
+    const checked = card("a", { checkedInAt });
+    const device = stored("a", savedAt);
+    const pending = planCardSync([checked], [device], afterEnd);
+    expect(pending.save).toEqual([checked.path]);
+    expect(pending.keep[0]?.checkedInAt).toBe(checkedInAt);
+    expect(planCardSync([checked], pending.keep, afterEnd).save).toEqual([checked.path]);
+
+    const synced = { ...device, checkedInAt, savedCheckedInAt: checkedInAt };
+    expect(planCardSync([checked], [synced], afterEnd).save).toEqual([]);
+    expect(planCardSync([card("a")], [synced], afterEnd).save).toEqual([checked.path]);
+  });
 });

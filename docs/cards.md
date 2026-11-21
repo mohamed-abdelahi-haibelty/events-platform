@@ -3,8 +3,8 @@
 **Built:** the standard HTML/CSS card drawn from shared A6 geometry, private link,
 account list, offline storage, full-screen QR, A4 print sheet with crop marks and an
 ink-saving option, 1240 × 1748 px image download, calendar links, signed QR,
-registration email and read-only administrator template preview. Custom templates,
-scanning and the "entry validated" state remain planned. The signed-in owner can cancel
+registration email, current-day entry stamp and read-only administrator template preview.
+Custom templates remain planned. The signed-in owner can cancel
 from the card page; a cancelled event shows the `event_cancelled` state (no QR).
 
 ## Rendering and access
@@ -20,12 +20,19 @@ controls the logo slots. Cards display the platform logo, the organizer logo (in
 when absent), names, event details and reference. Arabic uses normal text shaping;
 QR and reference remain LTR. Changing `qr_enabled` takes effect on the next view.
 
-States (`src/features/cards/lib/card-view.ts`, pure and unit tested): `valid` (QR),
-`no_qr` (reference in large type for manual validation), `past` (thank-you with the
-mascot, no QR), `cancelled` (greyed out, red band, no QR) and `checked_in` (declared
-for the scanner work). Precedence: cancelled, then past, then no_qr/valid. A card turns
-`past` at midnight after the event's end, in the event's time zone (`lastDayEnd`), so a
-late evening keeps its QR until the day is over.
+State precedence is `cancelled` (registration), `event_cancelled`, `past`,
+`checked_in`, then `valid` (QR) or `no_qr` (manual reference). A card turns `past`
+at midnight after the event's end in the event's time zone (`lastDayEnd`). While the
+card is active, `resolveToday` selects the current event day, including a day whose
+doors are still open after midnight. The private card and account payloads include
+only the timestamp of a live check-in for that day. The stamp clears on the next
+online view when the event day changes or an organizer removes that check-in.
+
+The ticket stamp overlays the stub and dims an enabled QR to 18%. The account uses
+the same localized date and time. The full-screen view places the stamp below the
+full-contrast QR so the scanner can still read the code and report a repeat scan.
+The ticket stamp animates on its first appearance per check-in on that device.
+Reduced motion and unavailable storage leave the stamp static.
 
 ## Geometry, print and image
 
@@ -74,7 +81,7 @@ and payload. Payload bytes carry registration UUID, event UUID and nonce only.
 `verifyToken` works in browsers and workers: WebCrypto Ed25519 first, audited noble
 fallback loaded only if unsupported. It returns a typed failure for malformed input,
 unknown keys and invalid signatures. A valid signature alone does not prove current
-registration status; the future scanner must also check its synced manifest.
+registration status. The scanner checks online or uses its synced manifest.
 
 QR encoding uses medium error correction and a four-module quiet zone. The card uses
 inline SVG. `/api/cards/[cardToken]/qr.png` renders a PNG for email only after checking
@@ -84,9 +91,10 @@ a five-minute maximum age; refused requests are no-store 404s.
 ## Offline and email
 
 Viewing a card saves its page through `cacheForOffline`. The account list is stored
-in IndexedDB and its page is saved in the user cache. Online sync removes cancelled
-or vanished registrations; sign-out clears user data. An offline copy can remain stale
-until the next sync. See [offline behaviour](pwa.md).
+in IndexedDB and its page is saved in the user cache. Online account sync refreshes
+saved card HTML when a stamp changes and removes cancelled or vanished registrations.
+Offline copies show the last synced state. Sign-out clears saved cards and stamp
+animation markers. See [offline behaviour](pwa.md).
 
 Registration queues email-safe HTML in the participant's saved language, with names
 from the snapshot, event summary, logos, inline PNG QR when enabled and card/calendar
@@ -109,4 +117,6 @@ link (`cancelUrl`) opens the signed-in cancel page; older payloads link to the c
   state, the full-screen QR decoded from a screenshot (also offline, with `jsqr`), the
   print box at 105 × 148 mm ± 0.5 mm on one A4 PDF page, the ink-saving option, the
   1240 × 1748 px image, accessibility in French and Arabic, the offline
-  account-to-card journey and administrator previews.
+  account-to-card journey and administrator previews. The scanner journey covers
+  check-in to stamped card and account, offline reload, and a repeat scan decoded
+  from the stamped full-screen view.

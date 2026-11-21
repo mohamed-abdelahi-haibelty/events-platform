@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { CloudImage } from "@/components/media/cloud-image";
 import { type Status, StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { CheckInStamp } from "@/components/check-in-stamp";
 import { cardPath } from "@/features/cards/queries";
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
@@ -111,10 +112,12 @@ async function MyEventItem({
   item,
   locale,
   now,
+  checkedInAt,
 }: {
   item: MyRegistration;
   locale: Locale;
   now: Date;
+  checkedInAt: Date | null;
 }) {
   const t = await getTranslations("myEvents");
   const { event } = item;
@@ -163,7 +166,10 @@ async function MyEventItem({
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge {...badges[badge]} />
-            {attendance.kind === "present" ? (
+            {active && checkedInAt ? (
+              <CheckInStamp at={checkedInAt} timeZone={event.timeZone} />
+            ) : null}
+            {attendance.kind === "present" && !checkedInAt ? (
               <StatusBadge status="present" label={t("attendance.present")} />
             ) : attendance.kind === "days" ? (
               <StatusBadge
@@ -173,7 +179,7 @@ async function MyEventItem({
                   total: String(attendance.total),
                 })}
               />
-            ) : active && showsAttendance(event.startsAt, now) ? (
+            ) : active && !checkedInAt && showsAttendance(event.startsAt, now) ? (
               // Attendance is recorded at the door (check-ins); until then it is unknown.
               <span className="text-small text-muted-foreground">
                 {t("attendance.label")} <span aria-hidden>—</span>
@@ -222,6 +228,7 @@ async function MyEventItem({
 /** The registrations of one tab, one page at a time ("Show more" follows the cursor). */
 export async function MyEventsList({
   items,
+  checkedInTimes,
   scope,
   nextCursor,
   isFirstPage,
@@ -229,6 +236,7 @@ export async function MyEventsList({
   now,
 }: {
   items: MyRegistration[];
+  checkedInTimes: ReadonlyMap<string, Date | null>;
   scope: MyEventsScope;
   nextCursor: KeysetCursor | null;
   isFirstPage: boolean;
@@ -239,9 +247,15 @@ export async function MyEventsList({
   const tab = scope === "past" ? { tab: "past" } : {};
   return (
     <div className="flex flex-col gap-3">
-      <ul className="grid gap-3 lg:grid-cols-2" data-testid="my-events">
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2" data-testid="my-events">
         {items.map((item) => (
-          <MyEventItem key={item.registrationId} item={item} locale={locale} now={now} />
+          <MyEventItem
+            key={item.registrationId}
+            item={item}
+            locale={locale}
+            now={now}
+            checkedInAt={checkedInTimes.get(item.cardToken) ?? null}
+          />
         ))}
       </ul>
       <div className="flex flex-wrap justify-center gap-2">

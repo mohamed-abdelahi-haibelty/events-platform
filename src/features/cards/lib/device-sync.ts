@@ -1,12 +1,12 @@
 import type { OfflineCard } from "@/lib/pwa/idb";
 
 /** A card as the account lists it (ISO instants, so it crosses to the browser as is). */
-export type SyncedCard = Omit<OfflineCard, "savedAt"> & { endsAt: string };
+export type SyncedCard = Omit<OfflineCard, "savedAt" | "savedCheckedInAt"> & { endsAt: string };
 
 export type CardSyncPlan = {
   /** Device entries to write (the account's current list, saved dates kept). */
   keep: OfflineCard[];
-  /** Card pages to save for offline use: upcoming confirmed cards not saved yet. */
+  /** Card pages to save or refresh after an attendance change. */
   save: string[];
   /** Entries and saved pages to delete: cancelled cards and cards gone from the account. */
   remove: { cardToken: string; path: string }[];
@@ -14,8 +14,8 @@ export type CardSyncPlan = {
 
 /**
  * Reconciles the device with the account (the account wins while online). A cancelled
- * card disappears from the device; an upcoming card is downloaded once, then refreshed
- * whenever its page is viewed online.
+ * card disappears from the device; a page is refreshed on an online view or when
+ * the account sees a different stamp timestamp from the saved copy.
  */
 export function planCardSync(
   account: readonly SyncedCard[],
@@ -32,8 +32,13 @@ export function planCardSync(
       continue;
     }
     const savedAt = existing?.savedAt ?? null;
-    plan.keep.push({ ...entry, savedAt });
-    if (!savedAt && new Date(endsAt).getTime() >= now.getTime()) plan.save.push(entry.path);
+    const savedCheckedInAt = existing?.savedCheckedInAt ?? null;
+    const checkedInAt = entry.checkedInAt ?? null;
+    plan.keep.push({ ...entry, savedAt, savedCheckedInAt });
+    const needsSave = savedAt
+      ? savedCheckedInAt !== checkedInAt
+      : checkedInAt !== null || new Date(endsAt).getTime() >= now.getTime();
+    if (needsSave) plan.save.push(entry.path);
   }
   for (const entry of device)
     if (!listed.has(entry.cardToken))
