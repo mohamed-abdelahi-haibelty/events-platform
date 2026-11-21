@@ -14,10 +14,11 @@ test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
 test("the organizer requests the QR option, the agency quotes, is paid and activates it: the card shows a QR", async ({
   browser,
   page,
-}) => {
+}, testInfo) => {
   // Three people (participant, organizer, administrator) and seven page loads.
   test.setTimeout(150_000);
-  const event = await seedRegistrationEvent({ title: "Nuit des métiers" });
+  const title = `Nuit des métiers (${testInfo.project.name})`;
+  const event = await seedRegistrationEvent({ title });
   const cardToken = await insertRegistration(event.id, { first: "Mariem", last: "Sall" });
   const card = page.getByTestId("registration-card");
   // Before: the free plan, a card without QR.
@@ -52,7 +53,7 @@ test("the organizer requests the QR option, the agency quotes, is paid and activ
   const admin = await adminContext.newPage();
   await authenticate(admin, "admin", "fr");
   await admin.goto("/fr/admin/options");
-  await admin.getByRole("link", { name: "Nuit des métiers" }).first().click();
+  await admin.getByRole("link", { name: title }).first().click();
   await expect(admin.getByRole("heading", { level: 1, name: "Carte QR et scan" })).toBeVisible();
   await expect(admin.getByText("Environ 300 personnes, une soirée.").first()).toBeVisible();
   const quote = admin.getByTestId("quote-form");
