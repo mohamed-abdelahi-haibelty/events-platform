@@ -176,6 +176,13 @@
       "when": 1795295876972,
       "tag": "0024_card-template-reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795296437215,
+      "tag": "0025_card-template-resends",
+      "breakpoints": true
     }
   ]
 }
