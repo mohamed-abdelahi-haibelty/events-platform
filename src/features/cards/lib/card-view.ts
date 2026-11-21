@@ -7,13 +7,12 @@ import { hasOption } from "@/features/options/lib/has-option";
  * What a registration card shows. One layout; only the stub changes with the state:
  * - `valid`: confirmed, the event has the QR option → the signed QR code;
  * - `no_qr`: confirmed, no QR option → the reference in large type for manual checks;
- * - `checked_in`: the entry was validated (declared here; set once check-ins exist);
+ * - `checked_in`: the entry was validated for the current event day;
  * - `past`: the event's last day is over → no QR, a thank-you; the card stays;
  * - `cancelled`: the registration was cancelled → greyed out, no QR;
  * - `event_cancelled`: the organizer or an administrator cancelled the event → greyed
  *   out, no QR (the registration itself stays confirmed).
- * Precedence: cancelled > event_cancelled > past > no_qr / valid. The QR option is read on every view,
- * so turning it on shows codes on existing cards.
+ * Precedence: cancelled > event_cancelled > past > checked_in > no_qr / valid.
  */
 export type CardState = "valid" | "no_qr" | "checked_in" | "past" | "cancelled" | "event_cancelled";
 
@@ -35,15 +34,18 @@ export function cardState(input: {
   endsAt: Date;
   timeZone: string;
   now: Date;
+  /** Live check-in for the day resolved by the check-in feature. */
+  checkedInAt?: Date | null;
 }): CardState {
   if (input.status === "cancelled") return "cancelled";
   if (input.eventStatus === "cancelled") return "event_cancelled";
   if (input.now.getTime() >= lastDayEnd(input.endsAt, input.timeZone).getTime()) return "past";
+  if (input.checkedInAt) return "checked_in";
   return hasOption(input, "qr_scan") ? "valid" : "no_qr";
 }
 
-export function showsQr(state: CardState): boolean {
-  return state === "valid";
+export function showsQr(state: CardState, qrEnabled = false): boolean {
+  return state === "valid" || (state === "checked_in" && hasOption({ qrEnabled }, "qr_scan"));
 }
 
 /**
