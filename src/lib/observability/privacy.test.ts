@@ -127,3 +127,18 @@ describe("Sentry outbound privacy", () => {
     ).not.toBeNull();
   });
 });
+
+it("allowlists scanner sync counts and strips every other breadcrumb field", () => {
+  const clean = beforeSend(
+    {
+      type: undefined,
+      breadcrumbs: [
+        { category: "scanner.sync", data: { count: 2, name: "Aïcha" }, message: "private" },
+        { category: "scanner.sync", data: { count: 101 } },
+        { category: "navigation", data: { count: 1 } },
+      ],
+    },
+    {},
+  );
+  expect(clean?.breadcrumbs).toEqual([{ category: "scanner.sync", data: { count: 2 } }]);
+});

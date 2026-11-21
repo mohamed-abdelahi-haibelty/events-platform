@@ -61,3 +61,35 @@ export const checkIns = pgTable(
     check("check_ins_removed_check", sql`(${t.removedAt} is null) = (${t.removedBy} is null)`),
   ],
 );
+
+/** An attempt that lost to another scan for the same registrant and day. */
+export const checkInDuplicates = pgTable(
+  "check_in_duplicates",
+  {
+    id: id(),
+    winningCheckInId: uuid("winning_check_in_id")
+      .notNull()
+      .references(() => checkIns.id, { onDelete: "restrict" }),
+    registrationId: uuid("registration_id")
+      .notNull()
+      .references(() => registrations.id, { onDelete: "restrict" }),
+    eventDayId: uuid("event_day_id")
+      .notNull()
+      .references(() => eventDays.id, { onDelete: "restrict" }),
+    method: checkInMethod("method").notNull(),
+    checkedInBy: text("checked_in_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    checkedInAt: timestamp("checked_in_at", { withTimezone: true }).notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull(),
+    deviceId: text("device_id"),
+    clientUuid: uuid("client_uuid").notNull().unique(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("check_in_duplicates_day_idx").on(t.eventDayId),
+    index("check_in_duplicates_registration_idx").on(t.registrationId),
+    index("check_in_duplicates_winner_idx").on(t.winningCheckInId),
+    index("check_in_duplicates_actor_idx").on(t.checkedInBy),
+  ],
+);

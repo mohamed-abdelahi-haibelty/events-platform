@@ -2,6 +2,7 @@ import type { ErrorEvent, EventHint, StackFrame } from "@sentry/nextjs";
 
 import { ERROR_CODES } from "../errors/codes";
 import { routeContext } from "./route";
+import { scanSyncBreadcrumb } from "./scan-breadcrumb";
 
 export const REDACTED_MESSAGE = "[redacted]";
 const EXPECTED_CODES = new Set<string>(ERROR_CODES.filter((code) => code !== "UNEXPECTED"));
@@ -94,6 +95,9 @@ export function beforeSend(event: ErrorEvent, hint: EventHint): ErrorEvent | nul
   )
     tags.action = originalTags.action;
   const userId = event.user?.id;
+  const breadcrumbs = (event.breadcrumbs ?? [])
+    .flatMap((crumb) => scanSyncBreadcrumb(crumb) ?? [])
+    .slice(-5);
   return {
     type: undefined,
     ...(event.event_id ? { event_id: event.event_id } : {}),
@@ -136,6 +140,7 @@ export function beforeSend(event: ErrorEvent, hint: EventHint): ErrorEvent | nul
           },
         }
       : {}),
+    ...(breadcrumbs.length ? { breadcrumbs } : {}),
     tags,
   };
 }

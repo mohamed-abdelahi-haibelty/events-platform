@@ -19,6 +19,7 @@ export async function readManifestPage(
   actor: Identity & { scanAgent: boolean },
   query: { cursor?: string | undefined; after?: string | undefined },
   publicKeys: string,
+  syncing = false,
 ): Promise<ManifestPage> {
   // Existing registration and attendance writers hold a conflicting event lock. Read
   // the database clock under that same lock so a delta cannot skip an in-flight write.
@@ -29,7 +30,8 @@ export async function readManifestPage(
     "no key update",
   );
   const expiresAt = event.endsAt.getTime() + SCAN_SYNC.manifestRetentionMs;
-  if (expiresAt <= Date.now()) throw new AppError("EVENT_CANCELLED");
+  const expired = expiresAt <= Date.now();
+  if (expired && !syncing) throw new AppError("EVENT_CANCELLED");
 
   const [clock] = await tx
     .execute<{ cursor: string }>(
@@ -38,33 +40,35 @@ export async function readManifestPage(
     .then((result) => result.rows);
   if (!clock) throw new Error("Scanner manifest cursor unavailable");
   const days = await listCheckInDays(tx, eventId);
-  const rows = await tx
-    .select({
-      id: registrations.id,
-      nonce: registrations.qrNonce,
-      status: registrations.status,
-      name: sql<string>`concat_ws(' ', nullif(${registrations.sharedProfile}->>'first_name', ''),
+  const rows = expired
+    ? []
+    : await tx
+        .select({
+          id: registrations.id,
+          nonce: registrations.qrNonce,
+          status: registrations.status,
+          name: sql<string>`concat_ws(' ', nullif(${registrations.sharedProfile}->>'first_name', ''),
         nullif(${registrations.sharedProfile}->>'last_name', ''))`,
-      used: sql<ManifestUse[]>`coalesce((select jsonb_agg(jsonb_build_object(
+          used: sql<ManifestUse[]>`coalesce((select jsonb_agg(jsonb_build_object(
         'dayId', ${checkIns.eventDayId}, 'at', ${checkIns.checkedInAt}, 'method', ${checkIns.method}
       ) order by ${checkIns.eventDayId}) from ${checkIns}
       where ${checkIns.registrationId} = registrations.id and ${checkIns.removedAt} is null),
       '[]'::jsonb)`,
-    })
-    .from(registrations)
-    .where(
-      and(
-        eq(registrations.eventId, eventId),
-        query.after ? gt(registrations.id, query.after) : undefined,
-        query.cursor
-          ? sql`(${registrations.updatedAt} >= ${query.cursor}::timestamptz or exists (
+        })
+        .from(registrations)
+        .where(
+          and(
+            eq(registrations.eventId, eventId),
+            query.after ? gt(registrations.id, query.after) : undefined,
+            query.cursor
+              ? sql`(${registrations.updatedAt} >= ${query.cursor}::timestamptz or exists (
             select 1 from ${checkIns} where ${checkIns.registrationId} = ${registrations.id}
             and ${checkIns.scanUpdatedAt} >= ${query.cursor}::timestamptz))`
-          : undefined,
-      ),
-    )
-    .orderBy(asc(registrations.id))
-    .limit(SCAN_SYNC.manifestPageSize + 1);
+              : undefined,
+          ),
+        )
+        .orderBy(asc(registrations.id))
+        .limit(SCAN_SYNC.manifestPageSize + 1);
   const page = rows.slice(0, SCAN_SYNC.manifestPageSize);
   return {
     eventId,
