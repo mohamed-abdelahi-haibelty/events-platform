@@ -61,6 +61,8 @@ export function optOutUrl(userId: string, locale: Locale, now: Date): string {
  * Removes queued reminders that no longer apply: registration cancelled, event no longer
  * published or already started (a backlog must not remind after the start), or the user
  * turned reminders off. The cancelling paths remove theirs at once; this is the backstop.
+ * A scalar lookup uses the registration's primary key for each queued reminder, avoiding
+ * an anti-join plan whose cost depends on statistics for the whole registration table.
  */
 async function sweepStaleReminders(db: Database, now: Date): Promise<number> {
   const deleted = await db
@@ -69,13 +71,13 @@ async function sweepStaleReminders(db: Database, now: Date): Promise<number> {
       and(
         eq(emailOutbox.template, "reminder"),
         eq(emailOutbox.status, "queued"),
-        sql`not exists (select 1 from ${registrations}
+        sql`(select true from ${registrations}
           inner join ${events} on ${events.id} = ${registrations.eventId}
           inner join ${user} on ${user.id} = ${registrations.userId}
           where ${registrations.id} = (case when ${emailOutbox.template} = 'reminder'
             then split_part(${emailOutbox.dedupeKey}, ':', 3)::uuid end)
             and ${registrations.status} = 'confirmed' and ${events.status} = 'published'
-            and ${events.startsAt} > ${now} and ${user.remindersEnabled})`,
+            and ${events.startsAt} > ${now} and ${user.remindersEnabled}) is not true`,
       ),
     )
     .returning({ id: emailOutbox.id });
