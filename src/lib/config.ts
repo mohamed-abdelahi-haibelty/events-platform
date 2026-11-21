@@ -237,6 +237,18 @@ export const CHECKIN = {
   nameMaxLength: 80,
 } as const;
 
+/** Offline scanner protocol and device retention. */
+export const SCAN_SYNC = {
+  manifestPageSize: 500,
+  batchSize: 100,
+  pollMs: 30_000,
+  retryBaseMs: 1_000,
+  retryMaxMs: 60_000,
+  manifestRetentionMs: 48 * 60 * 60 * 1_000,
+  maxFutureSkewMs: 5 * 60 * 1_000,
+  requestTimeoutMs: 20_000,
+} as const;
+
 /** Registering for events. */
 export const REGISTRATION = {
   /** Register attempts per user per hour (repeated submits included). */

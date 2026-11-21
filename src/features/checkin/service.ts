@@ -89,6 +89,7 @@ export async function lockEventForCheckIn(
   const [event] = await tx
     .select({
       id: events.id,
+      endsAt: events.endsAt,
       status: events.status,
       timeZone: events.timezone,
       qrEnabled: events.qrEnabled,

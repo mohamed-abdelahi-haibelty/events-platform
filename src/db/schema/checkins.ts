@@ -43,6 +43,10 @@ export const checkIns = pgTable(
     deviceId: text("device_id"),
     clientUuid: uuid("client_uuid").notNull().unique(),
     removedAt: timestamp("removed_at", { withTimezone: true }),
+    scanUpdatedAt: timestamp("scan_updated_at", { withTimezone: true })
+      .notNull()
+      .default(sql`clock_timestamp()`)
+      .$onUpdate(() => sql`clock_timestamp()`),
     removedBy: text("removed_by").references(() => user.id, { onDelete: "restrict" }),
     createdAt: createdAt(),
   },
@@ -52,6 +56,7 @@ export const checkIns = pgTable(
       .where(sql`${t.removedAt} is null`),
     // Per-day counters and the day's list.
     index("check_ins_day_idx").on(t.eventDayId, t.checkedInAt),
+    index("check_ins_registration_scan_updated_idx").on(t.registrationId, t.scanUpdatedAt),
     index("check_ins_checked_in_by_idx").on(t.checkedInBy),
     check("check_ins_removed_check", sql`(${t.removedAt} is null) = (${t.removedBy} is null)`),
   ],

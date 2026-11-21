@@ -747,3 +747,49 @@ test("an agent's manual validation is audited and organizer tools stay private",
     vi.useRealTimers();
   }
 });
+
+test("the private scanner manifest projects names only and reports check-in and removal deltas", async () => {
+  const { GET } = await import("@/app/api/scan/[eventId]/manifest/route");
+  const registration = await register({ answers: { private: "hidden" } });
+  await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+  const path = `http://localhost/api/scan/${eventId}/manifest`;
+  const context = { params: Promise.resolve({ eventId }) };
+  const get = (query = "") => GET(new Request(path + query), context);
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  try {
+    const initial = await get();
+    expect(initial.status).toBe(200);
+    expect(initial.headers.get("cache-control")).toBe("private, no-store");
+    const manifest = await initial.json();
+    expect(manifest.registrations).toEqual([
+      {
+        id: registration.id,
+        nonce: registration.qrNonce,
+        status: "confirmed",
+        name: "Aïcha Mint Ahmed",
+        used: [],
+      },
+    ]);
+
+    const inserted = await checkIn(db, attempt(registration.id));
+    if (!inserted.ok) throw new Error(inserted.code);
+    const delta = await (await get(`?cursor=${manifest.cursor}`)).json();
+    expect(delta.registrations).toMatchObject([
+      { id: registration.id, used: [{ dayId: dayIds[1] }] },
+    ]);
+
+    await removeCheckIn(db, {
+      eventId,
+      checkInId: inserted.checkIn.id,
+      actor,
+      reason: "Correction",
+      now: NOW,
+    });
+    const removed = await (await get(`?cursor=${delta.cursor}`)).json();
+    expect(removed.registrations).toMatchObject([{ id: registration.id, used: [] }]);
+    expect((await (await get(`?cursor=${removed.cursor}`)).json()).registrations).toEqual([]);
+  } finally {
+    vi.useRealTimers();
+  }
+});

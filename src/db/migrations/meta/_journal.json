@@ -155,6 +155,13 @@
       "when": 1795253167899,
       "tag": "0021_event-staff",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795287544037,
+      "tag": "0022_scanner_manifest_cursor",
+      "breakpoints": true
     }
   ]
 }

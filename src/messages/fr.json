@@ -221,6 +221,9 @@
     "message": "Pas de réseau pour le moment. Tout revient dès que la connexion est rétablie."
   },
   "scanner": {
+    "offlineReady": "Prêt hors connexion · {count} inscriptions · mis à jour à {time}",
+    "offlineUnprepared": "Ce scanner doit être préparé en ligne avant de fonctionner hors connexion.",
+    "offlineStorage": "Impossible d’enregistrer les données sur cet appareil. Libérez de l’espace et réessayez.",
     "mode": "Mode de validation",
     "noEvents": "Aucun événement à scanner pour le moment.",
     "reconnecting": "Reconnexion…",

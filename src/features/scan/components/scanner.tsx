@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { scanCheckInAction } from "../actions";
 import { createScanDebounce } from "../lib/debounce";
 import { Camera } from "./camera";
+import { useScanDevice } from "./use-scan-device";
 import { ScanResult, type VisibleScanResult } from "./scan-result";
 
 type Attempt = { token: string; clientUuid: string; scannedAt: string };
@@ -28,6 +29,7 @@ function subscribeToConnection(update: () => void) {
 
 export function Scanner({
   eventId,
+  accountId,
   dayId,
   day,
   dayCount,
@@ -36,6 +38,7 @@ export function Scanner({
   initialCounts,
 }: {
   eventId: string;
+  accountId: string | undefined;
   dayId: string;
   day: number;
   dayCount: number;
@@ -47,6 +50,7 @@ export function Scanner({
   const errors = useTranslations("errors");
   const locale = useLocale();
   const format = useFormatter();
+  const { manifest, failed } = useScanDevice(eventId, accountId);
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     () => true,
@@ -172,6 +176,14 @@ export function Scanner({
 
   return (
     <div className="flex flex-col gap-3">
+      <p className="text-small text-muted-foreground">
+        {manifest?.lastSync
+          ? t("offlineReady", {
+              count: format.number(manifest.count),
+              time: format.dateTime(new Date(manifest.lastSync), { timeStyle: "short", timeZone }),
+            })
+          : t(failed ? "offlineStorage" : "offlineUnprepared")}
+      </p>
       <div className="flex justify-end">
         <Button
           type="button"

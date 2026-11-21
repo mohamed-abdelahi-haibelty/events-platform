@@ -119,6 +119,7 @@ export default async function ScanEventPage({
           <Scanner
             key={selectedDay.id}
             eventId={eventId}
+            accountId={"accountId" in screen ? screen.accountId : undefined}
             dayId={selectedDay.id}
             day={day}
             dayCount={days.length}

@@ -14,3 +14,8 @@ export const scanCheckInSchema = z.object({
   clientUuid: z.uuid(),
   scannedAt: z.iso.datetime(),
 });
+
+export const manifestQuerySchema = z.object({
+  cursor: z.iso.datetime().optional(),
+  after: z.uuid().optional(),
+});

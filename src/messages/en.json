@@ -221,6 +221,9 @@
     "message": "No network right now. Everything comes back as soon as you reconnect."
   },
   "scanner": {
+    "offlineReady": "Ready for offline use · {count} registrants · updated at {time}",
+    "offlineUnprepared": "Open this scanner online to prepare it for offline use.",
+    "offlineStorage": "This device could not save the data. Free up space and try again.",
     "mode": "Validation mode",
     "noEvents": "No events to scan right now.",
     "reconnecting": "Reconnecting…",
