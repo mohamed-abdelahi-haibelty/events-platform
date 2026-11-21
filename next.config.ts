@@ -43,6 +43,16 @@ const nextConfig: NextConfig = {
   logging: { serverFunctions: false },
   headers: () => [
     {
+      source: "/:path*",
+      headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" }],
+    },
+    {
+      source: "/:locale(fr|ar|en)/scan/:eventId",
+      headers: [
+        { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+      ],
+    },
+    {
       // Always revalidated, so a new deployment's worker is found on the next visit. The
       // worker's own policy limits what it may fetch: this site, Cloudinary images and
       // error reports to Sentry.

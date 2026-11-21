@@ -40,6 +40,7 @@ declare const self: ServiceWorkerGlobalScope & {
   __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
   /** Offline page address per locale, injected at build time. */
   __SW_OFFLINE_PAGES: Record<string, string>;
+  __SW_SCAN_SHELLS: Record<string, string>;
 };
 
 const ORIGIN = self.location.origin;
@@ -92,9 +93,26 @@ function offlinePageFor(requestUrl: string): string {
  * strategies without a `handlerDidError` plugin, so this one falls back itself.
  */
 const savedUserPage: SerwistPlugin = {
-  handlerDidError: async ({ request }) =>
-    (await caches.open(CACHE_NAMES.user).then((cache) => cache.match(request))) ??
-    (await serwist.matchPrecache(offlinePageFor(request.url))),
+  handlerDidError: async ({ request }) => {
+    const [, locale = "", area] = new URL(request.url).pathname.split("/");
+    if (area === "scan") {
+      const shell = self.__SW_SCAN_SHELLS[locale];
+      if (shell) {
+        const response = await serwist.matchPrecache(shell);
+        if (response) {
+          // Preserve the requested event URL so retrying requests the authorized page.
+          const headers = new Headers(response.headers);
+          headers.delete("content-encoding");
+          headers.delete("content-length");
+          return new Response(response.body, { headers });
+        }
+      }
+    }
+    return (
+      (await caches.open(CACHE_NAMES.user).then((cache) => cache.match(request))) ??
+      (await serwist.matchPrecache(offlinePageFor(request.url)))
+    );
+  },
 };
 
 const staticAssets = new CacheFirst({
@@ -193,7 +211,10 @@ const serwist = new Serwist({
  */
 async function cacheOfflinePageAssets(event: ExtendableEvent) {
   const urls = new Set<string>();
-  for (const page of Object.values(self.__SW_OFFLINE_PAGES)) {
+  for (const page of [
+    ...Object.values(self.__SW_OFFLINE_PAGES),
+    ...Object.values(self.__SW_SCAN_SHELLS),
+  ]) {
     const html = await (await serwist.matchPrecache(page))?.text();
     for (const match of (html ?? "").replaceAll("\\/", "/").matchAll(OFFLINE_ASSET))
       urls.add(match[0]);

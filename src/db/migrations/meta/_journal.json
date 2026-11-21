@@ -148,6 +148,13 @@
       "when": 1795090952449,
       "tag": "0020_paid-options",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795253167899,
+      "tag": "0021_event-staff",
+      "breakpoints": true
     }
   ]
 }

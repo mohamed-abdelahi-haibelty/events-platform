@@ -1,5 +1,17 @@
 # Decisions
 
+## Scoped grants and online scanner (2026-11-21)
+
+- Invitations bind to a verified account. The event and grant locks serialize
+  attendance validation against paid-option changes and agent revocation.
+- Agents see assigned events from 24 hours before start until 24 hours after end.
+  The event time zone determines which event day a scan can validate.
+- Native QR detection is preferred. The fallback is the existing decoder jsQR 1.4.0,
+  which is dependency-free and loaded only after opening the camera. The distributed
+  JavaScript is about 56 KiB gzip before minification and 46 KiB in the built chunk.
+- Check-ins use the server clock online. The precached shell carries only localized
+  reconnect controls. See [online scanning](scanning.md).
+
 ## Paid options: offline payment, flags, deactivation (2026-11-19)
 
 - An option's state lives in `option_requests`; what a capability checks is the event
@@ -36,7 +48,7 @@
 - Dependency audit: GHSA-fc5q-39xc-vjpf (picomatch ReDoS, high) has no fixed release;
   picomatch only matches our own glob patterns in tooling. Owner-approved ignore in
   `pnpm-workspace.yaml` (`auditConfig.ignoreGhsas`), to remove once picomatch 4.0.8 ships.
-- `jsqr` 1.4.0 (dev only, no dependencies) decodes QR codes from screenshots in the
+- `jsqr` 1.4.0 (no dependencies) decodes QR codes from screenshots in the
   browser tests.
 
 ## Standard registration cards

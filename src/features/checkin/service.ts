@@ -87,7 +87,12 @@ export async function lockEventForCheckIn(
   mode: "share" | "no key update",
 ) {
   const [event] = await tx
-    .select({ id: events.id, status: events.status, timeZone: events.timezone })
+    .select({
+      id: events.id,
+      status: events.status,
+      timeZone: events.timezone,
+      qrEnabled: events.qrEnabled,
+    })
     .from(events)
     .where(eq(events.id, eventId))
     .limit(1)
@@ -135,7 +140,10 @@ export async function recordCheckIn(
     requestedDayId: input.eventDayId,
     override: input.override,
   });
-  if (day.kind === "unknown_day") throw new AppError("NOT_FOUND");
+  if (day.kind === "unknown_day") {
+    if (input.method === "qr") return { ok: false, code: "NOT_EVENT_DAY" };
+    throw new AppError("NOT_FOUND");
+  }
   const existing =
     registration && day.kind === "day"
       ? await findLive(tx, input.registrationId, input.eventDayId)

@@ -21,6 +21,7 @@ type Props = {
   registrationId: string;
   override: boolean;
   disabled: boolean;
+  allowCorrections?: boolean;
   timeZone: string;
   /** Today's check-in as the server last saw it. */
   present: { id: string; label: string } | null;
@@ -48,6 +49,7 @@ export function CheckInButton({
   disabled,
   timeZone,
   present,
+  allowCorrections = true,
 }: Props) {
   const t = useTranslations("checkIn");
   const locale = useLocale();
@@ -114,7 +116,7 @@ export function CheckInButton({
           kind: "done",
           checkInId,
           label: t("row.present", { time: time(at), method: methods[method] }),
-          undoable: true,
+          undoable: allowCorrections,
         });
       router.refresh();
     } catch {
@@ -217,7 +219,7 @@ export function CheckInButton({
               </Button>
             </div>
           </form>
-        ) : (
+        ) : allowCorrections ? (
           <Button
             type="button"
             variant="ghost"
@@ -227,7 +229,7 @@ export function CheckInButton({
           >
             {t("row.correct")}
           </Button>
-        )}
+        ) : null}
         {state.kind === "idle" ? status(state.message) : null}
       </div>
     );

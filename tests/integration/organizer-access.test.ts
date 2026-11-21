@@ -125,14 +125,19 @@ test("session failures are preserved, including account suspension", async () =>
     await expect(organizerQueries.getOrganizerForUser()).rejects.toMatchObject({ code });
   }
 });
-test("missing and malformed identifiers fail closed; owner scanning also remains denied", async () => {
+test("missing and malformed identifiers fail closed; owners get their own scanner scope", async () => {
   for (const id of ["not-an-id", "019cba22-0000-7000-8000-000000000099"]) {
-    expect(await guards.requireEventAccess(id, "manage")).toEqual({ ok: false, code: "FORBIDDEN" });
+    for (const capability of ["manage", "scan", "check_in"] as const) {
+      expect(await guards.requireEventAccess(id, capability)).toEqual({
+        ok: false,
+        code: "FORBIDDEN",
+      });
+    }
     expect(await guards.requireOrganizerAccess(id)).toEqual({ ok: false, code: "FORBIDDEN" });
   }
-  expect(await guards.requireEventAccess(event.id, "scan")).toEqual({
-    ok: false,
-    code: "FORBIDDEN",
+  expect(await guards.requireEventAccess(event.id, "scan")).toMatchObject({
+    ok: true,
+    value: { userId: actor.userId, eventId: event.id, organizerId: owner.id, scanAgent: false },
   });
 });
 

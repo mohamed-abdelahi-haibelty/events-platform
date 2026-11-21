@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 
-import type { Database } from "@/db";
+import type { Database, Transaction } from "@/db";
 import { checkIns } from "@/db/schema/checkins";
 import { registrations } from "@/db/schema/registrations";
 import {
@@ -11,6 +11,8 @@ import {
   searchTerm,
   searchText,
 } from "@/features/registrations/registrants";
+import { hasOption } from "@/features/options/lib/has-option";
+import { requireEventAccess } from "@/lib/authz";
 import { CHECKIN, type Locale } from "@/lib/config";
 
 import { resolveToday, type CheckInDay } from "./lib/current-day";
@@ -29,7 +31,7 @@ export type CheckInCounts = {
 };
 
 export async function getCheckInCounts(
-  db: Database,
+  db: Database | Transaction,
   eventId: string,
   dayId: string,
 ): Promise<CheckInCounts> {
@@ -127,18 +129,26 @@ export async function getCheckInScreen({
   dayId,
   q,
   locale,
+  scanner = false,
 }: {
   eventId: string;
   dayId: string | null;
   q: string | null;
   locale: Locale;
+  scanner?: boolean;
 }) {
-  const access = await authorizeRegistrants(eventId);
+  const permission = scanner ? await requireEventAccess(eventId, "scan") : null;
+  const access = permission
+    ? permission.ok
+      ? permission.value
+      : null
+    : await authorizeRegistrants(eventId);
   if (!access) return null;
   const now = new Date();
   const { db } = await import("@/db");
   const event = await getRegistrantEvent(db, eventId, locale);
-  if (!event) return null;
+  if (!event || (scanner && (!hasOption(event, "qr_scan") || event.status !== "published")))
+    return null;
   const days = await listCheckInDays(db, eventId);
   const today = resolveToday(days, event.timeZone, now);
   const todayDay = today.kind === "day" ? today.day : null;
@@ -150,7 +160,7 @@ export async function getCheckInScreen({
   const [counts, candidates, questions] = await Promise.all([
     getCheckInCounts(db, eventId, selectedDay.id),
     q ? searchCheckInCandidates(db, { eventId, dayId: selectedDay.id, q }) : Promise.resolve(null),
-    listWalkInQuestions(db, eventId),
+    scanner ? Promise.resolve([]) : listWalkInQuestions(db, eventId),
   ]);
   return {
     event,
@@ -159,6 +169,7 @@ export async function getCheckInScreen({
     todayDayId: todayDay?.id ?? null,
     /** The selected day is not today: validating there is an explicit correction. */
     override: selectedDay.id !== todayDay?.id,
+    scanAgent: access.scanAgent,
     counts,
     q,
     candidates,

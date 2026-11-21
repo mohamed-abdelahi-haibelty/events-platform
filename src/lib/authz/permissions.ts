@@ -15,6 +15,7 @@ export type Capability =
   | "read_audit_dashboard";
 
 export type PermissionScope = {
+  scanAgent?: boolean;
   organizer?: { isOwner: boolean; status: "pending" | "approved" | "rejected" | "suspended" };
 };
 /** An object scope must be derived from the database, never from client input. */
@@ -34,10 +35,12 @@ export function can(
     case "manage_taxonomy_accounts_requests":
     case "read_audit_dashboard":
       return role === "admin";
+    case "check_in":
+      if (role !== "visitor" && scope.scanAgent) return true;
+      return can(role, "edit_organizer_events", scope);
     case "edit_organizer_events":
     case "read_registrants":
     case "export_registrants":
-    case "check_in":
     case "manage_scan_agents":
     case "request_options_support":
       return (
