@@ -182,7 +182,9 @@ export function Scanner({
               count: format.number(manifest.count),
               time: format.dateTime(new Date(manifest.lastSync), { timeStyle: "short", timeZone }),
             })
-          : t(failed ? "offlineStorage" : "offlineUnprepared")}
+          : failed
+            ? t("offlineStorage")
+            : t("offlineUnprepared")}
       </p>
       <div className="flex justify-end">
         <Button
