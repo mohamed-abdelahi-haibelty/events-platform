@@ -119,8 +119,11 @@ export default async function AdminOptionRequestPage({
                 label={labels.statuses[request.status]}
               />
             </div>
-            <p className="text-sm text-muted-foreground">
-              <bdi>{event.title}</bdi> · <bdi>{organizer.name}</bdi>
+            <p className="flex flex-wrap gap-x-1.5 text-sm text-muted-foreground">
+              <bdi className="wrap-anywhere">{event.title}</bdi>
+              <span className="min-w-0 wrap-anywhere">
+                · <bdi>{organizer.name}</bdi>
+              </span>
             </p>
           </header>
           {request.requestNote ? (

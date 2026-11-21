@@ -82,7 +82,7 @@ export function DecisionPanel({
       <p role="status" className="text-sm font-semibold text-success empty:hidden">
         {done && !form.pending ? labels.done : null}
       </p>
-      <div className="grid grid-cols-2 gap-2 lg:flex lg:justify-end">
+      <div className="flex flex-wrap gap-2 lg:justify-end">
         {choices.map((choice) => (
           <Button
             key={choice.value}
