@@ -1,0 +1,203 @@
+/*
+ * The organizer artwork card, drawn in millimetres like the standard card
+ * (1em = 1mm). The artwork box is the bleed file (111 × 154 mm) moved 3 mm up and to
+ * the start, so the bleed stays hidden. The plate uses physical left/top on purpose:
+ * it is at the same place in every language (`src/lib/cards/artwork.ts`).
+ */
+.ap-frame {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.ap-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 105 / 148;
+  font-size: calc(100cqi / 105);
+  filter: drop-shadow(0 18px 30px rgb(24 24 27 / 0.16));
+}
+
+.ap-card[data-orientation="landscape"] {
+  aspect-ratio: 148 / 105;
+  font-size: calc(100cqi / 148);
+}
+
+.ap-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3em;
+  background: white;
+}
+
+.ap-artwork {
+  position: absolute;
+  left: -3em;
+  top: -3em;
+  width: 111em;
+  height: 154em;
+  background: white;
+}
+
+.ap-card[data-orientation="landscape"] .ap-artwork {
+  width: 154em;
+  height: 111em;
+}
+
+.ap-artwork-image {
+  width: 100%;
+  height: 100%;
+  background: white;
+}
+
+.ap-plate {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4em;
+  padding: 4em;
+  border-radius: 3em;
+  overflow: hidden;
+  background: white;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.ap-card[data-plate-style="ink"] .ap-plate {
+  background: var(--foreground);
+  color: white;
+}
+
+.ap-card[data-plate-style="accent"] .ap-plate {
+  background: var(--ap-accent);
+  color: var(--foreground);
+}
+
+.ap-card[data-orientation="landscape"] .ap-plate {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ap-stub {
+  flex-shrink: 0;
+  position: relative;
+  width: var(--ap-qr);
+  height: var(--ap-qr);
+  margin-inline: auto;
+  color: var(--foreground);
+}
+
+.ap-stub > .rc-zone {
+  position: absolute;
+  inset: 0;
+}
+
+/* The QR is always dark modules on white, quiet zone included in the code. */
+.ap-stub .rc-qr {
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: white;
+  overflow: visible;
+}
+
+.ap-stub .rc-manual,
+.ap-stub .rc-past,
+.ap-stub .rc-cancelled-box {
+  padding: 2em;
+  gap: 1em;
+  font-size: 0.8em;
+}
+
+.ap-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.4em;
+}
+
+.ap-label {
+  font-size: 2.2em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.ap-name {
+  font-family: var(--font-display);
+  font-size: 5.4em;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ap-line {
+  font-size: 2.6em;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ap-reference {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 1em;
+  font-size: 2.6em;
+  font-weight: 700;
+}
+
+.ap-reference > span:last-child {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-card[data-state="cancelled"] .ap-artwork,
+.ap-card[data-state="event_cancelled"] .ap-artwork,
+.ap-card[data-state="past"] .ap-artwork {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+@media print {
+  .ap-frame {
+    width: 105mm;
+  }
+
+  .ap-frame[data-orientation="landscape"] {
+    width: 148mm;
+  }
+
+  .ap-card,
+  .ap-card[data-orientation="landscape"] {
+    font-size: 1mm;
+    filter: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .ap-clip {
+    border-radius: 0;
+  }
+
+  /* Full-size artwork for paper; the screen copy is hidden. */
+  .ap-artwork {
+    background: white var(--ap-print) center / 100% 100% no-repeat;
+  }
+
+  .ap-artwork-image {
+    visibility: hidden;
+  }
+
+  :root[data-print-eco] .ap-artwork {
+    background: white;
+  }
+}

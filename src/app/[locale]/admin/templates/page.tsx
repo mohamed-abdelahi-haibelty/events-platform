@@ -47,11 +47,13 @@ export default async function AdminTemplatesPage({
     const locale = (await getLocale()) as Locale;
     const pending = existing?.review?.status === "pending";
     const locked = pending || (existing?.status === "approved" && existing.kind === "custom");
+    // Artwork designs come from an organizer's file and are not edited in the form.
+    const artworkDraft = !locked && existing?.config?.version === 2;
     const eventOptions =
       existing?.organizerId && !pending
         ? listTemplateEvents(existing.organizerId, locale)
         : Promise.resolve([]);
-    if (locked && existing) {
+    if ((locked || artworkDraft) && existing) {
       const [sample, events, messages] = await Promise.all([
         templateSample(locale),
         eventOptions,
@@ -64,8 +66,35 @@ export default async function AdminTemplatesPage({
           </Link>
           <PageHeader title={existing.name} />
           <p>{existing.organizerName}</p>
+          {existing.review?.status === "changes_requested" ? (
+            <div className="rounded-lg bg-muted p-tile">
+              <p className="font-bold">{t("review.changesRequested")}</p>
+              <p dir="auto" className="wrap-anywhere">
+                {existing.review.comment}
+              </p>
+            </div>
+          ) : null}
           {pending ? (
             <p role="status">{t("review.pending")}</p>
+          ) : artworkDraft ? (
+            <section className="grid gap-3 rounded-lg bg-card p-tile">
+              <h2 className="font-display text-h3 font-extrabold">{t("review.title")}</h2>
+              <NextIntlClientProvider
+                messages={{
+                  cardTemplates: messages.cardTemplates,
+                  boundary: messages.boundary,
+                  forms: messages.forms,
+                  validation: messages.validation,
+                }}
+              >
+                <AdminTemplateReview
+                  approved={false}
+                  templateId={existing.id}
+                  events={events}
+                  recentEvent={existing.review?.eventId}
+                />
+              </NextIntlClientProvider>
+            </section>
           ) : (
             <section className="grid gap-3 rounded-lg bg-card p-tile">
               <h2 className="font-display text-h3 font-extrabold">{t("review.assignment")}</h2>
@@ -131,7 +160,7 @@ export default async function AdminTemplatesPage({
             organizerId={existing?.organizerId ?? null}
             name={existing?.name ?? ""}
             initial={
-              existing?.config ??
+              (existing?.config?.version === 1 ? existing.config : null) ??
               (existing?.kind === "standard"
                 ? { ...DEFAULT_CARD_DESIGN, kind: "standard", showAgencyLogo: true }
                 : DEFAULT_CARD_DESIGN)

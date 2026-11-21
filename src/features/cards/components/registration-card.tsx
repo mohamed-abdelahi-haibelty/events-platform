@@ -10,6 +10,7 @@ import { getAppFormatter } from "@/lib/i18n/format";
 import { qrPath } from "@/lib/qr/matrix";
 
 import type { CardView } from "../queries";
+import { ArtworkPlateCard } from "./artwork-plate-card";
 import { DesignedCard } from "./designed-card";
 import { AnimatedCardStamp } from "./animated-card-stamp";
 import { CheckInStamp } from "@/components/check-in-stamp";
@@ -62,6 +63,17 @@ export function RegistrationCard({ card, priority = false }: Props) {
       <span>{card.reference}</span>
     </>
   );
+
+  if ("version" in template && template.version === 2) {
+    return (
+      <ArtworkPlateCard
+        card={card}
+        design={template}
+        stub={<StubBox card={card} reference={reference} format={format} designed />}
+        priority={priority}
+      />
+    );
+  }
 
   if ("version" in template) {
     return (
@@ -218,7 +230,7 @@ export function RegistrationCard({ card, priority = false }: Props) {
   );
 }
 
-function StubBox({
+export function StubBox({
   card,
   reference,
   format,

@@ -15,7 +15,7 @@ import { writeAudit } from "@/lib/audit";
 import { enqueue } from "@/lib/email/outbox";
 import { AppError } from "@/lib/errors/app-error";
 
-import { cardDesignSchema } from "./lib/template";
+import { customDesignSchema } from "./lib/template";
 import { titleIn } from "./queries";
 import type { templateAssignmentSchema, templateDecisionSchema } from "./schemas";
 
@@ -62,7 +62,7 @@ export async function lockCustomTemplate(tx: Transaction, templateId: string, or
     .limit(1)
     .for("update");
   if (!row) throw new AppError("NOT_FOUND");
-  if (cardDesignSchema.safeParse(row.config).data?.kind !== "custom")
+  if (customDesignSchema.safeParse(row.config).data?.kind !== "custom")
     throw new AppError("INVALID_TRANSITION");
   return row;
 }

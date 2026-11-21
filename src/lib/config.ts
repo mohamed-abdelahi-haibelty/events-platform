@@ -437,3 +437,20 @@ export const PWA = {
   startUrl: "/?source=pwa",
   shortcutSource: "pwa-shortcut",
 } as const;
+
+/** Organizer card artwork (A6 with 3 mm bleed at 300 dpi) and its fixed info plate. */
+export const CARD_ARTWORK = {
+  maxBytes: 5 * 1024 * 1024,
+  qrMinMm: 32,
+  qrMaxMm: 40,
+  qrDefaultMm: 37,
+  freeLineMax: 40,
+  /** Ink text on the accent plate style. */
+  ink: "18181B",
+  formats: ["jpg", "png", "webp"],
+  mimeTypes: ["image/jpeg", "image/png", "image/webp"],
+  /** Submissions admins see per page, and the brief note limit. */
+  noteMax: 500,
+  pageSize: 30,
+  submissionsPerHour: 10,
+} as const;

@@ -1,8 +1,21 @@
 import { z } from "zod";
 
-import { cardDesignSchema, type CardDesign } from "@/lib/cards/design";
+import {
+  artworkPlateSchema,
+  cardDesignSchema,
+  customDesignSchema,
+  type CardDesign,
+} from "@/lib/cards/design";
 
-export { cardDesignSchema, cardFieldPositions, type CardDesign } from "@/lib/cards/design";
+export {
+  artworkPlateSchema,
+  cardDesignSchema,
+  cardFieldPositions,
+  customDesignSchema,
+  type ArtworkPlateDesign,
+  type CardDesign,
+  type CustomDesign,
+} from "@/lib/cards/design";
 
 const legacyConfigSchema = z.strictObject({
   layout: z.literal("standard"),
@@ -10,7 +23,11 @@ const legacyConfigSchema = z.strictObject({
   logoSlots: z.object({ platform: z.boolean(), organizer: z.boolean() }),
 });
 
-export const cardTemplateConfigSchema = z.union([legacyConfigSchema, cardDesignSchema]);
+export const cardTemplateConfigSchema = z.union([
+  legacyConfigSchema,
+  cardDesignSchema,
+  artworkPlateSchema,
+]);
 export type CardTemplateConfig = z.infer<typeof cardTemplateConfigSchema>;
 
 /** The default design for a new custom draft or for editing the original standard card. */
@@ -62,8 +79,8 @@ export function resolveCardTemplate(
     custom.sameOrganizer &&
     custom.status === "approved"
   ) {
-    const parsed = cardDesignSchema.safeParse(custom.config);
-    if (parsed.success && parsed.data.kind === "custom") return parsed.data;
+    const parsed = customDesignSchema.safeParse(custom.config);
+    if (parsed.success) return parsed.data;
   }
 
   const parsed = cardDesignSchema.safeParse(standard);

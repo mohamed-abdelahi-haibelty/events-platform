@@ -107,3 +107,40 @@ test("resolves the assigned and approved template only for an active option and 
   expect(resolveCardTemplate(editedStandard, null)).toEqual(editedStandard);
   expect(resolveCardTemplate(design, null)).toEqual(STANDARD_CARD_TEMPLATE.config);
 });
+
+const plate = {
+  version: 2,
+  layout: "artwork_plate",
+  kind: "custom",
+  showAgencyLogo: false,
+  orientation: "portrait",
+  artworkPublicId: "dev/card_artwork/example",
+  plate: { style: "white" },
+  fields: { dateTime: true, freeLine: "Bring your ID" },
+  qrSizeMm: 37,
+} as const;
+
+test("config v2 accepts the artwork plate and keeps v1 parsing", () => {
+  expect(cardTemplateConfigSchema.parse(plate)).toEqual(plate);
+  expect(cardTemplateConfigSchema.parse(design)).toEqual(design);
+  expect(
+    cardTemplateConfigSchema.parse({ ...plate, plate: { style: "accent", accent: "C8F169" } }),
+  ).toMatchObject({ plate: { style: "accent" } });
+});
+
+test.each([
+  ["accent plate under 4.5:1 with ink", { plate: { style: "accent", accent: "0f766e" } }],
+  ["accent style without a colour", { plate: { style: "accent" } }],
+  ["a colour on a non-accent style", { plate: { style: "white", accent: "C8F169" } }],
+  ["a QR under 32 mm", { qrSizeMm: 31 }],
+  ["a QR over 40 mm", { qrSizeMm: 41 }],
+  ["the agency logo", { showAgencyLogo: true }],
+  ["a free line over 40 characters", { fields: { dateTime: true, freeLine: "x".repeat(41) } }],
+  ["artwork of another kind", { artworkPublicId: "dev/event_cover/example" }],
+])("config v2 rejects %s", (_name, overrides) => {
+  expect(cardTemplateConfigSchema.safeParse({ ...plate, ...overrides }).success).toBe(false);
+});
+
+test("an approved v2 template resolves for its event", () => {
+  expect(resolveCardTemplate(null, { ...eligible, config: plate })).toEqual(plate);
+});

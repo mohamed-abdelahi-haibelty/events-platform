@@ -92,7 +92,7 @@ export function canExplicitlyCache(pathname: string) {
 
 /** Only fixed public card variants can be prefetched from a saved card document. */
 const CARD_IMAGE =
-  /https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/image\/upload\/t_(?:(?:cover_card|cover_page|cover_wide)\/f_auto\/(?:prod|preview|dev)\/card_artwork|(?:logo_small|logo_card)\/f_auto\/(?:prod|preview|dev)\/organizer_logo)\/[A-Za-z0-9_-]{1,100}(?=[" ,])/g;
+  /https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/image\/upload\/t_(?:(?:cover_card|cover_page|cover_wide|card_art_screen)\/f_auto\/(?:prod|preview|dev)\/card_artwork|(?:logo_small|logo_card)\/f_auto\/(?:prod|preview|dev)\/organizer_logo)\/[A-Za-z0-9_-]{1,100}(?=[" ,])/g;
 
 export function cardImageUrls(html: string) {
   return [...new Set(html.match(CARD_IMAGE) ?? [])].slice(0, 5);

@@ -148,7 +148,10 @@ describe("RegistrationCard", () => {
   test("the organizer slot follows the template, and added events show their organizer name", () => {
     renderCard({
       ...base,
-      template: { ...base.template, logoSlots: { platform: true, organizer: false } },
+      template: {
+        ...STANDARD_CARD_TEMPLATE.config,
+        logoSlots: { platform: true, organizer: false },
+      },
     });
     expect(screen.queryByText("Comedy Pod")).toBeNull();
   });
@@ -170,5 +173,73 @@ describe("RegistrationCard", () => {
     expect(screen.getByTestId("card-reference")).toHaveAttribute("dir", "ltr");
     // Western digits in Arabic.
     expect(screen.getByText("21:00")).toBeInTheDocument();
+  });
+
+  describe("artwork plate (organizer artwork)", () => {
+    const plate = {
+      version: 2,
+      layout: "artwork_plate",
+      kind: "custom",
+      showAgencyLogo: false,
+      orientation: "portrait",
+      artworkPublicId: "dev/card_artwork/example",
+      plate: { style: "white" },
+      fields: { dateTime: true, freeLine: "Tenue correcte" },
+      qrSizeMm: 37,
+    } as const;
+    const artCard = { ...base, template: plate };
+
+    test.each(["fr", "ar"] as const)(
+      "%s: artwork, fixed plate with QR, name and reference, never the HEC logo",
+      (locale) => {
+        renderCard(artCard, locale);
+        const card = screen.getByTestId("registration-card");
+        expect(card).toHaveAttribute("data-layout", "artwork_plate");
+        expect(card).toHaveAttribute("dir", "ltr");
+        expect(within(card).queryByText("HEC Événements")).toBeNull();
+        const plateBox = screen.getByTestId("card-plate");
+        expect(plateBox).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+        // Same physical place in every language.
+        expect(plateBox.style.left).toBe("5em");
+        expect(plateBox.style.top).toBe("96em");
+        expect(within(plateBox).getByTestId("card-qr")).toHaveAttribute("dir", "ltr");
+        expect(within(plateBox).getByText("Sara")).toBeInTheDocument();
+        expect(within(plateBox).getByText("Tenue correcte")).toBeInTheDocument();
+        expect(within(plateBox).getByTestId("card-reference")).toHaveTextContent("3E4F-5A6B");
+        expect(card.style.getPropertyValue("--ap-qr")).toBe("37em");
+      },
+    );
+
+    test("landscape puts the plate on the right; date can be hidden", () => {
+      renderCard({
+        ...artCard,
+        template: { ...plate, orientation: "landscape", fields: { dateTime: false } },
+      });
+      const plateBox = screen.getByTestId("card-plate");
+      expect(plateBox.style.left).toBe("96em");
+      expect(plateBox.style.top).toBe("5em");
+      expect(screen.queryByText("21:00")).toBeNull();
+    });
+
+    test.each([
+      ["no_qr", null, "card-reference"],
+      ["cancelled", null, null],
+      ["past", null, null],
+      ["checked_in", TOKEN, "card-qr"],
+    ] as const)("state %s renders inside the plate", (state, qrToken, testId) => {
+      renderCard({
+        ...artCard,
+        state,
+        qrToken,
+      });
+      const card = screen.getByTestId("registration-card");
+      expect(card).toHaveAttribute("data-state", state);
+      if (testId)
+        expect(
+          within(screen.getByTestId("card-plate")).getAllByTestId(testId).length,
+        ).toBeGreaterThan(0);
+      if (state !== "checked_in") expect(screen.queryByTestId("card-qr")).toBeNull();
+      expect(within(card).queryByText("HEC Événements")).toBeNull();
+    });
   });
 });

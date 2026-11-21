@@ -421,6 +421,35 @@ describe("registration emails", () => {
     },
   );
 
+  test.each(["fr", "ar"] as const)(
+    "the artwork card in %s email: linked artwork, plate table with QR, no agency logo",
+    async (locale) => {
+      const payload = card(locale, {
+        design: {
+          version: 2,
+          layout: "artwork_plate",
+          kind: "custom",
+          showAgencyLogo: false,
+          orientation: "portrait",
+          artworkPublicId: "dev/card_artwork/example",
+          plate: { style: "accent", accent: "C8F169" },
+          fields: { dateTime: true, freeLine: "Tenue correcte" },
+          qrSizeMm: 37,
+        },
+      });
+      const { html } = await renderEmail("registration-card", payload, locale);
+      const design = html.slice(html.indexOf('data-card-design="artwork_plate"'));
+      expect(design).toContain("t_card_art_screen/f_auto/dev/card_artwork/example");
+      expect(design).toContain(`src="${payload.qrImageUrl}"`);
+      expect(design).toContain("Tenue correcte");
+      expect(design).toContain(payload.firstName);
+      expect(design).toContain("C8F169");
+      expect(html.slice(0, html.indexOf("t_card_art_screen"))).toContain(
+        `href="${payload.cardUrl}"`,
+      );
+    },
+  );
+
   test("the cancel link leads to the signed-in cancel page; older cards to the card", async () => {
     const cancelUrl = "http://localhost:3000/fr/inscriptions/annuler/AbCdEfGhIjKlMnOpQrStUv";
     const email = await renderEmail("registration-card", card("fr", { cancelUrl }), "fr");

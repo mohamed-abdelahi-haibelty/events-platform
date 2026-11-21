@@ -4,7 +4,12 @@ import { cn } from "@/lib/utils";
 import { deliveryUrl, imageSource } from "@/lib/cloudinary/url";
 import type { VariantFamily } from "@/lib/cloudinary/variants";
 
-const ASPECT = { cover: "aspect-video", logo: "aspect-square", artwork: "aspect-video" } as const;
+const ASPECT = {
+  cover: "aspect-video",
+  logo: "aspect-square",
+  artwork: "aspect-video",
+  plate: "",
+} as const;
 
 type Props = {
   family: VariantFamily;
