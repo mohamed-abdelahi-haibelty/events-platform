@@ -24,13 +24,9 @@ export default async function ScanEventPage({
   params,
   searchParams,
 }: PageProps<"/[locale]/scan/[eventId]">) {
-  const [{ eventId }, query, locale, t, actions] = await Promise.all([
-    params,
-    searchParams,
-    getLocale(),
-    getTranslations("scanner"),
-    getTranslations("actions"),
-  ]);
+  const [{ eventId }, query, locale] = await Promise.all([params, searchParams, getLocale()]);
+  const t = await getTranslations("scanner");
+  const actions = await getTranslations("actions");
   if (!z.uuid().safeParse(eventId).success) notFound();
   const parsedDay = z.uuid().safeParse(query.day);
   const manual =

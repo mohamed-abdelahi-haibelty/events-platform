@@ -24,12 +24,13 @@ export default async function ScanAgentsPage({
   params,
   searchParams,
 }: PageProps<"/[locale]/organizer/events/[id]/scan-agents">) {
-  const [{ id }, { before }, locale, t] = await Promise.all([
+  const [{ id }, { before }, locale] = await Promise.all([
     params,
     searchParams,
     getLocale() as Promise<Locale>,
-    getTranslations("scanner"),
   ]);
+  const t = await getTranslations("scanner");
+  const statusLabels = { invited: t("invited"), active: t("active"), revoked: t("revoked") };
   if (!z.uuid().safeParse(id).success) notFound();
   const cursor = z.uuid().safeParse(before);
   const view = await getScanAgents(id, cursor.data, locale);
@@ -74,7 +75,7 @@ export default async function ScanAgentsPage({
                 <Card className="gap-2 px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <bdi className="min-w-0 break-all">{email}</bdi>
-                    <StatusBadge status={badges[status]} label={t(status)} />
+                    <StatusBadge status={badges[status]} label={statusLabels[status]} />
                   </div>
                   {status !== "revoked" && (
                     <RevokeAgentForm eventId={id} staffId={staffId} label={t("revoke")} />

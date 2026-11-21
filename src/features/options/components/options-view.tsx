@@ -34,7 +34,8 @@ const PLAN_ROWS = [
  * option is quoted by the agency, and payment happens outside the platform.
  */
 export async function OptionsView({ view, locale }: { view: EventOptions; locale: Locale }) {
-  const [t, scan] = await Promise.all([getTranslations("options"), getTranslations("scanner")]);
+  const t = await getTranslations("options");
+  const scan = await getTranslations("scanner");
   const labels = await getOptionLabels(locale);
   const { event } = view;
   const active = view.options.filter(({ option }) => hasOption(event, option));

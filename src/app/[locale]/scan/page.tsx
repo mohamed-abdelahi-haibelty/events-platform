@@ -15,12 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ScanPage() {
-  const [locale, t, scan, actions] = await Promise.all([
-    getLocale(),
-    getTranslations("navigation"),
-    getTranslations("scanner"),
-    getTranslations("actions"),
-  ]);
+  const locale = await getLocale();
+  const t = await getTranslations("navigation");
+  const scan = await getTranslations("scanner");
+  const actions = await getTranslations("actions");
   const events = await listScanEvents(locale);
   return (
     <div className="flex flex-col gap-4">
