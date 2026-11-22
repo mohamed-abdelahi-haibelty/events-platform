@@ -112,7 +112,11 @@ test("a participant cannot open the console or a private document", async ({ pag
 
 test("the console works at desktop width in French", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await authenticate(page, "admin", "fr");
+  const adminEmail = await authenticate(page, "admin", "fr");
+  // This check owns a pending row regardless of the parallel approval journey.
+  await seedOrganizer(adminEmail, "pending", {
+    name: `Collectif bureau ${randomUUID().slice(0, 8)}`,
+  });
   await page.goto("/fr/admin/organizers");
   await expect(page.getByRole("table")).toBeVisible();
   await expectNoAccessibilityViolations(page);
