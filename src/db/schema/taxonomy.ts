@@ -28,6 +28,8 @@ function taxonomyTable<TName extends string>(name: TName) {
       nameAr: text("name_ar").notNull(),
       nameEn: text("name_en").notNull(),
       isActive: boolean("is_active").notNull().default(true),
+      wasUsed: boolean("was_used").notNull().default(false),
+      isDeleted: boolean("is_deleted").notNull().default(false),
       position: integer("position").notNull().default(0),
       mergedIntoId: uuid("merged_into_id"),
       createdAt: createdAt(),
