@@ -1039,3 +1039,21 @@ Choices that follow from the platform:
 - The screen variant is 840 px wide. `next.config.ts` image widths gained 840 so the
   loader's "widths equal variant widths" rule holds; covers asked at 840 still get
   `cover_wide`.
+
+## Sponsor inquiries: public form, agency fallback, inbox (2026-11-22)
+
+- Events added by the platform send inquiries to `AGENCY_CONTACT_EMAIL`. The agency
+  address is deployment-specific and not known yet, so it is an environment variable
+  rather than a constant. When it is unset, the first administrator receives them, so
+  an inquiry is never lost. The admin console has no inbox for these events.
+- Limits are 5 a day per sponsor email and 10 a day per client address, since offices
+  share one address. The address check runs before Turnstile. A filled honeypot gets a
+  success answer with nothing stored, so robots learn nothing.
+- The full phone parser runs only in the action. The browser schema accepts any short
+  text, which keeps `libphonenumber` out of the public page's JavaScript.
+- Reply-to is a template output (`replyTo`) instead of an outbox column, so no email
+  table migration was needed. It is derived from the payload at send time.
+- Opening an inquiry marks it read with a conditional update in the detail read
+  (`new` → `read` only). Every other change is an explicit button.
+- The form page is not indexed: one form per event adds nothing for search. The For
+  sponsors page is indexed and listed in the sitemap.
