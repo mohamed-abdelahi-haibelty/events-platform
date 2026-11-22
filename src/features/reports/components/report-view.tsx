@@ -164,14 +164,7 @@ export async function ReportView({ view, locale }: Props) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a
-              href={exportHref}
-              download
-              className={buttonVariants({
-                variant: "secondary",
-                className: "bg-primary text-primary-foreground",
-              })}
-            >
+            <a href={exportHref} download className={buttonVariants({ size: "md" })}>
               <FileSpreadsheetIcon aria-hidden />
               {t("exportExcel")}
             </a>
@@ -380,7 +373,12 @@ export async function ReportView({ view, locale }: Props) {
                 </table>
               </Card>
             ) : null}
-            <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-2.5",
+                report.attendance.hourly.length > 1 && "lg:grid-cols-2",
+              )}
+            >
               {report.attendance.hourly.map((day, index) => (
                 <Card key={day.dayId} className="rp-block gap-3 p-4">
                   <h3 className="font-display text-h3">

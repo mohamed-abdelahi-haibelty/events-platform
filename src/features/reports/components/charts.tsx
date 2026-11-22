@@ -19,12 +19,17 @@ type ChartProps = {
 
 const HEIGHT = 40;
 
-function Axis({ points }: { points: readonly ChartPoint[] }) {
+/** First and last labels; `inset` (percent of the width) lines them up with centred columns. */
+function Axis({ points, inset = 0 }: { points: readonly ChartPoint[]; inset?: number }) {
   const first = points[0];
   const last = points.at(-1);
   if (!first || !last) return null;
   return (
-    <div dir="ltr" className="flex justify-between text-xs text-muted-foreground tabular-nums">
+    <div
+      dir="ltr"
+      className="flex justify-between text-xs text-muted-foreground tabular-nums"
+      style={{ paddingInline: `${inset}%` }}
+    >
       <span>{first.label}</span>
       {points.length > 1 ? <span>{last.label}</span> : null}
     </div>
@@ -82,7 +87,7 @@ function Frame({
         aria-label={description}
         viewBox={`0 0 100 ${HEIGHT}`}
         preserveAspectRatio="none"
-        className="h-36 w-full overflow-visible"
+        className="h-36 min-w-0 flex-1 overflow-visible"
       >
         <line
           x1="0"
@@ -98,9 +103,10 @@ function Frame({
   );
 }
 
-/** A line over days (registrations over time). */
+/** A line over days (registrations over time); a single day is drawn as one column. */
 export function LineChart(props: ChartProps) {
   const { points, description, formatValue } = props;
+  if (points.length < 2) return <ColumnChart {...props} />;
   const max = Math.max(1, ...points.map((point) => point.value));
   const step = points.length > 1 ? 100 / (points.length - 1) : 0;
   const coordinates = points.map((point, index) => {
@@ -136,7 +142,9 @@ export function LineChart(props: ChartProps) {
 export function ColumnChart(props: ChartProps) {
   const { points, description, formatValue } = props;
   const max = Math.max(1, ...points.map((point) => point.value));
-  const width = 100 / Math.max(points.length, 1);
+  // At least 12 slots, so a few columns stay narrow; the group is centred.
+  const width = 100 / Math.max(points.length, 12);
+  const offset = (100 - width * points.length) / 2;
   return (
     <figure className="flex flex-col gap-2">
       <Frame description={description} max={max} formatValue={formatValue}>
@@ -145,7 +153,7 @@ export function ColumnChart(props: ChartProps) {
           return (
             <rect
               key={point.key}
-              x={index * width + width * 0.15}
+              x={offset + index * width + width * 0.15}
               y={HEIGHT - height}
               width={width * 0.7}
               height={height}
@@ -155,7 +163,7 @@ export function ColumnChart(props: ChartProps) {
         })}
       </Frame>
       <div className="ps-10">
-        <Axis points={points} />
+        <Axis points={points} inset={offset} />
       </div>
       <DataTable {...props} />
     </figure>

@@ -1,5 +1,24 @@
 # Decisions
 
+## Participation reports: SQL grouping, server SVG, browser PDF (2026-11-22)
+
+- Postgres does all grouping and returns bounded groups; pure functions only shape and
+  label them. No request loads registrations into memory.
+- The aggregates are cached per event for 60 seconds under `report:<eventId>` and
+  expired at most once a minute by a shared `rate_limits` slot, called from the
+  registration and check-in writes. The cache holds counts only and sits behind
+  authorization; the paid flag is read per request, and a free event's attendance is
+  never queried.
+- Charts are SVG rendered on the server with a data table, instead of a charting
+  library: zero client JavaScript for charts and nothing to lazy-load.
+- "Registrations per day" counts confirmed registrations, so the line adds up to the
+  headline total. The rate denominator is confirmed registrations.
+- The Excel workbook reuses the in-house writer (now multi-sheet with numeric and
+  percentage cells). The PDF is the browser's print of an A4 print stylesheet, which
+  renders Arabic at no server cost. Both write `report.exported` before the export.
+- The report-ready email is a daily step with two catch-up days and one dedupe key
+  per event.
+
 ## Custom card review and delivery (2026-11-21)
 
 - Approved custom designs are immutable and scoped to their organizer. An event uses
