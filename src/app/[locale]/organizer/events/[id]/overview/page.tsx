@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { EventOverview } from "@/features/registrations/components/registrants/event-overview";
 import { getEventOverview } from "@/features/registrations/registrants";
+import { getInquirySummary } from "@/features/sponsors/queries";
 import type { Locale } from "@/lib/config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +20,10 @@ export default async function EventOverviewPage({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const locale = (await getLocale()) as Locale;
-  const overview = await getEventOverview(id, locale);
+  const [overview, sponsorInquiries] = await Promise.all([
+    getEventOverview(id, locale),
+    getInquirySummary(id),
+  ]);
   if (!overview) notFound();
-  return <EventOverview overview={overview} locale={locale} />;
+  return <EventOverview overview={overview} locale={locale} sponsorInquiries={sponsorInquiries} />;
 }

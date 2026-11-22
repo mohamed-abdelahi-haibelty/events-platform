@@ -21,6 +21,7 @@ root [README](../README.md) to get the app running, then read these in order.
 | [QR scanning](scanning.md)          | Agent grants, offline camera and search, queue sync and duplicate reporting     |
 | [Paid options](options.md)          | Quotes, offline payment, activation, `hasOption`, invoices, history             |
 | [Participation reports](reports.md) | Aggregates, gating, caching, charts, Excel and PDF exports, report-ready email  |
+| [Sponsor inquiries](sponsors.md)    | Public form, abuse protection, reply-to email, organizer inbox, retention       |
 | [Search and discovery](seo.md)      | Metadata, structured data, landing pages, sitemaps and preview budgets          |
 | [Media](media.md)                   | Cloudinary uploads, variants, loader, private documents, cleanup, credits       |
 | [Installable app](pwa.md)           | Manifest, service worker caching, offline page, updates, offline hooks          |

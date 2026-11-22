@@ -404,6 +404,28 @@ export const CLAIMS = {
   submissionsPerHour: 10,
 } as const;
 
+/**
+ * Sponsor inquiries: a visitor writes to the organizer of an event seeking sponsors.
+ * Public form, so every limit is checked on the server too.
+ */
+export const SPONSOR_INQUIRIES = {
+  nameMaxLength: 120,
+  companyMaxLength: 160,
+  emailMaxLength: 254,
+  messageMinLength: 20,
+  messageMaxLength: 2000,
+  /** Inquiries accepted per sponsor email address per day. */
+  perEmailPerDay: 5,
+  /** Inquiries accepted per client address per day (offices share one address). */
+  perIpPerDay: 10,
+  /** Inquiries of an event are deleted this many months after it ends. */
+  retentionMonths: 12,
+  /** Rows deleted per cron statement (bounded work). */
+  purgeBatchSize: 500,
+  /** Inquiries per page of an event's inbox (keyset pagination). */
+  pageSize: 30,
+} as const;
+
 /** Administrator console. */
 export const ADMIN = {
   /** Rows per page of an admin queue (keyset pagination). */

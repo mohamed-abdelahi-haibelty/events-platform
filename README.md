@@ -151,6 +151,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > report exports to an audited Excel workbook and to a print version saved as PDF, and
 > the organizer is emailed the day after the event ends. See
 > [participation reports](docs/reports.md).
+>
+> Sponsor contact is built. A visitor with no account filters the events seeking
+> sponsors and writes to the organizer through a protected form. The organizer gets the
+> inquiry by email (reply-to the sponsor) and in an event inbox. Participant data is
+> never involved. See [sponsor inquiries](docs/sponsors.md).
 
 ## Documentation
 
@@ -161,7 +166,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
 [event foundation](docs/events.md), [search and discovery](docs/seo.md), [media](docs/media.md),
-[installable app and offline](docs/pwa.md), [notifications](docs/notifications.md), [participation reports](docs/reports.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[installable app and offline](docs/pwa.md), [notifications](docs/notifications.md), [participation reports](docs/reports.md), [sponsor inquiries](docs/sponsors.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
@@ -238,6 +243,7 @@ missing or malformed variables (names only, values are never printed).
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                | authentication         | Signing secret and trusted origin; preview uses `VERCEL_URL`                  |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`               | hosted authentication  | Bot protection; real keys required in production                              |
 | `INITIAL_ADMIN_EMAIL`                                                  | administrator seed     | Existing verified account to promote                                          |
+| `AGENCY_CONTACT_EMAIL`                                                 | sponsor inquiries      | Optional; receives inquiries for events added by the platform                 |
 | `E2E_TEST_MODE`                                                        | isolated browser tests | `1` enables the mailbox; forbidden in production                              |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | media                  | Server credentials (signing, verification, cleanup, scripts, browser tests)   |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`                                    | media (build time)     | Cloud name used in image URLs                                                 |

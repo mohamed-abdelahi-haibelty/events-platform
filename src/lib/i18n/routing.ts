@@ -45,6 +45,11 @@ export const routing = defineRouting({
       en: "/events/this-month",
     },
     "/events/[slug]": { fr: "/evenements/[slug]", ar: "/events/[slug]", en: "/events/[slug]" },
+    "/events/[slug]/sponsor": {
+      fr: "/evenements/[slug]/sponsoriser",
+      ar: "/events/[slug]/sponsor",
+      en: "/events/[slug]/sponsor",
+    },
     "/events/[slug]/register": {
       fr: "/evenements/[slug]/inscription",
       ar: "/events/[slug]/register",
@@ -58,6 +63,7 @@ export const routing = defineRouting({
     "/about": { fr: "/a-propos", ar: "/about", en: "/about" },
     "/offline": { fr: "/hors-connexion", ar: "/offline", en: "/offline" },
     "/contact": "/contact",
+    "/sponsors": "/sponsors",
     "/privacy": { fr: "/confidentialite", ar: "/privacy", en: "/privacy" },
     "/reminders/off/[status]": {
       fr: "/rappels/desactivation/[status]",
@@ -112,6 +118,8 @@ export const routing = defineRouting({
     "/organizer/events/[id]/overview": "/organizer/events/[id]/overview",
     "/organizer/events/[id]/registrants": "/organizer/events/[id]/registrants",
     "/organizer/events/[id]/report": "/organizer/events/[id]/report",
+    "/organizer/events/[id]/sponsors": "/organizer/events/[id]/sponsors",
+    "/organizer/events/[id]/sponsors/[inquiryId]": "/organizer/events/[id]/sponsors/[inquiryId]",
     "/organizer/events/[id]/check-in": "/organizer/events/[id]/check-in",
     "/organizer/events/[id]/options": "/organizer/events/[id]/options",
     "/organizer/events/[id]/card": "/organizer/events/[id]/card",

@@ -5,7 +5,7 @@ const responseSchema = z.object({
   hostname: z.string().optional(),
   action: z.string().optional(),
 });
-export type TurnstileAction = "sign-in" | "organizer-application";
+export type TurnstileAction = "sign-in" | "organizer-application" | "sponsor-inquiry";
 export const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
 export const TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA";
 

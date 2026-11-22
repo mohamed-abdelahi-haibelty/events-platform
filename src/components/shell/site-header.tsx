@@ -62,7 +62,7 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
             </Link>
             <nav aria-label={t("informationLabel")}>
               <ul>
-                {(["about", "contact", "privacy", "terms"] as const).map((page) => (
+                {(["about", "sponsors", "contact", "privacy", "terms"] as const).map((page) => (
                   <li key={page}>
                     <Link
                       href={`/${page}`}

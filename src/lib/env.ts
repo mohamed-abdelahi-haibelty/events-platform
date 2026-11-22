@@ -64,6 +64,8 @@ export const serverEnvSchema = z
     BETTER_AUTH_SECRET: optional(z.string().min(32, "must be at least 32 characters")),
     BETTER_AUTH_URL: optional(httpsOrLocalUrl),
     INITIAL_ADMIN_EMAIL: optional(z.email().max(254)),
+    /** Receives sponsor inquiries for events added by the platform (no organizer). */
+    AGENCY_CONTACT_EMAIL: optional(z.email().max(254)),
 
     RESEND_API_KEY: optional(z.string().startsWith("re_", "must start with re_")),
     EMAIL_FROM: optional(z.string().min(3)),

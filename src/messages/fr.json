@@ -48,7 +48,8 @@
     "myEvents": "Mes événements",
     "adminEvents": "Événements ajoutés",
     "adminTemplates": "Modèles de carte",
-    "adminOptions": "Options et factures"
+    "adminOptions": "Options et factures",
+    "sponsors": "Pour les sponsors"
   },
   "actions": {
     "continue": "Continuer",
@@ -130,7 +131,8 @@
     "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche.",
     "QUESTION_CHANGE_REFUSED": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des questions facultatives ou des choix, et archiver une question, mais pas supprimer ni changer ce qui a déjà reçu des réponses.",
     "EXPORT_TOO_LARGE": "Cet export est trop volumineux : affinez les filtres.",
-    "QUOTE_EXPIRED": "Ce devis a expiré. L'agence peut vous en envoyer un nouveau."
+    "QUOTE_EXPIRED": "Ce devis a expiré. L'agence peut vous en envoyer un nouveau.",
+    "SPONSOR_INQUIRY_UNAVAILABLE": "Cet événement ne reçoit pas de demandes de sponsoring pour le moment."
   },
   "pages": {
     "about": {
@@ -522,6 +524,26 @@
       "present": "{count, plural, one {{count, number, integer} présent} other {{count, number, integer} présents}} ({rate, number, percent})",
       "action": "Voir le rapport",
       "reason": "Vous recevez cet e-mail car vous organisez « {title} » sur {appName}."
+    },
+    "sponsorInquiry": {
+      "label": "Demande de sponsoring",
+      "preview": "{company} souhaite sponsoriser {title}.",
+      "reason": "Vous recevez cet e-mail car {title} indique chercher des sponsors.",
+      "subject": "Demande de sponsoring : {title}",
+      "title": "Un sponsor vous écrit",
+      "intro": "{name} ({company}) vous écrit au sujet de {title}.",
+      "from": "{name} · {company}",
+      "reply": "Répondez simplement à cet e-mail : votre réponse ira directement au sponsor.",
+      "action": "Voir la demande"
+    },
+    "sponsorInquiryReceived": {
+      "label": "Message transmis",
+      "preview": "Votre message pour {title} a été transmis à l’organisateur.",
+      "reason": "Vous avez écrit à l’organisateur de {title} sur {appName}.",
+      "subject": "Votre message pour {title} a été transmis",
+      "title": "Message transmis",
+      "intro": "Votre message a bien été transmis à l’organisateur de {title}.",
+      "next": "L’organisateur vous répondra directement par e-mail. Si vous n’avez pas envoyé ce message, ignorez cet e-mail."
     }
   },
   "auth": {
@@ -664,7 +686,8 @@
       "full": "Complet",
       "closed": "Inscriptions closes",
       "external": "Inscription externe"
-    }
+    },
+    "sponsorContact": "Devenir sponsor"
   },
   "home": {
     "title": "{count, plural, =0 {Les événements près de vous} one {# événement à venir près de vous} other {# événements à venir près de vous}}",
@@ -2107,7 +2130,10 @@
       "checkInHint": "Validation manuelle et inscriptions sur place",
       "optionsHint": "QR code, carte personnalisée, devis",
       "report": "Rapport",
-      "reportHint": "Inscriptions, réponses, présence ; Excel ou PDF"
+      "reportHint": "Inscriptions, réponses, présence ; Excel ou PDF",
+      "sponsors": "Demandes de sponsoring",
+      "sponsorsHint": "Messages des sponsors intéressés",
+      "sponsorsNew": "{count, plural, one {# nouvelle} other {# nouvelles}}"
     }
   },
   "checkIn": {
@@ -2574,6 +2600,70 @@
       "generatedAt": "Rapport du",
       "metric": "Indicateur",
       "value": "Valeur"
+    }
+  },
+  "sponsors": {
+    "form": {
+      "metaTitle": "Devenir sponsor : {title}",
+      "eyebrow": "Cherche des sponsors",
+      "title": "Devenir sponsor",
+      "intro": "Votre message est envoyé directement à l’organisateur. Aucune donnée de participant n’est partagée avec les sponsors.",
+      "contactName": "Contact sponsoring : {name}",
+      "name": "Nom",
+      "company": "Entreprise ou organisation",
+      "email": "E-mail",
+      "phone": "Téléphone (facultatif)",
+      "message": "Message",
+      "messageHint": "Entre 20 et 2 000 caractères, en texte simple.",
+      "honeypot": "Laissez ce champ vide",
+      "consent": "Vos coordonnées seront transmises à l’organisateur de cet événement.",
+      "submit": "Envoyer à l’organisateur",
+      "successTitle": "Message envoyé",
+      "successBody": "L’organisateur a reçu votre message et vous répondra directement par e-mail. Un accusé de réception vous a été envoyé.",
+      "backToEvent": "Retour à l’événement",
+      "unavailable": "Cet événement ne cherche pas de sponsors pour le moment."
+    },
+    "landing": {
+      "metaTitle": "Sponsoriser un événement",
+      "metaDescription": "Trouvez les événements qui cherchent des sponsors et écrivez à leur organisateur, sans créer de compte.",
+      "title": "Pour les sponsors",
+      "intro": "Associez votre marque à des événements près de chez vous. Trouvez ceux qui cherchent des sponsors et écrivez directement à leur organisateur.",
+      "stepsTitle": "Comment ça marche",
+      "step1Title": "Trouvez un événement",
+      "step1Body": "Le calendrier filtre les événements qui cherchent des sponsors.",
+      "step2Title": "Écrivez à l’organisateur",
+      "step2Body": "Un formulaire court, sans compte : votre message part directement à l’organisateur.",
+      "step3Title": "Échangez en direct",
+      "step3Body": "L’organisateur vous répond par e-mail pour convenir des contreparties.",
+      "privacyTitle": "Données des participants",
+      "privacyBody": "Aucune donnée de participant n’est transmise aux sponsors, à aucun moment.",
+      "cta": "Voir les événements qui cherchent des sponsors"
+    },
+    "inbox": {
+      "metaTitle": "Demandes de sponsoring",
+      "title": "Demandes de sponsoring",
+      "back": "Retour à l’événement",
+      "empty": "Aucune demande de sponsoring pour l’instant.",
+      "notSeeking": "Cet événement n’indique pas chercher des sponsors. Activez-le dans l’éditeur (étape Médias et sponsors) pour recevoir des demandes.",
+      "privacy": "Seules les informations saisies par les sponsors sont affichées ici.",
+      "receivedOn": "Reçue le {date}",
+      "loadMore": "Afficher plus",
+      "status": {
+        "new": "Nouvelle",
+        "read": "Lue",
+        "replied": "Répondue",
+        "archived": "Archivée"
+      },
+      "detail": {
+        "metaTitle": "Demande de sponsoring",
+        "back": "Toutes les demandes",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "message": "Message",
+        "reply": "Répondre par e-mail",
+        "replySubject": "Votre demande de sponsoring : {title}",
+        "markAs": "Classer comme"
+      }
     }
   }
 }

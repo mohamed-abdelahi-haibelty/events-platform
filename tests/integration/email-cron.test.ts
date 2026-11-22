@@ -91,6 +91,7 @@ describe("daily cron route", () => {
         { step: "reminders", ok: true, events: 0, enqueued: 0 },
         { step: "day-notifications", ok: true, events: 0, created: 0 },
         { step: "report-ready", ok: true, events: 0, enqueued: 0 },
+        { step: "sponsor-inquiries-retention", ok: true, deleted: 0 },
         { step: "email-outbox", ok: true, sent: 1 },
         // No VAPID keys in this test environment: push stays off, nothing is claimed.
         { step: "push-outbox", ok: true, processed: 0 },

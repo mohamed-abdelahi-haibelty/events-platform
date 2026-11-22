@@ -436,9 +436,8 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
                 {t("sponsors.contactName", { name: event.sponsorContactName })}
               </p>
             ) : null}
-            {/* The sponsor contact form comes with sponsor requests; until then, the agency contact page. */}
             <Link
-              href="/contact"
+              href={{ pathname: "/events/[slug]/sponsor", params: { slug: event.slug } }}
               className={cn(buttonVariants({ variant: "secondary" }), "self-start")}
             >
               {t("sponsors.button")}

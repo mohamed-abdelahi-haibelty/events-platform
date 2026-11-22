@@ -226,6 +226,12 @@ pure functions, cached per event under `report:<eventId>` (expired at most once 
 minute by registration and check-in writes), attendance only with the QR option,
 server-rendered SVG charts, an audited Excel workbook and print/PDF version, and a
 daily report-ready email. See [participation reports](reports.md).
+Sponsor inquiries live in `src/features/sponsors`. A public form needs no account and is
+protected by a honeypot, a per-address limit, Turnstile and a per-email limit. The
+table `sponsor_inquiries` holds sponsor-typed data only, with no link to accounts or
+registrations. The organizer email's reply-to is the sponsor. The event inbox is
+scoped by `requireEventAccess`, and a daily purge runs 12 months after the event.
+See [sponsor inquiries](sponsors.md).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with

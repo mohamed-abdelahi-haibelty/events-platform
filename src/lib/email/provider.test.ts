@@ -70,6 +70,13 @@ describe("Resend transport", () => {
     });
   });
 
+  test("passes a reply-to address when the message has one", async () => {
+    const fetchImpl = respond(200, { id: "provider-id" });
+    await transport(fetchImpl)({ ...message, replyTo: "sponsor@example.test" });
+    const [, init] = fetchImpl.mock.calls[0] ?? [];
+    expect(JSON.parse(String(init?.body))).toMatchObject({ reply_to: "sponsor@example.test" });
+  });
+
   test("outages, rate limits and key problems are retryable", async () => {
     for (const [status, name] of [
       [500, "application_error"],
