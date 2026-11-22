@@ -29,7 +29,7 @@ export function TaxonomyForm({
   labels,
 }: {
   kind: TaxonomyKind;
-  item?: AdminTaxonomyItem;
+  item: AdminTaxonomyItem | undefined;
   labels: Labels;
 }) {
   const router = useRouter();
