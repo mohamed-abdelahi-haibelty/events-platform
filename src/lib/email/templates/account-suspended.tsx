@@ -4,7 +4,6 @@ import { formats } from "../../i18n/formats";
 import { serverEnv } from "../../env";
 import { defineTemplate } from "./define";
 import { EmailLayout } from "./layout";
-import { absoluteUrl } from "./links";
 import { BadNewsContent, EmailAction } from "./patterns";
 
 export const accountSuspendedTemplate = defineTemplate({
@@ -18,13 +17,17 @@ export const accountSuspendedTemplate = defineTemplate({
       reason: t("reason"),
     };
     const contact = serverEnv.AGENCY_CONTACT_EMAIL;
+    const agencyForm =
+      locale === "en"
+        ? "https://www.hamed-events.com/en/contact"
+        : "https://www.hamed-events.com/contact";
     return {
       subject: t("title"),
       ...(contact ? { replyTo: contact } : {}),
       element: (
         <EmailLayout chrome={shared}>
           <BadNewsContent chrome={shared} title={t("title")} intro={shared.preview}>
-            <EmailAction href={contact ? `mailto:${contact}` : absoluteUrl(locale, "/contact")}>
+            <EmailAction href={contact ? `mailto:${contact}` : agencyForm}>
               {t("action")}
             </EmailAction>
           </BadNewsContent>

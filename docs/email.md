@@ -297,4 +297,5 @@ separate checks: enable external-image display before comparing the complete des
 
 The `account-suspended` notice is queued inside the suspension transaction and sent
 in the account's saved language. The configured `AGENCY_CONTACT_EMAIL` supplies the
-contact link and reply address. The localized contact page is the fallback.
+contact link and reply address. The fallback is the agency’s public contact form in
+[French](https://www.hamed-events.com/contact) or [English](https://www.hamed-events.com/en/contact).

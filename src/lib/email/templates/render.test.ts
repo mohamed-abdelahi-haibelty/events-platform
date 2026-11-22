@@ -724,3 +724,20 @@ describe("registration emails", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("account suspension notice", () => {
+  test.each([
+    ["fr", "Votre compte est suspendu", "https://www.hamed-events.com/contact"],
+    ["ar", "تم إيقاف حسابك", "https://www.hamed-events.com/contact"],
+    ["en", "Your account has been suspended", "https://www.hamed-events.com/en/contact"],
+  ] as const)("explains suspension and links to support in %s", async (locale, subject, form) => {
+    const { serverEnv } = await import("../../env");
+    const notice = await renderEmail("account-suspended", {}, locale);
+    expect(notice.subject).toBe(subject);
+    expect(notice.html).toContain(
+      serverEnv.AGENCY_CONTACT_EMAIL ? `mailto:${serverEnv.AGENCY_CONTACT_EMAIL}` : form,
+    );
+    expect(notice.html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
+    expect(notice.replyTo).toBe(serverEnv.AGENCY_CONTACT_EMAIL);
+  });
+});

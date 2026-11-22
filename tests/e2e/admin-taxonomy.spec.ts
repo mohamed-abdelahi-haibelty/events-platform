@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -18,7 +19,7 @@ test("add a trilingual domain to the public filter and merge cities with a perma
   test.setTimeout(110_000);
   await page.setViewportSize({ width: 360, height: 800 });
   await authenticate(page, "admin");
-  const suffix = testInfo.project.name;
+  const suffix = `${testInfo.project.name}-${randomUUID().slice(0, 8)}`;
   const add = async (kind: "domain" | "city", fr: string, ar: string, en: string, slug: string) => {
     await page.goto(`/fr/admin/taxonomy?kind=${kind}&edit=new`);
     await expect(page.getByLabel("Nom en français")).toBeVisible();
@@ -56,7 +57,7 @@ test("add a trilingual domain to the public filter and merge cities with a perma
   const sourceId = await add("city", from, "المدينة الأصلية", "Source city", fromSlug);
   const targetId = await add("city", to, "المدينة المستهدفة", "Target city", toSlug);
   if (!sourceId || !targetId) throw new Error("City fixture is missing");
-  const eventTitle = `Événement fusion ${suffix}`;
+  const eventTitle = `Salon fusion ${suffix}`;
   const event = await seedRegistrationEvent({ title: eventTitle });
   const pool = new Pool({ connectionString: getTestDatabaseUrl(), max: 1 });
   try {
