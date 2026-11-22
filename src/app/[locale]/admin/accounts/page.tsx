@@ -56,7 +56,7 @@ export default async function AccountsPage({
     { key: "status", header: t("status"), cell: status },
   ];
   return (
-    <div className="grid gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <PageHeader title={t("title")} />
       <Card className="gap-3 p-3">
         <LinkPills
@@ -81,12 +81,12 @@ export default async function AccountsPage({
         mobile={{
           title: (row) => <bdi className="wrap-anywhere">{row.name}</bdi>,
           subtitle: (row) => (
-            <div className="grid gap-1">
+            <span className="grid min-w-0 grid-cols-1 gap-1">
               <bdi className="wrap-anywhere">{row.email}</bdi>
-              <div className="flex flex-wrap items-center gap-2">
+              <span className="flex flex-wrap items-center gap-2">
                 {role(row)} {status(row)}
-              </div>
-            </div>
+              </span>
+            </span>
           ),
         }}
         filters={{

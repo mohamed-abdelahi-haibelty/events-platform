@@ -55,7 +55,7 @@ export default async function AdminTaxonomyPage({
   const url = (slug: string) =>
     getPathname({ locale, href: landingPath(kind === "event_type" ? "type" : kind, slug) });
   return (
-    <div className="grid gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <PageHeader title={t("title")} />
       <Card className="gap-3 p-3">
         <LinkPills

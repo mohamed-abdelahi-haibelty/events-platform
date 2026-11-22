@@ -30,8 +30,8 @@ test("account reasons, reactivation, and organizer event-day access are visible 
     await page.goto("/fr/admin/accounts");
     await page.getByRole("searchbox", { name: "Nom, e-mail ou téléphone" }).fill(email);
     await page.getByRole("button", { name: "Rechercher" }).click();
-    const list = new URL(page.url());
     await expect(page.getByRole("link", { name: new RegExp(email) })).toBeVisible();
+    const list = new URL(page.url());
     await checkAdminLayout(page, testInfo, "accounts-list-fr");
     await page.goto(`/ar${list.pathname.slice(3)}${list.search}`);
     await expect(page.getByRole("heading", { level: 1, name: "الحسابات" })).toBeVisible();

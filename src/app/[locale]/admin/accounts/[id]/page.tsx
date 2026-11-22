@@ -65,7 +65,7 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
     done: t("saved"),
   };
   return (
-    <div className="grid gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <Link
         href="/admin/accounts"
         className="inline-flex min-h-11 items-center justify-self-start underline"
