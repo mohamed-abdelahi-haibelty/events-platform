@@ -2080,6 +2080,21 @@
     }
   },
   "push": {
+    "decisions": {
+      "organizerApproved": {
+        "title": "تم اعتماد حساب المنظّم",
+        "body": "يمكنك نشر فعاليتك الأولى."
+      },
+      "organizerRejected": { "title": "تم رفض طلب حساب المنظّم", "body": "راجع القرار في حسابك." },
+      "eventPublished": { "title": "تم نشر فعاليتك", "body": "شارك رابط «{title}»." },
+      "eventReturned": { "title": "فعاليتك تحتاج إلى تعديلات", "body": "افتح محرر «{title}»." },
+      "claimApproved": { "title": "تم قبول مطالبتك بالفعالية", "body": "يمكنك إدارة «{title}»." },
+      "claimRejected": { "title": "تم رفض مطالبتك بالفعالية", "body": "راجع حالة «{title}»." },
+      "optionQuote": { "title": "عرض سعر جديد", "body": "راجع عرض السعر لـ«{title}»." },
+      "optionActivated": { "title": "تم تفعيل خيارك", "body": "راجع خيارات «{title}»." },
+      "cardReview": { "title": "بطاقتك جاهزة للمراجعة", "body": "راجع تصميم بطاقة «{title}»." },
+      "cardApproved": { "title": "تم اعتماد بطاقتك", "body": "اعرض بطاقة «{title}»." }
+    },
     "eventDayTitle": "اليوم: {title}",
     "eventDayBody": "الساعة {time} في {venue}. بطاقتك جاهزة حتى دون إنترنت.",
     "eventDayBodyOnline": "الساعة {time}، عبر الإنترنت. بطاقتك جاهزة حتى دون إنترنت.",

@@ -2080,6 +2080,48 @@
     }
   },
   "push": {
+    "decisions": {
+      "organizerApproved": {
+        "title": "Votre compte est validé",
+        "body": "Publiez votre premier événement."
+      },
+      "organizerRejected": {
+        "title": "Demande organisateur refusée",
+        "body": "Consultez la décision dans votre compte."
+      },
+      "eventPublished": {
+        "title": "Votre événement est en ligne",
+        "body": "Partagez le lien de « {title} »."
+      },
+      "eventReturned": {
+        "title": "Votre événement est à corriger",
+        "body": "Ouvrez l’éditeur de « {title} »."
+      },
+      "claimApproved": {
+        "title": "Votre revendication est acceptée",
+        "body": "Vous pouvez gérer « {title} »."
+      },
+      "claimRejected": {
+        "title": "Votre revendication est refusée",
+        "body": "Consultez le suivi de « {title} »."
+      },
+      "optionQuote": {
+        "title": "Un devis est disponible",
+        "body": "Consultez le devis pour « {title} »."
+      },
+      "optionActivated": {
+        "title": "Votre option est activée",
+        "body": "Consultez les options de « {title} »."
+      },
+      "cardReview": {
+        "title": "Votre carte est à valider",
+        "body": "Consultez le visuel de « {title} »."
+      },
+      "cardApproved": {
+        "title": "Votre carte est validée",
+        "body": "Consultez la carte de « {title} »."
+      }
+    },
     "eventDayTitle": "C’est aujourd’hui : {title}",
     "eventDayBody": "{time} à {venue}. Votre carte est prête, même sans réseau.",
     "eventDayBodyOnline": "{time}, en ligne. Votre carte est prête, même sans réseau.",

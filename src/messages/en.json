@@ -2080,6 +2080,39 @@
     }
   },
   "push": {
+    "decisions": {
+      "organizerApproved": {
+        "title": "Organizer account approved",
+        "body": "Publish your first event."
+      },
+      "organizerRejected": {
+        "title": "Organizer application declined",
+        "body": "Review the decision in your account."
+      },
+      "eventPublished": { "title": "Your event is live", "body": "Share the link to “{title}”." },
+      "eventReturned": {
+        "title": "Your event needs changes",
+        "body": "Open the editor for “{title}”."
+      },
+      "claimApproved": {
+        "title": "Your event claim was approved",
+        "body": "You can manage “{title}”."
+      },
+      "claimRejected": {
+        "title": "Your event claim was declined",
+        "body": "Check the status of “{title}”."
+      },
+      "optionQuote": { "title": "A quote is ready", "body": "Review the quote for “{title}”." },
+      "optionActivated": {
+        "title": "Your option is active",
+        "body": "See the options for “{title}”."
+      },
+      "cardReview": {
+        "title": "Your card is ready to review",
+        "body": "Review the design for “{title}”."
+      },
+      "cardApproved": { "title": "Your card was approved", "body": "View the card for “{title}”." }
+    },
     "eventDayTitle": "Today: {title}",
     "eventDayBody": "{time} at {venue}. Your card is ready, even offline.",
     "eventDayBodyOnline": "{time}, online. Your card is ready, even offline.",

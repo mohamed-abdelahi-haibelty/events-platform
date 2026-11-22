@@ -39,6 +39,7 @@ export const decideOrganizerAction = createSafeAction({
           status: organizers.status,
           name: organizers.name,
           slug: organizers.slug,
+          ownerId: user.id,
           ownerEmail: user.email,
           ownerLocale: user.locale,
         })
@@ -88,6 +89,16 @@ export const decideOrganizerAction = createSafeAction({
           { organizationName: current.name, reason },
           options,
         );
+      if (plan.email) {
+        const { enqueueDecisionNotice } = await import("@/lib/push/decision-notices");
+        await enqueueDecisionNotice(tx, {
+          userId: current.ownerId,
+          locale: options.locale,
+          key: options.dedupeKey,
+          kind: plan.email === "organizer-approved" ? "organizerApproved" : "organizerRejected",
+          organizerId: input.organizerId,
+        });
+      }
       return ok(current.slug);
     });
     if (!decided.ok) return decided;

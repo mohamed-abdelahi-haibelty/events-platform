@@ -109,7 +109,12 @@ async function recordHistory(
 /** The organizer's owner account, with the event title in their language. */
 async function ownerOf(tx: Transaction, eventId: string) {
   const [owner] = await tx
-    .select({ email: user.email, locale: user.locale, contentLocale: events.contentLocale })
+    .select({
+      userId: user.id,
+      email: user.email,
+      locale: user.locale,
+      contentLocale: events.contentLocale,
+    })
     .from(events)
     .innerJoin(organizers, eq(organizers.id, events.organizerId))
     .innerJoin(user, eq(user.id, organizers.ownerUserId))
@@ -126,7 +131,7 @@ async function ownerOf(tx: Transaction, eventId: string) {
     )
     .limit(1);
   if (!title) return null;
-  return { email: owner.email, locale, eventTitle: title.title };
+  return { userId: owner.userId, email: owner.email, locale, eventTitle: title.title };
 }
 
 /**
@@ -239,7 +244,8 @@ export async function sendQuote(
       metadata: { relatedId: request.eventId, from: request.status, to },
     });
     const owner = await ownerOf(tx, request.eventId);
-    if (owner)
+    if (owner) {
+      const key = `option-quote-sent:${request.id}:${input.now.getTime()}`;
       await enqueue(
         tx,
         "option-quote-sent",
@@ -256,9 +262,20 @@ export async function sendQuote(
         {
           locale: owner.locale,
           priority: "notice",
-          dedupeKey: `option-quote-sent:${request.id}:${input.now.getTime()}`,
+          dedupeKey: key,
         },
       );
+      const { enqueueDecisionNotice } = await import("@/lib/push/decision-notices");
+      await enqueueDecisionNotice(tx, {
+        userId: owner.userId,
+        locale: owner.locale,
+        kind: "optionQuote",
+        key,
+        eventId: request.eventId,
+        title: owner.eventTitle,
+        now: input.now,
+      });
+    }
     return { requestId: request.id, status: to, emailed: owner !== null };
   });
 }
@@ -382,14 +399,26 @@ async function activateLocked(
     metadata: { relatedId: request.eventId, from: "paid", to },
   });
   const owner = await ownerOf(tx, request.eventId);
-  if (owner)
+  if (owner) {
+    const key = `option-activated:${request.id}`;
     await enqueue(
       tx,
       "option-activated",
       owner.email,
       { eventId: request.eventId, eventTitle: owner.eventTitle, option: request.option },
-      { locale: owner.locale, priority: "notice", dedupeKey: `option-activated:${request.id}` },
+      { locale: owner.locale, priority: "notice", dedupeKey: key },
     );
+    const { enqueueDecisionNotice } = await import("@/lib/push/decision-notices");
+    await enqueueDecisionNotice(tx, {
+      userId: owner.userId,
+      locale: owner.locale,
+      kind: "optionActivated",
+      key,
+      eventId: request.eventId,
+      title: owner.eventTitle,
+      now,
+    });
+  }
   return owner !== null;
 }
 

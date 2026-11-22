@@ -45,6 +45,7 @@ function owners(tx: Transaction) {
     .select({
       claimId: eventClaims.id,
       organizerId: eventClaims.organizerId,
+      userId: user.id,
       email: user.email,
       locale: user.locale,
     })
@@ -72,6 +73,7 @@ export const decideClaimAction = createSafeAction({
       import("@/lib/email/outbox"),
       import("@/lib/email/kick"),
     ]);
+    const { enqueueDecisionNotice } = await import("@/lib/push/decision-notices");
     const decided = await db.transaction(async (tx) => {
       const [claim] = await tx
         .select({
@@ -129,16 +131,27 @@ export const decideClaimAction = createSafeAction({
         });
         if (recipient) {
           const to = toRecipient(recipient);
+          const title = await titleFor(tx, event.id, event.contentLocale, to.locale);
+          const key = `claim-rejected:${claim.id}`;
           await enqueue(
             tx,
             "claim-rejected",
             to.email,
             {
-              eventTitle: await titleFor(tx, event.id, event.contentLocale, to.locale),
+              eventTitle: title,
               reason: input.reason,
             },
-            { locale: to.locale, priority: "notice", dedupeKey: `claim-rejected:${claim.id}` },
+            { locale: to.locale, priority: "notice", dedupeKey: key },
           );
+          await enqueueDecisionNotice(tx, {
+            userId: recipient.userId,
+            locale: to.locale,
+            kind: "claimRejected",
+            key,
+            title,
+            eventId: event.id,
+            eventSlug: event.slug,
+          });
         }
         return { event, organizerId: null, emailed: !!recipient };
       }
@@ -220,16 +233,26 @@ export const decideClaimAction = createSafeAction({
 
       if (recipient) {
         const to = toRecipient(recipient);
+        const title = await titleFor(tx, event.id, event.contentLocale, to.locale);
+        const key = `claim-approved:${claim.id}`;
         await enqueue(
           tx,
           "claim-approved",
           to.email,
           {
             eventId: event.id,
-            eventTitle: await titleFor(tx, event.id, event.contentLocale, to.locale),
+            eventTitle: title,
           },
-          { locale: to.locale, priority: "notice", dedupeKey: `claim-approved:${claim.id}` },
+          { locale: to.locale, priority: "notice", dedupeKey: key },
         );
+        await enqueueDecisionNotice(tx, {
+          userId: recipient.userId,
+          locale: to.locale,
+          kind: "claimApproved",
+          key,
+          title,
+          eventId: event.id,
+        });
       }
       if (superseded.length) {
         const others = await owners(tx).where(
@@ -238,16 +261,27 @@ export const decideClaimAction = createSafeAction({
         const supersededIds = new Set(superseded.map((row) => row.id));
         for (const row of others.filter((entry) => supersededIds.has(entry.claimId))) {
           const to = toRecipient(row);
+          const title = await titleFor(tx, event.id, event.contentLocale, to.locale);
+          const key = `claim-rejected:${row.claimId}`;
           await enqueue(
             tx,
             "claim-rejected",
             to.email,
             {
-              eventTitle: await titleFor(tx, event.id, event.contentLocale, to.locale),
+              eventTitle: title,
               reason: null,
             },
-            { locale: to.locale, priority: "notice", dedupeKey: `claim-rejected:${row.claimId}` },
+            { locale: to.locale, priority: "notice", dedupeKey: key },
           );
+          await enqueueDecisionNotice(tx, {
+            userId: row.userId,
+            locale: to.locale,
+            kind: "claimRejected",
+            key,
+            title,
+            eventId: event.id,
+            eventSlug: event.slug,
+          });
         }
       }
       return { event, organizerId: claim.organizerId, emailed: true };
