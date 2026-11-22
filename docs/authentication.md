@@ -145,3 +145,11 @@ Authentication emits only `sign_in_started`, `sign_in_code_sent`, and
 `sign_in_completed`, each with locale only. Better Auth diagnostics and Next.js
 Server Function argument logging are disabled. The shared logger redacts credential
 keys, Sentry uses its outbound allowlist, and analytics rejects extra properties.
+
+## Account administration
+
+The administrator console uses the same Better Auth ban and session fields as sign-in.
+Suspension updates the revocation watermark and removes sessions. Reactivation
+clears the ban and keeps old sessions revoked. Role changes take effect on the next
+authorized request. The Better Auth session endpoint also checks current account
+state before returning a cached session. See [administrator console](admin.md).

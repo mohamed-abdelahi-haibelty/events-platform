@@ -41,7 +41,9 @@ for (const capability of organizerCapabilities) {
       for (const isOwner of [true, false])
         test(`${role} ${capability} owner=${isOwner} status=${status}`, () =>
           expect(can(role, capability, { organizer: { isOwner, status } })).toBe(
-            role !== "visitor" && isOwner && status === "approved",
+            role !== "visitor" &&
+              isOwner &&
+              (status === "approved" || (capability === "check_in" && status === "suspended")),
           ));
     }
   }

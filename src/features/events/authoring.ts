@@ -54,6 +54,8 @@ export async function lockEvent(tx: Transaction, eventId: string) {
       timezone: events.timezone,
       startsAt: events.startsAt,
       endsAt: events.endsAt,
+      domainId: events.domainId,
+      eventTypeId: events.eventTypeId,
       cityId: events.cityId,
       venueName: events.venueName,
       venueAddress: events.venueAddress,
@@ -113,12 +115,16 @@ export async function replaceDays(tx: Transaction, eventId: string, days: BuiltD
 const TAXONOMY = { domain: domains, type: eventTypes, city: cities } as const;
 
 /** Throws (rolling back) unless the entry can be chosen today: active and not merged. */
-export async function assertChoosable(
+/** A picker omits inactive options, so a blank selection keeps an assigned inactive entry. */
+export async function eventTaxonomyChoice(
   tx: Transaction,
   list: keyof typeof TAXONOMY,
-  id: string | null,
+  requested: string | null,
+  current: string | null,
 ) {
-  if (id === null) return;
+  if (requested === current) return current;
+  const id = requested ?? current;
+  if (id === null) return null;
   const table = TAXONOMY[list];
   const [row] = await tx
     .select({ id: table.id })
@@ -126,7 +132,8 @@ export async function assertChoosable(
     .where(and(eq(table.id, id), eq(table.isActive, true), isNull(table.mergedIntoId)))
     .limit(1)
     .for("share");
-  if (!row) throw new AppError("VALIDATION_FAILED");
+  if (requested && !row) throw new AppError("VALIDATION_FAILED");
+  return row ? requested : current;
 }
 
 /** Everything submission rules read, from the locked event. */

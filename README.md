@@ -161,6 +161,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > organisation or sponsorship help from the workspace; administrators follow each
 > request on a list or board with an owner, status, notes, follow-up date and history.
 > Requests never carry participant data. See [support requests](docs/support.md).
+>
+> Administrators can edit and merge domains, event types and cities in three languages.
+> They can also search accounts, suspend or reactivate them, change administrator roles
+> and manage organizer status. See [taxonomy](docs/taxonomy.md) and
+> [administrator console](docs/admin.md).
 
 ## Documentation
 
@@ -248,7 +253,7 @@ missing or malformed variables (names only, values are never printed).
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                | authentication         | Signing secret and trusted origin; preview uses `VERCEL_URL`                  |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`               | hosted authentication  | Bot protection; real keys required in production                              |
 | `INITIAL_ADMIN_EMAIL`                                                  | administrator seed     | Existing verified account to promote                                          |
-| `AGENCY_CONTACT_EMAIL`                                                 | sponsor inquiries      | Optional; receives inquiries for events added by the platform                 |
+| `AGENCY_CONTACT_EMAIL`                                                 | agency contact         | Optional; receives sponsor inquiries and replies to suspension notices        |
 | `E2E_TEST_MODE`                                                        | isolated browser tests | `1` enables the mailbox; forbidden in production                              |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | media                  | Server credentials (signing, verification, cleanup, scripts, browser tests)   |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`                                    | media (build time)     | Cloud name used in image URLs                                                 |

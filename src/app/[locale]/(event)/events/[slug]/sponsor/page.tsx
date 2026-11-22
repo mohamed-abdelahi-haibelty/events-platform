@@ -80,7 +80,7 @@ export default async function SponsorInquiryPage({
       </div>
     );
 
-  const cities = await listCities();
+  const cities = await listCities(true);
   const city = cities.find((entry) => entry.id === event.cityId);
   const format = getAppFormatter({ locale, timeZone: event.timezone });
   const where = [

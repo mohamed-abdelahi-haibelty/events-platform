@@ -2,7 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { z } from "zod";
-import { organizerAccess, eventAccess } from "./scopes";
+import { organizerAccess, eventAccess, type EventCapability } from "./scopes";
 import { fail } from "@/lib/errors/result";
 import { adminAccess, readSession } from "./session";
 
@@ -29,10 +29,7 @@ export async function requireOrganizerAccess(organizerId: string) {
   return organizerAccess(db, actor.value, organizerId);
 }
 
-export async function requireEventAccess(
-  eventId: string,
-  capability: "manage" | "scan" | "check_in" | "checkin",
-) {
+export async function requireEventAccess(eventId: string, capability: EventCapability) {
   const actor = await requireUser();
   if (!actor.ok) return actor;
   if (!z.uuid().safeParse(eventId).success) return fail("FORBIDDEN");

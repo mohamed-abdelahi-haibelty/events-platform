@@ -139,12 +139,19 @@ export async function requestOption(
 ): Promise<Result<{ requestId: string; status: OptionStatus; created: boolean }>> {
   return run(db, async (tx) => {
     const [event] = await tx
-      .select({ status: events.status, organizerId: events.organizerId })
+      .select({
+        status: events.status,
+        organizerStatus: organizers.status,
+        ownerUserId: organizers.ownerUserId,
+      })
       .from(events)
+      .innerJoin(organizers, eq(organizers.id, events.organizerId))
       .where(eq(events.id, input.eventId))
       .limit(1)
-      .for("share", { of: events });
-    if (!event?.organizerId) throw new AppError("NOT_FOUND");
+      .for("share", { of: [events, organizers] });
+    if (!event) throw new AppError("NOT_FOUND");
+    if (event.organizerStatus !== "approved" || event.ownerUserId !== input.actor.userId)
+      throw new AppError("FORBIDDEN");
     if (event.status === "cancelled") throw new AppError("EVENT_CANCELLED");
     if (event.status === "archived") throw new AppError("INVALID_TRANSITION");
     const to = stepTo(null, "request", input.actor);

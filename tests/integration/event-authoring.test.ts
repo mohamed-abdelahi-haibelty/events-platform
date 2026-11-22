@@ -475,3 +475,35 @@ test("platform-added events are not edited from the organizer editor", async () 
   const seeded = await createEvent(database.db, { createdBy: admin.id });
   expect(await save(basics(seeded.id))).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
 });
+
+test("saving an event keeps inactive taxonomy already assigned to it", async () => {
+  const eventId = await draft();
+  expect(await save(basics(eventId))).toMatchObject({ ok: true });
+  expect(await save(schedule(eventId))).toMatchObject({ ok: true });
+  await database.db
+    .update(domains)
+    .set({ isActive: false })
+    .where(eq(domains.id, taxonomy.domainId));
+  await database.db
+    .update(eventTypes)
+    .set({ isActive: false })
+    .where(eq(eventTypes.id, taxonomy.eventTypeId));
+  await database.db.update(cities).set({ isActive: false }).where(eq(cities.id, taxonomy.cityId));
+
+  expect(await save({ ...basics(eventId), domainId: "", eventTypeId: "" })).toMatchObject({
+    ok: true,
+  });
+  expect(await save(schedule(eventId, { cityId: "" }))).toMatchObject({ ok: true });
+  const [saved] = await database.db.select().from(events).where(eq(events.id, eventId));
+  expect(saved).toMatchObject(taxonomy);
+
+  const other = await draft();
+  expect(await save(basics(other))).toMatchObject({
+    ok: false,
+    error: { code: "VALIDATION_FAILED" },
+  });
+  expect(await save(schedule(other))).toMatchObject({
+    ok: false,
+    error: { code: "VALIDATION_FAILED" },
+  });
+});

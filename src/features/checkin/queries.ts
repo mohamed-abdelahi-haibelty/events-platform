@@ -1,18 +1,20 @@
 import "server-only";
 
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, sql } from "drizzle-orm";
 
 import type { Database, Transaction } from "@/db";
 import { checkIns } from "@/db/schema/checkins";
+import { events } from "@/db/schema/events";
+import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import {
-  authorizeRegistrants,
+  eventTitle,
   getRegistrantEvent,
   searchTerm,
   searchText,
 } from "@/features/registrations/registrants";
 import { hasOption } from "@/features/options/lib/has-option";
-import { requireEventAccess } from "@/lib/authz";
+import { requireEventAccess, requireUser } from "@/lib/authz";
 import { CHECKIN, type Locale } from "@/lib/config";
 
 import { resolveToday, type CheckInDay } from "./lib/current-day";
@@ -137,13 +139,9 @@ export async function getCheckInScreen({
   locale: Locale;
   scanner?: boolean;
 }) {
-  const permission = scanner ? await requireEventAccess(eventId, "scan") : null;
-  const access = permission
-    ? permission.ok
-      ? permission.value
-      : null
-    : await authorizeRegistrants(eventId);
-  if (!access) return null;
+  const permission = await requireEventAccess(eventId, scanner ? "scan" : "operate");
+  if (!permission.ok) return null;
+  const access = permission.value;
   const now = new Date();
   const { db } = await import("@/db");
   const event = await getRegistrantEvent(db, eventId, locale);
@@ -181,3 +179,25 @@ export async function getCheckInScreen({
   };
 }
 export type CheckInScreen = NonNullable<Awaited<ReturnType<typeof getCheckInScreen>>>;
+
+/** Published events with event-day access for a suspended organizer's status page. */
+export async function listSuspendedOrganizerCheckInEvents(locale: Locale) {
+  const actor = await requireUser();
+  if (!actor.ok) return [];
+  const { db } = await import("@/db");
+  const yesterday = new Date(Date.now() - 86_400_000);
+  return db
+    .select({ id: events.id, title: eventTitle(locale) })
+    .from(events)
+    .innerJoin(organizers, eq(organizers.id, events.organizerId))
+    .where(
+      and(
+        eq(organizers.ownerUserId, actor.value.userId),
+        eq(organizers.status, "suspended"),
+        eq(events.status, "published"),
+        gte(events.endsAt, yesterday),
+      ),
+    )
+    .orderBy(asc(events.startsAt), asc(events.id))
+    .limit(CHECKIN.searchLimit);
+}

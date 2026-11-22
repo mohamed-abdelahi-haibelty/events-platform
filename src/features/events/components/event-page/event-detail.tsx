@@ -92,9 +92,9 @@ function InfoTile({
 export async function EventDetail({ event, locale, now, preview = false }: Props) {
   const t = await getTranslations("eventPage");
   const [domains, types, cities] = await Promise.all([
-    listDomains(),
-    listEventTypes(),
-    listCities(),
+    listDomains(true),
+    listEventTypes(true),
+    listCities(true),
   ]);
   const domain = domains.find((entry) => entry.id === event.domainId);
   const type = types.find((entry) => entry.id === event.eventTypeId);

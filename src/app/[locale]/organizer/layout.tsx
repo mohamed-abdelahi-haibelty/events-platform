@@ -5,14 +5,13 @@ import { Logo } from "@/components/logo";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { MainContent } from "@/components/shell/main-content";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
-import { OrganizerGate, OrganizerNavigation } from "@/features/organizers/components/workspace";
+import { OrganizerNavigation } from "@/features/organizers/components/workspace";
 import { Link } from "@/lib/i18n/navigation";
 
 /**
  * Organizer workspace. Mobile: logo row and the bar Tableau, Créer, Compte.
  * Desktop: the same items plus settings in a start-side sidebar of white tiles.
- * Navigation and pages appear only for an approved organizer; anyone else sees the
- * status of their application.
+ * The workspace group gates management pages. The check-in route authorizes event-day access.
  */
 export default async function OrganizerLayout({ children }: LayoutProps<"/[locale]/organizer">) {
   const tCommon = await getTranslations("common");
@@ -38,9 +37,7 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
             </LoadingRegion>
           }
         >
-          <AreaGuard>
-            <OrganizerGate>{children}</OrganizerGate>
-          </AreaGuard>
+          <AreaGuard>{children}</AreaGuard>
         </Suspense>
       </MainContent>
       <Suspense fallback={null}>

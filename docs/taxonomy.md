@@ -4,14 +4,14 @@ The three reference lists that events, filters and participant interests use: **
 (Health, Technology & Digital, …), **event types** (Forum, Conference, …) and **cities**
 (Nouakchott, …, plus "Online"). Each entry has a name in French, Arabic and English.
 
-| Part                                       | Status  |
-| ------------------------------------------ | ------- |
-| Tables, constraints and migration          | Built   |
-| Seed lists in three languages              | Built   |
-| Cached list and slug-lookup queries        | Built   |
-| Slug, merge-resolution and merge rules     | Built   |
-| Administration screens and merge execution | Planned |
-| Use in events, filters and interests       | Planned |
+| Part                                       | Status |
+| ------------------------------------------ | ------ |
+| Tables, constraints and migration          | Built  |
+| Seed lists in three languages              | Built  |
+| Cached list and slug-lookup queries        | Built  |
+| Slug, merge-resolution and merge rules     | Built  |
+| Administration screens and merge execution | Built  |
+| Use in events, filters and interests       | Built  |
 
 ## Tables
 
@@ -23,6 +23,8 @@ The three reference lists that events, filters and participant interests use: **
 | `name_fr`, `name_ar`, `name_en` | Required; the database rejects an empty or blank name                 |
 | `is_active`                     | Inactive entries are left out of the lists                            |
 | `position`                      | Display order (ties ordered by slug); the seed uses steps of 10       |
+| `was_used`                      | Sticky record of use. Existing and default slugs are protected.       |
+| `is_deleted`                    | Hides a deleted, never-used entry and reserves its slug.              |
 | `merged_into_id`                | The entry that replaced this one, in the same table; never itself     |
 
 A merged entry keeps its row and slug, so old URLs keep working: its slug resolves to the
@@ -38,9 +40,8 @@ Every Vercel deployment runs it after the migrations (`vercel.json` build comman
 `pnpm db:migrate && pnpm db:seed && pnpm build`), so production and each preview database
 have the lists. The browser-test server seeds its disposable database the same way.
 
-The lists are the agreed defaults until the client confirms or replaces them. Slugs are
-permanent: change names freely, but do not rename a slug (the seed would add the
-original slug again).
+The default slugs are reserved across deployments. An administrator-created slug can
+change up to its first reference or merge.
 
 ## Reading the lists
 
@@ -63,8 +64,8 @@ locale, falling back French → English → Arabic, never an empty string.
 ### Caching
 
 Every query is a `use cache` function tagged `taxonomy` (`taxonomyTag()` in
-`src/lib/cache/tags.ts`) with the `max` lifetime. The future administration actions
-invalidate that tag when they change an entry. The database client is imported on first
+`src/lib/cache/tags.ts`) with the `max` lifetime. Administration actions expire this tag and the event-list tag, including cached landing
+pages and sitemap entries. The database client is imported on first
 use, so importing these queries never makes a build need a database.
 
 Two places hold the cached result:
@@ -92,5 +93,20 @@ request did not query the database.
 - `planMerge(sourceId, targetId, entries)`: accepts a merge only between two different
   existing entries of the same kind, neither already merged, without a cycle; otherwise
   it returns the reason (`same_entry`, `not_found`, `different_kind`, `source_merged`,
-  `cycle`, `target_merged`). Executing a merge (repointing references in one
-  transaction) belongs to the planned administration screens.
+  `cycle`, `target_merged`). The transaction rechecks these rules with the source and destination locked.
+
+## Administration
+
+Open `/admin/taxonomy` and choose Domains, Event types or Cities. Each edit requires the
+three names. A blank slug on a new entry generates one from the names. Set the position to
+reorder a list. Deactivation removes an entry from pickers and filters. Existing events
+keep their labels and their taxonomy landing page.
+
+The merge screen shows usage counts and the localized source and destination URLs. A
+single transaction repoints events, deduplicates domain interests, and moves city
+references on profiles and organizers. It redirects earlier aliases to the final
+destination, deactivates the source, and records the merge in the audit log. Merged slugs
+serve HTTP 308 redirects. The proxy selects Next.js blocking metadata rendering
+for these localized landing routes. That lets the cached lookup set the HTTP status
+before streaming begins. The proxy itself performs no data access.
+Only entries with no history of use can be deleted.

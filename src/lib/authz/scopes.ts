@@ -64,11 +64,13 @@ export async function activeScanGrant(db: Database | Transaction, userId: string
   return rows[0] ?? null;
 }
 
+export type EventCapability = "manage" | "operate" | "scan" | "check_in" | "checkin";
+
 export async function eventAccess(
   db: Database,
   actor: Identity,
   eventId: string,
-  capability: "manage" | "scan" | "check_in" | "checkin" = "manage",
+  capability: EventCapability = "manage",
 ) {
   const [event] = await db
     .select({
@@ -77,28 +79,34 @@ export async function eventAccess(
       ownerUserId: organizers.ownerUserId,
       status: organizers.status,
       qrEnabled: events.qrEnabled,
+      eventStatus: events.status,
     })
     .from(events)
     .leftJoin(organizers, eq(events.organizerId, organizers.id))
     .where(eq(events.id, eventId))
     .limit(1);
   if (!event) return fail("FORBIDDEN");
+  const organizerScope = {
+    isOwner: event.ownerUserId === actor.userId,
+    status: event.status ?? "pending",
+  } as const;
+  const canOperate =
+    event.status === "approved" ||
+    (event.status === "suspended" && event.eventStatus === "published");
   const owner =
     event.organizerId === null
       ? capability === "manage" && can(actor.role, "edit_seeded_events")
-      : can(actor.role, "edit_organizer_events", {
-          organizer: {
-            isOwner: event.ownerUserId === actor.userId,
-            status: event.status ?? "pending",
-          },
-        });
+      : capability === "manage"
+        ? can(actor.role, "edit_organizer_events", { organizer: organizerScope })
+        : canOperate && can(actor.role, "check_in", { organizer: organizerScope });
   let scanAgent = false;
   if (
     !owner &&
     capability !== "manage" &&
+    capability !== "operate" &&
     event.organizerId &&
     event.qrEnabled &&
-    event.status === "approved"
+    canOperate
   ) {
     let grant = await activeScanGrant(db, actor.userId, eventId);
     if (!grant) {

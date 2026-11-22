@@ -37,7 +37,11 @@ export function can(
       return role === "admin";
     case "check_in":
       if (role !== "visitor" && scope.scanAgent) return true;
-      return can(role, "edit_organizer_events", scope);
+      return (
+        role !== "visitor" &&
+        scope.organizer?.isOwner === true &&
+        (scope.organizer.status === "approved" || scope.organizer.status === "suspended")
+      );
     case "edit_organizer_events":
     case "read_registrants":
     case "export_registrants":

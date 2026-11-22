@@ -32,11 +32,11 @@ export function Timeline({
             className="absolute -start-5.25 top-1.5 size-2.5 rounded-full bg-foreground"
           />
           <p className="text-sm font-bold">{entry.label}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs wrap-anywhere text-muted-foreground">
             {entry.actor} · <time dateTime={entry.at}>{entry.atLabel}</time>
           </p>
           {entry.reason ? (
-            <p className="mt-1 rounded-sm bg-muted px-3 py-2 text-sm whitespace-pre-line">
+            <p className="mt-1 rounded-sm bg-muted px-3 py-2 text-sm wrap-anywhere whitespace-pre-line">
               {entry.reason}
             </p>
           ) : null}

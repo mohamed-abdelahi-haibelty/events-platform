@@ -7,6 +7,10 @@ import type { GuardFailure } from "@/lib/safe-action";
 
 export type Identity = { userId: string; role: "user" | "admin" };
 
+export function isAccountSuspended(state: { banned: boolean | null; banExpires: Date | null }) {
+  return state.banned === true && (!state.banExpires || state.banExpires.getTime() > Date.now());
+}
+
 /** Cache the session, not authorization: one indexed user lookup enforces revocation. */
 export async function readSession(
   auth: Auth,
@@ -26,7 +30,7 @@ export async function readSession(
     .where(eq(user.id, current.user.id))
     .limit(1);
   if (!state) return fail("UNAUTHENTICATED");
-  if (state.banned && (!state.banExpires || state.banExpires.getTime() > Date.now()))
+  if (isAccountSuspended({ banned: state.banned, banExpires: state.banExpires }))
     return fail("ACCOUNT_SUSPENDED");
   if (state.revoked && new Date(current.session.createdAt).getTime() <= state.revoked.getTime())
     return fail("UNAUTHENTICATED");

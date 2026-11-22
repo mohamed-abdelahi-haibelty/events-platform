@@ -68,8 +68,8 @@ export async function HomeEvents() {
     countUpcomingEvents(),
     listPublishedEvents(UPCOMING, null, locale),
     listDomains(),
-    listEventTypes(),
-    listCities(),
+    listEventTypes(true),
+    listCities(true),
   ]);
   const events = page.items.slice(0, HOME_EVENT_COUNT);
   const names = {

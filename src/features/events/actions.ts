@@ -17,7 +17,7 @@ import { createSafeAction } from "@/lib/safe-action";
 
 import {
   allowDraft,
-  assertChoosable,
+  eventTaxonomyChoice,
   listDays,
   loadCandidate,
   lockApprovedOrganizer,
@@ -128,14 +128,14 @@ async function saveBasics(
   event: LockedEvent,
   input: StepInput & { step: "basics" },
 ) {
-  await assertChoosable(tx, "domain", input.domainId);
-  await assertChoosable(tx, "type", input.eventTypeId);
+  const domainId = await eventTaxonomyChoice(tx, "domain", input.domainId, event.domainId);
+  const eventTypeId = await eventTaxonomyChoice(tx, "type", input.eventTypeId, event.eventTypeId);
   await tx
     .update(events)
     .set({
       contentLocale: input.contentLocale,
-      domainId: input.domainId,
-      eventTypeId: input.eventTypeId,
+      domainId,
+      eventTypeId,
     })
     .where(eq(events.id, event.id));
   for (const locale of LOCALES) {
@@ -189,9 +189,9 @@ async function saveSchedule(
     { opensAt: event.registrationOpensAt, closesAt: event.registrationClosesAt },
     bounds,
   );
-  await assertChoosable(tx, "city", input.cityId);
+  const cityId = await eventTaxonomyChoice(tx, "city", input.cityId, event.cityId);
   const place = {
-    cityId: input.cityId,
+    cityId,
     venueName: input.venueName,
     venueAddress: input.venueAddress,
     latitude: input.latitude,

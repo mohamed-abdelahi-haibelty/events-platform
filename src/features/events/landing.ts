@@ -22,16 +22,25 @@ export async function getLanding(kind: LandingKind, slug: string, locale: Locale
     listCities(),
     kind === "month" ? null : getBySlug(kind === "type" ? "event_type" : kind, slug),
   ]);
-  if (kind !== "month" && (!lookup || !lookup.entry.isActive)) return null;
+  if (kind !== "month" && !lookup) return null;
   const canonicalSlug = lookup?.entry.slug ?? "";
   const filters = emptyCalendarFilters();
   if (kind === "month") filters.date = { kind: "preset", preset: "this-month" };
   else
     filters[kind === "city" ? "cities" : kind === "domain" ? "domains" : "types"] = [canonicalSlug];
   const taxonomy = { domains, types, cities };
+  // A retired entry's own landing URL still works and lists its existing events.
+  const filterTaxonomy =
+    lookup && !lookup.entry.isActive
+      ? {
+          domains: kind === "domain" ? [...domains, lookup.entry] : domains,
+          types: kind === "type" ? [...types, lookup.entry] : types,
+          cities: kind === "city" ? [...cities, lookup.entry] : cities,
+        }
+      : taxonomy;
   const now = new Date(`${day}T12:00:00Z`);
   const page = await listPublishedEvents(
-    toListQuery(filters, taxonomy, { now, timeZone: DEFAULT_TIME_ZONE }),
+    toListQuery(filters, filterTaxonomy, { now, timeZone: DEFAULT_TIME_ZONE }),
     null,
     locale,
   );
@@ -51,6 +60,12 @@ export async function landingMetadata(
   locale: Locale,
   day: string,
 ) {
+  const lookup =
+    kind === "month" ? null : await getBySlug(kind === "type" ? "event_type" : kind, slug);
+  if (lookup?.isRedirect) {
+    const { permanentRedirect } = await import("@/lib/i18n/navigation");
+    permanentRedirect({ href: landingPath(kind, lookup.entry.slug), locale });
+  }
   const data = await getLanding(kind, slug, locale, day);
   if (!data) notFound();
   const copy = await getLandingCopy(kind, data.name, locale);
