@@ -33,6 +33,12 @@ import { sponsorInquiryReceivedTemplate } from "./sponsor-inquiry-received";
 import { sponsorInquiryTemplate } from "./sponsor-inquiry";
 import { supportRequestReceivedTemplate, supportRequestUpdatedTemplate } from "./support-request";
 import { verificationCodeTemplate } from "./verification-code";
+import {
+  accountDeletedTemplate,
+  dataRequestClosedTemplate,
+  dataRequestReceivedTemplate,
+  registrantDataCorrectedTemplate,
+} from "./data-request";
 
 export { absoluteUrl };
 
@@ -65,6 +71,10 @@ export const EMAIL_TEMPLATES = {
   "sponsor-inquiry-received": sponsorInquiryReceivedTemplate,
   "support-request-received": supportRequestReceivedTemplate,
   "support-request-updated": supportRequestUpdatedTemplate,
+  "data-request-received": dataRequestReceivedTemplate,
+  "data-request-closed": dataRequestClosedTemplate,
+  "account-deleted": accountDeletedTemplate,
+  "registrant-data-corrected": registrantDataCorrectedTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

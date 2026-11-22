@@ -12,6 +12,8 @@ export function authFailure(error: unknown) {
       return fail("CODE_INVALID");
     case "BANNED_USER":
       return fail("ACCOUNT_SUSPENDED");
+    case "ACCOUNT_DEACTIVATED":
+      return fail("ACCOUNT_DEACTIVATED");
     case "EMAIL_DELAYED":
       return fail("EMAIL_DELAYED");
     default:

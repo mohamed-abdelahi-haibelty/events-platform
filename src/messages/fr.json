@@ -578,6 +578,45 @@
       "title": "Réponse de l’agence",
       "intro": "L’agence a laissé une note sur votre demande ({kind}) :",
       "action": "Voir ma demande"
+    },
+    "dataRequestReceived": {
+      "label": "Demande reçue",
+      "subject": "Votre demande sur vos données est enregistrée",
+      "preview": "Nous avons bien reçu votre demande ({kind}).",
+      "title": "Demande enregistrée",
+      "intro": "Nous avons bien reçu votre demande : {kind}.",
+      "due": "Nous y répondrons au plus tard le {date}.",
+      "deletionDeactivated": "Votre compte est désactivé dès maintenant : vos inscriptions à venir sont annulées. Il sera effacé au plus tard le {date} ({days} jours), et un dernier e-mail vous le confirmera.",
+      "deletionManual": "Votre compte gère un organisateur qui a des événements à venir : l’équipe vous contactera avant le {date} pour organiser la suite. Rien n’est effacé d’ici là.",
+      "action": "Suivre mes demandes",
+      "reason": "Vous recevez cet e-mail car une demande sur vos données a été faite pour votre compte {appName}."
+    },
+    "dataRequestClosed": {
+      "label": "Demande traitée",
+      "subject": "Votre demande sur vos données est traitée",
+      "preview": "Votre demande ({kind}) est close.",
+      "title": "Demande traitée",
+      "intro": "Votre demande ({kind}) est close. Voici la réponse de l’équipe :",
+      "action": "Voir mes demandes",
+      "reason": "Vous recevez cet e-mail car vous avez fait une demande sur vos données sur {appName}."
+    },
+    "accountDeleted": {
+      "label": "Compte supprimé",
+      "subject": "Votre compte est supprimé",
+      "title": "Votre compte est supprimé",
+      "intro": "Votre compte {appName} et vos données personnelles sont effacés.",
+      "kept": "Pour les événements passés, seuls des chiffres sans nom restent chez les organisateurs. Cet e-mail est le dernier : votre adresse n’est plus enregistrée.",
+      "reason": "Vous recevez cet e-mail car vous avez demandé la suppression de votre compte {appName}."
+    },
+    "registrantDataCorrected": {
+      "label": "Données corrigées",
+      "subject": "Données d’un participant corrigées : « {title} »",
+      "preview": "Les données d’un participant à « {title} » ont été corrigées.",
+      "title": "Données d’un participant corrigées",
+      "intro": "À sa demande, les données qu’un participant vous avait transmises pour « {title} » ont été corrigées.",
+      "exports": "Si vous avez exporté la liste des inscrits, exportez-la à nouveau pour avoir les bonnes valeurs.",
+      "action": "Voir les inscrits",
+      "reason": "Vous recevez cet e-mail car vous organisez « {title} » sur {appName}."
     }
   },
   "auth": {

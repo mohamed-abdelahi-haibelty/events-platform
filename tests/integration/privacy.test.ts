@@ -1,9 +1,16 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { v7 } from "uuid";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 import type * as SessionModule from "@/lib/authz/session";
 
 import { auditLog } from "@/db/schema/audit";
+import { session, user } from "@/db/schema/auth";
+import { emailOutbox } from "@/db/schema/email";
+import { eventStaff } from "@/db/schema/event-staff";
+import { notificationPreferences, pushSubscriptions } from "@/db/schema/notifications";
+import { organizers } from "@/db/schema/organizers";
+import { testMailbox } from "@/db/test-support/test-mailbox";
+import { createAuth } from "@/lib/auth/create-auth";
 import { checkIns } from "@/db/schema/checkins";
 import { dataRequests } from "@/db/schema/data-requests";
 import { eventDays, events } from "@/db/schema/events";
@@ -68,7 +75,10 @@ vi.mock("@/db", () => ({
   },
 }));
 
-const { confirmDataDownloadAction } = await import("@/features/privacy/actions");
+const { confirmDataDownloadAction, requestAccountDeletionAction } =
+  await import("@/features/privacy/actions");
+const { requestAccountDeletion } = await import("@/features/privacy/service");
+const { executeErasure, eraseDueDeletions } = await import("@/features/privacy/erasure");
 const { openDataExport } = await import("@/features/privacy/export");
 const { DOWNLOAD_PROOF_COOKIE, signDownloadProof } =
   await import("@/features/privacy/lib/download-proof");
@@ -274,5 +284,270 @@ describe("data download", () => {
     expect(html.startsWith("<!doctype html>")).toBe(true);
     expect(html).toContain(PERSON.email);
     expect(html).not.toContain("other@example.test");
+  });
+});
+
+const delivered = new Map<string, string>();
+const auth = createAuth(db, {
+  secret: "integration-privacy-auth-secret-with-32-characters",
+  baseURL: "http://localhost:3000",
+  sendCode: async (email, code) => void delivered.set(email, code),
+});
+
+async function signIn(email: string) {
+  await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+  return auth.api.signInEmailOTP({ body: { email, otp: delivered.get(email) ?? "" } });
+}
+
+async function registeredCount(eventId: string) {
+  const [row] = await db
+    .select({ value: events.registeredCount })
+    .from(events)
+    .where(eq(events.id, eventId));
+  return row?.value;
+}
+
+async function requestDeletion(userId = personId) {
+  return requestAccountDeletion(db, {
+    userId,
+    channel: "account",
+    actor: { id: userId, role: "user" },
+  });
+}
+
+describe("account deletion request", () => {
+  test("deactivates at once: sessions revoked, sign-in refused, upcoming places released", async () => {
+    await signIn(PERSON.email);
+    expect(await db.select().from(session).where(eq(session.userId, personId))).toHaveLength(1);
+    as(personId);
+    const result = await requestAccountDeletionAction({ code: "123456", confirm: true }, "fr");
+    expect(result).toMatchObject({ ok: true, data: { manualReview: false } });
+
+    const [request] = await db.select().from(dataRequests);
+    expect(request).toMatchObject({ kind: "deletion", status: "open", manualReview: false });
+    const days =
+      ((request?.dueAt.getTime() ?? 0) - (request?.createdAt.getTime() ?? 0)) / 86_400_000;
+    expect(days).toBe(30);
+    expect(await db.select().from(session).where(eq(session.userId, personId))).toEqual([]);
+    const statuses = await db
+      .select({ eventId: registrations.eventId, status: registrations.status })
+      .from(registrations)
+      .where(eq(registrations.userId, personId));
+    expect(statuses).toEqual(
+      expect.arrayContaining([
+        { eventId: pastEventId, status: "confirmed" },
+        { eventId: futureEventId, status: "cancelled" },
+      ]),
+    );
+    expect(await registeredCount(futureEventId)).toBe(0);
+    const mails = await db
+      .select({ template: emailOutbox.template, to: emailOutbox.toAddress })
+      .from(emailOutbox);
+    expect(mails).toEqual([{ template: "data-request-received", to: PERSON.email }]);
+    const audits = await db.select({ action: auditLog.action }).from(auditLog);
+    expect(audits.map((entry) => entry.action).sort()).toEqual([
+      "account.deactivated",
+      "data_request.created",
+    ]);
+    await expect(signIn(PERSON.email)).rejects.toMatchObject({
+      body: { code: "ACCOUNT_DEACTIVATED" },
+    });
+  });
+
+  test("a wrong code changes nothing; a second request is refused", async () => {
+    as(personId);
+    state.codeOk = false;
+    expect(
+      await requestAccountDeletionAction({ code: "000000", confirm: true }, "fr"),
+    ).toMatchObject({ ok: false, error: { code: "CODE_INVALID" } });
+    expect(await db.select().from(dataRequests)).toEqual([]);
+    state.codeOk = true;
+    expect((await requestAccountDeletionAction({ code: "123456", confirm: true }, "fr")).ok).toBe(
+      true,
+    );
+    expect(
+      await requestAccountDeletionAction({ code: "123456", confirm: true }, "fr"),
+    ).toMatchObject({ ok: false, error: { code: "CONFLICT" } });
+  });
+
+  test("an organizer with upcoming events is flagged for an administrator, not deactivated", async () => {
+    const own = await createOrganizer(db, { ownerUserId: personId });
+    await createEvent(db, {
+      organizerId: own.id,
+      status: "published",
+      startsAt: new Date("2027-02-01T10:00Z"),
+      endsAt: new Date("2027-02-01T18:00Z"),
+    });
+    const outcome = await requestDeletion();
+    expect(outcome.manualReview).toBe(true);
+    const [request] = await db.select().from(dataRequests);
+    expect(request?.manualReview).toBe(true);
+    const [future] = await db
+      .select({ status: registrations.status })
+      .from(registrations)
+      .where(and(eq(registrations.userId, personId), eq(registrations.eventId, futureEventId)));
+    expect(future?.status).toBe("confirmed");
+    expect((await signIn(PERSON.email)).user.id).toBe(personId);
+  });
+});
+
+/** Every text and JSON column of the application schema that mentions one of `needles`. */
+async function findIdentity(needles: string[]) {
+  const columns = await db.execute<{ table_name: string; column_name: string }>(sql`
+    select table_name, column_name from information_schema.columns
+    where table_schema = 'public'
+      and data_type in ('text', 'jsonb', 'json', 'character varying')
+      -- The test mailbox stands in for the provider's inbox: mail already delivered.
+      and table_name <> 'test_mailbox'`);
+  const hits: string[] = [];
+  for (const { table_name: table, column_name: column } of columns.rows) {
+    const found = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from ${sql.identifier(table)} where ${sql.identifier(column)}::text ilike any(array[${sql.join(
+        needles.map((needle) => sql`${`%${needle}%`}`),
+        sql`, `,
+      )}])`,
+    );
+    if ((found.rows[0]?.n ?? 0) > 0) hits.push(`${table}.${column}`);
+  }
+  return hits;
+}
+
+describe("erasure", () => {
+  async function richAccount() {
+    await signIn(PERSON.email);
+    const own = await createOrganizer(db, {
+      ownerUserId: personId,
+      contactEmail: PERSON.email,
+      contactPhone: PERSON.phone,
+    });
+    await db.insert(notificationPreferences).values({ userId: personId });
+    await db.insert(pushSubscriptions).values({
+      userId: personId,
+      endpoint: "https://push.example.test/endpoint-1",
+      p256dh: "key",
+      auth: "secret",
+      userAgentLabel: "Phone",
+      locale: "fr",
+      timeZone: "Africa/Nouakchott",
+    });
+    await db.insert(eventStaff).values({
+      eventId: pastEventId,
+      email: PERSON.email,
+      userId: personId,
+      invitedBy: ownerId,
+    });
+    return own;
+  }
+
+  test("no table keeps the name, email or phone; past counts and attendance stay", async () => {
+    await richAccount();
+    const attendanceBefore = await db.select({ id: checkIns.id }).from(checkIns);
+    const pastCount = await registeredCount(pastEventId);
+    const { requestId } = await requestDeletion();
+    const adminId = (await createUser(db, { role: "admin" })).id;
+
+    const identity = [PERSON.firstName, PERSON.lastName, PERSON.email, "36001122"];
+    // The scan sees the person before the erasure (it is not vacuous).
+    expect(await findIdentity(identity)).toEqual(
+      expect.arrayContaining([
+        "user.email",
+        "registrations.shared_profile",
+        "organizers.contact_email",
+      ]),
+    );
+    const outcome = await executeErasure(db, { requestId, actorId: adminId, note: "Effacé." });
+    expect(outcome.status).toBe("erased");
+    expect(await findIdentity(identity)).toEqual([]);
+
+    expect(await registeredCount(pastEventId)).toBe(pastCount);
+    expect(await registeredCount(futureEventId)).toBe(0);
+    expect(await db.select({ id: checkIns.id }).from(checkIns)).toEqual(attendanceBefore);
+    const [past] = await db
+      .select({ profile: registrations.sharedProfile, status: registrations.status })
+      .from(registrations)
+      .where(and(eq(registrations.userId, personId), eq(registrations.eventId, pastEventId)));
+    expect(past).toEqual({ profile: { first_name: "", last_name: "" }, status: "confirmed" });
+    const [tombstone] = await db.select().from(user).where(eq(user.id, personId));
+    expect(tombstone?.email).toBe(`deleted-${personId}@erased.invalid`);
+    const [request] = await db.select().from(dataRequests).where(eq(dataRequests.id, requestId));
+    expect(request).toMatchObject({
+      status: "closed",
+      handledBy: adminId,
+      resolutionNote: "Effacé.",
+    });
+    const [last] = await db
+      .select({ template: testMailbox.template })
+      .from(testMailbox)
+      .where(eq(testMailbox.toAddress, PERSON.email));
+    expect(last?.template).toBe("account-deleted");
+    const [owned] = await db
+      .select({ owner: organizers.ownerUserId })
+      .from(organizers)
+      .where(eq(organizers.ownerUserId, personId));
+    expect(owned?.owner).toBe(personId);
+  });
+
+  test("running it again changes nothing (idempotent)", async () => {
+    const { requestId } = await requestDeletion();
+    await executeErasure(db, { requestId, actorId: null, note: null });
+    const snapshot = await db.select().from(registrations);
+    expect(await executeErasure(db, { requestId, actorId: null, note: null })).toEqual({
+      status: "already_closed",
+    });
+    expect(await db.select().from(registrations)).toEqual(snapshot);
+    const erased = await db
+      .select({ id: auditLog.id })
+      .from(auditLog)
+      .where(eq(auditLog.action, "account.erased"));
+    expect(erased).toHaveLength(1);
+  });
+
+  test("a failure part-way leaves everything as it was (atomic)", async () => {
+    await richAccount();
+    const { requestId } = await requestDeletion();
+    const before = await db.select().from(registrations);
+    // The resolution note's length check fails on the last write of the transaction.
+    await expect(
+      executeErasure(db, { requestId, actorId: null, note: "x".repeat(2001) }),
+    ).rejects.toThrow();
+    const [account] = await db
+      .select({ email: user.email })
+      .from(user)
+      .where(eq(user.id, personId));
+    expect(account?.email).toBe(PERSON.email);
+    expect(await db.select().from(registrations)).toEqual(before);
+    expect(await db.select().from(pushSubscriptions)).toHaveLength(1);
+    const [request] = await db.select().from(dataRequests).where(eq(dataRequests.id, requestId));
+    expect(request?.status).toBe("open");
+  });
+
+  test("the daily step erases requests due today, but never a flagged one", async () => {
+    const due = await requestDeletion(otherId);
+    const flaggedOwner = (await createUser(db, { email: "busy@example.test" })).id;
+    const busy = await createOrganizer(db, { ownerUserId: flaggedOwner });
+    await createEvent(db, {
+      organizerId: busy.id,
+      status: "published",
+      startsAt: new Date("2027-02-01T10:00Z"),
+      endsAt: new Date("2027-02-01T18:00Z"),
+    });
+    const flagged = await requestDeletion(flaggedOwner);
+    const notYet = await requestDeletion(personId);
+    await db
+      .update(dataRequests)
+      .set({ dueAt: new Date(Date.now() - 1000) })
+      .where(sql`${dataRequests.id} in (${due.requestId}, ${flagged.requestId})`);
+    const result = await eraseDueDeletions(db, new Date());
+    expect(result.erased).toBe(1);
+    const rows = await db
+      .select({ id: dataRequests.id, status: dataRequests.status })
+      .from(dataRequests);
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        { id: due.requestId, status: "closed" },
+        { id: flagged.requestId, status: "open" },
+        { id: notYet.requestId, status: "open" },
+      ]),
+    );
   });
 });

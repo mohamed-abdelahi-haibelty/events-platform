@@ -578,6 +578,45 @@
       "title": "Reply from the agency",
       "intro": "The agency left a note on your request ({kind}):",
       "action": "See my request"
+    },
+    "dataRequestReceived": {
+      "label": "Request received",
+      "subject": "Your request about your data is recorded",
+      "preview": "We have received your request ({kind}).",
+      "title": "Request recorded",
+      "intro": "We have received your request: {kind}.",
+      "due": "We will answer it by {date} at the latest.",
+      "deletionDeactivated": "Your account is deactivated from now on and your upcoming registrations are cancelled. It will be erased by {date} at the latest ({days} days), and a last email will confirm it.",
+      "deletionManual": "Your account runs an organizer with upcoming events: the team will contact you before {date} to arrange what comes next. Nothing is erased until then.",
+      "action": "Follow my requests",
+      "reason": "You are receiving this email because a request about your data was made for your {appName} account."
+    },
+    "dataRequestClosed": {
+      "label": "Request handled",
+      "subject": "Your request about your data is handled",
+      "preview": "Your request ({kind}) is closed.",
+      "title": "Request handled",
+      "intro": "Your request ({kind}) is closed. Here is the team’s answer:",
+      "action": "See my requests",
+      "reason": "You are receiving this email because you made a request about your data on {appName}."
+    },
+    "accountDeleted": {
+      "label": "Account deleted",
+      "subject": "Your account is deleted",
+      "title": "Your account is deleted",
+      "intro": "Your {appName} account and your personal data are erased.",
+      "kept": "For past events, organizers keep only numbers without names. This is the last email: your address is no longer recorded.",
+      "reason": "You are receiving this email because you asked for your {appName} account to be deleted."
+    },
+    "registrantDataCorrected": {
+      "label": "Data corrected",
+      "subject": "A participant’s data was corrected: “{title}”",
+      "preview": "A participant’s data for “{title}” was corrected.",
+      "title": "A participant’s data was corrected",
+      "intro": "At their request, the data a participant shared with you for “{title}” was corrected.",
+      "exports": "If you exported the registrant list, export it again to get the right values.",
+      "action": "See the registrants",
+      "reason": "You are receiving this email because you organize “{title}” on {appName}."
     }
   },
   "auth": {

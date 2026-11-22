@@ -22,6 +22,7 @@ import { serverEnv } from "@/lib/env";
 import { fail, ok, type Result } from "@/lib/errors/result";
 import { getAppFormatter } from "@/lib/i18n/format";
 
+import { getDataRequestLabels } from "./components/privacy-labels";
 import { DOWNLOAD_PROOF_COOKIE, verifyDownloadProof } from "./lib/download-proof";
 
 export type ExportFormat = "json" | "html";
@@ -323,8 +324,7 @@ const escapeHtml = (value: string) =>
 async function* htmlChunks(db: Database, userId: string, account: Account, now: Date) {
   const { locale } = account;
   const t = await getTranslations({ locale, namespace: "privacy.export" });
-  const kinds = await getTranslations({ locale, namespace: "privacy.kinds" });
-  const statuses = await getTranslations({ locale, namespace: "privacy.statuses" });
+  const labels = await getDataRequestLabels(locale);
   const format = getAppFormatter({ locale });
   const when = (iso: string | null) =>
     iso ? format.dateTime(new Date(iso), "adminDateTime") : "—";
@@ -357,8 +357,8 @@ async function* htmlChunks(db: Database, userId: string, account: Account, now: 
     : `<table>${account.requests
         .map((request) =>
           row(
-            `${kinds(request.kind)} · ${when(request.createdAt)}`,
-            `${escapeHtml(statuses(request.status))}${request.resolutionNote ? ` — ${text(request.resolutionNote)}` : ""}`,
+            `${labels.kinds[request.kind]} · ${when(request.createdAt)}`,
+            `${escapeHtml(labels.statuses[request.status])}${request.resolutionNote ? ` — ${text(request.resolutionNote)}` : ""}`,
           ),
         )
         .join("")}</table>`;
@@ -373,7 +373,14 @@ async function* htmlChunks(db: Database, userId: string, account: Account, now: 
       yield `<h3 dir="auto">${text(registration.event.title)}</h3><table>${[
         row(t("fields.eventDate"), escapeHtml(when(registration.event.startsAt))),
         row(t("fields.registeredAt"), escapeHtml(when(registration.registeredAt))),
-        row(t("fields.status"), escapeHtml(t(`registrationStatus.${registration.status}`))),
+        row(
+          t("fields.status"),
+          escapeHtml(
+            registration.status === "confirmed"
+              ? t("registrationStatus.confirmed")
+              : t("registrationStatus.cancelled"),
+          ),
+        ),
         row(
           t("fields.consent"),
           `${text(registration.consent.policyVersion)} · ${escapeHtml(when(registration.consent.consentedAt))}`,
