@@ -1,20 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
 
 import { events } from "../../src/db/schema/events";
-import { getTestDatabaseUrl } from "../helpers/db";
 import { checkAdminLayout } from "./helpers/admin-visual";
 import { authenticate } from "./helpers/auth";
 import { chooseOption } from "./helpers/fields";
 import { seedRegistrationEvent } from "./helpers/registrations";
+import { test } from "./helpers/taxonomy-fixture";
 
 test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
 
 test("add a trilingual domain to the public filter and merge cities with a permanent redirect", async ({
   page,
+  taxonomyDb: db,
 }, testInfo) => {
   test.setTimeout(110_000);
   await page.setViewportSize({ width: 360, height: 800 });
@@ -59,54 +58,48 @@ test("add a trilingual domain to the public filter and merge cities with a perma
   if (!sourceId || !targetId) throw new Error("City fixture is missing");
   const eventTitle = `Salon fusion ${suffix}`;
   const event = await seedRegistrationEvent({ title: eventTitle });
-  const pool = new Pool({ connectionString: getTestDatabaseUrl(), max: 1 });
-  try {
-    const db = drizzle(pool);
-    await db.update(events).set({ cityId: sourceId }).where(eq(events.id, event.id));
-    const oldPath = `/fr/evenements/ville/${fromSlug}`;
-    const newPath = `/fr/evenements/ville/${toSlug}`;
-    await page.goto(oldPath);
-    await expect(page.getByRole("heading", { name: eventTitle })).toBeVisible();
-    await page.goto("/fr/admin/taxonomy?kind=city");
-    await page.getByRole("link", { name: `Fusionner ${from}` }).click();
-    await chooseOption(page, page.getByLabel("Entrée de destination"), to);
-    await page.getByRole("button", { name: "Aperçu de la fusion" }).click();
-    await expect(page.getByText(oldPath, { exact: true })).toBeVisible();
-    await expect(page.getByText(newPath, { exact: true })).toBeVisible();
-    await expect(page.getByText(/Événements à déplacer : 1/)).toBeVisible();
-    await checkAdminLayout(page, testInfo, "taxonomy-merge-fr");
-    const previewUrl = new URL(page.url());
-    await page.goto(`/ar${previewUrl.pathname.slice(3)}${previewUrl.search}`);
-    await expect(page.getByRole("heading", { name: "معاينة الدمج" })).toBeVisible();
-    await checkAdminLayout(page, testInfo, "taxonomy-merge-ar");
-    await page.goto(previewUrl.href);
-    await page.getByRole("button", { name: "Confirmer la fusion" }).click();
-    await expect(page).toHaveURL(/kind=city$/);
-    const response = await page.request.get(oldPath, { maxRedirects: 0 });
-    expect(response.status()).toBe(308);
-    expect(response.headers().location).toMatch(new RegExp(`${newPath}$`));
-    for (const locale of ["ar", "en"]) {
-      const localized = await page.request.get(`/${locale}/events/city/${fromSlug}`, {
-        maxRedirects: 0,
-      });
-      expect(localized.status()).toBe(308);
-      expect(localized.headers().location).toMatch(new RegExp(`/${locale}/events/city/${toSlug}$`));
-    }
-    expect(
-      (await db.select({ cityId: events.cityId }).from(events).where(eq(events.id, event.id)))[0]
-        ?.cityId,
-    ).toBe(targetId);
-    await page.goto(oldPath);
-    await expect(page).toHaveURL(new RegExp(`${newPath}$`));
-    await expect(page.getByRole("heading", { name: eventTitle })).toBeVisible();
-    await page.goto("/ar/admin/taxonomy?kind=city");
-    await expect(page.getByRole("heading", { level: 1, name: "التصنيفات" })).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await checkAdminLayout(page, testInfo, "taxonomy-list-ar");
-    await page.goto("/fr/admin/taxonomy?kind=city");
-    await expect(page.getByRole("heading", { level: 1, name: "Taxonomie" })).toBeVisible();
-    await checkAdminLayout(page, testInfo, "taxonomy-list-fr");
-  } finally {
-    await pool.end();
+  await db.update(events).set({ cityId: sourceId }).where(eq(events.id, event.id));
+  const oldPath = `/fr/evenements/ville/${fromSlug}`;
+  const newPath = `/fr/evenements/ville/${toSlug}`;
+  await page.goto(oldPath);
+  await expect(page.getByRole("heading", { name: eventTitle })).toBeVisible();
+  await page.goto("/fr/admin/taxonomy?kind=city");
+  await page.getByRole("link", { name: `Fusionner ${from}` }).click();
+  await chooseOption(page, page.getByLabel("Entrée de destination"), to);
+  await page.getByRole("button", { name: "Aperçu de la fusion" }).click();
+  await expect(page.getByText(oldPath, { exact: true })).toBeVisible();
+  await expect(page.getByText(newPath, { exact: true })).toBeVisible();
+  await expect(page.getByText(/Événements à déplacer : 1/)).toBeVisible();
+  await checkAdminLayout(page, testInfo, "taxonomy-merge-fr");
+  const previewUrl = new URL(page.url());
+  await page.goto(`/ar${previewUrl.pathname.slice(3)}${previewUrl.search}`);
+  await expect(page.getByRole("heading", { name: "معاينة الدمج" })).toBeVisible();
+  await checkAdminLayout(page, testInfo, "taxonomy-merge-ar");
+  await page.goto(previewUrl.href);
+  await page.getByRole("button", { name: "Confirmer la fusion" }).click();
+  await expect(page).toHaveURL(/kind=city$/);
+  const response = await page.request.get(oldPath, { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toMatch(new RegExp(`${newPath}$`));
+  for (const locale of ["ar", "en"]) {
+    const localized = await page.request.get(`/${locale}/events/city/${fromSlug}`, {
+      maxRedirects: 0,
+    });
+    expect(localized.status()).toBe(308);
+    expect(localized.headers().location).toMatch(new RegExp(`/${locale}/events/city/${toSlug}$`));
   }
+  expect(
+    (await db.select({ cityId: events.cityId }).from(events).where(eq(events.id, event.id)))[0]
+      ?.cityId,
+  ).toBe(targetId);
+  await page.goto(oldPath);
+  await expect(page).toHaveURL(new RegExp(`${newPath}$`));
+  await expect(page.getByRole("heading", { name: eventTitle })).toBeVisible();
+  await page.goto("/ar/admin/taxonomy?kind=city");
+  await expect(page.getByRole("heading", { level: 1, name: "التصنيفات" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await checkAdminLayout(page, testInfo, "taxonomy-list-ar");
+  await page.goto("/fr/admin/taxonomy?kind=city");
+  await expect(page.getByRole("heading", { level: 1, name: "Taxonomie" })).toBeVisible();
+  await checkAdminLayout(page, testInfo, "taxonomy-list-fr");
 });
