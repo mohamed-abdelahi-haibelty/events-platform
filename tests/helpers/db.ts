@@ -49,7 +49,12 @@ export function createTestDatabase(name: string) {
         const identifiers = tables.rows.map(
           ({ tablename }) => sql`${sql.identifier("public")}.${sql.identifier(tablename)}`,
         );
-        await db.execute(sql`truncate table ${sql.join(identifiers, sql`, `)} cascade`);
+        await db.transaction(async (tx) => {
+          // This disposable database is owned by the fixture runner.
+          await tx.execute(sql`alter table public.audit_log disable trigger audit_log_no_truncate`);
+          await tx.execute(sql`truncate table ${sql.join(identifiers, sql`, `)} cascade`);
+          await tx.execute(sql`alter table public.audit_log enable trigger audit_log_no_truncate`);
+        });
       }
     },
     close: () => pool.end(),
