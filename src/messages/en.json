@@ -2770,7 +2770,19 @@
     "pending": "Working…",
     "remove": "Delete",
     "confirmRemove": "Confirm deletion",
-    "usage": "Events: {events} · Interests: {interests}"
+    "usage": "Events: {events} · Interests: {interests}",
+    "merge": "Merge",
+    "mergeNamed": "Merge {name}",
+    "target": "Destination entry",
+    "chooseTarget": "Choose an active entry",
+    "preview": "Merge preview",
+    "mergeUnavailable": "This merge is unavailable.",
+    "moving": "To move: {events} events and {interests} interests.",
+    "otherReferences": "Other references: {profiles} profiles and {organizers} organizers.",
+    "redirect": "The old address will permanently redirect to the new one.",
+    "oldUrl": "Old address",
+    "newUrl": "New address",
+    "confirmMerge": "Confirm merge"
   },
   "adminSupport": {
     "list": {

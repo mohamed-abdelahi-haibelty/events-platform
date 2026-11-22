@@ -21,3 +21,9 @@ export const saveTaxonomySchema = taxonomyItemSchema.partial({ id: true }).exten
     .pipe(z.number().int().min(0).max(2147483647)),
   isActive: z.boolean(),
 });
+
+export const mergeTaxonomySchema = z.object({
+  kind: taxonomyKindSchema,
+  sourceId: z.uuid(),
+  targetId: z.uuid(),
+});

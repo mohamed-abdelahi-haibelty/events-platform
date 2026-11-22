@@ -24,6 +24,7 @@ import {
   eventsListTag,
   eventTag,
   organizerTag,
+  taxonomyTag,
 } from "@/lib/cache/tags";
 import { EVENTS, type Locale } from "@/lib/config";
 import { z } from "zod";
@@ -330,7 +331,7 @@ const PUBLIC_STATUSES = ["published", "cancelled"] as const;
  */
 export async function getPublishedEventBySlug(slug: string, locale: Locale) {
   "use cache";
-  cacheTag(eventSlugTag(slug));
+  cacheTag(eventSlugTag(slug), taxonomyTag());
   cacheLife("max");
   const { db } = await import("@/db");
   const [event] = await db

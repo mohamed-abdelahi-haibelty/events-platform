@@ -6,7 +6,8 @@ import { eventsListTag, taxonomyTag } from "@/lib/cache/tags";
 import { ok } from "@/lib/errors/result";
 import { createSafeAction } from "@/lib/safe-action";
 import { deleteTaxonomy, saveTaxonomy } from "./admin-service";
-import { saveTaxonomySchema, taxonomyItemSchema } from "./schemas";
+import { mergeTaxonomy } from "./merge-service";
+import { mergeTaxonomySchema, saveTaxonomySchema, taxonomyItemSchema } from "./schemas";
 
 function refreshTaxonomy() {
   updateTag(taxonomyTag());
@@ -34,6 +35,19 @@ export const deleteTaxonomyAction = createSafeAction({
     if (!userId) throw new Error("Guarded action without a user");
     const { db } = await import("@/db");
     await deleteTaxonomy(db, userId, input);
+    refreshTaxonomy();
+    return ok(undefined);
+  },
+});
+
+export const mergeTaxonomyAction = createSafeAction({
+  name: "taxonomy.merge",
+  schema: mergeTaxonomySchema,
+  guard: requireAdmin,
+  async handler(input, { userId }) {
+    if (!userId) throw new Error("Guarded action without a user");
+    const { db } = await import("@/db");
+    await mergeTaxonomy(db, userId, input);
     refreshTaxonomy();
     return ok(undefined);
   },

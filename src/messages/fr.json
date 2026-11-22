@@ -2770,7 +2770,19 @@
     "pending": "En cours…",
     "remove": "Supprimer",
     "confirmRemove": "Confirmer la suppression",
-    "usage": "Événements : {events} · Centres d’intérêt : {interests}"
+    "usage": "Événements : {events} · Centres d’intérêt : {interests}",
+    "merge": "Fusionner",
+    "mergeNamed": "Fusionner {name}",
+    "target": "Entrée de destination",
+    "chooseTarget": "Choisir une entrée active",
+    "preview": "Aperçu de la fusion",
+    "mergeUnavailable": "Cette fusion est indisponible.",
+    "moving": "À déplacer : {events} événements et {interests} centres d’intérêt.",
+    "otherReferences": "Autres références : {profiles} profils et {organizers} organisateurs.",
+    "redirect": "L’ancienne adresse redirigera définitivement vers la nouvelle.",
+    "oldUrl": "Ancienne adresse",
+    "newUrl": "Nouvelle adresse",
+    "confirmMerge": "Confirmer la fusion"
   },
   "adminSupport": {
     "list": {

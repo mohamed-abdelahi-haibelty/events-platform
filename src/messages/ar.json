@@ -2770,7 +2770,19 @@
     "pending": "جارٍ التنفيذ…",
     "remove": "حذف",
     "confirmRemove": "تأكيد الحذف",
-    "usage": "الفعاليات: {events} · الاهتمامات: {interests}"
+    "usage": "الفعاليات: {events} · الاهتمامات: {interests}",
+    "merge": "دمج",
+    "mergeNamed": "دمج {name}",
+    "target": "العنصر المستهدف",
+    "chooseTarget": "اختر عنصرًا نشطًا",
+    "preview": "معاينة الدمج",
+    "mergeUnavailable": "هذا الدمج غير متاح.",
+    "moving": "سيتم نقل {events} فعاليات و{interests} اهتمامات.",
+    "otherReferences": "مراجع أخرى: {profiles} ملفات شخصية و{organizers} جهات منظمة.",
+    "redirect": "سيعيد الرابط القديم التوجيه دائمًا إلى الرابط الجديد.",
+    "oldUrl": "الرابط القديم",
+    "newUrl": "الرابط الجديد",
+    "confirmMerge": "تأكيد الدمج"
   },
   "adminSupport": {
     "list": {

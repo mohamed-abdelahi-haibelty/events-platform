@@ -5,6 +5,7 @@ import { TAXONOMY } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import { usageColumns } from "./admin-service";
 import type { TaxonomyKind } from "./lib/merge";
+import { readTaxonomyMerge } from "./merge-service";
 import { taxonomyTables } from "./tables";
 
 export async function listAdminTaxonomy(kind: TaxonomyKind) {
@@ -31,3 +32,10 @@ export async function listAdminTaxonomy(kind: TaxonomyKind) {
     .limit(TAXONOMY.maxEntriesPerList);
 }
 export type AdminTaxonomyItem = Awaited<ReturnType<typeof listAdminTaxonomy>>[number];
+
+export async function getAdminTaxonomyMerge(input: Parameters<typeof readTaxonomyMerge>[1]) {
+  const access = await requireAdmin();
+  if (!access.ok) throw new AppError(access.code);
+  const { db } = await import("@/db");
+  return readTaxonomyMerge(db, input);
+}
