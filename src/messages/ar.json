@@ -51,6 +51,7 @@
     "adminOptions": "الخيارات والفواتير",
     "sponsors": "للرعاة",
     "support": "المرافقة",
+    "adminTaxonomy": "التصنيفات",
     "adminSupport": "المرافقة"
   },
   "actions": {
@@ -2745,6 +2746,31 @@
       "successBody": "استلمت الوكالة طلبك وستتواصل معك. أُرسل إليك بريد تأكيد.",
       "toList": "متابعة طلباتي"
     }
+  },
+  "adminTaxonomy": {
+    "title": "التصنيفات",
+    "domain": "المجالات",
+    "event_type": "أنواع الفعاليات",
+    "city": "المدن",
+    "add": "إضافة عنصر",
+    "edit": "تعديل",
+    "editNamed": "تعديل {name}",
+    "back": "العودة إلى القائمة",
+    "empty": "لا توجد عناصر.",
+    "nameFr": "الاسم بالفرنسية",
+    "nameAr": "الاسم بالعربية",
+    "nameEn": "الاسم بالإنجليزية",
+    "slug": "معرّف الرابط",
+    "slugHint": "اتركه فارغًا لإنشاء المعرّف تلقائيًا.",
+    "position": "الترتيب",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "merged": "مدمج",
+    "save": "حفظ",
+    "pending": "جارٍ التنفيذ…",
+    "remove": "حذف",
+    "confirmRemove": "تأكيد الحذف",
+    "usage": "الفعاليات: {events} · الاهتمامات: {interests}"
   },
   "adminSupport": {
     "list": {

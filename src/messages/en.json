@@ -51,6 +51,7 @@
     "adminOptions": "Options and invoices",
     "sponsors": "For sponsors",
     "support": "Support",
+    "adminTaxonomy": "Taxonomy",
     "adminSupport": "Support"
   },
   "actions": {
@@ -2745,6 +2746,31 @@
       "successBody": "The agency has your request and will get in touch. A confirmation email is on its way.",
       "toList": "Follow my requests"
     }
+  },
+  "adminTaxonomy": {
+    "title": "Taxonomy",
+    "domain": "Domains",
+    "event_type": "Event types",
+    "city": "Cities",
+    "add": "Add an entry",
+    "edit": "Edit",
+    "editNamed": "Edit {name}",
+    "back": "Back to list",
+    "empty": "No entries.",
+    "nameFr": "French name",
+    "nameAr": "Arabic name",
+    "nameEn": "English name",
+    "slug": "URL identifier",
+    "slugHint": "Leave blank to generate the identifier automatically.",
+    "position": "Position",
+    "active": "Active",
+    "inactive": "Inactive",
+    "merged": "Merged",
+    "save": "Save",
+    "pending": "Working…",
+    "remove": "Delete",
+    "confirmRemove": "Confirm deletion",
+    "usage": "Events: {events} · Interests: {interests}"
   },
   "adminSupport": {
     "list": {

@@ -51,6 +51,7 @@
     "adminOptions": "Options et factures",
     "sponsors": "Pour les sponsors",
     "support": "Accompagnement",
+    "adminTaxonomy": "Taxonomie",
     "adminSupport": "Accompagnement"
   },
   "actions": {
@@ -2745,6 +2746,31 @@
       "successBody": "L’agence a reçu votre demande et vous contactera. Un e-mail de confirmation vous a été envoyé.",
       "toList": "Suivre mes demandes"
     }
+  },
+  "adminTaxonomy": {
+    "title": "Taxonomie",
+    "domain": "Domaines",
+    "event_type": "Types d’événement",
+    "city": "Villes",
+    "add": "Ajouter une entrée",
+    "edit": "Modifier",
+    "editNamed": "Modifier {name}",
+    "back": "Retour à la liste",
+    "empty": "Aucune entrée.",
+    "nameFr": "Nom en français",
+    "nameAr": "Nom en arabe",
+    "nameEn": "Nom en anglais",
+    "slug": "Identifiant URL",
+    "slugHint": "Laissez vide pour générer automatiquement l’identifiant.",
+    "position": "Position",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "merged": "Fusionné",
+    "save": "Enregistrer",
+    "pending": "En cours…",
+    "remove": "Supprimer",
+    "confirmRemove": "Confirmer la suppression",
+    "usage": "Événements : {events} · Centres d’intérêt : {interests}"
   },
   "adminSupport": {
     "list": {
