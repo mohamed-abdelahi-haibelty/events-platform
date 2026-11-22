@@ -162,6 +162,13 @@ else. The repository and deployment keep the technical name `events-platform`.
 > request on a list or board with an owner, status, notes, follow-up date and history.
 > Requests never carry participant data. See [support requests](docs/support.md).
 >
+> Personal-data rights are built. From Account → My data a participant downloads their
+> data (JSON and an HTML summary, after a fresh email code), asks for corrections, and
+> deletes the account: it is deactivated at once and erased when an administrator closes
+> the request or after 30 days, keeping only anonymous counts for organizers.
+> Administrators work a due-date queue with an audited view of the person's data and a
+> snapshot correction tool. See [personal-data requests](docs/privacy.md).
+>
 > Administrators can edit and merge domains, event types and cities in three languages.
 > They can also search accounts, suspend or reactivate them, change administrator roles
 > and manage organizer status. See [taxonomy](docs/taxonomy.md) and
@@ -176,7 +183,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
 [event foundation](docs/events.md), [search and discovery](docs/seo.md), [media](docs/media.md),
-[installable app and offline](docs/pwa.md), [notifications](docs/notifications.md), [participation reports](docs/reports.md), [sponsor inquiries](docs/sponsors.md), [support requests](docs/support.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[installable app and offline](docs/pwa.md), [notifications](docs/notifications.md), [participation reports](docs/reports.md), [sponsor inquiries](docs/sponsors.md), [support requests](docs/support.md), [personal-data requests](docs/privacy.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack

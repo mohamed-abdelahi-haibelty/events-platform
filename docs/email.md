@@ -152,7 +152,10 @@ queued with `notice` priority in the applicant's saved language; `admin-daily-su
 (waiting items per queue, each linking to its console page, including new support
 requests and due support follow-ups); `support-request-received` (the organizer's
 confirmation) and `support-request-updated` (the agency's public note), both linking to
-the organizer's Support page; `registration-card`
+the organizer's Support page; `data-request-received`, `data-request-closed` (with the
+team's note) and `account-deleted` (sent directly, never queued, before the address is
+erased) to the person, and `registrant-data-corrected` to an organizer (no participant
+data); `registration-card`
 (email-safe card HTML with frozen participant names, both logos when available, an
 inline PNG QR when enabled, card/calendar links and a link to the signed-in cancel page), queued with `card` priority and dedupe key `card:<registrationId>` in the
 registration transaction. Old confirmation-only payloads remain renderable. Arabic

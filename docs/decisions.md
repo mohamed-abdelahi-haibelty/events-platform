@@ -1092,3 +1092,26 @@ Choices that follow from the platform:
 - Account details count events owned by the organizer and unassigned catalogue
   events created by the account. Account suspension notices use the existing
   notice outbox and email budget.
+
+## Personal-data requests: deactivation, erasure scope, download proof (2026-11-22)
+
+- The legal time limit is `DATA_REQUEST_DUE_DAYS = 30` until the legal basis is
+  confirmed; it sets `due_at` and is shown to the person.
+- An account owning an organizer with upcoming events is **not** deactivated by its
+  deletion request: the request is flagged and waits for an administrator, so events
+  keep running. Others are deactivated at once.
+- Deactivation is the open deletion request itself (a session-create hook), not the
+  suspension flag, so the accounts list does not show a deleted account as suspended.
+- Erasure keeps the user row as a tombstone (every reference stays valid) and removes
+  identity from **every** snapshot of the person, past and cancelled included. The city
+  stays so organizers' breakdowns by city do not change; the birth date goes, so an
+  erased registrant moves to "age not shared" in age charts. Totals, attendance and
+  check-ins are unchanged.
+- The final email is sent directly, before the transaction, so the address is never
+  stored in the outbox; a rare transaction failure after sending can send it twice.
+- The download is authorised by a 10-minute signed cookie scoped to the export route,
+  set after a fresh code, rather than a token in the URL.
+- After deactivation the browser is redirected to a public confirmation page, since
+  the account pages are no longer reachable.
+- Snapshot corrections only change fields the person shared (nothing is added) and the
+  audit row records the field name, never the values.

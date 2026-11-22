@@ -224,6 +224,17 @@ async function readRegistrations(
         .limit(questionIds.length)
     : [];
   const byQuestion = new Map(questions.map((question) => [question.id, question]));
+  const cityIds = [
+    ...new Set(rows.flatMap((row) => (row.sharedProfile.city ? [row.sharedProfile.city] : []))),
+  ];
+  const cityRows = cityIds.length
+    ? await db
+        .select({ id: cities.id, fr: cities.nameFr, ar: cities.nameAr, en: cities.nameEn })
+        .from(cities)
+        .where(inArray(sql`${cities.id}::text`, cityIds))
+        .limit(cityIds.length)
+    : [];
+  const cityName = new Map(cityRows.map((row) => [row.id, pick(row, locale)]));
   const attendance = await db
     .select({
       registrationId: checkIns.registrationId,
@@ -266,7 +277,13 @@ async function readRegistrations(
       policyVersion: row.consentPolicyVersion,
       consentedAt: row.consentedAt?.toISOString() ?? null,
     },
-    sharedWithOrganizer: row.sharedProfile,
+    // The city as its name (the snapshot stores the id).
+    sharedWithOrganizer: row.sharedProfile.city
+      ? {
+          ...row.sharedProfile,
+          city: cityName.get(row.sharedProfile.city) ?? row.sharedProfile.city,
+        }
+      : row.sharedProfile,
     answers: answersOf(row.answers, row.contentLocale),
     attendance: attendance
       .filter((entry) => entry.registrationId === row.id)
@@ -367,8 +384,19 @@ async function* htmlChunks(db: Database, userId: string, account: Account, now: 
   for await (const page of registrationPages(db, userId, locale)) {
     for (const registration of page) {
       any = true;
-      const shared = Object.entries(registration.sharedWithOrganizer)
-        .map(([field, value]) => `${escapeHtml(field)}: ${text(String(value))}`)
+      const profile = registration.sharedWithOrganizer;
+      const shared = (
+        [
+          [t("fields.firstName"), profile.first_name],
+          [t("fields.lastName"), profile.last_name],
+          [t("fields.email"), profile.email],
+          [t("fields.phone"), profile.phone],
+          [t("fields.city"), profile.city],
+          [t("fields.birthDate"), profile.birth_date],
+        ] as const
+      )
+        .filter(([, value]) => value !== undefined)
+        .map(([label, value]) => `${escapeHtml(label)}: ${text(value)}`)
         .join("<br>");
       yield `<h3 dir="auto">${text(registration.event.title)}</h3><table>${[
         row(t("fields.eventDate"), escapeHtml(when(registration.event.startsAt))),

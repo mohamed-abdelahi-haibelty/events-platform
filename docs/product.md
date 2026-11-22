@@ -121,6 +121,7 @@ apps.
 | Agency support requests: organizer form and list, admin pipeline and board    | Built   |
 | Trilingual taxonomy maintenance, merges and permanent redirects               | Built   |
 | Account search, suspension, administrator roles and organizer status          | Built   |
+| Personal-data rights: download, correction, deletion, erasure, admin queue    | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |
 | Installable app, service worker caching, offline page and update prompt       | Built   |
