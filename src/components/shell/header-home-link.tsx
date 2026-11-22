@@ -14,7 +14,9 @@ export function HeaderHomeLink({
   backLabel: string;
 }) {
   const pathname = usePathname();
-  const informationPage = ["/about", "/contact", "/privacy", "/terms"].includes(pathname);
+  const informationPage = ["/about", "/sponsors", "/contact", "/privacy", "/terms"].includes(
+    pathname,
+  );
   return (
     <Link
       href="/"

@@ -5,6 +5,7 @@ import {
   ChartColumnIcon,
   ChevronRightIcon,
   GlobeIcon,
+  HandshakeIcon,
   ListChecksIcon,
   PencilIcon,
   ScanLineIcon,
@@ -16,6 +17,7 @@ import {
 import { getTranslations } from "next-intl/server";
 
 import { Stat } from "@/components/stat";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import type { Locale } from "@/lib/config";
@@ -28,6 +30,8 @@ import type { getEventOverview } from "../../registrants";
 type Props = {
   overview: NonNullable<Awaited<ReturnType<typeof getEventOverview>>>;
   locale: Locale;
+  /** The event's sponsor inbox (organizer events): shown when seeking sponsors or not empty. */
+  sponsorInquiries?: { seekingSponsors: boolean; total: number; unread: number } | null;
 };
 
 type Shortcut = {
@@ -37,10 +41,12 @@ type Shortcut = {
   hint: string;
   href: React.ComponentProps<typeof Link>["href"];
   tone: "sky" | "peach" | "default";
+  /** A count badge ("2 new"). */
+  badge?: string;
 };
 
 /** The event's dashboard: key numbers, then shortcuts to what an organizer does next. */
-export async function EventOverview({ overview, locale }: Props) {
+export async function EventOverview({ overview, locale, sponsorInquiries }: Props) {
   const t = await getTranslations("eventOverview");
   const { event, summary, duplicateScans, now } = overview;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
@@ -90,6 +96,28 @@ export async function EventOverview({ overview, locale }: Props) {
             hint: t("shortcuts.shareHint"),
             href: editor,
             tone: "default" as const,
+          },
+        ]
+      : []),
+    ...(sponsorInquiries && (sponsorInquiries.seekingSponsors || sponsorInquiries.total > 0)
+      ? [
+          {
+            key: "sponsors",
+            icon: HandshakeIcon,
+            title: t("shortcuts.sponsors"),
+            hint: t("shortcuts.sponsorsHint"),
+            href: {
+              pathname: "/organizer/events/[id]/sponsors" as const,
+              params: { id: event.id },
+            },
+            tone: "default" as const,
+            ...(sponsorInquiries.unread > 0
+              ? {
+                  badge: t("shortcuts.sponsorsNew", {
+                    count: sponsorInquiries.unread,
+                  }),
+                }
+              : {}),
           },
         ]
       : []),
@@ -185,7 +213,7 @@ export async function EventOverview({ overview, locale }: Props) {
           {t("shortcuts.title")}
         </h2>
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {shortcuts.map(({ key, icon: Icon, title, hint, href, tone }) => {
+          {shortcuts.map(({ key, icon: Icon, title, hint, href, tone, badge }) => {
             const body = (
               <>
                 <Icon aria-hidden className="size-5 shrink-0" />
@@ -193,6 +221,11 @@ export async function EventOverview({ overview, locale }: Props) {
                   <span className="font-display text-h3 font-extrabold">{title}</span>
                   <span className="text-small">{hint}</span>
                 </span>
+                {badge ? (
+                  <Badge data-testid={`${key}-badge`} className="shrink-0">
+                    {badge}
+                  </Badge>
+                ) : null}
               </>
             );
             const tile = cn(

@@ -10,9 +10,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const data = await getSitemapData();
   const entries: { path: SeoPath; lastModified?: Date }[] = [
-    ...(["/", "/events", "/about", "/contact", "/privacy", "/terms"] as const).map((path) => ({
-      path,
-    })),
+    ...(["/", "/events", "/about", "/sponsors", "/contact", "/privacy", "/terms"] as const).map(
+      (path) => ({
+        path,
+      }),
+    ),
     ...data.events.map(({ slug, lastModified }) => ({
       path: { pathname: "/events/[slug]" as const, params: { slug } },
       lastModified,

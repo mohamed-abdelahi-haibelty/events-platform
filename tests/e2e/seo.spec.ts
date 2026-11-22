@@ -98,8 +98,16 @@ for (const locale of ["fr", "ar", "en"] as const) {
   }) => {
     const paths =
       locale === "fr"
-        ? ["", "/evenements", "/a-propos", "/contact", "/confidentialite", "/conditions"]
-        : ["", "/events", "/about", "/contact", "/privacy", "/terms"];
+        ? [
+            "",
+            "/evenements",
+            "/a-propos",
+            "/sponsors",
+            "/contact",
+            "/confidentialite",
+            "/conditions",
+          ]
+        : ["", "/events", "/about", "/sponsors", "/contact", "/privacy", "/terms"];
     const titles = new Set<string>();
     const descriptions = new Set<string>();
     for (const path of paths) {
