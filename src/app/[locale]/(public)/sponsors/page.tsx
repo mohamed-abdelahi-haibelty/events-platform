@@ -33,7 +33,11 @@ export default async function SponsorsPage() {
         <p className="max-w-2xl text-sm text-on-primary-muted lg:text-lg">{t("intro")}</p>
         <Link
           href={calendar}
-          className={buttonVariants({ variant: "secondary", className: "self-start" })}
+          className={buttonVariants({
+            variant: "secondary",
+            className:
+              "h-auto min-h-12 w-full py-3 text-center whitespace-normal sm:w-auto sm:self-start",
+          })}
         >
           {t("cta")}
         </Link>

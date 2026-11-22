@@ -61,7 +61,7 @@ for (const locale of ["fr", "ar", "en"] as const) {
           .getByRole("button", { name: messages.navigation.menuLabel, exact: true })
           .click();
         const menu = page.getByRole("navigation", { name: messages.navigation.informationLabel });
-        for (const key of ["about", "contact", "privacy", "terms"] as const) {
+        for (const key of ["about", "sponsors", "contact", "privacy", "terms"] as const) {
           await expect(
             menu.getByRole("link", { name: messages.navigation[key], exact: true }),
           ).toBeVisible();
