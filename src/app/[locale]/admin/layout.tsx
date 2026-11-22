@@ -4,6 +4,7 @@ import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import {
   CalendarPlusIcon,
   LayoutGridIcon,
+  LifeBuoyIcon,
   PaletteIcon,
   ReceiptIcon,
   ShieldCheckIcon,
@@ -22,6 +23,7 @@ type SidebarLabels = {
   events: string;
   options: string;
   templates: string;
+  support: string;
 };
 
 // Only built sections are listed; later queues add their entry when they exist.
@@ -47,6 +49,7 @@ function AdminSidebar({
         { href: "/admin/events", label: labels.events, icon: <CalendarPlusIcon aria-hidden /> },
         { href: "/admin/options", label: labels.options, icon: <ReceiptIcon aria-hidden /> },
         { href: "/admin/templates", label: labels.templates, icon: <PaletteIcon aria-hidden /> },
+        { href: "/admin/support", label: labels.support, icon: <LifeBuoyIcon aria-hidden /> },
       ]}
       withoutCurrent={withoutCurrent}
       className="lg:w-65 lg:shrink-0"
@@ -69,6 +72,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
     events: t("adminEvents"),
     options: t("adminOptions"),
     templates: t("adminTemplates"),
+    support: t("adminSupport"),
   };
 
   return (
@@ -77,7 +81,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
       <Suspense fallback={<AdminSidebar labels={labels} withoutCurrent />}>
         <AdminSidebar labels={labels} />
       </Suspense>
-      <MainContent className="px-0 pb-8 md:px-0">
+      <MainContent className="min-w-0 px-0 pb-8 md:px-0">
         <Suspense
           fallback={
             <LoadingRegion>

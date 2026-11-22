@@ -118,6 +118,7 @@ apps.
 | Participation report, Excel and PDF exports, report-ready email               | Built   |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Sponsor contact: public form, organizer inbox, For sponsors page              | Built   |
+| Agency support requests: organizer form and list, admin pipeline and board    | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |
 | Installable app, service worker caching, offline page and update prompt       | Built   |

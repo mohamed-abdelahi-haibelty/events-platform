@@ -156,6 +156,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > sponsors and writes to the organizer through a protected form. The organizer gets the
 > inquiry by email (reply-to the sponsor) and in an event inbox. Participant data is
 > never involved. See [sponsor inquiries](docs/sponsors.md).
+>
+> Agency support requests are built. An organizer asks the agency for communication,
+> organisation or sponsorship help from the workspace; administrators follow each
+> request on a list or board with an owner, status, notes, follow-up date and history.
+> Requests never carry participant data. See [support requests](docs/support.md).
 
 ## Documentation
 
@@ -166,7 +171,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
 [event foundation](docs/events.md), [search and discovery](docs/seo.md), [media](docs/media.md),
-[installable app and offline](docs/pwa.md), [notifications](docs/notifications.md), [participation reports](docs/reports.md), [sponsor inquiries](docs/sponsors.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[installable app and offline](docs/pwa.md), [notifications](docs/notifications.md), [participation reports](docs/reports.md), [sponsor inquiries](docs/sponsors.md), [support requests](docs/support.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack

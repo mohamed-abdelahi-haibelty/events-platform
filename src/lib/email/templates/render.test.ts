@@ -405,8 +405,52 @@ describe("admin-daily-summary email", () => {
     },
   );
 
+  test("lists new support requests and due follow-ups, linking to the support pipeline", async () => {
+    const email = await renderEmail(
+      "admin-daily-summary",
+      {
+        queues: [
+          { key: "support", count: 2 },
+          { key: "followUps", count: 1 },
+        ],
+      },
+      "fr",
+    );
+    expect(email.subject).toContain("3");
+    expect(email.html).toContain("http://localhost:3000/fr/admin/support");
+    expect(email.text).toContain("2");
+  });
+
   test("refuses an empty summary", async () => {
     await expect(renderEmail("admin-daily-summary", { queues: [] }, "fr")).rejects.toThrow();
+  });
+});
+
+describe("support request emails", () => {
+  test.each(["fr", "ar", "en"] as const)(
+    "the confirmation and the agency's reply render in %s with the support link",
+    async (locale) => {
+      const received = await renderEmail(
+        "support-request-received",
+        { kind: "communication" },
+        locale,
+      );
+      expect(received.html).toContain(`http://localhost:3000/${locale}/organizer/support`);
+      const updated = await renderEmail(
+        "support-request-updated",
+        { kind: "sponsorship", note: "Rendez-vous jeudi <b>10 h</b>.\nÀ bientôt." },
+        locale,
+      );
+      expect(updated.html).toContain("&lt;b&gt;10 h&lt;/b&gt;");
+      expect(updated.html).toContain(`http://localhost:3000/${locale}/organizer/support`);
+      expect(updated.subject.length).toBeGreaterThan(0);
+    },
+  );
+
+  test("refuses an empty reply", async () => {
+    await expect(
+      renderEmail("support-request-updated", { kind: "organization", note: " " }, "fr"),
+    ).rejects.toThrow();
   });
 });
 

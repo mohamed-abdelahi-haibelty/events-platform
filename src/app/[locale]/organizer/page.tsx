@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/page-header";
 import { getOrganizerForUser } from "@/features/organizers/queries";
+import { SupportCallToAction } from "@/features/support/components/support-cta";
 import { Link } from "@/lib/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,6 +42,9 @@ export default async function OrganizerDashboardPage() {
           <ExternalLinkIcon aria-hidden className="size-5.5 rtl:-scale-x-100" />
           {tDashboard("publicPage")}
         </Link>
+      </div>
+      <div className="mt-4 lg:max-w-2xl">
+        <SupportCallToAction />
       </div>
     </>
   );

@@ -426,6 +426,26 @@ export const SPONSOR_INQUIRIES = {
   pageSize: 30,
 } as const;
 
+/** Agency support requests from organizers. */
+export const SUPPORT = {
+  messageMinLength: 20,
+  messageMaxLength: 2000,
+  contactMaxLength: 254,
+  preferredTimeMaxLength: 120,
+  internalNotesMaxLength: 4000,
+  publicNoteMaxLength: 2000,
+  /** Requests an organizer may send per day (each one sends an email). */
+  perOrganizerPerDay: 5,
+  /** Events offered in the request form's event list (most recent first). */
+  eventChoices: 50,
+  /** Rows per page of the organizer's list and of the admin list. */
+  pageSize: 20,
+  /** Cards per status column of the admin board. */
+  boardColumnSize: 20,
+  /** Entries in a request's timeline. */
+  timelineLimit: 50,
+} as const;
+
 /** Administrator console. */
 export const ADMIN = {
   /** Rows per page of an admin queue (keyset pagination). */

@@ -1,4 +1,11 @@
-import { CalendarDaysIcon, LayoutGridIcon, PlusIcon, SettingsIcon, UserIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  LayoutGridIcon,
+  LifeBuoyIcon,
+  PlusIcon,
+  SettingsIcon,
+  UserIcon,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -21,7 +28,7 @@ async function approvedOrganizer() {
 
 /**
  * Workspace navigation, only for an approved organizer. Destinations appear as their
- * features are built (events, registrants, options and support come later).
+ * features are built.
  */
 export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "bottom" }) {
   if (!(await approvedOrganizer())) return null;
@@ -46,6 +53,11 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
     label: t("settings"),
     icon: <SettingsIcon aria-hidden />,
   };
+  const support: NavItem = {
+    href: "/organizer/support",
+    label: t("support"),
+    icon: <LifeBuoyIcon aria-hidden />,
+  };
   const account: NavItem = {
     href: "/profile",
     label: t("account"),
@@ -54,7 +66,7 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
   return variant === "sidebar" ? (
     <WorkspaceSidebar
       label={t("organizerLabel")}
-      items={[dashboard, events, create, settings, account]}
+      items={[dashboard, events, create, settings, support, account]}
       className="hidden w-65 shrink-0 lg:flex"
     />
   ) : (

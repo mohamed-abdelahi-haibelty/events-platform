@@ -21,6 +21,7 @@ import * as checkIns from "./schema/checkins";
 import * as eventStaff from "./schema/event-staff";
 import * as options from "./schema/options";
 import * as sponsorInquiries from "./schema/sponsor-inquiries";
+import * as supportRequests from "./schema/support-requests";
 
 export const schema = {
   ...organizers,
@@ -36,6 +37,7 @@ export const schema = {
   ...options,
   ...eventStaff,
   ...sponsorInquiries,
+  ...supportRequests,
   ...rateLimits,
   ...audit,
   ...appMeta,

@@ -6,6 +6,7 @@ import {
   ChevronRightIcon,
   GlobeIcon,
   HandshakeIcon,
+  LifeBuoyIcon,
   ListChecksIcon,
   PencilIcon,
   ScanLineIcon,
@@ -135,6 +136,14 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
       title: t("shortcuts.checkIn"),
       hint: t("shortcuts.checkInHint"),
       href: { pathname: "/organizer/events/[id]/check-in", params: { id: event.id } },
+      tone: "default",
+    },
+    {
+      key: "support",
+      icon: LifeBuoyIcon,
+      title: t("shortcuts.support"),
+      hint: t("shortcuts.supportHint"),
+      href: { pathname: "/organizer/support/new", query: { event: event.id } },
       tone: "default",
     },
   ];

@@ -1,23 +1,39 @@
-import { and, count, eq, inArray, isNotNull, or } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
 
 import type { Database } from "@/db";
 import { eventClaims } from "@/db/schema/claims";
 import { events } from "@/db/schema/events";
 import { optionRequests } from "@/db/schema/options";
 import { organizers } from "@/db/schema/organizers";
+import { supportRequests } from "@/db/schema/support-requests";
+
+import { DEFAULT_TIME_ZONE } from "../config";
 
 /**
  * Every administrator queue with work waiting. The console's overview and the daily
  * summary email both read this list; a later queue (moderation, claims…) adds an
  * entry here, with its key in `ADMIN_QUEUE_KEYS` and its labels in the catalogues.
  */
-export const ADMIN_QUEUE_KEYS = ["organizers", "moderation", "claims", "options"] as const;
+export const ADMIN_QUEUE_KEYS = [
+  "organizers",
+  "moderation",
+  "claims",
+  "options",
+  "support",
+  "followUps",
+] as const;
 export type AdminQueueKey = (typeof ADMIN_QUEUE_KEYS)[number];
 
 type AdminQueue = {
   key: AdminQueueKey;
   /** The queue's console page; `null` until that page is built. */
-  path: "/admin/organizers" | "/admin/moderation" | "/admin/events" | "/admin/options" | null;
+  path:
+    | "/admin/organizers"
+    | "/admin/moderation"
+    | "/admin/events"
+    | "/admin/options"
+    | "/admin/support"
+    | null;
   /** Items waiting for an administrator (one bounded aggregate query). */
   count: (db: Database) => Promise<number>;
 };
@@ -73,6 +89,35 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
         .select({ value: count() })
         .from(optionRequests)
         .where(inArray(optionRequests.status, ["requested", "accepted", "paid"]));
+      return row?.value ?? 0;
+    },
+  },
+  {
+    // Support requests nobody has handled yet.
+    key: "support",
+    path: "/admin/support",
+    count: async (db) => {
+      const [row] = await db
+        .select({ value: count() })
+        .from(supportRequests)
+        .where(eq(supportRequests.status, "new"));
+      return row?.value ?? 0;
+    },
+  },
+  {
+    // Open support requests whose follow-up date has come (the agency's day).
+    key: "followUps",
+    path: "/admin/support",
+    count: async (db) => {
+      const [row] = await db
+        .select({ value: count() })
+        .from(supportRequests)
+        .where(
+          and(
+            inArray(supportRequests.status, ["new", "contacted", "proposal_sent"]),
+            lte(supportRequests.followUpOn, sql`(now() at time zone ${DEFAULT_TIME_ZONE})::date`),
+          ),
+        );
       return row?.value ?? 0;
     },
   },

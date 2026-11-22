@@ -197,6 +197,13 @@
       "when": 1795308905495,
       "tag": "0027_sponsor-inquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795316905277,
+      "tag": "0028_support-requests",
+      "breakpoints": true
     }
   ]
 }
