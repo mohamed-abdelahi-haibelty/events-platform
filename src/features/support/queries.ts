@@ -152,14 +152,20 @@ async function adminDb() {
   return { db, adminId: actor.value.userId };
 }
 
-/** The administrators who can own a request (active admins), by name. */
+/** A person's display name; accounts without one show their email address. */
+const displayName = sql<string>`coalesce(nullif(trim(${user.name}), ''), ${user.email})`;
+
+/**
+ * The administrators who can own a request (active admins): the viewer first, then by
+ * name. Bounded; the viewer is always listed so "assign to me" is always possible.
+ */
 export async function listSupportOwners() {
-  const { db } = await adminDb();
+  const { db, adminId } = await adminDb();
   return db
-    .select({ id: user.id, name: user.name, email: user.email })
+    .select({ id: user.id, name: displayName })
     .from(user)
     .where(and(eq(user.role, "admin"), or(isNull(user.banned), eq(user.banned, false))))
-    .orderBy(asc(user.name), asc(user.id))
+    .orderBy(desc(sql`${user.id} = ${adminId}`), asc(displayName), asc(user.id))
     .limit(ADMIN.summaryMaxRecipients);
 }
 export type SupportOwner = Awaited<ReturnType<typeof listSupportOwners>>[number];
@@ -292,7 +298,7 @@ export async function getSupportRequestForAdmin(requestId: string, locale: Local
       id: auditLog.id,
       action: auditLog.action,
       actorRole: auditLog.actorRole,
-      actorName: user.name,
+      actorName: displayName,
       metadata: auditLog.metadata,
       at: auditLog.createdAt,
     })

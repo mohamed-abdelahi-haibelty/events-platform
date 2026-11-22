@@ -41,7 +41,11 @@ export function SupportStatusForm({
     onSuccess: () => router.refresh(),
   });
   return (
-    <form {...form.formProps} className="flex flex-col gap-2" data-testid="support-status-form">
+    <form
+      {...form.formProps}
+      className="flex min-w-0 flex-col gap-2"
+      data-testid="support-status-form"
+    >
       <input type="hidden" name="requestId" value={requestId} />
       <FormField form={form} name="status" label={labels.moveTo}>
         <FormSelect control={form.controlProps("status")} options={options} required />
@@ -73,7 +77,11 @@ export function SupportAssignForm({
     onSuccess: () => router.refresh(),
   });
   return (
-    <form {...form.formProps} className="flex flex-col gap-2" data-testid="support-assign-form">
+    <form
+      {...form.formProps}
+      className="flex min-w-0 flex-col gap-2"
+      data-testid="support-assign-form"
+    >
       <input type="hidden" name="requestId" value={requestId} />
       <FormField form={form} name="assigneeId" label={labels.owner}>
         <FormSelect
@@ -123,7 +131,11 @@ export function SupportNotesForm({
     },
   });
   return (
-    <form {...form.formProps} className="flex flex-col gap-3" data-testid="support-notes-form">
+    <form
+      {...form.formProps}
+      className="flex min-w-0 flex-col gap-3"
+      data-testid="support-notes-form"
+    >
       <input type="hidden" name="requestId" value={requestId} />
       <FormField
         form={form}

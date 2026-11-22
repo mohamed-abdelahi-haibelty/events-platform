@@ -200,7 +200,11 @@ export default async function AdminSupportPage({
     {
       key: "owner",
       header: t("columns.owner"),
-      cell: (row) => <span dir="auto">{ownerName(row.assigneeId)}</span>,
+      cell: (row) => (
+        <span dir="auto" className="block max-w-48 truncate">
+          {ownerName(row.assigneeId)}
+        </span>
+      ),
     },
     {
       key: "followUp",

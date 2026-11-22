@@ -103,7 +103,7 @@ export default async function AdminSupportRequestPage({
         {t("back")}
       </Link>
       <div className="grid items-start gap-gutter lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4">
-        <div className="flex flex-col gap-gutter lg:gap-4">
+        <div className="flex min-w-0 flex-col gap-gutter lg:gap-4">
           <Card className="gap-4 p-3 lg:p-5">
             <header className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -163,7 +163,7 @@ export default async function AdminSupportRequestPage({
           <Card className="gap-4 p-3 lg:p-5">
             <h2 className="text-body font-bold">{t("handling")}</h2>
             <FormMessagesProvider>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 {moves.length > 0 ? (
                   <SupportStatusForm
                     requestId={request.id}
