@@ -7,6 +7,7 @@ import { cardTemplateResends } from "@/db/schema/card-template-resends";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { checkIns } from "@/db/schema/checkins";
 import { emailOutbox } from "@/db/schema/email";
+import { notifications } from "@/db/schema/notifications";
 import { eventDays, events } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
 import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
@@ -322,6 +323,24 @@ describe("organizer review", () => {
       "card-template-ready-for-review",
       "card-template-ready-for-review",
     ]);
+
+    const notices = await db.select().from(notifications);
+    expect(notices).toHaveLength(3);
+    expect(notices).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          userId: organizer.ownerUserId,
+          category: "org_actions",
+          url: `/fr/organizer/events/${event.id}/card-template`,
+          dedupeKey: `card-template-approved:${resubmitted.data.reviewId}`,
+        }),
+        expect.objectContaining({
+          userId: organizer.ownerUserId,
+          category: "org_actions",
+          dedupeKey: `card-template-ready-for-review:${resubmitted.data.reviewId}`,
+        }),
+      ]),
+    );
 
     state.role = "admin";
     state.userId = admin.id;

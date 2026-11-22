@@ -1131,3 +1131,11 @@ The CSV limits and streams filtered rows and records the export before delivery.
 On Neon, the retention routine sets the custom flag inside the function body and
 restores the caller's value after the delete. The migration role can set the flag
 within the transaction. Neon rejects the same flag in a function-level `SET` clause.
+
+## Capacity thresholds persist with the event
+
+The registration and walk-in counter updates hold the event lock when they detect
+80% and 100% crossings. Each flag is recorded in the transaction that queues the
+matching owner notice. The flags outlive the 30-day in-app list, so cancelling and
+refilling a place or changing the event's capacity cannot repeat a threshold.
+Operational pushes share the participant outbox, limits and daily job.

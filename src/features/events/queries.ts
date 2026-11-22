@@ -9,13 +9,14 @@ import {
   gte,
   inArray,
   isNull,
+  isNotNull,
   lt,
   sql,
   type SQL,
 } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { events, eventDays, eventTranslations } from "@/db/schema/events";
-import { requireEventAccess } from "@/lib/authz";
+import { requireEventAccess, requireOrganizerAccess } from "@/lib/authz";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import {
@@ -212,6 +213,25 @@ export async function getEventForOwner(eventId: string, afterDay?: string) {
           eq(organizers.status, "approved"),
         );
   return readEditorEvent(eventId, scope, afterDay);
+}
+
+/** The organizer's first event that completed editorial publication. */
+export async function getFirstPublishedEventId(organizerId: string) {
+  if (!(await requireOrganizerAccess(organizerId)).ok) return null;
+  const { db } = await import("@/db");
+  const [first] = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(
+      and(
+        eq(events.organizerId, organizerId),
+        isNotNull(events.submittedAt),
+        isNotNull(events.publishedAt),
+      ),
+    )
+    .orderBy(asc(events.publishedAt), asc(events.id))
+    .limit(1);
+  return first?.id ?? null;
 }
 
 /** The questions step's read: the event's questions, for whoever manages the event. */

@@ -68,6 +68,10 @@ export function NotificationSettings({
     adminQueue: [t("adminQueue"), t("adminQueueHint")],
   } as const;
   const switches = Object.keys(switchLabels) as (keyof typeof switchLabels)[];
+  const hasOperations =
+    preferences.orgAccountEvents !== undefined ||
+    preferences.eventDayScanner !== undefined ||
+    preferences.adminQueue !== undefined;
   const quietLabels = { quietStart: t("quietStart"), quietEnd: t("quietEnd") };
   const locale = useLocale();
   const router = useRouter();
@@ -201,7 +205,7 @@ export function NotificationSettings({
 
       <section className={tile} aria-labelledby={`${id}-registrations`}>
         <h2 id={`${id}-registrations`} className="font-display text-h3 font-extrabold">
-          {t("registrations")}
+          {hasOperations ? t("operationsCategories") : t("registrations")}
         </h2>
         <ul className="flex flex-col divide-y divide-border">
           {switches

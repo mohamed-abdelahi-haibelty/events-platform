@@ -2080,6 +2080,25 @@
     }
   },
   "push": {
+    "scannerMorning": {
+      "title": "Event day: open the scanner",
+      "body": "{title} starts at {time}. The scanner works offline."
+    },
+    "scanInvite": {
+      "title": "You’re invited to scan cards",
+      "body": "Open the scanner for “{title}” to access your invitation."
+    },
+    "adminQueue": {
+      "title": "{total} {count, plural, one {item needs attention} other {items need attention}}",
+      "organizers": "organizers",
+      "moderation": "events",
+      "claims": "claims",
+      "options": "options",
+      "support": "support requests",
+      "followUps": "follow-ups",
+      "dataRequests": "data requests",
+      "dataRequestsDue": "data requests due"
+    },
     "capacity": {
       "almostFull": "Your event is almost full",
       "full": "Your event is full",
@@ -2156,6 +2175,10 @@
     "settingsLink": "Settings",
     "seeAll": "See all",
     "sheet": {
+      "operationsTitle": "Turn on notifications?",
+      "operationsEmailNote": "Important updates will still arrive by email.",
+      "organizerText": "Get moderation decisions, capacity alerts and reminders about your events. Up to three a day, with quiet hours at night.",
+      "scannerText": "Get scanner invitations and a reminder to open the scanner on the event morning. Up to three a day, with quiet hours at night.",
       "title": "A reminder on the day?",
       "text": "Turn on notifications to hear from us on the morning of the event and if the time changes or the event is cancelled. Three a day at most, never at night.",
       "enable": "Turn on notifications",
@@ -2178,7 +2201,8 @@
       "intro": "Choose what you receive on this device. Email always stays on.",
       "deviceOn": "On for this device",
       "deviceOff": "Off on this device",
-      "deviceOffHint": "Get the event-day reminder and changes on this device.",
+      "deviceOffHint": "Get the notifications you enable on this device.",
+      "operationsCategories": "Notification categories",
       "since": "{label} · since {date}",
       "disable": "Turn off",
       "unsupported": "This browser does not receive notifications. Email stays on.",

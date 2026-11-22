@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { CloudImage } from "@/components/media/cloud-image";
 import { MediaMessagesProvider } from "@/components/media/media-messages-provider";
+import { AutomaticPushOffer } from "@/features/notifications/components/automatic-push-offer";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { ClaimForm } from "@/features/claims/components/claim-form";
@@ -175,6 +176,9 @@ export default async function ClaimEventPage({ searchParams }: PageProps<"/[loca
         {t("verify")}
       </p>
       {body}
+      {organizer?.status === "pending" ? (
+        <AutomaticPushOffer source="organizer_application" milestoneId={organizer.id} />
+      ) : null}
     </div>
   );
 }

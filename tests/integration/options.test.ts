@@ -8,6 +8,7 @@ import { cardTemplates } from "@/db/schema/card-templates";
 import { DEFAULT_CARD_DESIGN } from "@/features/cards/lib/template";
 import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
+import { notifications } from "@/db/schema/notifications";
 import { events } from "@/db/schema/events";
 import { optionRequestEvents, optionRequests } from "@/db/schema/options";
 import { hasOption } from "@/features/options/lib/has-option";
@@ -271,6 +272,22 @@ describe("the flow", () => {
       quoteAmount: 1_500_000,
       handledBy: adminId,
     });
+    const notices = await db.select().from(notifications);
+    expect(notices).toHaveLength(2);
+    expect(notices).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          category: "org_actions",
+          url: `/fr/organizer/events/${eventId}/options`,
+          dedupeKey: expect.stringMatching(/^option-quote-sent:/),
+        }),
+        expect.objectContaining({
+          category: "org_actions",
+          url: `/fr/organizer/events/${eventId}/options`,
+          dedupeKey: `option-activated:${requestId}`,
+        }),
+      ]),
+    );
     const history = await db
       .select({ from: optionRequestEvents.fromStatus, to: optionRequestEvents.toStatus })
       .from(optionRequestEvents)

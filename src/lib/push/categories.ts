@@ -15,3 +15,13 @@ export const PUSH_CATEGORIES = [
   "admin_queue",
 ] as const;
 export type PushCategory = (typeof PUSH_CATEGORIES)[number];
+
+export const PUSH_PROMPT_SOURCES = [
+  "registration",
+  "settings",
+  "bell",
+  "organizer_application",
+  "first_publication",
+  "scan_invitation",
+] as const;
+export type PushOfferSource = (typeof PUSH_PROMPT_SOURCES)[number];

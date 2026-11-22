@@ -1,8 +1,8 @@
 # Notifications (web push and the in-app list)
 
-Participants can receive web push on a phone or computer for what matters on the day.
-Email stays the main channel: nothing depends on push, and refusing it changes nothing.
-Every notification is also kept in the in-app list behind the bell, pushed or not.
+Participants, organizers, scan agents and administrators can receive web push.
+Email continues regardless of device permission. The in-app list behind the bell
+keeps each notice produced for an enabled category.
 
 ## What is sent (Built)
 
@@ -12,12 +12,21 @@ Every notification is also kept in the in-app list behind the bell, pushed or no
 | `reminder_d1`     | The day before, in the same daily run as the D-1 email                                 | Card               | on      |
 | `event_changed`   | When a published event's date, time or venue is saved                                  | Event page         | on      |
 | `event_cancelled` | When the event is cancelled (organizer or admin)                                       | Event page         | on      |
-| `card_updated`    | Reserved for custom cards; nothing sends it yet                                        | Card               | on      |
+| `card_updated`    | When a new custom card goes live for the registration                                  | Card               | on      |
 | `for_you`         | Thursdays, events of the coming weekend in the person's interests, at most once a week | Calendar "For you" | off     |
 
-The settings group them in four switches (`notification_preferences`): event day and
-day before, changes and cancellations, card updated, for you. Organizer, scan-agent and
-admin notifications are not built.
+Participant settings group the first six categories in four switches. These
+additional switches appear for the applicable roles:
+
+| Category                  | Audience                                       | When                                                                                    | Opens                              | Default |
+| ------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------- | ------- |
+| `org_account_events`      | Organizer, including applicants                | Organizer application, event moderation and claim decisions                             | Application, event editor or claim | On      |
+| `org_capacity`            | Organizer                                      | The registration counter crosses 80% or reaches capacity, once each per event           | Event overview                     | On      |
+| `org_daily_registrations` | Organizer                                      | The daily job finds registrations created yesterday in the event's time zone            | Event overview                     | Off     |
+| `org_actions`             | Organizer                                      | A quote arrives, an option is activated or a custom card is sent for review or approved | Options or card review             | On      |
+| `event_day_scanner`       | Organizer and active scan agents for the event | First morning of a published QR-enabled event                                           | Event scanner                      | On      |
+| `scan_invite`             | Scan agents                                    | Invitation of a verified account with an active device                                  | Event scanner                      | On      |
+| `admin_queue`             | Administrator                                  | Morning summary when a queue has work, with the same counts as the email                | Admin console                      | On      |
 
 ## Sending rules (`src/lib/push/policy.ts`, pure, unit tested)
 
@@ -55,16 +64,18 @@ neither, and a repeated dedupe key writes nothing, so re-running sends nothing t
 ## Draining
 
 No new cron. The daily job (`/api/cron/daily`, 08:00 UTC) runs `day-notifications`
-(event day, day before, Thursday "for you"), then `push-outbox` after the email outbox,
-and `push-purge`. `kickOutbox()` drains a few push rows after every response that queued
-email or push (registrations, event changes, cancellations). Without VAPID keys nothing
-is sent and rows wait.
+(event day, day before, Thursday "for you"), `registration-digests`, `scanner-mornings`
+and `admin-summary`. It drains `push-outbox` after the email outbox and purges old
+push rows. `kickOutbox()` also drains a few rows after the responses that queue
+registration, moderation, paid option, card and invitation notices. VAPID keys are
+required for delivery.
 
 ## Permission flow (never blocking)
 
-- Never asked on page load. Our sheet opens after a successful registration (at most
-  every 30 days, three times in all, never after the browser blocked it), and from the
-  settings or the bell's "Turn on".
+- The optional sheet can open after registration, an organizer application, opening
+  the first published event in the editor, or entering the scanner as an invited
+  agent. Automatic offers share the 30-day spacing and three-dismissal limit.
+  Settings and the bell also offer "Turn on". A browser denial suppresses automatic offers.
 - `Notification.requestPermission()` is only called from the sheet's "Turn on" button
   (`src/lib/pwa/push-client.ts`).
 - An iPhone or iPad tab (feature detection: `navigator.standalone === false` and no
@@ -78,7 +89,7 @@ is sent and rows wait.
   (`/notifications`), a panel with the latest five on computers. Public pages stay a
   cached shell without it.
 - Account → Notifications (`/profile/notifications`, fr `/profil/notifications`): this
-  device on/off, the four switches, quiet hours, the devices with "Remove", and the
+  device on/off, the applicable switches, quiet hours, the devices with "Remove", and the
   "blocked by the browser" help.
 
 ## Service worker
@@ -111,7 +122,9 @@ and set each value with the Vercel CLI. Changing the pair invalidates saved devi
   `src/features/notifications/lib/*.test.ts`.
 - Integration: `tests/integration/push-notifications.test.ts` (one in-app and one push
   row per user and event, reruns send nothing, 410 revokes, no personal data in
-  payloads, quiet hours, cap, same-day cancellation).
+  payloads, quiet hours, cap, same-day cancellation, event-time-zone digests and
+  scanner grants scoped to their event). `tests/integration/admin-daily.test.ts`
+  covers the empty queue and one in-app notice and push per admin per day.
 - Browser: `tests/e2e/push-notifications.spec.ts`. Automated Chromium cannot reach a
   real push service, so the spec stands in for it (`fakePushService`); in E2E test mode
   the server captures pushes in `test_mailbox` (template `push`) and the spec delivers

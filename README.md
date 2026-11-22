@@ -119,13 +119,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > list, exports and My events show attendance per day. Every manual validation, walk-in
 > and correction is in the audit log (see
 > [registrations](docs/registrations.md#on-site-check-in-and-walk-ins-built)).
-> Web push is built for participants: after a registration (never on page load) our
-> sheet offers notifications, and only its button asks the browser; iPhones not
-> installed as an app are shown how to add it first. Event day, day before, changes,
-> cancellations and a weekly "for you" are pushed at most three a day, never during
-> quiet hours, and every notification is also listed behind the bell; Account →
-> Notifications holds the switches, quiet hours and devices (see
-> [notifications](docs/notifications.md)).
+> Participants, organizers, scan agents and administrators can turn on web push.
+> Account → Notifications shows the switches for their roles, quiet hours and devices.
+> The bell lists notices even when the device receives none. The optional sheet offers
+> push after registration, an organizer application, the first publication or a scan
+> invitation. Only its Enable button asks the browser. See [notifications](docs/notifications.md).
 > Paid options are built: from the event dashboard an organizer compares Free with the
 > paid options and requests "QR and scan" or "Custom card"; the agency sends a quote
 > (MRU by default), the organizer accepts it and pays offline, and an administrator

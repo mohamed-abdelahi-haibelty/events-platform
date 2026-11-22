@@ -75,5 +75,5 @@ export async function enqueueRegistrationDigests(db: Database, now: Date) {
     }),
   );
   if (!drafts.length) return { created: 0, queued: 0 };
-  return db.transaction((tx) => enqueueNotifications(tx, drafts));
+  return db.transaction((tx) => enqueueNotifications(tx, drafts, now));
 }

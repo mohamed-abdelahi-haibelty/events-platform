@@ -53,7 +53,3 @@ export const pushPreferencesSchema = z.object({
   quietEnd: hour,
 });
 export type PushPreferences = z.infer<typeof pushPreferencesSchema>;
-
-export const promptSourceSchema = z.object({
-  source: z.enum(["registration", "settings", "bell"]),
-});

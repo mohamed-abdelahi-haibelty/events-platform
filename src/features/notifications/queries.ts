@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, exists, isNull, or, sql } from "drizzle-orm";
 
 import {
   notificationPreferences,
@@ -76,13 +76,30 @@ export async function getNotificationSettings() {
       .limit(PUSH.maxDevicesPerUser),
     db
       .select({
-        organizer: sql<boolean>`exists (select 1 from ${organizers}
-        where ${organizers.ownerUserId} = ${user.id})`,
-        scanAgent: sql<boolean>`exists (select 1 from ${eventStaff}
-        where ${eventStaff.revokedAt} is null and
-        (${eventStaff.userId} = ${user.id} or
-        (${eventStaff.userId} is null and ${user.emailVerified}
-         and ${eventStaff.email} = lower(${user.email}))))`,
+        organizer: sql<boolean>`${exists(
+          db
+            .select({ id: organizers.id })
+            .from(organizers)
+            .where(eq(organizers.ownerUserId, user.id)),
+        )}`,
+        scanAgent: sql<boolean>`${exists(
+          db
+            .select({ id: eventStaff.id })
+            .from(eventStaff)
+            .where(
+              and(
+                isNull(eventStaff.revokedAt),
+                or(
+                  eq(eventStaff.userId, user.id),
+                  and(
+                    isNull(eventStaff.userId),
+                    eq(user.emailVerified, true),
+                    eq(eventStaff.email, sql`lower(${user.email})`),
+                  ),
+                ),
+              ),
+            ),
+        )}`,
       })
       .from(user)
       .where(eq(user.id, actor.value.userId))

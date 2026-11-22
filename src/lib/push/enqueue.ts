@@ -61,11 +61,13 @@ async function usersWithCategoryOff(
  * Writes the in-app notifications and, for users with an active device, their push
  * outbox rows, in the caller's transaction. A category the user turned off writes
  * nothing; a repeated dedupe key is ignored, so re-running sends nothing twice.
- * Bounded by the caller (one batch of recipients). Call `kickOutbox()` afterwards.
+ * Bounded by the caller (one batch of recipients). Cron callers pass the run's
+ * timestamp so rows are eligible when that run drains the outbox.
  */
 export async function enqueueNotifications(
   tx: Database | Transaction,
   drafts: readonly NotificationDraft[],
+  readyAt?: Date,
 ): Promise<{ created: number; queued: number }> {
   let created = 0;
   let queued = 0;
@@ -128,6 +130,7 @@ export async function enqueueNotifications(
           actions: draft.actions ?? [],
           bypassQuietHours: draft.bypassQuietHours ?? false,
           expiresAt: draft.expiresAt,
+          ...(readyAt ? { sendAfter: readyAt } : {}),
         },
       ];
     });

@@ -1,17 +1,23 @@
 import "server-only";
 
-import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, desc, eq, exists, isNull, lt, sql } from "drizzle-orm";
+
+import { createTranslator } from "next-intl";
 
 import type { Database, Transaction } from "@/db";
 import { user } from "@/db/schema/auth";
 import { eventStaff } from "@/db/schema/event-staff";
 import { events, eventTranslations } from "@/db/schema/events";
+import { pushSubscriptions } from "@/db/schema/notifications";
 import { hasOption } from "@/features/options/lib/has-option";
 import { writeAudit } from "@/lib/audit";
 import { requireEventAccess } from "@/lib/authz";
 import type { Identity } from "@/lib/authz/session";
-import type { Locale } from "@/lib/config";
+import { PUSH, type Locale } from "@/lib/config";
 import { fail, ok } from "@/lib/errors/result";
+import { loadMessages } from "@/lib/i18n/messages";
+import { enqueueNotifications } from "@/lib/push/enqueue";
+import { eventTag } from "@/lib/push/policy";
 
 const PAGE_SIZE = 30;
 
@@ -76,7 +82,16 @@ export async function inviteScanAgent(
   return db.transaction(async (tx) => {
     if (!(await scanOptionEvent(tx, eventId))) return fail("OPTION_NOT_ACTIVE");
     const [account] = await tx
-      .select({ id: user.id, locale: user.locale })
+      .select({
+        id: user.id,
+        locale: user.locale,
+        hasDevice: sql<boolean>`${exists(
+          tx
+            .select({ id: pushSubscriptions.id })
+            .from(pushSubscriptions)
+            .where(and(eq(pushSubscriptions.userId, user.id), isNull(pushSubscriptions.revokedAt))),
+        )}`,
+      })
       .from(user)
       .where(and(eq(user.email, email), eq(user.emailVerified, true)))
       .limit(1);
@@ -112,6 +127,25 @@ export async function inviteScanAgent(
         priority: "notice",
       },
     );
+    if (account?.hasDevice) {
+      const t = createTranslator({
+        locale: emailLocale,
+        messages: await loadMessages(emailLocale),
+        namespace: "push.scanInvite",
+      });
+      await enqueueNotifications(tx, [
+        {
+          userId: account.id,
+          category: "scan_invite",
+          title: t("title"),
+          body: t("body", { title }),
+          url: `/${emailLocale}/scan/${eventId}`,
+          tag: eventTag(eventId),
+          dedupeKey: `scan_invite:${grant.id}`,
+          expiresAt: new Date(Date.now() + PUSH.ttlSeconds * 1000),
+        },
+      ]);
+    }
     return ok({ id: grant.id });
   });
 }

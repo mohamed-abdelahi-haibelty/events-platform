@@ -6,6 +6,7 @@ import { createTestDatabase } from "../helpers/db";
 import { createOrganizer, createUser } from "../helpers/factories";
 import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
+import { notifications } from "@/db/schema/notifications";
 import { organizerDocuments, organizers } from "@/db/schema/organizers";
 import { ADMIN } from "@/lib/config";
 
@@ -165,6 +166,13 @@ describe("decisions", () => {
         template: "organizer-approved",
         locale: "ar",
         payload: { organizationName: "Comedy Pod" },
+      }),
+    ]);
+    expect(await database.db.select().from(notifications)).toEqual([
+      expect.objectContaining({
+        userId: applicant.id,
+        category: "org_account_events",
+        url: "/ar/organizer",
       }),
     ]);
     expect(vi.mocked(updateTag).mock.calls.flat()).toEqual(

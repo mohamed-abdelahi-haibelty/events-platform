@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { AutomaticPushOffer } from "@/features/notifications/components/automatic-push-offer";
 import { PageHeader } from "@/components/page-header";
 import { OrganizerStatusPanel } from "@/features/organizers/components/organizer-status";
 import { getOrganizerForUser } from "@/features/organizers/queries";
@@ -19,6 +20,9 @@ export default async function OrganizerApplicationStatusPage() {
     <>
       <PageHeader title={t("organizerLabel")} />
       <AccountNavigation />
+      {organizer?.status === "pending" ? (
+        <AutomaticPushOffer source="organizer_application" milestoneId={organizer.id} />
+      ) : null}
       <div className="mt-4 max-w-2xl">
         <OrganizerStatusPanel organizer={organizer} />
       </div>

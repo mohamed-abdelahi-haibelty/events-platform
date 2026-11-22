@@ -3,7 +3,7 @@ import * as z from "zod/mini";
 
 import { LOCALES } from "../config";
 import { isTelemetryRoute, type TelemetryRoute } from "../observability/route";
-import { PUSH_CATEGORIES } from "../push/categories";
+import { PUSH_CATEGORIES, PUSH_PROMPT_SOURCES } from "../push/categories";
 
 /** Why a registration was refused, as reported to analytics. */
 export const REGISTRATION_FAILURE_CODES = [
@@ -57,10 +57,10 @@ export const eventSchemas = {
   registration_failed: z.strictObject({ code: z.enum(REGISTRATION_FAILURE_CODES) }),
   registration_cancelled: z.strictObject({}),
   /** Web push: where the sheet was offered and the category; never the person or event. */
-  push_prompt_shown: z.strictObject({ source: z.enum(["registration", "settings", "bell"]) }),
-  push_prompt_accepted: z.strictObject({ source: z.enum(["registration", "settings", "bell"]) }),
-  push_prompt_dismissed: z.strictObject({ source: z.enum(["registration", "settings", "bell"]) }),
-  push_permission_denied: z.strictObject({ source: z.enum(["registration", "settings", "bell"]) }),
+  push_prompt_shown: z.strictObject({ source: z.enum(PUSH_PROMPT_SOURCES) }),
+  push_prompt_accepted: z.strictObject({ source: z.enum(PUSH_PROMPT_SOURCES) }),
+  push_prompt_dismissed: z.strictObject({ source: z.enum(PUSH_PROMPT_SOURCES) }),
+  push_permission_denied: z.strictObject({ source: z.enum(PUSH_PROMPT_SOURCES) }),
   push_sent: z.strictObject({
     category: z.enum(PUSH_CATEGORIES),
     count: z.int().check(z.minimum(1), z.maximum(100_000)),

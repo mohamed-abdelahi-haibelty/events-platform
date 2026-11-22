@@ -98,7 +98,8 @@ apps.
 | Private error monitoring and manual analytics                                 | Built   |
 | Email sending infrastructure (sign-in code)                                   | Built   |
 | Email-code authentication and authorization core                              | Built   |
-| Optional web push and the in-app notification list (participants)             | Built   |
+| Optional participant web push and in-app notifications                        | Built   |
+| Operational web push for organizers, scan agents and admins                   | Built   |
 | Domains, event types and cities (seeded, cached)                              | Built   |
 | Profile onboarding, private interests, preferences and verified email changes | Built   |
 | Organizer/event schema, pure rules, ownership guards and demo fixtures        | Built   |

@@ -7,7 +7,7 @@ import { PUSH } from "../config";
 export type PushSupport = "supported" | "ios-install" | "unsupported";
 
 /** What the page started from: a plain visit never offers anything. */
-export type PromptTrigger = "visit" | "registration" | "request";
+export type PromptTrigger = "visit" | "registration" | "milestone" | "request";
 
 export type PromptState = {
   permission: NotificationPermission;
@@ -30,7 +30,7 @@ export function promptFor(
   if (trigger === "visit" || support === "unsupported") return "none";
   if (state.permission === "granted" && state.subscribed) return "none";
   // The automatic offer, iPhone steps included: every 30 days at most, three times in all.
-  if (trigger === "registration") {
+  if (trigger !== "request") {
     if (state.dismissCount >= PUSH.promptMaxDismissals) return "none";
     if (
       state.dismissedAt &&
@@ -38,8 +38,8 @@ export function promptFor(
     )
       return "none";
   }
-  if (support === "ios-install") return "ios";
   if (state.permission === "denied") return trigger === "request" ? "blocked" : "none";
+  if (support === "ios-install") return "ios";
   return "sheet";
 }
 

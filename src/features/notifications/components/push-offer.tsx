@@ -8,6 +8,13 @@ import { notify } from "@/components/notify";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { track } from "@/lib/analytics/track";
+import type { PushOfferSource } from "@/lib/push/categories";
+import {
+  clearOrganizerApplicationMarker,
+  hasOrganizerApplicationMarker,
+  hasSeenPushMilestone,
+  markPushMilestoneSeen,
+} from "@/lib/push/prompt-milestones";
 import { promptFor, type PromptTrigger, type PromptView } from "@/lib/push/prompt";
 
 import { subscribePushAction } from "../actions";
@@ -17,7 +24,7 @@ export type PushOfferContext = {
   dismissCount: number;
   dismissedAt: string | null;
 };
-export type PushOfferSource = "registration" | "settings" | "bell";
+export type { PushOfferSource } from "@/lib/push/categories";
 
 type View = Exclude<PromptView, "none"> | "declined" | "failed";
 
@@ -34,6 +41,7 @@ export function PushOffer({
   trigger,
   context,
   requested = 0,
+  milestoneId,
   onSubscribed,
 }: {
   source: PushOfferSource;
@@ -41,6 +49,7 @@ export function PushOffer({
   context: PushOfferContext;
   /** Incremented by the parent's "Activer" (trigger `request`). */
   requested?: number;
+  milestoneId?: string;
   onSubscribed?: () => void;
 }) {
   const t = useTranslations("notifications");
@@ -51,10 +60,15 @@ export function PushOffer({
 
   // The automatic offer runs once per screen, even if the page data refreshes.
   const offered = useRef(false);
+  const automatic = trigger !== "request";
+  const application = source === "organizer_application";
+  const milestoneKey = milestoneId ? `${source}:${milestoneId}` : null;
 
   useEffect(() => {
     if (!context.publicKey || (trigger === "request" && requested === 0)) return;
-    if (trigger === "registration" && offered.current) return;
+    if (automatic && offered.current) return;
+    if (application && (!milestoneId || !hasOrganizerApplicationMarker(milestoneId))) return;
+    if (!application && milestoneKey && hasSeenPushMilestone(milestoneKey)) return;
     let active = true;
     void (async () => {
       const client = await import("@/lib/pwa/push-client");
@@ -70,7 +84,10 @@ export function PushOffer({
         },
         new Date(),
       );
-      if (!active || next === "none") return;
+      if (!active) return;
+      if (application && milestoneId) clearOrganizerApplicationMarker(milestoneId);
+      if (next === "none") return;
+      if (!application && milestoneKey) markPushMilestoneSeen(milestoneKey);
       offered.current = true;
       setView(next);
       track("push_prompt_shown", { source });
@@ -78,7 +95,7 @@ export function PushOffer({
     return () => {
       active = false;
     };
-  }, [context, trigger, requested, source]);
+  }, [application, automatic, context, milestoneId, milestoneKey, trigger, requested, source]);
 
   function close() {
     setView(null);
@@ -86,16 +103,14 @@ export function PushOffer({
 
   function notNow() {
     track("push_prompt_dismissed", { source });
-    // Recorded before closing: the page stays as it is until the choice is saved.
-    startTransition(async () => {
-      if (trigger === "registration")
-        await fetch("/api/notifications/prompt-dismissed", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: "{}",
-        }).catch(() => undefined);
-      close();
-    });
+    close();
+    if (automatic)
+      void fetch("/api/notifications/prompt-dismissed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+        keepalive: true,
+      }).catch(() => undefined);
   }
 
   function enable() {
@@ -110,7 +125,7 @@ export function PushOffer({
         return;
       }
       if (outcome.status === "dismissed") {
-        close();
+        notNow();
         return;
       }
       if (outcome.status === "failed") {
@@ -136,7 +151,14 @@ export function PushOffer({
   }
 
   return (
-    <Sheet open={view !== null} onOpenChange={(open) => (open ? undefined : close())}>
+    <Sheet
+      open={view !== null}
+      onOpenChange={(open) => {
+        if (open) return;
+        if (automatic && (view === "sheet" || view === "ios")) notNow();
+        else close();
+      }}
+    >
       <SheetContent className={SHEET} data-testid="push-offer">
         {view === "sheet" ? (
           <div className="flex flex-col gap-4">
@@ -144,10 +166,14 @@ export function PushOffer({
               <BellRingIcon aria-hidden className="size-6" />
             </span>
             <SheetTitle className="font-display text-h2 font-extrabold">
-              {t("sheet.title")}
+              {trigger === "milestone" ? t("sheet.operationsTitle") : t("sheet.title")}
             </SheetTitle>
             <SheetDescription className="text-body text-muted-foreground">
-              {t("sheet.text")}
+              {source === "scan_invitation"
+                ? t("sheet.scannerText")
+                : source === "organizer_application" || source === "first_publication"
+                  ? t("sheet.organizerText")
+                  : t("sheet.text")}
             </SheetDescription>
             <div className="flex flex-col gap-2">
               <Button width="full" disabled={pending} onClick={enable}>
@@ -157,7 +183,9 @@ export function PushOffer({
                 {t("sheet.notNow")}
               </Button>
             </div>
-            <p className="text-center text-small text-muted-foreground">{t("sheet.emailNote")}</p>
+            <p className="text-center text-small text-muted-foreground">
+              {trigger === "milestone" ? t("sheet.operationsEmailNote") : t("sheet.emailNote")}
+            </p>
           </div>
         ) : null}
         {view === "ios" ? (
@@ -189,7 +217,7 @@ export function PushOffer({
               ))}
             </ol>
             <div className="flex flex-col gap-2">
-              <Button width="full" onClick={close}>
+              <Button width="full" onClick={automatic ? notNow : close}>
                 {t("ios.understood")}
               </Button>
               <Button variant="secondary" width="full" className="bg-muted" onClick={notNow}>

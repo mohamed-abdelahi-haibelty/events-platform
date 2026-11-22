@@ -2080,6 +2080,25 @@
     }
   },
   "push": {
+    "scannerMorning": {
+      "title": "Jour J : ouvrez le scanner",
+      "body": "{title} commence à {time}. Le scanner fonctionne hors ligne."
+    },
+    "scanInvite": {
+      "title": "Invitation à scanner les cartes",
+      "body": "Ouvrez le scanner de « {title} » pour accéder à votre invitation."
+    },
+    "adminQueue": {
+      "title": "{total} {count, plural, one {élément à traiter} other {éléments à traiter}}",
+      "organizers": "organisateurs",
+      "moderation": "événements",
+      "claims": "revendications",
+      "options": "options",
+      "support": "demandes d’aide",
+      "followUps": "relances",
+      "dataRequests": "demandes de données",
+      "dataRequestsDue": "demandes à échéance"
+    },
     "capacity": {
       "almostFull": "Votre événement est presque complet",
       "full": "Votre événement est complet",
@@ -2165,6 +2184,10 @@
     "settingsLink": "Réglages",
     "seeAll": "Tout voir",
     "sheet": {
+      "operationsTitle": "Activer les notifications ?",
+      "operationsEmailNote": "Vous continuerez à recevoir les messages importants par email.",
+      "organizerText": "Recevez les décisions de modération, les alertes de capacité et les rappels utiles à vos événements. Trois au plus par jour, jamais la nuit.",
+      "scannerText": "Recevez vos invitations et un rappel le matin pour ouvrir le scanner. Trois au plus par jour, jamais la nuit.",
       "title": "Un rappel le jour J ?",
       "text": "Activez les notifications pour être prévenu·e le matin de l’événement et en cas de changement d’horaire ou d’annulation. Trois au plus par jour, jamais la nuit.",
       "enable": "Activer les notifications",
@@ -2187,7 +2210,8 @@
       "intro": "Choisissez ce que vous recevez sur cet appareil. L’email reste toujours actif.",
       "deviceOn": "Activées sur cet appareil",
       "deviceOff": "Désactivées sur cet appareil",
-      "deviceOffHint": "Recevez le rappel du jour J et les changements sur cet appareil.",
+      "deviceOffHint": "Recevez sur cet appareil les notifications que vous activez.",
+      "operationsCategories": "Types de notifications",
       "since": "{label} · depuis le {date}",
       "disable": "Désactiver",
       "unsupported": "Ce navigateur ne reçoit pas de notifications. L’email reste actif.",

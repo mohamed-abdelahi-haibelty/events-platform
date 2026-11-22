@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { z } from "zod";
 
 import { EditorMessagesProvider } from "@/features/events/components/authoring/editor-messages-provider";
 import { EventEditor } from "@/features/events/components/authoring/event-editor";
-import { getEventForOwner } from "@/features/events/queries";
+import { getEventForOwner, getFirstPublishedEventId } from "@/features/events/queries";
 import { EDITOR_STEPS } from "@/features/events/schemas";
+import { AutomaticPushOffer } from "@/features/notifications/components/automatic-push-offer";
+import { getPushPublicKey } from "@/features/notifications/queries";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 import type { Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
@@ -28,6 +31,17 @@ async function ownEvent(id: string) {
     if (error instanceof AppError && error.code === "FORBIDDEN") return null;
     throw error;
   }
+}
+
+async function FirstPublicationOffer({
+  eventId,
+  organizerId,
+}: {
+  eventId: string;
+  organizerId: string;
+}) {
+  if (!getPushPublicKey() || (await getFirstPublishedEventId(organizerId)) !== eventId) return null;
+  return <AutomaticPushOffer source="first_publication" milestoneId={eventId} />;
 }
 
 export default async function EditEventPage({
@@ -53,6 +67,11 @@ export default async function EditEventPage({
         locale={locale}
         now={new Date()}
       />
+      {event.status === "published" && event.submittedAt ? (
+        <Suspense fallback={null}>
+          <FirstPublicationOffer eventId={id} organizerId={organizer.id} />
+        </Suspense>
+      ) : null}
     </EditorMessagesProvider>
   );
 }
