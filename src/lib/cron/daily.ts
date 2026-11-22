@@ -92,6 +92,17 @@ export const DAILY_STEPS: CronStep[] = [
       return queueReportReadyEmails(db, { now });
     },
   },
+  // Sponsor inquiries are kept 12 months after their event ends.
+  {
+    name: "sponsor-inquiries-retention",
+    run: async (now) => {
+      const [{ db }, { purgeExpiredSponsorInquiries }] = await Promise.all([
+        import("@/db"),
+        import("@/features/sponsors/retention"),
+      ]);
+      return purgeExpiredSponsorInquiries(db, now);
+    },
+  },
   { name: "email-outbox", run: (now) => drainOutbox({ limit: EMAIL.cronBatchSize, now }) },
   {
     name: "push-outbox",

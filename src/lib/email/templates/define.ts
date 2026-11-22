@@ -20,7 +20,13 @@ export type EmailTemplate<S extends z.ZodType> = {
   build(
     payload: z.infer<S>,
     context: TemplateContext,
-  ): { subject: string; element: ReactElement; textLead?: string };
+  ): {
+    subject: string;
+    element: ReactElement;
+    textLead?: string;
+    /** Where a reply goes (a sponsor writing through the platform), never the sender. */
+    replyTo?: string;
+  };
 };
 
 /** Identity helper that keeps the payload type tied to the schema. */

@@ -77,6 +77,9 @@ export const eventSchemas = {
   /** The organizer's participation report and its exports: the format only. */
   report_viewed: z.strictObject({}),
   report_exported: z.strictObject({ format: z.enum(["xlsx", "pdf"]) }),
+  /** The sponsor contact form: opened, and sent (no event, sponsor or message). */
+  sponsor_inquiry_opened: z.strictObject({}),
+  sponsor_inquiry_submitted: z.strictObject({}),
   /** On-site check-in by the organizer: no person, event or count. */
   checkin_manual: z.strictObject({}),
   walkin_registered: z.strictObject({}),

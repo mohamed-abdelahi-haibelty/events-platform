@@ -28,6 +28,8 @@ import { registrationCardTemplate } from "./registration-card";
 import { reminderTemplate } from "./reminder";
 import { reportReadyTemplate } from "./report-ready";
 import { scanAgentInvitedTemplate } from "./scan-agent-invited";
+import { sponsorInquiryReceivedTemplate } from "./sponsor-inquiry-received";
+import { sponsorInquiryTemplate } from "./sponsor-inquiry";
 import { verificationCodeTemplate } from "./verification-code";
 
 export { absoluteUrl };
@@ -56,6 +58,8 @@ export const EMAIL_TEMPLATES = {
   "option-activated": optionActivatedTemplate,
   "scan-agent-invited": scanAgentInvitedTemplate,
   "report-ready": reportReadyTemplate,
+  "sponsor-inquiry": sponsorInquiryTemplate,
+  "sponsor-inquiry-received": sponsorInquiryReceivedTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;
@@ -67,7 +71,7 @@ export function isEmailTemplateName(name: string): name is EmailTemplateName {
   return Object.hasOwn(EMAIL_TEMPLATES, name);
 }
 
-export type RenderedEmail = { subject: string; html: string; text: string };
+export type RenderedEmail = { subject: string; html: string; text: string; replyTo?: string };
 
 /**
  * Renders a template in one locale: subject, HTML and its plain-text alternative.
@@ -86,7 +90,7 @@ export async function renderEmail<N extends EmailTemplateName>(
   const common = createTranslator({ locale, messages, formats, namespace: "common" });
   const layout = createTranslator({ locale, messages, formats, namespace: "email.layout" });
   const appName = common("appName");
-  const { subject, element, textLead } = template.build(parsed, {
+  const { subject, element, textLead, replyTo } = template.build(parsed, {
     locale,
     messages,
     ...(delivery
@@ -124,5 +128,6 @@ export async function renderEmail<N extends EmailTemplateName>(
     html,
     // Headings keep their case: upper-casing would garble Arabic and read as shouting.
     text: `${textLead ? `${textLead}\n\n` : ""}${toPlainText(html, { selectors: [{ selector: "h1", options: { uppercase: false } }] })}`,
+    ...(replyTo ? { replyTo } : {}),
   };
 }

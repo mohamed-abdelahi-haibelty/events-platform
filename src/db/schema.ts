@@ -20,6 +20,7 @@ import * as cardTemplates from "./schema/card-templates";
 import * as checkIns from "./schema/checkins";
 import * as eventStaff from "./schema/event-staff";
 import * as options from "./schema/options";
+import * as sponsorInquiries from "./schema/sponsor-inquiries";
 
 export const schema = {
   ...organizers,
@@ -34,6 +35,7 @@ export const schema = {
   ...checkIns,
   ...options,
   ...eventStaff,
+  ...sponsorInquiries,
   ...rateLimits,
   ...audit,
   ...appMeta,

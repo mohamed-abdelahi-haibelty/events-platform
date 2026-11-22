@@ -48,7 +48,8 @@
     "myEvents": "My events",
     "adminEvents": "Added events",
     "adminTemplates": "Card templates",
-    "adminOptions": "Options and invoices"
+    "adminOptions": "Options and invoices",
+    "sponsors": "For sponsors"
   },
   "actions": {
     "continue": "Continue",
@@ -130,7 +131,8 @@
     "ORGANIZER_REQUIRED": "Create your organizer profile first to claim an event.",
     "QUESTION_CHANGE_REFUSED": "People have already registered: you can edit texts, add optional questions or choices, and archive a question, but not remove or change what already has answers.",
     "EXPORT_TOO_LARGE": "This export is too large: narrow the filters.",
-    "QUOTE_EXPIRED": "This quote has expired. The agency can send you a new one."
+    "QUOTE_EXPIRED": "This quote has expired. The agency can send you a new one.",
+    "SPONSOR_INQUIRY_UNAVAILABLE": "This event is not taking sponsorship inquiries at the moment."
   },
   "pages": {
     "about": {
@@ -522,6 +524,26 @@
       "present": "{count, plural, one {{count, number, integer} attendee} other {{count, number, integer} attendees}} ({rate, number, percent})",
       "action": "View the report",
       "reason": "You are receiving this email because you organize “{title}” on {appName}."
+    },
+    "sponsorInquiry": {
+      "label": "Sponsor inquiry",
+      "preview": "{company} would like to sponsor {title}.",
+      "reason": "You are receiving this email because {title} says it is looking for sponsors.",
+      "subject": "Sponsor inquiry: {title}",
+      "title": "A sponsor is writing to you",
+      "intro": "{name} ({company}) is writing to you about {title}.",
+      "from": "{name} · {company}",
+      "reply": "Just reply to this email: your answer goes straight to the sponsor.",
+      "action": "See the inquiry"
+    },
+    "sponsorInquiryReceived": {
+      "label": "Message sent",
+      "preview": "Your message about {title} was sent to the organizer.",
+      "reason": "You wrote to the organizer of {title} on {appName}.",
+      "subject": "Your message about {title} was sent",
+      "title": "Message sent",
+      "intro": "Your message was sent to the organizer of {title}.",
+      "next": "The organizer will reply to you directly by email. If you did not send this message, you can ignore this email."
     }
   },
   "auth": {
@@ -664,7 +686,8 @@
       "full": "Full",
       "closed": "Registration closed",
       "external": "External registration"
-    }
+    },
+    "sponsorContact": "Become a sponsor"
   },
   "home": {
     "title": "{count, plural, =0 {Events near you} one {# upcoming event near you} other {# upcoming events near you}}",
@@ -2107,7 +2130,10 @@
       "checkInHint": "Manual check-in and on-site registration",
       "optionsHint": "QR code, custom card, quotes",
       "report": "Report",
-      "reportHint": "Registrations, answers, attendance; Excel or PDF"
+      "reportHint": "Registrations, answers, attendance; Excel or PDF",
+      "sponsors": "Sponsor inquiries",
+      "sponsorsHint": "Messages from interested sponsors",
+      "sponsorsNew": "{count, plural, one {# new} other {# new}}"
     }
   },
   "checkIn": {
@@ -2574,6 +2600,70 @@
       "generatedAt": "Report of",
       "metric": "Indicator",
       "value": "Value"
+    }
+  },
+  "sponsors": {
+    "form": {
+      "metaTitle": "Become a sponsor: {title}",
+      "eyebrow": "Seeking sponsors",
+      "title": "Become a sponsor",
+      "intro": "Your message goes straight to the organizer. No participant data is ever shared with sponsors.",
+      "contactName": "Sponsorship contact: {name}",
+      "name": "Name",
+      "company": "Company or organisation",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "message": "Message",
+      "messageHint": "20 to 2,000 characters, plain text.",
+      "honeypot": "Leave this field empty",
+      "consent": "Your details will be sent to the organizer of this event.",
+      "submit": "Send to the organizer",
+      "successTitle": "Message sent",
+      "successBody": "The organizer has your message and will reply to you directly by email. We sent you an acknowledgement.",
+      "backToEvent": "Back to the event",
+      "unavailable": "This event is not looking for sponsors at the moment."
+    },
+    "landing": {
+      "metaTitle": "Sponsor an event",
+      "metaDescription": "Find events looking for sponsors and write to their organizer, no account needed.",
+      "title": "For sponsors",
+      "intro": "Put your brand next to events near you. Find the ones looking for sponsors and write to their organizer directly.",
+      "stepsTitle": "How it works",
+      "step1Title": "Find an event",
+      "step1Body": "The calendar filters the events looking for sponsors.",
+      "step2Title": "Write to the organizer",
+      "step2Body": "A short form, no account: your message goes straight to the organizer.",
+      "step3Title": "Talk directly",
+      "step3Body": "The organizer replies by email to agree on what you get in return.",
+      "privacyTitle": "Participant data",
+      "privacyBody": "No participant data is ever passed to sponsors, at any point.",
+      "cta": "See events looking for sponsors"
+    },
+    "inbox": {
+      "metaTitle": "Sponsor inquiries",
+      "title": "Sponsor inquiries",
+      "back": "Back to the event",
+      "empty": "No sponsor inquiries yet.",
+      "notSeeking": "This event does not say it is looking for sponsors. Turn it on in the editor (Media and sponsors step) to receive inquiries.",
+      "privacy": "Only what sponsors typed is shown here.",
+      "receivedOn": "Received {date}",
+      "loadMore": "Show more",
+      "status": {
+        "new": "New",
+        "read": "Read",
+        "replied": "Replied",
+        "archived": "Archived"
+      },
+      "detail": {
+        "metaTitle": "Sponsor inquiry",
+        "back": "All inquiries",
+        "email": "Email",
+        "phone": "Phone",
+        "message": "Message",
+        "reply": "Reply by email",
+        "replySubject": "Your sponsorship inquiry: {title}",
+        "markAs": "Mark as"
+      }
     }
   }
 }

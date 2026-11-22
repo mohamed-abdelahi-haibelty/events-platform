@@ -331,6 +331,46 @@ describe("event claim emails", () => {
   );
 
   test.each(["fr", "ar", "en"] as const)(
+    "the sponsor inquiry renders in %s with the sponsor's details, reply-to and inbox link",
+    async (locale) => {
+      const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
+      const inquiryId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f6";
+      const inquiry = {
+        inboxEventId: eventId,
+        inquiryId,
+        eventTitle: "Salon des écoles",
+        name: "Aminata Diallo",
+        company: "Nour Télécom",
+        email: "aminata@nour.example",
+        phone: "+22222123456",
+        message: "Ligne un\nVoir https://nour.example <b>ici</b>",
+      };
+      const rendered = await renderEmail("sponsor-inquiry", inquiry, locale);
+      expect(rendered.replyTo).toBe("aminata@nour.example");
+      expect(rendered.subject).toContain("Salon des écoles");
+      expect(rendered.text).toContain("Nour Télécom");
+      expect(rendered.text).toContain("+22222123456");
+      expect(rendered.html).toContain("&lt;b&gt;ici&lt;/b&gt;");
+      expect(rendered.html).toContain(
+        `http://localhost:3000/${locale}/organizer/events/${eventId}/sponsors/${inquiryId}`,
+      );
+      const seeded = await renderEmail(
+        "sponsor-inquiry",
+        { ...inquiry, inboxEventId: null, phone: null },
+        locale,
+      );
+      expect(seeded.html).not.toContain("/organizer/events/");
+      const ack = await renderEmail(
+        "sponsor-inquiry-received",
+        { eventTitle: "Salon des écoles" },
+        locale,
+      );
+      expect(ack.subject).toContain("Salon des écoles");
+      expect(ack.replyTo).toBeUndefined();
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
     "refusal renders in %s with the reason, or the superseded explanation",
     async (locale) => {
       const refused = await renderEmail(

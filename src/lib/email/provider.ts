@@ -19,6 +19,7 @@ export type EmailMessage = {
   payload: unknown;
   /** Same key → the provider sends once, even when a send is retried after a timeout. */
   idempotencyKey?: string;
+  replyTo?: string;
 };
 
 /**
@@ -110,6 +111,7 @@ export function createResendTransport({
           subject: message.subject,
           html: message.html,
           text: message.text,
+          ...(message.replyTo ? { reply_to: message.replyTo } : {}),
         }),
         cache: "no-store",
         signal: AbortSignal.timeout(timeoutMs),
