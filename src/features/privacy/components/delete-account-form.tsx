@@ -6,7 +6,6 @@ import { FormAlert } from "@/components/forms/form-alert";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { VerificationCodeInput } from "@/components/forms/verification-code-input";
 import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button-variants";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import { requestAccountDeletionAction, requestPrivacyCodeAction } from "../actions";
@@ -14,26 +13,22 @@ import { accountDeletionSchema, freshCodeRequestSchema } from "../schemas";
 
 /**
  * Deletion after a fresh code and an explicit confirmation. On success the account is
- * signed out (deactivated) or, for an organizer with upcoming events, waits for the team.
+ * deactivated and the action sends this browser, signed out, to the public
+ * confirmation; for an organizer with upcoming events the request waits for the team.
  */
 export function DeleteAccountForm({
-  homeHref,
   labels,
 }: {
-  /** The home page, loaded in full: this browser has no session any more. */
-  homeHref: string;
   labels: {
     sendCode: string;
     codeSent: string;
     code: string;
     confirmLabel: string;
     submit: string;
-    deactivated: string;
     flagged: string;
-    home: string;
   };
 }) {
-  const [step, setStep] = useState<"start" | "code" | "deactivated" | "flagged">("start");
+  const [step, setStep] = useState<"start" | "code" | "flagged">("start");
   const request = useActionForm({
     schema: freshCodeRequestSchema,
     action: requestPrivacyCodeAction,
@@ -42,21 +37,14 @@ export function DeleteAccountForm({
   const remove = useActionForm({
     schema: accountDeletionSchema,
     action: requestAccountDeletionAction,
-    onSuccess: (data) => setStep(data.manualReview ? "flagged" : "deactivated"),
+    onSuccess: () => setStep("flagged"),
   });
 
-  if (step === "deactivated" || step === "flagged")
+  if (step === "flagged")
     return (
-      <div className="flex flex-col gap-3" data-testid="deletion-requested">
-        <p role="status" className="text-small font-semibold">
-          {step === "deactivated" ? labels.deactivated : labels.flagged}
-        </p>
-        {step === "deactivated" ? (
-          <a href={homeHref} className={buttonVariants({ variant: "secondary" })}>
-            {labels.home}
-          </a>
-        ) : null}
-      </div>
+      <p role="status" className="text-small font-semibold" data-testid="deletion-requested">
+        {labels.flagged}
+      </p>
     );
 
   if (step === "code")

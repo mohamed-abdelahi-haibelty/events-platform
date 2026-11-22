@@ -111,9 +111,10 @@ async function titlesOf(eventIds: readonly string[], locale: Locale) {
  * One request and the requesting person's own data (profile, counts and, for a
  * correction, their registrations as sent to organizers). Opening it is audited.
  */
-export async function getDataRequestForAdmin(id: string, locale: Locale, now = new Date()) {
+export async function getDataRequestForAdmin(id: string, locale: Locale) {
   if (!z.uuid().safeParse(id).success) return null;
   const { db, adminId } = await adminDb();
+  const now = new Date();
   const [request] = await db
     .select({
       id: dataRequests.id,

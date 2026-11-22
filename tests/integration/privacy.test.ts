@@ -30,6 +30,7 @@ const state = vi.hoisted(() => {
     role: "user" as "user" | "admin",
     codeOk: true,
     cookies: new Map<string, string>(),
+    redirects: [] as string[],
   };
 });
 vi.mock("server-only", () => ({}));
@@ -52,7 +53,10 @@ vi.mock("next/headers", () => ({
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => `[${key}]`,
 }));
-vi.mock("@/lib/i18n/navigation", () => ({ getPathname: () => "/" }));
+vi.mock("@/lib/i18n/navigation", () => ({
+  getPathname: () => "/",
+  redirect: (target: { href: string }) => void state.redirects.push(target.href),
+}));
 vi.mock("@/lib/auth/server", () => ({ auth: { api: { signOut: vi.fn(async () => ({})) } } }));
 vi.mock("@/lib/email/kick", () => ({ kickOutbox: vi.fn() }));
 vi.mock("@/lib/analytics/server", () => ({ trackServer: vi.fn() }));
@@ -151,6 +155,7 @@ async function checkIn(registrationId: string, eventId: string) {
 beforeEach(async () => {
   await database.reset();
   state.cookies.clear();
+  state.redirects.length = 0;
   Object.assign(state, { userId: "", role: "user", codeOk: true });
   personId = (
     await createUser(db, {
@@ -322,6 +327,7 @@ describe("account deletion request", () => {
     as(personId);
     const result = await requestAccountDeletionAction({ code: "123456", confirm: true }, "fr");
     expect(result).toMatchObject({ ok: true, data: { manualReview: false } });
+    expect(state.redirects).toEqual(["/account-deleted"]);
 
     const [request] = await db.select().from(dataRequests);
     expect(request).toMatchObject({ kind: "deletion", status: "open", manualReview: false });

@@ -185,6 +185,11 @@
     "terms": {
       "title": "Conditions d'utilisation",
       "body": "Les conditions d'utilisation seront publiées ici avant le lancement."
+    },
+    "accountDeleted": {
+      "title": "Compte désactivé",
+      "body": "Votre demande de suppression est enregistrée : votre compte est désactivé et vos inscriptions à venir sont annulées. Il sera effacé dans les {days} jours au plus, et un dernier e-mail vous le confirmera.",
+      "home": "Retour à l’accueil"
     }
   },
   "boundary": {
@@ -3003,10 +3008,8 @@
       "code": "Code reçu par e-mail",
       "confirmLabel": "J’ai compris : mon compte sera désactivé puis effacé.",
       "submit": "Supprimer mon compte",
-      "deactivated": "Votre compte est désactivé. Il sera effacé au plus tard le {date} ; un dernier e-mail vous le confirmera.",
       "flagged": "Demande reçue. L’équipe vous contactera avant le {date} pour organiser la suite de vos événements.",
-      "pending": "Une demande de suppression est déjà en cours.",
-      "home": "Retour à l’accueil"
+      "pending": "Une demande de suppression est déjà en cours."
     },
     "requests": {
       "title": "Mes demandes",

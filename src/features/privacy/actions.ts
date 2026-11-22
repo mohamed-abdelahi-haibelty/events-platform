@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/authz";
 import { PRIVACY } from "@/lib/config";
 import { publicEnv, serverEnv } from "@/lib/env";
 import { fail, ok } from "@/lib/errors/result";
+import { redirect } from "@/lib/i18n/navigation";
 import { createSafeAction } from "@/lib/safe-action";
 
 import { checkFreshCode, sendFreshCode } from "./fresh-code";
@@ -129,7 +130,7 @@ export const requestAccountDeletionAction = createSafeAction({
   name: "privacy.requestDeletion",
   schema: accountDeletionSchema,
   guard: requireUser,
-  async handler({ code }, { userId }) {
+  async handler({ code }, { userId, locale }) {
     const actorId = actorOf(userId);
     const checked = await checkFreshCode(actorId, code);
     if (!checked.ok) return checked;
@@ -145,7 +146,11 @@ export const requestAccountDeletionAction = createSafeAction({
     });
     kickOutbox();
     await refreshCounts(outcome.cancelledEventIds);
-    if (!outcome.manualReview) await signOutHere();
+    if (!outcome.manualReview) {
+      // Signed out here too; the account pages are gone, so the confirmation is public.
+      await signOutHere();
+      redirect({ href: "/account-deleted", locale });
+    }
     return ok({ manualReview: outcome.manualReview, dueAt: outcome.dueAt.toISOString() });
   },
 });

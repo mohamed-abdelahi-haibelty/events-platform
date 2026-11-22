@@ -17,7 +17,7 @@ import { getOwnPrivacyOverview } from "@/features/privacy/queries";
 import { AccountNavigation } from "@/features/profile/components/account-navigation";
 import { DATA_REQUEST_DUE_DAYS, type Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
-import { getPathname, Link } from "@/lib/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("privacy");
@@ -111,16 +111,13 @@ export default async function PrivacyPage() {
               <p className="text-small font-semibold">{t("delete.pending")}</p>
             ) : (
               <DeleteAccountForm
-                homeHref={getPathname({ locale, href: "/" })}
                 labels={{
                   sendCode: t("delete.sendCode"),
                   codeSent: t("delete.codeSent"),
                   code: t("delete.code"),
                   confirmLabel: t("delete.confirmLabel"),
                   submit: t("delete.submit"),
-                  deactivated: t("delete.deactivated", { date: dueDate }),
                   flagged: t("delete.flagged", { date: dueDate }),
-                  home: t("delete.home"),
                 }}
               />
             )}

@@ -32,9 +32,11 @@ export async function countOwnedUpcomingEvents(
  * The account's privacy page: its own requests (newest first, bounded) and whether a
  * deletion would need the agency (an organizer with upcoming events). Never cached.
  */
-export async function getOwnPrivacyOverview(now = new Date()) {
+export async function getOwnPrivacyOverview() {
   const actor = await requireUser();
   if (!actor.ok) return null;
+  // The session first, then the clock (a prerender stops at the session read).
+  const now = new Date();
   const { db } = await import("@/db");
   const userId = actor.value.userId;
   const requests = await db

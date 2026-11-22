@@ -65,6 +65,7 @@ export const routing = defineRouting({
     "/contact": "/contact",
     "/sponsors": "/sponsors",
     "/privacy": { fr: "/confidentialite", ar: "/privacy", en: "/privacy" },
+    "/account-deleted": { fr: "/compte-supprime", ar: "/account-deleted", en: "/account-deleted" },
     "/reminders/off/[status]": {
       fr: "/rappels/desactivation/[status]",
       ar: "/reminders/off/[status]",

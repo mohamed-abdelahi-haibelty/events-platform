@@ -185,6 +185,11 @@
     "terms": {
       "title": "Terms of use",
       "body": "The terms of use will be published here before launch."
+    },
+    "accountDeleted": {
+      "title": "Account deactivated",
+      "body": "Your deletion request is recorded: your account is deactivated and your upcoming registrations are cancelled. It will be erased within {days} days at most, and a last email will confirm it.",
+      "home": "Back to the home page"
     }
   },
   "boundary": {
@@ -3003,10 +3008,8 @@
       "code": "Code received by email",
       "confirmLabel": "I understand: my account will be deactivated, then erased.",
       "submit": "Delete my account",
-      "deactivated": "Your account is deactivated. It will be erased by {date} at the latest; a last email will confirm it.",
       "flagged": "Request received. The team will contact you before {date} to arrange what happens to your events.",
-      "pending": "A deletion request is already in progress.",
-      "home": "Back to the home page"
+      "pending": "A deletion request is already in progress."
     },
     "requests": {
       "title": "My requests",

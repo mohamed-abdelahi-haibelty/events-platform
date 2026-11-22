@@ -80,7 +80,7 @@ export default async function AdminDataRequestPage({
   const entries = history.map((entry) => ({
     id: entry.id,
     label: timelineLabel(entry),
-    actor: entry.actorName || t("timeline.system"),
+    actor: entry.actorRole === "system" ? t("timeline.system") : entry.actorName || "—",
     at: entry.createdAt.toISOString(),
     atLabel: format.dateTime(entry.createdAt, "adminDateTime"),
   }));
