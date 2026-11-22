@@ -151,4 +151,5 @@ keys, Sentry uses its outbound allowlist, and analytics rejects extra properties
 The administrator console uses the same Better Auth ban and session fields as sign-in.
 Suspension updates the revocation watermark and removes sessions. Reactivation
 clears the ban and keeps old sessions revoked. Role changes take effect on the next
-authorized request. See [administrator console](admin.md).
+authorized request. The Better Auth session endpoint also checks current account
+state before returning a cached session. See [administrator console](admin.md).
