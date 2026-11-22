@@ -101,6 +101,8 @@
     "UNAUTHENTICATED": "Connectez-vous pour continuer.",
     "FORBIDDEN": "Vous n'avez pas accès à cette action.",
     "ACCOUNT_SUSPENDED": "Votre compte est suspendu. Contactez l'équipe pour en savoir plus.",
+    "ACCOUNT_DEACTIVATED": "Ce compte est en cours de suppression : il n’est plus possible de s’y connecter.",
+    "FRESH_CODE_REQUIRED": "Pour continuer, saisissez un nouveau code reçu par e-mail.",
     "CODE_INVALID": "Ce code n'est pas le bon. Vérifiez-le et réessayez.",
     "CODE_EXPIRED": "Ce code a expiré. Demandez-en un nouveau.",
     "RATE_LIMITED": "Trop de tentatives. Patientez un moment avant de réessayer.",
@@ -2910,6 +2912,103 @@
         "system": "Système"
       },
       "method": "Méthode et tarifs de l’agence"
+    }
+  },
+  "privacy": {
+    "title": "Mes données",
+    "navLink": "Mes données",
+    "intro": "Vos droits sur vos données personnelles : les télécharger, les faire corriger, supprimer votre compte. Chaque demande est traitée sous {days} jours au plus.",
+    "download": {
+      "title": "Télécharger mes données",
+      "intro": "Profil, centres d’intérêt, inscriptions (données transmises, réponses, consentements, présences), préférences et demandes. Le fichier est créé à la demande et n’est pas conservé.",
+      "sendCode": "Recevoir un code par e-mail",
+      "codeSent": "Un code vient d’être envoyé à votre adresse. Saisissez-le pour confirmer que c’est bien vous.",
+      "code": "Code reçu par e-mail",
+      "confirm": "Confirmer",
+      "ready": "Vos fichiers sont prêts pendant 10 minutes.",
+      "json": "Télécharger (JSON, lisible par une machine)",
+      "html": "Télécharger le résumé (HTML)",
+      "again": "Recommencer"
+    },
+    "correct": {
+      "title": "Corriger mes données",
+      "intro": "Les modifications de votre profil valent pour vos prochaines inscriptions. Les données déjà transmises à un organisateur ne changent pas : indiquez ce qu’il faut corriger, l’équipe s’en charge.",
+      "profileLink": "Modifier mon profil",
+      "details": "Ce qu’il faut corriger",
+      "detailsHint": "Par exemple : l’événement et le champ concernés, et la bonne valeur.",
+      "submit": "Envoyer la demande",
+      "sent": "Demande envoyée. Réponse au plus tard le {date}."
+    },
+    "delete": {
+      "title": "Supprimer mon compte",
+      "intro": "Ce qui se passe quand vous supprimez votre compte :",
+      "signOut": "vous êtes déconnecté tout de suite et ne pouvez plus vous connecter ;",
+      "registrations": "vos inscriptions à venir sont annulées et les places libérées ; les rappels s’arrêtent ;",
+      "statistics": "pour les événements passés, votre nom et vos coordonnées sont effacés ; seuls les chiffres restent pour l’organisateur ;",
+      "erasure": "l’effacement définitif a lieu au plus tard {days} jours après la demande.",
+      "organizerNotice": "Votre compte gère un organisateur qui a des événements à venir : l’équipe traitera la suppression avec vous avant d’effacer quoi que ce soit.",
+      "sendCode": "Recevoir un code par e-mail",
+      "codeSent": "Un code vient d’être envoyé à votre adresse. Saisissez-le pour confirmer la suppression.",
+      "code": "Code reçu par e-mail",
+      "confirmLabel": "J’ai compris : mon compte sera désactivé puis effacé.",
+      "submit": "Supprimer mon compte",
+      "deactivated": "Votre compte est désactivé. Il sera effacé au plus tard le {date} ; un dernier e-mail vous le confirmera.",
+      "flagged": "Demande reçue. L’équipe vous contactera avant le {date} pour organiser la suite de vos événements.",
+      "pending": "Une demande de suppression est déjà en cours.",
+      "home": "Retour à l’accueil"
+    },
+    "requests": {
+      "title": "Mes demandes",
+      "empty": "Aucune demande pour l’instant.",
+      "created": "Faite le {date}",
+      "due": "Réponse au plus tard le {date}",
+      "closed": "Close le {date}",
+      "note": "Réponse de l’équipe"
+    },
+    "kinds": {
+      "access": "Téléchargement",
+      "rectification": "Correction",
+      "deletion": "Suppression du compte"
+    },
+    "statuses": {
+      "open": "Reçue",
+      "in_progress": "En cours",
+      "closed": "Close"
+    },
+    "export": {
+      "title": "Mes données",
+      "generatedAt": "Créé le {date}",
+      "profile": "Profil",
+      "interests": "Centres d’intérêt",
+      "preferences": "Préférences",
+      "requests": "Demandes sur mes données",
+      "registrations": "Inscriptions",
+      "none": "Aucune.",
+      "yes": "Oui",
+      "no": "Non",
+      "machineReadable": "Le fichier JSON contient les mêmes données dans un format lisible par une machine.",
+      "fields": {
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "birthDate": "Date de naissance",
+        "city": "Ville",
+        "language": "Langue",
+        "createdAt": "Compte créé le",
+        "reminders": "Rappels par e-mail",
+        "pushDevices": "Appareils avec notifications",
+        "eventDate": "Date de l’événement",
+        "registeredAt": "Inscrit le",
+        "status": "Statut",
+        "consent": "Politique acceptée (version · date)",
+        "shared": "Transmis à l’organisateur",
+        "attendance": "Présence"
+      },
+      "registrationStatus": {
+        "confirmed": "Confirmée",
+        "cancelled": "Annulée"
+      }
     }
   }
 }

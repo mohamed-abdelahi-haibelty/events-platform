@@ -101,6 +101,8 @@
     "UNAUTHENTICATED": "Sign in to continue.",
     "FORBIDDEN": "You do not have access to this action.",
     "ACCOUNT_SUSPENDED": "Your account is suspended. Contact the team to find out more.",
+    "ACCOUNT_DEACTIVATED": "This account is being deleted: it can no longer be signed in to.",
+    "FRESH_CODE_REQUIRED": "To continue, enter a new code sent to you by email.",
     "CODE_INVALID": "This code is not the right one. Check it and try again.",
     "CODE_EXPIRED": "This code has expired. Ask for a new one.",
     "RATE_LIMITED": "Too many attempts. Wait a moment before trying again.",
@@ -2910,6 +2912,103 @@
         "system": "System"
       },
       "method": "Agency method and rates"
+    }
+  },
+  "privacy": {
+    "title": "My data",
+    "navLink": "My data",
+    "intro": "Your rights over your personal data: download it, have it corrected, delete your account. Every request is handled within {days} days at most.",
+    "download": {
+      "title": "Download my data",
+      "intro": "Profile, interests, registrations (data shared, answers, consents, attendance), preferences and requests. The file is created on demand and not kept.",
+      "sendCode": "Get a code by email",
+      "codeSent": "A code was just sent to your address. Enter it to confirm it is you.",
+      "code": "Code received by email",
+      "confirm": "Confirm",
+      "ready": "Your files are ready for 10 minutes.",
+      "json": "Download (JSON, machine-readable)",
+      "html": "Download the summary (HTML)",
+      "again": "Start again"
+    },
+    "correct": {
+      "title": "Correct my data",
+      "intro": "Profile changes apply to your next registrations. Data already sent to an organizer does not change: tell us what to correct and the team will handle it.",
+      "profileLink": "Edit my profile",
+      "details": "What to correct",
+      "detailsHint": "For example: the event and field concerned, and the right value.",
+      "submit": "Send the request",
+      "sent": "Request sent. Answer by {date} at the latest."
+    },
+    "delete": {
+      "title": "Delete my account",
+      "intro": "What happens when you delete your account:",
+      "signOut": "you are signed out right away and can no longer sign in;",
+      "registrations": "your upcoming registrations are cancelled and the places released; reminders stop;",
+      "statistics": "for past events, your name and contact details are erased; only the numbers remain for the organizer;",
+      "erasure": "final erasure happens at most {days} days after the request.",
+      "organizerNotice": "Your account runs an organizer with upcoming events: the team will handle the deletion with you before anything is erased.",
+      "sendCode": "Get a code by email",
+      "codeSent": "A code was just sent to your address. Enter it to confirm the deletion.",
+      "code": "Code received by email",
+      "confirmLabel": "I understand: my account will be deactivated, then erased.",
+      "submit": "Delete my account",
+      "deactivated": "Your account is deactivated. It will be erased by {date} at the latest; a last email will confirm it.",
+      "flagged": "Request received. The team will contact you before {date} to arrange what happens to your events.",
+      "pending": "A deletion request is already in progress.",
+      "home": "Back to the home page"
+    },
+    "requests": {
+      "title": "My requests",
+      "empty": "No requests yet.",
+      "created": "Made on {date}",
+      "due": "Answer by {date} at the latest",
+      "closed": "Closed on {date}",
+      "note": "The team’s answer"
+    },
+    "kinds": {
+      "access": "Download",
+      "rectification": "Correction",
+      "deletion": "Account deletion"
+    },
+    "statuses": {
+      "open": "Received",
+      "in_progress": "In progress",
+      "closed": "Closed"
+    },
+    "export": {
+      "title": "My data",
+      "generatedAt": "Created on {date}",
+      "profile": "Profile",
+      "interests": "Interests",
+      "preferences": "Preferences",
+      "requests": "Requests about my data",
+      "registrations": "Registrations",
+      "none": "None.",
+      "yes": "Yes",
+      "no": "No",
+      "machineReadable": "The JSON file holds the same data in a machine-readable format.",
+      "fields": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "email": "Email",
+        "phone": "Phone",
+        "birthDate": "Date of birth",
+        "city": "City",
+        "language": "Language",
+        "createdAt": "Account created on",
+        "reminders": "Email reminders",
+        "pushDevices": "Devices with notifications",
+        "eventDate": "Event date",
+        "registeredAt": "Registered on",
+        "status": "Status",
+        "consent": "Policy accepted (version · date)",
+        "shared": "Shared with the organizer",
+        "attendance": "Attendance"
+      },
+      "registrationStatus": {
+        "confirmed": "Confirmed",
+        "cancelled": "Cancelled"
+      }
     }
   }
 }

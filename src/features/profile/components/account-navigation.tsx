@@ -3,6 +3,7 @@ import { NavLink } from "@/components/shell/nav-link";
 
 export async function AccountNavigation() {
   const t = await getTranslations("profile");
+  const privacy = await getTranslations("privacy");
   return (
     <nav aria-label={t("accountNavigation")} className="flex flex-wrap gap-2">
       <NavLink
@@ -34,6 +35,12 @@ export async function AccountNavigation() {
         className="inline-flex min-h-11 items-center rounded-full bg-card px-4 text-small font-semibold focus-visible:ring-2 aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
       >
         {t("organizerLink")}
+      </NavLink>
+      <NavLink
+        href="/profile/privacy"
+        className="inline-flex min-h-11 items-center rounded-full bg-card px-4 text-small font-semibold focus-visible:ring-2 aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+      >
+        {privacy("navLink")}
       </NavLink>
     </nav>
   );
