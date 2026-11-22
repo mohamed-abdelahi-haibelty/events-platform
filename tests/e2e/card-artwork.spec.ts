@@ -137,6 +137,11 @@ test("an organizer's artwork becomes the participants' card after HEC and approv
     await organizer.getByText(name).click();
   await organizer.getByRole("button", { name: "Envoyer à HEC pour validation" }).click();
   await expect(organizer.getByRole("status").filter({ hasText: "Envoyé à HEC" })).toBeVisible();
+  // The form refreshes the page after sending; navigating before the refresh has landed
+  // gets the navigation interrupted (WebKit). Wait for the refreshed step first.
+  await expect(organizer.getByTestId("card-steps").locator("[aria-current=step]")).toContainText(
+    "Vérification",
+  );
   await organizer.goto(`/ar/organizer/events/${event.id}/card`);
   await expect(organizer.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(organizer.getByTestId("card-steps").locator("[aria-current=step]")).toContainText(
