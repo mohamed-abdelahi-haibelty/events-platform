@@ -9,6 +9,7 @@ import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
+import { getAgeBandLabels } from "../labels";
 import type { ChoiceBreakdown } from "../lib/breakdown";
 import type { ReportView as ReportData } from "../queries";
 import { ColumnChart, LineChart } from "./charts";
@@ -107,6 +108,7 @@ function BreakdownTable({
 export async function ReportView({ view, locale }: Props) {
   const t = await getTranslations("report");
   const tCommon = await getTranslations("common");
+  const ageBands = await getAgeBandLabels(locale);
   const { event, report, paid, now } = view;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
   const days = getAppFormatter({ locale, timeZone: "UTC" });
@@ -283,7 +285,7 @@ export async function ReportView({ view, locale }: Props) {
               rows={[
                 ...report.ages.bands.map((band) => ({
                   key: band.band,
-                  label: t(`breakdown.ageBands.${band.band}`),
+                  label: ageBands[band.band],
                   count: band.count,
                   share: null,
                 })),

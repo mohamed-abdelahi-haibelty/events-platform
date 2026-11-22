@@ -6,6 +6,7 @@ import type { SheetCell, WorkbookSheet } from "@/features/registrations/lib/spre
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 
+import { getAgeBandLabels } from "./labels";
 import type { ReportView } from "./queries";
 
 type Row = WorkbookSheet["rows"][number];
@@ -21,6 +22,7 @@ const rate = (value: number | null): SheetCell => (value === null ? "" : { perce
  */
 export async function reportSheets(view: ReportView, locale: Locale): Promise<WorkbookSheet[]> {
   const t = await getTranslations({ locale, namespace: "report" });
+  const ageBands = await getAgeBandLabels(locale);
   const { event, report } = view;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
   const { totals, attendance } = report;
@@ -82,7 +84,7 @@ export async function reportSheets(view: ReportView, locale: Locale): Promise<Wo
     breakdown.push(
       head(t("breakdown.age")),
       head(t("breakdown.option"), t("breakdown.count")),
-      ...report.ages.bands.map((band) => row(t(`breakdown.ageBands.${band.band}`), band.count)),
+      ...report.ages.bands.map((band) => row(ageBands[band.band], band.count)),
       row(t("breakdown.notShared"), report.ages.notShared),
     );
   }
