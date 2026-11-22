@@ -511,6 +511,17 @@
       "subject": "New card request for {title}",
       "intro": "An organizer sent a card design for {title}. Other requests from today may be waiting in the same list.",
       "action": "See the requests"
+    },
+    "reportReady": {
+      "subject": "The report for “{title}” is ready",
+      "label": "Report",
+      "preview": "“{title}” is over: the participation numbers are available.",
+      "title": "Your report is ready",
+      "intro": "“{title}” is over.",
+      "registered": "{count, plural, one {{count, number, integer} registered} other {{count, number, integer} registered}}",
+      "present": "{count, plural, one {{count, number, integer} attendee} other {{count, number, integer} attendees}} ({rate, number, percent})",
+      "action": "View the report",
+      "reason": "You are receiving this email because you organize “{title}” on {appName}."
     }
   },
   "auth": {
@@ -2094,7 +2105,9 @@
       "options": "Options",
       "checkIn": "Attendance check",
       "checkInHint": "Manual check-in and on-site registration",
-      "optionsHint": "QR code, custom card, quotes"
+      "optionsHint": "QR code, custom card, quotes",
+      "report": "Report",
+      "reportHint": "Registrations, answers, attendance; Excel or PDF"
     }
   },
   "checkIn": {
@@ -2471,6 +2484,96 @@
       "templateName": "Organizer artwork",
       "file": "{width} × {height} px · {format} · {size} MB",
       "briefLine": "#{first} · #{second} · {note}"
+    }
+  },
+  "report": {
+    "metaTitle": "Participation report",
+    "title": "Participation report",
+    "back": "Back to the dashboard",
+    "exportExcel": "Export (Excel)",
+    "savePdf": "Save as PDF",
+    "printFailed": "The report could not be prepared for printing. Try again.",
+    "organizer": "Organized by {name}",
+    "generatedAt": "Report of {date}",
+    "footer": "Report made with {appName}",
+    "showData": "Show the data",
+    "registrations": {
+      "title": "Registrations",
+      "confirmed": "Registered",
+      "cancelled": "Cancellations",
+      "online": "Online",
+      "walkIn": "On site",
+      "byDay": "Registrations per day",
+      "chart": "Line chart of registrations per day, from {from} to {to}",
+      "date": "Date",
+      "count": "Registrations",
+      "empty": "No registrations yet."
+    },
+    "breakdown": {
+      "title": "Answers breakdown",
+      "empty": "This event asks no choice question.",
+      "option": "Answer",
+      "count": "Count",
+      "share": "Share",
+      "respondents": "{count, plural, =0 {No answers} one {{count, number, integer} answer} other {{count, number, integer} answers}}",
+      "respondentsLabel": "Answers",
+      "multiple": "Several choices allowed",
+      "archived": "removed question",
+      "city": "City",
+      "otherCities": "Other cities",
+      "notShared": "Not provided",
+      "age": "Age on the day of the event",
+      "ageBands": {
+        "under18": "Under 18",
+        "18to24": "18 to 24",
+        "25to34": "25 to 34",
+        "35to44": "35 to 44",
+        "45to54": "45 to 54",
+        "55to64": "55 to 64",
+        "65plus": "65 and over"
+      }
+    },
+    "attendance": {
+      "title": "Attendance",
+      "present": "Attendees",
+      "presentHint": "People who came on at least one day",
+      "rate": "Attendance rate",
+      "rateHint": "Attendees out of confirmed registrations",
+      "noRate": "—",
+      "duplicates": "Duplicate scans",
+      "duplicatesHint": "Reported, never counted as attendance",
+      "byDay": "Attendance per day",
+      "day": "Day",
+      "dayLabel": "Day {number} · {date}",
+      "total": "Total (unique people)",
+      "byHour": "Arrivals per hour",
+      "chart": "Bar chart of arrivals per hour, {date}",
+      "hour": "Hour",
+      "arrivals": "Arrivals",
+      "noArrivals": "No arrivals recorded on this day.",
+      "methods": "Check-in method",
+      "methodQr": "QR code",
+      "methodManual": "Manual check-in",
+      "methodWalkIn": "On-site registration"
+    },
+    "locked": {
+      "badge": "Paid option",
+      "title": "Attendance and arrivals",
+      "body": "With the QR card and scanning option, this report adds attendees, the attendance rate, arrivals per hour and duplicate scans.",
+      "manual": "Manual check-ins stay visible, person by person, in the registrant list.",
+      "action": "Discover the option"
+    },
+    "export": {
+      "summary": "Summary",
+      "breakdown": "Breakdown",
+      "attendanceByDay": "Attendance by day",
+      "attendanceByHour": "Attendance by hour",
+      "event": "Event",
+      "organizer": "Organizer",
+      "dates": "Dates",
+      "generatedAt": "Report of",
+      "metric": "Indicator",
+      "value": "Value"
     }
   }
 }

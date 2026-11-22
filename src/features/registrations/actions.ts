@@ -13,6 +13,7 @@ import { AppError } from "@/lib/errors/app-error";
 import type { ErrorCode } from "@/lib/errors/codes";
 import { fail, ok } from "@/lib/errors/result";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { refreshReport } from "@/lib/cache/report-refresh";
 import { createSafeAction } from "@/lib/safe-action";
 
 import { cancelRegistrationSchema, registerSchema } from "./schemas";
@@ -67,6 +68,7 @@ export const registerAction = createSafeAction({
     if (registered.created) {
       kickOutbox();
       await refreshRegisteredCount(db, input.eventId);
+      await refreshReport(db, input.eventId);
       trackServer(doNotTrack, "registration_completed", {});
       emailDelayed = await usage.isQueuedEmailDelayed(db);
     }
@@ -90,6 +92,7 @@ export const cancelRegistrationAction = createSafeAction({
     if (result.cancelled) {
       kickOutbox();
       updateTag(eventCountTag(result.eventId));
+      await refreshReport(db, result.eventId);
       trackServer((await headers()).get("dnt"), "registration_cancelled", {});
     }
     return ok({ cancelled: result.cancelled, registerAgain: result.registerAgain });

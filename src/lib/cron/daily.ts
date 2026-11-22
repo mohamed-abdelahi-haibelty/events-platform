@@ -81,6 +81,17 @@ export const DAILY_STEPS: CronStep[] = [
       return enqueueDayNotifications(db, { now });
     },
   },
+  // The day after an event ends, its organizer hears the report is ready (same run's drain).
+  {
+    name: "report-ready",
+    run: async (now) => {
+      const [{ db }, { queueReportReadyEmails }] = await Promise.all([
+        import("@/db"),
+        import("@/features/reports/ready"),
+      ]);
+      return queueReportReadyEmails(db, { now });
+    },
+  },
   { name: "email-outbox", run: (now) => drainOutbox({ limit: EMAIL.cronBatchSize, now }) },
   {
     name: "push-outbox",

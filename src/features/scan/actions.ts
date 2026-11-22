@@ -7,6 +7,7 @@ import { requireEventAccess, requireUser } from "@/lib/authz";
 import { publicEnv, serverEnv } from "@/lib/env";
 import { fail } from "@/lib/errors/result";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { refreshReport } from "@/lib/cache/report-refresh";
 import { createSafeAction } from "@/lib/safe-action";
 
 import { scanCheckInSchema } from "./schemas";
@@ -31,6 +32,7 @@ export const scanCheckInAction = createSafeAction({
     );
     if (!limit.allowed) return fail("RATE_LIMITED");
     const result = await validateScan(db, input, actor.value, publicEnv.NEXT_PUBLIC_QR_PUBLIC_KEYS);
+    if (result.ok && result.value.outcome === "valid") await refreshReport(db, input.eventId);
     trackServer((await headers()).get("dnt"), "scan_result", {
       outcome: result.ok ? result.value.outcome : "invalid",
     });

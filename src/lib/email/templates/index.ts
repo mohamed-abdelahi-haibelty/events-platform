@@ -26,6 +26,7 @@ import { registrationCancelledTemplate } from "./registration-cancelled";
 import { registrationCardUpdatedTemplate } from "./registration-card-updated";
 import { registrationCardTemplate } from "./registration-card";
 import { reminderTemplate } from "./reminder";
+import { reportReadyTemplate } from "./report-ready";
 import { scanAgentInvitedTemplate } from "./scan-agent-invited";
 import { verificationCodeTemplate } from "./verification-code";
 
@@ -54,6 +55,7 @@ export const EMAIL_TEMPLATES = {
   "option-quote-sent": optionQuoteSentTemplate,
   "option-activated": optionActivatedTemplate,
   "scan-agent-invited": scanAgentInvitedTemplate,
+  "report-ready": reportReadyTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

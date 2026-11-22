@@ -115,6 +115,7 @@ apps.
 | Manual check-in, walk-ins and per-day attendance (organizers)                 | Built   |
 | Paid options: request, quote, offline payment with invoice, activation        | Built   |
 | Scan agent grants, offline QR and manual check-in, sync and duplicate counts  | Built   |
+| Participation report, Excel and PDF exports, report-ready email               | Built   |
 | Home page and public calendar: URL filters, past events, "For you"            | Built   |
 | Account administration UI                                                     | Planned |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |

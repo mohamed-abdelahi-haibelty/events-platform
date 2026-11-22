@@ -221,6 +221,11 @@ grants. A private manifest and local queue let prepared devices validate signed 
 and names offline. Sync keeps the earliest eligible check-in per registration and
 event day, and records conflicting attempts in `check_in_duplicates`.
 See [QR scanning](scanning.md).
+Participation reports live in `src/features/reports`: grouped SQL aggregates shaped by
+pure functions, cached per event under `report:<eventId>` (expired at most once a
+minute by registration and check-in writes), attendance only with the QR option,
+server-rendered SVG charts, an audited Excel workbook and print/PDF version, and a
+daily report-ready email. See [participation reports](reports.md).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with

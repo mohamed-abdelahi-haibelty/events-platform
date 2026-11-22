@@ -10,6 +10,7 @@ import {
   looksLikeFormula,
   xlsxRow,
   xlsxStream,
+  xlsxWorkbook,
 } from "./spreadsheet";
 
 async function* pagesOf(...pages: string[][][]) {
@@ -126,4 +127,35 @@ test("a cancelled stream releases its source", async () => {
   await reader.read();
   await reader.cancel();
   expect(released).toBe(true);
+});
+
+describe("xlsxWorkbook", () => {
+  test("writes one worksheet per sheet, with number and percentage cells", () => {
+    const files = unzipSync(
+      xlsxWorkbook(
+        [
+          {
+            name: "Résumé",
+            rows: [{ cells: ["Inscrits", 4] }, { cells: ["Taux", { percent: 0.75 }] }],
+          },
+          { name: "Détail", rows: [{ cells: ["Question"], header: true }, { cells: ["=x", 2] }] },
+        ],
+        { rightToLeft: true },
+      ),
+    );
+    const workbook = strFromU8(files["xl/workbook.xml"] ?? new Uint8Array());
+    expect(workbook).toContain('<sheet name="Résumé" sheetId="1" r:id="rId1"/>');
+    expect(workbook).toContain('<sheet name="Détail" sheetId="2" r:id="rId2"/>');
+    expect(strFromU8(files["[Content_Types].xml"] ?? new Uint8Array())).toContain(
+      "/xl/worksheets/sheet2.xml",
+    );
+    const first = strFromU8(files["xl/worksheets/sheet1.xml"] ?? new Uint8Array());
+    expect(first).toContain('rightToLeft="1"');
+    expect(first).toContain('<c r="B1"><v>4</v></c>');
+    expect(first).toContain('<c r="B2" s="3"><v>0.75</v></c>');
+    const second = strFromU8(files["xl/worksheets/sheet2.xml"] ?? new Uint8Array());
+    expect(second).toContain('<c r="A1" t="inlineStr" s="2">');
+    expect(second).toContain('<c r="A2" t="inlineStr" s="1">');
+    expect(second).not.toContain("<f>");
+  });
 });

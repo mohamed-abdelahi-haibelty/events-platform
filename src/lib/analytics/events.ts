@@ -74,6 +74,9 @@ export const eventSchemas = {
     format: z.enum(["xlsx", "csv"]),
     rows: z.enum(["0", "1-50", "51-500", "501-5000", "5001+"]),
   }),
+  /** The organizer's participation report and its exports: the format only. */
+  report_viewed: z.strictObject({}),
+  report_exported: z.strictObject({ format: z.enum(["xlsx", "pdf"]) }),
   /** On-site check-in by the organizer: no person, event or count. */
   checkin_manual: z.strictObject({}),
   walkin_registered: z.strictObject({}),

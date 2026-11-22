@@ -306,6 +306,31 @@ describe("event claim emails", () => {
   );
 
   test.each(["fr", "ar", "en"] as const)(
+    "the report-ready email renders in %s with the headline numbers and the link",
+    async (locale) => {
+      const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
+      const paid = await renderEmail(
+        "report-ready",
+        { eventId, eventTitle: "Salon des écoles", registered: 40, present: 30 },
+        locale,
+      );
+      const free = await renderEmail(
+        "report-ready",
+        { eventId, eventTitle: "Salon des écoles", registered: 40, present: null },
+        locale,
+      );
+      expect(paid.subject).toContain("Salon des écoles");
+      expect(paid.text).toContain("40");
+      expect(paid.text).toContain("30");
+      expect(paid.text).toContain("75");
+      expect(free.text).not.toContain("75");
+      expect(paid.html).toContain(
+        `http://localhost:3000/${locale}/organizer/events/${eventId}/report`,
+      );
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
     "refusal renders in %s with the reason, or the superseded explanation",
     async (locale) => {
       const refused = await renderEmail(

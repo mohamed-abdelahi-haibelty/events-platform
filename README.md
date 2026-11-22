@@ -145,6 +145,12 @@ else. The repository and deployment keep the technical name `events-platform`.
 > agents, prepare a scanner on each device and see duplicates in the event overview
 > and registrant exports. The scanner validates locally, keeps an IndexedDB queue
 > across reloads and syncs when the connection returns. See [QR scanning](docs/scanning.md).
+>
+> Participation reports are built: registrations and answer breakdowns for every event;
+> attendees, attendance rate, per-day and hourly attendance with the QR option. The
+> report exports to an audited Excel workbook and to a print version saved as PDF, and
+> the organizer is emailed the day after the event ends. See
+> [participation reports](docs/reports.md).
 
 ## Documentation
 
@@ -155,7 +161,7 @@ Detailed documentation lives in [`docs/`](docs/README.md):
 [error handling](docs/error-handling.md), [observability](docs/observability.md),
 [email](docs/email.md), [authentication](docs/authentication.md), [profiles](docs/profile.md),
 [event foundation](docs/events.md), [search and discovery](docs/seo.md), [media](docs/media.md),
-[installable app and offline](docs/pwa.md), [notifications](docs/notifications.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
+[installable app and offline](docs/pwa.md), [notifications](docs/notifications.md), [participation reports](docs/reports.md), [development workflow](docs/development.md), [deployment](docs/deployment.md) and
 [decisions](docs/decisions.md).
 
 ## Tech stack
