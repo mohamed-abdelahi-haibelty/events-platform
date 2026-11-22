@@ -5,6 +5,23 @@ import { routing } from "@/lib/i18n/routing";
 import { SESSION_HEADER } from "@/lib/pwa/protocol";
 
 const localize = createMiddleware(routing);
+const taxonomyLandingPaths = [
+  "/events/city/[slug]",
+  "/events/domain/[slug]",
+  "/events/type/[slug]",
+] as const;
+const taxonomyLandingPrefixes = routing.locales.flatMap((locale) =>
+  taxonomyLandingPaths.map(
+    (path) => `/${locale}${routing.pathnames[path][locale].replace("[slug]", "")}`,
+  ),
+);
+const taxonomySlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function isTaxonomyLanding(path: string) {
+  return taxonomyLandingPrefixes.some(
+    (prefix) => path.startsWith(prefix) && taxonomySlug.test(path.slice(prefix.length)),
+  );
+}
+
 /** Locale negotiation and cookie-presence redirects only. No database/API calls. */
 export default function proxy(request: NextRequest) {
   const locale = protectedPath(request.nextUrl.pathname);
@@ -21,6 +38,13 @@ export default function proxy(request: NextRequest) {
     const response = NextResponse.redirect(url);
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
+  }
+  // Next's HTML-limited rendering lets generateMetadata resolve before sending
+  // headers. Opt only the public taxonomy routes into it so an alias can return 308.
+  // Twitterbot is a recognized token in Next's default HTML-limited agent list.
+  if (isTaxonomyLanding(request.nextUrl.pathname)) {
+    const agent = requestHeaders.get("user-agent") ?? "";
+    requestHeaders.set("user-agent", `${agent} Twitterbot`.trim());
   }
   const response = localize(new NextRequest(request, { headers: requestHeaders }));
   // Card pages are public by their unguessable token, yet personal: never shared-cached.

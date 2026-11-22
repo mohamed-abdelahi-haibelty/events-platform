@@ -64,7 +64,7 @@ test("account list searches name, email and phone with status and role filters",
 });
 
 test("account cursor is stable and details return aggregate counts to administrators", async () => {
-  const actor = await createUser(db, { name: "Protected" });
+  const actor = await createUser(db, { name: "" });
   const organization = await createOrganizer(db, { ownerUserId: actor.id });
   await createEvent(db, { organizerId: organization.id });
   await createEvent(db, { createdBy: actor.id });
@@ -76,6 +76,7 @@ test("account cursor is stable and details return aggregate counts to administra
   expect(first.items.some(({ id }) => second.items.some((item) => item.id === id))).toBe(false);
   const detail = await getAccountForAdmin(actor.id);
   expect(detail).toMatchObject({
+    name: actor.email,
     registrationCount: 0,
     eventCount: 2,
     organizer: { id: organization.id },

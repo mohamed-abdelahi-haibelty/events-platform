@@ -85,6 +85,13 @@ test("add a trilingual domain to the public filter and merge cities with a perma
     const response = await page.request.get(oldPath, { maxRedirects: 0 });
     expect(response.status()).toBe(308);
     expect(response.headers().location).toMatch(new RegExp(`${newPath}$`));
+    for (const locale of ["ar", "en"]) {
+      const localized = await page.request.get(`/${locale}/events/city/${fromSlug}`, {
+        maxRedirects: 0,
+      });
+      expect(localized.status()).toBe(308);
+      expect(localized.headers().location).toMatch(new RegExp(`/${locale}/events/city/${toSlug}$`));
+    }
     expect(
       (await db.select({ cityId: events.cityId }).from(events).where(eq(events.id, event.id)))[0]
         ?.cityId,

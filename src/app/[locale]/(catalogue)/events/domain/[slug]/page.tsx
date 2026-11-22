@@ -1,7 +1,7 @@
 import { getLocale } from "next-intl/server";
 import { connection } from "next/server";
 import { LandingPage } from "@/features/events/components/landing-page";
-import { landingMetadata, landingViewport } from "@/features/events/landing";
+import { landingMetadata } from "@/features/events/landing";
 import { z } from "zod";
 import { notFound } from "next/navigation";
 
@@ -16,10 +16,6 @@ async function context({ params }: PageProps<"/[locale]/events/domain/[slug]">) 
   if (!slug.success) notFound();
   await connection();
   return { slug: slug.data, locale: await getLocale(), day: new Date().toISOString().slice(0, 10) };
-}
-export async function generateViewport(props: PageProps<"/[locale]/events/domain/[slug]">) {
-  const { slug, locale } = await context(props);
-  return landingViewport("domain", slug, locale);
 }
 export async function generateMetadata(props: PageProps<"/[locale]/events/domain/[slug]">) {
   const { slug, locale, day } = await context(props);

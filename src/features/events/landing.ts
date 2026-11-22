@@ -1,10 +1,9 @@
 import "server-only";
-import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { eventsListTag, taxonomyTag } from "@/lib/cache/tags";
-import { DEFAULT_TIME_ZONE, PWA, type Locale } from "@/lib/config";
+import { DEFAULT_TIME_ZONE, type Locale } from "@/lib/config";
 import { getBySlug, listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -55,29 +54,18 @@ export async function getLanding(kind: LandingKind, slug: string, locale: Locale
   };
 }
 
-/**
- * The viewport must resolve before Next.js starts streaming. Resolve merged
- * taxonomy here so a direct request receives HTTP 308 and a Location header.
- */
-export async function landingViewport(
-  kind: Exclude<LandingKind, "month">,
-  slug: string,
-  locale: Locale,
-): Promise<Viewport> {
-  const lookup = await getBySlug(kind === "type" ? "event_type" : kind, slug);
-  if (lookup?.isRedirect) {
-    const { permanentRedirect } = await import("@/lib/i18n/navigation");
-    permanentRedirect({ href: landingPath(kind, lookup.entry.slug), locale });
-  }
-  return { themeColor: PWA.themeColor };
-}
-
 export async function landingMetadata(
   kind: LandingKind,
   slug: string,
   locale: Locale,
   day: string,
 ) {
+  const lookup =
+    kind === "month" ? null : await getBySlug(kind === "type" ? "event_type" : kind, slug);
+  if (lookup?.isRedirect) {
+    const { permanentRedirect } = await import("@/lib/i18n/navigation");
+    permanentRedirect({ href: landingPath(kind, lookup.entry.slug), locale });
+  }
   const data = await getLanding(kind, slug, locale, day);
   if (!data) notFound();
   const copy = await getLandingCopy(kind, data.name, locale);

@@ -6,7 +6,7 @@ export async function checkAdminLayout(page: Page, testInfo: TestInfo, screen: s
   );
   if (process.env.ADMIN_VISUAL_EVIDENCE === "1") {
     const heading = page.getByRole("heading", { level: 1 });
-    await heading.scrollIntoViewIfNeeded();
+    await heading.evaluate((element) => element.scrollIntoView({ block: "start" }));
     await page.screenshot({ path: testInfo.outputPath(`${screen}.png`) });
   }
 }

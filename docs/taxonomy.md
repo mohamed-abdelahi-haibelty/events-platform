@@ -106,4 +106,7 @@ The merge screen shows usage counts and the localized source and destination URL
 single transaction repoints events, deduplicates domain interests, and moves city
 references on profiles and organizers. It redirects earlier aliases to the final
 destination, deactivates the source, and records the merge in the audit log. Merged slugs
-serve HTTP 308 redirects. Only entries with no history of use can be deleted.
+serve HTTP 308 redirects. The proxy selects Next.js blocking metadata rendering
+for these localized landing routes. That lets the cached lookup set the HTTP status
+before streaming begins. The proxy itself performs no data access.
+Only entries with no history of use can be deleted.

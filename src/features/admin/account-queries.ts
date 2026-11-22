@@ -12,7 +12,7 @@ import { AppError } from "@/lib/errors/app-error";
 import type { accountListSchema } from "./account-schemas";
 
 const suspended = sql<boolean>`(${user.banned} is true and (${user.banExpires} is null or ${user.banExpires} > (now() at time zone 'UTC')))`;
-const name = sql<string>`coalesce(nullif(trim(concat_ws(' ', ${user.firstName}, ${user.lastName})), ''), ${user.name})`;
+const name = sql<string>`coalesce(nullif(trim(concat_ws(' ', ${user.firstName}, ${user.lastName})), ''), nullif(trim(${user.name}), ''), ${user.email})`;
 const account = {
   id: user.id,
   name,
