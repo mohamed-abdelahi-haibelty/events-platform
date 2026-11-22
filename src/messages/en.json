@@ -54,7 +54,8 @@
     "eventDayAccess": "Event-day check-in",
     "adminAccounts": "Accounts",
     "adminTaxonomy": "Taxonomy",
-    "adminSupport": "Support"
+    "adminSupport": "Support",
+    "adminDataRequests": "Data requests"
   },
   "actions": {
     "continue": "Continue",
@@ -171,7 +172,15 @@
     "privacy": {
       "title": "Privacy policy",
       "body": "The privacy policy will be published here before launch.",
-      "version": "Version {version}"
+      "version": "Version {version}",
+      "legalNotice": "Draft text, to be reviewed by a lawyer before launch.",
+      "rightsTitle": "Your rights and how to use them",
+      "rightsIntro": "From your account, under “My data”, you can at any time:",
+      "rightAccess": "download your data (a machine-readable JSON file, and a readable summary);",
+      "rightRectification": "correct your profile, and ask for data already sent to an organizer to be corrected;",
+      "rightDeletion": "delete your account: it is deactivated right away, then erased; for past events, the organizer keeps only numbers without names.",
+      "rightsDelay": "Every request is handled within {days} days at most. You can also write to or call the agency: it records the request for you.",
+      "rightsAction": "Manage my data"
     },
     "terms": {
       "title": "Terms of use",
@@ -1015,7 +1024,9 @@
       "claims": "Claims to review",
       "options": "Paid options to handle",
       "support": "New support requests",
-      "followUps": "Support follow-ups due"
+      "followUps": "Support follow-ups due",
+      "dataRequests": "Open data requests",
+      "dataRequestsDue": "Data requests due within 5 days"
     },
     "status": {
       "pending": "Pending",
@@ -2172,7 +2183,8 @@
       "qr": "QR",
       "manual": "manual",
       "walk_in": "on site"
-    }
+    },
+    "anonymised": "Anonymised participant"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {# duplicate scan detected} other {# duplicate scans detected}}",
@@ -3047,6 +3059,103 @@
       "registrationStatus": {
         "confirmed": "Confirmed",
         "cancelled": "Cancelled"
+      }
+    }
+  },
+  "adminPrivacy": {
+    "list": {
+      "title": "Data requests",
+      "intro": "Access, correction and deletion asked for by participants, to handle before the legal time limit.",
+      "record": "Record a request received by email or phone",
+      "form": {
+        "email": "Account address",
+        "kind": "Kind of request",
+        "channel": "Received by",
+        "details": "What the person asks",
+        "detailsHint": "Optional. For a correction: the event, the field and the right value.",
+        "submit": "Record the request"
+      },
+      "channels": {
+        "email": "Email",
+        "phone": "Phone"
+      },
+      "byKind": "Kind",
+      "byStatus": "Status",
+      "all": "All",
+      "active": "To handle",
+      "caption": "Data requests, by due date",
+      "columns": {
+        "person": "Account",
+        "kind": "Kind",
+        "status": "Status",
+        "due": "Due"
+      },
+      "overdue": "Overdue",
+      "dueSoon": "Due soon",
+      "manual": "Manual handling",
+      "erased": "Erased account",
+      "empty": "No requests here.",
+      "first": "First",
+      "next": "Next"
+    },
+    "detail": {
+      "title": "Data request",
+      "back": "All requests",
+      "received": "Received on {date} · {channel}",
+      "dueOn": "Due on {date}",
+      "closedOn": "Closed on {date}",
+      "overdue": "Overdue",
+      "dueSoon": "Due soon",
+      "channels": {
+        "account": "from the account",
+        "email": "by email",
+        "phone": "by phone"
+      },
+      "manualReview": "This account runs an organizer with upcoming events, so it was not deactivated. Settle what happens to those events with the person before erasing the account.",
+      "details": "Request",
+      "note": "Answer sent",
+      "handling": "Handling",
+      "start": "Take it on",
+      "closeDeletion": "Closing this request erases the account right away: a last email goes out, then the personal data is removed. This cannot be undone.",
+      "closeNote": "Closing note",
+      "closeNoteHint": "Sent to the person (except for a deletion) and kept with the request.",
+      "close": "Close the request",
+      "erase": "Erase the account and close",
+      "person": "The person’s data",
+      "personNote": "Viewing is recorded in the audit log.",
+      "erased": "This account is erased.",
+      "fields": {
+        "email": "Email",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "phone": "Phone",
+        "birthDate": "Date of birth",
+        "city": "City"
+      },
+      "counts": {
+        "registrations": "Registrations",
+        "upcoming": "Upcoming",
+        "interests": "Interests",
+        "organizers": "Organizers",
+        "organizerEvents": "Upcoming events (organizer)"
+      },
+      "correction": {
+        "title": "Correct the data shared",
+        "intro": "The person’s registrations, as organizers received them. Each correction is logged and the organizer is told.",
+        "field": "Field",
+        "value": "Right value",
+        "submit": "Correct"
+      },
+      "history": "History",
+      "historyEmpty": "Nothing done yet.",
+      "timeline": {
+        "created": "Request recorded",
+        "started": "Taken on",
+        "closed": "Request closed",
+        "downloaded": "Data downloaded",
+        "viewed": "Data viewed",
+        "corrected": "Shared data corrected",
+        "system": "Automatic task"
       }
     }
   }

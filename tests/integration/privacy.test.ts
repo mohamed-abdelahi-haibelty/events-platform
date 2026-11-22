@@ -551,3 +551,181 @@ describe("erasure", () => {
     );
   });
 });
+
+const adminActions = await import("@/features/privacy/admin-actions");
+const { listDataRequests, getDataRequestForAdmin } =
+  await import("@/features/privacy/admin-queries");
+const { countAdminQueues } = await import("@/lib/admin/queues");
+const { createDataRequest } = await import("@/features/privacy/service");
+
+describe("administrators", () => {
+  let adminId: string;
+  beforeEach(async () => {
+    adminId = (await createUser(db, { role: "admin", name: "Admin Agence" })).id;
+  });
+
+  async function rectification(details = "Mon nom est mal écrit pour le forum.") {
+    return createDataRequest(db, {
+      userId: personId,
+      kind: "rectification",
+      channel: "account",
+      details,
+      actor: { id: personId, role: "user" },
+    });
+  }
+
+  test("only administrators read the queue and a request's data", async () => {
+    const { id } = await rectification();
+    as(personId);
+    await expect(listDataRequests({ kind: null, status: "active" }, null)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    await expect(getDataRequestForAdmin(id, "fr")).rejects.toMatchObject({ code: "FORBIDDEN" });
+    as(adminId, "admin");
+    const page = await listDataRequests({ kind: null, status: "active" }, null);
+    expect(page.rows).toEqual([
+      expect.objectContaining({ id, kind: "rectification", email: PERSON.email }),
+    ]);
+  });
+
+  test("opening a request's data writes an audit row", async () => {
+    const { id } = await rectification();
+    as(adminId, "admin");
+    const data = await getDataRequestForAdmin(id, "fr");
+    expect(data?.person).toMatchObject({ email: PERSON.email, registrations: 2 });
+    expect(data?.registrations).toHaveLength(2);
+    const views = await db
+      .select({ actorId: auditLog.actorId })
+      .from(auditLog)
+      .where(and(eq(auditLog.entityId, id), eq(auditLog.action, "data_request.data_viewed")));
+    expect(views).toEqual([{ actorId: adminId }]);
+  });
+
+  test("start, then close: a note is required and the person is told", async () => {
+    const { id } = await rectification();
+    as(adminId, "admin");
+    expect((await adminActions.startDataRequestAction({ requestId: id }, "fr")).ok).toBe(true);
+    expect(await adminActions.startDataRequestAction({ requestId: id }, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_TRANSITION" },
+    });
+    expect(
+      await adminActions.closeDataRequestAction({ requestId: id, note: "  " }, "fr"),
+    ).toMatchObject({ ok: false, error: { code: "VALIDATION_FAILED" } });
+    expect(
+      (await adminActions.closeDataRequestAction({ requestId: id, note: "Corrigé." }, "fr")).ok,
+    ).toBe(true);
+    const [row] = await db.select().from(dataRequests).where(eq(dataRequests.id, id));
+    expect(row).toMatchObject({ status: "closed", handledBy: adminId, resolutionNote: "Corrigé." });
+    const mails = await db
+      .select({ template: emailOutbox.template })
+      .from(emailOutbox)
+      .where(eq(emailOutbox.toAddress, PERSON.email));
+    expect(mails.map((mail) => mail.template).sort()).toEqual([
+      "data-request-closed",
+      "data-request-received",
+    ]);
+    const actions = await db
+      .select({ action: auditLog.action })
+      .from(auditLog)
+      .where(eq(auditLog.entityId, id));
+    expect(actions.map((entry) => entry.action).sort()).toEqual([
+      "data_request.closed",
+      "data_request.created",
+      "data_request.started",
+    ]);
+  });
+
+  test("a request received by phone is recorded for the account; unknown addresses are refused", async () => {
+    as(adminId, "admin");
+    const created = await adminActions.createDataRequestForUserAction(
+      { email: PERSON.email.toUpperCase(), kind: "rectification", channel: "phone", details: "" },
+      "fr",
+    );
+    if (!created.ok) throw new Error(created.error.code);
+    const [row] = await db.select().from(dataRequests).where(eq(dataRequests.id, created.data.id));
+    expect(row).toMatchObject({
+      userId: personId,
+      channel: "phone",
+      createdBy: adminId,
+      details: null,
+    });
+    expect(
+      await adminActions.createDataRequestForUserAction(
+        { email: "nobody@example.test", kind: "access", channel: "email" },
+        "fr",
+      ),
+    ).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
+  });
+
+  test("closing a deletion request erases the account", async () => {
+    const { requestId } = await requestDeletion();
+    as(adminId, "admin");
+    expect(
+      (await adminActions.closeDataRequestAction({ requestId, note: "Effacé." }, "fr")).ok,
+    ).toBe(true);
+    const [account] = await db
+      .select({ email: user.email })
+      .from(user)
+      .where(eq(user.id, personId));
+    expect(account?.email).toBe(`deleted-${personId}@erased.invalid`);
+  });
+
+  test("a correction amends one shared field of the person's own registration and tells the organizer", async () => {
+    const { id } = await rectification();
+    const [mine] = await db
+      .select({ id: registrations.id })
+      .from(registrations)
+      .where(and(eq(registrations.userId, personId), eq(registrations.eventId, pastEventId)));
+    const [theirs] = await db
+      .select({ id: registrations.id })
+      .from(registrations)
+      .where(eq(registrations.userId, otherId));
+    if (!mine || !theirs) throw new Error("fixtures missing");
+    as(adminId, "admin");
+    const correct = (registrationId: string, field: string, value: string) =>
+      adminActions.correctSnapshotAction({ requestId: id, registrationId, field, value }, "fr");
+
+    expect((await correct(mine.id, "last_name", "Sow Kane")).ok).toBe(true);
+    const [after] = await db
+      .select({ profile: registrations.sharedProfile })
+      .from(registrations)
+      .where(eq(registrations.id, mine.id));
+    expect(after?.profile).toMatchObject({ first_name: PERSON.firstName, last_name: "Sow Kane" });
+    expect(await correct(theirs.id, "last_name", "X")).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    expect(await correct(mine.id, "birth_date", "1999-04-02")).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    expect(await correct(mine.id, "email", "not-an-email")).toMatchObject({
+      ok: false,
+      error: { code: "VALIDATION_FAILED" },
+    });
+    const notices = await db
+      .select({ template: emailOutbox.template })
+      .from(emailOutbox)
+      .where(eq(emailOutbox.template, "registrant-data-corrected"));
+    expect(notices).toHaveLength(1);
+    const corrections = await db
+      .select({ metadata: auditLog.metadata })
+      .from(auditLog)
+      .where(eq(auditLog.action, "data_request.snapshot_corrected"));
+    expect(corrections).toEqual([{ metadata: { relatedId: mine.id, to: "last_name" } }]);
+    expect(JSON.stringify(corrections)).not.toContain("Sow Kane");
+  });
+
+  test("the daily summary counts open requests and those due within five days", async () => {
+    const { id } = await rectification();
+    await rectification("Une autre correction à faire.");
+    await db
+      .update(dataRequests)
+      .set({ dueAt: new Date(Date.now() + 3 * 86_400_000) })
+      .where(eq(dataRequests.id, id));
+    const queues = await countAdminQueues(db);
+    expect(queues.find((queue) => queue.key === "dataRequests")?.count).toBe(2);
+    expect(queues.find((queue) => queue.key === "dataRequestsDue")?.count).toBe(1);
+  });
+});

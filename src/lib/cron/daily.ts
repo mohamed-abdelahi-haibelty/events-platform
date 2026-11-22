@@ -33,6 +33,27 @@ export const DAILY_STEPS: CronStep[] = [
       });
     },
   },
+  // Deletion requests past their due date (never one flagged for an administrator);
+  // before the summary, so it counts what is still waiting.
+  {
+    name: "data-request-erasure",
+    run: async (now) => {
+      const [{ db }, { eraseDueDeletions }] = await Promise.all([
+        import("@/db"),
+        import("@/features/privacy/erasure"),
+      ]);
+      const result = await eraseDueDeletions(db, now);
+      if (result.cancelledEventIds.length > 0) {
+        const [{ revalidateTag }, { eventCountTag }] = await Promise.all([
+          import("next/cache"),
+          import("../cache/tags"),
+        ]);
+        for (const eventId of new Set(result.cancelledEventIds))
+          revalidateTag(eventCountTag(eventId), { expire: 0 });
+      }
+      return { erased: result.erased, released: result.cancelledEventIds.length };
+    },
+  },
   // Before the outbox drain, so the summary goes out in the same run.
   {
     name: "admin-summary",

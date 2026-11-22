@@ -58,7 +58,7 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
   }));
   const rows = page.rows.map((row) => ({
     id: row.id,
-    name: registrantName(row.sharedProfile),
+    name: registrantName(row.sharedProfile) || labels.cells.anonymised,
     status: row.status,
     cells: columns.map((column) => cellText(row, column, context)),
     consentedAt: row.consentedAt ? format.dateTime(row.consentedAt, "emailDateTime") : null,

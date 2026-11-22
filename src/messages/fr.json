@@ -54,7 +54,8 @@
     "eventDayAccess": "Accès au contrôle des présences",
     "adminAccounts": "Comptes",
     "adminTaxonomy": "Taxonomie",
-    "adminSupport": "Accompagnement"
+    "adminSupport": "Accompagnement",
+    "adminDataRequests": "Demandes de données"
   },
   "actions": {
     "continue": "Continuer",
@@ -171,7 +172,15 @@
     "privacy": {
       "title": "Politique de confidentialité",
       "body": "Le texte de la politique de confidentialité sera publié ici avant le lancement.",
-      "version": "Version {version}"
+      "version": "Version {version}",
+      "legalNotice": "Texte provisoire, à faire valider juridiquement avant le lancement.",
+      "rightsTitle": "Vos droits et comment les exercer",
+      "rightsIntro": "Depuis votre compte, rubrique « Mes données », vous pouvez à tout moment :",
+      "rightAccess": "télécharger vos données (fichier JSON lisible par une machine, et un résumé lisible) ;",
+      "rightRectification": "corriger votre profil, et demander la correction des données déjà transmises à un organisateur ;",
+      "rightDeletion": "supprimer votre compte : il est désactivé tout de suite, puis effacé ; pour les événements passés, seuls des chiffres sans nom restent chez l’organisateur.",
+      "rightsDelay": "Chaque demande est traitée sous {days} jours au plus. Vous pouvez aussi écrire ou téléphoner à l’agence : elle enregistre la demande pour vous.",
+      "rightsAction": "Gérer mes données"
     },
     "terms": {
       "title": "Conditions d'utilisation",
@@ -1015,7 +1024,9 @@
       "claims": "Revendications à examiner",
       "options": "Options payantes à traiter",
       "support": "Demandes d’accompagnement nouvelles",
-      "followUps": "Relances d’accompagnement à faire"
+      "followUps": "Relances d’accompagnement à faire",
+      "dataRequests": "Demandes de données ouvertes",
+      "dataRequestsDue": "Demandes de données à échéance sous 5 jours"
     },
     "status": {
       "pending": "En attente",
@@ -2172,7 +2183,8 @@
       "qr": "QR",
       "manual": "manuel",
       "walk_in": "sur place"
-    }
+    },
+    "anonymised": "Participant anonymisé"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {# scan en double détecté} other {# scans en double détectés}}",
@@ -3047,6 +3059,103 @@
       "registrationStatus": {
         "confirmed": "Confirmée",
         "cancelled": "Annulée"
+      }
+    }
+  },
+  "adminPrivacy": {
+    "list": {
+      "title": "Demandes de données",
+      "intro": "Accès, correction et suppression demandés par les participants, à traiter avant l’échéance légale.",
+      "record": "Enregistrer une demande reçue par e-mail ou téléphone",
+      "form": {
+        "email": "Adresse du compte",
+        "kind": "Type de demande",
+        "channel": "Reçue par",
+        "details": "Ce que la personne demande",
+        "detailsHint": "Facultatif. Pour une correction : l’événement, le champ et la bonne valeur.",
+        "submit": "Enregistrer la demande"
+      },
+      "channels": {
+        "email": "E-mail",
+        "phone": "Téléphone"
+      },
+      "byKind": "Type",
+      "byStatus": "Statut",
+      "all": "Toutes",
+      "active": "À traiter",
+      "caption": "Demandes de données, par échéance",
+      "columns": {
+        "person": "Compte",
+        "kind": "Type",
+        "status": "Statut",
+        "due": "Échéance"
+      },
+      "overdue": "En retard",
+      "dueSoon": "Bientôt dû",
+      "manual": "Traitement manuel",
+      "erased": "Compte effacé",
+      "empty": "Aucune demande ici.",
+      "first": "Début",
+      "next": "Suivantes"
+    },
+    "detail": {
+      "title": "Demande de données",
+      "back": "Toutes les demandes",
+      "received": "Reçue le {date} · {channel}",
+      "dueOn": "Échéance le {date}",
+      "closedOn": "Close le {date}",
+      "overdue": "En retard",
+      "dueSoon": "Bientôt dû",
+      "channels": {
+        "account": "depuis le compte",
+        "email": "par e-mail",
+        "phone": "par téléphone"
+      },
+      "manualReview": "Ce compte gère un organisateur qui a des événements à venir : il n’a pas été désactivé. Réglez la suite de ces événements avec la personne avant d’effacer le compte.",
+      "details": "Demande",
+      "note": "Réponse envoyée",
+      "handling": "Traitement",
+      "start": "Prendre en charge",
+      "closeDeletion": "Clore cette demande efface le compte tout de suite : un dernier e-mail part, puis les données personnelles sont supprimées. Cette action est définitive.",
+      "closeNote": "Note de clôture",
+      "closeNoteHint": "Envoyée à la personne (sauf pour une suppression) et gardée avec la demande.",
+      "close": "Clore la demande",
+      "erase": "Effacer le compte et clore",
+      "person": "Données de la personne",
+      "personNote": "Consultation enregistrée dans le journal.",
+      "erased": "Ce compte est effacé.",
+      "fields": {
+        "email": "E-mail",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "phone": "Téléphone",
+        "birthDate": "Date de naissance",
+        "city": "Ville"
+      },
+      "counts": {
+        "registrations": "Inscriptions",
+        "upcoming": "À venir",
+        "interests": "Centres d’intérêt",
+        "organizers": "Organisateurs",
+        "organizerEvents": "Événements à venir (organisateur)"
+      },
+      "correction": {
+        "title": "Corriger les données transmises",
+        "intro": "Inscriptions de la personne, telles que les organisateurs les ont reçues. Chaque correction est enregistrée et l’organisateur est prévenu.",
+        "field": "Champ",
+        "value": "Bonne valeur",
+        "submit": "Corriger"
+      },
+      "history": "Historique",
+      "historyEmpty": "Aucune action pour l’instant.",
+      "timeline": {
+        "created": "Demande enregistrée",
+        "started": "Prise en charge",
+        "closed": "Demande close",
+        "downloaded": "Données téléchargées",
+        "viewed": "Données consultées",
+        "corrected": "Donnée transmise corrigée",
+        "system": "Tâche automatique"
       }
     }
   }

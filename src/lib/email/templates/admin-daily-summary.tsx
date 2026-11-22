@@ -35,6 +35,8 @@ export const adminDailySummaryTemplate = defineTemplate({
       options: tQueues("options"),
       support: tQueues("support"),
       followUps: tQueues("followUps"),
+      dataRequests: tQueues("dataRequests"),
+      dataRequestsDue: tQueues("dataRequestsDue"),
     };
     const total = payload.queues.reduce((sum, queue) => sum + queue.count, 0);
     const values = { appName: chrome.appName, count: total };

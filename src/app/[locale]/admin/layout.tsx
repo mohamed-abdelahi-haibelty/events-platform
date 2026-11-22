@@ -6,6 +6,7 @@ import {
   ContactIcon,
   LayoutGridIcon,
   ListTreeIcon,
+  FileLockIcon,
   LifeBuoyIcon,
   PaletteIcon,
   ReceiptIcon,
@@ -26,6 +27,7 @@ type SidebarLabels = {
   options: string;
   templates: string;
   support: string;
+  dataRequests: string;
   taxonomy: string;
   accounts: string;
 };
@@ -56,6 +58,11 @@ function AdminSidebar({
         { href: "/admin/taxonomy", label: labels.taxonomy, icon: <ListTreeIcon aria-hidden /> },
         { href: "/admin/accounts", label: labels.accounts, icon: <ContactIcon aria-hidden /> },
         { href: "/admin/support", label: labels.support, icon: <LifeBuoyIcon aria-hidden /> },
+        {
+          href: "/admin/data-requests",
+          label: labels.dataRequests,
+          icon: <FileLockIcon aria-hidden />,
+        },
       ]}
       withoutCurrent={withoutCurrent}
       className="lg:w-65 lg:shrink-0"
@@ -79,6 +86,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
     options: t("adminOptions"),
     templates: t("adminTemplates"),
     support: t("adminSupport"),
+    dataRequests: t("adminDataRequests"),
     taxonomy: t("adminTaxonomy"),
     accounts: t("adminAccounts"),
   };

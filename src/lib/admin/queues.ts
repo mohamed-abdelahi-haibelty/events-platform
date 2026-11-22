@@ -6,8 +6,9 @@ import { events } from "@/db/schema/events";
 import { optionRequests } from "@/db/schema/options";
 import { organizers } from "@/db/schema/organizers";
 import { supportRequests } from "@/db/schema/support-requests";
+import { dataRequests } from "@/db/schema/data-requests";
 
-import { DEFAULT_TIME_ZONE } from "../config";
+import { DEFAULT_TIME_ZONE, PRIVACY } from "../config";
 
 /**
  * Every administrator queue with work waiting. The console's overview and the daily
@@ -21,6 +22,8 @@ export const ADMIN_QUEUE_KEYS = [
   "options",
   "support",
   "followUps",
+  "dataRequests",
+  "dataRequestsDue",
 ] as const;
 export type AdminQueueKey = (typeof ADMIN_QUEUE_KEYS)[number];
 
@@ -33,6 +36,7 @@ type AdminQueue = {
     | "/admin/events"
     | "/admin/options"
     | "/admin/support"
+    | "/admin/data-requests"
     | null;
   /** Items waiting for an administrator (one bounded aggregate query). */
   count: (db: Database) => Promise<number>;
@@ -116,6 +120,35 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
           and(
             inArray(supportRequests.status, ["new", "contacted", "proposal_sent"]),
             lte(supportRequests.followUpOn, sql`(now() at time zone ${DEFAULT_TIME_ZONE})::date`),
+          ),
+        );
+      return row?.value ?? 0;
+    },
+  },
+  {
+    // Personal-data requests not closed yet.
+    key: "dataRequests",
+    path: "/admin/data-requests",
+    count: async (db) => {
+      const [row] = await db
+        .select({ value: count() })
+        .from(dataRequests)
+        .where(inArray(dataRequests.status, ["open", "in_progress"]));
+      return row?.value ?? 0;
+    },
+  },
+  {
+    // The reminder: requests due within the reminder window, or already late.
+    key: "dataRequestsDue",
+    path: "/admin/data-requests",
+    count: async (db) => {
+      const [row] = await db
+        .select({ value: count() })
+        .from(dataRequests)
+        .where(
+          and(
+            inArray(dataRequests.status, ["open", "in_progress"]),
+            lte(dataRequests.dueAt, sql`now() + make_interval(days => ${PRIVACY.dueSoonDays})`),
           ),
         );
       return row?.value ?? 0;

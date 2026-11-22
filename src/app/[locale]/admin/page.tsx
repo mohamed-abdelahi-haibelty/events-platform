@@ -24,6 +24,8 @@ export default async function AdminDashboardPage() {
     options: t("queues.options"),
     support: t("queues.support"),
     followUps: t("queues.followUps"),
+    dataRequests: t("queues.dataRequests"),
+    dataRequestsDue: t("queues.dataRequestsDue"),
   };
   const waiting = queues.reduce((total, queue) => total + queue.count, 0);
 

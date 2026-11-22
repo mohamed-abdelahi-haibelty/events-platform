@@ -136,6 +136,7 @@ describe("cells", () => {
       status: { confirmed: "Confirmé", cancelled: "Annulé" },
       source: { online: "En ligne", walk_in: "Sur place" },
       checkInPending: "—",
+      anonymised: "Anonyme",
       checkInMethod: { qr: "QR", manual: "manuel", walk_in: "sur place" },
       checkInPresent: (time, method) => `Présent · ${time} · ${method}`,
       checkInDays: (count, total, dates) => `${count}/${total} jours : ${dates}`,
@@ -204,6 +205,7 @@ describe("attendance cell", () => {
       status: { confirmed: "Confirmé", cancelled: "Annulé" },
       source: { online: "En ligne", walk_in: "Sur place" },
       checkInPending: "Non pointé",
+      anonymised: "Participant anonymisé",
       checkInMethod: { qr: "QR", manual: "manuel", walk_in: "sur place" },
       checkInPresent: (time: string, method: string) => `Présent · ${time} · ${method}`,
       checkInDays: (count: number, total: number, dates: string) =>

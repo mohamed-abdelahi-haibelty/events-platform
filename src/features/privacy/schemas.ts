@@ -25,7 +25,13 @@ export const adminDataRequestSchema = z.object({
   email: z.email().max(254),
   kind: z.enum(DATA_REQUEST_KINDS),
   channel: z.enum(["email", "phone"]),
-  details: details.optional(),
+  // An empty field means no details.
+  details: z
+    .string()
+    .trim()
+    .max(PRIVACY.detailsMaxLength)
+    .optional()
+    .transform((value) => value || undefined),
 });
 
 export const dataRequestStartSchema = z.object({ requestId: z.uuid() });

@@ -147,6 +147,8 @@ export const routing = defineRouting({
     "/admin/taxonomy": "/admin/taxonomy",
     "/admin/support": "/admin/support",
     "/admin/support/[id]": "/admin/support/[id]",
+    "/admin/data-requests": "/admin/data-requests",
+    "/admin/data-requests/[id]": "/admin/data-requests/[id]",
     "/admin/options": "/admin/options",
     "/admin/options/[id]": "/admin/options/[id]",
     "/scan": "/scan",
