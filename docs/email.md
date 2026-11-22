@@ -149,7 +149,10 @@ Templates in use: `verification-code` (sent immediately);
 `organizer-application-received`, `organizer-approved` (link to the workspace) and
 `organizer-rejected` (the administrator's reason and a link to correct the application),
 queued with `notice` priority in the applicant's saved language; `admin-daily-summary`
-(waiting items per queue, each linking to its console page); `registration-card`
+(waiting items per queue, each linking to its console page, including new support
+requests and due support follow-ups); `support-request-received` (the organizer's
+confirmation) and `support-request-updated` (the agency's public note), both linking to
+the organizer's Support page; `registration-card`
 (email-safe card HTML with frozen participant names, both logos when available, an
 inline PNG QR when enabled, card/calendar links and a link to the signed-in cancel page), queued with `card` priority and dedupe key `card:<registrationId>` in the
 registration transaction. Old confirmation-only payloads remain renderable. Arabic

@@ -1057,3 +1057,22 @@ Choices that follow from the platform:
   (`new` → `read` only). Every other change is an explicit button.
 - The form page is not indexed: one form per event adds nothing for search. The For
   sponsors page is indexed and listed in the sitemap.
+
+## Support requests: pipeline rules, timeline, method content (2026-11-22)
+
+- The status only moves forward (`new` → `contacted` → `proposal_sent` → `won`/`lost`
+  → `closed`); `closed` is final. The task gave the statuses but not the transitions,
+  so the most conservative reading was taken; reopening can be added later.
+- The timeline is the audit log for `support_request`, not a separate events table:
+  every change already has to write an audit row, and note text stays out of both.
+- One public note (the latest reply) is stored with its date, rather than a thread;
+  each change is emailed and logged.
+- Phone contacts are parsed by the full phone parser in the action only, as for
+  sponsor inquiries. Sending is limited to 5 requests per organizer per day.
+- The owner list always includes the viewing administrator (first), and accounts
+  without a display name show their email, so assignment always works.
+- The agency's method and rates are a static French block in
+  `src/features/support/content.ts`; the actual rate grid is not known yet and is
+  marked "to fill in" there.
+- The admin console's main column now has `min-w-0`, so long filter rows scroll inside
+  their own container instead of widening the page.

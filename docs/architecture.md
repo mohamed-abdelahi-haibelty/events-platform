@@ -232,6 +232,11 @@ table `sponsor_inquiries` holds sponsor-typed data only, with no link to account
 registrations. The organizer email's reply-to is the sponsor. The event inbox is
 scoped by `requireEventAccess`, and a daily purge runs 12 months after the event.
 See [sponsor inquiries](sponsors.md).
+Support requests live in `src/features/support`. Approved organizers send them
+(`requireOrganizerAccess`); administrators handle them (`requireAdmin`) with an owner,
+a forward-only status, notes and a follow-up date, every change audited. Reads touch
+`support_requests`, `organizers` and event public fields only, never registrations.
+New requests and due follow-ups are admin queues. See [support requests](support.md).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with
