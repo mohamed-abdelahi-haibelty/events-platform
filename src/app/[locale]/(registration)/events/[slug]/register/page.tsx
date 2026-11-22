@@ -73,7 +73,7 @@ export default async function RegistrationPage({
     getRegisteredCount(event.id),
     getRegistrationQuestions(event.id),
     getOwnProfile(),
-    listCities(),
+    listCities(true),
   ]);
   const t = await getTranslations("registration");
   const tEvent = await getTranslations("eventPage");

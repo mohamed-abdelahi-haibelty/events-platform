@@ -6,13 +6,15 @@ import {
   SettingsIcon,
   UserIcon,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { BottomBar } from "@/components/shell/bottom-bar";
 import type { NavItem } from "@/components/shell/nav-items";
 import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
+import { listSuspendedOrganizerCheckInEvents } from "@/features/checkin/queries";
+import { Link } from "@/lib/i18n/navigation";
 import { requireUser } from "@/lib/authz";
 
 import { getOrganizerForUser } from "../queries";
@@ -82,12 +84,34 @@ export async function OrganizerGate({ children }: { children: ReactNode }) {
   const organizer = await getOrganizerForUser();
   if (organizer?.status === "approved") return children;
   const t = await getTranslations("navigation");
+  const events =
+    organizer?.status === "suspended"
+      ? await listSuspendedOrganizerCheckInEvents(await getLocale())
+      : [];
   return (
     <>
       <PageHeader title={t("organizerLabel")} />
       <div className="mt-4 max-w-2xl">
         <OrganizerStatusPanel organizer={organizer} />
       </div>
+      {events.length ? (
+        <section className="mt-4 grid gap-2">
+          <h2 className="font-bold">{t("eventDayAccess")}</h2>
+          <ul>
+            {events.map((event) => (
+              <li key={event.id}>
+                <Link
+                  className="inline-flex min-h-11 items-center underline"
+                  href={{ pathname: "/organizer/events/[id]/check-in", params: { id: event.id } }}
+                  dir="auto"
+                >
+                  {event.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }

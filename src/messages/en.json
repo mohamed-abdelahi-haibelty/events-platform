@@ -51,6 +51,7 @@
     "adminOptions": "Options and invoices",
     "sponsors": "For sponsors",
     "support": "Support",
+    "eventDayAccess": "Event-day check-in",
     "adminAccounts": "Accounts",
     "adminTaxonomy": "Taxonomy",
     "adminSupport": "Support"
@@ -288,6 +289,13 @@
     "older": "See earlier invitations"
   },
   "email": {
+    "accountSuspended": {
+      "label": "Account security",
+      "title": "Your account has been suspended",
+      "intro": "Your access to {appName} has been suspended. Contact the team if you need help or would like to discuss the decision.",
+      "reason": "You are receiving this message because your account status changed.",
+      "action": "Contact the team"
+    },
     "updatedCard": {
       "label": "Updated card",
       "subject": "Your updated card for {event}",
@@ -2784,7 +2792,19 @@
     "auditOrganizerSuspended": "Organizer suspended",
     "auditOrganizerReinstated": "Organizer reinstated",
     "auditOther": "Action recorded",
-    "system": "System"
+    "system": "System",
+    "actions": "Account actions",
+    "suspend": "Suspend account",
+    "reactivate": "Reactivate account",
+    "grant": "Grant administrator role",
+    "revoke": "Revoke administrator role",
+    "organizerActions": "Organizer actions",
+    "suspendOrganizer": "Suspend organizer",
+    "reinstateOrganizer": "Reinstate organizer",
+    "reason": "Reason required",
+    "reasonPlaceholder": "Enter the reason for the decision.",
+    "pending": "Working…",
+    "saved": "Decision recorded."
   },
   "adminTaxonomy": {
     "title": "Taxonomy",
@@ -2816,7 +2836,7 @@
     "chooseTarget": "Choose an active entry",
     "preview": "Merge preview",
     "mergeUnavailable": "This merge is unavailable.",
-    "moving": "To move: {events} events and {interests} interests.",
+    "moving": "Events to move: {events} · Interests: {interests}",
     "otherReferences": "Other references: {profiles} profiles and {organizers} organizers.",
     "redirect": "The old address will permanently redirect to the new one.",
     "oldUrl": "Old address",

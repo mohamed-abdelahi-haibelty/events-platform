@@ -294,3 +294,7 @@ require reviewing received messages; those checks remain pending until recorded.
 The browser regression removes direction markup and checks the digits' physical order
 in Chromium and WebKit. Public-image availability and mailbox image blocking are
 separate checks: enable external-image display before comparing the complete design.
+
+The `account-suspended` notice is queued inside the suspension transaction and sent
+in the account's saved language. The configured `AGENCY_CONTACT_EMAIL` supplies the
+contact link and reply address. The localized contact page is the fallback.

@@ -8,6 +8,7 @@ import { events } from "@/db/schema/events";
 
 const actor = vi.hoisted(() => ({ userId: "", role: "user" as "user" | "admin", denied: "" }));
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ cacheLife: () => undefined, cacheTag: () => undefined }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ cookie: "hec.session_token=fixture" }),
 }));
@@ -156,5 +157,43 @@ test("long events page days by stable local date without dropping the tail", asy
   expect(second?.nextDayCursor).toBeNull();
   await expect(eventQueries.getEventForOwner(long.id, "invalid")).rejects.toMatchObject({
     code: "VALIDATION_FAILED",
+  });
+});
+
+test("organizer suspension blocks management but preserves published event-day access", async () => {
+  await database.db
+    .update(events)
+    .set({ status: "published", qrEnabled: true })
+    .where(eq(events.id, event.id));
+  await database.db
+    .update(organizers)
+    .set({ status: "suspended" })
+    .where(eq(organizers.id, owner.id));
+  expect(await guards.requireOrganizerAccess(owner.id)).toMatchObject({ ok: false });
+  expect(await guards.requireEventAccess(event.id, "manage")).toMatchObject({ ok: false });
+  expect(await guards.requireEventAccess(event.id, "operate")).toMatchObject({
+    ok: true,
+    value: { scanAgent: false },
+  });
+  expect(await guards.requireEventAccess(event.id, "scan")).toMatchObject({ ok: true });
+  expect(await eventQueries.getPublishedEventBySlug(event.slug, "fr")).toMatchObject({
+    id: event.id,
+  });
+
+  const agent = await createUser(database.db);
+  const { eventStaff } = await import("@/db/schema/event-staff");
+  await database.db
+    .insert(eventStaff)
+    .values({ userId: agent.id, eventId: event.id, email: agent.email, invitedBy: actor.userId });
+  actor.userId = agent.id;
+  expect(await guards.requireEventAccess(event.id, "scan")).toMatchObject({
+    ok: true,
+    value: { scanAgent: true },
+  });
+  expect(await guards.requireEventAccess(event.id, "operate")).toMatchObject({ ok: false });
+  actor.denied = "ACCOUNT_SUSPENDED";
+  expect(await guards.requireEventAccess(event.id, "checkin")).toMatchObject({
+    ok: false,
+    code: "ACCOUNT_SUSPENDED",
   });
 });

@@ -1,6 +1,5 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { permanentRedirect } from "@/lib/i18n/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { eventsListTag, taxonomyTag } from "@/lib/cache/tags";
@@ -34,9 +33,9 @@ export async function getLanding(kind: LandingKind, slug: string, locale: Locale
   const filterTaxonomy =
     lookup && !lookup.entry.isActive
       ? {
-          domains: [...domains, lookup.entry],
-          types: [...types, lookup.entry],
-          cities: [...cities, lookup.entry],
+          domains: kind === "domain" ? [...domains, lookup.entry] : domains,
+          types: kind === "type" ? [...types, lookup.entry] : types,
+          cities: kind === "city" ? [...cities, lookup.entry] : cities,
         }
       : taxonomy;
   const now = new Date(`${day}T12:00:00Z`);
@@ -63,7 +62,10 @@ export async function landingMetadata(
 ) {
   const data = await getLanding(kind, slug, locale, day);
   if (!data) notFound();
-  if (data.isRedirect) permanentRedirect({ href: landingPath(kind, data.slug), locale });
+  if (data.isRedirect) {
+    const { permanentRedirect } = await import("@/lib/i18n/navigation");
+    permanentRedirect({ href: landingPath(kind, data.slug), locale });
+  }
   const copy = await getLandingCopy(kind, data.name, locale);
   return buildMetadata({
     title: copy.title,

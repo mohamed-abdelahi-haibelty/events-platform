@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gte, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
 
 import { user } from "@/db/schema/auth";
 import { eventStaff } from "@/db/schema/event-staff";
@@ -45,7 +45,7 @@ export async function listScanEvents(locale: Locale, limit = 30) {
         ),
         eq(events.qrEnabled, true),
         eq(events.status, "published"),
-        eq(organizers.status, "approved"),
+        inArray(organizers.status, ["approved", "suspended"]),
         gte(events.endsAt, new Date(now - LIST_WINDOW_MS)),
         lte(events.startsAt, new Date(now + LIST_WINDOW_MS)),
       ),

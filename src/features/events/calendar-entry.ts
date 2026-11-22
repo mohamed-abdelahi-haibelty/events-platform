@@ -20,7 +20,7 @@ export async function calendarEntryFor(
   event: PublicEvent,
   locale: Locale,
 ): Promise<CalendarExportEvent> {
-  const city = (await listCities()).find((entry) => entry.id === event.cityId);
+  const city = (await listCities(true)).find((entry) => entry.id === event.cityId);
   const location = [event.venueName, event.venueAddress, city && localizedName(city, locale)]
     .filter(Boolean)
     .join(", ");

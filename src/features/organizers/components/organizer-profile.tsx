@@ -41,7 +41,7 @@ export async function OrganizerProfile({
   const [upcoming, past, cities] = await Promise.all([
     listOrganizerEvents(organizer.id, false, locale),
     listOrganizerEvents(organizer.id, true, locale),
-    listCities(),
+    listCities(true),
   ]);
   const cityName = (id: string | null) => {
     const city = cities.find((entry) => entry.id === id);

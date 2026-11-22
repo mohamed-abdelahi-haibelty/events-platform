@@ -6,6 +6,7 @@ import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { user } from "@/db/schema/auth";
 import { userInterests } from "@/db/schema/user-interests";
+import { isAccountSuspended } from "@/lib/authz/session";
 import { writeAudit } from "@/lib/audit";
 import { TAXONOMY } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
@@ -22,10 +23,7 @@ export async function lockTaxonomy(tx: Transaction, actorId: string, kind: Taxon
     .where(eq(user.id, actorId))
     .limit(1)
     .for("share");
-  if (
-    actor?.role !== "admin" ||
-    (actor.banned && (!actor.banExpires || actor.banExpires > new Date()))
-  ) {
+  if (actor?.role !== "admin" || isAccountSuspended(actor)) {
     throw new AppError("FORBIDDEN");
   }
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`taxonomy:${kind}`}, 0))`);

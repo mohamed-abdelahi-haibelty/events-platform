@@ -51,6 +51,7 @@
     "adminOptions": "Options et factures",
     "sponsors": "Pour les sponsors",
     "support": "Accompagnement",
+    "eventDayAccess": "Accès au contrôle des présences",
     "adminAccounts": "Comptes",
     "adminTaxonomy": "Taxonomie",
     "adminSupport": "Accompagnement"
@@ -288,6 +289,13 @@
     "older": "Voir les invitations précédentes"
   },
   "email": {
+    "accountSuspended": {
+      "label": "Sécurité du compte",
+      "title": "Votre compte est suspendu",
+      "intro": "Votre accès à {appName} a été suspendu. Contactez l’équipe si vous avez besoin d’aide ou si vous souhaitez discuter de cette décision.",
+      "reason": "Vous recevez ce message car le statut de votre compte a changé.",
+      "action": "Contacter l’équipe"
+    },
     "updatedCard": {
       "label": "Carte mise à jour",
       "subject": "Votre carte mise à jour pour {event}",
@@ -2784,7 +2792,19 @@
     "auditOrganizerSuspended": "Organisateur suspendu",
     "auditOrganizerReinstated": "Organisateur rétabli",
     "auditOther": "Action enregistrée",
-    "system": "Système"
+    "system": "Système",
+    "actions": "Actions sur le compte",
+    "suspend": "Suspendre le compte",
+    "reactivate": "Réactiver le compte",
+    "grant": "Accorder le rôle administrateur",
+    "revoke": "Retirer le rôle administrateur",
+    "organizerActions": "Actions sur l’organisateur",
+    "suspendOrganizer": "Suspendre l’organisateur",
+    "reinstateOrganizer": "Rétablir l’organisateur",
+    "reason": "Motif obligatoire",
+    "reasonPlaceholder": "Indiquez le motif de la décision.",
+    "pending": "En cours…",
+    "saved": "Décision enregistrée."
   },
   "adminTaxonomy": {
     "title": "Taxonomie",
@@ -2816,7 +2836,7 @@
     "chooseTarget": "Choisir une entrée active",
     "preview": "Aperçu de la fusion",
     "mergeUnavailable": "Cette fusion est indisponible.",
-    "moving": "À déplacer : {events} événements et {interests} centres d’intérêt.",
+    "moving": "Événements à déplacer : {events} · Centres d’intérêt : {interests}",
     "otherReferences": "Autres références : {profiles} profils et {organizers} organisateurs.",
     "redirect": "L’ancienne adresse redirigera définitivement vers la nouvelle.",
     "oldUrl": "Ancienne adresse",

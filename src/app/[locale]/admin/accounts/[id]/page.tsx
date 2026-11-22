@@ -1,10 +1,14 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import type { DecisionChoice } from "@/components/admin/decision-panel";
+import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { Timeline } from "@/components/admin/timeline";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Card } from "@/components/ui/card";
 import { getAccountForAdmin } from "@/features/admin/account-queries";
+import { AccountDecisionForm } from "@/features/admin/components/account-decision-form";
+import { OrganizerDecisionForm } from "@/features/organizers/components/organizer-decision-form";
 import { listAuditTimeline } from "@/features/admin/queries";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
 import { ADMIN } from "@/lib/config";
@@ -38,6 +42,27 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
     "account.admin_revoked": t("auditRevoked"),
     "organizer.suspended": t("auditOrganizerSuspended"),
     "organizer.reinstated": t("auditOrganizerReinstated"),
+  };
+  const choices: DecisionChoice[] = [
+    account.suspended
+      ? { value: "reactivate", label: t("reactivate"), tone: "approve" }
+      : { value: "suspend", label: t("suspend"), tone: "reject" },
+  ];
+  if (account.role !== "admin")
+    choices.push({ value: "grant_admin", label: t("grant"), tone: "approve" });
+  if (account.role === "admin" && !account.isViewer)
+    choices.push({ value: "revoke_admin", label: t("revoke"), tone: "reject" });
+  const organizerChoice: DecisionChoice | null =
+    account.organizer?.status === "approved"
+      ? { value: "suspend", label: t("suspendOrganizer"), tone: "reject" }
+      : account.organizer?.status === "suspended"
+        ? { value: "reinstate", label: t("reinstateOrganizer"), tone: "approve" }
+        : null;
+  const labels = {
+    reason: t("reason"),
+    reasonPlaceholder: t("reasonPlaceholder"),
+    pending: t("pending"),
+    done: t("saved"),
   };
   return (
     <div className="grid gap-4">
@@ -118,6 +143,28 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
           </div>
         </dl>
       </Card>
+      <FormMessagesProvider>
+        <Card className="gap-3 p-3 sm:p-4">
+          <h2 className="font-bold">{t("actions")}</h2>
+          <AccountDecisionForm
+            key={`${account.id}:${account.role}:${account.suspended}`}
+            userId={account.id}
+            choices={choices}
+            labels={labels}
+          />
+        </Card>
+        {account.organizer && organizerChoice ? (
+          <Card className="gap-3 p-3 sm:p-4">
+            <h2 className="font-bold">{t("organizerActions")}</h2>
+            <OrganizerDecisionForm
+              key={account.organizer.status}
+              organizerId={account.organizer.id}
+              choices={[organizerChoice]}
+              labels={labels}
+            />
+          </Card>
+        ) : null}
+      </FormMessagesProvider>
       <Card className="gap-3 p-3 sm:p-4">
         <h2 className="font-bold">{t("timeline")}</h2>
         <Timeline

@@ -1076,3 +1076,19 @@ Choices that follow from the platform:
   marked "to fill in" there.
 - The admin console's main column now has `min-w-0`, so long filter rows scroll inside
   their own container instead of widening the page.
+
+## Taxonomy references and suspension
+
+- PostgreSQL records first use on event, interest, organizer and profile writes.
+  The migration and seed protect legacy and default slugs. A never-used deletion
+  keeps a hidden row so deployments and new entries cannot reclaim its slug.
+- A merge requires an active destination. Published event URLs and snapshots stay
+  intact. Redirects point to the latest destination, including after later merges
+  or deactivation. City merges also move organizer and account profile references.
+- Account status and organizer status are separate. Organizer suspension stops
+  management, new submissions and option requests. Published events, existing
+  registrations and check-in remain available. Suspending the account itself
+  revokes its access immediately.
+- Account details count events owned by the organizer and unassigned catalogue
+  events created by the account. Account suspension notices use the existing
+  notice outbox and email budget.

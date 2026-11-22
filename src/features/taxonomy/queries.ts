@@ -30,48 +30,43 @@ async function getDatabase() {
   return (await import("@/db")).db;
 }
 
-async function selectEntries(
-  table: TaxonomyTable,
-  includeInactive: boolean,
-): Promise<TaxonomyEntry[]> {
+async function listEntries(kind: TaxonomyKind) {
+  "use cache";
+  cacheTag(taxonomyTag());
+  cacheLife("max");
+  const { table } = taxonomyTables[kind];
   const db = await getDatabase();
-  const rows = await db
-    .select(columns(table))
+  return db
+    .select({ ...columns(table), isActive: table.isActive })
     .from(table)
-    .where(
-      and(
-        includeInactive ? undefined : eq(table.isActive, true),
-        isNull(table.mergedIntoId),
-        eq(table.isDeleted, false),
-      ),
-    )
+    .where(and(isNull(table.mergedIntoId), eq(table.isDeleted, false)))
     .orderBy(asc(table.position), asc(table.slug))
     .limit(TAXONOMY.maxEntriesPerList);
-  return rows.map(({ id, slug, fr, ar, en }) => ({ id, slug, names: { fr, ar, en } }));
 }
 
-/** Active domains in display order. Cached until the taxonomy tag is invalidated. */
-export async function listDomains(includeInactive = false): Promise<TaxonomyEntry[]> {
-  "use cache";
-  cacheTag(taxonomyTag());
-  cacheLife("max");
-  return selectEntries(taxonomyTables.domain.table, includeInactive);
+async function selectEntries(
+  kind: TaxonomyKind,
+  includeInactive: boolean,
+): Promise<TaxonomyEntry[]> {
+  const rows = await listEntries(kind);
+  return rows
+    .filter((row) => includeInactive || row.isActive)
+    .map(({ id, slug, fr, ar, en }) => ({ id, slug, names: { fr, ar, en } }));
 }
 
-/** Active event types in display order. Cached until the taxonomy tag is invalidated. */
-export async function listEventTypes(includeInactive = false): Promise<TaxonomyEntry[]> {
-  "use cache";
-  cacheTag(taxonomyTag());
-  cacheLife("max");
-  return selectEntries(taxonomyTables.event_type.table, includeInactive);
+/** Active domains in display order. Include inactive entries when labeling existing records. */
+export function listDomains(includeInactive = false) {
+  return selectEntries("domain", includeInactive);
 }
 
-/** Active cities in display order. Cached until the taxonomy tag is invalidated. */
-export async function listCities(includeInactive = false): Promise<TaxonomyEntry[]> {
-  "use cache";
-  cacheTag(taxonomyTag());
-  cacheLife("max");
-  return selectEntries(taxonomyTables.city.table, includeInactive);
+/** Active event types in display order. Include inactive entries when labeling existing records. */
+export function listEventTypes(includeInactive = false) {
+  return selectEntries("event_type", includeInactive);
+}
+
+/** Active cities in display order. Include inactive entries when labeling existing records. */
+export function listCities(includeInactive = false) {
+  return selectEntries("city", includeInactive);
 }
 
 export type TaxonomyLookup = {

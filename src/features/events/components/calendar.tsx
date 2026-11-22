@@ -63,11 +63,13 @@ export async function Calendar({ searchParams }: Props) {
   const now = new Date();
   const t = await getTranslations("calendar");
   const tFilters = await getTranslations("calendar.filters");
-  const [domains, types, cities, interests] = await Promise.all([
+  const [domains, types, cities, interests, typeNames, cityNames] = await Promise.all([
     listDomains(),
     listEventTypes(),
     listCities(),
     filters.forYou ? readInterests() : null,
+    listEventTypes(true),
+    listCities(true),
   ]);
   const toOptions = (entries: typeof domains) =>
     entries.map((entry) => ({ slug: entry.slug, label: localizedName(entry, locale) }));
@@ -77,8 +79,8 @@ export async function Calendar({ searchParams }: Props) {
     cities: toOptions(cities),
   };
   const names = {
-    types: new Map(types.map((entry) => [entry.id, localizedName(entry, locale)])),
-    cities: new Map(cities.map((entry) => [entry.id, localizedName(entry, locale)])),
+    types: new Map(typeNames.map((entry) => [entry.id, localizedName(entry, locale)])),
+    cities: new Map(cityNames.map((entry) => [entry.id, localizedName(entry, locale)])),
   };
   const labels: FilterFieldsLabels = {
     date: tFilters("date"),

@@ -5,6 +5,7 @@ import { Pool } from "pg";
 
 import { events } from "../../src/db/schema/events";
 import { getTestDatabaseUrl } from "../helpers/db";
+import { checkAdminLayout } from "./helpers/admin-visual";
 import { authenticate } from "./helpers/auth";
 import { chooseOption } from "./helpers/fields";
 import { seedRegistrationEvent } from "./helpers/registrations";
@@ -20,6 +21,14 @@ test("add a trilingual domain to the public filter and merge cities with a perma
   const suffix = testInfo.project.name;
   const add = async (kind: "domain" | "city", fr: string, ar: string, en: string, slug: string) => {
     await page.goto(`/fr/admin/taxonomy?kind=${kind}&edit=new`);
+    await expect(page.getByLabel("Nom en français")).toBeVisible();
+    if (kind === "domain") {
+      await checkAdminLayout(page, testInfo, "taxonomy-add-fr");
+      await page.goto("/ar/admin/taxonomy?kind=domain&edit=new");
+      await expect(page.getByLabel("الاسم بالعربية")).toBeVisible();
+      await checkAdminLayout(page, testInfo, "taxonomy-add-ar");
+      await page.goto("/fr/admin/taxonomy?kind=domain&edit=new");
+    }
     await page.getByLabel("Nom en français").fill(fr);
     await page.getByLabel("Nom en arabe").fill(ar);
     await page.getByLabel("Nom en anglais").fill(en);
@@ -63,7 +72,13 @@ test("add a trilingual domain to the public filter and merge cities with a perma
     await page.getByRole("button", { name: "Aperçu de la fusion" }).click();
     await expect(page.getByText(oldPath, { exact: true })).toBeVisible();
     await expect(page.getByText(newPath, { exact: true })).toBeVisible();
-    await expect(page.getByText(/1 événements/)).toBeVisible();
+    await expect(page.getByText(/Événements à déplacer : 1/)).toBeVisible();
+    await checkAdminLayout(page, testInfo, "taxonomy-merge-fr");
+    const previewUrl = new URL(page.url());
+    await page.goto(`/ar${previewUrl.pathname.slice(3)}${previewUrl.search}`);
+    await expect(page.getByRole("heading", { name: "معاينة الدمج" })).toBeVisible();
+    await checkAdminLayout(page, testInfo, "taxonomy-merge-ar");
+    await page.goto(previewUrl.href);
     await page.getByRole("button", { name: "Confirmer la fusion" }).click();
     await expect(page).toHaveURL(/kind=city$/);
     const response = await page.request.get(oldPath, { maxRedirects: 0 });
@@ -79,9 +94,10 @@ test("add a trilingual domain to the public filter and merge cities with a perma
     await page.goto("/ar/admin/taxonomy?kind=city");
     await expect(page.getByRole("heading", { level: 1, name: "التصنيفات" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      360,
-    );
+    await checkAdminLayout(page, testInfo, "taxonomy-list-ar");
+    await page.goto("/fr/admin/taxonomy?kind=city");
+    await expect(page.getByRole("heading", { level: 1, name: "Taxonomie" })).toBeVisible();
+    await checkAdminLayout(page, testInfo, "taxonomy-list-fr");
   } finally {
     await pool.end();
   }

@@ -461,6 +461,8 @@ export const ADMIN = {
   timelineLimit: 50,
   /** Administrators receiving the daily summary (bounded work in the cron). */
   summaryMaxRecipients: 50,
+  /** Administrative actions that can enqueue a suspension email, per hour and administrator. */
+  accountSuspensionsPerHour: 20,
 } as const;
 
 /** Data retention applied by the daily cron (security-privacy.md › Retention). */

@@ -10,15 +10,6 @@ export const accountListSchema = z.object({
 
 export const accountDecisionSchema = z.object({
   userId: z.uuid(),
-  decision: z.enum([
-    "suspend",
-    "reactivate",
-    "grant_admin",
-    "revoke_admin",
-    "suspend_organizer",
-    "reinstate_organizer",
-  ]),
+  decision: z.enum(["suspend", "reactivate", "grant_admin", "revoke_admin"]),
   reason: z.string().trim().min(1).max(ADMIN.reasonMaxLength),
 });
-
-export type AccountDecision = z.infer<typeof accountDecisionSchema>["decision"];

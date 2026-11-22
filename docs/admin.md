@@ -8,13 +8,16 @@ handler calls `requireAdmin()` itself: the layout is not the boundary.
 
 ## What is built
 
-| Section                                                                   | Route                                                                            | Status  |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------- |
-| Overview (queue counts)                                                   | `/admin`                                                                         | Built   |
-| Organizer verification                                                    | `/admin/organizers`, `/admin/organizers/[id]`                                    | Built   |
-| Event moderation                                                          | `/admin/moderation`, `/admin/moderation/[id]`                                    | Built   |
-| Added events (no registered organizer) and their claims                   | `/admin/events`, `/admin/events/new`, `/admin/events/[id]`, `/admin/claims/[id]` | Built   |
-| Options, support, taxonomy, accounts, data requests, templates, audit log | —                                                                                | Planned |
+| Section                                                 | Route                                                                            | Status  |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- | ------- |
+| Overview (queue counts)                                 | `/admin`                                                                         | Built   |
+| Organizer verification                                  | `/admin/organizers`, `/admin/organizers/[id]`                                    | Built   |
+| Event moderation                                        | `/admin/moderation`, `/admin/moderation/[id]`                                    | Built   |
+| Added events (no registered organizer) and their claims | `/admin/events`, `/admin/events/new`, `/admin/events/[id]`, `/admin/claims/[id]` | Built   |
+| Paid options, support and card templates                | `/admin/options`, `/admin/support`, `/admin/templates`                           | Built   |
+| Taxonomy                                                | `/admin/taxonomy`                                                                | Built   |
+| Accounts and roles                                      | `/admin/accounts`, `/admin/accounts/[id]`                                        | Built   |
+| Data requests and global audit viewer                   | —                                                                                | Planned |
 
 The sidebar lists built sections only; each later section adds its entry in
 `src/app/[locale]/admin/layout.tsx` when it exists. The sidebar is wrapped in
@@ -171,7 +174,9 @@ hand them over when the real organizer claims them.
   (with the reason) in the applicant's language. Afterwards the tags `organizer:<id>`,
   `organizer-slug:<slug>` and `organizers:list` are expired, so public pages follow.
   Suspension and reinstatement send no email (not specified yet).
-- **Activation**: the workspace (`OrganizerGate`) opens only for `approved` organizers.
+- **Activation**: new submissions, management and paid option requests require
+  approval. A suspended organizer has a status page with links to check-in for their
+  published events. Existing registrations and active scan grants continue to work.
 
 ## Private documents
 
@@ -218,3 +223,21 @@ administrators and the organizer of the event, audited as `option_invoice.viewed
 `/admin/templates` is a read-only list with the approved standard template, field
 visibility and live sample previews with and without QR. French and Arabic previews
 use the same card component as participant pages. Custom editing remains planned.
+
+## Taxonomy and accounts
+
+[Taxonomy](taxonomy.md) provides translated editing, ordering and merge previews.
+Accounts provides search by name, email and phone, role and status filters, and a
+stable account ID cursor. Detail shows a profile summary, the organizer review link,
+registration and event counts, and the account and organizer audit timeline.
+
+Suspension and reactivation require a reason. Suspension updates the Better Auth ban
+fields, invalidates sessions and queues a notice in the account's saved language.
+Reactivation requires a fresh sign-in. Granting and revoking administrator access also
+requires a reason. Administrators cannot remove their own role, and account actions
+preserve an active administrator. Each change and its audit entry commit together.
+
+Organizer suspension and reinstatement reuse the organizer review action. Published
+events and existing registrations stay available. Owners and scan agents retain
+event-day access to published events. Account suspension ends the user's scanner
+access at the next request or sync.

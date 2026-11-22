@@ -51,6 +51,7 @@
     "adminOptions": "الخيارات والفواتير",
     "sponsors": "للرعاة",
     "support": "المرافقة",
+    "eventDayAccess": "الوصول إلى تسجيل الحضور",
     "adminAccounts": "الحسابات",
     "adminTaxonomy": "التصنيفات",
     "adminSupport": "المرافقة"
@@ -288,6 +289,13 @@
     "older": "عرض الدعوات السابقة"
   },
   "email": {
+    "accountSuspended": {
+      "label": "أمان الحساب",
+      "title": "تم إيقاف حسابك",
+      "intro": "تم إيقاف وصولك إلى {appName}. تواصل مع الفريق إذا احتجت إلى المساعدة أو أردت مناقشة القرار.",
+      "reason": "تصلك هذه الرسالة لتغيّر حالة حسابك.",
+      "action": "التواصل مع الفريق"
+    },
     "updatedCard": {
       "label": "بطاقة محدّثة",
       "subject": "بطاقتك المحدّثة لفعالية {event}",
@@ -2784,7 +2792,19 @@
     "auditOrganizerSuspended": "تم إيقاف الجهة المنظمة",
     "auditOrganizerReinstated": "تمت إعادة الجهة المنظمة",
     "auditOther": "إجراء مسجل",
-    "system": "النظام"
+    "system": "النظام",
+    "actions": "إجراءات الحساب",
+    "suspend": "إيقاف الحساب",
+    "reactivate": "إعادة تنشيط الحساب",
+    "grant": "منح دور المسؤول",
+    "revoke": "سحب دور المسؤول",
+    "organizerActions": "إجراءات الجهة المنظمة",
+    "suspendOrganizer": "إيقاف الجهة المنظمة",
+    "reinstateOrganizer": "إعادة الجهة المنظمة",
+    "reason": "السبب مطلوب",
+    "reasonPlaceholder": "اذكر سبب القرار.",
+    "pending": "جارٍ التنفيذ…",
+    "saved": "تم تسجيل القرار."
   },
   "adminTaxonomy": {
     "title": "التصنيفات",
@@ -2816,7 +2836,7 @@
     "chooseTarget": "اختر عنصرًا نشطًا",
     "preview": "معاينة الدمج",
     "mergeUnavailable": "هذا الدمج غير متاح.",
-    "moving": "سيتم نقل {events} فعاليات و{interests} اهتمامات.",
+    "moving": "الفعاليات للنقل: {events} · الاهتمامات: {interests}",
     "otherReferences": "مراجع أخرى: {profiles} ملفات شخصية و{organizers} جهات منظمة.",
     "redirect": "سيعيد الرابط القديم التوجيه دائمًا إلى الرابط الجديد.",
     "oldUrl": "الرابط القديم",

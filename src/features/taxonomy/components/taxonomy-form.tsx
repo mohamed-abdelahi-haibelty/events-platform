@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+
 import { FormAlert } from "@/components/forms/form-alert";
 import { readForm, useActionForm } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,11 @@ export function TaxonomyForm({
   labels: Labels;
 }) {
   const router = useRouter();
+  const hydrated = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
   const back = () => router.replace({ pathname: "/admin/taxonomy", query: { kind } });
   const form = useActionForm({
     schema: saveTaxonomySchema,
@@ -48,7 +55,7 @@ export function TaxonomyForm({
   });
   return (
     <div className="flex flex-col gap-4">
-      <form {...form.formProps} className="grid gap-3 sm:grid-cols-2">
+      <form {...form.formProps} method="post" className="grid gap-3 sm:grid-cols-2">
         {fields.map((name) => (
           <div key={name} className="grid gap-1">
             <label {...form.labelProps(name)} className="text-sm font-semibold">
@@ -80,7 +87,11 @@ export function TaxonomyForm({
         </label>
         <div className="flex flex-col gap-2 sm:col-span-2">
           <FormAlert message={form.formError} />
-          <Button {...form.submitProps} className="min-h-11 self-start">
+          <Button
+            {...form.submitProps}
+            disabled={!hydrated || form.pending}
+            className="min-h-11 self-start"
+          >
             {form.pending ? labels.pending : item ? labels.save : labels.add}
           </Button>
         </div>
@@ -90,10 +101,11 @@ export function TaxonomyForm({
           <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-destructive">
             {labels.remove}
           </summary>
-          <form {...deletion.formProps} className="grid gap-2">
+          <form {...deletion.formProps} method="post" className="grid gap-2">
             <FormAlert message={deletion.formError} />
             <Button
               {...deletion.submitProps}
+              disabled={!hydrated || deletion.pending}
               variant="destructive"
               className="min-h-11 justify-self-start"
             >

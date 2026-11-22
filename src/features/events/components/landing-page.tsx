@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, breadcrumbItem } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
+import { listCities, listEventTypes } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import type { Locale } from "@/lib/config";
 import { Link, permanentRedirect, getPathname } from "@/lib/i18n/navigation";
@@ -31,9 +32,10 @@ export async function LandingPage({
   const t = await getTranslations("seo");
   const nav = await getTranslations("navigation");
   const { title, intro } = await getLandingCopy(kind, data.name, locale);
+  const [types, cities] = await Promise.all([listEventTypes(true), listCities(true)]);
   const names = {
-    types: new Map(data.taxonomy.types.map((entry) => [entry.id, localizedName(entry, locale)])),
-    cities: new Map(data.taxonomy.cities.map((entry) => [entry.id, localizedName(entry, locale)])),
+    types: new Map(types.map((entry) => [entry.id, localizedName(entry, locale)])),
+    cities: new Map(cities.map((entry) => [entry.id, localizedName(entry, locale)])),
   };
   const links = (
     [

@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon, XIcon } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { z } from "zod";
 
 import { FormAlert } from "@/components/forms/form-alert";
@@ -48,6 +48,11 @@ export function DecisionPanel({
   fields,
 }: DecisionPanelProps) {
   const router = useRouter();
+  const hydrated = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
   const decision = useRef("");
   // The ref is read at submit time; the state only labels the pressed button.
   const [chosen, setChosen] = useState("");
@@ -62,7 +67,7 @@ export function DecisionPanel({
     },
   });
   return (
-    <form {...form.formProps} className="flex flex-col gap-3">
+    <form {...form.formProps} method="post" className="flex flex-col gap-3">
       {fields?.(form)}
       <div className="flex flex-col gap-1.5 rounded-md bg-muted p-3">
         <label {...form.labelProps("reason")} className="text-sm font-semibold">
@@ -87,6 +92,7 @@ export function DecisionPanel({
           <Button
             key={choice.value}
             {...form.submitProps}
+            disabled={!hydrated || form.pending}
             size="md"
             variant={choice.tone === "reject" ? "destructive" : "default"}
             className={cn(choice.tone === "approve" && "bg-success text-success-foreground")}

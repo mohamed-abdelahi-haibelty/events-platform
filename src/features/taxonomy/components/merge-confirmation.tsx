@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+
 import { FormAlert } from "@/components/forms/form-alert";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,11 @@ export function MergeConfirmation({
   pending: string;
 }) {
   const router = useRouter();
+  const hydrated = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
   const form = useActionForm({
     schema: mergeTaxonomySchema,
     action: mergeTaxonomyAction,
@@ -29,9 +36,14 @@ export function MergeConfirmation({
     onSuccess: () => router.replace({ pathname: "/admin/taxonomy", query: { kind } }),
   });
   return (
-    <form {...form.formProps} className="grid gap-2">
+    <form {...form.formProps} method="post" className="grid gap-2">
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} className="min-h-11 justify-self-start" variant="destructive">
+      <Button
+        {...form.submitProps}
+        disabled={!hydrated || form.pending}
+        className="min-h-11 justify-self-start"
+        variant="destructive"
+      >
         {form.pending ? pending : confirm}
       </Button>
     </form>

@@ -16,6 +16,8 @@ async function seedTaxonomyTable(tx: Transaction, table: TaxonomyTable, entries:
         nameAr: entry.ar,
         nameEn: entry.en,
         position: (index + 1) * 10,
+        // The default slugs are stable across deployments.
+        wasUsed: true,
       })),
     )
     .onConflictDoNothing({ target: table.slug });

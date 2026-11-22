@@ -91,6 +91,7 @@ rendering is still planned.
 - Taxonomy: `domains`, `event_types` and `cities` with names in three languages, seeded
   on every deployment; `use cache` list and slug-lookup queries tagged `taxonomy`
   (first tag helper in `src/lib/cache/tags.ts`); slug, merge-resolution and merge rules.
+  The admin console records first use and merges taxonomy references transactionally.
   See [taxonomy](taxonomy.md).
 
 - Email-code authentication, managed Turnstile, fixed-window database limits, encrypted
@@ -371,3 +372,12 @@ idempotent deployment seed inserts the approved standard template. Event review 
 resend records use additive migrations. Review, assignment and approval audit rows
 commit together with the organizer notification. The existing daily outbox job limits
 resend batches and shares the email budget. See [cards](cards.md).
+
+### Account administration
+
+Account queries are dynamic, administrator-only projections. They return aggregate
+registration and event counts. Account actions serialize administrator changes and
+commit the Better Auth state, session revocation, audit reason and any queued notice
+together. The organizer management layout is separate from the event-day check-in
+route, whose scoped authorization allows a suspended organizer to operate a
+published event. See [administrator console](admin.md).

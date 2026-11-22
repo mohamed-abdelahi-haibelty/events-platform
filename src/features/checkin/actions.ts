@@ -10,9 +10,9 @@ import { createSafeAction } from "@/lib/safe-action";
 
 import { checkInSchema, removeCheckInSchema, walkInSchema } from "./schemas";
 
-/** Corrections and walk-ins require approved organizer ownership. */
+/** Corrections and walk-ins require organizer ownership of the event. */
 async function requireOrganizerCheckInAccess({ eventId }: { eventId: string }) {
-  const access = await requireEventAccess(eventId, "manage");
+  const access = await requireEventAccess(eventId, "operate");
   if (!access.ok) return access;
   if (access.value.organizerId === null) return fail("FORBIDDEN");
   return ok({ userId: access.value.userId, role: access.value.role });
