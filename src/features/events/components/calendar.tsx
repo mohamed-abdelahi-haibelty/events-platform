@@ -248,6 +248,7 @@ async function CalendarResults({
     listPublishedEvents(query, filters.cursor, locale),
   ]);
   const events = [...shown, ...page.items];
+  const tCard = await getTranslations("eventCard");
 
   if (events.length === 0) {
     if (filters.forYou)
@@ -317,6 +318,9 @@ async function CalendarResults({
         names={names}
         source={filters.forYou ? "for_you" : "calendar"}
         label={filters.past ? t("past") : t("upcoming")}
+        sponsorContact={
+          filters.sponsors && !filters.past ? { label: tCard("sponsorContact") } : undefined
+        }
       />
       {page.nextCursor ? (
         <Link

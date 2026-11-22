@@ -1,8 +1,11 @@
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
+import { HandshakeIcon } from "lucide-react";
 
+import { buttonVariants } from "@/components/ui/button-variants";
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
+import { Link } from "@/lib/i18n/navigation";
 
 import type { EventListItem } from "../queries";
 import { CardClickTracker } from "./card-click-tracker";
@@ -20,6 +23,8 @@ type Props = {
   names: TaxonomyNameMaps;
   source: "calendar" | "for_you";
   label: string;
+  /** The "seeking sponsors" filter is on: each card also links to its sponsor form. */
+  sponsorContact?: { label: string } | undefined;
 };
 
 type MonthGroup = {
@@ -48,7 +53,16 @@ function groupByMonth(events: readonly EventListItem[], locale: Locale): MonthGr
 }
 
 /** Calendar results grouped by month, as a grid of cards. */
-export function EventList({ events, firstNewIndex, locale, now, names, source, label }: Props) {
+export function EventList({
+  events,
+  firstNewIndex,
+  locale,
+  now,
+  names,
+  source,
+  label,
+  sponsorContact,
+}: Props) {
   return (
     <CardClickTracker source={source} className="flex flex-col gap-6">
       <h2 className="sr-only">{label}</h2>
@@ -66,7 +80,7 @@ export function EventList({ events, firstNewIndex, locale, now, names, source, l
                 key={event.id}
                 data-card-position={index}
                 {...(index === firstNewIndex ? { id: NEXT_EVENTS_ANCHOR, tabIndex: -1 } : {})}
-                className="scroll-mt-4 outline-none"
+                className="flex scroll-mt-4 flex-col gap-1.5 outline-none"
               >
                 <EventListCard
                   event={event}
@@ -75,7 +89,17 @@ export function EventList({ events, firstNewIndex, locale, now, names, source, l
                   names={names}
                   tone={toneAt(index)}
                   priority={index === 0}
+                  {...(sponsorContact ? { className: "flex-1" } : {})}
                 />
+                {sponsorContact && event.seekingSponsors ? (
+                  <Link
+                    href={{ pathname: "/events/[slug]/sponsor", params: { slug: event.slug } }}
+                    className={buttonVariants({ variant: "secondary", width: "full" })}
+                  >
+                    <HandshakeIcon aria-hidden />
+                    {sponsorContact.label}
+                  </Link>
+                ) : null}
               </li>
             ))}
           </ul>
