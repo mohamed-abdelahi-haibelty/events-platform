@@ -55,7 +55,8 @@
     "adminAccounts": "Comptes",
     "adminTaxonomy": "Taxonomie",
     "adminSupport": "Accompagnement",
-    "adminDataRequests": "Demandes de données"
+    "adminDataRequests": "Demandes de données",
+    "adminAuditLog": "Journal"
   },
   "actions": {
     "continue": "Continuer",
@@ -1019,8 +1020,6 @@
   },
   "admin": {
     "overview": {
-      "description": "Files d'attente de l'administration",
-      "allClear": "Rien à traiter pour le moment.",
       "waiting": "{count, plural, =0 {Aucun élément en attente} one {# élément en attente} other {# éléments en attente}}"
     },
     "queues": {
@@ -1196,6 +1195,84 @@
       "buttonChanged": "Bouton principal modifié",
       "claimed": "Revendiqué par l'organisateur",
       "other": "Action enregistrée"
+    },
+    "dashboard": {
+      "intro": "La santé de la plateforme : chiffres agrégés, files d'attente et fonctionnement. Aucune donnée personnelle.",
+      "periodLabel": "Période",
+      "periods": {
+        "days7": "7 jours",
+        "days30": "30 jours",
+        "days90": "90 jours",
+        "all": "Depuis le début"
+      },
+      "computedAt": "Calculé le {at} · mis à jour toutes les 5 minutes",
+      "none": "—",
+      "showData": "Voir les données",
+      "queues": "Files d'attente",
+      "overdue": "{count, plural, =0 {Aucune en retard} one {# en retard} other {# en retard}}",
+      "statuses": {
+        "draft": "Brouillons",
+        "submitted": "À modérer",
+        "published": "Publiés",
+        "rejected": "Renvoyés",
+        "cancelled": "Annulés",
+        "archived": "Dépubliés"
+      },
+      "headline": {
+        "title": "Chiffres clés",
+        "published": "Événements publiés",
+        "upcoming": "À venir",
+        "past": "Passés",
+        "publishedInPeriod": "Publiés sur la période",
+        "participants": "Participants",
+        "newAccounts": "Nouveaux comptes",
+        "organizersApproved": "Organisateurs vérifiés",
+        "organizersPending": "Organisateurs en attente",
+        "confirmed": "Inscriptions confirmées",
+        "cancelled": "Inscriptions annulées",
+        "checkIns": "Présences enregistrées",
+        "attendanceRate": "Taux de présence moyen",
+        "attendanceEvents": "{count, plural, =0 {Aucun événement terminé avec présences} one {Sur # événement terminé} other {Sur # événements terminés}}",
+        "attendanceDefinition": "Taux de présence moyen : moyenne, sur les événements terminés de la période qui ont enregistré des présences, du rapport présents ÷ inscrits confirmés de chaque événement. Participants : comptes au profil complété.",
+        "byStatus": "Événements par statut"
+      },
+      "trends": {
+        "title": "Tendances",
+        "registrations": "Inscriptions par jour",
+        "accounts": "Nouveaux comptes par jour",
+        "published": "Événements publiés par semaine",
+        "registrationsChart": "Inscriptions par jour du {from} au {to}",
+        "accountsChart": "Nouveaux comptes par jour du {from} au {to}",
+        "publishedChart": "Événements publiés par semaine du {from} au {to}",
+        "day": "Jour",
+        "week": "Semaine du",
+        "count": "Nombre"
+      },
+      "breakdowns": {
+        "title": "Répartition des événements publiés",
+        "city": "Par ville",
+        "domain": "Par domaine",
+        "type": "Par type",
+        "topEvents": "Événements les plus demandés ({period})",
+        "online": "En ligne ou sans ville",
+        "unset": "Non renseigné",
+        "other": "Autres",
+        "empty": "Aucun événement publié.",
+        "noRegistrations": "Aucune inscription sur la période."
+      },
+      "operations": {
+        "title": "Fonctionnement",
+        "emailSentToday": "E-mails envoyés aujourd'hui",
+        "emailQueued": "E-mails en file d'attente",
+        "oldestQueued": "Plus ancien en attente",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "lastCron": "Dernière tâche quotidienne",
+        "cronSummary": "{at} · {steps, number} étapes, {failed, plural, =0 {aucun échec} one {# échec} other {# échecs}}",
+        "cronNever": "Pas encore exécutée",
+        "cronFailed": "Étapes en échec : {steps}",
+        "optionsActive": "Options payantes actives",
+        "duplicateScans": "Scans en double ({period})"
+      }
     }
   },
   "organizerEvents": {
@@ -3159,6 +3236,215 @@
         "viewed": "Données consultées",
         "corrected": "Donnée transmise corrigée",
         "system": "Tâche automatique"
+      }
+    }
+  },
+  "auditLog": {
+    "title": "Journal des actions sensibles",
+    "intro": "Exports, validations manuelles, changements de rôle, décisions et consultations de documents, du plus récent au plus ancien. Le journal ne peut être ni modifié ni effacé ; il est conservé deux ans.",
+    "families": {
+      "exports": "Exports",
+      "manual_validations": "Validations manuelles",
+      "role_changes": "Rôles et suspensions",
+      "moderation": "Modération",
+      "options": "Options payantes",
+      "data_requests": "Données personnelles",
+      "documents": "Documents",
+      "templates": "Modèles de carte",
+      "scan_agents": "Agents de scan"
+    },
+    "allFamilies": "Toutes les actions",
+    "familyLabel": "Famille d'actions",
+    "filters": {
+      "title": "Filtrer",
+      "actor": "Auteur (e-mail du compte)",
+      "actorPlaceholder": "nom@exemple.mr",
+      "entityType": "Type d'élément",
+      "anyEntity": "Tous les types",
+      "entity": "Identifiant de l'élément",
+      "from": "Du",
+      "to": "Au",
+      "pickDate": "Choisir une date",
+      "apply": "Appliquer",
+      "reset": "Réinitialiser"
+    },
+    "columns": {
+      "when": "Date",
+      "action": "Action",
+      "actor": "Auteur",
+      "entity": "Élément"
+    },
+    "caption": "Entrées du journal",
+    "empty": "Aucune entrée ne correspond à ces filtres.",
+    "first": "Plus récentes",
+    "next": "Plus anciennes",
+    "export": "Exporter en CSV",
+    "exportHint": "L'export reprend les filtres affichés (au plus {max, number} entrées) et il est lui-même consigné au journal.",
+    "exports": {
+      "registrants": "{count, plural, =0 {Aucun inscrit exporté} one {# inscrit exporté} other {# inscrits exportés}} de « {entity} » en {format}",
+      "report": "Rapport de « {entity} » exporté en {format}",
+      "auditLog": "{count, plural, =0 {Journal exporté (aucune entrée)} one {Journal exporté (# entrée)} other {Journal exporté (# entrées)}}"
+    },
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "roles": {
+      "user": "Utilisateur",
+      "admin": "Administrateur",
+      "system": "Système"
+    },
+    "system": "Système",
+    "deletedActor": "Compte supprimé",
+    "unknownAction": "Action enregistrée ({action})",
+    "entityTypes": {
+      "event": "Événement",
+      "organizer": "Organisateur",
+      "user": "Compte",
+      "registration": "Inscription",
+      "check_in": "Présence",
+      "event_staff": "Agent de scan",
+      "event_claim": "Revendication",
+      "option_request": "Demande d'option",
+      "card_template": "Modèle de carte",
+      "card_artwork_submission": "Visuel de carte",
+      "data_request": "Demande sur les données",
+      "support_request": "Demande d'accompagnement",
+      "organizer_document": "Document d'organisateur",
+      "domain": "Domaine",
+      "event_type": "Type d'événement",
+      "city": "Ville"
+    },
+    "detail": {
+      "title": "Entrée du journal",
+      "back": "Retour au journal",
+      "when": "Date",
+      "code": "Code de l'action",
+      "family": "Famille",
+      "noFamily": "Autre action",
+      "actor": "Auteur",
+      "role": "Rôle",
+      "entity": "Élément",
+      "entityId": "Identifiant",
+      "open": "Ouvrir",
+      "filterActor": "Actions de cet auteur",
+      "filterEntity": "Historique de cet élément",
+      "metadata": "Détails",
+      "count": "Nombre",
+      "format": "Format",
+      "reason": "Motif",
+      "from": "Avant",
+      "to": "Après",
+      "related": "Élément lié",
+      "filtersUsed": "Filtres appliqués",
+      "none": "Aucun détail supplémentaire."
+    },
+    "actions": {
+      "data_request": {
+        "downloaded": "Données personnelles téléchargées par leur titulaire",
+        "created": "Demande sur les données personnelles enregistrée",
+        "started": "Demande sur les données prise en charge",
+        "closed": "Demande sur les données close",
+        "data_viewed": "Données d'un demandeur consultées",
+        "snapshot_corrected": "Données d'inscription corrigées"
+      },
+      "check_in": {
+        "manual": "Présence validée à la main",
+        "walk_in": "Participant inscrit sur place et présent",
+        "duplicate": "Scan en double enregistré",
+        "undone": "Présence annulée",
+        "removed": "Présence retirée"
+      },
+      "registration": {
+        "walk_in": "Inscription sur place"
+      },
+      "account": {
+        "admin_promoted": "Rôle administrateur accordé",
+        "admin_revoked": "Rôle administrateur retiré",
+        "suspended": "Compte suspendu",
+        "reactivated": "Compte réactivé",
+        "deactivated": "Compte désactivé (demande de suppression)",
+        "erased": "Compte effacé"
+      },
+      "organizer": {
+        "approved": "Organisateur vérifié",
+        "rejected": "Demande d'organisateur refusée",
+        "suspended": "Organisateur suspendu",
+        "reinstated": "Organisateur rétabli",
+        "application_submitted": "Demande d'organisateur envoyée",
+        "application_resubmitted": "Demande d'organisateur renvoyée",
+        "renamed": "Nom de l'organisateur modifié"
+      },
+      "event": {
+        "published": "Événement publié",
+        "returned": "Événement renvoyé à l'organisateur",
+        "unpublished": "Événement dépublié",
+        "recheck_confirmed": "Modification de date ou de lieu validée",
+        "submitted": "Événement soumis à la modération",
+        "submission_withdrawn": "Soumission retirée",
+        "cancelled": "Événement annulé",
+        "duplicated": "Événement dupliqué",
+        "dates_changed": "Dates de l'événement modifiées",
+        "venue_changed": "Lieu de l'événement modifié",
+        "seeded": "Événement ajouté par la plateforme",
+        "claimed": "Événement transféré à son organisateur",
+        "button_changed": "Bouton de l'événement modifié"
+      },
+      "claim": {
+        "approved": "Revendication acceptée",
+        "rejected": "Revendication refusée",
+        "superseded": "Revendication close : fiche confiée à un autre organisateur",
+        "submitted": "Revendication envoyée"
+      },
+      "option_request": {
+        "quoted": "Devis envoyé",
+        "paid": "Paiement enregistré",
+        "activated": "Option activée",
+        "deactivated": "Option désactivée",
+        "cancelled": "Demande d'option annulée"
+      },
+      "organizer_document": {
+        "viewed": "Justificatif d'organisateur consulté"
+      },
+      "claim_evidence": {
+        "viewed": "Justificatif de revendication consulté"
+      },
+      "option_invoice": {
+        "viewed": "Facture d'option consultée"
+      },
+      "card_template": {
+        "created": "Modèle de carte créé",
+        "edited": "Modèle de carte modifié",
+        "created_from_artwork": "Modèle de carte créé depuis un visuel",
+        "sent_for_review": "Modèle de carte envoyé pour validation",
+        "changes_requested": "Modifications demandées sur le modèle",
+        "approved": "Modèle de carte approuvé",
+        "assigned": "Modèle de carte attribué",
+        "resend_requested": "Renvoi des cartes demandé"
+      },
+      "card_artwork": {
+        "submitted": "Visuel de carte envoyé",
+        "replaced": "Visuel de carte remplacé",
+        "withdrawn": "Visuel de carte retiré"
+      },
+      "scan_agent": {
+        "invited": "Agent de scan ajouté",
+        "revoked": "Agent de scan retiré"
+      },
+      "support_request": {
+        "created": "Demande d'accompagnement envoyée",
+        "status_changed": "Statut de la demande d'accompagnement modifié",
+        "assigned": "Demande d'accompagnement attribuée",
+        "follow_up_set": "Relance planifiée",
+        "internal_notes_updated": "Notes internes modifiées",
+        "public_note_updated": "Message à l'organisateur modifié"
+      },
+      "taxonomy": {
+        "created": "Entrée de classement ajoutée",
+        "updated": "Entrée de classement modifiée",
+        "deleted": "Entrée de classement supprimée",
+        "merged": "Entrées de classement fusionnées"
       }
     }
   }

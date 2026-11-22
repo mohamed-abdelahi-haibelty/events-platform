@@ -73,6 +73,8 @@ export const registrations = pgTable(
     // The organizer's registrant list and exports: keyset on registration time within an event.
     index("registrations_event_created_idx").on(t.eventId, t.createdAt, t.id),
     index("registrations_user_created_idx").on(t.userId, t.createdAt),
+    // Admin overview: registrations made in a period.
+    index("registrations_created_idx").on(t.createdAt),
     index("registrations_created_by_idx").on(t.createdBy),
     // Name and phone search within an event's registrant list (trigram, any substring).
     index("registrations_search_idx").using(

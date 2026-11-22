@@ -46,6 +46,11 @@ const entrySchema = z.strictObject({
           question: z.uuid().optional(),
           option: z.uuid().optional(),
           search: z.literal(true).optional(),
+          /** The audit log's own export: family, actor and entity it was filtered on. */
+          family: stateCode.optional(),
+          actor: z.uuid().optional(),
+          entityType: stateCode.optional(),
+          entity: z.uuid().optional(),
         })
         .optional(),
     })

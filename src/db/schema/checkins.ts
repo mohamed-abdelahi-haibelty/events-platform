@@ -58,6 +58,8 @@ export const checkIns = pgTable(
     index("check_ins_day_idx").on(t.eventDayId, t.checkedInAt),
     index("check_ins_registration_scan_updated_idx").on(t.registrationId, t.scanUpdatedAt),
     index("check_ins_checked_in_by_idx").on(t.checkedInBy),
+    // Admin overview: check-ins recorded in a period.
+    index("check_ins_checked_in_idx").on(t.checkedInAt),
     check("check_ins_removed_check", sql`(${t.removedAt} is null) = (${t.removedBy} is null)`),
   ],
 );

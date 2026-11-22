@@ -2,6 +2,9 @@ import { mkdir } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
+import ar from "../../src/messages/ar.json";
+import fr from "../../src/messages/fr.json";
+import { checkAdminLayout } from "./helpers/admin-visual";
 import { authenticate } from "./helpers/auth";
 import { giveEventTo, readExportAudits } from "./helpers/registrants";
 import {
@@ -17,6 +20,7 @@ test.use({ viewport: { width: 360, height: 800 } });
 const SCREENS = "/tmp/hec-registrants-screens";
 
 test("the organizer follows, filters and exports the registrants; the export is logged", async ({
+  browser,
   page,
 }, testInfo) => {
   const event = await seedRegistrationEvent({ title: "Salon des écoles", capacity: 50 });
@@ -80,6 +84,47 @@ test("the organizer follows, filters and exports the registrants; the export is 
   await expect
     .poll(async () => (await readExportAudits(event.id)).map((row) => row.metadata))
     .toEqual([{ count: 1, format: "xlsx", filters: { search: true } }]);
+
+  // A separate administrator can find the organizer's export in the audit log.
+  const adminContext = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+  });
+  try {
+    const admin = await adminContext.newPage();
+    await authenticate(admin, "admin");
+    await admin.goto(`/fr/admin/audit-log?entityType=event&entity=${event.id}`);
+    await expect(admin.getByRole("heading", { level: 1 })).toHaveText(fr.auditLog.title);
+    await admin.getByRole("link", { name: fr.auditLog.families.exports, exact: true }).click();
+    await expect(admin).toHaveURL(/family=exports/);
+    await admin.getByRole("searchbox", { name: fr.auditLog.filters.actor }).fill(email);
+    await admin.getByRole("button", { name: fr.auditLog.filters.apply }).click();
+    await expect(admin).toHaveURL(/actor=/);
+    const exportDescription = `1 inscrit exporté de « Salon des écoles ${event.slug.slice(-8)} » en Excel`;
+    const exportEntry = admin.getByRole("link", { name: new RegExp(exportDescription) });
+    await expect(exportEntry).toBeVisible();
+    await checkAdminLayout(admin, testInfo, "audit-log-fr");
+    const filtered = new URL(admin.url());
+    const [csv] = await Promise.all([
+      admin.waitForEvent("download"),
+      admin.getByRole("link", { name: fr.auditLog.export, exact: true }).click(),
+    ]);
+    expect(csv.suggestedFilename()).toMatch(/^audit-log-\d{4}-\d{2}-\d{2}\.csv$/);
+    await exportEntry.click();
+    await expect(admin.getByRole("heading", { name: exportDescription })).toBeVisible();
+    await expect(admin.getByText("registrants.exported", { exact: true })).toBeVisible();
+    await checkAdminLayout(admin, testInfo, "audit-entry-fr");
+
+    const detailPath = new URL(admin.url()).pathname.slice(3);
+    await admin.goto(`/ar${detailPath}`);
+    await expect(admin.getByRole("heading", { level: 1 })).toContainText("Salon des écoles");
+    await expect(admin.locator("html")).toHaveAttribute("dir", "rtl");
+    await checkAdminLayout(admin, testInfo, "audit-entry-ar");
+    await admin.goto(`/ar${filtered.pathname.slice(3)}${filtered.search}`);
+    await expect(admin.getByRole("heading", { level: 1 })).toHaveText(ar.auditLog.title);
+    await checkAdminLayout(admin, testInfo, "audit-log-ar");
+  } finally {
+    await adminContext.close();
+  }
 
   // Arabic, right to left, at 360 px.
   await page.goto(`/ar/organizer/events/${event.id}/registrants`);

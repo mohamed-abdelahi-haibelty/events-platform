@@ -168,6 +168,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > the request or after 30 days, keeping only anonymous counts for organizers.
 > Administrators work a due-date queue with an audited view of the person's data and a
 > snapshot correction tool. See [personal-data requests](docs/privacy.md).
+> The administrator overview shows platform totals, attendance, trends, review queues
+> and operational health. The administrator audit log supports filters, entry details
+> and a logged CSV download. Event, organizer and account pages show their audit
+> history. See [administrator console](docs/admin.md).
 >
 > Administrators can edit and merge domains, event types and cities in three languages.
 > They can also search accounts, suspend or reactivate them, change administrator roles

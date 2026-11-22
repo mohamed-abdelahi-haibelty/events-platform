@@ -196,9 +196,9 @@ parallel, prints only the output of failing steps and keeps full logs in `.verif
 
 Requirements: Node 24, the Docker test Postgres running (`TEST_DATABASE_URL`) and the
 Playwright browsers installed (`pnpm exec playwright install chromium webkit`). WebKit
-needs macOS 15.4 or newer. Browser tests run three at a time against one server (`E2E_WORKERS`
-overrides). While fixing a failure, rerun only that command, for example
-`pnpm test:e2e tests/e2e/auth.spec.ts`; run `pnpm verify` once on the final tree and
+needs macOS 15.4 or newer. Browser tests use two workers against one server.
+While fixing a browser failure, rerun the affected spec or use
+`E2E_WORKERS=2 pnpm exec playwright test --last-failed`. Run `pnpm verify` on the final tree and
 paste its summary line (`.verify/summary.txt`) into the pull request.
 
 Browser journeys run in parallel against one shared test database, so a journey that

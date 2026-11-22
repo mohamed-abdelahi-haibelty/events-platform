@@ -1115,3 +1115,15 @@ Choices that follow from the platform:
   the account pages are no longer reachable.
 - Snapshot corrections only change fields the person shared (nothing is added) and the
   audit row records the field name, never the values.
+
+## Live dashboard aggregates and bounded audit retention (2026-11-22)
+
+The administrator overview uses indexed aggregates and a five-minute `admin:stats`
+cache. On local Postgres with 50,000 synthetic registrations and 25,000 check-ins,
+`EXPLAIN (ANALYZE, BUFFERS)` across the four periods put the slowest measured
+aggregate at 120 ms. The project uses the live cache at this scale. Re-evaluate
+precomputation if an aggregate exceeds 200 ms on representative data.
+
+The audit log uses a database trigger to block changes and a single migration-owned
+routine to prune at most 1,000 entries more than two years old per daily run.
+The CSV limits and streams filtered rows and records the export before delivery.

@@ -3,6 +3,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { z } from "zod";
 
+import { Timeline } from "@/components/admin/timeline";
+import { Card } from "@/components/ui/card";
+import { getAuditWording } from "@/features/audit/components/describe";
+import { listAuditLog } from "@/features/audit/queries";
 import { EditorMessagesProvider } from "@/features/events/components/authoring/editor-messages-provider";
 import { EventEditor } from "@/features/events/components/authoring/event-editor";
 import { EventButtonForm } from "@/features/events/components/seeded/event-button-form";
@@ -15,6 +19,7 @@ import { getEventForOwner } from "@/features/events/queries";
 import { EDITOR_STEPS } from "@/features/events/schemas";
 import type { Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
+import { getAppFormatter } from "@/lib/i18n/format";
 import { redirect } from "@/lib/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -90,6 +95,33 @@ export default async function AdminEditEventPage({
           </>
         }
       />
+      <SeededEventHistory eventId={event.id} locale={locale} />
     </EditorMessagesProvider>
+  );
+}
+
+async function SeededEventHistory({ eventId, locale }: { eventId: string; locale: Locale }) {
+  const t = await getTranslations("admin.eventReview");
+  const [log, wording] = await Promise.all([
+    listAuditLog({ entityType: "event", entity: eventId }, null, locale),
+    getAuditWording(locale),
+  ]);
+  const format = getAppFormatter({ locale });
+  return (
+    <Card className="gap-3 p-3 lg:p-4">
+      <h2 className="text-body font-bold">{t("history")}</h2>
+      <Timeline
+        label={t("history")}
+        empty={t("historyEmpty")}
+        entries={log.rows.map((entry) => ({
+          id: entry.id,
+          label: wording.describe(entry),
+          actor: wording.actor(entry),
+          at: entry.createdAt.toISOString(),
+          atLabel: format.dateTime(entry.createdAt, "adminDateTime"),
+          reason: entry.metadata.reason ?? null,
+        }))}
+      />
+    </Card>
   );
 }

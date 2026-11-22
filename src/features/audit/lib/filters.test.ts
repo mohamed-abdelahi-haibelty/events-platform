@@ -1,0 +1,66 @@
+import { describe, expect, test } from "vitest";
+
+import { auditFilterQuery, auditDayRange, parseAuditFilters } from "./filters";
+
+describe("parseAuditFilters", () => {
+  test("keeps valid filters and drops anything malformed", () => {
+    expect(
+      parseAuditFilters({
+        family: "exports",
+        actor: "  Admin@Example.TEST ",
+        entityType: "event",
+        entity: "01a2035c-d32f-70bd-96f0-8110042f53c3",
+        from: "2026-11-01",
+        to: "2026-11-21",
+      }),
+    ).toEqual({
+      family: "exports",
+      actor: { email: "admin@example.test" },
+      entityType: "event",
+      entity: "01a2035c-d32f-70bd-96f0-8110042f53c3",
+      from: "2026-11-01",
+      to: "2026-11-21",
+    });
+    expect(
+      parseAuditFilters({
+        family: "everything",
+        actor: "not an email",
+        entityType: "password",
+        entity: "42",
+        from: "yesterday",
+        to: ["2026-11-01", "2026-11-02"],
+      }),
+    ).toEqual({});
+  });
+
+  test("an actor id is used as is", () => {
+    expect(parseAuditFilters({ actor: "01a2035c-d32f-70bd-96f0-8110042f53c3" })).toEqual({
+      actor: { id: "01a2035c-d32f-70bd-96f0-8110042f53c3" },
+    });
+  });
+
+  test("swaps a reversed date range", () => {
+    expect(parseAuditFilters({ from: "2026-11-21", to: "2026-11-01" })).toEqual({
+      from: "2026-11-01",
+      to: "2026-11-21",
+    });
+  });
+});
+
+describe("auditFilterQuery", () => {
+  test("is the address form of the filters (export link, pagination)", () => {
+    expect(
+      auditFilterQuery({ family: "exports", actor: { email: "a@b.test" }, from: "2026-11-01" }),
+    ).toEqual({ family: "exports", actor: "a@b.test", from: "2026-11-01" });
+  });
+});
+
+describe("auditDayRange", () => {
+  test("covers whole days in the platform's time zone, the end day included", () => {
+    expect(auditDayRange({ from: "2026-11-01", to: "2026-11-21" })).toEqual({
+      from: new Date("2026-11-01T00:00:00Z"),
+      before: new Date("2026-11-22T00:00:00Z"),
+    });
+    expect(auditDayRange({})).toEqual({ from: null, before: null });
+  });
+});

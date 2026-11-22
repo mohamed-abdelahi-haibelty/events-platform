@@ -465,6 +465,36 @@ export const ADMIN = {
   accountSuspensionsPerHour: 20,
 } as const;
 
+/** Administrator overview (`/admin`): aggregates only, never a person. */
+export const DASHBOARD = {
+  /** Period selector, in days; `all` has no lower bound. */
+  periods: ["7", "30", "90", "all"],
+  defaultPeriod: "30",
+  /** Seconds the aggregates are reused (private to administrators, tag `admin:stats`). */
+  cacheSeconds: 300,
+  /** Daily trends of the `all` period cover this many days. */
+  trendDays: 90,
+  /** Weekly trend (events published) of the `all` period, in weeks. */
+  trendWeeks: 26,
+  /** Cities, domains and types listed by name; the rest are counted together. */
+  breakdownTop: 8,
+  /** Events listed in "top events by registrations". */
+  topEvents: 5,
+} as const;
+export type DashboardPeriod = (typeof DASHBOARD.periods)[number];
+
+/** The sensitive-action log (security-privacy.md › Sensitive-Action Log). */
+export const AUDIT = {
+  /** Entries per page of the log viewer (keyset pagination). */
+  pageSize: 50,
+  /** Entries in one CSV export of the filtered log (bounded, streamed). */
+  exportMaxRows: 10_000,
+  /** Entries read per batch while streaming an export. */
+  exportBatchSize: 500,
+  /** Longest entity id or actor e-mail accepted in a filter. */
+  filterMaxLength: 254,
+} as const;
+
 /**
  * Days a personal-data request may stay open (`due_at`), shown to the person. Default
  * until the legal basis is confirmed (open question 7).

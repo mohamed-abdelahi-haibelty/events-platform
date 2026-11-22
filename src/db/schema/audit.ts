@@ -1,7 +1,11 @@
 import { index, jsonb, pgTable, text } from "drizzle-orm/pg-core";
 import { createdAt, id } from "./_shared";
 
-/** Append-only. Actor IDs survive account anonymisation; no cascading identity FK. */
+/**
+ * The database rejects updates, truncation and deletes outside its bounded retention
+ * routine. Actor IDs survive account anonymisation without a
+ * cascading identity FK.
+ */
 export const auditLog = pgTable(
   "audit_log",
   {
@@ -18,6 +22,8 @@ export const auditLog = pgTable(
   (table) => [
     index("audit_log_actor_idx").on(table.actorId),
     index("audit_log_created_idx").on(table.createdAt),
+    // The log viewer's action-family filter, newest first.
+    index("audit_log_action_created_idx").on(table.action, table.createdAt),
     // An entity's history (admin review timelines), newest first.
     index("audit_log_entity_idx").on(table.entityType, table.entityId, table.createdAt),
   ],

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { getAgeBandLabels } from "../labels";
 import type { ChoiceBreakdown } from "../lib/breakdown";
 import type { ReportView as ReportData } from "../queries";
-import { ColumnChart, LineChart } from "./charts";
+import { ColumnChart, LineChart } from "@/components/charts";
 import { PrintButton } from "./print-button";
 import { ReportTracker } from "./report-tracker";
 import "./report-print.css";

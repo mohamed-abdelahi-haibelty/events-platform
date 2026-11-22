@@ -122,7 +122,8 @@ apps.
 | Trilingual taxonomy maintenance, merges and permanent redirects               | Built   |
 | Account search, suspension, administrator roles and organizer status          | Built   |
 | Personal-data rights: download, correction, deletion, erasure, admin queue    | Built   |
-| Account administration UI                                                     | Planned |
+| Platform overview with attendance, trends, queues and operations              | Built   |
+| Sensitive-action log with search, detail, CSV and entity timelines            | Built   |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |
 | Installable app, service worker caching, offline page and update prompt       | Built   |
 | Install sheet and guide                                                       | Planned |

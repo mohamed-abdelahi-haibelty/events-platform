@@ -218,6 +218,20 @@
       "when": 1795347041350,
       "tag": "0030_data-requests",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795352957630,
+      "tag": "0031_admin-overview-indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795353128692,
+      "tag": "0032_audit-log-append-only",
+      "breakpoints": true
     }
   ]
 }
