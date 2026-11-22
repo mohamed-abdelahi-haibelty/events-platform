@@ -1127,3 +1127,7 @@ precomputation if an aggregate exceeds 200 ms on representative data.
 The audit log uses a database trigger to block changes and a single migration-owned
 routine to prune at most 1,000 entries more than two years old per daily run.
 The CSV limits and streams filtered rows and records the export before delivery.
+
+On Neon, the retention routine sets the custom flag inside the function body and
+restores the caller's value after the delete. The migration role can set the flag
+within the transaction. Neon rejects the same flag in a function-level `SET` clause.
