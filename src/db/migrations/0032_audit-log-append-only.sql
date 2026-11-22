@@ -24,10 +24,15 @@ for each statement execute function public.audit_log_append_only();
 -- Runs as the migration owner. The transaction setting is restored on function exit.
 -- Callers cannot supply an age or batch size.
 create function public.purge_expired_audit_entries() returns integer
-language sql security definer
+language plpgsql security definer
 set search_path = pg_catalog, pg_temp
-set events.audit_retention = 'on'
 as $$
+declare
+  previous_retention text := current_setting('events.audit_retention', true);
+  deleted_count integer;
+begin
+  -- Neon restricts function-level SET on custom parameters.
+  perform set_config('events.audit_retention', 'on', true);
   with expired as (
     select id from public.audit_log
     where created_at < now() - interval '2 years'
@@ -37,5 +42,8 @@ as $$
   ), deleted as (
     delete from public.audit_log a using expired e where a.id = e.id returning a.id
   )
-  select count(*)::integer from deleted;
+  select count(*)::integer into deleted_count from deleted;
+  perform set_config('events.audit_retention', coalesce(previous_retention, ''), true);
+  return deleted_count;
+end;
 $$;

@@ -68,6 +68,18 @@ test("ordinary writes cannot change or delete entries; retention removes only ex
   await expect(db.select({ id: auditLog.id }).from(auditLog)).resolves.toEqual([fresh]);
 });
 
+test("retention restores the caller's setting inside a transaction", async () => {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('events.audit_retention', 'off', true)`);
+    await tx.execute(sql`select public.purge_expired_audit_entries()`);
+
+    const result = await tx.execute(
+      sql`select current_setting('events.audit_retention') as setting`,
+    );
+    expect(result.rows).toEqual([{ setting: "off" }]);
+  });
+});
+
 test("viewer, detail and CSV deny non-admins", async () => {
   await expect(listAuditLog({}, null, "fr")).rejects.toMatchObject({ code: "FORBIDDEN" });
   await expect(getAuditEntry(entityId, "fr")).rejects.toMatchObject({ code: "FORBIDDEN" });
