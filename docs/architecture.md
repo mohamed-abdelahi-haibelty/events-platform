@@ -238,6 +238,12 @@ Support requests live in `src/features/support`. Approved organizers send them
 a forward-only status, notes and a follow-up date, every change audited. Reads touch
 `support_requests`, `organizers` and event public fields only, never registrations.
 New requests and due follow-ups are admin queues. See [support requests](support.md).
+Personal-data requests live in `src/features/privacy` (`data_requests`). Download and
+deletion need a fresh email code; the export is streamed, never stored. An open deletion
+request deactivates the account (a session-create hook refuses sign-in); the erasure is
+one idempotent transaction applying the pure `planAccountErasure`, run by an
+administrator or the daily cron at the due date. Administrators read only the requesting
+person's data, and each view is audited. See [personal-data requests](privacy.md).
 
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with

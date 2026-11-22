@@ -465,6 +465,36 @@ export const ADMIN = {
   accountSuspensionsPerHour: 20,
 } as const;
 
+/**
+ * Days a personal-data request may stay open (`due_at`), shown to the person. Default
+ * until the legal basis is confirmed (open question 7).
+ */
+export const DATA_REQUEST_DUE_DAYS = 30;
+
+/** Personal-data requests (security-privacy.md › Rights). */
+export const PRIVACY = {
+  detailsMaxLength: 2000,
+  noteMaxLength: 2000,
+  /** Requests a person may send from the account per day (each one sends an email). */
+  requestsPerUserPerDay: 5,
+  /** Lifetime of a download authorised by a fresh code, in seconds (10 minutes). */
+  downloadSeconds: 600,
+  /** Registrations read per batch while streaming a download. */
+  exportBatchSize: 200,
+  /** Registrations in one download (bounded work). */
+  exportMaxRegistrations: 5000,
+  /** Rows per page of the admin queue. */
+  pageSize: 20,
+  /** Open requests due within this many days are reminded in the admin summary. */
+  dueSoonDays: 5,
+  /** Deletion requests erased automatically per cron run. */
+  erasureBatchSize: 20,
+  /** Registrations listed for correction on a rectification request. */
+  rectificationRegistrations: 50,
+  /** Snapshot corrections an administrator may make per hour (each one sends an email). */
+  correctionsPerHour: 60,
+} as const;
+
 /** Data retention applied by the daily cron (security-privacy.md › Retention). */
 export const RETENTION = {
   /** Supporting documents of an organizer rejected more than this many days ago are deleted. */

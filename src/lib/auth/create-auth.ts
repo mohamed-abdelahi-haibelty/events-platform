@@ -1,5 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { user } from "@/db/schema/auth";
+import { dataRequests } from "@/db/schema/data-requests";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
@@ -47,6 +49,30 @@ export function createAuth(db: Database, options: AuthOptions) {
       },
     },
     databaseHooks: {
+      session: {
+        create: {
+          // An account with an open deletion request is deactivated: no new session.
+          async before(session) {
+            const [deactivated] = await db
+              .select({ id: dataRequests.id })
+              .from(dataRequests)
+              .where(
+                and(
+                  eq(dataRequests.userId, session.userId),
+                  eq(dataRequests.kind, "deletion"),
+                  inArray(dataRequests.status, ["open", "in_progress"]),
+                  eq(dataRequests.manualReview, false),
+                ),
+              )
+              .limit(1);
+            if (deactivated)
+              throw new APIError("FORBIDDEN", {
+                message: "ACCOUNT_DEACTIVATED",
+                code: "ACCOUNT_DEACTIVATED",
+              });
+          },
+        },
+      },
       user: {
         create: {
           async before(data, context) {

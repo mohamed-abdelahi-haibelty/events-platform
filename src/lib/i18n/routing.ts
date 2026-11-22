@@ -65,6 +65,7 @@ export const routing = defineRouting({
     "/contact": "/contact",
     "/sponsors": "/sponsors",
     "/privacy": { fr: "/confidentialite", ar: "/privacy", en: "/privacy" },
+    "/account-deleted": { fr: "/compte-supprime", ar: "/account-deleted", en: "/account-deleted" },
     "/reminders/off/[status]": {
       fr: "/rappels/desactivation/[status]",
       ar: "/reminders/off/[status]",
@@ -92,6 +93,11 @@ export const routing = defineRouting({
       fr: "/profil/preferences",
       ar: "/profile/preferences",
       en: "/profile/preferences",
+    },
+    "/profile/privacy": {
+      fr: "/profil/donnees",
+      ar: "/profile/privacy",
+      en: "/profile/privacy",
     },
     "/profile/notifications": {
       fr: "/profil/notifications",
@@ -142,6 +148,8 @@ export const routing = defineRouting({
     "/admin/taxonomy": "/admin/taxonomy",
     "/admin/support": "/admin/support",
     "/admin/support/[id]": "/admin/support/[id]",
+    "/admin/data-requests": "/admin/data-requests",
+    "/admin/data-requests/[id]": "/admin/data-requests/[id]",
     "/admin/options": "/admin/options",
     "/admin/options/[id]": "/admin/options/[id]",
     "/scan": "/scan",

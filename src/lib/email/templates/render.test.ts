@@ -741,3 +741,45 @@ describe("account suspension notice", () => {
     expect(notice.replyTo).toBe(serverEnv.AGENCY_CONTACT_EMAIL);
   });
 });
+
+describe("personal-data request emails", () => {
+  test.each(["fr", "ar", "en"] as const)(
+    "received, closed and deleted render in %s",
+    async (locale) => {
+      const received = await renderEmail(
+        "data-request-received",
+        { kind: "deletion", dueAt: "2026-12-22T10:00:00.000Z", manualReview: false },
+        locale,
+      );
+      expect(received.html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
+      expect(received.text).toContain("22");
+      const correction = await renderEmail(
+        "data-request-received",
+        { kind: "rectification", dueAt: "2026-12-22T10:00:00.000Z", manualReview: false },
+        locale,
+      );
+      expect(correction.html).toMatch(/profil|profile/);
+      const closed = await renderEmail(
+        "data-request-closed",
+        { kind: "rectification", note: "Votre nom est corrigé." },
+        locale,
+      );
+      expect(closed.text).toContain("Votre nom est corrigé.");
+      const deleted = await renderEmail("account-deleted", {}, locale);
+      expect(deleted.subject.length).toBeGreaterThan(0);
+    },
+  );
+
+  test("the organizer's notice names the event, never the participant", async () => {
+    const notice = await renderEmail(
+      "registrant-data-corrected",
+      {
+        eventTitle: "Forum des métiers",
+        registrantsUrl: "https://example.test/fr/organizer/events/1/registrants",
+      },
+      "fr",
+    );
+    expect(notice.subject).toContain("Forum des métiers");
+    expect(notice.html).toContain("https://example.test/fr/organizer/events/1/registrants");
+  });
+});

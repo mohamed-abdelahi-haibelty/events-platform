@@ -54,7 +54,8 @@
     "eventDayAccess": "Accès au contrôle des présences",
     "adminAccounts": "Comptes",
     "adminTaxonomy": "Taxonomie",
-    "adminSupport": "Accompagnement"
+    "adminSupport": "Accompagnement",
+    "adminDataRequests": "Demandes de données"
   },
   "actions": {
     "continue": "Continuer",
@@ -101,6 +102,8 @@
     "UNAUTHENTICATED": "Connectez-vous pour continuer.",
     "FORBIDDEN": "Vous n'avez pas accès à cette action.",
     "ACCOUNT_SUSPENDED": "Votre compte est suspendu. Contactez l'équipe pour en savoir plus.",
+    "ACCOUNT_DEACTIVATED": "Ce compte est en cours de suppression : il n’est plus possible de s’y connecter.",
+    "FRESH_CODE_REQUIRED": "Pour continuer, saisissez un nouveau code reçu par e-mail.",
     "CODE_INVALID": "Ce code n'est pas le bon. Vérifiez-le et réessayez.",
     "CODE_EXPIRED": "Ce code a expiré. Demandez-en un nouveau.",
     "RATE_LIMITED": "Trop de tentatives. Patientez un moment avant de réessayer.",
@@ -169,11 +172,24 @@
     "privacy": {
       "title": "Politique de confidentialité",
       "body": "Le texte de la politique de confidentialité sera publié ici avant le lancement.",
-      "version": "Version {version}"
+      "version": "Version {version}",
+      "legalNotice": "Texte provisoire, à faire valider juridiquement avant le lancement.",
+      "rightsTitle": "Vos droits et comment les exercer",
+      "rightsIntro": "Depuis votre compte, rubrique « Mes données », vous pouvez à tout moment :",
+      "rightAccess": "télécharger vos données (fichier JSON lisible par une machine, et un résumé lisible) ;",
+      "rightRectification": "corriger votre profil, et demander la correction des données déjà transmises à un organisateur ;",
+      "rightDeletion": "supprimer votre compte : il est désactivé tout de suite, puis effacé ; pour les événements passés, seuls des chiffres sans nom restent chez l’organisateur.",
+      "rightsDelay": "Chaque demande est traitée sous {days} jours au plus. Vous pouvez aussi écrire ou téléphoner à l’agence : elle enregistre la demande pour vous.",
+      "rightsAction": "Gérer mes données"
     },
     "terms": {
       "title": "Conditions d'utilisation",
       "body": "Les conditions d'utilisation seront publiées ici avant le lancement."
+    },
+    "accountDeleted": {
+      "title": "Compte désactivé",
+      "body": "Votre demande de suppression est enregistrée : votre compte est désactivé et vos inscriptions à venir sont annulées. Il sera effacé dans les {days} jours au plus, et un dernier e-mail vous le confirmera.",
+      "home": "Retour à l’accueil"
     }
   },
   "boundary": {
@@ -576,6 +592,45 @@
       "title": "Réponse de l’agence",
       "intro": "L’agence a laissé une note sur votre demande ({kind}) :",
       "action": "Voir ma demande"
+    },
+    "dataRequestReceived": {
+      "label": "Demande reçue",
+      "subject": "Votre demande sur vos données est enregistrée",
+      "preview": "Nous avons bien reçu votre demande ({kind}).",
+      "title": "Demande enregistrée",
+      "intro": "Nous avons bien reçu votre demande : {kind}.",
+      "due": "Nous y répondrons au plus tard le {date}.",
+      "deletionDeactivated": "Votre compte est désactivé dès maintenant : vos inscriptions à venir sont annulées. Il sera effacé au plus tard le {date} ({days} jours), et un dernier e-mail vous le confirmera.",
+      "deletionManual": "Votre compte gère un organisateur qui a des événements à venir : l’équipe vous contactera avant le {date} pour organiser la suite. Rien n’est effacé d’ici là.",
+      "action": "Suivre mes demandes",
+      "reason": "Vous recevez cet e-mail car une demande sur vos données a été faite pour votre compte {appName}."
+    },
+    "dataRequestClosed": {
+      "label": "Demande traitée",
+      "subject": "Votre demande sur vos données est traitée",
+      "preview": "Votre demande ({kind}) est close.",
+      "title": "Demande traitée",
+      "intro": "Votre demande ({kind}) est close. Voici la réponse de l’équipe :",
+      "action": "Voir mes demandes",
+      "reason": "Vous recevez cet e-mail car vous avez fait une demande sur vos données sur {appName}."
+    },
+    "accountDeleted": {
+      "label": "Compte supprimé",
+      "subject": "Votre compte est supprimé",
+      "title": "Votre compte est supprimé",
+      "intro": "Votre compte {appName} et vos données personnelles sont effacés.",
+      "kept": "Pour les événements passés, seuls des chiffres sans nom restent chez les organisateurs. Cet e-mail est le dernier : votre adresse n’est plus enregistrée.",
+      "reason": "Vous recevez cet e-mail car vous avez demandé la suppression de votre compte {appName}."
+    },
+    "registrantDataCorrected": {
+      "label": "Données corrigées",
+      "subject": "Données d’un participant corrigées : « {title} »",
+      "preview": "Les données d’un participant à « {title} » ont été corrigées.",
+      "title": "Données d’un participant corrigées",
+      "intro": "À sa demande, les données qu’un participant vous avait transmises pour « {title} » ont été corrigées.",
+      "exports": "Si vous avez exporté la liste des inscrits, exportez-la à nouveau pour avoir les bonnes valeurs.",
+      "action": "Voir les inscrits",
+      "reason": "Vous recevez cet e-mail car vous organisez « {title} » sur {appName}."
     }
   },
   "auth": {
@@ -974,7 +1029,9 @@
       "claims": "Revendications à examiner",
       "options": "Options payantes à traiter",
       "support": "Demandes d’accompagnement nouvelles",
-      "followUps": "Relances d’accompagnement à faire"
+      "followUps": "Relances d’accompagnement à faire",
+      "dataRequests": "Demandes de données ouvertes",
+      "dataRequestsDue": "Demandes de données à échéance sous 5 jours"
     },
     "status": {
       "pending": "En attente",
@@ -2131,7 +2188,8 @@
       "qr": "QR",
       "manual": "manuel",
       "walk_in": "sur place"
-    }
+    },
+    "anonymised": "Participant anonymisé"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {# scan en double détecté} other {# scans en double détectés}}",
@@ -2910,6 +2968,198 @@
         "system": "Système"
       },
       "method": "Méthode et tarifs de l’agence"
+    }
+  },
+  "privacy": {
+    "title": "Mes données",
+    "navLink": "Mes données",
+    "intro": "Vos droits sur vos données personnelles : les télécharger, les faire corriger, supprimer votre compte. Chaque demande est traitée sous {days} jours au plus.",
+    "download": {
+      "title": "Télécharger mes données",
+      "intro": "Profil, centres d’intérêt, inscriptions (données transmises, réponses, consentements, présences), préférences et demandes. Le fichier est créé à la demande et n’est pas conservé.",
+      "sendCode": "Recevoir un code par e-mail",
+      "codeSent": "Un code vient d’être envoyé à votre adresse. Saisissez-le pour confirmer que c’est bien vous.",
+      "code": "Code reçu par e-mail",
+      "confirm": "Confirmer",
+      "ready": "Vos fichiers sont prêts pendant 10 minutes.",
+      "json": "Télécharger (JSON, lisible par une machine)",
+      "html": "Télécharger le résumé (HTML)",
+      "again": "Recommencer"
+    },
+    "correct": {
+      "title": "Corriger mes données",
+      "intro": "Les modifications de votre profil valent pour vos prochaines inscriptions. Les données déjà transmises à un organisateur ne changent pas : indiquez ce qu’il faut corriger, l’équipe s’en charge.",
+      "profileLink": "Modifier mon profil",
+      "details": "Ce qu’il faut corriger",
+      "detailsHint": "Par exemple : l’événement et le champ concernés, et la bonne valeur.",
+      "submit": "Envoyer la demande",
+      "sent": "Demande envoyée. Réponse au plus tard le {date}."
+    },
+    "delete": {
+      "title": "Supprimer mon compte",
+      "intro": "Ce qui se passe quand vous supprimez votre compte :",
+      "signOut": "vous êtes déconnecté tout de suite et ne pouvez plus vous connecter ;",
+      "registrations": "vos inscriptions à venir sont annulées et les places libérées ; les rappels s’arrêtent ;",
+      "statistics": "pour les événements passés, votre nom et vos coordonnées sont effacés ; seuls les chiffres restent pour l’organisateur ;",
+      "erasure": "l’effacement définitif a lieu au plus tard {days} jours après la demande.",
+      "organizerNotice": "Votre compte gère un organisateur qui a des événements à venir : l’équipe traitera la suppression avec vous avant d’effacer quoi que ce soit.",
+      "sendCode": "Recevoir un code par e-mail",
+      "codeSent": "Un code vient d’être envoyé à votre adresse. Saisissez-le pour confirmer la suppression.",
+      "code": "Code reçu par e-mail",
+      "confirmLabel": "J’ai compris : mon compte sera désactivé puis effacé.",
+      "submit": "Supprimer mon compte",
+      "flagged": "Demande reçue. L’équipe vous contactera avant le {date} pour organiser la suite de vos événements.",
+      "pending": "Une demande de suppression est déjà en cours."
+    },
+    "requests": {
+      "title": "Mes demandes",
+      "empty": "Aucune demande pour l’instant.",
+      "created": "Faite le {date}",
+      "due": "Réponse au plus tard le {date}",
+      "closed": "Close le {date}",
+      "note": "Réponse de l’équipe"
+    },
+    "kinds": {
+      "access": "Téléchargement",
+      "rectification": "Correction",
+      "deletion": "Suppression du compte"
+    },
+    "statuses": {
+      "open": "Reçue",
+      "in_progress": "En cours",
+      "closed": "Close"
+    },
+    "export": {
+      "title": "Mes données",
+      "generatedAt": "Créé le {date}",
+      "profile": "Profil",
+      "interests": "Centres d’intérêt",
+      "preferences": "Préférences",
+      "requests": "Demandes sur mes données",
+      "registrations": "Inscriptions",
+      "none": "Aucune.",
+      "yes": "Oui",
+      "no": "Non",
+      "machineReadable": "Le fichier JSON contient les mêmes données dans un format lisible par une machine.",
+      "fields": {
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "birthDate": "Date de naissance",
+        "city": "Ville",
+        "language": "Langue",
+        "createdAt": "Compte créé le",
+        "reminders": "Rappels par e-mail",
+        "pushDevices": "Appareils avec notifications",
+        "eventDate": "Date de l’événement",
+        "registeredAt": "Inscrit le",
+        "status": "Statut",
+        "consent": "Politique acceptée (version · date)",
+        "shared": "Transmis à l’organisateur",
+        "attendance": "Présence"
+      },
+      "registrationStatus": {
+        "confirmed": "Confirmée",
+        "cancelled": "Annulée"
+      }
+    }
+  },
+  "adminPrivacy": {
+    "list": {
+      "title": "Demandes de données",
+      "intro": "Accès, correction et suppression demandés par les participants, à traiter avant l’échéance légale.",
+      "record": "Enregistrer une demande reçue par e-mail ou téléphone",
+      "form": {
+        "email": "Adresse du compte",
+        "kind": "Type de demande",
+        "channel": "Reçue par",
+        "details": "Ce que la personne demande",
+        "detailsHint": "Facultatif. Pour une correction : l’événement, le champ et la bonne valeur.",
+        "submit": "Enregistrer la demande"
+      },
+      "channels": {
+        "email": "E-mail",
+        "phone": "Téléphone"
+      },
+      "byKind": "Type",
+      "byStatus": "Statut",
+      "all": "Toutes",
+      "active": "À traiter",
+      "caption": "Demandes de données, par échéance",
+      "columns": {
+        "person": "Compte",
+        "kind": "Type",
+        "status": "Statut",
+        "due": "Échéance"
+      },
+      "overdue": "En retard",
+      "dueSoon": "Bientôt dû",
+      "manual": "Traitement manuel",
+      "erased": "Compte effacé",
+      "empty": "Aucune demande ici.",
+      "first": "Début",
+      "next": "Suivantes"
+    },
+    "detail": {
+      "title": "Demande de données",
+      "back": "Toutes les demandes",
+      "received": "Reçue le {date} · {channel}",
+      "dueOn": "Échéance le {date}",
+      "closedOn": "Close le {date}",
+      "overdue": "En retard",
+      "dueSoon": "Bientôt dû",
+      "channels": {
+        "account": "depuis le compte",
+        "email": "par e-mail",
+        "phone": "par téléphone"
+      },
+      "manualReview": "Ce compte gère un organisateur qui a des événements à venir : il n’a pas été désactivé. Réglez la suite de ces événements avec la personne avant d’effacer le compte.",
+      "details": "Demande",
+      "note": "Réponse envoyée",
+      "handling": "Traitement",
+      "start": "Prendre en charge",
+      "closeDeletion": "Clore cette demande efface le compte tout de suite : un dernier e-mail part, puis les données personnelles sont supprimées. Cette action est définitive.",
+      "closeNote": "Note de clôture",
+      "closeNoteHint": "Envoyée à la personne (sauf pour une suppression) et gardée avec la demande.",
+      "close": "Clore la demande",
+      "erase": "Effacer le compte et clore",
+      "person": "Données de la personne",
+      "personNote": "Consultation enregistrée dans le journal.",
+      "erased": "Ce compte est effacé.",
+      "fields": {
+        "email": "E-mail",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "phone": "Téléphone",
+        "birthDate": "Date de naissance",
+        "city": "Ville"
+      },
+      "counts": {
+        "registrations": "Inscriptions",
+        "upcoming": "À venir",
+        "interests": "Centres d’intérêt",
+        "organizers": "Organisateurs",
+        "organizerEvents": "Événements à venir (organisateur)"
+      },
+      "correction": {
+        "title": "Corriger les données transmises",
+        "intro": "Inscriptions de la personne, telles que les organisateurs les ont reçues. Chaque correction est enregistrée et l’organisateur est prévenu.",
+        "field": "Champ",
+        "value": "Bonne valeur",
+        "submit": "Corriger"
+      },
+      "history": "Historique",
+      "historyEmpty": "Aucune action pour l’instant.",
+      "timeline": {
+        "created": "Demande enregistrée",
+        "started": "Prise en charge",
+        "closed": "Demande close",
+        "downloaded": "Données téléchargées",
+        "viewed": "Données consultées",
+        "corrected": "Donnée transmise corrigée",
+        "system": "Tâche automatique"
+      }
     }
   }
 }

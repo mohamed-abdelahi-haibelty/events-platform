@@ -227,7 +227,17 @@ export type CancelTarget = { registrationId: string } | { cardToken: string };
  */
 export async function cancelRegistration(
   db: Connection,
-  { userId, now = new Date(), ...target }: { userId: string; now?: Date } & CancelTarget,
+  {
+    userId,
+    now = new Date(),
+    notify = true,
+    ...target
+  }: {
+    userId: string;
+    now?: Date;
+    /** False when the account itself is being closed: its own notice says so. */
+    notify?: boolean;
+  } & CancelTarget,
 ): Promise<Cancelled> {
   return db.transaction(async (tx) => {
     const [found] = await tx
@@ -300,6 +310,7 @@ export async function cancelRegistration(
       .returning({ registeredCount: events.registeredCount });
     if (!released) throw new Error("registered_count is out of step with registrations");
     await dropQueuedReminders(tx, { registrationId: found.id });
+    if (!notify) return result(true, released.registeredCount);
 
     const { locale } = found;
     const card = await getCardEmailPayload(tx, found.cardToken, locale, now);

@@ -179,6 +179,8 @@ export type CellLabels = {
   source: Record<RegistrantRow["source"], string>;
   /** Not checked in on any day. */
   checkInPending: string;
+  /** A registrant whose account was erased: the snapshot has no name any more. */
+  anonymised: string;
   checkInMethod: Record<CheckInMethod, string>;
   /** A one-day event: present at `time`, recorded by `method`. */
   checkInPresent: (time: string, method: string) => string;
@@ -260,7 +262,7 @@ function fixedValue(
 ): string {
   switch (key) {
     case "name":
-      return registrantName(row.sharedProfile);
+      return registrantName(row.sharedProfile) || context.labels.anonymised;
     case "registered_at":
       return formatRegisteredAt(row.createdAt, context.timeZone);
     case "status":

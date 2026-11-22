@@ -18,14 +18,18 @@ export type SendNowResult =
   | { status: "budget_exhausted" }
   | { status: "failed"; reason: string };
 
+/** Emails that cannot wait for the outbox: a code, and the last word to an erased account. */
+type ImmediateTemplate = "verification-code" | "account-deleted";
+
 /**
- * Sends a verification code immediately: never queued behind other email, and still
- * counted against the daily budget (codes may use the reserve). Never throws.
+ * Sends an email immediately: never queued behind other email, and still counted
+ * against the daily budget (codes may use the reserve; the deletion notice may not,
+ * since its address must not be stored in the outbox). Never throws.
  */
-export async function sendNow(
-  template: "verification-code",
+export async function sendNow<N extends ImmediateTemplate>(
+  template: N,
   to: string,
-  payload: EmailPayload<"verification-code">,
+  payload: EmailPayload<N>,
   locale: Locale,
   { transport = defaultTransport(), now = new Date() }: { transport?: Transport; now?: Date } = {},
 ): Promise<SendNowResult> {
@@ -40,7 +44,7 @@ export async function sendNow(
       requestedAt: now,
     });
     const day = usageDay(now);
-    if (!(await reserveSend(db, "code", day))) {
+    if (!(await reserveSend(db, template === "verification-code" ? "code" : "queued", day))) {
       log.warn("email_budget_exhausted");
       return { status: "budget_exhausted" };
     }
