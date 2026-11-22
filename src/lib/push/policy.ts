@@ -17,8 +17,29 @@ export const PREFERENCE_OF = {
   event_cancelled: "eventUpdates",
   card_updated: "cardUpdated",
   for_you: "forYou",
+  org_account_events: "orgAccountEvents",
+  org_capacity: "orgCapacity",
+  org_daily_registrations: "orgDailyRegistrations",
+  org_actions: "orgActions",
+  event_day_scanner: "eventDayScanner",
+  scan_invite: "scanInvite",
+  admin_queue: "adminQueue",
 } as const satisfies Record<PushCategory, string>;
 export type PreferenceKey = (typeof PREFERENCE_OF)[PushCategory];
+
+export const PUSH_PREFERENCE_DEFAULTS = {
+  eventDay: true,
+  eventUpdates: true,
+  cardUpdated: true,
+  forYou: false,
+  orgAccountEvents: true,
+  orgCapacity: true,
+  orgDailyRegistrations: false,
+  orgActions: true,
+  eventDayScanner: true,
+  scanInvite: true,
+  adminQueue: true,
+} satisfies Record<PreferenceKey, boolean>;
 
 /** Service information: not limited by, and not counted in, the daily cap. */
 const CAP_EXEMPT: ReadonlySet<PushCategory> = new Set(["event_changed", "event_cancelled"]);

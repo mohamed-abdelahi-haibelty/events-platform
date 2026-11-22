@@ -88,12 +88,16 @@ export const savePushPreferencesAction = createSafeAction({
   async handler(input, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
     const { db } = await import("@/db");
-    const off = PUSH_CATEGORIES.filter((category) => !input[PREFERENCE_OF[category]]);
+    // Omitted switches keep their saved values, including for older clients.
+    const changes = Object.fromEntries(
+      Object.entries(input).filter(([, value]) => value !== undefined),
+    );
+    const off = PUSH_CATEGORIES.filter((category) => input[PREFERENCE_OF[category]] === false);
     await db.transaction(async (tx) => {
       await tx
         .insert(notificationPreferences)
-        .values({ userId, ...input })
-        .onConflictDoUpdate({ target: notificationPreferences.userId, set: input });
+        .values({ userId, ...changes })
+        .onConflictDoUpdate({ target: notificationPreferences.userId, set: changes });
       if (off.length > 0)
         await tx
           .delete(pushOutbox)

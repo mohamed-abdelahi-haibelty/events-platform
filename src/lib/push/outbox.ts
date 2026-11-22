@@ -18,6 +18,7 @@ import {
   decidePush,
   isCapExempt,
   PREFERENCE_OF,
+  PUSH_PREFERENCE_DEFAULTS,
   startOfLocalDay,
   type PushAction,
   type PushCategory,
@@ -188,7 +189,7 @@ export async function drainPushOutbox({
       bypassQuietHours: row.bypassQuietHours,
       categoryEnabled: preference
         ? preference[PREFERENCE_OF[row.category]]
-        : row.category !== "for_you",
+        : PUSH_PREFERENCE_DEFAULTS[PREFERENCE_OF[row.category]],
       quiet: {
         start: preference?.quietStart.slice(0, 5) ?? PUSH.defaultQuietHours.start,
         end: preference?.quietEnd.slice(0, 5) ?? PUSH.defaultQuietHours.end,

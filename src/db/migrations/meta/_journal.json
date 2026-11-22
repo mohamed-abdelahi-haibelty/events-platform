@@ -232,6 +232,13 @@
       "when": 1795353128692,
       "tag": "0032_audit-log-append-only",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795367003853,
+      "tag": "0033_operational-push-preferences",
+      "breakpoints": true
     }
   ]
 }

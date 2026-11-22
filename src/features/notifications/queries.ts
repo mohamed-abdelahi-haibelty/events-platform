@@ -1,23 +1,27 @@
 import "server-only";
 
-import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
 
 import {
   notificationPreferences,
   notifications,
   pushSubscriptions,
 } from "@/db/schema/notifications";
+import { user } from "@/db/schema/auth";
+import { eventStaff } from "@/db/schema/event-staff";
+import { organizers } from "@/db/schema/organizers";
 import { requireUser } from "@/lib/authz";
 import { PUSH } from "@/lib/config";
+import { PUSH_PREFERENCE_DEFAULTS } from "@/lib/push/policy";
 import { vapidKeys } from "@/lib/push/send";
 
 import type { PushPreferences } from "./schemas";
 
 const DEFAULT_PREFERENCES: PushPreferences = {
-  eventDay: true,
-  eventUpdates: true,
-  cardUpdated: true,
-  forYou: false,
+  eventDay: PUSH_PREFERENCE_DEFAULTS.eventDay,
+  eventUpdates: PUSH_PREFERENCE_DEFAULTS.eventUpdates,
+  cardUpdated: PUSH_PREFERENCE_DEFAULTS.cardUpdated,
+  forYou: PUSH_PREFERENCE_DEFAULTS.forYou,
   quietStart: PUSH.defaultQuietHours.start,
   quietEnd: PUSH.defaultQuietHours.end,
 };
@@ -54,7 +58,7 @@ export async function getNotificationSettings() {
   const actor = await requireUser();
   if (!actor.ok) return null;
   const { db } = await import("@/db");
-  const [row, devices] = await Promise.all([
+  const [row, devices, [roles]] = await Promise.all([
     ownPreferences(actor.value.userId),
     db
       .select({
@@ -70,6 +74,19 @@ export async function getNotificationSettings() {
       )
       .orderBy(desc(pushSubscriptions.createdAt))
       .limit(PUSH.maxDevicesPerUser),
+    db
+      .select({
+        organizer: sql<boolean>`exists (select 1 from ${organizers}
+        where ${organizers.ownerUserId} = ${user.id})`,
+        scanAgent: sql<boolean>`exists (select 1 from ${eventStaff}
+        where ${eventStaff.revokedAt} is null and
+        (${eventStaff.userId} = ${user.id} or
+        (${eventStaff.userId} is null and ${user.emailVerified}
+         and ${eventStaff.email} = lower(${user.email}))))`,
+      })
+      .from(user)
+      .where(eq(user.id, actor.value.userId))
+      .limit(1),
   ]);
   const preferences: PushPreferences = row
     ? {
@@ -83,7 +100,29 @@ export async function getNotificationSettings() {
     : DEFAULT_PREFERENCES;
   return {
     publicKey: getPushPublicKey(),
-    preferences,
+    preferences: {
+      ...preferences,
+      ...(roles?.organizer
+        ? {
+            orgAccountEvents: row?.orgAccountEvents ?? PUSH_PREFERENCE_DEFAULTS.orgAccountEvents,
+            orgCapacity: row?.orgCapacity ?? PUSH_PREFERENCE_DEFAULTS.orgCapacity,
+            orgDailyRegistrations:
+              row?.orgDailyRegistrations ?? PUSH_PREFERENCE_DEFAULTS.orgDailyRegistrations,
+            orgActions: row?.orgActions ?? PUSH_PREFERENCE_DEFAULTS.orgActions,
+          }
+        : {}),
+      ...(roles?.organizer || roles?.scanAgent
+        ? {
+            eventDayScanner: row?.eventDayScanner ?? PUSH_PREFERENCE_DEFAULTS.eventDayScanner,
+          }
+        : {}),
+      ...(roles?.scanAgent
+        ? { scanInvite: row?.scanInvite ?? PUSH_PREFERENCE_DEFAULTS.scanInvite }
+        : {}),
+      ...(actor.value.role === "admin"
+        ? { adminQueue: row?.adminQueue ?? PUSH_PREFERENCE_DEFAULTS.adminQueue }
+        : {}),
+    },
     devices: devices.map((device) => ({
       id: device.id,
       endpoint: device.endpoint,

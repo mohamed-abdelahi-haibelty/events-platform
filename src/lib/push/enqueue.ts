@@ -12,7 +12,12 @@ import {
 } from "@/db/schema/notifications";
 
 import { PUSH_PRIORITY } from "../config";
-import { PREFERENCE_OF, type PushAction, type PushCategory } from "./policy";
+import {
+  PREFERENCE_OF,
+  PUSH_PREFERENCE_DEFAULTS,
+  type PushAction,
+  type PushCategory,
+} from "./policy";
 
 /** One notification for one user, already in the user's language. */
 export type NotificationDraft = {
@@ -32,7 +37,6 @@ export type NotificationDraft = {
 };
 
 const CHUNK = 1_000;
-const DEFAULTS = { eventDay: true, eventUpdates: true, cardUpdated: true, forYou: false };
 
 /** Users (of `userIds`) who turned the category off; absent preferences mean defaults. */
 async function usersWithCategoryOff(
@@ -46,7 +50,7 @@ async function usersWithCategoryOff(
     .from(notificationPreferences)
     .where(inArray(notificationPreferences.userId, userIds));
   const off = new Set(rows.filter((row) => !row.enabled).map((row) => row.userId));
-  if (!DEFAULTS[key]) {
+  if (!PUSH_PREFERENCE_DEFAULTS[key]) {
     const on = new Set(rows.filter((row) => row.enabled).map((row) => row.userId));
     for (const userId of userIds) if (!on.has(userId)) off.add(userId);
   }

@@ -42,6 +42,13 @@ export const pushPreferencesSchema = z.object({
   eventUpdates: z.boolean(),
   cardUpdated: z.boolean(),
   forYou: z.boolean(),
+  orgAccountEvents: z.boolean().optional(),
+  orgCapacity: z.boolean().optional(),
+  orgDailyRegistrations: z.boolean().optional(),
+  orgActions: z.boolean().optional(),
+  eventDayScanner: z.boolean().optional(),
+  scanInvite: z.boolean().optional(),
+  adminQueue: z.boolean().optional(),
   quietStart: hour,
   quietEnd: hour,
 });
