@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, gt, gte, isNull, lt, lte, or, sql } from "drizzle-orm";
 
 import type { Database, Transaction } from "@/db";
+import { capacityNoticeColumns, enqueueCapacityNotices } from "@/features/notifications/capacity";
 import { isUniqueViolation } from "@/db/errors";
 import { user } from "@/db/schema/auth";
 import { checkIns } from "@/db/schema/checkins";
@@ -101,8 +102,8 @@ async function takePlace(tx: Transaction, eventId: string, now: Date) {
         or(isNull(events.capacity), lt(events.registeredCount, events.capacity)),
       ),
     )
-    .returning({ id: events.id });
-  return row !== undefined;
+    .returning(capacityNoticeColumns);
+  return row;
 }
 
 async function readProfile(tx: Transaction, userId: string) {
@@ -152,7 +153,8 @@ async function registerInTransaction(
   if (!answers.success) throw new AppError("VALIDATION_FAILED");
 
   // Decided on the locked row, so the guard agrees; a refusal here can only be capacity.
-  if (!(await takePlace(tx, event.id, now))) throw new AppError("EVENT_FULL");
+  const place = await takePlace(tx, event.id, now);
+  if (!place) throw new AppError("EVENT_FULL");
   const [created] = await tx
     .insert(registrations)
     .values({
@@ -178,6 +180,7 @@ async function registerInTransaction(
     await getCardEmailPayload(tx, created.cardToken, locale, now),
     { locale, priority: "card", dedupeKey: `card:${created.id}` },
   );
+  await enqueueCapacityNotices(tx, place, now);
   return { registrationId: created.id, created: true, cardToken: created.cardToken };
 }
 

@@ -2080,6 +2080,15 @@
     }
   },
   "push": {
+    "capacity": {
+      "almostFull": "Votre événement est presque complet",
+      "full": "Votre événement est complet",
+      "body": "{title} · {count}/{capacity} places prises."
+    },
+    "dailyRegistrations": {
+      "title": "Hier : +{amount} {count, plural, one {inscription} other {inscriptions}}",
+      "body": "{title} · {total} au total."
+    },
     "decisions": {
       "organizerApproved": {
         "title": "Votre compte est validé",

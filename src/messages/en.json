@@ -2080,6 +2080,15 @@
     }
   },
   "push": {
+    "capacity": {
+      "almostFull": "Your event is almost full",
+      "full": "Your event is full",
+      "body": "{title} · {count}/{capacity} places taken."
+    },
+    "dailyRegistrations": {
+      "title": "Yesterday: +{amount} {count, plural, one {registration} other {registrations}}",
+      "body": "{title} · {total} in total."
+    },
     "decisions": {
       "organizerApproved": {
         "title": "Organizer account approved",

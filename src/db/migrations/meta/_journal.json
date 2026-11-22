@@ -239,6 +239,13 @@
       "when": 1795367003853,
       "tag": "0033_operational-push-preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795367357530,
+      "tag": "0034_event-capacity-notices",
+      "breakpoints": true
     }
   ]
 }

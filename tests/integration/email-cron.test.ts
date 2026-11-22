@@ -91,6 +91,7 @@ describe("daily cron route", () => {
         { step: "card-resend", ok: true, queued: 0 },
         { step: "reminders", ok: true, events: 0, enqueued: 0 },
         { step: "day-notifications", ok: true, events: 0, created: 0 },
+        { step: "registration-digests", ok: true, created: 0, queued: 0 },
         { step: "report-ready", ok: true, events: 0, enqueued: 0 },
         { step: "audit-log-retention", ok: true, deleted: 0 },
         { step: "sponsor-inquiries-retention", ok: true, deleted: 0 },

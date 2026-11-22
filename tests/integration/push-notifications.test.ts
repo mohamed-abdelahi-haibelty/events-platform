@@ -5,7 +5,7 @@ import { v7 } from "uuid";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { createTestDatabase } from "../helpers/db";
-import { createEvent, createUser } from "../helpers/factories";
+import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 import {
   notificationPreferences,
   notifications,
@@ -41,6 +41,7 @@ vi.mock("@/db", () => ({
   },
 }));
 const { enqueueDayNotifications } = await import("@/features/notifications/daily");
+const { enqueueRegistrationDigests } = await import("@/features/notifications/registration-digest");
 const { drainPushOutbox } = await import("@/lib/push/outbox");
 const { notifyEventCancelledPush, notifyEventChanged } = await import("@/lib/push/event-notices");
 
@@ -319,4 +320,48 @@ describe("participant push notifications", () => {
       title: "Forum MauriSup est annulé",
     });
   });
+});
+
+test("the opt-in registration digest counts yesterday in the event zone and is idempotent", async () => {
+  const organizer = await createOrganizer(database.db);
+  const event = await createEvent(
+    database.db,
+    {
+      organizerId: organizer.id,
+      status: "published",
+      ctaMode: "register",
+      startsAt: STARTS,
+      endsAt: new Date("2026-12-10T21:00:00Z"),
+      timezone: "Europe/Paris",
+      registeredCount: 2,
+    },
+    { translations: [{ locale: "fr", title: "Forum MauriSup" }] },
+  );
+  for (const createdAt of ["2026-12-09T22:59:00Z", "2026-12-09T23:00:00Z"]) {
+    const { registration } = await register(event.id, {
+      name: "Fixture",
+      firstName: "Test",
+      lastName: "Fixture",
+    });
+    await database.db
+      .update(registrations)
+      .set({ createdAt: new Date(createdAt) })
+      .where(eq(registrations.id, registration.id));
+  }
+  expect(await enqueueRegistrationDigests(database.db, MORNING)).toEqual({ created: 0, queued: 0 });
+  await subscribe(organizer.ownerUserId);
+  await database.db.insert(notificationPreferences).values({
+    userId: organizer.ownerUserId,
+    orgDailyRegistrations: true,
+  });
+  expect(await enqueueRegistrationDigests(database.db, MORNING)).toEqual({ created: 1, queued: 1 });
+  expect(await enqueueRegistrationDigests(database.db, MORNING)).toEqual({ created: 0, queued: 0 });
+  expect(await database.db.select().from(notifications)).toEqual([
+    expect.objectContaining({
+      category: "org_daily_registrations",
+      userId: organizer.ownerUserId,
+      title: "Hier : +1 inscription",
+      body: "Forum MauriSup · 2 au total.",
+    }),
+  ]);
 });

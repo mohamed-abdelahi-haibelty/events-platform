@@ -2080,6 +2080,15 @@
     }
   },
   "push": {
+    "capacity": {
+      "almostFull": "فعاليتك توشك أن تكتمل",
+      "full": "اكتملت سعة فعاليتك",
+      "body": "{title} · {count}/{capacity} من الأماكن محجوزة."
+    },
+    "dailyRegistrations": {
+      "title": "الأمس: +{amount} {count, plural, few {تسجيلات} other {تسجيل}}",
+      "body": "{title} · الإجمالي {total}."
+    },
     "decisions": {
       "organizerApproved": {
         "title": "تم اعتماد حساب المنظّم",

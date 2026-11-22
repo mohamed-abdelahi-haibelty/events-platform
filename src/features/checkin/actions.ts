@@ -114,6 +114,7 @@ export const walkInAction = createSafeAction({
     if (!result.replayed) {
       await refreshRegisteredCount(db, input.eventId);
       await refreshReport(db, input.eventId);
+      if (result.capacityPushQueued) (await import("@/lib/email/kick")).kickOutbox();
       trackServer((await headers()).get("dnt"), "walkin_registered", {});
     }
     return ok({ registrationId: result.registrationId, checkInId: result.checkIn.id });
