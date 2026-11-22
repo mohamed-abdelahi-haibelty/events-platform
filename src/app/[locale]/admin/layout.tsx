@@ -7,6 +7,7 @@ import {
   LayoutGridIcon,
   ListTreeIcon,
   FileLockIcon,
+  HistoryIcon,
   LifeBuoyIcon,
   PaletteIcon,
   ReceiptIcon,
@@ -28,6 +29,7 @@ type SidebarLabels = {
   templates: string;
   support: string;
   dataRequests: string;
+  auditLog: string;
   taxonomy: string;
   accounts: string;
 };
@@ -63,6 +65,7 @@ function AdminSidebar({
           label: labels.dataRequests,
           icon: <FileLockIcon aria-hidden />,
         },
+        { href: "/admin/audit-log", label: labels.auditLog, icon: <HistoryIcon aria-hidden /> },
       ]}
       withoutCurrent={withoutCurrent}
       className="lg:w-65 lg:shrink-0"
@@ -87,6 +90,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
     templates: t("adminTemplates"),
     support: t("adminSupport"),
     dataRequests: t("adminDataRequests"),
+    auditLog: t("adminAuditLog"),
     taxonomy: t("adminTaxonomy"),
     accounts: t("adminAccounts"),
   };

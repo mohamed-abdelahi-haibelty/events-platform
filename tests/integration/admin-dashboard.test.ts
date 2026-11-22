@@ -6,10 +6,11 @@ import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest
 import { checkInDuplicates, checkIns } from "@/db/schema/checkins";
 import { dataRequests } from "@/db/schema/data-requests";
 import { emailDailyUsage, emailOutbox } from "@/db/schema/email";
-import { eventDays } from "@/db/schema/events";
+import { eventDays, events } from "@/db/schema/events";
 import { optionRequests } from "@/db/schema/options";
 import { registrations } from "@/db/schema/registrations";
 import { cities } from "@/db/schema/taxonomy";
+import { averageAttendanceRate } from "@/features/admin/lib/attendance-rate";
 import { recordCronRun } from "@/lib/cron/last-run";
 import { PRIVACY_POLICY_VERSION } from "@/lib/config";
 
@@ -246,6 +247,29 @@ describe("dashboard aggregates", () => {
       lastCronRun: expect.objectContaining({ steps: 16, failed: ["reminders"] }),
     });
     expect(stats.dataRequestsOverdue).toBe(1);
+  });
+
+  test("weights ended events equally and counts each confirmed attendee once", async () => {
+    const { forum, upcoming } = await seedPlatform();
+    const [reg] = await db
+      .select({ id: registrations.id })
+      .from(registrations)
+      .where(eq(registrations.eventId, upcoming.id))
+      .limit(1);
+    if (!reg) throw new Error("Missing registration");
+    await db
+      .update(events)
+      .set({ startsAt: forum.startsAt, endsAt: forum.endsAt })
+      .where(eq(events.id, upcoming.id));
+    await checkInto(upcoming.id, reg.id);
+    const { attendance } = await computeDashboardStats(db, "7", NOW, "fr");
+    expect(attendance).toEqual({
+      checkIns: 3,
+      ...averageAttendanceRate([
+        { present: 2, confirmed: 4 },
+        { present: 1, confirmed: 3 },
+      ]),
+    });
   });
 
   test("the all-time period counts everything", async () => {

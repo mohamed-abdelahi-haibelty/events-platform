@@ -152,6 +152,8 @@ export const routing = defineRouting({
     "/admin/data-requests/[id]": "/admin/data-requests/[id]",
     "/admin/options": "/admin/options",
     "/admin/options/[id]": "/admin/options/[id]",
+    "/admin/audit-log": "/admin/audit-log",
+    "/admin/audit-log/[id]": "/admin/audit-log/[id]",
     "/scan": "/scan",
     "/scan/[eventId]": "/scan/[eventId]",
     "/organizer/events/[id]/scan-agents": "/organizer/events/[id]/scan-agents",

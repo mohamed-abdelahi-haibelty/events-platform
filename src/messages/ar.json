@@ -55,7 +55,8 @@
     "adminAccounts": "الحسابات",
     "adminTaxonomy": "التصنيفات",
     "adminSupport": "المرافقة",
-    "adminDataRequests": "طلبات البيانات"
+    "adminDataRequests": "طلبات البيانات",
+    "adminAuditLog": "السجل"
   },
   "actions": {
     "continue": "متابعة",
@@ -3235,6 +3236,215 @@
         "viewed": "الاطلاع على البيانات",
         "corrected": "تصحيح بيان مرسَل",
         "system": "مهمة تلقائية"
+      }
+    }
+  },
+  "auditLog": {
+    "title": "سجل الإجراءات الحساسة",
+    "intro": "عمليات التصدير والتأكيد اليدوي وتغيير الأدوار والقرارات والاطلاع على الوثائق، من الأحدث إلى الأقدم. لا يمكن تعديل السجل ولا حذفه، ويُحفظ لمدة سنتين.",
+    "families": {
+      "exports": "التصدير",
+      "manual_validations": "التأكيد اليدوي",
+      "role_changes": "الأدوار والتعليق",
+      "moderation": "المراجعة",
+      "options": "الخيارات المدفوعة",
+      "data_requests": "البيانات الشخصية",
+      "documents": "الوثائق",
+      "templates": "قوالب البطاقات",
+      "scan_agents": "أعوان المسح"
+    },
+    "allFamilies": "كل الإجراءات",
+    "familyLabel": "فئة الإجراء",
+    "filters": {
+      "title": "تصفية",
+      "actor": "المنفّذ (بريد الحساب)",
+      "actorPlaceholder": "name@example.mr",
+      "entityType": "نوع العنصر",
+      "anyEntity": "كل الأنواع",
+      "entity": "معرّف العنصر",
+      "from": "من",
+      "to": "إلى",
+      "pickDate": "اختر تاريخًا",
+      "apply": "تطبيق",
+      "reset": "إعادة الضبط"
+    },
+    "columns": {
+      "when": "التاريخ",
+      "action": "الإجراء",
+      "actor": "المنفّذ",
+      "entity": "العنصر"
+    },
+    "caption": "مدخلات السجل",
+    "empty": "لا توجد مدخلات تطابق هذه المرشحات.",
+    "first": "الأحدث",
+    "next": "الأقدم",
+    "export": "تصدير بصيغة CSV",
+    "exportHint": "يعتمد التصدير المرشحات المعروضة (بحد أقصى {max, number} مدخل) ويُسجَّل هو أيضًا في السجل.",
+    "exports": {
+      "registrants": "{count, plural, =0 {لم يُصدَّر أي مسجل} one {تصدير # مسجل} other {تصدير # مسجلين}} من «{entity}» بصيغة {format}",
+      "report": "تصدير تقرير «{entity}» بصيغة {format}",
+      "auditLog": "{count, plural, =0 {تصدير السجل (بدون مدخلات)} one {تصدير السجل (# مدخل)} other {تصدير السجل (# مدخلات)}}"
+    },
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "roles": {
+      "user": "مستخدم",
+      "admin": "مسؤول",
+      "system": "النظام"
+    },
+    "system": "النظام",
+    "deletedActor": "حساب محذوف",
+    "unknownAction": "إجراء مسجَّل ({action})",
+    "entityTypes": {
+      "event": "فعالية",
+      "organizer": "منظم",
+      "user": "حساب",
+      "registration": "تسجيل",
+      "check_in": "حضور",
+      "event_staff": "عون المسح",
+      "event_claim": "مطالبة",
+      "option_request": "طلب خيار",
+      "card_template": "قالب بطاقة",
+      "card_artwork_submission": "تصميم بطاقة",
+      "data_request": "طلب بيانات",
+      "support_request": "طلب مرافقة",
+      "organizer_document": "وثيقة منظم",
+      "domain": "مجال",
+      "event_type": "نوع فعالية",
+      "city": "مدينة"
+    },
+    "detail": {
+      "title": "مدخل السجل",
+      "back": "العودة إلى السجل",
+      "when": "التاريخ",
+      "code": "رمز الإجراء",
+      "family": "الفئة",
+      "noFamily": "إجراء آخر",
+      "actor": "المنفّذ",
+      "role": "الدور",
+      "entity": "العنصر",
+      "entityId": "المعرّف",
+      "open": "فتح",
+      "filterActor": "إجراءات هذا المنفّذ",
+      "filterEntity": "سجل هذا العنصر",
+      "metadata": "التفاصيل",
+      "count": "العدد",
+      "format": "الصيغة",
+      "reason": "السبب",
+      "from": "قبل",
+      "to": "بعد",
+      "related": "عنصر مرتبط",
+      "filtersUsed": "المرشحات المطبقة",
+      "none": "لا توجد تفاصيل إضافية."
+    },
+    "actions": {
+      "data_request": {
+        "downloaded": "تنزيل البيانات الشخصية من صاحبها",
+        "created": "تسجيل طلب يخص البيانات الشخصية",
+        "started": "بدء معالجة طلب البيانات",
+        "closed": "إغلاق طلب البيانات",
+        "data_viewed": "الاطلاع على بيانات صاحب الطلب",
+        "snapshot_corrected": "تصحيح بيانات التسجيل"
+      },
+      "check_in": {
+        "manual": "تأكيد الحضور يدويًا",
+        "walk_in": "تسجيل مشارك في عين المكان وحضوره",
+        "duplicate": "تسجيل مسح مكرر",
+        "undone": "إلغاء تأكيد الحضور",
+        "removed": "حذف الحضور"
+      },
+      "registration": {
+        "walk_in": "تسجيل في عين المكان"
+      },
+      "account": {
+        "admin_promoted": "منح دور المسؤول",
+        "admin_revoked": "سحب دور المسؤول",
+        "suspended": "تعليق الحساب",
+        "reactivated": "إعادة تفعيل الحساب",
+        "deactivated": "تعطيل الحساب (طلب حذف)",
+        "erased": "مسح الحساب"
+      },
+      "organizer": {
+        "approved": "توثيق المنظم",
+        "rejected": "رفض طلب المنظم",
+        "suspended": "تعليق المنظم",
+        "reinstated": "إعادة المنظم",
+        "application_submitted": "إرسال طلب المنظم",
+        "application_resubmitted": "إعادة إرسال طلب المنظم",
+        "renamed": "تغيير اسم المنظم"
+      },
+      "event": {
+        "published": "نشر الفعالية",
+        "returned": "إعادة الفعالية إلى المنظم",
+        "unpublished": "إلغاء نشر الفعالية",
+        "recheck_confirmed": "تأكيد تغيير التاريخ أو المكان",
+        "submitted": "إرسال الفعالية للمراجعة",
+        "submission_withdrawn": "سحب الإرسال",
+        "cancelled": "إلغاء الفعالية",
+        "duplicated": "نسخ الفعالية",
+        "dates_changed": "تغيير تواريخ الفعالية",
+        "venue_changed": "تغيير مكان الفعالية",
+        "seeded": "إضافة فعالية من المنصة",
+        "claimed": "نقل الفعالية إلى منظمها",
+        "button_changed": "تغيير زر الفعالية"
+      },
+      "claim": {
+        "approved": "قبول المطالبة",
+        "rejected": "رفض المطالبة",
+        "superseded": "إغلاق المطالبة: الفعالية لمنظم آخر",
+        "submitted": "إرسال المطالبة"
+      },
+      "option_request": {
+        "quoted": "إرسال عرض السعر",
+        "paid": "تسجيل الدفع",
+        "activated": "تفعيل الخيار",
+        "deactivated": "إلغاء تفعيل الخيار",
+        "cancelled": "إلغاء طلب الخيار"
+      },
+      "organizer_document": {
+        "viewed": "الاطلاع على وثيقة المنظم"
+      },
+      "claim_evidence": {
+        "viewed": "الاطلاع على إثبات المطالبة"
+      },
+      "option_invoice": {
+        "viewed": "الاطلاع على فاتورة الخيار"
+      },
+      "card_template": {
+        "created": "إنشاء قالب البطاقة",
+        "edited": "تعديل قالب البطاقة",
+        "created_from_artwork": "إنشاء قالب البطاقة من تصميم",
+        "sent_for_review": "إرسال قالب البطاقة للمصادقة",
+        "changes_requested": "طلب تعديلات على القالب",
+        "approved": "المصادقة على قالب البطاقة",
+        "assigned": "تعيين قالب البطاقة",
+        "resend_requested": "طلب إعادة إرسال البطاقات"
+      },
+      "card_artwork": {
+        "submitted": "إرسال تصميم البطاقة",
+        "replaced": "استبدال تصميم البطاقة",
+        "withdrawn": "سحب تصميم البطاقة"
+      },
+      "scan_agent": {
+        "invited": "إضافة عون المسح",
+        "revoked": "سحب عون المسح"
+      },
+      "support_request": {
+        "created": "إرسال طلب المرافقة",
+        "status_changed": "تغيير حالة طلب المرافقة",
+        "assigned": "إسناد طلب المرافقة",
+        "follow_up_set": "جدولة المتابعة",
+        "internal_notes_updated": "تحديث الملاحظات الداخلية",
+        "public_note_updated": "تحديث الرسالة إلى المنظم"
+      },
+      "taxonomy": {
+        "created": "إضافة عنصر تصنيف",
+        "updated": "تعديل عنصر تصنيف",
+        "deleted": "حذف عنصر تصنيف",
+        "merged": "دمج عناصر التصنيف"
       }
     }
   }

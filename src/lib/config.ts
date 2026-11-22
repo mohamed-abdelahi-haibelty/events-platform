@@ -480,8 +480,6 @@ export const DASHBOARD = {
   breakdownTop: 8,
   /** Events listed in "top events by registrations". */
   topEvents: 5,
-  /** Ended events read for the average attendance rate (newest first). */
-  attendanceEvents: 2000,
 } as const;
 export type DashboardPeriod = (typeof DASHBOARD.periods)[number];
 
@@ -493,10 +491,6 @@ export const AUDIT = {
   exportMaxRows: 10_000,
   /** Entries read per batch while streaming an export. */
   exportBatchSize: 500,
-  /** Kept this many years; the database refuses to delete a younger entry. */
-  retentionYears: 2,
-  /** Entries deleted per daily run (bounded work). */
-  retentionBatchSize: 1000,
   /** Longest entity id or actor e-mail accepted in a filter. */
   filterMaxLength: 254,
 } as const;

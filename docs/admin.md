@@ -8,16 +8,17 @@ handler calls `requireAdmin()` itself: the layout is not the boundary.
 
 ## What is built
 
-| Section                                                 | Route                                                                            | Status  |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------- | ------- |
-| Overview (queue counts)                                 | `/admin`                                                                         | Built   |
-| Organizer verification                                  | `/admin/organizers`, `/admin/organizers/[id]`                                    | Built   |
-| Event moderation                                        | `/admin/moderation`, `/admin/moderation/[id]`                                    | Built   |
-| Added events (no registered organizer) and their claims | `/admin/events`, `/admin/events/new`, `/admin/events/[id]`, `/admin/claims/[id]` | Built   |
-| Paid options, support and card templates                | `/admin/options`, `/admin/support`, `/admin/templates`                           | Built   |
-| Taxonomy                                                | `/admin/taxonomy`                                                                | Built   |
-| Accounts and roles                                      | `/admin/accounts`, `/admin/accounts/[id]`                                        | Built   |
-| Data requests and global audit viewer                   | —                                                                                | Planned |
+| Section                                                 | Route                                                                            | Status |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- | ------ |
+| Overview (platform metrics and queues)                  | `/admin`                                                                         | Built  |
+| Organizer verification                                  | `/admin/organizers`, `/admin/organizers/[id]`                                    | Built  |
+| Event moderation                                        | `/admin/moderation`, `/admin/moderation/[id]`                                    | Built  |
+| Added events (no registered organizer) and their claims | `/admin/events`, `/admin/events/new`, `/admin/events/[id]`, `/admin/claims/[id]` | Built  |
+| Paid options, support and card templates                | `/admin/options`, `/admin/support`, `/admin/templates`                           | Built  |
+| Taxonomy                                                | `/admin/taxonomy`                                                                | Built  |
+| Accounts and roles                                      | `/admin/accounts`, `/admin/accounts/[id]`                                        | Built  |
+| Personal-data requests                                  | `/admin/data-requests`, `/admin/data-requests/[id]`                              | Built  |
+| Sensitive-action log                                    | `/admin/audit-log`, `/admin/audit-log/[id]`                                      | Built  |
 
 The sidebar lists built sections only; each later section adds its entry in
 `src/app/[locale]/admin/layout.tsx` when it exists. The sidebar is wrapped in
@@ -37,6 +38,41 @@ Queue URLs are parsed by a pure function (see `parseReviewQueueParams`); unknown
 fall back to the defaults. Cursors are `src/lib/keyset-cursor.ts` (timestamp with
 microseconds + id, base64url), shared with the public calendar.
 
+## Platform overview
+
+The default reporting period is 30 days, with 7 days, 90 days and all time available.
+The selected period applies to activity counts, trends, top registered events and the
+attendance rate. Published, upcoming and past event totals, event and organizer status
+totals, participant profiles, and published-event taxonomy breakdowns are current
+platform totals. Upcoming includes events in progress.
+The all-time setting shows the most recent 90 days of daily trends and 26 weeks of
+publication trends.
+
+Attendance rate gives every qualifying ended event equal weight. For each event,
+divide the number of distinct confirmed registrants who recorded a valid check-in by
+the number of confirmed registrations, then take the mean of those ratios. Events
+without attendance or confirmed registrations are excluded. The check-in headline
+counts live check-in records, including multiple days of the same event.
+
+The overview also links the review queues and shows overdue data requests, email
+usage and backlog age, the daily job's last run, active paid options and duplicate
+scans. Only aggregate values and public event and taxonomy names are read. Admin
+authorization runs before the five-minute `admin:stats` aggregate cache is accessed.
+Queue counts are read independently of that cache.
+
+## Sensitive-action log
+
+Use the action-family tabs and filter by actor account email or ID, item type or ID,
+and inclusive dates in the platform time zone. Entries use a timestamp and ID cursor
+and can be opened to see the actor, affected item and the recorded metadata. An item's
+audit timeline is also available on event, organizer and account detail pages.
+
+The CSV uses the current filters, streams in 500-row batches, and requires at most
+10,000 matching entries. The request records its own audit entry with the count and
+filter codes or IDs before streaming. PostgreSQL rejects updates and truncation.
+Only the database retention routine can delete entries, in daily batches of up to
+1,000 after two years.
+
 ## Queues and the daily summary
 
 `src/lib/admin/queues.ts` is the one list of queues with work waiting: a key, the
@@ -49,13 +85,8 @@ The daily cron step `admin-summary` (`src/lib/admin/daily-summary.ts`) queues th
 `ADMIN.summaryMaxRecipients`), only when some queue has work. The dedupe key holds the
 UTC day, so it is sent at most once a day per administrator.
 
-Queues: `organizers` (pending applications), `moderation` (submitted events plus
-published events whose date or venue changed) and `claims` (pending claims of added
-events; its page is `/admin/events`, whose "Claims to review" tab lists them) and
-`options` (paid option requests to quote, to record payment for, or to activate; page
-`/admin/options`, see [paid options](options.md)). A queue whose console page is not built
-yet has `path: null`: the overview shows its count without a link and the email links
-to `/admin`.
+The queues cover organizer applications, event moderation, claims, paid options,
+support requests and follow-ups, and personal-data requests and their due dates.
 
 ## Event moderation
 

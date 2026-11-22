@@ -88,6 +88,17 @@ test("journey: an administrator adds an event that links to its website; its org
   // The page refreshes after saving; audit once the button is usable again.
   await expect(page.getByRole("button", { name: s.button.save })).toBeEnabled();
   await check(page, "fr-admin-review");
+  await expect(page.getByRole("list", { name: fr.admin.eventReview.history })).toContainText(
+    fr.auditLog.actions.event.button_changed,
+  );
+  await page.goto(`/ar/admin/events/${eventId}?step=review`);
+  await expect(page.getByRole("list", { name: ar.admin.eventReview.history })).toContainText(
+    ar.auditLog.actions.event.button_changed,
+  );
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await noOverflow(page);
+  await shot(page, "ar-admin-event-history");
+  await page.goto(`/fr/admin/events/${eventId}?step=review`);
   await page.getByRole("button", { name: s.publish.button }).click();
   await expect(page.getByText(e.banner.published)).toBeVisible();
   const slug = await readSlug(eventId);

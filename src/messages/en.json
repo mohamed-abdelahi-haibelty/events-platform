@@ -55,7 +55,8 @@
     "adminAccounts": "Accounts",
     "adminTaxonomy": "Taxonomy",
     "adminSupport": "Support",
-    "adminDataRequests": "Data requests"
+    "adminDataRequests": "Data requests",
+    "adminAuditLog": "Audit log"
   },
   "actions": {
     "continue": "Continue",
@@ -3235,6 +3236,215 @@
         "viewed": "Data viewed",
         "corrected": "Shared data corrected",
         "system": "Automatic task"
+      }
+    }
+  },
+  "auditLog": {
+    "title": "Sensitive-action log",
+    "intro": "Exports, manual validations, role changes, decisions and document views, newest first. The log can be neither edited nor erased; it is kept for two years.",
+    "families": {
+      "exports": "Exports",
+      "manual_validations": "Manual validations",
+      "role_changes": "Roles and suspensions",
+      "moderation": "Moderation",
+      "options": "Paid options",
+      "data_requests": "Personal data",
+      "documents": "Documents",
+      "templates": "Card templates",
+      "scan_agents": "Scan agents"
+    },
+    "allFamilies": "All actions",
+    "familyLabel": "Action family",
+    "filters": {
+      "title": "Filter",
+      "actor": "Actor (account e-mail)",
+      "actorPlaceholder": "name@example.mr",
+      "entityType": "Item type",
+      "anyEntity": "All types",
+      "entity": "Item id",
+      "from": "From",
+      "to": "To",
+      "pickDate": "Pick a date",
+      "apply": "Apply",
+      "reset": "Reset"
+    },
+    "columns": {
+      "when": "Date",
+      "action": "Action",
+      "actor": "Actor",
+      "entity": "Item"
+    },
+    "caption": "Log entries",
+    "empty": "No entry matches these filters.",
+    "first": "Newest",
+    "next": "Older",
+    "export": "Export as CSV",
+    "exportHint": "The export uses the filters shown (at most {max, number} entries) and is itself recorded in the log.",
+    "exports": {
+      "registrants": "{count, plural, =0 {No registrant exported} one {Exported # registrant} other {Exported # registrants}} of “{entity}” as {format}",
+      "report": "Exported the report of “{entity}” as {format}",
+      "auditLog": "{count, plural, =0 {Log exported (no entry)} one {Log exported (# entry)} other {Log exported (# entries)}}"
+    },
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "roles": {
+      "user": "User",
+      "admin": "Administrator",
+      "system": "System"
+    },
+    "system": "System",
+    "deletedActor": "Deleted account",
+    "unknownAction": "Recorded action ({action})",
+    "entityTypes": {
+      "event": "Event",
+      "organizer": "Organizer",
+      "user": "Account",
+      "registration": "Registration",
+      "check_in": "Check-in",
+      "event_staff": "Scan agent",
+      "event_claim": "Claim",
+      "option_request": "Option request",
+      "card_template": "Card template",
+      "card_artwork_submission": "Card artwork",
+      "data_request": "Data request",
+      "support_request": "Support request",
+      "organizer_document": "Organizer document",
+      "domain": "Domain",
+      "event_type": "Event type",
+      "city": "City"
+    },
+    "detail": {
+      "title": "Log entry",
+      "back": "Back to the log",
+      "when": "Date",
+      "code": "Action code",
+      "family": "Family",
+      "noFamily": "Other action",
+      "actor": "Actor",
+      "role": "Role",
+      "entity": "Item",
+      "entityId": "Id",
+      "open": "Open",
+      "filterActor": "This actor's actions",
+      "filterEntity": "This item's history",
+      "metadata": "Details",
+      "count": "Count",
+      "format": "Format",
+      "reason": "Reason",
+      "from": "Before",
+      "to": "After",
+      "related": "Related item",
+      "filtersUsed": "Filters applied",
+      "none": "No further details."
+    },
+    "actions": {
+      "data_request": {
+        "downloaded": "Personal data downloaded by its owner",
+        "created": "Personal-data request recorded",
+        "started": "Data request taken in charge",
+        "closed": "Data request closed",
+        "data_viewed": "Requester's data viewed",
+        "snapshot_corrected": "Registration data corrected"
+      },
+      "check_in": {
+        "manual": "Attendance validated by hand",
+        "walk_in": "Walk-in registered and checked in",
+        "duplicate": "Duplicate scan recorded",
+        "undone": "Check-in undone",
+        "removed": "Check-in removed"
+      },
+      "registration": {
+        "walk_in": "Walk-in registration"
+      },
+      "account": {
+        "admin_promoted": "Administrator role granted",
+        "admin_revoked": "Administrator role revoked",
+        "suspended": "Account suspended",
+        "reactivated": "Account reactivated",
+        "deactivated": "Account deactivated (deletion request)",
+        "erased": "Account erased"
+      },
+      "organizer": {
+        "approved": "Organizer verified",
+        "rejected": "Organizer application refused",
+        "suspended": "Organizer suspended",
+        "reinstated": "Organizer reinstated",
+        "application_submitted": "Organizer application submitted",
+        "application_resubmitted": "Organizer application resubmitted",
+        "renamed": "Organizer renamed"
+      },
+      "event": {
+        "published": "Event published",
+        "returned": "Event returned to the organizer",
+        "unpublished": "Event unpublished",
+        "recheck_confirmed": "Date or venue change approved",
+        "submitted": "Event submitted for moderation",
+        "submission_withdrawn": "Submission withdrawn",
+        "cancelled": "Event cancelled",
+        "duplicated": "Event duplicated",
+        "dates_changed": "Event dates changed",
+        "venue_changed": "Event venue changed",
+        "seeded": "Event added by the platform",
+        "claimed": "Event transferred to its organizer",
+        "button_changed": "Event button changed"
+      },
+      "claim": {
+        "approved": "Claim approved",
+        "rejected": "Claim refused",
+        "superseded": "Claim closed: event given to another organizer",
+        "submitted": "Claim submitted"
+      },
+      "option_request": {
+        "quoted": "Quote sent",
+        "paid": "Payment recorded",
+        "activated": "Option activated",
+        "deactivated": "Option deactivated",
+        "cancelled": "Option request cancelled"
+      },
+      "organizer_document": {
+        "viewed": "Organizer document viewed"
+      },
+      "claim_evidence": {
+        "viewed": "Claim evidence viewed"
+      },
+      "option_invoice": {
+        "viewed": "Option invoice viewed"
+      },
+      "card_template": {
+        "created": "Card template created",
+        "edited": "Card template edited",
+        "created_from_artwork": "Card template created from artwork",
+        "sent_for_review": "Card template sent for approval",
+        "changes_requested": "Changes requested on the template",
+        "approved": "Card template approved",
+        "assigned": "Card template assigned",
+        "resend_requested": "Card resend requested"
+      },
+      "card_artwork": {
+        "submitted": "Card artwork submitted",
+        "replaced": "Card artwork replaced",
+        "withdrawn": "Card artwork withdrawn"
+      },
+      "scan_agent": {
+        "invited": "Scan agent added",
+        "revoked": "Scan agent removed"
+      },
+      "support_request": {
+        "created": "Support request sent",
+        "status_changed": "Support request status changed",
+        "assigned": "Support request assigned",
+        "follow_up_set": "Follow-up scheduled",
+        "internal_notes_updated": "Internal notes updated",
+        "public_note_updated": "Message to the organizer updated"
+      },
+      "taxonomy": {
+        "created": "Taxonomy entry added",
+        "updated": "Taxonomy entry edited",
+        "deleted": "Taxonomy entry deleted",
+        "merged": "Taxonomy entries merged"
       }
     }
   }

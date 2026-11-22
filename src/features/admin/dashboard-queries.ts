@@ -35,7 +35,6 @@ import { parseCronRun, CRON_RUN_KEY } from "@/lib/cron/last-run";
 import { DASHBOARD, DEFAULT_TIME_ZONE, type DashboardPeriod, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 
-import { averageAttendanceRate } from "./lib/attendance-rate";
 import { dateSeries, weekStart, type SeriesPoint } from "./lib/series";
 
 // Aggregates only: every read below returns counts, taxonomy names or public event
@@ -140,24 +139,23 @@ async function registrationCounts(db: Database, from: Date | null) {
  * once (`present`) and confirmed registrations. Events with no check-in never appear.
  */
 async function endedEventAttendance(db: Database, now: Date, from: Date | null) {
-  const rows = await db.execute<{ present: number; confirmed: number }>(sql`
-    select p.present, (
-      select count(*)::int from ${registrations} r
-      where r.event_id = p.event_id and r.status = 'confirmed'
-    ) as confirmed
-    from (
-      select r.event_id, count(distinct c.registration_id)::int as present, max(e.ends_at) as ended
-      from ${checkIns} c
-      join ${registrations} r on r.id = c.registration_id and r.status = 'confirmed'
-      join ${events} e on e.id = r.event_id
-      where c.removed_at is null and e.status <> 'cancelled' and e.ends_at <= ${now}
+  const result = await db.execute<{ rate: number | null; events: number }>(sql`
+    with attendance as (
+      select r.event_id, count(distinct r.id) as confirmed,
+        count(distinct c.registration_id) as present
+      from ${events} e
+      join ${registrations} r on r.event_id = e.id and r.status = 'confirmed'
+      left join ${checkIns} c on c.registration_id = r.id and c.removed_at is null
+      where e.status <> 'cancelled' and e.ends_at <= ${now}
         ${from ? sql`and e.ends_at >= ${from}` : sql``}
       group by r.event_id
-    ) p
-    order by p.ended desc
-    limit ${DASHBOARD.attendanceEvents}
+    )
+    select round(avg(present::numeric / nullif(confirmed, 0)), 4)::float8 as rate,
+      count(*)::int as events
+    from attendance
+    where present > 0
   `);
-  return averageAttendanceRate(rows.rows);
+  return result.rows[0] ?? { rate: null, events: 0 };
 }
 
 async function trends(db: Database, now: Date, from: Date | null) {
@@ -199,7 +197,7 @@ async function trends(db: Database, now: Date, from: Date | null) {
 type Breakdown = { items: { key: string; name: string | null; count: number }[]; other: number };
 
 /** Published events by city, domain and type: the top names, the rest summed. */
-async function breakdowns(db: Database, locale: Locale) {
+async function breakdowns(db: Database, locale: Locale, total: Promise<number>) {
   const by = async (
     column: typeof events.cityId | typeof events.domainId | typeof events.eventTypeId,
     table: typeof cities | typeof domains | typeof eventTypes,
@@ -219,10 +217,6 @@ async function breakdowns(db: Database, locale: Locale) {
       .groupBy(column, table.slug, table.nameFr, table.nameAr, table.nameEn)
       .orderBy(desc(sql`count(*)`))
       .limit(DASHBOARD.breakdownTop + 1);
-    const [{ total } = { total: 0 }] = await db
-      .select({ total: sql<number>`count(*)::int` })
-      .from(events)
-      .where(eq(events.status, "published"));
     const items = rows.slice(0, DASHBOARD.breakdownTop).map((row) => ({
       key: row.id ?? "none",
       name: row.slug
@@ -233,7 +227,7 @@ async function breakdowns(db: Database, locale: Locale) {
         : null,
       count: row.count,
     }));
-    return { items, other: total - items.reduce((sum, item) => sum + item.count, 0) };
+    return { items, other: (await total) - items.reduce((sum, item) => sum + item.count, 0) };
   };
   const [city, domain, type] = await Promise.all([
     by(events.cityId, cities),
@@ -310,14 +304,19 @@ export async function computeDashboardStats(
   locale: Locale,
 ) {
   const from = periodStart(period, now);
+  const eventStatsPromise = eventCounts(db, now, from);
   const [eventStats, accounts, activity, attendance, series, byCategory, top, ops, overdue] =
     await Promise.all([
-      eventCounts(db, now, from),
+      eventStatsPromise,
       accountCounts(db, from),
       registrationCounts(db, from),
       endedEventAttendance(db, now, from),
       trends(db, now, from),
-      breakdowns(db, locale),
+      breakdowns(
+        db,
+        locale,
+        eventStatsPromise.then((stats) => stats.byStatus.published ?? 0),
+      ),
       topEvents(db, from, locale),
       operations(db, now),
       overdueDataRequests(db, now),

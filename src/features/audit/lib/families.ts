@@ -10,7 +10,7 @@ export const AUDIT_FAMILIES = {
     "data_request.downloaded",
     "audit_log.exported",
   ],
-  manualValidations: [
+  manual_validations: [
     "check_in.manual",
     "check_in.walk_in",
     "registration.walk_in",
@@ -18,7 +18,7 @@ export const AUDIT_FAMILIES = {
     "check_in.undone",
     "check_in.removed",
   ],
-  roleChanges: [
+  role_changes: [
     "account.admin_promoted",
     "account.admin_revoked",
     "account.suspended",
@@ -44,7 +44,7 @@ export const AUDIT_FAMILIES = {
     "option_request.deactivated",
     "option_request.cancelled",
   ],
-  dataRequests: [
+  data_requests: [
     "data_request.created",
     "data_request.started",
     "data_request.closed",
@@ -67,7 +67,7 @@ export const AUDIT_FAMILIES = {
     "card_artwork.replaced",
     "card_artwork.withdrawn",
   ],
-  scanAgents: ["scan_agent.invited", "scan_agent.revoked"],
+  scan_agents: ["scan_agent.invited", "scan_agent.revoked"],
 } as const;
 
 export type AuditFamily = keyof typeof AUDIT_FAMILIES;

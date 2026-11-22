@@ -114,6 +114,17 @@ export const DAILY_STEPS: CronStep[] = [
       return queueReportReadyEmails(db, { now });
     },
   },
+  // The sensitive-action log keeps two years; this is its only deleter.
+  {
+    name: "audit-log-retention",
+    run: async () => {
+      const [{ db }, { purgeExpiredAuditEntries }] = await Promise.all([
+        import("@/db"),
+        import("@/features/audit/retention"),
+      ]);
+      return purgeExpiredAuditEntries(db);
+    },
+  },
   // Sponsor inquiries are kept 12 months after their event ends.
   {
     name: "sponsor-inquiries-retention",

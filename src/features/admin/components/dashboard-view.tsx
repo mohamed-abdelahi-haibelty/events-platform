@@ -240,7 +240,7 @@ export async function DashboardView({
       </Section>
 
       <Section id="dashboard-trends" title={t("trends.title")}>
-        <div className="grid gap-gutter lg:grid-cols-3 lg:gap-4">
+        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-3 lg:gap-4">
           <Card className="gap-3 p-4">
             <h3 className="font-display text-h3">{t("trends.registrations")}</h3>
             <LineChart
@@ -275,7 +275,7 @@ export async function DashboardView({
       </Section>
 
       <Section id="dashboard-breakdowns" title={t("breakdowns.title")}>
-        <div className="grid gap-gutter lg:grid-cols-2 lg:gap-4">
+        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2 lg:gap-4">
           <RankedList
             title={t("breakdowns.city")}
             rows={named(breakdowns.city, t("breakdowns.online"))}
@@ -316,7 +316,7 @@ export async function DashboardView({
       </Section>
 
       <Section id="dashboard-queues" title={t("queues")}>
-        <div className="grid gap-gutter lg:grid-cols-3 lg:gap-4">
+        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-3 lg:gap-4">
           {queues.map((queue) => {
             const card = (
               <Card tone={queue.count > 0 ? "lime" : "default"} className="gap-1 px-4 py-3.5">

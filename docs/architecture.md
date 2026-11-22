@@ -245,6 +245,12 @@ one idempotent transaction applying the pure `planAccountErasure`, run by an
 administrator or the daily cron at the due date. Administrators read only the requesting
 person's data, and each view is audited. See [personal-data requests](privacy.md).
 
+The admin overview reads indexed Postgres aggregates and caches the results for five
+minutes after verifying the administrator. The daily cron records its latest step
+summary in `app_meta`. The admin audit viewer and CSV are request-only and use
+bounded keyset reads. PostgreSQL guards log mutations and the daily cron calls its
+bounded retention routine. See [administrator console](admin.md).
+
 The media pipeline is built: Cloudinary folders per environment, signed presets, a
 fixed list of named variants under strict transformations, browser-side resizing with
 direct signed uploads, save-time verification of public IDs, a custom next/image loader
