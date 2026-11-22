@@ -49,7 +49,9 @@
     "adminEvents": "Added events",
     "adminTemplates": "Card templates",
     "adminOptions": "Options and invoices",
-    "sponsors": "For sponsors"
+    "sponsors": "For sponsors",
+    "support": "Support",
+    "adminSupport": "Support"
   },
   "actions": {
     "continue": "Continue",
@@ -132,7 +134,8 @@
     "QUESTION_CHANGE_REFUSED": "People have already registered: you can edit texts, add optional questions or choices, and archive a question, but not remove or change what already has answers.",
     "EXPORT_TOO_LARGE": "This export is too large: narrow the filters.",
     "QUOTE_EXPIRED": "This quote has expired. The agency can send you a new one.",
-    "SPONSOR_INQUIRY_UNAVAILABLE": "This event is not taking sponsorship inquiries at the moment."
+    "SPONSOR_INQUIRY_UNAVAILABLE": "This event is not taking sponsorship inquiries at the moment.",
+    "SUPPORT_STATUS_INVALID": "This request cannot move to that status."
   },
   "pages": {
     "about": {
@@ -544,6 +547,25 @@
       "title": "Message sent",
       "intro": "Your message was sent to the organizer of {title}.",
       "next": "The organizer will reply to you directly by email. If you did not send this message, you can ignore this email."
+    },
+    "supportRequestReceived": {
+      "label": "Request received",
+      "preview": "The agency has your request ({kind}).",
+      "reason": "You asked the agency for help on {appName}.",
+      "subject": "Your support request has been received",
+      "title": "Request received",
+      "intro": "The agency has received your request: {kind}.",
+      "next": "It will contact you the way you asked. You can follow the progress in your organizer workspace.",
+      "action": "Follow my request"
+    },
+    "supportRequestUpdated": {
+      "label": "Reply from the agency",
+      "preview": "The agency replied to your request ({kind}).",
+      "reason": "You asked the agency for help on {appName}.",
+      "subject": "News on your support request",
+      "title": "Reply from the agency",
+      "intro": "The agency left a note on your request ({kind}):",
+      "action": "See my request"
     }
   },
   "auth": {
@@ -921,7 +943,9 @@
   "organizerDashboard": {
     "welcome": "Welcome to the workspace of {name}.",
     "settings": "Public profile and logo",
-    "publicPage": "View my public page"
+    "publicPage": "View my public page",
+    "supportTitle": "Need a hand?",
+    "supportHint": "Communication, organisation, sponsorship: ask the agency"
   },
   "organizerSettings": {
     "intro": "This information appears on your organizer page and your events.",
@@ -940,7 +964,9 @@
       "organizers": "Organizers to verify",
       "moderation": "Events to moderate",
       "claims": "Claims to review",
-      "options": "Paid options to handle"
+      "options": "Paid options to handle",
+      "support": "New support requests",
+      "followUps": "Support follow-ups due"
     },
     "status": {
       "pending": "Pending",
@@ -2133,7 +2159,9 @@
       "reportHint": "Registrations, answers, attendance; Excel or PDF",
       "sponsors": "Sponsor inquiries",
       "sponsorsHint": "Messages from interested sponsors",
-      "sponsorsNew": "{count, plural, one {# new} other {# new}}"
+      "sponsorsNew": "{count, plural, one {# new} other {# new}}",
+      "support": "Need a hand?",
+      "supportHint": "The agency can help with this event"
     }
   },
   "checkIn": {
@@ -2664,6 +2692,131 @@
         "replySubject": "Your sponsorship inquiry: {title}",
         "markAs": "Mark as"
       }
+    }
+  },
+  "support": {
+    "kinds": {
+      "communication": "Communication",
+      "organization": "Organisation",
+      "sponsorship": "Sponsorship support"
+    },
+    "statuses": {
+      "new": "New",
+      "contacted": "Contacted",
+      "proposal_sent": "Proposal sent",
+      "won": "Won",
+      "lost": "Lost",
+      "closed": "Closed"
+    },
+    "cta": {
+      "title": "Need a hand?",
+      "body": "The {agency} team can help with communication, organisation or finding sponsors.",
+      "action": "Ask for help"
+    },
+    "list": {
+      "title": "Support",
+      "intro": "Your requests to the agency, their progress and its replies.",
+      "heading": "My requests",
+      "empty": "You have not sent any request yet.",
+      "sentOn": "Sent on {date}",
+      "reply": "The agency’s reply",
+      "replyOn": "on {date}",
+      "noReply": "The agency will get in touch soon.",
+      "next": "Older requests",
+      "first": "Back to the latest"
+    },
+    "form": {
+      "title": "Ask for help",
+      "intro": "Tell the agency what you need; it will get back to you. No data about your registrants is shared.",
+      "back": "Support",
+      "kind": "Kind of help",
+      "event": "Related event (optional)",
+      "noEvent": "None in particular",
+      "message": "Your message",
+      "messageHint": "What you expect, your deadlines, your budget if you have one.",
+      "contactMethod": "Preferred contact",
+      "byEmail": "Email",
+      "byPhone": "Phone",
+      "contactEmail": "Email address",
+      "contactPhone": "Phone number",
+      "preferredTime": "Preferred time (optional)",
+      "preferredTimeHint": "For example: weekdays, mornings.",
+      "submit": "Send the request",
+      "sending": "Sending…",
+      "successTitle": "Request sent",
+      "successBody": "The agency has your request and will get in touch. A confirmation email is on its way.",
+      "toList": "Follow my requests"
+    }
+  },
+  "adminSupport": {
+    "list": {
+      "title": "Support",
+      "intro": "Organizers’ requests for help, from first contact to closing.",
+      "caption": "Support requests",
+      "viewList": "List",
+      "viewBoard": "Board",
+      "view": "View",
+      "byStatus": "Status",
+      "byKind": "Kind",
+      "byOwner": "Owner",
+      "all": "All",
+      "unassigned": "Unassigned",
+      "columns": {
+        "request": "Request",
+        "kind": "Kind",
+        "status": "Status",
+        "owner": "Owner",
+        "followUp": "Follow-up"
+      },
+      "followUpDue": "Follow-up due",
+      "empty": "No request for these filters.",
+      "columnEmpty": "No request",
+      "more": "Older ones are in the list.",
+      "next": "Next page",
+      "first": "First page"
+    },
+    "detail": {
+      "title": "Support request",
+      "back": "All requests",
+      "sentOn": "Sent on {date}",
+      "message": "The organizer’s message",
+      "contact": "Preferred contact",
+      "preferredTime": "Preferred time",
+      "organizer": "Organizer",
+      "event": "Event",
+      "noEvent": "No event given.",
+      "registered": "{count, plural, =0 {no registrations} one {# registration} other {# registrations}}",
+      "publicPage": "Public page",
+      "handling": "Handling",
+      "status": "Status",
+      "statusFinal": "Closed request: the status no longer changes.",
+      "moveTo": "Move to",
+      "move": "Change status",
+      "owner": "Owner",
+      "noOwner": "Unassigned",
+      "assign": "Assign",
+      "internalNotes": "Internal notes",
+      "internalNotesHint": "Seen by administrators only.",
+      "publicNote": "Note for the organizer",
+      "publicNoteHint": "The organizer sees it in their workspace and gets it by email.",
+      "followUp": "Next follow-up",
+      "followUpHint": "Listed in the daily summary from this date.",
+      "chooseDate": "Choose a date",
+      "save": "Save",
+      "saved": "Saved.",
+      "history": "History",
+      "historyEmpty": "Nothing yet.",
+      "timeline": {
+        "created": "Request sent",
+        "status": "Status: {status}",
+        "assigned": "Assigned to {name}",
+        "unassigned": "Owner removed",
+        "internalNotes": "Internal notes changed",
+        "publicNote": "Note for the organizer changed",
+        "followUp": "Follow-up changed",
+        "system": "System"
+      },
+      "method": "Agency method and rates"
     }
   }
 }

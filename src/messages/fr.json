@@ -49,7 +49,9 @@
     "adminEvents": "Événements ajoutés",
     "adminTemplates": "Modèles de carte",
     "adminOptions": "Options et factures",
-    "sponsors": "Pour les sponsors"
+    "sponsors": "Pour les sponsors",
+    "support": "Accompagnement",
+    "adminSupport": "Accompagnement"
   },
   "actions": {
     "continue": "Continuer",
@@ -132,7 +134,8 @@
     "QUESTION_CHANGE_REFUSED": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des questions facultatives ou des choix, et archiver une question, mais pas supprimer ni changer ce qui a déjà reçu des réponses.",
     "EXPORT_TOO_LARGE": "Cet export est trop volumineux : affinez les filtres.",
     "QUOTE_EXPIRED": "Ce devis a expiré. L'agence peut vous en envoyer un nouveau.",
-    "SPONSOR_INQUIRY_UNAVAILABLE": "Cet événement ne reçoit pas de demandes de sponsoring pour le moment."
+    "SPONSOR_INQUIRY_UNAVAILABLE": "Cet événement ne reçoit pas de demandes de sponsoring pour le moment.",
+    "SUPPORT_STATUS_INVALID": "Cette demande ne peut pas passer à ce statut."
   },
   "pages": {
     "about": {
@@ -544,6 +547,25 @@
       "title": "Message transmis",
       "intro": "Votre message a bien été transmis à l’organisateur de {title}.",
       "next": "L’organisateur vous répondra directement par e-mail. Si vous n’avez pas envoyé ce message, ignorez cet e-mail."
+    },
+    "supportRequestReceived": {
+      "label": "Demande reçue",
+      "preview": "L’agence a reçu votre demande ({kind}).",
+      "reason": "Vous avez demandé de l’aide à l’agence sur {appName}.",
+      "subject": "Votre demande d’accompagnement est bien reçue",
+      "title": "Demande reçue",
+      "intro": "L’agence a bien reçu votre demande : {kind}.",
+      "next": "Elle vous contactera selon le moyen que vous avez indiqué. Vous pouvez suivre l’avancement dans votre espace organisateur.",
+      "action": "Suivre ma demande"
+    },
+    "supportRequestUpdated": {
+      "label": "Réponse de l’agence",
+      "preview": "L’agence a répondu à votre demande ({kind}).",
+      "reason": "Vous avez demandé de l’aide à l’agence sur {appName}.",
+      "subject": "Du nouveau sur votre demande d’accompagnement",
+      "title": "Réponse de l’agence",
+      "intro": "L’agence a laissé une note sur votre demande ({kind}) :",
+      "action": "Voir ma demande"
     }
   },
   "auth": {
@@ -921,7 +943,9 @@
   "organizerDashboard": {
     "welcome": "Bienvenue dans l'espace de {name}.",
     "settings": "Profil public et logo",
-    "publicPage": "Voir ma page publique"
+    "publicPage": "Voir ma page publique",
+    "supportTitle": "Besoin d’un coup de main ?",
+    "supportHint": "Communication, organisation, sponsoring : demandez à l’agence"
   },
   "organizerSettings": {
     "intro": "Ces informations apparaissent sur votre page organisateur et vos événements.",
@@ -940,7 +964,9 @@
       "organizers": "Organisateurs à vérifier",
       "moderation": "Événements à modérer",
       "claims": "Revendications à examiner",
-      "options": "Options payantes à traiter"
+      "options": "Options payantes à traiter",
+      "support": "Demandes d’accompagnement nouvelles",
+      "followUps": "Relances d’accompagnement à faire"
     },
     "status": {
       "pending": "En attente",
@@ -2133,7 +2159,9 @@
       "reportHint": "Inscriptions, réponses, présence ; Excel ou PDF",
       "sponsors": "Demandes de sponsoring",
       "sponsorsHint": "Messages des sponsors intéressés",
-      "sponsorsNew": "{count, plural, one {# nouvelle} other {# nouvelles}}"
+      "sponsorsNew": "{count, plural, one {# nouvelle} other {# nouvelles}}",
+      "support": "Besoin d’un coup de main ?",
+      "supportHint": "L’agence peut aider pour cet événement"
     }
   },
   "checkIn": {
@@ -2664,6 +2692,131 @@
         "replySubject": "Votre demande de sponsoring : {title}",
         "markAs": "Classer comme"
       }
+    }
+  },
+  "support": {
+    "kinds": {
+      "communication": "Communication",
+      "organization": "Organisation",
+      "sponsorship": "Recherche de sponsors"
+    },
+    "statuses": {
+      "new": "Nouvelle",
+      "contacted": "Contacté",
+      "proposal_sent": "Proposition envoyée",
+      "won": "Acceptée",
+      "lost": "Sans suite",
+      "closed": "Clôturée"
+    },
+    "cta": {
+      "title": "Besoin d’un coup de main ?",
+      "body": "L’équipe {agency} peut vous aider pour la communication, l’organisation ou la recherche de sponsors.",
+      "action": "Demander de l’aide"
+    },
+    "list": {
+      "title": "Accompagnement",
+      "intro": "Vos demandes à l’agence, leur avancement et ses réponses.",
+      "heading": "Mes demandes",
+      "empty": "Vous n’avez encore envoyé aucune demande.",
+      "sentOn": "Envoyée le {date}",
+      "reply": "Réponse de l’agence",
+      "replyOn": "le {date}",
+      "noReply": "L’agence vous contactera bientôt.",
+      "next": "Demandes plus anciennes",
+      "first": "Retour aux plus récentes"
+    },
+    "form": {
+      "title": "Demander de l’aide",
+      "intro": "Dites à l’agence ce dont vous avez besoin ; elle vous recontacte. Aucune donnée de vos inscrits n’est transmise.",
+      "back": "Accompagnement",
+      "kind": "Type d’aide",
+      "event": "Événement concerné (facultatif)",
+      "noEvent": "Aucun en particulier",
+      "message": "Votre message",
+      "messageHint": "Ce que vous attendez, vos délais, votre budget si vous en avez un.",
+      "contactMethod": "Contact préféré",
+      "byEmail": "E-mail",
+      "byPhone": "Téléphone",
+      "contactEmail": "Adresse e-mail",
+      "contactPhone": "Numéro de téléphone",
+      "preferredTime": "Moment préféré (facultatif)",
+      "preferredTimeHint": "Par exemple : en semaine, le matin.",
+      "submit": "Envoyer la demande",
+      "sending": "Envoi…",
+      "successTitle": "Demande envoyée",
+      "successBody": "L’agence a reçu votre demande et vous contactera. Un e-mail de confirmation vous a été envoyé.",
+      "toList": "Suivre mes demandes"
+    }
+  },
+  "adminSupport": {
+    "list": {
+      "title": "Accompagnement",
+      "intro": "Les demandes d’aide des organisateurs, de la première prise de contact à la clôture.",
+      "caption": "Demandes d’accompagnement",
+      "viewList": "Liste",
+      "viewBoard": "Tableau",
+      "view": "Affichage",
+      "byStatus": "Statut",
+      "byKind": "Type",
+      "byOwner": "Responsable",
+      "all": "Tous",
+      "unassigned": "Sans responsable",
+      "columns": {
+        "request": "Demande",
+        "kind": "Type",
+        "status": "Statut",
+        "owner": "Responsable",
+        "followUp": "Relance"
+      },
+      "followUpDue": "Relance due",
+      "empty": "Aucune demande pour ces filtres.",
+      "columnEmpty": "Aucune demande",
+      "more": "Les plus anciennes sont dans la liste.",
+      "next": "Page suivante",
+      "first": "Première page"
+    },
+    "detail": {
+      "title": "Demande d’accompagnement",
+      "back": "Toutes les demandes",
+      "sentOn": "Envoyée le {date}",
+      "message": "Message de l’organisateur",
+      "contact": "Contact préféré",
+      "preferredTime": "Moment préféré",
+      "organizer": "Organisateur",
+      "event": "Événement",
+      "noEvent": "Aucun événement précisé.",
+      "registered": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
+      "publicPage": "Page publique",
+      "handling": "Suivi",
+      "status": "Statut",
+      "statusFinal": "Demande clôturée : le statut ne change plus.",
+      "moveTo": "Passer à",
+      "move": "Changer le statut",
+      "owner": "Responsable",
+      "noOwner": "Sans responsable",
+      "assign": "Attribuer",
+      "internalNotes": "Notes internes",
+      "internalNotesHint": "Visibles par les administrateurs seulement.",
+      "publicNote": "Note pour l’organisateur",
+      "publicNoteHint": "L’organisateur la voit dans son espace et la reçoit par e-mail.",
+      "followUp": "Prochaine relance",
+      "followUpHint": "Rappelée dans le résumé quotidien à partir de cette date.",
+      "chooseDate": "Choisir une date",
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "history": "Historique",
+      "historyEmpty": "Rien pour l’instant.",
+      "timeline": {
+        "created": "Demande envoyée",
+        "status": "Statut : {status}",
+        "assigned": "Attribuée à {name}",
+        "unassigned": "Responsable retiré",
+        "internalNotes": "Notes internes modifiées",
+        "publicNote": "Note pour l’organisateur modifiée",
+        "followUp": "Relance modifiée",
+        "system": "Système"
+      },
+      "method": "Méthode et tarifs de l’agence"
     }
   }
 }

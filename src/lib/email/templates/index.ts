@@ -30,6 +30,7 @@ import { reportReadyTemplate } from "./report-ready";
 import { scanAgentInvitedTemplate } from "./scan-agent-invited";
 import { sponsorInquiryReceivedTemplate } from "./sponsor-inquiry-received";
 import { sponsorInquiryTemplate } from "./sponsor-inquiry";
+import { supportRequestReceivedTemplate, supportRequestUpdatedTemplate } from "./support-request";
 import { verificationCodeTemplate } from "./verification-code";
 
 export { absoluteUrl };
@@ -60,6 +61,8 @@ export const EMAIL_TEMPLATES = {
   "report-ready": reportReadyTemplate,
   "sponsor-inquiry": sponsorInquiryTemplate,
   "sponsor-inquiry-received": sponsorInquiryReceivedTemplate,
+  "support-request-received": supportRequestReceivedTemplate,
+  "support-request-updated": supportRequestUpdatedTemplate,
 } as const;
 
 export type EmailTemplateName = keyof typeof EMAIL_TEMPLATES;

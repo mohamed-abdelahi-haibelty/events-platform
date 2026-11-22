@@ -80,6 +80,10 @@ export const eventSchemas = {
   /** The sponsor contact form: opened, and sent (no event, sponsor or message). */
   sponsor_inquiry_opened: z.strictObject({}),
   sponsor_inquiry_submitted: z.strictObject({}),
+  /** An organizer asks the agency for help: the kind only (no organizer, event or text). */
+  support_request_created: z.strictObject({
+    kind: z.enum(["communication", "organization", "sponsorship"]),
+  }),
   /** On-site check-in by the organizer: no person, event or count. */
   checkin_manual: z.strictObject({}),
   walkin_registered: z.strictObject({}),

@@ -22,6 +22,8 @@ export default async function AdminDashboardPage() {
     moderation: t("queues.moderation"),
     claims: t("queues.claims"),
     options: t("queues.options"),
+    support: t("queues.support"),
+    followUps: t("queues.followUps"),
   };
   const waiting = queues.reduce((total, queue) => total + queue.count, 0);
 
