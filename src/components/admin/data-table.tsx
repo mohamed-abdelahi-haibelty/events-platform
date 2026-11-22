@@ -55,7 +55,8 @@ type DataTableProps<Row> = {
   };
 };
 
-function LinkPills({ label, links }: { label: string; links: readonly DataTableLink[] }) {
+/** A row of filter links; the current one is highlighted. */
+export function LinkPills({ label, links }: { label: string; links: readonly DataTableLink[] }) {
   return (
     <nav aria-label={label} className="-mx-1 overflow-x-auto px-1">
       <ul className="flex gap-2">

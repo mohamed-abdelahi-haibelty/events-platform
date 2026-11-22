@@ -11,6 +11,9 @@ export const supportStatusSchema = z.enum(SUPPORT_STATUSES);
 /** The event select's "none in particular" choice. */
 export const NO_EVENT = "none";
 
+/** The owner select's "nobody" choice. */
+export const NO_OWNER = "none";
+
 /** An empty value (or the "none" choice) means no event. */
 const optionalEvent = z
   .union([z.uuid(), z.literal(""), z.literal(NO_EVENT)])
@@ -68,7 +71,7 @@ export const supportAssignSchema = z.object({
   assigneeId: z
     .string()
     .optional()
-    .transform((value) => value || null)
+    .transform((value) => (value && value !== NO_OWNER ? value : null))
     .pipe(z.uuid().nullable()),
 });
 

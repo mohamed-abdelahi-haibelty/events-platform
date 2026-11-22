@@ -943,9 +943,7 @@
   "organizerDashboard": {
     "welcome": "Bienvenue dans l'espace de {name}.",
     "settings": "Profil public et logo",
-    "publicPage": "Voir ma page publique",
-    "supportTitle": "Besoin d’un coup de main ?",
-    "supportHint": "Communication, organisation, sponsoring : demandez à l’agence"
+    "publicPage": "Voir ma page publique"
   },
   "organizerSettings": {
     "intro": "Ces informations apparaissent sur votre page organisateur et vos événements.",
@@ -2782,13 +2780,11 @@
       "message": "Message de l’organisateur",
       "contact": "Contact préféré",
       "preferredTime": "Moment préféré",
-      "organizer": "Organisateur",
       "event": "Événement",
       "noEvent": "Aucun événement précisé.",
       "registered": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
       "publicPage": "Page publique",
       "handling": "Suivi",
-      "status": "Statut",
       "statusFinal": "Demande clôturée : le statut ne change plus.",
       "moveTo": "Passer à",
       "move": "Changer le statut",

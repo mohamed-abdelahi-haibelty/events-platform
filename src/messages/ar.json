@@ -943,9 +943,7 @@
   "organizerDashboard": {
     "welcome": "مرحبًا بك في مساحة {name}.",
     "settings": "الملف العام والشعار",
-    "publicPage": "عرض صفحتي العامة",
-    "supportTitle": "تحتاج إلى مساعدة؟",
-    "supportHint": "التواصل، التنظيم، الرعاية: اطلب من الوكالة"
+    "publicPage": "عرض صفحتي العامة"
   },
   "organizerSettings": {
     "intro": "تظهر هذه المعلومات في صفحة المنظّم وفي فعالياتك.",
@@ -2782,13 +2780,11 @@
       "message": "رسالة المنظم",
       "contact": "وسيلة التواصل المفضلة",
       "preferredTime": "الوقت المفضل",
-      "organizer": "المنظم",
       "event": "الفعالية",
       "noEvent": "لم تُحدد أي فعالية.",
       "registered": "{count, plural, =0 {لا مسجلين} one {مسجل واحد} two {مسجلان} few {# مسجلين} many {# مسجلًا} other {# مسجل}}",
       "publicPage": "الصفحة العامة",
       "handling": "المتابعة",
-      "status": "الحالة",
       "statusFinal": "طلب مغلق: لم تعد الحالة تتغير.",
       "moveTo": "النقل إلى",
       "move": "تغيير الحالة",
