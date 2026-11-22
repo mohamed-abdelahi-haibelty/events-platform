@@ -3,6 +3,7 @@ import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import {
   CalendarPlusIcon,
+  ContactIcon,
   LayoutGridIcon,
   ListTreeIcon,
   LifeBuoyIcon,
@@ -26,6 +27,7 @@ type SidebarLabels = {
   templates: string;
   support: string;
   taxonomy: string;
+  accounts: string;
 };
 
 // Only built sections are listed; later queues add their entry when they exist.
@@ -52,6 +54,7 @@ function AdminSidebar({
         { href: "/admin/options", label: labels.options, icon: <ReceiptIcon aria-hidden /> },
         { href: "/admin/templates", label: labels.templates, icon: <PaletteIcon aria-hidden /> },
         { href: "/admin/taxonomy", label: labels.taxonomy, icon: <ListTreeIcon aria-hidden /> },
+        { href: "/admin/accounts", label: labels.accounts, icon: <ContactIcon aria-hidden /> },
         { href: "/admin/support", label: labels.support, icon: <LifeBuoyIcon aria-hidden /> },
       ]}
       withoutCurrent={withoutCurrent}
@@ -77,6 +80,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
     templates: t("adminTemplates"),
     support: t("adminSupport"),
     taxonomy: t("adminTaxonomy"),
+    accounts: t("adminAccounts"),
   };
 
   return (
