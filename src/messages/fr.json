@@ -1019,8 +1019,6 @@
   },
   "admin": {
     "overview": {
-      "description": "Files d'attente de l'administration",
-      "allClear": "Rien à traiter pour le moment.",
       "waiting": "{count, plural, =0 {Aucun élément en attente} one {# élément en attente} other {# éléments en attente}}"
     },
     "queues": {
@@ -1196,6 +1194,84 @@
       "buttonChanged": "Bouton principal modifié",
       "claimed": "Revendiqué par l'organisateur",
       "other": "Action enregistrée"
+    },
+    "dashboard": {
+      "intro": "La santé de la plateforme : chiffres agrégés, files d'attente et fonctionnement. Aucune donnée personnelle.",
+      "periodLabel": "Période",
+      "periods": {
+        "days7": "7 jours",
+        "days30": "30 jours",
+        "days90": "90 jours",
+        "all": "Depuis le début"
+      },
+      "computedAt": "Calculé le {at} · mis à jour toutes les 5 minutes",
+      "none": "—",
+      "showData": "Voir les données",
+      "queues": "Files d'attente",
+      "overdue": "{count, plural, =0 {Aucune en retard} one {# en retard} other {# en retard}}",
+      "statuses": {
+        "draft": "Brouillons",
+        "submitted": "À modérer",
+        "published": "Publiés",
+        "rejected": "Renvoyés",
+        "cancelled": "Annulés",
+        "archived": "Dépubliés"
+      },
+      "headline": {
+        "title": "Chiffres clés",
+        "published": "Événements publiés",
+        "upcoming": "À venir",
+        "past": "Passés",
+        "publishedInPeriod": "Publiés sur la période",
+        "participants": "Participants",
+        "newAccounts": "Nouveaux comptes",
+        "organizersApproved": "Organisateurs vérifiés",
+        "organizersPending": "Organisateurs en attente",
+        "confirmed": "Inscriptions confirmées",
+        "cancelled": "Inscriptions annulées",
+        "checkIns": "Présences enregistrées",
+        "attendanceRate": "Taux de présence moyen",
+        "attendanceEvents": "{count, plural, =0 {Aucun événement terminé avec présences} one {Sur # événement terminé} other {Sur # événements terminés}}",
+        "attendanceDefinition": "Taux de présence moyen : moyenne, sur les événements terminés de la période qui ont enregistré des présences, du rapport présents ÷ inscrits confirmés de chaque événement. Participants : comptes au profil complété.",
+        "byStatus": "Événements par statut"
+      },
+      "trends": {
+        "title": "Tendances",
+        "registrations": "Inscriptions par jour",
+        "accounts": "Nouveaux comptes par jour",
+        "published": "Événements publiés par semaine",
+        "registrationsChart": "Inscriptions par jour du {from} au {to}",
+        "accountsChart": "Nouveaux comptes par jour du {from} au {to}",
+        "publishedChart": "Événements publiés par semaine du {from} au {to}",
+        "day": "Jour",
+        "week": "Semaine du",
+        "count": "Nombre"
+      },
+      "breakdowns": {
+        "title": "Répartition des événements publiés",
+        "city": "Par ville",
+        "domain": "Par domaine",
+        "type": "Par type",
+        "topEvents": "Événements les plus demandés ({period})",
+        "online": "En ligne ou sans ville",
+        "unset": "Non renseigné",
+        "other": "Autres",
+        "empty": "Aucun événement publié.",
+        "noRegistrations": "Aucune inscription sur la période."
+      },
+      "operations": {
+        "title": "Fonctionnement",
+        "emailSentToday": "E-mails envoyés aujourd'hui",
+        "emailQueued": "E-mails en file d'attente",
+        "oldestQueued": "Plus ancien en attente",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "lastCron": "Dernière tâche quotidienne",
+        "cronSummary": "{at} · {steps, number} étapes, {failed, plural, =0 {aucun échec} one {# échec} other {# échecs}}",
+        "cronNever": "Pas encore exécutée",
+        "cronFailed": "Étapes en échec : {steps}",
+        "optionsActive": "Options payantes actives",
+        "duplicateScans": "Scans en double ({period})"
+      }
     }
   },
   "organizerEvents": {

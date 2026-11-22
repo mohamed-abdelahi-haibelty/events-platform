@@ -37,3 +37,8 @@ export function organizersListTag() {
 export function reportTag(eventId: string) {
   return `report:${eventId}`;
 }
+
+/** The administrator overview's aggregates (no per-user data). Expired every five minutes. */
+export function adminStatsTag() {
+  return "admin:stats";
+}

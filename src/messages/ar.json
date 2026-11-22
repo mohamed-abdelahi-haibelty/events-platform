@@ -1019,8 +1019,6 @@
   },
   "admin": {
     "overview": {
-      "description": "قوائم انتظار الإدارة",
-      "allClear": "لا شيء بانتظار المعالجة حاليًا.",
       "waiting": "{count, plural, =0 {لا عناصر بالانتظار} one {عنصر واحد بالانتظار} two {عنصران بالانتظار} few {# عناصر بالانتظار} many {# عنصرًا بالانتظار} other {# عنصر بالانتظار}}"
     },
     "queues": {
@@ -1196,6 +1194,84 @@
       "buttonChanged": "تغيير الزر الرئيسي",
       "claimed": "طالب به المنظّم",
       "other": "إجراء مسجل"
+    },
+    "dashboard": {
+      "intro": "صحة المنصة: أرقام إجمالية وقوائم الانتظار وسير العمل. بدون أي بيانات شخصية.",
+      "periodLabel": "الفترة",
+      "periods": {
+        "days7": "7 أيام",
+        "days30": "30 يومًا",
+        "days90": "90 يومًا",
+        "all": "منذ البداية"
+      },
+      "computedAt": "حُسبت في {at} · تُحدَّث كل 5 دقائق",
+      "none": "—",
+      "showData": "عرض البيانات",
+      "queues": "قوائم الانتظار",
+      "overdue": "{count, plural, =0 {لا شيء متأخر} one {# متأخر} other {# متأخرة}}",
+      "statuses": {
+        "draft": "مسودات",
+        "submitted": "بانتظار المراجعة",
+        "published": "منشورة",
+        "rejected": "مُعادة",
+        "cancelled": "ملغاة",
+        "archived": "غير منشورة"
+      },
+      "headline": {
+        "title": "الأرقام الرئيسية",
+        "published": "الفعاليات المنشورة",
+        "upcoming": "القادمة",
+        "past": "المنتهية",
+        "publishedInPeriod": "المنشورة خلال الفترة",
+        "participants": "المشاركون",
+        "newAccounts": "حسابات جديدة",
+        "organizersApproved": "منظمون موثَّقون",
+        "organizersPending": "منظمون قيد الانتظار",
+        "confirmed": "تسجيلات مؤكدة",
+        "cancelled": "تسجيلات ملغاة",
+        "checkIns": "حضور مسجَّل",
+        "attendanceRate": "متوسط نسبة الحضور",
+        "attendanceEvents": "{count, plural, =0 {لا توجد فعالية منتهية سُجّل فيها حضور} one {على # فعالية منتهية} other {على # فعاليات منتهية}}",
+        "attendanceDefinition": "متوسط نسبة الحضور: متوسط نسبة الحاضرين ÷ المسجلين المؤكدين لكل فعالية، على الفعاليات المنتهية خلال الفترة التي سُجّل فيها حضور. المشاركون: الحسابات ذات الملف المكتمل.",
+        "byStatus": "الفعاليات حسب الحالة"
+      },
+      "trends": {
+        "title": "الاتجاهات",
+        "registrations": "التسجيلات يوميًا",
+        "accounts": "الحسابات الجديدة يوميًا",
+        "published": "الفعاليات المنشورة أسبوعيًا",
+        "registrationsChart": "التسجيلات يوميًا من {from} إلى {to}",
+        "accountsChart": "الحسابات الجديدة يوميًا من {from} إلى {to}",
+        "publishedChart": "الفعاليات المنشورة أسبوعيًا من {from} إلى {to}",
+        "day": "اليوم",
+        "week": "أسبوع",
+        "count": "العدد"
+      },
+      "breakdowns": {
+        "title": "توزيع الفعاليات المنشورة",
+        "city": "حسب المدينة",
+        "domain": "حسب المجال",
+        "type": "حسب النوع",
+        "topEvents": "الفعاليات الأكثر طلبًا ({period})",
+        "online": "عبر الإنترنت أو بدون مدينة",
+        "unset": "غير محدد",
+        "other": "أخرى",
+        "empty": "لا توجد فعالية منشورة.",
+        "noRegistrations": "لا توجد تسجيلات خلال الفترة."
+      },
+      "operations": {
+        "title": "سير العمل",
+        "emailSentToday": "الرسائل المرسلة اليوم",
+        "emailQueued": "الرسائل في الانتظار",
+        "oldestQueued": "أقدم رسالة في الانتظار",
+        "minutes": "{count, plural, one {# دقيقة} other {# دقائق}}",
+        "lastCron": "آخر مهمة يومية",
+        "cronSummary": "{at} · {steps, number} خطوات، {failed, plural, =0 {بدون إخفاق} one {# إخفاق} other {# إخفاقات}}",
+        "cronNever": "لم تُنفَّذ بعد",
+        "cronFailed": "الخطوات المتعثرة: {steps}",
+        "optionsActive": "الخيارات المدفوعة النشطة",
+        "duplicateScans": "المسح المكرر ({period})"
+      }
     }
   },
   "organizerEvents": {

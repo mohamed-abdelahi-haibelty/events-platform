@@ -11,6 +11,7 @@ import { purgeEmail } from "../email/maintenance";
 import { serverEnv } from "../env";
 import { queueEventCancelledEmails } from "../email/event-cancelled";
 import { drainOutbox } from "../email/outbox";
+import { reportError } from "../errors/report";
 import { runCronSteps, type CronStep } from "./run-steps";
 
 /**
@@ -160,6 +161,19 @@ export const DAILY_STEPS: CronStep[] = [
   },
 ];
 
-export function runDailyCron(now: Date = new Date()) {
-  return runCronSteps("daily", DAILY_STEPS, now);
+/** Runs the steps, then records the run's summary for the administrator overview. */
+export async function runDailyCron(now: Date = new Date()) {
+  const started = new Date();
+  const result = await runCronSteps("daily", DAILY_STEPS, now);
+  try {
+    const [{ db }, { recordCronRun, summarizeCronRun }] = await Promise.all([
+      import("@/db"),
+      import("./last-run"),
+    ]);
+    await recordCronRun(db, summarizeCronRun(result.steps, started, new Date()));
+  } catch (error) {
+    // The run itself is done; only its overview line is missing.
+    reportError(error, { boundary: "route", route: "/api/cron/daily" });
+  }
+  return result;
 }

@@ -1,17 +1,18 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import { auditLog } from "@/db/schema/audit";
 import { user } from "@/db/schema/auth";
-import { events, eventTranslations } from "@/db/schema/events";
+import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { supportRequests } from "@/db/schema/support-requests";
 import { requireAdmin } from "@/lib/authz";
-import { ADMIN, LOCALES, SUPPORT, type Locale } from "@/lib/config";
+import { ADMIN, SUPPORT, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import type { KeysetCursor } from "@/lib/keyset-cursor";
+import { listEventTitles } from "@/features/events/event-titles";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 
 import { SUPPORT_STATUSES, type SupportKind, type SupportStatus } from "./lib/status";
@@ -39,35 +40,8 @@ function pageOf<Row extends { id: string; cursorAt: string }>(rows: Row[], size:
   };
 }
 
-/** Event titles in `locale`, else the event's language, else any (one bounded query). */
-async function titlesOf(eventIds: readonly string[], locale: Locale) {
-  const ids = [...new Set(eventIds)];
-  if (ids.length === 0) return new Map<string, string>();
-  const { db } = await import("@/db");
-  const rows = await db
-    .select({
-      eventId: eventTranslations.eventId,
-      locale: eventTranslations.locale,
-      title: eventTranslations.title,
-      contentLocale: events.contentLocale,
-    })
-    .from(eventTranslations)
-    .innerJoin(events, eq(events.id, eventTranslations.eventId))
-    .where(inArray(eventTranslations.eventId, ids))
-    .limit(ids.length * LOCALES.length);
-  const rank = (row: (typeof rows)[number]) =>
-    row.locale === locale ? 0 : row.locale === row.contentLocale ? 1 : 2;
-  const titles = new Map<string, { title: string; rank: number }>();
-  for (const row of rows) {
-    const current = titles.get(row.eventId);
-    if (!current || rank(row) < current.rank)
-      titles.set(row.eventId, { title: row.title, rank: rank(row) });
-  }
-  return new Map([...titles].map(([id, entry]) => [id, entry.title]));
-}
-
 async function withTitles<Row extends { eventId: string | null }>(rows: Row[], locale: Locale) {
-  const titles = await titlesOf(
+  const titles = await listEventTitles(
     rows.flatMap((row) => (row.eventId ? [row.eventId] : [])),
     locale,
   );
@@ -291,7 +265,9 @@ export async function getSupportRequestForAdmin(requestId: string, locale: Local
         .where(eq(events.id, eventId))
         .limit(1)
     : [];
-  const titles = eventRow ? await titlesOf([eventRow.id], locale) : new Map<string, string>();
+  const titles = eventRow
+    ? await listEventTitles([eventRow.id], locale)
+    : new Map<string, string>();
   const event = eventRow ? { ...eventRow, title: titles.get(eventRow.id) ?? "" } : null;
   const history = await db
     .select({
