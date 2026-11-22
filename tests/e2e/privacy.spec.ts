@@ -12,6 +12,8 @@ import {
 
 // These journeys write fixtures straight into the local test database.
 test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
+// Its own client address: the code requests stay out of the suite's shared per-IP budget.
+test.use({ extraHTTPHeaders: { "x-forwarded-for": "198.51.100.41" } });
 
 /** Asks for a code; retried, since a tap before hydration does not submit the form yet. */
 async function requestCode(page: Page, button: Locator) {
