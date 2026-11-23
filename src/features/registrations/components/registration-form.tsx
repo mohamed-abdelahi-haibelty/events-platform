@@ -75,6 +75,7 @@ export function RegistrationForm({
   details,
   acceptLabel,
   success,
+  afterRegistration,
   back,
   labels,
 }: {
@@ -92,6 +93,7 @@ export function RegistrationForm({
   details: ReactNode;
   acceptLabel: ReactNode;
   success: ReactNode;
+  afterRegistration?: ReactNode;
   back: ReactNode;
   labels: RegistrationFormLabels;
 }) {
@@ -171,6 +173,7 @@ export function RegistrationForm({
     return (
       <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-gutter outline-none">
         <RegisteredCardContext value={outcome.cardToken}>{success}</RegisteredCardContext>
+        {outcome.cardToken ? afterRegistration : null}
         {outcome.emailDelayed ? (
           <p role="status" className="rounded-md bg-card p-4 text-small font-medium">
             {labels.emailDelayed}
