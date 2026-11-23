@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  CheckIcon,
-  SquareArrowUpIcon,
-  SquarePlusIcon,
-} from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ShareIcon, SquarePlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -32,7 +26,7 @@ export type GuideLabels = {
 export function IosGuide({ labels, tablet }: { labels: GuideLabels; tablet: boolean }) {
   const Toolbar = (
     <div className="flex h-9 items-center justify-end rounded-md bg-card px-3 text-primary">
-      <SquareArrowUpIcon aria-hidden className="size-5" />
+      <ShareIcon aria-hidden className="size-5" />
     </div>
   );
   const share = tablet ? labels.iosShareTablet : labels.iosSharePhone;

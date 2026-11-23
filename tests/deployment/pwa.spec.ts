@@ -10,7 +10,14 @@ test("the deployed worker script is served fresh, with its own policy", async ({
   expect(response.headers()["content-security-policy"]).toContain("default-src 'none'");
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.status()).toBe(200);
-  expect(await manifest.json()).toMatchObject({ display: "standalone", start_url: "/?source=pwa" });
+  expect(await manifest.json()).toMatchObject({
+    display: "standalone",
+    start_url: "/launch?source=pwa",
+  });
+  const launch = await request.get("/fr/launch?source=pwa", { maxRedirects: 0 });
+  expect(launch.status()).toBe(307);
+  expect(launch.headers().location).toMatch(/\/fr\/evenements$/);
+  expect(launch.headers()["cache-control"]).toContain("no-store");
 });
 
 test.describe("installed app on the deployment", () => {

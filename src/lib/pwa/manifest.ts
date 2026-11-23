@@ -33,7 +33,7 @@ export type ManifestText = {
 /**
  * The Web App Manifest. Browsers read one manifest per site, so its text is in the
  * default locale; the installed app still opens in the visitor's language, because the
- * start URL is the unprefixed root that the locale negotiation redirects.
+ * start URL uses locale negotiation before routing by session.
  */
 export function buildManifest(text: ManifestText): MetadataRoute.Manifest {
   const shortcut = (path: string) => `${path}?source=${PWA.shortcutSource}`;

@@ -98,6 +98,7 @@ describe("registerAction", () => {
       data: {
         registrationId: expect.any(String),
         created: true,
+        firstRegistration: true,
         cardToken: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/),
         emailDelayed: false,
       },
@@ -113,6 +114,7 @@ describe("registerAction", () => {
       data: {
         registrationId: result.ok && result.data.registrationId,
         created: false,
+        firstRegistration: false,
         cardToken: result.ok && result.data.cardToken,
         emailDelayed: false,
       },

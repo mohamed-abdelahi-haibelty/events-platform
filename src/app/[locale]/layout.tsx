@@ -64,7 +64,10 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             {children}
             <LazyToaster containerAriaLabel={tNavigation("notifications")} />
             <LazyAnalytics />
-            <InstallRuntime celebration={tInstall("celebration")} />
+            <InstallRuntime
+              celebration={tInstall("celebration")}
+              offlineTip={tInstall("offlineTip")}
+            />
             <PwaRuntime
               labels={{
                 updateReady: tPwa("update.ready"),

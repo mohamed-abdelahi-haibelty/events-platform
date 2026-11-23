@@ -77,7 +77,9 @@ rendering is still planned.
 - Installable app: manifest, icons, a Serwist-runtime service worker bundled after the
   build, network-first public pages (never a response for a session, marked by the
   proxy), network-only signed-in pages and API, a precached offline page, a user-chosen
-  update, and offline hooks cleared on sign-out. See [installable app](pwa.md).
+  update, and offline hooks cleared on sign-out. The localized install guide and
+  automatic offers use browser-local preferences. The standalone entry verifies
+  the session and redirects with private response headers. See [installable app](pwa.md).
 
 - Public SEO: shared metadata, escaped JSON-LD, city/domain/type/month landings,
   cached bounded sitemap reads, indexing headers and brand icons. Landing data is

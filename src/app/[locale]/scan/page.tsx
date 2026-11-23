@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { PageHeader } from "@/components/page-header";
+import { InstallBanner } from "@/features/install/components/install-banner";
 import { listScanEvents } from "@/features/scan/queries";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { getPathname } from "@/lib/i18n/navigation";
@@ -19,6 +20,7 @@ export default async function ScanPage() {
   const t = await getTranslations("navigation");
   const scan = await getTranslations("scanner");
   const actions = await getTranslations("actions");
+  const install = await getTranslations("install");
   const events = await listScanEvents(locale);
   return (
     <div className="flex flex-col gap-4">
@@ -30,6 +32,14 @@ export default async function ScanPage() {
         <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
       </a>
       <PageHeader title={t("scan")} />
+      {events.length > 0 ? (
+        <InstallBanner
+          trigger="scanner"
+          description={install("scanner")}
+          install={install("action")}
+          dismiss={install("dismiss")}
+        />
+      ) : null}
       {events.length === 0 ? (
         <EmptyState message={scan("noEvents")} />
       ) : (

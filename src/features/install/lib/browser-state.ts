@@ -52,12 +52,16 @@ export function markOfferDismissed() {
   write("localStorage", "dismissed", String(Date.now()));
 }
 
-export function hasRegisteredOnDevice() {
-  return read("localStorage", "registered") !== null;
+export function markStandaloneLaunch() {
+  if (read("sessionStorage", "standalone-launch")) return false;
+  write("sessionStorage", "standalone-launch", "1");
+  return true;
 }
 
-export function markRegisteredOnDevice() {
-  write("localStorage", "registered", "1");
+export function markOfflineTipShown() {
+  if (read("localStorage", "offline-tip")) return false;
+  write("localStorage", "offline-tip", "1");
+  return true;
 }
 
 export function markInstalled() {

@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { CheckInView } from "@/features/checkin/components/check-in-view";
 import { getCheckInScreen, normalizeCheckInQuery } from "@/features/checkin/queries";
 import { AutomaticPushOffer } from "@/features/notifications/components/automatic-push-offer";
+import { InstallBanner } from "@/features/install/components/install-banner";
 import { Scanner } from "@/features/scan/components/scanner";
 import { scannerMessages } from "@/features/scan/components/scan-messages";
 import { getScanScreen } from "@/features/scan/queries";
@@ -47,6 +48,7 @@ export default async function ScanEventPage({
   const messages = await loadMessages(locale);
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
   const day = days.findIndex((entry) => entry.id === selectedDay.id) + 1;
+  const install = await getTranslations("install");
   const paramsFor = { eventId };
   const accountId = "accountId" in screen ? screen.accountId : screen.userId;
   const modeNavigation = (
@@ -120,6 +122,14 @@ export default async function ScanEventPage({
           initialCounts={counts}
           navigation={modeNavigation}
           startInManual={!!manual}
+          beforeScan={
+            <InstallBanner
+              trigger="scanner"
+              description={install("scanner")}
+              install={install("action")}
+              dismiss={install("dismiss")}
+            />
+          }
           manualContent={manual ? <CheckInView embedded screen={manual} locale={locale} /> : null}
         />
       </NextIntlClientProvider>

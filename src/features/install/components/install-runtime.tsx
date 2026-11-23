@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import { captureInstallPrompt } from "@/lib/pwa/install-prompt";
 import { isStandalone } from "@/lib/pwa/platform";
 import { recordInstallEvent } from "../lib/analytics";
-import { countInstallVisit, markInstalled } from "../lib/browser-state";
+import {
+  countInstallVisit,
+  markInstalled,
+  markOfflineTipShown,
+  markStandaloneLaunch,
+} from "../lib/browser-state";
 
-export function InstallRuntime({ celebration }: { celebration: string }) {
-  const launched = useRef(false);
+export function InstallRuntime({
+  celebration,
+  offlineTip,
+}: {
+  celebration: string;
+  offlineTip: string;
+}) {
   useEffect(() => {
     const stop = captureInstallPrompt();
     countInstallVisit();
@@ -20,15 +30,15 @@ export function InstallRuntime({ celebration }: { celebration: string }) {
     }
 
     window.addEventListener("appinstalled", installed);
-    if (!launched.current && isStandalone()) {
-      launched.current = true;
+    if (isStandalone() && markStandaloneLaunch()) {
       markInstalled();
       recordInstallEvent("app_launched_standalone", {});
+      if (markOfflineTipShown()) void import("sonner").then(({ toast }) => toast.info(offlineTip));
     }
     return () => {
       stop();
       window.removeEventListener("appinstalled", installed);
     };
-  }, [celebration]);
+  }, [celebration, offlineTip]);
   return null;
 }

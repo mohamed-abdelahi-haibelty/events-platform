@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/page-header";
+import { InstallBanner } from "@/features/install/components/install-banner";
 import { Calendar } from "@/features/events/components/calendar";
 
 export async function generateMetadata({
@@ -57,8 +58,15 @@ export const instant = false;
  */
 export default async function EventsPage({ searchParams }: PageProps<"/[locale]/events">) {
   const t = await getTranslations("calendar");
+  const install = await getTranslations("install");
   return (
     <div className="flex flex-col gap-4">
+      <InstallBanner
+        trigger="calendar"
+        description={install("calendar")}
+        install={install("action")}
+        dismiss={install("dismiss")}
+      />
       <PageHeader title={t("title")} />
       <Calendar searchParams={searchParams} />
     </div>

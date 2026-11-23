@@ -7,7 +7,7 @@ import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
 import { authenticate, readSignInCode } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 import { chooseDate, chooseOption } from "./helpers/fields";
-import { closePushOffer } from "./helpers/push";
+import { closeRegistrationOffers } from "./helpers/push";
 import {
   ageRegistrations,
   completeProfile,
@@ -80,7 +80,7 @@ test("a new visitor signs up, completes the profile, answers and is registered",
   await acceptPolicy(page).click();
   await expect(register).toBeEnabled();
   await register.click();
-  await closePushOffer(page);
+  await closeRegistrationOffers(page);
 
   await expect(page.getByRole("heading", { name: "C’est fait !" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Voir ma carte" })).toBeVisible();
@@ -131,7 +131,7 @@ test("a returning participant registers for an event without questions in one ta
   // One checkbox, one tap.
   await acceptPolicy(page).click();
   await page.getByRole("button", { name: "S’inscrire" }).click();
-  await closePushOffer(page);
+  await closeRegistrationOffers(page);
   await expect(page.getByRole("heading", { name: "C’est fait !" })).toBeVisible();
   expect(await readRegistrations(email, event.id)).toHaveLength(1);
 });
@@ -149,7 +149,7 @@ test("the last place: two people submit together, one is in, the other is told i
     await expect(page.getByRole("button", { name: "S’inscrire" })).toBeEnabled();
   }
   await Promise.all(pages.map((page) => page.getByRole("button", { name: "S’inscrire" }).click()));
-  await Promise.all(pages.map((page) => closePushOffer(page)));
+  await Promise.all(pages.map((page) => closeRegistrationOffers(page)));
   const outcome = (page: Page) =>
     page
       .getByRole("heading", { name: "C’est fait !" })
@@ -200,7 +200,7 @@ test("the whole flow in Arabic at 360 px", async ({ page }, testInfo) => {
   await chooseOption(page, page.getByLabel(/^الشعبة/), "القانون");
   await acceptPolicy(page).click();
   await page.getByRole("button", { name: "سجّل" }).click();
-  await closePushOffer(page);
+  await closeRegistrationOffers(page);
   await expect(page.getByRole("heading", { name: "تمّ!" })).toBeVisible();
   await expectNoAccessibilityViolations(page);
   if (testInfo.project.name === "mobile-chromium")

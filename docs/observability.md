@@ -99,6 +99,11 @@ The closed contract in `src/lib/analytics/events.ts` currently permits:
 `AnalyticsRuntime` records one page view per committed pathname/locale change. Query
 strings, hashes, slugs, titles, referrers and campaign parameters never leave the app.
 Vitals use `useReportWebVitals`, sampled once per document at 10%. Performance entries,
+The install funnel records `install_offer_shown` with the declared variant and
+trigger, plus `install_offer_accepted`, `install_offer_dismissed`, `app_installed`
+and `app_launched_standalone` without properties. During deferred startup, a
+bounded in-memory queue holds these milestones for the enabled transport.
+
 DOM elements and their text are never forwarded. Preview and production events carry
 an environment and commit release. Local development/test initialise neither SDK.
 

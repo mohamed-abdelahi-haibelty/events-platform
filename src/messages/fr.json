@@ -1886,10 +1886,6 @@
         }
       }
     },
-    "install": {
-      "text": "Installez l’application pour retrouver toutes vos cartes, même sans réseau.",
-      "action": "Installer"
-    },
     "loading": {
       "title": "Préparation de votre carte…",
       "text": "Elle restera disponible sans connexion."
@@ -3577,6 +3573,6 @@
     "storeAnswer": "Installez l’application depuis votre navigateur. Aucun téléchargement en boutique n’est nécessaire.",
     "removeQuestion": "Comment la supprimer ?",
     "removeAnswer": "Sur téléphone ou tablette, appuyez longuement sur l’icône et choisissez Supprimer. Sur ordinateur, utilisez l’option de désinstallation ou retirez l’app du dossier Applications sur Mac.",
-    "appAlreadyInstalled": "L’application est déjà ouverte en mode autonome."
+    "appAlreadyInstalled": "L’application est installée sur cet appareil."
   }
 }

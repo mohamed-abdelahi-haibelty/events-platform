@@ -283,7 +283,7 @@ async function RegistrationInstallOffer() {
   return (
     <InstallOffer
       labels={{ ...(await getInstallLabels()), description: t("registration") }}
-      href={getPathname({ locale, href: "/events" })}
+      href={getPathname({ locale, href: "/install" })}
     />
   );
 }

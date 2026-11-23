@@ -558,6 +558,17 @@ describe("cancelling", () => {
     expect(await countOf(event.id)).toBe(1);
   });
 
+  test("only one concurrent registration earns the first-registration offer", async () => {
+    const person = await participant();
+    const left = await openEvent();
+    const right = await openEvent();
+    const results = await Promise.all([
+      register(person.id, left.id),
+      register(person.id, right.id),
+    ]);
+    expect(results.map((result) => result.firstRegistration).sort()).toEqual([false, true]);
+  });
+
   test("registering again after cancelling creates a new registration with new tokens", async () => {
     const event = await openEvent();
     const person = await participant();
@@ -565,7 +576,9 @@ describe("cancelling", () => {
     await cancel(person.id, first.registrationId);
     const second = await register(person.id, event.id);
 
+    expect(first.firstRegistration).toBe(true);
     expect(second).toEqual({
+      firstRegistration: false,
       registrationId: expect.any(String),
       created: true,
       cardToken: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/),

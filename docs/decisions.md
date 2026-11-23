@@ -97,9 +97,7 @@
   rather than overlapping the image (negative margins do not work in Outlook).
 - The ink-saving choice is a device preference in `localStorage`, applied through
   `data-print-eco` on `<html>` so the browser's own print command honours it too.
-- The card-by-link install tile appears only when the browser has offered installation
-  (captured prompt); the guided install for other browsers is the install-experience
-  work. The cancel link on the card page comes with the cancellation screen.
+- The cancel link on the card page comes with the cancellation screen.
 - Dependency audit: GHSA-fc5q-39xc-vjpf (picomatch ReDoS, high) has no fixed release;
   picomatch only matches our own glob patterns in tooling. Owner-approved ignore in
   `pnpm-workspace.yaml` (`auditConfig.ignoreGhsas`), to remove once picomatch 4.0.8 ships.
@@ -1139,3 +1137,15 @@ The registration and walk-in counter updates hold the event lock when they detec
 matching owner notice. The flags outlive the 30-day in-app list, so cancelling and
 refilling a place or changing the event's capacity cannot repeat a threshold.
 Operational pushes share the participant outbox, limits and daily job.
+
+## Install offers and standalone launch
+
+Use the indexed registration history to establish the first successful registration.
+Concurrent submissions for one participant share a transaction-scoped lock, so one
+registration earns the offer. The calendar and pre-scan banners use device-local
+history. The public install guide and header menu remain available on demand.
+
+The manifest keeps its ID and shortcuts. Its start URL uses a locale-negotiated,
+private redirect so an installed app opens My events for a verified session and the
+calendar for everyone else. The worker treats the launch address as private. The
+card-by-link install tile was superseded by the guided install experience.

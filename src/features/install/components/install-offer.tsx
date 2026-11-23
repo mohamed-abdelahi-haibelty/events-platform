@@ -1,19 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { InstallVariant } from "@/lib/pwa/install-events";
 import { onInstallPromptAvailable } from "@/lib/pwa/install-prompt";
 import { getPlatform, isStandalone } from "@/lib/pwa/platform";
 import { recordInstallEvent } from "../lib/analytics";
-import {
-  hasRegisteredOnDevice,
-  markOfferDismissed,
-  markOfferShown,
-  markRegisteredOnDevice,
-  readOfferHistory,
-} from "../lib/browser-state";
+import { markOfferDismissed, markOfferShown, readOfferHistory } from "../lib/browser-state";
 import { installDevice } from "../lib/device";
 import { shouldOffer } from "../lib/prompt-state";
 import type { GuideLabels } from "./install-guide";
@@ -36,12 +30,8 @@ export function InstallOffer({
   href: string;
 }) {
   const [variant, setVariant] = useState<InstallVariant | null>(null);
-  const earned = useRef<boolean | null>(null);
 
   useEffect(() => {
-    earned.current ??= !hasRegisteredOnDevice();
-    if (!earned.current) return;
-    markRegisteredOnDevice();
     const platform = getPlatform();
 
     function offer(nativeAvailable: boolean) {
@@ -80,24 +70,28 @@ export function InstallOffer({
 
   if (variant === "ios_guide" || variant === "open_in_browser_guide") {
     return (
-      <GuideSheet
-        variant={variant}
-        device={installDevice()}
-        labels={labels}
-        href={href}
-        onClose={dismiss}
-      />
+      <div data-install-sheet>
+        <GuideSheet
+          variant={variant}
+          device={installDevice()}
+          labels={labels}
+          href={href}
+          onClose={dismiss}
+        />
+      </div>
     );
   }
   if (variant !== "native_prompt") return null;
   return (
-    <NativeInstallSheet
-      labels={labels}
-      onOutcome={(outcome) => {
-        if (outcome === "dismissed") dismiss();
-        else setVariant(null);
-        if (outcome === "accepted") recordInstallEvent("install_offer_accepted", {});
-      }}
-    />
+    <div data-install-sheet>
+      <NativeInstallSheet
+        labels={labels}
+        onOutcome={(outcome) => {
+          if (outcome === "dismissed") dismiss();
+          else setVariant(null);
+          if (outcome === "accepted") recordInstallEvent("install_offer_accepted", {});
+        }}
+      />
+    </div>
   );
 }
