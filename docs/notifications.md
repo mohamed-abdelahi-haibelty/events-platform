@@ -79,7 +79,9 @@ required for delivery.
 - `Notification.requestPermission()` is only called from the sheet's "Turn on" button
   (`src/lib/pwa/push-client.ts`).
 - An iPhone or iPad tab (feature detection: `navigator.standalone === false` and no
-  `PushManager`) gets the "add to home screen first" steps instead.
+  `PushManager`) gets the "add to home screen first" steps when requesting
+  notifications. After registration, the installation experience handles these steps
+  under its own dismissal rules.
 - Push is only offered where a service worker is active.
 - Signing out unsubscribes this browser and revokes its row.
 

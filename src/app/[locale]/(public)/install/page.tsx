@@ -16,6 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function InstallPage() {
   const locale = await getLocale();
   const t = await getTranslations("install");
+  const faq = [
+    [t("storageQuestion"), t("storageAnswer")],
+    [t("storeQuestion"), t("storeAnswer")],
+    [t("removeQuestion"), t("removeAnswer")],
+  ];
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-5">
       <header className="flex items-center gap-4 rounded-lg bg-brand-lime p-5 text-foreground">
@@ -42,10 +47,10 @@ export default async function InstallPage() {
       <section className="grid gap-3 rounded-lg bg-card p-4">
         <h2 className="font-display text-h2">{t("faq")}</h2>
         <dl className="grid gap-3">
-          {(["storage", "store", "remove"] as const).map((topic) => (
-            <div key={topic}>
-              <dt className="font-semibold">{t(`${topic}Question`)}</dt>
-              <dd className="mt-1 text-sm text-muted-foreground">{t(`${topic}Answer`)}</dd>
+          {faq.map(([question, answer]) => (
+            <div key={question}>
+              <dt className="font-semibold">{question}</dt>
+              <dd className="mt-1 text-sm text-muted-foreground">{answer}</dd>
             </div>
           ))}
         </dl>

@@ -12,11 +12,12 @@ function read(scope: StorageScope, key: string) {
 }
 
 function write(scope: StorageScope, key: string, value: string) {
-  pageMemory.set(key, value);
   try {
     window[scope].setItem(namespace + key, value);
+    pageMemory.delete(key);
   } catch {
     // Storage denial leaves this document's guard in place.
+    pageMemory.set(key, value);
   }
 }
 
