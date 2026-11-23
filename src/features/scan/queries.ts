@@ -77,5 +77,6 @@ export async function getScanScreen(eventId: string, dayId: string | null, local
     todayDayId: todayDay?.id,
     counts,
     accountId: access.value.userId,
+    scanAgent: access.value.scanAgent,
   };
 }

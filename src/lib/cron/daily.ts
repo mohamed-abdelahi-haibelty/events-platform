@@ -103,6 +103,26 @@ export const DAILY_STEPS: CronStep[] = [
       return enqueueDayNotifications(db, { now });
     },
   },
+  {
+    name: "registration-digests",
+    run: async (now) => {
+      const [{ db }, { enqueueRegistrationDigests }] = await Promise.all([
+        import("@/db"),
+        import("@/features/notifications/registration-digest"),
+      ]);
+      return enqueueRegistrationDigests(db, now);
+    },
+  },
+  {
+    name: "scanner-mornings",
+    run: async (now) => {
+      const [{ db }, { enqueueScannerMornings }] = await Promise.all([
+        import("@/db"),
+        import("@/features/notifications/scanner-morning"),
+      ]);
+      return enqueueScannerMornings(db, now);
+    },
+  },
   // The day after an event ends, its organizer hears the report is ready (same run's drain).
   {
     name: "report-ready",

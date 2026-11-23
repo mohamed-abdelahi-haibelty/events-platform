@@ -129,6 +129,16 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     await page.getByRole("button", { name: t.invite }).click();
     const grant = page.getByRole("listitem").filter({ hasText: email });
     await expect(grant).toContainText(t.active);
+    const settings = messages.notifications.settings;
+    await agent.goto(locale === "fr" ? "/fr/profil/notifications" : "/ar/profile/notifications");
+    const invitations = agent.getByRole("switch", { name: new RegExp(settings.scanInvite) });
+    await expect(agent.getByRole("switch")).toHaveCount(6);
+    await expect(invitations).toBeChecked();
+    await fitsPhone(agent);
+    await capture(agent, "notification-settings");
+    await invitations.click();
+    await agent.getByRole("button", { name: settings.save }).click();
+    await expect(agent.getByText(settings.saved)).toBeVisible();
 
     await agent.goto(locale === "fr" ? "/fr/profil" : "/ar/profile");
     const scanEntry = agent.getByRole("link", { name: messages.navigation.scan, exact: true });
@@ -145,6 +155,14 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     const scanNavigation = agent.waitForNavigation();
     await agent.locator(`a[href="/${locale}/scan/${event.id}"]`).click();
     expect((await scanNavigation)?.headers()["permissions-policy"]).toContain("camera=(self)");
+    if (browserName === "webkit") {
+      const offer = agent.getByTestId("push-offer");
+      await expect(
+        offer.getByRole("heading", { name: messages.notifications.ios.title }),
+      ).toBeVisible();
+      await capture(agent, "push-offer");
+      await offer.getByRole("button", { name: messages.notifications.sheet.notNow }).click();
+    }
     await agent.getByRole("button", { name: t.cameraStart }).click();
     await expect(agent.getByText(t.aim, { exact: true })).toBeVisible();
     await fitsPhone(agent);

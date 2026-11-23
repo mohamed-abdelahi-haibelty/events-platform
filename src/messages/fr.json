@@ -2080,6 +2080,76 @@
     }
   },
   "push": {
+    "scannerMorning": {
+      "title": "Jour J : ouvrez le scanner",
+      "body": "{title} commence à {time}. Le scanner fonctionne hors ligne."
+    },
+    "scanInvite": {
+      "title": "Invitation à scanner les cartes",
+      "body": "Ouvrez le scanner de « {title} » pour accéder à votre invitation."
+    },
+    "adminQueue": {
+      "title": "{total} {count, plural, one {élément à traiter} other {éléments à traiter}}",
+      "organizers": "organisateurs",
+      "moderation": "événements",
+      "claims": "revendications",
+      "options": "options",
+      "support": "demandes d’aide",
+      "followUps": "relances",
+      "dataRequests": "demandes de données",
+      "dataRequestsDue": "demandes à échéance"
+    },
+    "capacity": {
+      "almostFull": "Votre événement est presque complet",
+      "full": "Votre événement est complet",
+      "body": "{title} · {count}/{capacity} places prises."
+    },
+    "dailyRegistrations": {
+      "title": "Hier : +{amount} {count, plural, one {inscription} other {inscriptions}}",
+      "body": "{title} · {total} au total."
+    },
+    "decisions": {
+      "organizerApproved": {
+        "title": "Votre compte est validé",
+        "body": "Publiez votre premier événement."
+      },
+      "organizerRejected": {
+        "title": "Demande organisateur refusée",
+        "body": "Consultez la décision dans votre compte."
+      },
+      "eventPublished": {
+        "title": "Votre événement est en ligne",
+        "body": "Partagez le lien de « {title} »."
+      },
+      "eventReturned": {
+        "title": "Votre événement est à corriger",
+        "body": "Ouvrez l’éditeur de « {title} »."
+      },
+      "claimApproved": {
+        "title": "Votre revendication est acceptée",
+        "body": "Vous pouvez gérer « {title} »."
+      },
+      "claimRejected": {
+        "title": "Votre revendication est refusée",
+        "body": "Consultez le suivi de « {title} »."
+      },
+      "optionQuote": {
+        "title": "Un devis est disponible",
+        "body": "Consultez le devis pour « {title} »."
+      },
+      "optionActivated": {
+        "title": "Votre option est activée",
+        "body": "Consultez les options de « {title} »."
+      },
+      "cardReview": {
+        "title": "Votre carte est à valider",
+        "body": "Consultez le visuel de « {title} »."
+      },
+      "cardApproved": {
+        "title": "Votre carte est validée",
+        "body": "Consultez la carte de « {title} »."
+      }
+    },
     "eventDayTitle": "C’est aujourd’hui : {title}",
     "eventDayBody": "{time} à {venue}. Votre carte est prête, même sans réseau.",
     "eventDayBodyOnline": "{time}, en ligne. Votre carte est prête, même sans réseau.",
@@ -2114,6 +2184,10 @@
     "settingsLink": "Réglages",
     "seeAll": "Tout voir",
     "sheet": {
+      "operationsTitle": "Activer les notifications ?",
+      "operationsEmailNote": "Vous continuerez à recevoir les messages importants par email.",
+      "organizerText": "Recevez les décisions de modération, les alertes de capacité et les rappels utiles à vos événements. Trois au plus par jour, jamais la nuit.",
+      "scannerText": "Recevez vos invitations et un rappel le matin pour ouvrir le scanner. Trois au plus par jour, jamais la nuit.",
       "title": "Un rappel le jour J ?",
       "text": "Activez les notifications pour être prévenu·e le matin de l’événement et en cas de changement d’horaire ou d’annulation. Trois au plus par jour, jamais la nuit.",
       "enable": "Activer les notifications",
@@ -2136,7 +2210,8 @@
       "intro": "Choisissez ce que vous recevez sur cet appareil. L’email reste toujours actif.",
       "deviceOn": "Activées sur cet appareil",
       "deviceOff": "Désactivées sur cet appareil",
-      "deviceOffHint": "Recevez le rappel du jour J et les changements sur cet appareil.",
+      "deviceOffHint": "Recevez sur cet appareil les notifications que vous activez.",
+      "operationsCategories": "Types de notifications",
       "since": "{label} · depuis le {date}",
       "disable": "Désactiver",
       "unsupported": "Ce navigateur ne reçoit pas de notifications. L’email reste actif.",
@@ -2150,6 +2225,20 @@
       "cardUpdatedHint": "Nouveau design de carte",
       "forYou": "Pour vous",
       "forYouHint": "Au plus 1 par semaine",
+      "orgAccountEvents": "Décisions sur votre activité",
+      "orgAccountEventsHint": "Compte, événements et revendications",
+      "orgCapacity": "Capacité des événements",
+      "orgCapacityHint": "À 80 % et lorsque la capacité est atteinte",
+      "orgDailyRegistrations": "Inscriptions de la veille",
+      "orgDailyRegistrationsHint": "Le matin, après de nouvelles inscriptions",
+      "orgActions": "Devis, options et cartes",
+      "orgActionsHint": "Devis reçus, options activées et cartes à valider",
+      "eventDayScanner": "Scanner le jour J",
+      "eventDayScannerHint": "Un rappel le matin de l’événement",
+      "scanInvite": "Invitations à scanner",
+      "scanInviteHint": "Quand vous êtes invité à scanner les cartes",
+      "adminQueue": "File d’administration",
+      "adminQueueHint": "Un résumé le matin s’il reste des éléments à traiter",
       "quietHours": "Heures calmes",
       "quietStart": "Début",
       "quietEnd": "Fin",

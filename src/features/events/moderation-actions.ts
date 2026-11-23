@@ -54,6 +54,7 @@ export const decideEventAction = createSafeAction({
           recheckRequestedAt: events.recheckRequestedAt,
           organizerId: events.organizerId,
           contentLocale: events.contentLocale,
+          ownerId: user.id,
           ownerEmail: user.email,
           ownerLocale: user.locale,
         })
@@ -88,7 +89,7 @@ export const decideEventAction = createSafeAction({
         entityId: input.eventId,
         metadata: reason ? { reason } : {},
       });
-      if (plan.email && current.ownerEmail) {
+      if (plan.email && current.ownerEmail && current.ownerId) {
         const recipientLocale = (current.ownerLocale ?? locale) as Locale;
         const translations = await tx
           .select({ locale: eventTranslations.locale, title: eventTranslations.title })
@@ -125,6 +126,15 @@ export const decideEventAction = createSafeAction({
             { eventId: input.eventId, eventTitle, reason },
             options,
           );
+        const { enqueueDecisionNotice } = await import("@/lib/push/decision-notices");
+        await enqueueDecisionNotice(tx, {
+          userId: current.ownerId,
+          locale: recipientLocale,
+          key: options.dedupeKey,
+          kind: plan.email === "event-published" ? "eventPublished" : "eventReturned",
+          eventId: input.eventId,
+          title: eventTitle,
+        });
       }
       // Every confirmed registrant of a cancelled event is told once (email, in-app, push).
       const notified =

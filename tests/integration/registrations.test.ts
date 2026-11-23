@@ -7,6 +7,7 @@ import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 import { user } from "@/db/schema/auth";
 import { emailOutbox } from "@/db/schema/email";
 import { events } from "@/db/schema/events";
+import { notifications, pushOutbox, pushSubscriptions } from "@/db/schema/notifications";
 import { eventQuestions } from "@/db/schema/questions";
 import { registrations } from "@/db/schema/registrations";
 import { PRIVACY_POLICY_VERSION } from "@/lib/config";
@@ -421,6 +422,44 @@ describe("cancelling", () => {
     await register(waiting.id, event.id);
     expect(await countOf(event.id)).toBe(2);
     expect(await confirmedOf(event.id)).toBe(2);
+  });
+
+  test("capacity notices survive list retention and a refill", async () => {
+    const organizer = await createOrganizer(database.db);
+    const event = await openEvent({ organizerId: organizer.id, capacity: 1 });
+    await database.db.insert(pushSubscriptions).values({
+      userId: organizer.ownerUserId,
+      endpoint: "https://push.example.test/capacity",
+      p256dh: "p".repeat(87),
+      auth: "a".repeat(22),
+      userAgentLabel: "Chrome · Android",
+      locale: "fr",
+      timeZone: "Africa/Nouakchott",
+    });
+    const person = await participant();
+    const original = await register(person.id, event.id);
+    const notices = await database.db.select().from(notifications);
+    expect(notices).toHaveLength(2);
+    expect(notices).toEqual(
+      expect.arrayContaining(
+        [80, 100].map((threshold) =>
+          expect.objectContaining({
+            userId: organizer.ownerUserId,
+            category: "org_capacity",
+            dedupeKey: `org_capacity:${event.id}:${threshold}`,
+          }),
+        ),
+      ),
+    );
+    expect(await database.db.select().from(pushOutbox)).toHaveLength(2);
+
+    // Retention removes both the notices and their outbox rows, with the event untouched.
+    await database.db.delete(notifications).where(eq(notifications.userId, organizer.ownerUserId));
+    await cancel(person.id, original.registrationId);
+    await register(person.id, event.id);
+    expect(await countOf(event.id)).toBe(1);
+    expect(await database.db.select().from(notifications)).toEqual([]);
+    expect(await database.db.select().from(pushOutbox)).toEqual([]);
   });
 
   test("cancelling twice, even at once, releases the place once", async () => {

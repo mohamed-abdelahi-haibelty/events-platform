@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
+import { closePushOffer } from "./helpers/push";
 import { authenticate } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 import {
@@ -105,6 +106,7 @@ test("journey: an administrator publishes a submitted event; it is public at onc
     fr.organizerEvents.status.published,
   );
   await organizer.getByRole("link", { name: new RegExp(title) }).click();
+  await closePushOffer(organizer);
   const share = organizer.getByRole("region", { name: fr.eventEditor.share.title });
   await expect(share.getByRole("img", { name: fr.eventEditor.share.qrLabel })).toBeVisible();
   await expect(share.getByLabel(fr.eventEditor.share.link)).toHaveValue(

@@ -12,6 +12,7 @@ import { ImageUploader } from "@/components/media/image-uploader";
 import { Turnstile } from "@/components/turnstile";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics/track";
+import { markOrganizerApplicationSubmitted } from "@/lib/push/prompt-milestones";
 import { ORGANIZER, type Locale } from "@/lib/config";
 import type { SafeAction } from "@/lib/safe-action";
 import { cn } from "@/lib/utils";
@@ -96,7 +97,10 @@ export function ApplicationForm({
       if (step === 2 && fields.some((field) => (STEP_ONE as readonly string[]).includes(field)))
         flushSync(() => setStep(1));
     },
-    onSuccess: () => window.location.assign(destination),
+    onSuccess: ({ organizerId }) => {
+      markOrganizerApplicationSubmitted(organizerId);
+      window.location.assign(destination);
+    },
   });
 
   function goTo(next: 1 | 2) {

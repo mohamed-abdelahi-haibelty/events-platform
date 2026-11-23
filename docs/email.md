@@ -199,7 +199,7 @@ The job runs the steps in `src/lib/cron/daily.ts` in order:
 | Step                            | Does                                                                                                                                            |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `organizer-documents-retention` | Deletes documents of organizers rejected more than 90 days ago (see [admin](admin.md#private-documents))                                        |
-| `admin-summary`                 | Queues the daily admin summary when a queue has work (see [admin](admin.md#queues-and-the-daily-summary))                                       |
+| `admin-summary`                 | Queues the daily admin email and web push when a queue has work (see [admin](admin.md#queues-and-the-daily-summary))                            |
 | `event-cancelled-notices`       | Queues the `event-cancelled` emails the cancelling request did not reach                                                                        |
 | `reminders`                     | Drops reminders that no longer apply, then queues due D-3/D-1 reminders (see [registrations](registrations.md#reminders-built))                 |
 | `report-ready`                  | Queues one `report-ready` email per event the day after it ends (see [reports](reports.md#report-ready-email))                                  |

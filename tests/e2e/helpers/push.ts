@@ -146,6 +146,46 @@ export async function shownNotifications(context: BrowserContext): Promise<Shown
   });
 }
 
+/** Simulates the OS click in the real worker and navigates the test tab it would open. */
+export async function clickShownNotification(context: BrowserContext, tag: string) {
+  const [worker] = context.serviceWorkers();
+  if (!worker) throw new Error("No active worker");
+  await worker.evaluate(async (targetTag) => {
+    type Tab = { navigate(url: string): Promise<Tab | null> };
+    const scope = self as unknown as EventTarget & {
+      registration: { getNotifications(): Promise<{ tag: string; close(): void }[]> };
+      clients: {
+        matchAll(options: { type: "window" }): Promise<Tab[]>;
+        openWindow(url: string): Promise<Tab | null>;
+      };
+    };
+    const notice = (await scope.registration.getNotifications()).find(
+      (item) => item.tag === targetTag,
+    );
+    if (!notice) throw new Error("Notification was not displayed");
+    const original = scope.clients.openWindow;
+    scope.clients.openWindow = async (url) => {
+      const [tab] = await scope.clients.matchAll({ type: "window" });
+      if (!tab) throw new Error("No controlled tab");
+      return tab.navigate(url);
+    };
+    try {
+      const work: Promise<unknown>[] = [];
+      scope.dispatchEvent(
+        Object.assign(new Event("notificationclick"), {
+          notification: notice,
+          action: "",
+          waitUntil: (promise: Promise<unknown>) => work.push(promise),
+        }),
+      );
+      if (!work.length) throw new Error("The worker did not handle the notification click");
+      await Promise.all(work);
+    } finally {
+      scope.clients.openWindow = original;
+    }
+  }, tag);
+}
+
 /**
  * Stands in for the browser's push service, which automated Chromium does not reach:
  * `subscribe` returns a subscription with a test endpoint (kept across pages of the

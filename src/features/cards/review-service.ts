@@ -102,13 +102,23 @@ async function notifyOwner(
     .where(eq(events.id, event.id))
     .limit(1);
   if (!content?.title) throw new AppError("INVALID_TRANSITION");
+  const key = `${template}:${reviewId}`;
   await enqueue(
     tx,
     template,
     owner.email,
     { eventId: event.id, eventTitle: content.title },
-    { locale, priority: "notice", dedupeKey: `${template}:${reviewId}` },
+    { locale, priority: "notice", dedupeKey: key },
   );
+  const { enqueueDecisionNotice } = await import("@/lib/push/decision-notices");
+  await enqueueDecisionNotice(tx, {
+    userId: event.ownerId,
+    locale,
+    key,
+    eventId: event.id,
+    title: content.title,
+    kind: template === "card-template-ready-for-review" ? "cardReview" : "cardApproved",
+  });
 }
 
 export async function sendCardTemplateForReview(db: Database, target: Target, adminId: string) {

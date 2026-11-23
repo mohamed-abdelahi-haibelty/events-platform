@@ -4,9 +4,11 @@ import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { authenticate } from "./helpers/auth";
 import { BASE_UI_FOCUS_GUARDS, expectNoAccessibilityViolations } from "./helpers/axe";
+import { seedOrganizer, seedSubmittedEvent } from "./helpers/organizer";
 import { waitForWorker } from "./helpers/pwa";
 import {
   adoptEvent,
+  clickShownNotification,
   deliverPush,
   disableQuietHours,
   fakePushService,
@@ -158,6 +160,83 @@ test.describe("web push in Chromium", () => {
     expect(await readRegistrations(email, other.id)).toHaveLength(1);
   });
 
+  test("first publication offers push, and a returned event opens its editor from the notice", async ({
+    page,
+    context,
+    browser,
+  }, info) => {
+    test.setTimeout(75_000);
+    await page.setViewportSize({ width: 360, height: 800 });
+    const email = await authenticate(page);
+    await completeProfile(email);
+    await seedOrganizer(email, "approved");
+    const first = await seedSubmittedEvent(email, "Première publication");
+    const second = await seedSubmittedEvent(email, "Programme à revoir");
+    const adminContext = await browser.newContext({ serviceWorkers: "block" });
+    const admin = await adminContext.newPage();
+    const review = fr.admin.eventReview;
+    const reason = "Merci de vérifier l’adresse de la salle.";
+    try {
+      await authenticate(admin, "admin");
+      await admin.goto(`/fr/admin/moderation/${first.id}`);
+      for (const label of [review.checkOrganizer, review.checkDate, review.checkVenue])
+        await admin.getByRole("checkbox", { name: new RegExp(label) }).check();
+      await admin.getByRole("button", { name: review.publish, exact: true }).click();
+      await expect(admin.getByText(review.done)).toBeVisible();
+
+      await page.goto(`/fr/organizer/events/${first.id}`);
+      await waitForWorker(page);
+      await expect(sheet(page).getByText(fr.notifications.sheet.organizerText)).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+      await page.screenshot({ path: info.outputPath("fr-first-publication.png") });
+      await sheet(page).getByRole("button", { name: fr.notifications.sheet.enable }).click();
+      await expect.poll(async () => (await readSubscriptions(email)).length).toBe(1);
+      const [device] = await readSubscriptions(email);
+      if (!device) throw new Error("No subscription saved");
+      await disableQuietHours(email);
+
+      await admin.goto(`/fr/admin/moderation/${second.id}`);
+      await admin.getByLabel(review.reason).fill(reason);
+      await admin.getByRole("button", { name: review.return }).click();
+      await expect(admin.getByText(review.noDecision)).toBeVisible();
+      const url = `/fr/organizer/events/${second.id}`;
+      await expect
+        .poll(async () => (await readCapturedPush(device.endpoint))?.url, {
+          timeout: 20_000,
+        })
+        .toBe(url);
+      const payload = await readCapturedPush(device.endpoint);
+      expect(payload).toMatchObject({
+        title: fr.push.decisions.eventReturned.title,
+        tag: `event-${second.id}`,
+        url,
+      });
+      expect(payload?.body).not.toContain(reason);
+      await expect
+        .poll(
+          async () => {
+            await deliverPush(context, page, JSON.stringify(payload));
+            return (await shownNotifications(context)).find(
+              (entry) => entry.tag === `event-${second.id}`,
+            )?.url;
+          },
+          { timeout: 20_000 },
+        )
+        .toBe(new URL(url, page.url()).href);
+
+      await clickShownNotification(context, `event-${second.id}`);
+      await expect(page).toHaveURL(new RegExp(url + "$"));
+      await expect(page.getByText(reason)).toBeVisible();
+
+      await page.goto("/fr/notifications");
+      await page.getByTestId("notification-item").filter({ hasText: "Programme à revoir" }).click();
+      await expect(page).toHaveURL(new RegExp(url + "$"));
+      await expect(page.getByText(reason)).toBeVisible();
+    } finally {
+      await adminContext.close();
+    }
+  });
+
   test("the sheet reads right to left in Arabic at 360 px", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await authenticate(page, "user", "ar");
@@ -220,5 +299,51 @@ for (const [locale, messages, settingsPath] of [
       360,
     );
     await expectNoAccessibilityViolations(page);
+  });
+}
+
+for (const [locale, messages, path] of [
+  ["fr", fr, "/fr/profil/notifications"],
+  ["ar", ar, "/ar/profile/notifications"],
+] as const) {
+  test(`organizer and admin switches in ${locale} at 360 px`, async ({ page }, info) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const email = await authenticate(page, "admin", locale);
+    await seedOrganizer(email, "approved");
+    await page.goto(path);
+    const settings = messages.notifications.settings;
+    const names = [
+      settings.orgAccountEvents,
+      settings.orgCapacity,
+      settings.orgActions,
+      settings.eventDayScanner,
+      settings.adminQueue,
+    ];
+    await expect(page.getByRole("switch")).toHaveCount(10);
+    await expect(page.getByRole("switch", { name: new RegExp(settings.scanInvite) })).toHaveCount(
+      0,
+    );
+    await expect(
+      page.getByRole("switch", { name: new RegExp(settings.orgDailyRegistrations) }),
+    ).not.toBeChecked();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+    await expectNoAccessibilityViolations(page);
+    await page.screenshot({
+      path: info.outputPath(`${locale}-operations-settings.png`),
+      fullPage: true,
+    });
+
+    for (const name of names) {
+      const control = page.getByRole("switch", { name: new RegExp(name) });
+      await expect(control).toBeChecked();
+      await control.click();
+    }
+    await page.getByRole("button", { name: settings.save }).click();
+    await expect(page.getByText(settings.saved)).toBeVisible();
+    await page.reload();
+    for (const name of names)
+      await expect(page.getByRole("switch", { name: new RegExp(name) })).not.toBeChecked();
   });
 }

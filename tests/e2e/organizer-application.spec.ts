@@ -67,7 +67,8 @@ test.beforeEach(async ({ page }) => {
 
 test("a participant applies from a phone with a logo and a document, then sees pending", async ({
   page,
-}) => {
+  browserName,
+}, info) => {
   const t = fr.organizerApplication;
   const email = await authenticate(page, "user", "fr");
   await completeProfile(email);
@@ -128,6 +129,12 @@ test("a participant applies from a phone with a logo and a document, then sees p
   await submit.click();
 
   await expect(page).toHaveURL(/\/fr\/profil\/organisateur$/, { timeout: 30_000 });
+  if (browserName === "webkit") {
+    const offer = page.getByTestId("push-offer");
+    await expect(offer.getByRole("heading", { name: fr.notifications.ios.title })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("fr-application-push-offer.png") });
+    await offer.getByRole("button", { name: fr.notifications.sheet.notNow }).click();
+  }
   await expect(page.getByRole("heading", { name: fr.organizerStatus.pending.title })).toBeVisible();
   await expect(page.getByText(fr.organizerStatus.pending.review)).toBeVisible();
   await expectNoAccessibilityViolations(page);
@@ -157,7 +164,10 @@ test("a participant applies from a phone with a logo and a document, then sees p
   await expect(page.locator("form")).toHaveCount(0);
 });
 
-test("a rejected applicant reads the reason in Arabic, edits and resubmits", async ({ page }) => {
+test("a rejected applicant reads the reason in Arabic, edits and resubmits", async ({
+  page,
+  browserName,
+}, info) => {
   const t = ar.organizerApplication;
   const email = await authenticate(page, "user", "ar");
   await completeProfile(email);
@@ -190,6 +200,12 @@ test("a rejected applicant reads the reason in Arabic, edits and resubmits", asy
   await submit.click();
 
   await expect(page).toHaveURL(/\/ar\/profile\/organizer$/, { timeout: 30_000 });
+  if (browserName === "webkit") {
+    const offer = page.getByTestId("push-offer");
+    await expect(offer.getByRole("heading", { name: ar.notifications.ios.title })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("ar-application-push-offer.png") });
+    await offer.getByRole("button", { name: ar.notifications.sheet.notNow }).click();
+  }
   await expect(page.getByRole("heading", { name: ar.organizerStatus.pending.title })).toBeVisible();
   expect(await readOrganizer(email)).toMatchObject({
     status: "pending",

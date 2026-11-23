@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest
 import { createTestDatabase } from "../helpers/db";
 import { createOrganizer, createUser } from "../helpers/factories";
 import { emailOutbox } from "@/db/schema/email";
+import { notifications, pushOutbox, pushSubscriptions } from "@/db/schema/notifications";
 import { organizerDocuments } from "@/db/schema/organizers";
 import { RETENTION } from "@/lib/config";
 
@@ -18,17 +19,32 @@ afterAll(() => database.close());
 const now = new Date("2026-11-15T03:00:00Z");
 const DAY = 86_400_000;
 
+async function subscribe(userId: string) {
+  await database.db.insert(pushSubscriptions).values({
+    userId,
+    endpoint: `https://push.example.test/${userId}`,
+    p256dh: "p".repeat(87),
+    auth: "a".repeat(22),
+    userAgentLabel: "Chrome · Android",
+    locale: "ar",
+    timeZone: "Africa/Nouakchott",
+  });
+}
+
 describe("daily admin summary", () => {
   test("is not sent when no queue has work", async () => {
-    await createUser(database.db, { role: "admin" });
+    await subscribe((await createUser(database.db, { role: "admin" })).id);
     await createOrganizer(database.db, { status: "approved" });
     expect(await sendAdminDailySummary(database.db, now)).toEqual({ waiting: 0, queued: 0 });
     expect(await database.db.select().from(emailOutbox)).toEqual([]);
+    expect(await database.db.select().from(notifications)).toEqual([]);
+    expect(await database.db.select().from(pushOutbox)).toEqual([]);
   });
 
   test("sends one email per administrator per day with the counts per queue", async () => {
     const admin = await createUser(database.db, { role: "admin", locale: "ar" });
-    await createUser(database.db, { role: "admin", banned: true });
+    await subscribe(admin.id);
+    await subscribe((await createUser(database.db, { role: "admin", banned: true })).id);
     await createUser(database.db);
     await createOrganizer(database.db, { status: "pending" });
     await createOrganizer(database.db, { status: "pending" });
@@ -46,6 +62,12 @@ describe("daily admin summary", () => {
       waiting: 2,
       queued: 0,
     });
+    expect(await database.db.select().from(pushOutbox)).toEqual([
+      expect.objectContaining({ userId: admin.id, category: "admin_queue", sendAfter: now }),
+    ]);
+    expect(await database.db.select().from(notifications)).toEqual([
+      expect.objectContaining({ userId: admin.id, category: "admin_queue", url: "/ar/admin" }),
+    ]);
     expect(await sendAdminDailySummary(database.db, new Date(now.getTime() + DAY))).toMatchObject({
       queued: 1,
     });

@@ -38,7 +38,6 @@ type DeviceState =
   | { kind: "unsupported" };
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, "0")}:00`);
-const SWITCHES = ["eventDay", "eventUpdates", "cardUpdated", "forYou"] as const;
 
 /**
  * Account → Notifications: this device (on, off, blocked by the browser), one switch per
@@ -60,7 +59,19 @@ export function NotificationSettings({
     eventUpdates: [t("eventUpdates"), t("eventUpdatesHint")],
     cardUpdated: [t("cardUpdated"), t("cardUpdatedHint")],
     forYou: [t("forYou"), t("forYouHint")],
+    orgAccountEvents: [t("orgAccountEvents"), t("orgAccountEventsHint")],
+    orgCapacity: [t("orgCapacity"), t("orgCapacityHint")],
+    orgDailyRegistrations: [t("orgDailyRegistrations"), t("orgDailyRegistrationsHint")],
+    orgActions: [t("orgActions"), t("orgActionsHint")],
+    eventDayScanner: [t("eventDayScanner"), t("eventDayScannerHint")],
+    scanInvite: [t("scanInvite"), t("scanInviteHint")],
+    adminQueue: [t("adminQueue"), t("adminQueueHint")],
   } as const;
+  const switches = Object.keys(switchLabels) as (keyof typeof switchLabels)[];
+  const hasOperations =
+    preferences.orgAccountEvents !== undefined ||
+    preferences.eventDayScanner !== undefined ||
+    preferences.adminQueue !== undefined;
   const quietLabels = { quietStart: t("quietStart"), quietEnd: t("quietEnd") };
   const locale = useLocale();
   const router = useRouter();
@@ -194,26 +205,28 @@ export function NotificationSettings({
 
       <section className={tile} aria-labelledby={`${id}-registrations`}>
         <h2 id={`${id}-registrations`} className="font-display text-h3 font-extrabold">
-          {t("registrations")}
+          {hasOperations ? t("operationsCategories") : t("registrations")}
         </h2>
         <ul className="flex flex-col divide-y divide-border">
-          {SWITCHES.map((key) => (
-            <li key={key} className="flex min-h-14 items-center justify-between gap-4 py-2">
-              <label htmlFor={`${id}-${key}`} className="min-w-0 flex-1">
-                <span className="block text-small font-bold">{switchLabels[key][0]}</span>
-                <span className="block text-small text-muted-foreground">
-                  {switchLabels[key][1]}
-                </span>
-              </label>
-              <Switch
-                id={`${id}-${key}`}
-                checked={values[key]}
-                onCheckedChange={(checked) =>
-                  setValues((previous) => ({ ...previous, [key]: checked }))
-                }
-              />
-            </li>
-          ))}
+          {switches
+            .filter((key) => values[key] !== undefined)
+            .map((key) => (
+              <li key={key} className="flex min-h-14 items-center justify-between gap-4 py-2">
+                <label htmlFor={`${id}-${key}`} className="min-w-0 flex-1">
+                  <span className="block text-small font-bold">{switchLabels[key][0]}</span>
+                  <span className="block text-small text-muted-foreground">
+                    {switchLabels[key][1]}
+                  </span>
+                </label>
+                <Switch
+                  id={`${id}-${key}`}
+                  checked={values[key] ?? false}
+                  onCheckedChange={(checked) =>
+                    setValues((previous) => ({ ...previous, [key]: checked }))
+                  }
+                />
+              </li>
+            ))}
         </ul>
       </section>
 

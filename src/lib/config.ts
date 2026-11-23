@@ -374,6 +374,13 @@ export const PUSH_PRIORITY = {
   reminder_d1: 3,
   card_updated: 4,
   for_you: 5,
+  org_account_events: 4,
+  org_capacity: 4,
+  org_daily_registrations: 5,
+  org_actions: 4,
+  event_day_scanner: 2,
+  scan_invite: 3,
+  admin_queue: 4,
 } as const;
 
 /** The participant's "My events" tabs. */

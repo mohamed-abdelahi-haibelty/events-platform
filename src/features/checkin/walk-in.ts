@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 
 import type { Database, Transaction } from "@/db";
+import { capacityNoticeColumns, enqueueCapacityNotices } from "@/features/notifications/capacity";
 import { checkIns } from "@/db/schema/checkins";
 import { events } from "@/db/schema/events";
 import { registrations, type SharedProfile } from "@/db/schema/registrations";
@@ -27,7 +28,13 @@ import {
 type Connection = Database | Transaction;
 
 export type WalkInResult =
-  | { ok: true; registrationId: string; checkIn: RecordedCheckIn; replayed: boolean }
+  | {
+      ok: true;
+      registrationId: string;
+      checkIn: RecordedCheckIn;
+      replayed: boolean;
+      capacityPushQueued?: boolean;
+    }
   | { ok: false; code: "NOT_EVENT_DAY" };
 
 /** The required questions of the event, the only ones the walk-in form asks. */
@@ -52,8 +59,8 @@ async function takeWalkInPlace(tx: Transaction, eventId: string) {
         or(isNull(events.capacity), lt(events.registeredCount, events.capacity)),
       ),
     )
-    .returning({ id: events.id });
-  return row !== undefined;
+    .returning(capacityNoticeColumns);
+  return row;
 }
 
 /**
@@ -100,7 +107,8 @@ export async function registerWalkIn(
       input.answers,
     );
     if (!answers.success) throw new AppError("VALIDATION_FAILED");
-    if (!(await takeWalkInPlace(tx, input.eventId))) throw new AppError("EVENT_FULL");
+    const place = await takeWalkInPlace(tx, input.eventId);
+    if (!place) throw new AppError("EVENT_FULL");
 
     const sharedProfile: SharedProfile = {
       first_name: input.firstName,
@@ -148,6 +156,13 @@ export async function registerWalkIn(
       event,
     );
     if (!checked.ok) throw new Error(`New walk-in could not be checked in: ${checked.code}`);
-    return { ok: true, registrationId: created.id, checkIn: checked.checkIn, replayed: false };
+    const capacityPushQueued = await enqueueCapacityNotices(tx, place, now);
+    return {
+      ok: true,
+      registrationId: created.id,
+      checkIn: checked.checkIn,
+      replayed: false,
+      ...(capacityPushQueued ? { capacityPushQueued } : {}),
+    };
   });
 }

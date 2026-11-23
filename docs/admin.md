@@ -80,10 +80,10 @@ console path and a bounded count query. The overview and the daily summary email
 read it. A later queue adds an entry there, its key in `ADMIN_QUEUE_KEYS`, and its label
 under `admin.queues` in the three catalogues.
 
-The daily cron step `admin-summary` (`src/lib/admin/daily-summary.ts`) queues the
-`admin-daily-summary` email for each administrator who is not banned (at most
-`ADMIN.summaryMaxRecipients`), only when some queue has work. The dedupe key holds the
-UTC day, so it is sent at most once a day per administrator.
+The daily cron step `admin-summary` (`src/lib/admin/daily-summary.ts`) uses the same
+queue counts for the email and web push. It queues a summary only when some queue has
+work, for up to `ADMIN.summaryMaxRecipients` active administrators. The UTC day is in
+each dedupe key. Administrators can turn off the push in Account → Notifications.
 
 The queues cover organizer applications, event moderation, claims, paid options,
 support requests and follow-ups, and personal-data requests and their due dates.

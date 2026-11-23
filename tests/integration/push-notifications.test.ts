@@ -5,7 +5,8 @@ import { v7 } from "uuid";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { createTestDatabase } from "../helpers/db";
-import { createEvent, createUser } from "../helpers/factories";
+import { createEvent, createOrganizer, createUser } from "../helpers/factories";
+import { eventStaff } from "@/db/schema/event-staff";
 import {
   notificationPreferences,
   notifications,
@@ -41,6 +42,7 @@ vi.mock("@/db", () => ({
   },
 }));
 const { enqueueDayNotifications } = await import("@/features/notifications/daily");
+const { enqueueRegistrationDigests } = await import("@/features/notifications/registration-digest");
 const { drainPushOutbox } = await import("@/lib/push/outbox");
 const { notifyEventCancelledPush, notifyEventChanged } = await import("@/lib/push/event-notices");
 
@@ -319,4 +321,142 @@ describe("participant push notifications", () => {
       title: "Forum MauriSup est annulé",
     });
   });
+});
+
+test("the opt-in registration digest counts yesterday in the event zone and is idempotent", async () => {
+  const organizer = await createOrganizer(database.db);
+  const event = await createEvent(
+    database.db,
+    {
+      organizerId: organizer.id,
+      status: "published",
+      ctaMode: "register",
+      startsAt: STARTS,
+      endsAt: new Date("2026-12-10T21:00:00Z"),
+      timezone: "Europe/Paris",
+      registeredCount: 2,
+    },
+    { translations: [{ locale: "fr", title: "Forum MauriSup" }] },
+  );
+  for (const createdAt of ["2026-12-09T22:59:00Z", "2026-12-09T23:00:00Z"]) {
+    const { registration } = await register(event.id, {
+      name: "Fixture",
+      firstName: "Test",
+      lastName: "Fixture",
+    });
+    await database.db
+      .update(registrations)
+      .set({ createdAt: new Date(createdAt) })
+      .where(eq(registrations.id, registration.id));
+  }
+  expect(await enqueueRegistrationDigests(database.db, MORNING)).toEqual({ created: 0, queued: 0 });
+  await subscribe(organizer.ownerUserId);
+  await database.db.insert(notificationPreferences).values({
+    userId: organizer.ownerUserId,
+    orgDailyRegistrations: true,
+  });
+  expect(await enqueueRegistrationDigests(database.db, MORNING)).toEqual({ created: 1, queued: 1 });
+  expect(await enqueueRegistrationDigests(database.db, MORNING)).toEqual({ created: 0, queued: 0 });
+  expect(await database.db.select().from(notifications)).toEqual([
+    expect.objectContaining({
+      category: "org_daily_registrations",
+      userId: organizer.ownerUserId,
+      title: "Hier : +1 inscription",
+      body: "Forum MauriSup · 2 au total.",
+    }),
+  ]);
+});
+
+test("scanner morning notices go only to the event owner and that event's active agents", async () => {
+  const { enqueueScannerMornings } = await import("@/features/notifications/scanner-morning");
+  const organizer = await createOrganizer(database.db);
+  const owner = organizer.ownerUserId;
+  const day = {
+    status: "published",
+    ctaMode: "register",
+    qrEnabled: true,
+    organizerId: organizer.id,
+    startsAt: STARTS,
+    endsAt: new Date("2026-12-10T21:00:00Z"),
+  } as const;
+  const a = await createEvent(database.db, day, {
+    translations: [{ locale: "fr", title: "Événement A" }],
+  });
+  const b = await createEvent(database.db, day, {
+    translations: [{ locale: "fr", title: "Événement B" }],
+  });
+  const [agentA, agentB, revoked, invited] = await Promise.all(
+    [0, 1, 2, 3].map(() => createUser(database.db)),
+  );
+  if (!agentA || !agentB || !revoked || !invited) throw new Error("Missing agents");
+  await database.db.insert(eventStaff).values([
+    { eventId: a.id, userId: agentA.id, email: agentA.email, invitedBy: owner },
+    { eventId: b.id, userId: agentB.id, email: agentB.email, invitedBy: owner },
+    {
+      eventId: b.id,
+      userId: revoked.id,
+      email: revoked.email,
+      invitedBy: owner,
+      revokedAt: MORNING,
+    },
+    { eventId: b.id, email: invited.email, invitedBy: owner },
+  ]);
+  for (const id of [owner, agentA.id, agentB.id, revoked.id, invited.id]) await subscribe(id);
+  expect(await enqueueScannerMornings(database.db, MORNING)).toEqual({ created: 4, queued: 4 });
+  expect(await enqueueScannerMornings(database.db, MORNING)).toEqual({ created: 0, queued: 0 });
+  const due = await database.db.select({ sendAfter: pushOutbox.sendAfter }).from(pushOutbox);
+  expect(due).toEqual(Array.from({ length: 4 }, () => ({ sendAfter: MORNING })));
+  const rows = await database.db
+    .select({ userId: notifications.userId, url: notifications.url })
+    .from(notifications)
+    .where(eq(notifications.category, "event_day_scanner"));
+  expect(rows).toHaveLength(4);
+  expect(rows).toEqual(
+    expect.arrayContaining([
+      { userId: owner, url: `/fr/scan/${a.id}` },
+      { userId: owner, url: `/fr/scan/${b.id}` },
+      { userId: agentA.id, url: `/fr/scan/${a.id}` },
+      { userId: agentB.id, url: `/fr/scan/${b.id}` },
+    ]),
+  );
+});
+
+test("an invitation notifies only a verified account with an active device and the category enabled", async () => {
+  const { inviteScanAgent } = await import("@/features/scan/staff");
+  const organizer = await createOrganizer(database.db);
+  const actor = { userId: organizer.ownerUserId, role: "user" } as const;
+  const event = await createEvent(
+    database.db,
+    { organizerId: organizer.id, qrEnabled: true },
+    { translations: [{ locale: "fr", title: "Forum MauriSup" }] },
+  );
+  const enabled = await createUser(database.db, { emailVerified: true });
+  const optedOut = await createUser(database.db, { emailVerified: true });
+  const noDevice = await createUser(database.db, { emailVerified: true });
+  await subscribe(enabled.id);
+  await subscribe(optedOut.id);
+  await database.db.insert(notificationPreferences).values({
+    userId: optedOut.id,
+    scanInvite: false,
+  });
+  for (const account of [enabled, optedOut, noDevice]) {
+    expect(
+      await inviteScanAgent(database.db, {
+        eventId: event.id,
+        email: account.email,
+        actor,
+        locale: "fr",
+      }),
+    ).toMatchObject({ ok: true });
+  }
+  expect(await database.db.select().from(notifications)).toEqual([
+    expect.objectContaining({
+      userId: enabled.id,
+      category: "scan_invite",
+      url: `/fr/scan/${event.id}`,
+    }),
+  ]);
+  expect(await database.db.select().from(pushOutbox)).toEqual([
+    expect.objectContaining({ userId: enabled.id, category: "scan_invite" }),
+  ]);
 });

@@ -66,7 +66,8 @@ rendering is still planned.
 
 ## Built so far
 
-- Web push and the in-app notification list for participants: VAPID keys, a sibling
+- Web push and the in-app notification list for participants, organizers, scan agents
+  and administrators use VAPID keys and a sibling
   `push_outbox` drained by the daily job and `kickOutbox()`, pure sending rules (category,
   quiet hours, three a day, expiry), the bell and Account → Notifications. See
   [notifications](notifications.md).

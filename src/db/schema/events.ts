@@ -77,6 +77,8 @@ export const events = pgTable(
     priceText: text("price_text"),
     capacity: integer("capacity"),
     registeredCount: integer("registered_count").notNull().default(0),
+    capacity80Notified: boolean("capacity_80_notified").notNull().default(false),
+    capacityFullNotified: boolean("capacity_full_notified").notNull().default(false),
     showRegisteredCount: boolean("show_registered_count").notNull().default(false),
     registrationOpensAt: timestamp("registration_opens_at", { withTimezone: true }),
     registrationClosesAt: timestamp("registration_closes_at", { withTimezone: true }),

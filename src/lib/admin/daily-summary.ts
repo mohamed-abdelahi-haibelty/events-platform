@@ -5,10 +5,12 @@ import { user } from "@/db/schema/auth";
 
 import { ADMIN, DEFAULT_LOCALE } from "../config";
 import { enqueue } from "../email/outbox";
+import { enqueueNotifications } from "../push/enqueue";
+import { adminQueueDraft } from "./queue-push";
 import { countAdminQueues } from "./queues";
 
 /**
- * The daily summary for administrators (daily cron): one email per active administrator
+ * The daily summary for administrators (daily cron): one email and notice per active administrator
  * per day, only when a queue has work, with the count per queue. The dedupe key holds
  * the UTC day, so a second run on the same day queues nothing.
  */
@@ -30,8 +32,13 @@ export async function sendAdminDailySummary(db: Database, now: Date) {
       locale: admin.locale ?? DEFAULT_LOCALE,
       priority: "notice",
       dedupeKey: `admin-summary:${admin.id}:${day}`,
+      sendAfter: now,
     });
     if (result.queued) queued += 1;
   }
+  const drafts = await Promise.all(
+    admins.map(({ id, locale }) => adminQueueDraft({ id, locale }, queues, waiting, day, now)),
+  );
+  if (drafts.length) await db.transaction((tx) => enqueueNotifications(tx, drafts, now));
   return { waiting, queued };
 }

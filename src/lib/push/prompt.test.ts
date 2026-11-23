@@ -28,6 +28,16 @@ describe("when the notification sheet is offered", () => {
     ).toBe("sheet");
   });
 
+  test("role milestones use the shared spacing and respect denial", () => {
+    expect(promptFor("milestone", "supported", fresh, now)).toBe("sheet");
+    expect(promptFor("milestone", "supported", { ...fresh, dismissedAt: daysAgo(29) }, now)).toBe(
+      "none",
+    );
+    expect(promptFor("milestone", "ios-install", { ...fresh, permission: "denied" }, now)).toBe(
+      "none",
+    );
+  });
+
   test("offered three times at most", () => {
     const thrice = { ...fresh, dismissCount: 3, dismissedAt: daysAgo(90) };
     expect(promptFor("registration", "supported", thrice, now)).toBe("none");

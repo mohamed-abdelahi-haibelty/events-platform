@@ -14,18 +14,13 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { PUSH_CATEGORIES } from "@/lib/push/categories";
+
 import { user } from "./auth";
 import { createdAt, id, updatedAt } from "./_shared";
 
 /** What a notification is about; the settings switches group them (`PUSH_PREFERENCE`). */
-export const notificationCategory = pgEnum("notification_category", [
-  "event_day",
-  "reminder_d1",
-  "event_changed",
-  "event_cancelled",
-  "card_updated",
-  "for_you",
-]);
+export const notificationCategory = pgEnum("notification_category", PUSH_CATEGORIES);
 
 /**
  * One browser (or installed app) that accepted web push for a user. Revoked, not
@@ -71,6 +66,13 @@ export const notificationPreferences = pgTable(
     eventUpdates: boolean("event_updates").notNull().default(true),
     cardUpdated: boolean("card_updated").notNull().default(true),
     forYou: boolean("for_you").notNull().default(false),
+    orgAccountEvents: boolean("org_account_events").notNull().default(true),
+    orgCapacity: boolean("org_capacity").notNull().default(true),
+    orgDailyRegistrations: boolean("org_daily_registrations").notNull().default(false),
+    orgActions: boolean("org_actions").notNull().default(true),
+    eventDayScanner: boolean("event_day_scanner").notNull().default(true),
+    scanInvite: boolean("scan_invite").notNull().default(true),
+    adminQueue: boolean("admin_queue").notNull().default(true),
     quietStart: time("quiet_start").notNull().default("22:00"),
     quietEnd: time("quiet_end").notNull().default("08:00"),
     pushPromptDismissedAt: timestamp("push_prompt_dismissed_at", { withTimezone: true }),

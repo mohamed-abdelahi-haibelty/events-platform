@@ -2080,6 +2080,49 @@
     }
   },
   "push": {
+    "scannerMorning": {
+      "title": "يوم الفعالية: افتح الماسح",
+      "body": "تبدأ «{title}» الساعة {time}. يعمل الماسح دون اتصال."
+    },
+    "scanInvite": {
+      "title": "دعوة لمسح البطاقات",
+      "body": "افتح ماسح «{title}» للوصول إلى دعوتك."
+    },
+    "adminQueue": {
+      "title": "{total} {count, plural, few {عناصر تحتاج إلى معالجة} other {عنصر يحتاج إلى معالجة}}",
+      "organizers": "منظّمون",
+      "moderation": "فعاليات",
+      "claims": "مطالبات",
+      "options": "خيارات",
+      "support": "طلبات دعم",
+      "followUps": "متابعات",
+      "dataRequests": "طلبات بيانات",
+      "dataRequestsDue": "طلبات بيانات مستحقة"
+    },
+    "capacity": {
+      "almostFull": "فعاليتك توشك أن تكتمل",
+      "full": "اكتملت سعة فعاليتك",
+      "body": "{title} · {count}/{capacity} من الأماكن محجوزة."
+    },
+    "dailyRegistrations": {
+      "title": "الأمس: +{amount} {count, plural, few {تسجيلات} other {تسجيل}}",
+      "body": "{title} · الإجمالي {total}."
+    },
+    "decisions": {
+      "organizerApproved": {
+        "title": "تم اعتماد حساب المنظّم",
+        "body": "يمكنك نشر فعاليتك الأولى."
+      },
+      "organizerRejected": { "title": "تم رفض طلب حساب المنظّم", "body": "راجع القرار في حسابك." },
+      "eventPublished": { "title": "تم نشر فعاليتك", "body": "شارك رابط «{title}»." },
+      "eventReturned": { "title": "فعاليتك تحتاج إلى تعديلات", "body": "افتح محرر «{title}»." },
+      "claimApproved": { "title": "تم قبول مطالبتك بالفعالية", "body": "يمكنك إدارة «{title}»." },
+      "claimRejected": { "title": "تم رفض مطالبتك بالفعالية", "body": "راجع حالة «{title}»." },
+      "optionQuote": { "title": "عرض سعر جديد", "body": "راجع عرض السعر لـ«{title}»." },
+      "optionActivated": { "title": "تم تفعيل خيارك", "body": "راجع خيارات «{title}»." },
+      "cardReview": { "title": "بطاقتك جاهزة للمراجعة", "body": "راجع تصميم بطاقة «{title}»." },
+      "cardApproved": { "title": "تم اعتماد بطاقتك", "body": "اعرض بطاقة «{title}»." }
+    },
     "eventDayTitle": "اليوم: {title}",
     "eventDayBody": "الساعة {time} في {venue}. بطاقتك جاهزة حتى دون إنترنت.",
     "eventDayBodyOnline": "الساعة {time}، عبر الإنترنت. بطاقتك جاهزة حتى دون إنترنت.",
@@ -2114,6 +2157,10 @@
     "settingsLink": "الإعدادات",
     "seeAll": "عرض الكل",
     "sheet": {
+      "operationsTitle": "هل تريد تفعيل الإشعارات؟",
+      "operationsEmailNote": "ستستمر في تلقي الرسائل المهمة عبر البريد الإلكتروني.",
+      "organizerText": "تلقَّ قرارات المراجعة وتنبيهات السعة والتذكيرات الخاصة بفعالياتك. ثلاثة إشعارات في اليوم على الأكثر، مع ساعات هدوء ليلًا.",
+      "scannerText": "تلقَّ دعوات استخدام الماسح وتذكيرًا بفتحه صباح الفعالية. ثلاثة إشعارات في اليوم على الأكثر، مع ساعات هدوء ليلًا.",
       "title": "تذكير يوم الفعالية؟",
       "text": "فعّل الإشعارات ليصلك تنبيه صباح يوم الفعالية وعند تغيير الموعد أو الإلغاء. ثلاثة على الأكثر في اليوم، ولا شيء ليلًا.",
       "enable": "تفعيل الإشعارات",
@@ -2136,7 +2183,8 @@
       "intro": "اختر ما يصلك على هذا الجهاز. يبقى البريد الإلكتروني مفعّلًا دائمًا.",
       "deviceOn": "مفعّلة على هذا الجهاز",
       "deviceOff": "متوقفة على هذا الجهاز",
-      "deviceOffHint": "استقبل تذكير يوم الفعالية والتغييرات على هذا الجهاز.",
+      "deviceOffHint": "تلقَّ الإشعارات التي تفعّلها على هذا الجهاز.",
+      "operationsCategories": "أنواع الإشعارات",
       "since": "{label} · منذ {date}",
       "disable": "إيقاف",
       "unsupported": "هذا المتصفح لا يستقبل الإشعارات. يبقى البريد الإلكتروني مفعّلًا.",
@@ -2150,6 +2198,20 @@
       "cardUpdatedHint": "تصميم جديد للبطاقة",
       "forYou": "لك",
       "forYouHint": "مرة واحدة في الأسبوع على الأكثر",
+      "orgAccountEvents": "قرارات نشاط المنظّم",
+      "orgAccountEventsHint": "الحساب والفعاليات والمطالبات",
+      "orgCapacity": "سعة الفعاليات",
+      "orgCapacityHint": "عند بلوغ 80٪ وعند اكتمال السعة",
+      "orgDailyRegistrations": "تسجيلات الأمس",
+      "orgDailyRegistrationsHint": "صباحًا بعد تسجيل مشاركين جدد",
+      "orgActions": "عروض الأسعار والخيارات والبطاقات",
+      "orgActionsHint": "عروض جديدة وخيارات مفعّلة وبطاقات للمراجعة",
+      "eventDayScanner": "الماسح يوم الفعالية",
+      "eventDayScannerHint": "تذكير صباح الفعالية",
+      "scanInvite": "دعوات استخدام الماسح",
+      "scanInviteHint": "عند دعوتك لمسح البطاقات",
+      "adminQueue": "قائمة مهام الإدارة",
+      "adminQueueHint": "ملخص صباحي عند وجود عناصر تحتاج إلى معالجة",
       "quietHours": "ساعات الهدوء",
       "quietStart": "البداية",
       "quietEnd": "النهاية",

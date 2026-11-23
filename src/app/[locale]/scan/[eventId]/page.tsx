@@ -8,6 +8,7 @@ import { z } from "zod";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { CheckInView } from "@/features/checkin/components/check-in-view";
 import { getCheckInScreen, normalizeCheckInQuery } from "@/features/checkin/queries";
+import { AutomaticPushOffer } from "@/features/notifications/components/automatic-push-offer";
 import { Scanner } from "@/features/scan/components/scanner";
 import { scannerMessages } from "@/features/scan/components/scan-messages";
 import { getScanScreen } from "@/features/scan/queries";
@@ -106,6 +107,9 @@ export default async function ScanEventPage({
           ))}
         </nav>
       )}
+      {"scanAgent" in screen && screen.scanAgent ? (
+        <AutomaticPushOffer source="scan_invitation" milestoneId={eventId} />
+      ) : null}
       <NextIntlClientProvider messages={scannerMessages(messages)}>
         <Scanner
           key={`${selectedDay.id}/${manual ? "manual" : "camera"}`}
