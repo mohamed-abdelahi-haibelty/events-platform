@@ -71,6 +71,8 @@ describe("classifyRequest", () => {
   });
 
   it.each([
+    "/launch?source=pwa",
+    "/fr/launch?source=pwa",
     "/fr/profil",
     "/fr/profil/interets",
     "/ar/profile",

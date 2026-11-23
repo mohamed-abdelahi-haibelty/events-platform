@@ -221,6 +221,29 @@ export async function fakePushService(context: BrowserContext) {
   });
 }
 
+/** Complete either optional sheet before continuing an unrelated registration journey. */
+export async function closeRegistrationOffers(page: Page) {
+  const install = page.getByRole("dialog", {
+    name: /^(Installer l’application|تثبيت التطبيق|Install the app)$/,
+  });
+  const close = install.getByRole("button", {
+    name: /^(Compris|فهمت|Got it|Plus tard|لاحقًا|Maybe later)$/,
+  });
+  const push = page
+    .getByTestId("push-offer")
+    .getByRole("button", { name: /^(Pas maintenant|ليس الآن|Not now)$/ });
+  const offer = close.or(push).first();
+  if (
+    await offer.waitFor({ state: "visible", timeout: 3000 }).then(
+      () => true,
+      () => false,
+    )
+  ) {
+    await offer.click();
+    await offer.waitFor({ state: "hidden" });
+  }
+}
+
 /**
  * After a registration the notification sheet may open (the iPhone steps in WebKit's
  * iPhone emulation): journeys about something else close it with "Not now".

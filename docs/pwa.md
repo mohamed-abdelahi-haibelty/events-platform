@@ -8,7 +8,7 @@ deployment is offered to the user instead of being forced on them.
 offline page, the update flow, platform helpers, install-prompt capture, the explicit
 offline cache API, the device database wrapper, registration cards, sign-out cleanup
 and a data-free shell for [offline scanning](scanning.md).
-**Planned:** the install sheet and `/install` guide.
+**Built:** contextual install offers and the localized `/install` guide.
 
 ## Manifest and icons
 
@@ -17,7 +17,9 @@ and a data-free shell for [offline scanning](scanning.md).
   `?source=pwa`, root scope, standalone display, theme and background colour, `lang`/`dir`,
   icons, screenshots and the "My registrations" and "Scanner" shortcuts. Browsers read
   one manifest per site, so its text is French (the default locale); the start URL is
-  the unprefixed root, so the installed app still opens in the visitor's language.
+  `/launch?source=pwa`. Locale negotiation comes first. The launch route verifies the
+  existing session and redirects to My events or the public calendar. Its response is
+  private and excluded from service worker caches.
 - Colours come from `PWA` in `src/lib/config.ts` and must equal the design system's
   canvas `--background` (a unit test checks).
 - Icons in `public/icons/` (192, 512, maskable, monochrome) are rendered from
@@ -30,6 +32,27 @@ and a data-free shell for [offline scanning](scanning.md).
 - Installability is checked with Chrome's own verdict (`Page.getInstallabilityErrors`) in
   the browser tests and in the preview/production smoke (`tests/deployment/pwa.spec.ts`).
   Lighthouse 13 no longer has an installability audit.
+
+## Install experience
+
+The header menu and `/install` explain how to install from Chrome, Safari, or a
+desktop browser. The guide selects the relevant tab on the visitor's device and lets
+them choose the others. In-app browser instructions use known user-agent markers,
+with generic instructions and a public copy link when the host app is unknown.
+
+Automatic offers are quiet in standalone mode, after installation, for 30 days
+after a dismissal, and after an offer in the same browser session. Registration
+earns a sheet only after the account's first successful submission. The calendar
+shows an inline banner from the second browser session. The scanner shows the
+banner before the camera or manual entry starts. The permanent guide stays
+available throughout the quiet period.
+
+Chromium's captured event is consumed from the user's click. iPhone and iPad show
+their respective Share toolbar positions, with a mirrored illustration in Arabic.
+An installed window records a standalone launch and offers a one-time tip about
+opening a card while online. PostHog records offer shown, accepted, dismissed,
+installation, and standalone launch. The automatic offer records only the variant
+and trigger, and early funnel events wait in memory for the consent-aware transport.
 
 ## Service worker
 
@@ -120,6 +143,9 @@ leaving the page. A new sign-in clears the previous scanner’s private display 
 
 ## Testing
 
+- Install (`tests/e2e/install.spec.ts`): French and Arabic at 360 px, platform
+  guides, WhatsApp, second-session timing, registration, dismissal, launch and the
+  offline tip. The monitoring suite exercises the PostHog funnel.
 - Unit: route matcher, cacheable responses, router navigations, worker messages, reporter,
   reload guard, platform detection, install prompt, explicit cache and sign-out cleanup.
 - Browser (`tests/e2e/pwa.spec.ts`, Chromium for worker journeys): installability, iOS

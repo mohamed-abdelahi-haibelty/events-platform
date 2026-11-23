@@ -23,6 +23,7 @@ import { RegisteredCardContext } from "./registered-card-link";
 export type RegisterResult = {
   registrationId: string;
   created: boolean;
+  firstRegistration: boolean;
   cardToken: string;
   emailDelayed: boolean;
 };
@@ -53,7 +54,7 @@ const ANSWER = "answers.";
 
 type Outcome =
   | { kind: "form" }
-  | { kind: "done"; emailDelayed: boolean; cardToken: string | null }
+  | { kind: "done"; emailDelayed: boolean; cardToken: string | null; firstRegistration: boolean }
   | { kind: "closed"; message: string };
 
 /**
@@ -75,6 +76,7 @@ export function RegistrationForm({
   details,
   acceptLabel,
   success,
+  afterRegistration,
   back,
   labels,
 }: {
@@ -92,6 +94,7 @@ export function RegistrationForm({
   details: ReactNode;
   acceptLabel: ReactNode;
   success: ReactNode;
+  afterRegistration?: ReactNode;
   back: ReactNode;
   labels: RegistrationFormLabels;
 }) {
@@ -99,7 +102,7 @@ export function RegistrationForm({
   const [state, setOutcome] = useState<Outcome>({ kind: "form" });
   const outcome: Outcome =
     registered && state.kind === "form"
-      ? { kind: "done", emailDelayed: false, cardToken: null }
+      ? { kind: "done", emailDelayed: false, cardToken: null, firstRegistration: false }
       : state;
   const [offline, setOffline] = useState(false);
   // Acceptance holds for the list it was given for; a new list must be accepted again.
@@ -164,13 +167,19 @@ export function RegistrationForm({
       };
     },
     onSuccess: (data) =>
-      setOutcome({ kind: "done", emailDelayed: data.emailDelayed, cardToken: data.cardToken }),
+      setOutcome({
+        kind: "done",
+        emailDelayed: data.emailDelayed,
+        cardToken: data.cardToken,
+        firstRegistration: data.firstRegistration,
+      }),
   });
 
   if (outcome.kind === "done")
     return (
       <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-gutter outline-none">
         <RegisteredCardContext value={outcome.cardToken}>{success}</RegisteredCardContext>
+        {outcome.firstRegistration ? afterRegistration : null}
         {outcome.emailDelayed ? (
           <p role="status" className="rounded-md bg-card p-4 text-small font-medium">
             {labels.emailDelayed}

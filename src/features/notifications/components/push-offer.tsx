@@ -85,6 +85,12 @@ export function PushOffer({
         new Date(),
       );
       if (!active) return;
+      // The install feature owns automatic iOS setup after registration.
+      if (
+        source === "registration" &&
+        (next === "ios" || document.querySelector("[data-install-sheet]"))
+      )
+        return;
       if (application && milestoneId) clearOrganizerApplicationMarker(milestoneId);
       if (next === "none") return;
       if (!application && milestoneKey) markPushMilestoneSeen(milestoneKey);

@@ -15,14 +15,14 @@ const ICON_PATH =
   /^\/(?:icons\/|brand\/|screenshots\/|apple-icon[^/]*\.png$|icon[^/]*\.(?:svg|png)$|favicon\.ico$)/;
 const SIGN_IN_PATHS = new Set<string>(Object.values(routing.pathnames["/sign-in"]));
 /** Pages outside the signed-in areas that still must never be cached. */
-const PRIVATE_SECTIONS = ["dev", "cards", "carte"];
+const PRIVATE_SECTIONS = ["dev", "cards", "carte", "launch"];
 
 /**
  * Signed-in areas, authentication pages, the development harnesses and card pages:
  * network-only. `protectedPath` is the same section list the proxy guards.
  */
 function isPrivatePage(pathname: string): boolean {
-  if (protectedPath(pathname)) return true;
+  if (pathname === "/launch" || protectedPath(pathname)) return true;
   const [locale, section, ...rest] = pathname.split("/").filter(Boolean);
   if (!LOCALES.some((value) => value === locale) || section === undefined) return false;
   return (

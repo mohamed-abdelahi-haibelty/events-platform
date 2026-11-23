@@ -3,6 +3,7 @@ import * as z from "zod/mini";
 
 import { LOCALES } from "../config";
 import { isTelemetryRoute, type TelemetryRoute } from "../observability/route";
+import { INSTALL_TRIGGERS, INSTALL_VARIANTS } from "../pwa/install-events";
 import { PUSH_CATEGORIES, PUSH_PROMPT_SOURCES } from "../push/categories";
 
 /** Why a registration was refused, as reported to analytics. */
@@ -56,6 +57,14 @@ export const eventSchemas = {
   registration_completed: z.strictObject({}),
   registration_failed: z.strictObject({ code: z.enum(REGISTRATION_FAILURE_CODES) }),
   registration_cancelled: z.strictObject({}),
+  install_offer_shown: z.strictObject({
+    variant: z.enum(INSTALL_VARIANTS),
+    trigger: z.enum(INSTALL_TRIGGERS),
+  }),
+  install_offer_accepted: z.strictObject({}),
+  install_offer_dismissed: z.strictObject({}),
+  app_installed: z.strictObject({}),
+  app_launched_standalone: z.strictObject({}),
   /** Web push: where the sheet was offered and the category; never the person or event. */
   push_prompt_shown: z.strictObject({ source: z.enum(PUSH_PROMPT_SOURCES) }),
   push_prompt_accepted: z.strictObject({ source: z.enum(PUSH_PROMPT_SOURCES) }),

@@ -8,7 +8,7 @@ export type Platform =
   "android-chromium" | "android-other" | "ios-safari" | "ios-other" | "in-app" | "desktop";
 
 const IN_APP =
-  /FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Line\/|Snapchat|musical_ly|Bytedance|; wv\)/i;
+  /FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|Bytedance|trill|; wv\)/i;
 const IOS_OTHER = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//;
 
 export function getPlatform(
@@ -19,7 +19,10 @@ export function getPlatform(
   // iPadOS Safari presents itself as a Mac; only touch support tells them apart.
   const isIos =
     /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
-  if (isIos) return IOS_OTHER.test(userAgent) ? "ios-other" : "ios-safari";
+  if (isIos) {
+    if (IOS_OTHER.test(userAgent)) return "ios-other";
+    return /Safari\//.test(userAgent) ? "ios-safari" : "in-app";
+  }
   if (/Android/.test(userAgent))
     return /Chrome\//.test(userAgent) ? "android-chromium" : "android-other";
   return "desktop";

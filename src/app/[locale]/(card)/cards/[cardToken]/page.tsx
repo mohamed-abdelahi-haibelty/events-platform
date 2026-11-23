@@ -8,7 +8,6 @@ import { MainContent } from "@/components/shell/main-content";
 import { SiteHeader } from "@/components/shell/site-header";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { CardActions } from "@/features/cards/components/card-actions";
-import { CardInstallTile } from "@/features/cards/components/card-install-tile";
 import { CardMessagesProvider } from "@/features/cards/components/card-messages-provider";
 import { CardOfflineStatus } from "@/features/cards/components/card-offline-status";
 import { CardPrintSheet } from "@/features/cards/components/card-print-sheet";
@@ -253,7 +252,6 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                   }}
                 />
               ) : null}
-              {isOwner ? null : <CardInstallTile />}
             </div>
           </div>
         </MainContent>

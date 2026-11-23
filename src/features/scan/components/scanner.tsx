@@ -49,6 +49,7 @@ export function Scanner({
   timeZone: initialTimeZone = "UTC",
   initialCounts = emptyCounts,
   navigation,
+  beforeScan,
   manualContent,
   startInManual = false,
   offlineReader,
@@ -60,6 +61,7 @@ export function Scanner({
   timeZone?: string;
   initialCounts?: Counts;
   navigation?: ReactNode;
+  beforeScan?: ReactNode;
   manualContent?: ReactNode;
   startInManual?: boolean;
   offlineReader?: PixelReader;
@@ -227,6 +229,7 @@ export function Scanner({
         </Button>
       )}
       {online && navigation}
+      {online && !manualMode && camera === 0 ? beforeScan : null}
       {showLocalMode && manifest?.cursor && (
         <nav aria-label={t("mode")} className="flex flex-wrap gap-2">
           <Button

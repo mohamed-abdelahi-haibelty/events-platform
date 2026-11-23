@@ -28,7 +28,7 @@ describe("buildManifest", () => {
       description: "Description",
       lang: "fr",
       dir: "ltr",
-      start_url: "/?source=pwa",
+      start_url: "/launch?source=pwa",
       scope: "/",
       display: "standalone",
     });

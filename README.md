@@ -38,7 +38,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > and brand icons are built. Preview Lighthouse checks enforce public performance budgets.
 > The site is an installable app: manifest and icons, a service worker that caches
 > build assets and visited public pages, a translated offline page, a "new version"
-> refresh prompt, and offline hooks cleared on sign-out (see [installable app](docs/pwa.md)).
+> refresh prompt, and offline hooks cleared on sign-out. The header menu and localized
+> install guide explain setup on phones and computers, with quieter prompts after
+> registration, on a return visit, or before scanning. See [installable app](docs/pwa.md).
 > See [search and discovery](docs/seo.md) for thresholds and launch checks.
 > It also serves a designed
 > About page, contact/legal placeholders and a health endpoint.

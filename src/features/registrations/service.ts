@@ -35,6 +35,7 @@ export type Registered = {
   registrationId: string;
   /** False when the person was already registered: the existing registration is returned. */
   created: boolean;
+  firstRegistration: boolean;
   /** The card link token, so the confirmation can link to the card at once. */
   cardToken: string;
 };
@@ -134,13 +135,22 @@ async function registerInTransaction(
   input: RegisterInput,
   now: Date,
 ): Promise<Registered> {
+  // Requests for different events can race for the same participant's first registration.
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${`first-registration:${userId}`}, 0))`,
+  );
   const event = await lockEvent(tx, input.eventId);
   if (!event || (event.organizerStatus !== null && event.organizerStatus !== "approved"))
     throw new AppError("NOT_FOUND");
   // Under the lock: a concurrent submit of the same person has committed or not started.
   const existing = await findConfirmed(tx, event.id, userId);
   if (existing)
-    return { registrationId: existing.id, created: false, cardToken: existing.cardToken };
+    return {
+      registrationId: existing.id,
+      created: false,
+      firstRegistration: false,
+      cardToken: existing.cardToken,
+    };
 
   const profile = await readProfile(tx, userId);
   const questions = await listQuestions(tx, event.id);
@@ -155,6 +165,11 @@ async function registerInTransaction(
   // Decided on the locked row, so the guard agrees; a refusal here can only be capacity.
   const place = await takePlace(tx, event.id, now);
   if (!place) throw new AppError("EVENT_FULL");
+  const [earlierRegistration] = await tx
+    .select({ id: registrations.id })
+    .from(registrations)
+    .where(eq(registrations.userId, userId))
+    .limit(1);
   const [created] = await tx
     .insert(registrations)
     .values({
@@ -181,7 +196,12 @@ async function registerInTransaction(
     { locale, priority: "card", dedupeKey: `card:${created.id}` },
   );
   await enqueueCapacityNotices(tx, place, now);
-  return { registrationId: created.id, created: true, cardToken: created.cardToken };
+  return {
+    registrationId: created.id,
+    created: true,
+    firstRegistration: !earlierRegistration,
+    cardToken: created.cardToken,
+  };
 }
 
 /**
@@ -202,7 +222,12 @@ export async function registerForEvent(
     if (!isUniqueViolation(error, CONFIRMED_UNIQUE)) throw error;
     const existing = await findConfirmed(db, input.eventId, userId);
     if (!existing) throw new AppError("ALREADY_REGISTERED", { cause: error });
-    return { registrationId: existing.id, created: false, cardToken: existing.cardToken };
+    return {
+      registrationId: existing.id,
+      created: false,
+      firstRegistration: false,
+      cardToken: existing.cardToken,
+    };
   }
 }
 

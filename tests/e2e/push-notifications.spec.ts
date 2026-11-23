@@ -251,17 +251,17 @@ test.describe("web push in Chromium", () => {
   });
 });
 
-test("an iPhone not installed as an app is shown how to install first", async ({
+test("an iPhone shows the installation prerequisite when notifications are requested", async ({
   page,
   browserName,
 }) => {
   test.skip(browserName !== "webkit", "WebKit's iPhone emulation: a tab without web push");
-  const event = await seedRegistrationEvent({ title: "Soirée iPhone" });
-  const email = await authenticate(page);
-  await completeProfile(email);
-  await page.goto(`/fr/evenements/${event.slug}/inscription`);
-  await page.locator("[data-consent]").getByRole("checkbox").click();
-  await page.getByRole("button", { name: "S’inscrire" }).click();
+  await completeProfile(await authenticate(page));
+  await page.goto("/fr/profil/notifications");
+  await page
+    .getByTestId("device-status")
+    .getByRole("button", { name: fr.notifications.enable })
+    .click();
   await expect(
     sheet(page).getByRole("heading", { name: fr.notifications.ios.title }),
   ).toBeVisible();

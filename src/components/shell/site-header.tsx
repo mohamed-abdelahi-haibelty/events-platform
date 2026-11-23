@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { InstallLink } from "@/components/pwa/install-link";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ const NAV_PILL_CLASSES =
 export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
   const t = await getTranslations("navigation");
   const tCommon = await getTranslations("common");
+  const install = await getTranslations("install");
   const actions = await getTranslations("actions");
 
   return (
@@ -62,6 +64,11 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
             </Link>
             <nav aria-label={t("informationLabel")}>
               <ul>
+                <li>
+                  <InstallLink className="flex min-h-11 items-center rounded-sm text-small font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    {install("title")}
+                  </InstallLink>
+                </li>
                 {(["about", "sponsors", "contact", "privacy", "terms"] as const).map((page) => (
                   <li key={page}>
                     <Link

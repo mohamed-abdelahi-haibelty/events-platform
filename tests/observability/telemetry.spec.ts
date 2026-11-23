@@ -143,3 +143,65 @@ test("Do Not Track prevents every analytics request", async ({ page }) => {
   await expect(page).toHaveURL(/\/ar\/contact$/);
   expect(analytics).toEqual([]);
 });
+
+test("the install funnel reaches PostHog with bounded properties", async ({ page }) => {
+  const { analytics } = await prepare(page);
+  await page.goto("/fr/install");
+  await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "3");
+
+  async function offer(outcome: "accepted" | "dismissed") {
+    await expect
+      .poll(() =>
+        page.evaluate((choice) => {
+          const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+            prompt: async () => {},
+            userChoice: Promise.resolve({ outcome: choice }),
+          });
+          window.dispatchEvent(event);
+          return event.defaultPrevented;
+        }, outcome),
+      )
+      .toBe(true);
+    await page.getByRole("tab", { name: "Android" }).click();
+    const install = page.getByRole("button", { name: "Installer", exact: true });
+    await install.click();
+    await expect(install).toHaveCount(0);
+  }
+
+  await offer("dismissed");
+  await offer("accepted");
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("appinstalled"));
+    window.dispatchEvent(new Event("appinstalled"));
+  });
+  await expect(page.getByText("Tout est prêt !")).toHaveCount(1);
+  await expect
+    .poll(
+      () =>
+        analytics
+          .filter(({ event }) => /^(app_installed|install_offer_)/.test(event))
+          .map(({ event }) => event),
+      { timeout: 12_000 },
+    )
+    .toEqual([
+      "install_offer_shown",
+      "install_offer_dismissed",
+      "install_offer_shown",
+      "install_offer_accepted",
+      "app_installed",
+    ]);
+  const shown = analytics.find(({ event }) => event === "install_offer_shown");
+  expect(shown?.properties).toMatchObject({ variant: "native_prompt", trigger: "install_page" });
+
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "standalone", { value: true });
+  });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-idle-requests", "3");
+  await page.keyboard.press("Tab");
+  await expect
+    .poll(() => analytics.filter(({ event }) => event === "app_launched_standalone").length, {
+      timeout: 12_000,
+    })
+    .toBe(1);
+});

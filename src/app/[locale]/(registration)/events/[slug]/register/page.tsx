@@ -20,6 +20,8 @@ import { registerAction } from "@/features/registrations/actions";
 import { RegistrationForm } from "@/features/registrations/components/registration-form";
 import { RegistrationHeader } from "@/features/registrations/components/registration-header";
 import { RegistrationMessagesProvider } from "@/features/registrations/components/registration-messages-provider";
+import { InstallOffer } from "@/features/install/components/install-offer";
+import { getInstallLabels } from "@/features/install/lib/labels";
 import { RegistrationSuccess } from "@/features/registrations/components/registration-success";
 import { AutomaticPushOffer } from "@/features/notifications/components/automatic-push-offer";
 import { SharedDetails, type DetailRow } from "@/features/registrations/components/shared-details";
@@ -239,6 +241,7 @@ export default async function RegistrationPage({
               </Link>
             ),
           })}
+          afterRegistration={<RegistrationInstallOffer />}
           success={
             <RegistrationSuccess
               eventTitle={event.translation.title}
@@ -271,5 +274,16 @@ export default async function RegistrationPage({
         />
       </RegistrationMessagesProvider>
     </>
+  );
+}
+
+async function RegistrationInstallOffer() {
+  const t = await getTranslations("install");
+  const locale = await getLocale();
+  return (
+    <InstallOffer
+      labels={{ ...(await getInstallLabels()), description: t("registration") }}
+      href={getPathname({ locale, href: "/install" })}
+    />
   );
 }

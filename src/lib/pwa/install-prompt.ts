@@ -42,3 +42,14 @@ export function onInstallPromptAvailable(
     listeners.delete(callback);
   };
 }
+
+export function hasInstallPrompt(): boolean {
+  return captured !== null;
+}
+
+/** Claim the browser prompt synchronously from the install button's click handler. */
+export function takeInstallPrompt(): BeforeInstallPromptEvent | null {
+  const prompt = captured;
+  captured = null;
+  return prompt;
+}

@@ -62,6 +62,8 @@ export const routing = defineRouting({
     },
     "/about": { fr: "/a-propos", ar: "/about", en: "/about" },
     "/offline": { fr: "/hors-connexion", ar: "/offline", en: "/offline" },
+    "/install": "/install",
+    "/launch": "/launch",
     "/contact": "/contact",
     "/sponsors": "/sponsors",
     "/privacy": { fr: "/confidentialite", ar: "/privacy", en: "/privacy" },

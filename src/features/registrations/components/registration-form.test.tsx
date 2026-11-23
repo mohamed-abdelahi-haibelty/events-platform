@@ -111,6 +111,7 @@ const ok = (data: Partial<RegisterResult> = {}): ActionResult<RegisterResult> =>
   data: {
     registrationId: "r1",
     created: true,
+    firstRegistration: true,
     cardToken: "AbCdEfGhIjKlMnOpQrStUv",
     emailDelayed: false,
     ...data,

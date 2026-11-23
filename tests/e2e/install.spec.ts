@@ -1,0 +1,186 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { authenticate } from "./helpers/auth";
+import { BASE_UI_FOCUS_GUARDS, expectNoAccessibilityViolations } from "./helpers/axe";
+import { closePushOffer } from "./helpers/push";
+import { completeProfile, seedRegistrationEvent } from "./helpers/registrations";
+
+test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
+
+async function register(page: Page, slug: string, native = false) {
+  await page.goto(`/fr/evenements/${slug}/inscription`);
+  if (native) await captureNativePrompt(page);
+  await page.locator("[data-consent]").getByRole("checkbox").click();
+  await page.getByRole("button", { name: "S’inscrire" }).click();
+}
+
+async function captureNativePrompt(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const prompt = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+          prompt: () => Promise.resolve(),
+          userChoice: Promise.resolve({ outcome: "dismissed" }),
+        });
+        window.dispatchEvent(prompt);
+        return prompt.defaultPrevented;
+      }),
+    )
+    .toBe(true);
+}
+
+function installSheet(page: Page) {
+  return page.getByRole("dialog", { name: "Installer l’application" });
+}
+
+for (const locale of ["fr", "ar"] as const) {
+  test(`the public guide works in ${locale} at 360 px`, async ({ page, browserName }, testInfo) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const title = locale === "fr" ? "Installer l’application" : "تثبيت التطبيق";
+    await page.goto(locale === "fr" ? "/fr/a-propos" : "/ar/about");
+    await page.locator("header summary").filter({ visible: true }).click();
+    await page.getByRole("link", { name: title }).click();
+    await expect(page.locator("header details[open]")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`/${locale}/install$`),
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+    const ios = page.getByRole("tab", {
+      name: locale === "fr" ? "iPhone et iPad" : "آيفون وآيباد",
+    });
+    if (browserName === "webkit") await expect(ios).toHaveAttribute("aria-selected", "true");
+    await ios.click();
+    await expect(ios).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(page.getByRole("img", { name: /Safari/ })).toHaveAttribute(
+      "data-toolbar",
+      "bottom",
+    );
+    await expectNoAccessibilityViolations(page);
+    await page.screenshot({ path: testInfo.outputPath(`install-${locale}.png`), fullPage: true });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+    const desktopLabel = locale === "fr" ? "Ordinateur" : "الكمبيوتر";
+    await page.getByRole("tab", { name: desktopLabel }).click();
+    await expect(page.getByRole("tabpanel", { name: desktopLabel })).toContainText("Edge");
+  });
+}
+
+test("WhatsApp gets the external-browser guide on arrival", async ({ browser, page }) => {
+  const ua = await page.evaluate(() => navigator.userAgent);
+  const context = await browser.newContext({ userAgent: `${ua} WhatsApp/2.24.22` });
+  try {
+    const embedded = await context.newPage();
+    await embedded.goto("/fr/install");
+    await expect(embedded.getByRole("tab", { name: "Navigateur intégré" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(embedded.getByText(/Dans WhatsApp/)).toBeVisible();
+    await expect(embedded.getByRole("button", { name: "Copier le lien" })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test("the calendar waits for a second session and respects the 30-day dismissal", async ({
+  context,
+  page,
+}) => {
+  const banner = (target: Page) => target.getByText("Ouvrez le calendrier en un geste.");
+  await page.goto("/fr/evenements");
+  await expect(banner(page)).toHaveCount(0);
+  await page.reload();
+  await expect(banner(page)).toHaveCount(0);
+
+  const second = await context.newPage();
+  await second.goto("/fr/evenements");
+  await expect(banner(second)).toBeVisible();
+  await second.getByRole("button", { name: "Plus tard" }).click();
+  await expect(banner(second)).toHaveCount(0);
+  const third = await context.newPage();
+  await third.goto("/fr/evenements");
+  await expect
+    .poll(() => third.evaluate(() => sessionStorage.getItem("hec-install-v1:visit")))
+    .toBe("1");
+  await expect(banner(third)).toHaveCount(0);
+  await third.close();
+
+  await second.evaluate(() =>
+    localStorage.setItem("hec-install-v1:dismissed", String(Date.now() - 31 * 86_400_000)),
+  );
+  const afterQuietPeriod = await context.newPage();
+  await afterQuietPeriod.goto("/fr/evenements");
+  await expect(banner(afterQuietPeriod)).toBeVisible();
+});
+
+test("first registration earns the platform sheet and dismissing it keeps later registrations quiet", async ({
+  page,
+  browserName,
+}) => {
+  const first = await seedRegistrationEvent({ title: "Rencontre à installer" });
+  const second = await seedRegistrationEvent({ title: "Rencontre suivante" });
+  await completeProfile(await authenticate(page));
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(`/fr/evenements/${first.slug}/inscription`);
+  if (browserName === "chromium") await captureNativePrompt(page);
+  await expect(installSheet(page)).toHaveCount(0);
+  await page.locator("[data-consent]").getByRole("checkbox").click();
+  await page.getByRole("button", { name: "S’inscrire" }).click();
+  await expect(installSheet(page)).toBeVisible();
+  if (browserName === "webkit") {
+    await expect(installSheet(page).getByRole("img", { name: /Safari/ })).toHaveAttribute(
+      "data-toolbar",
+      "bottom",
+    );
+  }
+  await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
+  await installSheet(page)
+    .getByRole("button", { name: browserName === "webkit" ? "Compris" : "Installer", exact: true })
+    .click();
+  await expect(installSheet(page)).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => Boolean(localStorage.getItem("hec-install-v1:dismissed"))))
+    .toBe(true);
+  await register(page, second.slug);
+  await closePushOffer(page);
+  await expect(page.getByRole("heading", { name: "C’est fait !" })).toBeVisible();
+  await expect(installSheet(page)).toHaveCount(0);
+});
+
+test("standalone launch lands on the calendar or My events and shows the offline tip once", async ({
+  page,
+  browserName,
+}) => {
+  await page.addInitScript(() => {
+    const matchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query) => {
+      const result = matchMedia(query);
+      return query === "(display-mode: standalone)"
+        ? new Proxy(result, {
+            get: (target, key) => (key === "matches" ? true : Reflect.get(target, key, target)),
+          })
+        : result;
+    };
+  });
+  await page.goto("/fr/launch?source=pwa");
+  await expect(page).toHaveURL(/\/fr\/evenements$/);
+  const tip = page.getByText(
+    "Ouvrez votre carte une fois avec Internet pour la retrouver hors ligne.",
+  );
+  await expect(tip).toBeVisible();
+  await page.reload();
+  await expect(tip).toHaveCount(0);
+  await completeProfile(await authenticate(page));
+  await page.goto("/fr/launch?source=pwa");
+  await expect(page).toHaveURL(/\/fr\/inscriptions$/);
+  const event = await seedRegistrationEvent({ title: "Rencontre en mode autonome" });
+  await register(page, event.slug, browserName === "chromium");
+  await closePushOffer(page);
+  await expect(page.getByRole("heading", { name: "C’est fait !" })).toBeVisible();
+  await expect(installSheet(page)).toHaveCount(0);
+});

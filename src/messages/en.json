@@ -1886,10 +1886,6 @@
         }
       }
     },
-    "install": {
-      "text": "Install the app to find all your cards, even without a network.",
-      "action": "Install"
-    },
     "loading": {
       "title": "Preparing your card…",
       "text": "It will stay available offline."
@@ -3527,5 +3523,47 @@
         "merged": "Taxonomy entries merged"
       }
     }
+  },
+  "install": {
+    "title": "Install the app",
+    "intro": "Keep your cards offline, reach events faster, and open the scanner when you’re on check-in duty.",
+    "registration": "Keep your card one tap away, even offline.",
+    "calendar": "Open the calendar in one tap.",
+    "scanner": "Install for faster, offline-ready scanning.",
+    "action": "Install",
+    "dismiss": "Maybe later",
+    "close": "Close",
+    "gotIt": "Got it",
+    "celebration": "You’re all set!",
+    "offlineTip": "Open your card while online once so it’s ready when you’re offline.",
+    "platforms": "Installation guides",
+    "android": "Android",
+    "ios": "iPhone and iPad",
+    "desktop": "Computer",
+    "inApp": "In-app browser",
+    "androidStep": "In Chrome, open the ⋮ menu, then choose Install app or Add to Home screen.",
+    "iosSharePhone": "Tap Share in the Safari toolbar at the bottom. If you see ⋯, tap it first.",
+    "iosShareTablet": "Tap Share in the Safari toolbar at the top.",
+    "iosAdd": "Choose Add to Home Screen in the Share menu.",
+    "iosConfirm": "Check that Open as Web App is on if shown, then tap Add.",
+    "desktopStep": "In Chrome or Edge, open the browser menu and look for Install app. In Safari on Mac, choose File → Add to Dock.",
+    "browserSafari": "Open this link in Safari to install the app.",
+    "browserChrome": "Open this link in Chrome to install the app.",
+    "whatsapp": "In WhatsApp, open the link menu and look for Open in browser.",
+    "facebook": "In Facebook, tap ⋯ and look for Open in external browser.",
+    "instagram": "In Instagram, tap ⋯ and look for Open in external browser.",
+    "tiktok": "In TikTok, tap ⋯ and look for Open in browser.",
+    "otherBrowser": "Use the browser menu to open this page in Safari or Chrome, or copy the link.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Couldn’t copy. Select the link to copy it.",
+    "faq": "Frequently asked questions",
+    "storageQuestion": "How much space does it use?",
+    "storageAnswer": "Storage depends on the cards and pages you open. Your browser or device shows how much space the app is using.",
+    "storeQuestion": "Do I need an app store?",
+    "storeAnswer": "Install straight from your browser. There’s no app store download.",
+    "removeQuestion": "How do I remove it?",
+    "removeAnswer": "Press and hold the icon on your phone or tablet and choose Remove. On a computer, use the installed app’s uninstall option or remove it from Applications on Mac.",
+    "appAlreadyInstalled": "The app is installed on this device."
   }
 }

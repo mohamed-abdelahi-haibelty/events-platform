@@ -559,7 +559,7 @@ export const PWA = {
   themeColor: "#efeee9",
   backgroundColor: "#efeee9",
   /* eslint-enable no-restricted-syntax */
-  startUrl: "/?source=pwa",
+  startUrl: "/launch?source=pwa",
   shortcutSource: "pwa-shortcut",
 } as const;
 

@@ -127,7 +127,7 @@ apps.
 | Sensitive-action log with search, detail, CSV and entity timelines            | Built   |
 | Public search metadata, structured data, search landings and sitemaps         | Built   |
 | Installable app, service worker caching, offline page and update prompt       | Built   |
-| Install sheet and guide                                                       | Planned |
+| Install sheet and guide                                                       | Built   |
 | Everything else listed on this page                                           | Planned |
 
 Standard registration cards are **Built**: account and private-link access, offline
