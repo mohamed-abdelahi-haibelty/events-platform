@@ -1144,6 +1144,8 @@ Use the indexed registration history to establish the first successful registrat
 Concurrent submissions for one participant share a transaction-scoped lock, so one
 registration earns the offer. The calendar and pre-scan banners use device-local
 history. The public install guide and header menu remain available on demand.
+The inline banners use native controls with button classes computed on the
+server. This keeps the dialog library out of the calendar's initial scripts.
 
 The manifest keeps its ID and shortcuts. Its start URL uses a locale-negotiated,
 private redirect so an installed app opens My events for a verified session and the

@@ -1,74 +1,22 @@
-"use client";
+import { getTranslations } from "next-intl/server";
 
-import { DownloadIcon, XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
-
-import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
-import type { InstallVariant } from "@/lib/pwa/install-events";
-import { getPlatform, isStandalone } from "@/lib/pwa/platform";
-import { recordInstallEvent } from "../lib/analytics";
-import { markOfferDismissed, markOfferShown, readOfferHistory } from "../lib/browser-state";
-import { shouldOffer } from "../lib/prompt-state";
-import { Link } from "@/lib/i18n/navigation";
+import { InstallBannerClient } from "./install-banner-client";
 
-export function InstallBanner({
-  trigger,
-  description,
-  install,
-  dismiss,
-}: {
-  trigger: "calendar" | "scanner";
-  description: string;
-  install: string;
-  dismiss: string;
-}) {
-  const [offer, setOffer] = useState<InstallVariant | null>(null);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const next = shouldOffer(
-        { platform: getPlatform(), isStandalone: isStandalone(), trigger, ...readOfferHistory() },
-        Date.now(),
-      );
-      if (next !== "none") {
-        markOfferShown();
-        setOffer(next);
-        recordInstallEvent("install_offer_shown", { variant: next, trigger });
-      }
-    });
-    const close = () => setOffer(null);
-    window.addEventListener("appinstalled", close);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("appinstalled", close);
-    };
-  }, [trigger]);
+const buttonClasses = {
+  install: buttonVariants({ variant: "secondary", size: "md" }),
+  dismiss: buttonVariants({ variant: "icon" }),
+};
 
-  if (!offer) return null;
+export async function InstallBanner({ trigger }: { trigger: "calendar" | "scanner" }) {
+  const t = await getTranslations("install");
   return (
-    <aside className="flex flex-wrap items-center gap-2 rounded-lg bg-brand-lime p-3 text-foreground">
-      <p className="flex min-w-36 flex-1 items-center gap-2 text-sm font-semibold">
-        <DownloadIcon aria-hidden className="size-5 shrink-0" />
-        {description}
-      </p>
-      <Link
-        href="/install"
-        prefetch={false}
-        className={buttonVariants({ variant: "secondary", size: "md" })}
-      >
-        {install}
-      </Link>
-      <Button
-        variant="icon"
-        aria-label={dismiss}
-        onClick={() => {
-          markOfferDismissed();
-          recordInstallEvent("install_offer_dismissed", {});
-          setOffer(null);
-        }}
-      >
-        <XIcon aria-hidden />
-      </Button>
-    </aside>
+    <InstallBannerClient
+      trigger={trigger}
+      description={trigger === "calendar" ? t("calendar") : t("scanner")}
+      install={t("action")}
+      dismiss={t("dismiss")}
+      buttonClasses={buttonClasses}
+    />
   );
 }

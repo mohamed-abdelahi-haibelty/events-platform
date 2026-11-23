@@ -20,7 +20,6 @@ export default async function ScanPage() {
   const t = await getTranslations("navigation");
   const scan = await getTranslations("scanner");
   const actions = await getTranslations("actions");
-  const install = await getTranslations("install");
   const events = await listScanEvents(locale);
   return (
     <div className="flex flex-col gap-4">
@@ -32,14 +31,7 @@ export default async function ScanPage() {
         <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
       </a>
       <PageHeader title={t("scan")} />
-      {events.length > 0 ? (
-        <InstallBanner
-          trigger="scanner"
-          description={install("scanner")}
-          install={install("action")}
-          dismiss={install("dismiss")}
-        />
-      ) : null}
+      {events.length > 0 ? <InstallBanner trigger="scanner" /> : null}
       {events.length === 0 ? (
         <EmptyState message={scan("noEvents")} />
       ) : (

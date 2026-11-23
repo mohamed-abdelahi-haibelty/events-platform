@@ -48,7 +48,6 @@ export default async function ScanEventPage({
   const messages = await loadMessages(locale);
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
   const day = days.findIndex((entry) => entry.id === selectedDay.id) + 1;
-  const install = await getTranslations("install");
   const paramsFor = { eventId };
   const accountId = "accountId" in screen ? screen.accountId : screen.userId;
   const modeNavigation = (
@@ -122,14 +121,7 @@ export default async function ScanEventPage({
           initialCounts={counts}
           navigation={modeNavigation}
           startInManual={!!manual}
-          beforeScan={
-            <InstallBanner
-              trigger="scanner"
-              description={install("scanner")}
-              install={install("action")}
-              dismiss={install("dismiss")}
-            />
-          }
+          beforeScan={<InstallBanner trigger="scanner" />}
           manualContent={manual ? <CheckInView embedded screen={manual} locale={locale} /> : null}
         />
       </NextIntlClientProvider>

@@ -58,15 +58,9 @@ export const instant = false;
  */
 export default async function EventsPage({ searchParams }: PageProps<"/[locale]/events">) {
   const t = await getTranslations("calendar");
-  const install = await getTranslations("install");
   return (
     <div className="flex flex-col gap-4">
-      <InstallBanner
-        trigger="calendar"
-        description={install("calendar")}
-        install={install("action")}
-        dismiss={install("dismiss")}
-      />
+      <InstallBanner trigger="calendar" />
       <PageHeader title={t("title")} />
       <Calendar searchParams={searchParams} />
     </div>
