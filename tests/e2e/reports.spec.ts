@@ -24,6 +24,7 @@ test("the organizer reads the report, exports it to Excel and prints it in Arabi
     title: "Forum des métiers",
     titleAr: "منتدى المهن",
     qrEnabled: true,
+    startHourUtc: 10,
   });
   const aicha = await insertRegistration(event.id, { first: "Aïcha", last: "Mint Ahmed" });
   const omar = await insertRegistration(event.id, { first: "Omar", last: "Ba" });
