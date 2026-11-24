@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import type { Database } from "@/db";
 import { pushSubscriptions } from "@/db/schema/notifications";
@@ -50,10 +50,8 @@ export async function savePushSubscription(
           failureCount: 0,
           revokedAt: null,
         },
-        setWhere: or(
-          eq(pushSubscriptions.userId, input.userId),
-          and(eq(pushSubscriptions.auth, input.auth), eq(pushSubscriptions.p256dh, input.p256dh)),
-        ),
+        setWhere: sql`${pushSubscriptions.userId} = ${input.userId}
+          or (${pushSubscriptions.auth} = ${input.auth} and ${pushSubscriptions.p256dh} = ${input.p256dh})`,
       })
       .returning({ id: pushSubscriptions.id });
     if (!saved) return { id: null };

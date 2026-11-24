@@ -11,6 +11,9 @@ allowBuilds:
 # The patched release retains the Client methods used by get-uri.
 overrides:
   "get-uri>basic-ftp": "6.2.6"
+  # Use the patched releases already installed elsewhere in the toolchain.
+  "@esbuild-kit/core-utils>esbuild": "0.25.12"
+  "minimatch@10.2.6": "11.0.8"
 
 # GHSA-fc5q-39xc-vjpf (picomatch ReDoS, high): no fixed release exists yet (needs
 # >= 4.0.8; latest is 4.0.7). picomatch only matches the project's own glob patterns

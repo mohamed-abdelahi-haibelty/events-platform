@@ -139,6 +139,8 @@ The matrix checks malformed input as well as refusal for restricted operations.
 - GitHub repository secret scanning is disabled for the private repository and
   requires an eligible plan. The local pre-commit hook scans staged changes using
   Gitleaks with full redaction. The separate dependency audit runs in `pnpm check`.
+  The dependency tree pins patched esbuild and minimatch releases. The existing
+  approved picomatch audit exception remains while the fixed release is unavailable.
   [GitHub secret scanning availability](https://docs.github.com/en/code-security/concepts/secret-security/about-alerts)
 
 ## Personal data flow
