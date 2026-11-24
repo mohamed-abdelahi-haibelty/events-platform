@@ -170,3 +170,9 @@ Vercel records stay "DNS only" (not proxied) so Vercel issues and renews certifi
 The production Turnstile widget allows `events.mr` (and the old `vercel.app` host).
 Production sets `NEXT_PUBLIC_APP_URL` and `BETTER_AUTH_URL` to `https://events.mr`;
 sessions are per host, so a domain change signs everyone out once.
+
+## Security and recovery
+
+The deployment uses a source-restricted browser policy with report-only mode for preview.
+See the [security review](security-review.md) for the action and route inventory and the
+[runbook](runbook.md) for incidents, encrypted backups, restores and secret rotation.

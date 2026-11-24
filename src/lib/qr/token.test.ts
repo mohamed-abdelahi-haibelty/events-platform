@@ -187,3 +187,15 @@ describe("parsePublicKeys", () => {
     expect(parsePublicKeys("k1:AAAA,nocolon,bad kid:AAAA")).toEqual({});
   });
 });
+
+test("a key rotation accepts both active ids and rejects the retired id", async () => {
+  const old = await keyPair();
+  const next = await keyPair();
+  const oldToken = await signToken(PAYLOAD, { kid: "old", privateKey: old.privateKey });
+  const nextToken = await signToken(PAYLOAD, { kid: "next", privateKey: next.privateKey });
+  const overlap = { next: next.publicKey, old: old.publicKey };
+  expect(await verifyToken(oldToken, overlap)).toMatchObject({ ok: true, payload: PAYLOAD });
+  expect(await verifyToken(nextToken, overlap)).toMatchObject({ ok: true, payload: PAYLOAD });
+  expect(await verifyToken(nextToken, { next: next.publicKey })).toMatchObject({ ok: true });
+  expect(await verifyToken(oldToken, { next: next.publicKey })).toMatchObject({ ok: false });
+});

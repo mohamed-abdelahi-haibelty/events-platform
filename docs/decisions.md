@@ -1208,3 +1208,20 @@ secret-link cookie checked in `proxy.ts` was chosen over Vercel password protect
 (paid plan) and Cloudflare Access (requires proxied DNS and shows a login screen, not a
 branded page). The proxy is not a security boundary: the gate only hides pages, and
 every action keeps its own authorization.
+
+## Public caching, telemetry and recovery
+
+The document Content Security Policy restricts resource origins, denies script attributes
+and blocks runtime evaluation in production. Next.js embeds inline bootstrap scripts in
+its cached HTML. A per-request nonce requires dynamic HTML and a change to the public caching
+contract. Preview deployment uses the same policy in report-only mode.
+[Next.js CSP documentation](https://nextjs.org/docs/app/guides/content-security-policy)
+
+PostHog continues to use anonymous memory-only capture and honor Do Not Track. The platform
+keeps the existing cookieless analytics decision. Application logs and Sentry envelopes omit
+account identifiers, supplied field names and raw error text.
+
+Logical database backups are encrypted to a recovery certificate. The scheduled host needs
+a read-only database role and the certificate. Only recovery operators need the private key.
+The backup utility runs independently of repository CI. Production scheduling and storage
+require an approved destination.

@@ -1,0 +1,139 @@
+# Operations runbook
+
+## Incident response
+
+1. Record the UTC start, affected area, deploy SHA from `/api/health`, and the first
+   known working SHA in the private incident record. Use request IDs, route templates
+   and error codes. Keep user data and credentials in their authorized systems.
+2. Check Vercel deployment status and liveness, then `/api/health?db=1` for database
+   readiness. Check the daily job, email queue age, and applicable provider dashboards.
+3. Contain the incident. Suspend an abusive account or organizer through administration,
+   or unpublish the affected event. Revoke a compromised provider credential if active
+   use is suspected. Record the scope and notify the project owner through the private
+   operations channel.
+4. Restore service, run the deployment smoke, and record event-state and queue checks.
+   For a suspected personal-data incident, preserve the minimum evidence and involve
+   the owner and legal contact promptly. The owner handles notification decisions.
+5. Record the timeline, corrective action and owner. Close the incident after monitoring
+   confirms recovery.
+
+## Roll back application code
+
+Open the production deployment list in Vercel and select the previous healthy deployment.
+Use Vercel’s instant rollback after the owner authorizes the incident action. The
+production smoke command uses the preflight rollback target automatically when its
+post-merge checks fail. Confirm the serving SHA, readiness, and smoke assertions.
+Committed migrations stay applied. Use a compatible application revision or fix forward
+through the normal merge flow. [Deployment operations](deployment.md)
+
+## Recover Postgres
+
+### Point in time
+
+1. Confirm the project, source branch, desired UTC timestamp and available restore
+   window in Neon. Get the owner’s approval before changing the production branch or
+   connecting production recovery data to an application.
+2. Inspect a recovery branch at that point inside the restricted recovery environment.
+   Keep provider credentials and outbound email, analytics and cron disconnected.
+3. Verify migration history, application invariants, critical row counts and the
+   incident-specific records. For a production cutover, get the owner’s approval for
+   the recovery point and reconcile writes after it. Confirm backup and rollback
+   coordinates before switching connections.
+4. Restore or cut over as approved, check readiness and smoke, and remove the temporary
+   recovery resources after the owner confirms the evidence is sufficient.
+   [Neon instant restore](https://neon.com/docs/postgres/backup-restore/branch-restore)
+
+### Encrypted logical dump
+
+Use PostgreSQL 17 client tools or a version compatible with the source, and OpenSSL 3.
+Store libpq connection profiles in a mode-0600 file outside the checkout, selected
+through `PGSERVICEFILE`. Configure `hec-backup-source` with the dedicated read-only
+role and the direct Neon endpoint. Grant schema usage and table reads for the application
+and Drizzle migration schemas, including default privileges for future migrations.
+Use a separate owner profile named `hec-restore-target` on an isolated recovery branch.
+Use TLS for remote endpoints and store database passwords in an owner-only libpq
+password file or the scheduler’s private credential store.
+
+Generate an RSA recovery certificate and encrypted private key in the owner’s recovery
+vault. Set `HEC_BACKUP_CERT` to the public certificate on the backup machine. Use
+`HEC_OPENSSL_BIN` if OpenSSL 3 is outside the scheduler’s path. Keep the private key and
+passphrase in the restricted recovery vault, separate from stored archives.
+
+```sh
+scripts/database-backup.sh dump /absolute/path/events-YYYY-MM-DD.cms
+```
+
+The script publishes the file only after `pg_dump` and authenticated encryption succeed.
+Configure the approved scheduler to run weekly and confirm upload completion before
+pruning the oldest archives. Keep four successful weekly archives as the provisional
+retention window. Alert the owner if a run fails or the newest confirmed archive is
+older than seven days. Store encrypted archives in the approved private storage.
+
+For a restore, create a new empty `hec_restore_*` database in the restricted recovery
+branch and configure the target profile. Set `HEC_BACKUP_KEY` to the recovery key path
+and load `HEC_BACKUP_KEY_PASSWORD` into the process environment from the vault.
+
+```sh
+scripts/database-backup.sh restore /absolute/path/events-YYYY-MM-DD.cms
+```
+
+The command authenticates the entire archive before applying a transactional restore.
+Verify the migration journal, registration constraints, audit retention routine,
+and counts or a recovery marker against the backup record. The archive omits ownership
+and grants. Recreate the runtime and migration roles and their grants before connecting
+the application. Restrict database access to the recovery team until the drill is
+closed. Use synthetic data for development and verification.
+[PostgreSQL `pg_dump`](https://www.postgresql.org/docs/17/app-pgdump.html),
+[PostgreSQL `pg_restore`](https://www.postgresql.org/docs/17/app-pgrestore.html)
+
+## Rotate credentials
+
+Get owner approval for production rotations. Provision replacements in preview first,
+verify the workflow, confirm the rollback revision, and move one provider at a time.
+Keep secrets in scoped environment variables and the recovery vault. For providers
+that support overlap, observe a healthy deploy with the replacement before revoking
+the predecessor. A compromised key follows the incident containment timeline.
+
+| Credential                    | Rotation and verification                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QR signing                    | Generate a new Ed25519 pair with a new key ID using `scripts/generate-qr-keys.ts`. Deploy both public keys to browsers and workers first, then change the signing ID and private key. Refresh a scanner manifest online before the drill. Verify that an old token and a newly issued token both validate on the intended event. Retire the old public key after affected events are over and outstanding offline scanners have synced. |
+| Better Auth                   | Set a new `BETTER_AUTH_SECRET` in the target environment and deploy. Expect existing session signatures and application links derived from the previous secret to expire. Verify that email OTP, sign-out, fresh-code export, and reminder preferences work with freshly issued links. Schedule the transition for a quiet period and account for the new rate-limit bucket keys.                                                       |
+| Neon                          | Provision a replacement scoped database role with equivalent grants and update pooled runtime and direct migration connection variables as applicable. Verify readiness, write access through normal flows, and the next migration. Rotate the backup role independently and run a backup before revoking its old credentials.                                                                                                          |
+| Resend                        | Create a send-only key scoped to the verified sending domain. Switch `RESEND_API_KEY`, verify an allowlisted preview message, then check production delivery from the outbox and provider dashboard. Rotate account-management credentials separately.                                                                                                                                                                                  |
+| Cloudinary                    | Provision replacement API credentials, update the server key pair, and check signed upload and authenticated download. Allow active upload forms to finish before cutover. An in-flight attachment issued with the previous secret requires a fresh upload.                                                                                                                                                                             |
+| Turnstile                     | Use the replacement widget site key and secret as a pair. Verify sign-in, organizer applications and sponsor inquiries on the configured host.                                                                                                                                                                                                                                                                                          |
+| Sentry and PostHog            | Rotate ingress and management credentials separately. Verify provider receipt using synthetic events. Check the deployed source map release in Sentry, and confirm PostHog’s IP discard and anonymous capture settings.                                                                                                                                                                                                                 |
+| Vercel, GitHub and Cloudflare | Replace operator tokens in the owner’s vault and any scheduler. Verify deployment read access, repository access or scoped DNS access respectively, then revoke the previous token.                                                                                                                                                                                                                                                     |
+| Cron and launch gate          | Replace `CRON_SECRET` or `LAUNCH_ACCESS_KEY` in its specific environment, redeploy, and verify the next authorized cron or preview-device grant. Expect old device grants to expire after a launch-key change.                                                                                                                                                                                                                          |
+| Web Push                      | Stage VAPID replacements and communicate re-enrollment if a new public key is required. Verify an actual push on Android Chrome and installed iOS before retiring the old pair.                                                                                                                                                                                                                                                         |
+| Backup encryption             | Put the next public certificate on the scheduled host, take and restore a test archive, and retain prior recovery keys in the vault until their archives expire.                                                                                                                                                                                                                                                                        |
+
+## Abuse and personal-data requests
+
+- For an account, open **Accounts** in administration and suspend it with a reason.
+  Suspension revokes sessions. For an organizer, use the verification decision screen.
+  Existing event-day operations remain available for published events when only the
+  organizer relationship is suspended. Use event moderation to unpublish an abusive
+  event. Record reasons in the appropriate audited action.
+- For a manual access, correction or deletion request, verify the requester using the
+  owner’s approved process. Enter the request in **Data requests**, select the channel,
+  and track it to closure. Use the audit-backed requester view, update only authorized
+  snapshots through the correction action, and provide exports through the account’s
+  fresh-code flow. Avoid emailing a dataset. Follow the 30-day operational default
+  until counsel confirms the applicable requirement. [Personal-data requests](privacy.md)
+
+## Contacts and escalation
+
+Use the private operations contact list maintained by the project owner. The owner
+coordinates incidents, database recovery approval, abuse decisions and legal escalation.
+Use the existing Vercel, Neon, Cloudinary, Resend, Cloudflare, Sentry and PostHog project
+dashboards for provider support. Send security reports to the agency contact configured
+for the application.
+
+## Restore drill evidence
+
+On 2026-11-24 an authenticated encrypted dump from a fresh synthetic Postgres database
+restored into an empty database on an isolated Neon development branch. The smoke
+compared the migration journal, users and events with the synthetic source. It passed
+in 49 seconds, and the branch was deleted. The production backup schedule and its first
+restore remain provisioning steps.
