@@ -7,8 +7,24 @@
  *   pnpm smoke:production <sha>      checks a specific commit
  */
 import { execFileSync, spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 
 import { z } from "zod";
+
+/**
+ * While the pre-launch gate is closed, the smoke tests need its key to see the real site.
+ * The owner keeps it in the ignored `.env.local` under a separate name, so local
+ * development is never gated.
+ */
+function productionLaunchKey() {
+  if (process.env.PRODUCTION_LAUNCH_ACCESS_KEY) return process.env.PRODUCTION_LAUNCH_ACCESS_KEY;
+  try {
+    return parseEnv(readFileSync(".env.local", "utf8")).PRODUCTION_LAUNCH_ACCESS_KEY ?? "";
+  } catch {
+    return "";
+  }
+}
 
 const productionUrl = z
   .url({ protocol: /^https$/ })
@@ -64,6 +80,7 @@ async function main() {
         BASE_URL: productionUrl,
         DEPLOYMENT_ENV: "production",
         EXPECTED_COMMIT: commit,
+        LAUNCH_ACCESS_KEY: productionLaunchKey(),
       },
     },
   );

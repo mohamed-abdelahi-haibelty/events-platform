@@ -1160,3 +1160,11 @@ all records are managed without contacting the registrar. Vercel serves the apex
 and the old `vercel.app` address redirect to it with 308, because authentication and
 Turnstile accept only the configured host. Resend verifies the domain for email (SPF,
 DKIM, DMARC at `p=none` until reports are clean).
+
+## 2026-11-24: Pre-launch gate in the proxy
+
+Before launch, production must stay invisible to the public while the owner uses it. A
+secret-link cookie checked in `proxy.ts` was chosen over Vercel password protection
+(paid plan) and Cloudflare Access (requires proxied DNS and shows a login screen, not a
+branded page). The proxy is not a security boundary: the gate only hides pages, and
+every action keeps its own authorization.

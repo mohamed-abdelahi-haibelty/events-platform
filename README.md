@@ -243,32 +243,33 @@ Application variables are declared and validated in `src/lib/env.ts`; `.env.exam
 lists them. Playwright additionally reads `BASE_URL` from the shell. `pnpm dev`, `pnpm build` and `pnpm typecheck` stop with a list of the
 missing or malformed variables (names only, values are never printed).
 
-| Variable                                                               | Required               | Purpose                                                                       |
-| ---------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------- |
-| `APP_ENV`                                                              | yes                    | `development`, `test`, `preview` or `production`                              |
-| `NEXT_PUBLIC_APP_URL`                                                  | yes                    | Public base URL of the app, e.g. `http://localhost:3000`                      |
-| `DATABASE_URL`                                                         | for database access    | Pooled Neon URL for runtime queries; development branch locally               |
-| `DATABASE_URL_UNPOOLED`                                                | for database commands  | Direct development URL for migrations, Studio and seed                        |
-| `TEST_DATABASE_URL`                                                    | for integration tests  | Loopback Postgres database ending in `_test`, without query parameters        |
-| `BASE_URL`                                                             | optional               | Playwright target; unset starts the local production build                    |
-| `DEPLOYMENT_ENV`                                                       | deployment smoke       | `preview` or `production`; checks indexing policy                             |
-| `EXPECTED_COMMIT`                                                      | deployment smoke       | Full commit SHA expected from the deployed readiness endpoint                 |
-| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                                 | deployed error capture | Server and browser project ingestion                                          |
-| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`                    | source-map upload      | Build credential and project slugs                                            |
-| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`                  | deployed analytics     | Public project key and direct ingestion host                                  |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                         | deployed email         | Send-only key and sender; leave empty locally (test mailbox)                  |
-| `EMAIL_ALLOWLIST`                                                      | preview email          | Comma-separated addresses a preview may email; others are suppressed          |
-| `EMAIL_DAILY_LIMIT`                                                    | optional               | Daily send cap; 100 (Resend free plan) when unset                             |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`               | web push               | All three or none; `scripts/generate-vapid-keys.ts`, one pair per environment |
-| `CRON_SECRET`                                                          | deployed cron          | Bearer secret Vercel Cron sends to `/api/cron/daily`                          |
-| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                | authentication         | Signing secret and trusted origin; preview uses `VERCEL_URL`                  |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`               | hosted authentication  | Bot protection; real keys required in production                              |
-| `INITIAL_ADMIN_EMAIL`                                                  | administrator seed     | Existing verified account to promote                                          |
-| `AGENCY_CONTACT_EMAIL`                                                 | agency contact         | Optional; receives sponsor inquiries and replies to suspension notices        |
-| `E2E_TEST_MODE`                                                        | isolated browser tests | `1` enables the mailbox; forbidden in production                              |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | media                  | Server credentials (signing, verification, cleanup, scripts, browser tests)   |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`                                    | media (build time)     | Cloud name used in image URLs                                                 |
-| everything else                                                        | not yet                | Optional but format-checked until its service is wired up                     |
+| Variable                                                               | Required               | Purpose                                                                                           |
+| ---------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                                                              | yes                    | `development`, `test`, `preview` or `production`                                                  |
+| `NEXT_PUBLIC_APP_URL`                                                  | yes                    | Public base URL of the app, e.g. `http://localhost:3000`                                          |
+| `DATABASE_URL`                                                         | for database access    | Pooled Neon URL for runtime queries; development branch locally                                   |
+| `DATABASE_URL_UNPOOLED`                                                | for database commands  | Direct development URL for migrations, Studio and seed                                            |
+| `TEST_DATABASE_URL`                                                    | for integration tests  | Loopback Postgres database ending in `_test`, without query parameters                            |
+| `BASE_URL`                                                             | optional               | Playwright target; unset starts the local production build                                        |
+| `DEPLOYMENT_ENV`                                                       | deployment smoke       | `preview` or `production`; checks indexing policy                                                 |
+| `EXPECTED_COMMIT`                                                      | deployment smoke       | Full commit SHA expected from the deployed readiness endpoint                                     |
+| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                                 | deployed error capture | Server and browser project ingestion                                                              |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`                    | source-map upload      | Build credential and project slugs                                                                |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`                  | deployed analytics     | Public project key and direct ingestion host                                                      |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                         | deployed email         | Send-only key and sender; leave empty locally (test mailbox)                                      |
+| `EMAIL_ALLOWLIST`                                                      | preview email          | Comma-separated addresses a preview may email; others are suppressed                              |
+| `EMAIL_DAILY_LIMIT`                                                    | optional               | Daily send cap; 100 (Resend free plan) when unset                                                 |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`               | web push               | All three or none; `scripts/generate-vapid-keys.ts`, one pair per environment                     |
+| `CRON_SECRET`                                                          | deployed cron          | Bearer secret Vercel Cron sends to `/api/cron/daily`                                              |
+| `LAUNCH_ACCESS_KEY`                                                    | production, optional   | Pre-launch gate: set, visitors see a coming-soon page; `?access=<key>` opens the site on a device |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                | authentication         | Signing secret and trusted origin; preview uses `VERCEL_URL`                                      |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`               | hosted authentication  | Bot protection; real keys required in production                                                  |
+| `INITIAL_ADMIN_EMAIL`                                                  | administrator seed     | Existing verified account to promote                                                              |
+| `AGENCY_CONTACT_EMAIL`                                                 | agency contact         | Optional; receives sponsor inquiries and replies to suspension notices                            |
+| `E2E_TEST_MODE`                                                        | isolated browser tests | `1` enables the mailbox; forbidden in production                                                  |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | media                  | Server credentials (signing, verification, cleanup, scripts, browser tests)                       |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`                                    | media (build time)     | Cloud name used in image URLs                                                                     |
+| everything else                                                        | not yet                | Optional but format-checked until its service is wired up                                         |
 
 - Application code reads server values through `serverEnv` and browser-safe values
   through `publicEnv`. CLI and test setup validate their explicit target URLs before connecting.

@@ -137,6 +137,19 @@ keys and domains) on the operator's machine only. Create or rotate a send-only k
 the management key and pipe it straight into `vercel env add … --sensitive`, never
 through a shell argument or the terminal. See [email](email.md#configuration).
 
+## Pre-launch gate
+
+While `LAUNCH_ACCESS_KEY` is set (production, Secret, at least 32 characters), every page
+shows a coming-soon screen at the address the visitor typed (private, `noindex`, never
+stored by the service worker) and `robots.txt` disallows everything. API routes, cron and
+static files keep working. Opening any page with `?access=<key>` once stores an HttpOnly
+cookie holding a digest of the key, and that device then uses the real site for a year.
+
+- Launch: remove the variable in Vercel and redeploy production.
+- Sign every device out: change the variable and redeploy.
+- `pnpm smoke:production` reads `PRODUCTION_LAUNCH_ACCESS_KEY` from `.env.local` (a
+  separate name, so local development is never gated) and sends the same cookie.
+
 ## Domain and DNS
 
 `events.mr` is registered with NEOTIC (renewal every November) and its nameservers point to
