@@ -14,7 +14,9 @@
  */
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { chromium } from "@playwright/test";
 
@@ -44,6 +46,11 @@ const buildStep: Step = {
   env: { APP_ENV: "test", DATABASE_URL: "", DATABASE_URL_UNPOOLED: "" },
 };
 const browserStep: Step = { name: "browser", command: "pnpm test:e2e --reporter=dot" };
+const prerenderStep: Step = {
+  name: "prerender",
+  command: "pnpm exec tsx scripts/verify-public-build.ts",
+};
+const localBaseUrl = "http://localhost:3000";
 // Builds its own preview-configured app, so it runs last, after anything that serves
 // the test build.
 const monitoringStep: Step = {
@@ -55,22 +62,29 @@ const lighthouseStep: Step = {
   name: "lighthouse",
   command: "pnpm test:lighthouse",
   env: {
-    BASE_URL: "http://localhost:3000",
+    BASE_URL: localBaseUrl,
     CHROME_PATH: process.env.CHROME_PATH ?? chromium.executablePath(),
   },
 };
 
-/** Lighthouse measures the local production build served with the browser fixtures. */
-async function withLocalServer<T>(task: () => Promise<T>) {
+/** Performance checks measure the same build with the synthetic browser fixtures. */
+async function withLocalServer<T>(task: (countFile: string) => Promise<T>) {
+  const directory = await mkdtemp(join(tmpdir(), "events-performance-"));
+  const countFile = join(directory, "query-count");
+  await writeFile(countFile, "");
   const server = spawn("pnpm", ["exec", "tsx", "scripts/start-e2e.ts"], {
-    env: { ...process.env, E2E_AUTH_SECRET: randomBytes(48).toString("base64url") },
+    env: {
+      ...process.env,
+      E2E_AUTH_SECRET: randomBytes(48).toString("base64url"),
+      TEST_DB_QUERY_COUNT_FILE: countFile,
+    },
     stdio: "ignore",
     detached: true,
   });
   try {
     const deadline = Date.now() + 60_000;
     for (;;) {
-      const up = await fetch("http://localhost:3000/fr").then(
+      const up = await fetch(`${localBaseUrl}/api/health`).then(
         (response) => response.ok,
         () => false,
       );
@@ -78,9 +92,10 @@ async function withLocalServer<T>(task: () => Promise<T>) {
       if (Date.now() > deadline) throw new Error("Local server did not start for Lighthouse.");
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
-    return await task();
+    return await task(countFile);
   } finally {
     if (server.pid) process.kill(-server.pid, "SIGTERM");
+    await rm(directory, { recursive: true, force: true });
   }
 }
 
@@ -126,13 +141,34 @@ async function main() {
   const started = performance.now();
   await mkdir(logDir, { recursive: true });
   const phases = lowResource ? staticSteps.map((step) => [step]) : [staticSteps];
-  if (!quick) phases.push([buildStep], [browserStep]);
+  if (!quick) phases.push([buildStep], [prerenderStep], [browserStep]);
   let ok = true;
   for (const steps of phases) {
     ok = await phase(steps);
     if (!ok) break;
   }
-  if (ok && !quick && lighthouse) ok = await withLocalServer(() => phase([lighthouseStep]));
+  if (ok && !quick) {
+    ok = await withLocalServer(async (countFile) => {
+      const runtimeChecks: Step[] = [
+        {
+          name: "warm-cache",
+          command: "pnpm exec tsx scripts/verify-warm-cache.ts",
+          env: { BASE_URL: localBaseUrl, TEST_DB_QUERY_COUNT_FILE: countFile },
+        },
+        lighthouse
+          ? lighthouseStep
+          : {
+              name: "public-bundles",
+              command: "pnpm exec tsx scripts/verify-public-bundles.ts",
+              env: { BASE_URL: localBaseUrl },
+            },
+      ];
+      for (const step of runtimeChecks) {
+        if (!(await phase([step]))) return false;
+      }
+      return true;
+    });
+  }
   if (ok && !quick) ok = await phase([monitoringStep]);
   const total = Math.round((performance.now() - started) / 1000);
   const summary = `${ok ? "PASSED" : "FAILED"} in ${total}s (${quick ? "check" : "verify"}${lighthouse ? " + lighthouse" : ""}${lowResource ? ", low resource" : ""})`;
