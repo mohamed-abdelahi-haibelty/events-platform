@@ -72,7 +72,7 @@ test("an organizer reviews their event design before an issued QR card switches"
   }
 
   await page.goto(frCard);
-  await expect(card(page)).toContainText("HEC Événements");
+  await expect(card(page)).toContainText("Events.mr");
   await expect(card(page)).toContainText(organizerName);
   if (chromium) {
     await waitForWorker(page);
@@ -129,7 +129,7 @@ test("an organizer reviews their event design before an issued QR card switches"
   await expect(card(organizer)).toContainText("Palais des congrès");
   await reviewScreen(organizer, "fr-organizer-preview");
   await page.reload();
-  await expect(card(page)).toContainText("HEC Événements");
+  await expect(card(page)).toContainText("Events.mr");
 
   const approve = organizer.getByRole("button", { name: "Approuver le modèle" });
   await expect(async () => {
@@ -169,7 +169,7 @@ test("an organizer reviews their event design before an issued QR card switches"
   ] as const) {
     await page.goto(path);
     await expect(card(page)).toHaveAttribute("data-template", "custom");
-    await expect(card(page)).not.toContainText("HEC");
+    await expect(card(page)).not.toContainText("Events.mr");
     await expect(card(page)).toContainText("مريم سال");
     const qr = page.getByTestId("card-qr");
     await expect(qr).toHaveAttribute("data-token", /^v1\./);

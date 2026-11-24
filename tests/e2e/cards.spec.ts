@@ -48,7 +48,7 @@ test.describe("card by its link", () => {
     await expect(card(page)).toContainText("Sara");
     await expect(card(page)).toContainText("Al Harbi");
     await expect(card(page)).toContainText("Forum des études");
-    await expect(card(page)).toContainText("HEC Événements");
+    await expect(card(page)).toContainText("Events.mr");
     await expect(page.getByTestId("card-qr")).toHaveAttribute("data-token", /^v1\./);
     await expect(page.getByText(/Ouverte par votre lien personnel/)).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);

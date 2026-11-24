@@ -179,7 +179,7 @@ test("a transparent square logo keeps contrast on the free card in Arabic and Fr
     for (const path of [`/ar/cards/${cardToken}`, `/fr/carte/${cardToken}`]) {
       await page.goto(path);
       const card = page.getByTestId("registration-card");
-      await expect(card).toContainText("HEC Événements");
+      await expect(card).toContainText("Events.mr");
       await expect(card).toContainText("Forum des études");
       const image = card.locator(".rc-organizer-logo-image img");
       await expect(image).toBeVisible();

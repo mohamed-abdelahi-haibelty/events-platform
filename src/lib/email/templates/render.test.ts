@@ -7,7 +7,7 @@ const payload = { code: "482913", expiresInMinutes: 10 };
 describe("verification-code email", () => {
   test("renders in French, left to right, with the grouped code and a plain-text part", async () => {
     const email = await renderEmail("verification-code", payload, "fr");
-    expect(email.subject).toBe("482 913 est votre code HEC Événements");
+    expect(email.subject).toBe("482 913 est votre code Events.mr");
     expect(email.html).toMatch(
       /<html[^>]*lang="fr"[^>]*dir="ltr"|<html[^>]*dir="ltr"[^>]*lang="fr"/,
     );
@@ -23,7 +23,7 @@ describe("verification-code email", () => {
 
   test("renders in Arabic, right to left, keeping the code and digits left to right", async () => {
     const email = await renderEmail("verification-code", payload, "ar");
-    expect(email.subject).toBe("\u2066482 913\u2069 هو رمز دخولك إلى فعاليات HEC");
+    expect(email.subject).toBe("\u2066482 913\u2069 هو رمز دخولك إلى Events.mr");
     expect(email.html).toMatch(/<html[^>]*dir="rtl"/);
     expect(email.html).toMatch(/<html[^>]*lang="ar"/);
     expect(email.html).toMatch(/<body[^>]*dir="rtl"/);
@@ -40,7 +40,7 @@ describe("verification-code email", () => {
 
   test("renders in English", async () => {
     const email = await renderEmail("verification-code", payload, "en");
-    expect(email.subject).toBe("482 913 is your HEC Événements code");
+    expect(email.subject).toBe("482 913 is your Events.mr code");
     expect(email.html).toMatch(/<html[^>]*lang="en"/);
     expect(email.html).toMatch(/<body[^>]*lang="en"/);
     expect(email.html).toContain("Valid for 10 minutes. Don’t share it with anyone.");

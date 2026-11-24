@@ -20,7 +20,7 @@ export type Zone = { x: number; y: number; w: number; h: number };
 
 /** The card's zones (`card-01-anatomie`). They never overlap. */
 export const CARD_ZONES = {
-  /** HEC logo (8.6 mm) and wordmark. */
+  /** Platform mascot (8.6 mm) and product name. */
   brand: { x: 6, y: 5.4, w: 42, h: 10 },
   /** Organizer pill, on the end side. */
   organizer: { x: 50, y: 5.4, w: 49, h: 10 },

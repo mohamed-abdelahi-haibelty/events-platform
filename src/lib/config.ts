@@ -4,12 +4,13 @@
  */
 
 /**
- * Product name, confirmed by the owner. Shown in the logo wordmark and page titles.
- * The Arabic name ("فعاليات HEC") comes from the translation catalogues.
+ * Product name, confirmed by the owner: "Events.mr", written in Latin script in every
+ * language (Arabic included). HEC is the company that operates the platform: copy about
+ * moderation, verification, card design and invoices keeps saying "HEC".
  */
-export const APP_NAME = "HEC Événements";
+export const APP_NAME = "Events.mr";
 
-/** The agency that runs the platform, credited in email footers. */
+/** The agency (HEC) that runs the platform, credited in email footers. */
 export const AGENCY_NAME = "Hamed Events & Communication";
 
 export const LOCALES = ["fr", "ar", "en"] as const;

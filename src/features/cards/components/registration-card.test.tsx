@@ -61,7 +61,7 @@ describe("RegistrationCard", () => {
     expect(card).toHaveAttribute("data-state", "valid");
     expect(within(card).getByText("Sara")).toBeInTheDocument();
     expect(within(card).getByText("Al Harbi")).toBeInTheDocument();
-    expect(within(card).getAllByText("HEC Événements").length).toBeGreaterThan(0);
+    expect(within(card).getAllByText("Events.mr").length).toBeGreaterThan(0);
     expect(within(card).getByText("Comedy Pod")).toBeInTheDocument();
     expect(within(card).getByText("CP")).toBeInTheDocument();
     expect(within(card).getByText("English Night")).toBeInTheDocument();
@@ -190,13 +190,13 @@ describe("RegistrationCard", () => {
     const artCard = { ...base, template: plate };
 
     test.each(["fr", "ar"] as const)(
-      "%s: artwork, fixed plate with QR, name and reference, never the HEC logo",
+      "%s: artwork, fixed plate with QR, name and reference, never the Events.mr logo",
       (locale) => {
         renderCard(artCard, locale);
         const card = screen.getByTestId("registration-card");
         expect(card).toHaveAttribute("data-layout", "artwork_plate");
         expect(card).toHaveAttribute("dir", "ltr");
-        expect(within(card).queryByText("HEC Événements")).toBeNull();
+        expect(within(card).queryByText("Events.mr")).toBeNull();
         const plateBox = screen.getByTestId("card-plate");
         expect(plateBox).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
         // Same physical place in every language.
@@ -239,7 +239,7 @@ describe("RegistrationCard", () => {
           within(screen.getByTestId("card-plate")).getAllByTestId(testId).length,
         ).toBeGreaterThan(0);
       if (state !== "checked_in") expect(screen.queryByTestId("card-qr")).toBeNull();
-      expect(within(card).queryByText("HEC Événements")).toBeNull();
+      expect(within(card).queryByText("Events.mr")).toBeNull();
     });
   });
 });

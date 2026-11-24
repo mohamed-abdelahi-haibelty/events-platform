@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "HEC Événements"
+    "appName": "Events.mr"
   },
   "languageSwitcher": {
     "label": "Langue",
@@ -148,7 +148,7 @@
     "about": {
       "title": "À propos",
       "headline": "Ne manquez plus aucun forum",
-      "intro": "HEC Événements réunit les événements à venir, avec un compte unique et une inscription en un clic.",
+      "intro": "Events.mr réunit les événements à venir, avec un compte unique et une inscription en un clic.",
       "participants": "Participants",
       "participantsHint": "Un profil, toutes les inscriptions",
       "organisers": "Organisateurs",
@@ -563,7 +563,7 @@
     },
     "cardArtwork": {
       "label": "Carte personnalisée",
-      "reason": "Vous recevez cet e-mail car vous administrez HEC Événements.",
+      "reason": "Vous recevez cet e-mail car vous administrez Events.mr.",
       "subject": "Nouvelle demande de carte pour {title}",
       "intro": "Un organisateur a envoyé un design de carte pour {title}. D’autres demandes du jour peuvent attendre dans la même liste.",
       "action": "Voir les demandes"
@@ -2540,10 +2540,10 @@
       "rows": {
         "publish": "Publier l’événement et recevoir des inscriptions",
         "registrants": "Liste des inscrits et export",
-        "standardCard": "Carte standard (nom, logo de l’organisateur, logo HEC)",
+        "standardCard": "Carte standard (nom, logo de l’organisateur, logo Events.mr)",
         "manual": "Pointage manuel et inscription sur place",
         "qr": "Carte avec code QR et scan à l’entrée",
-        "custom": "Carte à vos couleurs, sans logo HEC",
+        "custom": "Carte à vos couleurs, sans logo Events.mr",
         "report": "Rapport de participation"
       }
     },
@@ -2554,7 +2554,7 @@
       "report": "Présents, taux de présence, affluence par heure"
     },
     "custom": {
-      "description": "Votre carte aux couleurs de votre organisation, sans logo HEC, conçue avec l’agence.",
+      "description": "Votre carte aux couleurs de votre organisation, sans logo Events.mr, conçue avec l’agence.",
       "colours": "Vos couleurs et votre logo",
       "preview": "Aperçu avant l’envoi aux inscrits"
     },

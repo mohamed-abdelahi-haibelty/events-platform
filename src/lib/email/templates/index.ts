@@ -122,6 +122,7 @@ export async function renderEmail<N extends EmailTemplateName>(
       locale,
       appName,
       logoUrl: new URL("/email/logo.png", publicEnv.NEXT_PUBLIC_APP_URL).href,
+      wordmarkUrl: new URL("/email/wordmark.png", publicEnv.NEXT_PUBLIC_APP_URL).href,
       accountLabel: layout("account"),
       accountUrl: absoluteUrl(locale, "/profile"),
       languages: {

@@ -188,7 +188,7 @@ test("an organizer's artwork becomes the participants' card after HEC and approv
     "En ligne",
   );
 
-  // 6. The participant's card: artwork, fixed plate, no HEC logo, QR decodes on screen and paper.
+  // 6. The participant's card: artwork, fixed plate, no Events.mr logo, QR decodes on screen and paper.
   for (const [path, locale] of [
     [`/fr/carte/${token}`, "fr"],
     [`/ar/cards/${token}`, "ar"],
@@ -196,7 +196,7 @@ test("an organizer's artwork becomes the participants' card after HEC and approv
     await page.emulateMedia({ media: "screen" });
     await page.goto(path);
     await expect(card(page)).toHaveAttribute("data-layout", "artwork_plate");
-    await expect(card(page)).not.toContainText("HEC");
+    await expect(card(page)).not.toContainText("Events.mr");
     await expect(card(page).getByTestId("card-artwork").locator("img")).toHaveAttribute(
       "src",
       /t_card_art_screen\/f_auto\/dev\/card_artwork\//,

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { EMAIL } from "../config";
+import { APP_NAME, EMAIL } from "../config";
 import type { ServerEnv } from "../env";
 import type { FailureKind } from "./retry";
 
@@ -78,6 +78,15 @@ async function errorName(response: Response): Promise<string | undefined> {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The sender as recipients see it: the product name (quoted, because of its dot) and the
+ * address from `EMAIL_FROM`, which may be bare or already carry a display name.
+ */
+export function formatSender(configured: string): string {
+  const address = /<([^>]+)>/.exec(configured)?.[1] ?? configured;
+  return `"${APP_NAME}" <${address.trim()}>`;
 }
 
 type ResendOptions = {

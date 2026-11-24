@@ -23,8 +23,8 @@ describe("buildManifest", () => {
   it("declares every field the install criteria and richer install dialogs read", () => {
     expect(manifest).toMatchObject({
       id: "/",
-      name: "HEC Événements",
-      short_name: "HEC Événements",
+      name: "Events.mr",
+      short_name: "Events.mr",
       description: "Description",
       lang: "fr",
       dir: "ltr",
@@ -48,6 +48,7 @@ describe("buildManifest", () => {
     expect(MANIFEST_ICONS.map((icon) => `${icon.sizes} ${icon.purpose}`)).toEqual([
       "192x192 any",
       "512x512 any",
+      "192x192 maskable",
       "512x512 maskable",
       "512x512 monochrome",
     ]);
