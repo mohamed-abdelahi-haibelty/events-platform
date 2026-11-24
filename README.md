@@ -180,6 +180,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 
 ## Documentation
 
+See the [performance and cost audit](docs/performance.md) for route budgets,
+provider usage, and the low-resource verification command.
+
 Detailed documentation lives in [`docs/`](docs/README.md):
 [product](docs/product.md), [architecture](docs/architecture.md),
 [conventions](docs/conventions.md), [design system](docs/design-system.md),

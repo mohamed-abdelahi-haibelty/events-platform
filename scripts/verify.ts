@@ -7,6 +7,7 @@
  *   pnpm verify             the above, then the production build, the browser tests
  *                           and the monitoring privacy suite
  *   pnpm verify --lighthouse   also the Lighthouse budgets against the local build
+ *   pnpm verify --low-resource   runs static checks serially and uses one test worker
  *
  * A failed step stops the later phases; rerun only the failing command while fixing,
  * then run the gate again once before merging.
@@ -23,6 +24,7 @@ type Result = { name: string; ok: boolean; seconds: number; log: string };
 const args = new Set(process.argv.slice(2));
 const quick = args.has("--quick");
 const lighthouse = args.has("--lighthouse");
+const lowResource = args.has("--low-resource");
 const logDir = ".verify";
 
 const staticSteps: Step[] = [
@@ -46,7 +48,7 @@ const browserStep: Step = { name: "browser", command: "pnpm test:e2e --reporter=
 // the test build.
 const monitoringStep: Step = {
   name: "monitoring",
-  command: "pnpm test:prepare-db && pnpm test:observability --reporter=dot",
+  command: `pnpm test:prepare-db && pnpm test:observability --reporter=dot${lowResource ? " --workers=1" : ""}`,
 };
 // Lighthouse needs a Chrome; a machine without one uses Playwright's Chromium.
 const lighthouseStep: Step = {
@@ -87,7 +89,12 @@ function run(step: Step): Promise<Result> {
   return new Promise((resolve) => {
     const child = spawn(step.command, {
       shell: true,
-      env: { ...process.env, FORCE_COLOR: "0", ...step.env },
+      env: {
+        ...process.env,
+        FORCE_COLOR: "0",
+        ...(lowResource ? { E2E_WORKERS: "1", VITEST_MAX_WORKERS: "1" } : {}),
+        ...step.env,
+      },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let log = "";
@@ -118,7 +125,7 @@ async function phase(steps: Step[]) {
 async function main() {
   const started = performance.now();
   await mkdir(logDir, { recursive: true });
-  const phases: Step[][] = [staticSteps];
+  const phases = lowResource ? staticSteps.map((step) => [step]) : [staticSteps];
   if (!quick) phases.push([buildStep], [browserStep]);
   let ok = true;
   for (const steps of phases) {
@@ -128,7 +135,7 @@ async function main() {
   if (ok && !quick && lighthouse) ok = await withLocalServer(() => phase([lighthouseStep]));
   if (ok && !quick) ok = await phase([monitoringStep]);
   const total = Math.round((performance.now() - started) / 1000);
-  const summary = `${ok ? "PASSED" : "FAILED"} in ${total}s (${quick ? "check" : "verify"}${lighthouse ? " + lighthouse" : ""})`;
+  const summary = `${ok ? "PASSED" : "FAILED"} in ${total}s (${quick ? "check" : "verify"}${lighthouse ? " + lighthouse" : ""}${lowResource ? ", low resource" : ""})`;
   console.log(`\n${summary}`);
   await writeFile(`${logDir}/summary.txt`, `${summary}\n`);
   if (!ok) process.exitCode = 1;
