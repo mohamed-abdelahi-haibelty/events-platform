@@ -396,4 +396,4 @@ tests/                 Integration (tests/integration) and end-to-end (tests/e2e
 Merging to `main` makes Vercel run direct-URL migrations and deploy; other branches
 never build. `pnpm smoke:production` then waits for the merge commit in production,
 runs the mobile browser smoke and rolls back automatically if it fails. Setup, free-plan limits and recovery steps are in [deployment](docs/deployment.md).
-Production: <https://events-platform-theta-ten.vercel.app>.
+Production: <https://events.mr>.

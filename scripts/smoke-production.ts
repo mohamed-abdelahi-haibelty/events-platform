@@ -12,7 +12,7 @@ import { z } from "zod";
 
 const productionUrl = z
   .url({ protocol: /^https$/ })
-  .parse(process.env.PRODUCTION_URL ?? "https://events-platform-theta-ten.vercel.app");
+  .parse(process.env.PRODUCTION_URL ?? "https://events.mr");
 const waitMinutes = 15;
 
 function targetCommit() {

@@ -60,9 +60,9 @@ uses Cloudflare's published test keys when absent. Set a local authentication se
 run migrations, and use the development mailbox to read the email code. Never log or
 publish mailbox contents. Production refuses `E2E_TEST_MODE=1` or `true` at startup.
 
-The production sender must be verified in Resend. The temporary `onboarding@resend.dev`
-sender only delivers to the account owner; other recipients cannot sign in until a
-sender domain is verified. See [email setup](email.md).
+The production sender must be verified in Resend. Production sends from
+`noreply@events.mr`, a verified domain, so any address can receive codes. See
+[email setup](email.md).
 
 ## Sessions and permissions
 
