@@ -63,6 +63,17 @@ export const DAILY_STEPS: CronStep[] = [
       return sendAdminDailySummary(db, now);
     },
   },
+  // Mondays only, also before the drain: provider usage against the free limits.
+  {
+    name: "usage-report",
+    run: async (now) => {
+      const [{ db }, { sendUsageReport }] = await Promise.all([
+        import("@/db"),
+        import("../usage/report"),
+      ]);
+      return sendUsageReport(db, now);
+    },
+  },
   // Registrants of a cancelled event the cancelling request did not reach (large events).
   {
     name: "event-cancelled-notices",

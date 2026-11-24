@@ -3,7 +3,6 @@
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ShareIcon, SquarePlusIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import type { InAppBrowser } from "../lib/device";
 
 export type GuideLabels = {
@@ -64,11 +63,13 @@ export function OpenInBrowserGuide({
   browser,
   ios,
   href,
+  copyClassName,
 }: {
   labels: GuideLabels;
   browser: InAppBrowser;
   ios: boolean;
   href: string;
+  copyClassName: string;
 }) {
   const [status, setStatus] = useState<"copied" | "copyFailed" | null>(null);
   const [link, setLink] = useState("");
@@ -87,9 +88,9 @@ export function OpenInBrowserGuide({
     <div className="grid gap-3 text-sm">
       <p>{ios ? labels.browserSafari : labels.browserChrome}</p>
       <p>{labels[browser]}</p>
-      <Button variant="secondary" onClick={copy}>
+      <button type="button" className={copyClassName} onClick={copy}>
         {labels.copy}
-      </Button>
+      </button>
       {status ? <p role="status">{labels[status]}</p> : null}
       {status === "copyFailed" ? (
         <input

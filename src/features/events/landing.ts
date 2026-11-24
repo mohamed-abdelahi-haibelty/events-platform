@@ -13,7 +13,7 @@ import { listPublishedEvents } from "./queries";
 
 /** Cached public lists only; day is part of the key so month boundaries expire naturally. */
 export async function getLanding(kind: LandingKind, slug: string, locale: Locale, day: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag(eventsListTag(), taxonomyTag());
   const [domains, types, cities, lookup] = await Promise.all([

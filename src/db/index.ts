@@ -1,5 +1,7 @@
 import "server-only";
 
+import { appendFileSync } from "node:fs";
+
 import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
@@ -15,7 +17,14 @@ function createDatabase() {
   attachDatabasePool(pool);
   // Idle socket errors may contain credentials or provider details. Log only the category.
   pool.on("error", () => console.error("Database pool idle connection error."));
-  return drizzle({ client: pool, schema });
+  const countFile = serverEnv.APP_ENV === "test" ? process.env.TEST_DB_QUERY_COUNT_FILE : undefined;
+  return drizzle({
+    client: pool,
+    schema,
+    // The production-build integration test records one byte per statement.
+    // The SQL, parameters and connection configuration stay out of the artifact.
+    ...(countFile ? { logger: { logQuery: () => appendFileSync(countFile, ".") } } : {}),
+  });
 }
 
 // Retain one pool across development hot reloads; production modules are instance singletons.

@@ -1,9 +1,8 @@
 "use client";
 
+import { Tabs } from "@base-ui/react/tabs";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { hasInstallPrompt, onInstallPromptAvailable } from "@/lib/pwa/install-prompt";
 import { getPlatform, isStandalone, type Platform } from "@/lib/pwa/platform";
 import { recordInstallEvent } from "../lib/analytics";
@@ -27,6 +26,7 @@ const subscribeToHydration = () => () => {};
 export function InstallGuideTabs({
   labels,
   href,
+  buttonClasses,
 }: {
   labels: GuideLabels &
     Record<PlatformTab, string> & {
@@ -37,6 +37,7 @@ export function InstallGuideTabs({
       appAlreadyInstalled: string;
     };
   href: string;
+  buttonClasses: { install: string; copy: string };
 }) {
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
@@ -64,71 +65,76 @@ export function InstallGuideTabs({
     };
   }, []);
 
-  const nativeButton =
-    native && !standalone ? (
-      <Button
-        className="mt-3"
-        onClick={async () => {
-          if (!hasInstallPrompt()) {
-            setNative(false);
-            return;
-          }
-          markOfferShown();
-          recordInstallEvent("install_offer_shown", {
-            variant: "native_prompt",
-            trigger: "install_page",
-          });
-          const outcome = await requestNativeInstall();
+  const canInstall = native && !standalone;
+  // The browser can announce its prompt after paint. Keep the button's space so
+  // showing it does not move the FAQ or replace the page's LCP candidate.
+  const nativeButton = (
+    <button
+      type="button"
+      className={canInstall ? buttonClasses.install : `${buttonClasses.install} invisible`}
+      disabled={!canInstall}
+      onClick={async () => {
+        if (!hasInstallPrompt()) {
           setNative(false);
-          if (outcome === "accepted") recordInstallEvent("install_offer_accepted", {});
-          if (outcome === "dismissed") {
-            markOfferDismissed();
-            recordInstallEvent("install_offer_dismissed", {});
-          }
-        }}
-      >
-        {labels.install}
-      </Button>
-    ) : null;
+          return;
+        }
+        markOfferShown();
+        recordInstallEvent("install_offer_shown", {
+          variant: "native_prompt",
+          trigger: "install_page",
+        });
+        const outcome = await requestNativeInstall();
+        setNative(false);
+        if (outcome === "accepted") recordInstallEvent("install_offer_accepted", {});
+        if (outcome === "dismissed") {
+          markOfferDismissed();
+          recordInstallEvent("install_offer_dismissed", {});
+        }
+      }}
+    >
+      {labels.install}
+    </button>
+  );
 
   return (
     <>
       {standalone ? <p role="status">{labels.appAlreadyInstalled}</p> : null}
-      <Tabs value={selected} onValueChange={setSelected}>
-        <TabsList
+      <Tabs.Root value={selected} onValueChange={setSelected} className="flex flex-col gap-3">
+        <Tabs.List
           aria-label={labels.platforms}
-          className="grid grid-cols-2 gap-1 rounded-lg sm:grid-cols-4"
+          className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-card p-1 sm:grid-cols-4"
         >
           {platforms.map((platform) => (
-            <TabsTrigger
+            <Tabs.Tab
               key={platform}
               value={platform}
-              className="w-full px-2 data-active:hover:text-primary-foreground"
+              className="relative inline-flex h-10.5 w-full cursor-pointer items-center justify-center rounded-full px-2 text-small font-bold whitespace-nowrap text-muted-foreground transition-colors duration-180 outline-none after:absolute after:-inset-y-0.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-active:bg-primary data-active:text-primary-foreground data-active:hover:text-primary-foreground"
             >
               {labels[platform]}
-            </TabsTrigger>
+            </Tabs.Tab>
           ))}
-        </TabsList>
-        <TabsContent value="android" className="rounded-lg bg-card p-4">
+        </Tabs.List>
+        <Tabs.Panel value="android" className="flex-1 rounded-lg bg-card p-4 outline-none">
           <p>{labels.androidStep}</p>
           {nativeButton}
-        </TabsContent>
-        <TabsContent value="ios" className="rounded-lg bg-card p-4">
+        </Tabs.Panel>
+        <Tabs.Panel value="ios" className="flex-1 rounded-lg bg-card p-4 outline-none">
           <IosGuide labels={labels} tablet={device.tablet} />
-        </TabsContent>
-        <TabsContent value="desktop" className="rounded-lg bg-card p-4">
+        </Tabs.Panel>
+        <Tabs.Panel value="desktop" className="flex-1 rounded-lg bg-card p-4 outline-none">
           <p>{labels.desktopStep}</p>
           {nativeButton}
-        </TabsContent>
-        <TabsContent value="inApp" className="rounded-lg bg-card p-4">
+        </Tabs.Panel>
+        <Tabs.Panel value="inApp" className="flex-1 rounded-lg bg-card p-4 outline-none">
           <OpenInBrowserGuide
             labels={labels}
             browser={device.browser}
             ios={device.ios}
             href={href}
+            copyClassName={buttonClasses.copy}
           />
-        </TabsContent>
-      </Tabs>
+        </Tabs.Panel>
+      </Tabs.Root>
     </>
   );
 }

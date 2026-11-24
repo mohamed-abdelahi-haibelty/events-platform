@@ -1152,6 +1152,46 @@ private redirect so an installed app opens My events for a verified session and 
 calendar for everyone else. The worker treats the launch address as private. The
 card-by-link install tile was superseded by the guided install experience.
 
+## Public performance budgets and isolated load fixtures
+
+The local gate checks the browser's external first-load scripts against both
+the measured reference plus 10% and the 220 KiB public maximum. Lighthouse
+blocks on the existing 2.5-second LCP budget. The warm-cache integration test
+uses a test-only statement counter, and the prerender check reports empty shells.
+The install guide uses the design tokens and Base UI tab behavior with button
+classes assembled server-side. The isolated preview test uses synthetic
+registrants and the test mailbox. See [performance](performance.md).
+
+## Shared cache for public reads, frozen signed-in bundles, weekly usage email
+
+Hosted measurement showed the database waking behind CDN hits: event pages and
+the calendar finish each response in a function, and plain `use cache` entries
+lived in one instance's memory. Public request-time reads (event lists, counts,
+event and organizer by slug, taxonomy, landings) now use `use cache: remote`,
+the Vercel Runtime Cache. It supersedes the earlier note that the remote cache
+was not needed. Hobby includes 1 million reads and 200,000 writes a month and
+pauses caching rather than billing when they run out; signed-in and
+administrator reads keep plain `use cache`.
+
+The 180 kB signed-in first-load target is below the shared framework itself.
+Each signed-in route instead keeps its measured build size as a reference, and
+the gate fails on growth over 10%. Lighthouse budgets for signed-in pages are
+unchanged.
+
+The weekly provider usage report is a Monday step of the existing daily Vercel
+cron, not a scheduled workflow, because the repository runs no hosted CI. It
+emails active administrators, flags services from 70% of a free limit, and
+reports a provider it cannot read as unavailable. See [performance](performance.md).
+
+## Hosted LCP on image-led pages accepted as a known gap
+
+The hosted audit measured 2.8–3.4 s simulated slow-4G LCP on home, calendar,
+domain and month landings and the install guide, against the 2.5 s budget,
+while the browser painted the same elements in under 1 s. The cost is the
+JavaScript already accepted under the 220 KiB public budget. The owner chose
+one cheap fix (no display-font preload) and accepted the remainder; the local
+gate keeps 2.5 s and field LCP is watched in PostHog. See [performance](performance.md).
+
 ## 2026-11-24: Production domain events.mr with DNS on Cloudflare
 
 Production moved to `events.mr`, registered with the Mauritanian registrar NEOTIC. NEOTIC

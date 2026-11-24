@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -48,6 +48,7 @@ export function GuideSheet({
             browser={device.browser}
             ios={device.ios}
             href={href}
+            copyClassName={buttonVariants({ variant: "secondary" })}
           />
         )}
         <SheetFooter>

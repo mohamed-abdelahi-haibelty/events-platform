@@ -52,7 +52,7 @@ platform time zone (`DEFAULT_TIME_ZONE`, weeks start on Monday) and compared wit
 event's own local dates; an event matches when its local start/end dates overlap the
 range, so ongoing multi-day events are included.
 
-**Cached list.** `listPublishedEvents(query, cursor, locale)` is a `use cache` function
+**Cached list.** `listPublishedEvents(query, cursor, locale)` is a `use cache: remote` function
 tagged `events:list` (`cacheLife("hours")`). Its argument is a `ListQuery` built by
 `toListQuery`: taxonomy slugs mapped to IDs, unknown slugs dropped, IDs sorted, keys in a
 fixed order, so equal filters always hit the same cache entry. It returns only the card
@@ -101,7 +101,7 @@ The CLI composition root is `scripts/seed.ts` with `scripts/seed-data.ts`; catal
 
 `/[locale]/events/[slug]` (`/fr/evenements/…`), in the `(event)` route group.
 
-**Reads.** `getPublishedEventBySlug(slug, locale)` (`use cache`, `cacheLife("max")`, tags
+**Reads.** `getPublishedEventBySlug(slug, locale)` (`use cache: remote`, `cacheLife("max")`, tags
 `event-slug:<slug>`, `event:<id>` and `organizer:<id>`) returns published and cancelled
 events only; drafts, submissions, rejected and archived events are `null`. It projects
 the page's columns, one translation (requested locale, else fr → en → ar; the result says

@@ -56,6 +56,7 @@ it("gives WhatsApp directions and copies only the public guide URL", async () =>
       browser={device.browser}
       ios={device.ios}
       href="/fr/install"
+      copyClassName=""
     />,
   );
   expect(screen.getByText(labels.whatsapp)).toBeVisible();

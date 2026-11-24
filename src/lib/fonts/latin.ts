@@ -1,10 +1,15 @@
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 
-/** Display font (headings, primary buttons, stats). Self-hosted at build time. */
+/**
+ * Display font (headings, primary buttons, stats). Self-hosted at build time. Not
+ * preloaded: Arabic pages never use it, and on French pages the preload competed with
+ * the cover image (the LCP element) on slow networks; it loads once CSS applies.
+ */
 export const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
   display: "swap",
+  preload: false,
   variable: "--font-jakarta",
 });
 

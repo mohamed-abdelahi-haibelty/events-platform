@@ -12,6 +12,7 @@ import { Link, type Href } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import type { ListQuery } from "../lib/calendar-filters";
+import { lcpCoverIndex } from "../lib/lcp-cover";
 import { countUpcomingEvents, listPublishedEvents } from "../queries";
 import { CardClickTracker } from "./card-click-tracker";
 import { EventListCard, toneAt } from "./event-list-card";
@@ -72,6 +73,7 @@ export async function HomeEvents() {
     listCities(true),
   ]);
   const events = page.items.slice(0, HOME_EVENT_COUNT);
+  const coverIndex = lcpCoverIndex(events);
   const names = {
     types: new Map(types.map((entry) => [entry.id, localizedName(entry, locale)])),
     cities: new Map(cities.map((entry) => [entry.id, localizedName(entry, locale)])),
@@ -132,7 +134,7 @@ export async function HomeEvents() {
                     now={now}
                     names={names}
                     tone={index === 0 ? "default" : toneAt(index - 1)}
-                    priority={index === 0}
+                    priority={index === coverIndex}
                   />
                 </li>
               ))}

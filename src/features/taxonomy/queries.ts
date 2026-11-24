@@ -31,7 +31,7 @@ async function getDatabase() {
 }
 
 async function listEntries(kind: TaxonomyKind) {
-  "use cache";
+  "use cache: remote";
   cacheTag(taxonomyTag());
   cacheLife("max");
   const { table } = taxonomyTables[kind];
@@ -80,7 +80,7 @@ export type TaxonomyLookup = {
  * returned with `isActive: false`, so the caller decides how to show them.
  */
 export async function getBySlug(kind: TaxonomyKind, slug: string): Promise<TaxonomyLookup | null> {
-  "use cache";
+  "use cache: remote";
   cacheTag(taxonomyTag());
   cacheLife("max");
   const { table } = taxonomyTables[kind];
