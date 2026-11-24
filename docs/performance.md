@@ -50,10 +50,10 @@ headers and database measurements establish the actual runtime behavior.
 | Provider   | Observed on 2026-11-24                                                                                                     | Scope                                          |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | Vercel     | 41 invocations and 4.79 s CPU in one 30-minute window. Billing totals, transfer and edge counts were unavailable on Hobby. | Linked Hobby team and project                  |
-| Neon       | 3.92 CU-hours across production and development branch metadata; 34.4 MB logical production size                           | Branch sizes are separate logical measurements |
-| Cloudinary | 2.31 of 25 credits; 2,114 transformations, 178.2 MB stored, 37.2 MB delivered                                              | Provider usage period                          |
-| Resend     | 0 of 100 daily; 12 of 3,000 monthly                                                                                        | Current quota periods                          |
-| Sentry     | 557 accepted errors; 30 client discards                                                                                    | Organization, prior 30 days                    |
+| Neon       | 3.92 CU-hours across production and development branch metadata and 34.4 MB logical production size                        | Branch sizes are separate logical measurements |
+| Cloudinary | 2.31 of 25 credits, 2,114 transformations, 178.2 MB stored, 37.2 MB delivered                                              | Provider usage period                          |
+| Resend     | 0 of 100 daily and 12 of 3,000 monthly                                                                                     | Current quota periods                          |
+| Sentry     | 557 accepted errors and 30 client discards                                                                                 | Organization, prior 30 days                    |
 | PostHog    | 1,196 stored events                                                                                                        | Project, prior 30 days                         |
 
 The [Field Web Vitals dashboard](https://eu.posthog.com/project/348039/dashboard/1146315)
@@ -174,6 +174,25 @@ used indexes to select the relevant events and registrations.
 The Neon role rejected changing the slow-statement logging setting
 (SQLSTATE 42501). These read plans cover the sampled statements, and full-suite
 slow-query coverage still needs a provider-supported logging mechanism.
+
+## Hosted workload evidence
+
+The preview carried the full synthetic dataset and sent mail only to its test
+mailbox. The registration rush delivered 300 confirmations and 200
+`EVENT_FULL` results over 50 seconds, with no unexpected HTTP or application
+result. Registration p95 was 464 ms. The database counter and confirmed row
+count both returned 300. PostgreSQL peaked at 36 client backends out of 112
+during sampled observations. The application pool limit remains five per
+function instance.
+
+The browsing driver completed 272 requests and dropped 29 scheduler slots at
+the original 10-VU limit. All completed requests succeeded and returned
+`HIT` or `PRERENDER`, with p95 TTFB of 296 ms and 56 MB total transfer. The
+Neon activity timestamp advanced during the burst. Vercel recorded 560 function
+invocations and 38.8 CPU seconds in the one-minute bucket containing the
+browsing burst and the start of the registration rush. The browsing target
+requires CDN hits and a sleeping database. The driver now counts `PRERENDER`
+separately from `HIT` and provisions additional VUs for the same arrival rate.
 
 ## Isolated load exercise
 
