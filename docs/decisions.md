@@ -307,9 +307,9 @@ so it is defined outside `src/db/schema/` and created idempotently by `pnpm db:m
 only when `APP_ENV` is development, test or preview (and by the integration setup).
 Production's schema still changes only through committed Drizzle migrations.
 
-Until a domain is verified, the sender is Resend's test address, which delivers only to
-the account owner: preview's allow-list is that address and production cannot email
-participants yet (open product question on the domain).
+Until a domain was verified, the sender was Resend's test address, which delivers only to
+the account owner. Since 2026-11-24 the sender is `noreply@events.mr` (see the domain
+decision).
 
 ## 2026-11-12: One error pipeline for actions, forms and boundaries
 
@@ -1191,3 +1191,20 @@ while the browser painted the same elements in under 1 s. The cost is the
 JavaScript already accepted under the 220 KiB public budget. The owner chose
 one cheap fix (no display-font preload) and accepted the remainder; the local
 gate keeps 2.5 s and field LCP is watched in PostHog. See [performance](performance.md).
+
+## 2026-11-24: Production domain events.mr with DNS on Cloudflare
+
+Production moved to `events.mr`, registered with the Mauritanian registrar NEOTIC. NEOTIC
+has no self-service DNS panel, so the nameservers point to Cloudflare's free plan, where
+all records are managed without contacting the registrar. Vercel serves the apex; `www`
+and the old `vercel.app` address redirect to it with 308, because authentication and
+Turnstile accept only the configured host. Resend verifies the domain for email (SPF,
+DKIM, DMARC at `p=none` until reports are clean).
+
+## 2026-11-24: Pre-launch gate in the proxy
+
+Before launch, production must stay invisible to the public while the owner uses it. A
+secret-link cookie checked in `proxy.ts` was chosen over Vercel password protection
+(paid plan) and Cloudflare Access (requires proxied DNS and shows a login screen, not a
+branded page). The proxy is not a security boundary: the gate only hides pages, and
+every action keeps its own authorization.

@@ -3596,5 +3596,9 @@
     "removeQuestion": "Comment la supprimer ?",
     "removeAnswer": "Sur téléphone ou tablette, appuyez longuement sur l’icône et choisissez Supprimer. Sur ordinateur, utilisez l’option de désinstallation ou retirez l’app du dossier Applications sur Mac.",
     "appAlreadyInstalled": "L’application est installée sur cet appareil."
+  },
+  "comingSoon": {
+    "title": "Bientôt disponible",
+    "lead": "La plateforme ouvre très bientôt. Revenez nous voir !"
   }
 }

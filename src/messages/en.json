@@ -3587,5 +3587,9 @@
     "removeQuestion": "How do I remove it?",
     "removeAnswer": "Press and hold the icon on your phone or tablet and choose Remove. On a computer, use the installed app’s uninstall option or remove it from Applications on Mac.",
     "appAlreadyInstalled": "The app is installed on this device."
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "lead": "The platform opens very soon. Check back shortly!"
   }
 }

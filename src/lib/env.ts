@@ -122,6 +122,8 @@ export const serverEnvSchema = z
 
     TURNSTILE_SECRET_KEY: optional(z.string().min(1)),
     CRON_SECRET: optional(z.string().min(16, "must be at least 16 characters")),
+    // Pre-launch gate (src/lib/launch-gate.ts): set to hide the site behind a coming-soon page.
+    LAUNCH_ACCESS_KEY: optional(z.string().min(32, "must be at least 32 characters")),
 
     E2E_TEST_MODE: optional(
       z

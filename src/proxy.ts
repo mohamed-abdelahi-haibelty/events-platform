@@ -1,6 +1,15 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { protectedPath } from "@/lib/auth/protected-path";
+import { serverEnv } from "@/lib/env";
+import {
+  COMING_SOON_PATH,
+  LAUNCH_ACCESS_COOKIE,
+  LAUNCH_ACCESS_MAX_AGE_SECONDS,
+  LAUNCH_ACCESS_PARAM,
+  comingSoonLocale,
+  decideLaunchGate,
+} from "@/lib/launch-gate";
 import { routing } from "@/lib/i18n/routing";
 import { SESSION_HEADER } from "@/lib/pwa/protocol";
 
@@ -22,8 +31,47 @@ function isTaxonomyLanding(path: string) {
   );
 }
 
-/** Locale negotiation and cookie-presence redirects only. No database/API calls. */
-export default function proxy(request: NextRequest) {
+/**
+ * Pre-launch gate: the access link stores the device cookie; anyone without it sees the
+ * coming-soon page at the address they asked for. Responses are private, unindexed, and
+ * carry the session marker so the service worker never stores them as public pages.
+ */
+async function launchGate(request: NextRequest): Promise<NextResponse | null> {
+  const decision = await decideLaunchGate({
+    key: serverEnv.LAUNCH_ACCESS_KEY,
+    cookie: request.cookies.get(LAUNCH_ACCESS_COOKIE)?.value,
+    param: request.nextUrl.searchParams.get(LAUNCH_ACCESS_PARAM),
+  });
+  if (decision.kind === "open") return null;
+  let response: NextResponse;
+  if (decision.kind === "grant") {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete(LAUNCH_ACCESS_PARAM);
+    response = NextResponse.redirect(url);
+    response.cookies.set(LAUNCH_ACCESS_COOKIE, decision.token, {
+      httpOnly: true,
+      secure: request.nextUrl.protocol === "https:",
+      sameSite: "lax",
+      path: "/",
+      maxAge: LAUNCH_ACCESS_MAX_AGE_SECONDS,
+    });
+  } else {
+    const locale = comingSoonLocale(
+      request.nextUrl.pathname,
+      request.cookies.get("NEXT_LOCALE")?.value,
+    );
+    response = NextResponse.rewrite(new URL(`/${locale}${COMING_SOON_PATH}`, request.url));
+  }
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set(SESSION_HEADER, "1");
+  return response;
+}
+
+/** Pre-launch gate, locale negotiation and cookie-presence redirects. No database/API calls. */
+export default async function proxy(request: NextRequest) {
+  const gated = await launchGate(request);
+  if (gated) return gated;
   const locale = protectedPath(request.nextUrl.pathname);
   const hasSessionCookie = Boolean(
     request.cookies.get("__Host-hec.session_token")?.value ||

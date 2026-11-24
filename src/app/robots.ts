@@ -7,7 +7,8 @@ import { absoluteUrl } from "@/lib/seo/metadata";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules:
-      serverEnv.APP_ENV === "preview"
+      // Nothing is crawlable on a preview or while the pre-launch gate is closed.
+      serverEnv.APP_ENV === "preview" || serverEnv.LAUNCH_ACCESS_KEY
         ? { userAgent: "*", disallow: "/" }
         : {
             userAgent: "*",
