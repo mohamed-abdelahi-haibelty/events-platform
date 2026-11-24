@@ -1182,3 +1182,12 @@ The weekly provider usage report is a Monday step of the existing daily Vercel
 cron, not a scheduled workflow, because the repository runs no hosted CI. It
 emails active administrators, flags services from 70% of a free limit, and
 reports a provider it cannot read as unavailable. See [performance](performance.md).
+
+## Hosted LCP on image-led pages accepted as a known gap
+
+The hosted audit measured 2.8–3.4 s simulated slow-4G LCP on home, calendar,
+domain and month landings and the install guide, against the 2.5 s budget,
+while the browser painted the same elements in under 1 s. The cost is the
+JavaScript already accepted under the 220 KiB public budget. The owner chose
+one cheap fix (no display-font preload) and accepted the remainder; the local
+gate keeps 2.5 s and field LCP is watched in PostHog. See [performance](performance.md).

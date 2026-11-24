@@ -46,6 +46,38 @@ redirects after taxonomy merges. A partial prerender manifest entry can describe
 an empty fallback shell. It is evidence of a build configuration, and response
 headers and database measurements establish the actual runtime behavior.
 
+## Hosted preview audit
+
+Lighthouse ran three times per URL against the preview with the synthetic
+dataset (mobile, simulated slow 4G). Medians after the cover-priority and
+font-preload fixes:
+
+| Route          | LCP, French / Arabic | Observed LCP, French / Arabic | Performance, French / Arabic |
+| -------------- | -------------------: | ----------------------------: | ---------------------------: |
+| Home           |     2,843 / 3,260 ms |                  827 / 738 ms |                      94 / 93 |
+| Calendar       |     2,913 / 3,286 ms |                  877 / 776 ms |                      94 / 92 |
+| Event detail   |     1,042 / 1,042 ms |                  536 / 551 ms |                      99 / 99 |
+| City landing   |     1,025 / 1,035 ms |                  628 / 635 ms |                      99 / 99 |
+| Domain landing |     2,768 / 3,217 ms |                  913 / 825 ms |                      95 / 93 |
+| Type landing   |     1,053 / 1,007 ms |                  666 / 688 ms |                      99 / 99 |
+| Month landing  |     2,772 / 3,362 ms |                  745 / 772 ms |                      95 / 92 |
+| Install guide  |     3,037 / 3,098 ms |                  925 / 990 ms |                      94 / 93 |
+
+Every URL had CLS 0, cached TTFB of 71–92 ms and 100 for accessibility, best
+practices and SEO. Every public bundle stayed within its limit (install 225,148
+B of 225,280 B). The 2.5 s LCP budget is not met on the eight pages above 2.5 s.
+There the LCP element is an event cover, or install text that settles after
+first paint. Lighthouse's simulation then counts the roughly 347 kB requested
+before that paint, mostly the accepted 213 kB of initial JavaScript, at 1.6
+Mbps. The browser actually painted those elements in 0.74–0.99 s. Two fixes
+came from this audit: lists now prioritize the first card that has a cover
+(position 0 often had none, leaving the visible cover lazy), and the display
+font is no longer preloaded (Arabic home went from 4.1 s to 3.3 s). The owner
+accepted the remaining gap on 2026-11-24. The local gate still enforces 2.5 s
+with text-led fixtures, and the field Web Vitals dashboard tracks real p75 LCP.
+Reaching 2.5 s simulated on image-led pages needs less framework JavaScript
+before first paint.
+
 ## Provider usage snapshot
 
 | Provider   | Observed on 2026-11-24                                                                                                     | Scope                                          |
