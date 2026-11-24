@@ -232,7 +232,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://<deployment>/api/cron/daily
 | Variable            | Where                      | Purpose                                                   |
 | ------------------- | -------------------------- | --------------------------------------------------------- |
 | `RESEND_API_KEY`    | Vercel preview, production | Send-only key, a different one per environment            |
-| `EMAIL_FROM`        | Vercel preview, production | `HEC Événements <noreply@events.mr>`                      |
+| `EMAIL_FROM`        | Vercel preview, production | Sender address, `noreply@events.mr` (name ignored)        |
 | `EMAIL_ALLOWLIST`   | Vercel preview             | Comma-separated addresses preview may email               |
 | `EMAIL_DAILY_LIMIT` | optional                   | Overrides the 100/day default (for example on Resend Pro) |
 | `CRON_SECRET`       | Vercel preview, production | Authorises `/api/cron/daily`; at least 16 characters      |
@@ -245,7 +245,9 @@ in the owner's ignored `.env.local` and is never set on Vercel.
 
 The account is on the free plan. The sender domain `events.mr` is verified in Resend
 (region `eu-west-1`, Ireland), and production and preview send as
-`HEC Événements <noreply@events.mr>`. Preview still emails only its allow-list. The
+`"Events.mr" <noreply@events.mr>`: the address comes from `EMAIL_FROM`, the display name
+always from `APP_NAME` (`formatSender` in `src/lib/email/provider.ts`), so a display name
+left in the variable is ignored. Preview still emails only its allow-list. The
 records Resend needs live in Cloudflare (see [deployment](deployment.md#domain-and-dns)):
 
 | Type  | Name                          | Value                                                          |

@@ -30,7 +30,7 @@ export function Wordmark({ height = 19, label = APP_NAME, className }: WordmarkP
       role="img"
       aria-label={label}
       fill="currentColor"
-      className={["shrink-0", className].filter(Boolean).join(" ")}
+      className={className ?? "shrink-0"}
     >
       <path fillRule="evenodd" d={WORDMARK.d} />
     </svg>

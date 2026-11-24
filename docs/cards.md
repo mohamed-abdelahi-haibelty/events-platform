@@ -51,8 +51,8 @@ Reduced motion and unavailable storage leave the stamp static.
   stale tab cannot approve another revision.
 - **Approve** records the review, approves and assigns the design and queues the
   confirmation in one transaction. Admins can assign an approved design to another
-  active-option event of the same organizer. The standard card has the HEC and
-  organizer logos. Custom cards carry the organizer’s logo and palette.
+  active-option event of the same organizer. The standard card has the Events.mr
+  and organizer logos. Custom cards carry the organizer’s logo and palette.
 - **Notify registrants** is an explicit one-time request per event. The email links
   to the private card. The first batch queues up to 200 messages, and the existing
   daily cron continues up to five pending batches per run. All updates use the

@@ -1,4 +1,4 @@
-# HEC Événements
+# Events.mr
 
 A web platform for publishing events, registering participants and checking them in.
 The product name lives in `APP_NAME` in `src/lib/config.ts`; never write it anywhere
@@ -145,6 +145,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > the agency to design it from a brief; the agency turns it into a template they approve.
 > See [card templates](docs/cards.md#template-workflow) and
 > [organizer artwork](docs/cards.md#organizer-artwork-own-design-around-a-fixed-info-plate).
+> The product is branded **Events.mr** (wordmark, E icon, ticket mascot with the E on its
+> stub) in every language, operated by HEC; see [brand assets](docs/design-system.md#brand-assets).
 >
 > QR scanning is built for connected and offline use. Organizers invite event-specific
 > agents, prepare a scanner on each device and see duplicates in the event overview
@@ -370,9 +372,11 @@ src/
                        (bundled by scripts/build-service-worker.ts); lib/pwa/ holds the
                        manifest, worker protocol, reload guard, platform and offline helpers
 public/brand/          Logo, celebrate logo and icon
+public/brand/          Brand sources (wordmark, E icon, mascot); scripts/generate-brand-assets.ts
+                       derives the icons, email images and preview image from them
 public/icons/          Installed-app icons (generated); public/screenshots/ install captures
 public/email/          Raster logo used in emails
-public/og-default.jpg  Default link-preview image (1200 × 630)
+public/og-default.jpg  Default link-preview image (1200 × 630, generated)
 scripts/               Deployment helpers, the translation check and Cloudinary setup/usage
 tests/                 Integration (tests/integration) and end-to-end (tests/e2e) tests
 ```

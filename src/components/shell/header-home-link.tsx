@@ -20,7 +20,7 @@ export function HeaderHomeLink({
   return (
     <Link
       href="/"
-      className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+      className="min-w-0 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
     >
       {informationPage ? (
         <span className="flex size-11 items-center justify-center rounded-sm bg-card lg:hidden">
@@ -28,7 +28,9 @@ export function HeaderHomeLink({
           <span className="sr-only">{backLabel}</span>
         </span>
       ) : null}
-      <span className={informationPage ? "hidden lg:block" : "block"}>{children}</span>
+      <span className={informationPage ? "hidden min-w-0 lg:block" : "block min-w-0"}>
+        {children}
+      </span>
     </Link>
   );
 }

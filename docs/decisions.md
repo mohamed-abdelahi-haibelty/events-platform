@@ -1228,3 +1228,24 @@ into a dedicated private Vercel Blob store. It keeps the latest eight archives.
 A non-syncing client Keychain stores the recovery identity. Only its public
 recipient is required by the function. The Monday usage report flags a failure
 or an archive older than eight days. [Operations runbook](runbook.md)
+
+## 2026-11-24: Product renamed Events.mr
+
+The product is Events.mr in every language (Latin script in Arabic); HEC stays the
+operating company, so moderation, verification, agency card design and invoice copy keep
+"HEC". Each remaining "HEC" was decided by that rule.
+
+- The header wordmark is inlined (it inherits `currentColor`) from path data compacted
+  to relative commands with one decimal: about 22 kB raw, 8 kB gzip, visually identical
+  at full size. `BrandLogo` (mascot + wordmark) is used only by server components, so
+  client bundles carry the mascot and its small E alone.
+- Generated icons, email images and the preview image replace the old files at the same
+  paths, so manifests, push payloads and old links keep working. The Apple touch icon is
+  full bleed because iOS applies its own rounded mask.
+- Only the icons cache version moved (`hec-icons-v2`): a global cache bump would also
+  discard saved registration cards on installed devices.
+- The email display name comes from `APP_NAME`; `EMAIL_FROM` only supplies the address,
+  so a stale name in the deployment variable cannot reach recipients.
+- The pre-launch coming-soon page shows the wordmark under the mascot, as on the opening
+  screen design; the installed app's launch splash is drawn by the system from the
+  manifest name and icons.

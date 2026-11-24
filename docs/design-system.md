@@ -144,9 +144,26 @@ do not.
 
 ## Brand assets
 
-`public/brand/logo.svg`, `logo-celebrate.svg` (success moments only) and `icon.svg`
-(mascot head on a lime square, also used as the favicon through `src/app/icon.svg`).
-Never recolour the logo, never place it on a lime tile, and keep it at least 32 px wide.
+Sources live in `public/brand/`:
+
+- `wordmark-encre.svg` (light surfaces), `wordmark-blanc.svg` / `wordmark-citron.svg`
+  (dark surfaces): the Events.mr logo. In the app it is the `Wordmark` component
+  (`src/components/wordmark.tsx`, 19 px high in headers), which fills with
+  `currentColor` and is named "Events.mr". Never narrower than 90 px; never in the error
+  or warning colours.
+- `e-icon-*.svg`: the E alone, only where the wordmark cannot fit (favicon, app icons,
+  notification badge).
+- `ticket-mascot.svg`, `ticket-mascot-celebrate.svg` (success moments only): the mascot
+  with the E on its stub, drawn by `Logo` (`src/components/logo.tsx`). Never recolour it,
+  never place it on a lime tile, keep it at least 32 px wide. `logo.svg`,
+  `logo-celebrate.svg` and `icon.svg` are kept as copies for old links.
+- Headers use `BrandLogo` (mascot + wordmark). It is server-only by use: client
+  components draw `Logo` alone, so the wordmark path stays out of client bundles.
+
+`pnpm exec tsx scripts/generate-brand-assets.ts` regenerates everything derived from
+these sources: `src/components/brand-paths.ts` (compact path data), the favicon set and
+touch icon in `src/app/`, `public/icons/`, `public/notifications/`, the email images in
+`public/email/` and `public/og-default.jpg`.
 
 ## Checks
 

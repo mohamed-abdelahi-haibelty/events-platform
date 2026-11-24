@@ -61,7 +61,7 @@ never used; a raw `<img>` is not allowed for content images. Card artwork uses t
 existing cover variants for its delivery sizes.
 
 `ogImageUrl(publicId)` gives an event's link-preview image; pages without a cover use
-`DEFAULT_OG_IMAGE_PATH` (`public/og-default.jpg`, 1200 × 630, about 12 kB).
+`DEFAULT_OG_IMAGE_PATH` (`public/og-default.jpg`, 1200 × 630, about 41 kB).
 
 ## Private documents
 

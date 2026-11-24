@@ -5,8 +5,12 @@ anyone register for free with a single reusable account, and offers organizers a
 QR-code ticketing option. It is built for and operated by Hamed Events & Communication
 (HEC), an events and communication agency.
 
-The product is called **HEC Événements** (Arabic: فعاليات HEC). The name is defined once
-as `APP_NAME` in `src/lib/config.ts`; never write it anywhere else. The repository,
+The product is called **Events.mr**, written in Latin script in every language, Arabic
+included. The name is defined once as `APP_NAME` in `src/lib/config.ts` (and
+`common.appName` in the catalogues); never write it anywhere else. HEC remains the
+company that operates the platform: copy about moderation and verification ("the HEC
+team checks…", "added by HEC"), card design by the agency, invoices and legal pages keeps
+saying HEC. The repository,
 Vercel project and Neon project keep the technical name `events-platform`.
 
 ## Goals

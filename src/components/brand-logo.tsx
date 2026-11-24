@@ -10,9 +10,14 @@ import { Wordmark } from "./wordmark";
  */
 export function BrandLogo({ label = APP_NAME, className }: { label?: string; className?: string }) {
   return (
-    <span className={["inline-flex items-center gap-2", className].filter(Boolean).join(" ")}>
+    <span
+      className={["inline-flex max-w-full min-w-0 items-center gap-2", className]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <Logo decorative />
-      <Wordmark label={label} />
+      {/* Full size is 19 px high; a crowded phone header lets it shrink to the 90 px floor. */}
+      <Wordmark label={label} className="h-auto w-43 min-w-22.5 shrink" />
     </span>
   );
 }
