@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 
+import { lcpCoverIndex } from "../lib/lcp-cover";
 import type { EventListItem } from "../queries";
 import { CardClickTracker } from "./card-click-tracker";
 import { EventListCard, toneAt, type TaxonomyNameMaps } from "./event-list-card";
@@ -63,6 +64,7 @@ export function EventList({
   label,
   sponsorContact,
 }: Props) {
+  const coverIndex = lcpCoverIndex(events);
   return (
     <CardClickTracker source={source} className="flex flex-col gap-6">
       <h2 className="sr-only">{label}</h2>
@@ -88,7 +90,7 @@ export function EventList({
                   now={now}
                   names={names}
                   tone={toneAt(index)}
-                  priority={index === 0}
+                  priority={index === coverIndex}
                   {...(sponsorContact ? { className: "flex-1" } : {})}
                 />
                 {sponsorContact && event.seekingSponsors ? (
