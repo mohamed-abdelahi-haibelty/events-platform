@@ -1,7 +1,8 @@
 # Deployment
 
-Production runs on Vercel Hobby with Neon Free in Frankfurt:
-<https://events-platform-theta-ten.vercel.app>. There is no GitHub Actions pipeline
+Production runs on Vercel Hobby with Neon Free in Frankfurt: <https://events.mr>. The
+old `events-platform-theta-ten.vercel.app` address and `www.events.mr` redirect there
+(308). See [domain and DNS](#domain-and-dns). There is no GitHub Actions pipeline
 (see [decisions](decisions.md)): every check runs locally before a merge, and Vercel's
 Git integration deploys `main`.
 
@@ -76,7 +77,7 @@ restore or reset the production database as part of a code rollback.
 `pnpm smoke:production [full-sha]` is the normal check. To run the smoke suite directly:
 
 ```sh
-BASE_URL=https://events-platform-theta-ten.vercel.app \
+BASE_URL=https://events.mr \
 DEPLOYMENT_ENV=production EXPECTED_COMMIT=<full-git-sha> \
 pnpm exec playwright test --config playwright.deployment.config.ts
 ```
@@ -135,3 +136,37 @@ route refuses every call without its secret. Keep `RESEND_MANAGEMENT_KEY` (full 
 keys and domains) on the operator's machine only. Create or rotate a send-only key with
 the management key and pipe it straight into `vercel env add … --sensitive`, never
 through a shell argument or the terminal. See [email](email.md#configuration).
+
+## Pre-launch gate
+
+While `LAUNCH_ACCESS_KEY` is set (production, Secret, at least 32 characters), every page
+shows a coming-soon screen at the address the visitor typed (private, `noindex`, never
+stored by the service worker) and `robots.txt` disallows everything. API routes, cron and
+static files keep working. Opening any page with `?access=<key>` once stores an HttpOnly
+cookie holding a digest of the key, and that device then uses the real site for a year.
+
+- Launch: remove the variable in Vercel and redeploy production.
+- Sign every device out: change the variable and redeploy.
+- `pnpm smoke:production` reads `PRODUCTION_LAUNCH_ACCESS_KEY` from `.env.local` (a
+  separate name, so local development is never gated) and sends the same cookie.
+
+## Domain and DNS
+
+`events.mr` is registered with NEOTIC (renewal every November) and its nameservers point to
+Cloudflare (free plan), where every DNS record is managed. Changing nameservers goes
+through NEOTIC; records never do.
+
+| Type  | Name                | Value / purpose                                    |
+| ----- | ------------------- | -------------------------------------------------- |
+| A     | `events.mr`         | `76.76.21.21` (Vercel)                             |
+| CNAME | `www`               | `cname.vercel-dns.com` (Vercel, redirects to apex) |
+| TXT   | `resend._domainkey` | DKIM key for Resend                                |
+| MX    | `send`              | Resend bounce handling (SPF)                       |
+| TXT   | `send`              | SPF for Resend                                     |
+| CNAME | `rsend`             | Resend return path                                 |
+| TXT   | `_dmarc`            | `v=DMARC1; p=none;` (monitor only for now)         |
+
+Vercel records stay "DNS only" (not proxied) so Vercel issues and renews certificates.
+The production Turnstile widget allows `events.mr` (and the old `vercel.app` host).
+Production sets `NEXT_PUBLIC_APP_URL` and `BETTER_AUTH_URL` to `https://events.mr`;
+sessions are per host, so a domain change signs everyone out once.
