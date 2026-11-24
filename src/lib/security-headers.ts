@@ -6,19 +6,21 @@ export function documentCsp(options: {
   development: boolean;
   sentryDsn: string | undefined;
   posthogHost: string | undefined;
+  nonce?: string;
 }) {
   const monitoring = [options.sentryDsn, options.posthogHost].flatMap((url) =>
     url ? [new URL(url).origin] : [],
   );
   const development = options.development ? " 'unsafe-eval'" : "";
+  const scripts = options.nonce ? `'nonce-${options.nonce}' 'strict-dynamic'` : "'unsafe-inline'";
   return [
     "default-src 'none'",
-    "base-uri 'none'",
+    "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
     // The Next.js prerendered shell contains inline bootstrap scripts.
-    `script-src 'self' 'unsafe-inline' ${turnstile}${development}`,
+    `script-src 'self' ${scripts} ${turnstile}${development}`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${cloudinaryImages}`,

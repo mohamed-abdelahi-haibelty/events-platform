@@ -1,3 +1,4 @@
+import { PrivateDocument } from "@/components/shell/private-document";
 import { Suspense } from "react";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
@@ -78,6 +79,9 @@ function AdminSidebar({
  * "Administration" badge, then the sections) beside the content. On a phone the
  * sidebar stacks above the content.
  */
+export { generatePrivateViewport as generateViewport } from "@/lib/private-viewport";
+export const instant = false;
+
 export default async function AdminLayout({ children }: LayoutProps<"/[locale]/admin">) {
   const t = await getTranslations("navigation");
   const labels = {
@@ -109,7 +113,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
             </LoadingRegion>
           }
         >
-          <AreaGuard admin>{children}</AreaGuard>
+          <AreaGuard admin>
+            <PrivateDocument />
+            {children}
+          </AreaGuard>
         </Suspense>
       </MainContent>
     </div>

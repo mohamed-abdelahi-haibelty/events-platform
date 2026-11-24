@@ -1,3 +1,4 @@
+import { PrivateDocument } from "@/components/shell/private-document";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -13,6 +14,9 @@ import { Link } from "@/lib/i18n/navigation";
  * Desktop: the same items plus settings in a start-side sidebar of white tiles.
  * The workspace group gates management pages. The check-in route authorizes event-day access.
  */
+export { generatePrivateViewport as generateViewport } from "@/lib/private-viewport";
+export const instant = false;
+
 export default async function OrganizerLayout({ children }: LayoutProps<"/[locale]/organizer">) {
   const tCommon = await getTranslations("common");
 
@@ -37,7 +41,10 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
             </LoadingRegion>
           }
         >
-          <AreaGuard>{children}</AreaGuard>
+          <AreaGuard>
+            <PrivateDocument />
+            {children}
+          </AreaGuard>
         </Suspense>
       </MainContent>
       <Suspense fallback={null}>
