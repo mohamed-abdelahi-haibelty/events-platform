@@ -152,15 +152,28 @@ export function matrixRoutes(ids: {
         document.GET(request(`/api/private-documents/${documentId}`), params({ id: documentId })),
       ),
     ),
-    add(
-      "api/push/subscription",
-      "PUT",
-      account(() =>
+    add("api/push/subscription", "PUT", {
+      ...account(() =>
         push.PUT(
           json("/api/push/subscription", { ...subscription, oldEndpoint: foreignEndpoint }, "PUT"),
         ),
       ),
-    ),
+      signedInRefusal: {
+        run: () =>
+          push.PUT(
+            json(
+              "/api/push/subscription",
+              {
+                ...subscription,
+                subscription: { ...subscription.subscription, endpoint: foreignEndpoint },
+                oldEndpoint: null,
+              },
+              "PUT",
+            ),
+          ),
+        expected: [403],
+      },
+    }),
     add("api/reminders/off", "GET", publicRoute(reminders.GET)),
     add(
       "api/scan/[eventId]/manifest",

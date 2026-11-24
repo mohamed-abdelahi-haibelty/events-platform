@@ -94,7 +94,6 @@ export function beforeSend(event: ErrorEvent, hint: EventHint): ErrorEvent | nul
     originalTags.action.length <= 100
   )
     tags.action = originalTags.action;
-  const userId = event.user?.id;
   const breadcrumbs = (event.breadcrumbs ?? [])
     .flatMap((crumb) => scanSyncBreadcrumb(crumb) ?? [])
     .slice(-5);
@@ -125,7 +124,6 @@ export function beforeSend(event: ErrorEvent, hint: EventHint): ErrorEvent | nul
           },
         }
       : {}),
-    ...(typeof userId === "string" && UUID.test(userId) ? { user: { id: userId } } : {}),
     ...(event.debug_meta?.images
       ? {
           debug_meta: {

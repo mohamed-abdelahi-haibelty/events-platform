@@ -55,7 +55,7 @@ describe("logger", () => {
     for (const value of ["sara@example.com", "+22212345678", "Sara", "123456", "tok", "Bearer"]) {
       expect(printed).not.toContain(value);
     }
-    expect(line).toMatchObject({ userId: "usr_1", email: "[redacted]", body: "[redacted]" });
+    expect(line).toMatchObject({ userId: "[redacted]", email: "[redacted]", body: "[redacted]" });
   });
 
   it("redacts nested objects and arrays", () => {
@@ -72,14 +72,18 @@ describe("logger", () => {
     });
   });
 
-  it("serialises an error to its name, message and stack", () => {
+  it("removes free text and user identifiers from errors", () => {
     const lines = captureLines();
 
-    logger.error("unexpected_error", { error: new TypeError("boom") });
+    logger.error("unexpected_error", {
+      error: new TypeError("sara@example.test"),
+      userId: "user-1",
+    });
 
     expect(lines[0]).toMatchObject({
       level: "error",
-      error: { name: "TypeError", message: "boom", stack: expect.stringContaining("boom") },
+      error: "[redacted]",
+      userId: "[redacted]",
     });
   });
 

@@ -60,7 +60,7 @@ export async function handleResubscribe(request: Request): Promise<Response> {
     .from(user)
     .where(eq(user.id, read.userId))
     .limit(1);
-  await savePushSubscription(db, {
+  const saved = await savePushSubscription(db, {
     userId: read.userId,
     endpoint: read.input.subscription.endpoint,
     p256dh: read.input.subscription.keys.p256dh,
@@ -70,6 +70,7 @@ export async function handleResubscribe(request: Request): Promise<Response> {
     timeZone: read.input.timeZone,
     oldEndpoint: read.input.oldEndpoint,
   });
+  if (!saved.id) return refuse("FORBIDDEN");
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }
 

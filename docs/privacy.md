@@ -88,3 +88,14 @@ daily summary (the reminder for requests due within 5 days).
 
 `/privacy` now explains the rights and links to My data; the text is marked as a draft
 for legal review.
+
+## Launch and analytics
+
+The privacy policy and terms remain labeled placeholders while the owner supplies
+approved legal text. Publication of both approved texts is a launch blocker. The
+registration consent records the privacy policy version.
+
+PostHog uses a fresh anonymous identifier for each document in memory. It respects
+Do Not Track, omits cookies and local storage, and sends only properties in the
+event catalogue. The current decision is cookieless capture without a consent banner.
+Persistent analytics requires a new legal and product decision.

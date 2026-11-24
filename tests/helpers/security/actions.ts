@@ -173,7 +173,10 @@ export function matrixActions(ids: {
       setEventButtonAction: adminOnly({ eventId, ctaMode: "none" }),
     }),
     ...actionCases("features/notifications/actions", notifications, {
-      subscribePushAction: account(subscription),
+      subscribePushAction: tenant({
+        ...subscription,
+        subscription: { ...subscription.subscription, endpoint: foreignEndpoint },
+      }),
       unsubscribePushAction: account({ endpoint: foreignEndpoint }),
       removePushDeviceAction: tenant({ deviceId: pushDeviceId }, "NOT_FOUND"),
       savePushPreferencesAction: account({

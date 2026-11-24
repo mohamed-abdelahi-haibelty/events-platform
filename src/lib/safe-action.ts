@@ -35,7 +35,7 @@ export const allowAnyone: Guard<unknown> = () => ({ ok: true, value: { userId: n
 export type ActionContext = Actor & {
   locale: Locale;
   requestId: string;
-  /** Logger bound to this call's request id, action name and user id. */
+  /** Logger bound to this call's request id and action name. */
   log: Logger;
 };
 
@@ -84,20 +84,13 @@ async function validationFailure(error: z.ZodError, locale: Locale): Promise<Act
   };
 }
 
-function keysOf(input: unknown): string[] {
-  return typeof input === "object" && input !== null && !Array.isArray(input)
-    ? Object.keys(input)
-    : [];
-}
-
 /**
  * The one way to build a Server Action: parse → authorize → handle → typed result.
  *
  * - Invalid input: `VALIDATION_FAILED` with a translated message per field.
  * - Guard refusal: its code (`UNAUTHENTICATED`, `FORBIDDEN`…); the handler never runs.
  * - Expected failure (returned, or thrown as `AppError`): its code, translated, not reported.
- * - Anything else thrown: reported with the action name, user id and input keys (never
- *   values), answered as `UNEXPECTED`. No stack, SQL or provider message is returned.
+ * - Anything else thrown: reported with the action name and request id, answered as `UNEXPECTED`. No stack, SQL or provider message is returned.
  * - Framework control flow (`redirect`, `notFound`) is rethrown untouched.
  */
 export function createSafeAction<Schema extends z.ZodType, Output>(
@@ -118,7 +111,7 @@ export function createSafeAction<Schema extends z.ZodType, Output>(
       if (!access.ok) return await failure(access.code, locale);
       userId = access.value.userId;
 
-      const log = logger.child({ requestId, action: name, userId });
+      const log = logger.child({ requestId, action: name });
       const outcome = await handler(parsed.data, { userId, locale, requestId, log });
       if (!outcome.ok) return await failure(outcome.code, locale);
       return { ok: true, data: outcome.value };
@@ -128,8 +121,7 @@ export function createSafeAction<Schema extends z.ZodType, Output>(
       reportError(error, {
         boundary: "action",
         action: name,
-        userId,
-        inputKeys: keysOf(input),
+        role: userId ? "user" : "anonymous",
         requestId,
         locale,
       });

@@ -1,13 +1,10 @@
 import { logger } from "../logger";
 import { AppError } from "./app-error";
 
-/** What is known about an unexpected error. Ids and names only, never input values. */
+/** Operational context for an unexpected error. */
 export type ErrorContext = {
   /** Server Action name, for errors caught by the action wrapper. */
   action?: string;
-  userId?: string | null;
-  /** Names of the fields the action received; their values are never reported. */
-  inputKeys?: readonly string[];
   requestId?: string;
   /** Where the error was caught: `segment` or `global` error boundary, `action`, `route`. */
   boundary?: "segment" | "global" | "action" | "route";
@@ -72,8 +69,6 @@ export function reportError(error: unknown, context: ErrorContext = {}): void {
   logger.error("unexpected_error", {
     // Raw URLs and custom error names can contain personal data, just like messages.
     action: context.action,
-    userId: context.userId,
-    inputKeys: context.inputKeys,
     requestId: context.requestId,
     boundary: context.boundary,
     locale: context.locale,

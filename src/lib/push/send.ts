@@ -5,6 +5,7 @@ import webpush, { WebPushError } from "web-push";
 import { PUSH } from "../config";
 import { serverEnv } from "../env";
 import type { FailureKind } from "../email/retry";
+import { isPushProviderEndpoint } from "./endpoint";
 
 export type PushTarget = { endpoint: string; p256dh: string; auth: string };
 
@@ -45,6 +46,7 @@ export function classifyPushError(error: unknown): PushSendResult {
 /** Sends through the browser's push service (`web-push`), with a timeout and a 12 h TTL. */
 export function webPushTransport(keys: VapidKeys): PushTransport {
   return async (target, payload) => {
+    if (!isPushProviderEndpoint(target.endpoint)) return { status: "gone" };
     try {
       await webpush.sendNotification(
         { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } },

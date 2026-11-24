@@ -140,3 +140,32 @@ The matrix checks malformed input as well as refusal for restricted operations.
   requires an eligible plan. The local pre-commit hook scans staged changes using
   Gitleaks with full redaction. The separate dependency audit runs in `pnpm check`.
   [GitHub secret scanning availability](https://docs.github.com/en/code-security/concepts/secret-security/about-alerts)
+
+## Personal data flow
+
+| Data                                        | Storage and authorized readers                                                                              | Delivery                                                                                                                                            |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name, email, phone, city, birth date        | Account profile, accessible to the account owner. The audited data-request view is scoped to its requester. | Sign-in codes go to the account address. Organizers receive names and the exact additional fields selected and accepted at registration.            |
+| Interests and preferences                   | Account and personal event matching.                                                                        | Used for the account’s own recommendations and notices.                                                                                             |
+| Event answers and consent                   | Registration snapshot, accessible to the participant and event organizer.                                   | Scoped registrant list, detail and on-demand export. The audit trail records the export actor, event and row count.                                 |
+| Attendance                                  | Event-day check-ins, the participant’s own record, and event-scoped operations.                             | Reports use grouped totals. The authorized scanner manifest carries only the information needed to identify a registration and validate attendance. |
+| Sponsor contact                             | Sponsor inquiry and the relevant organizer inbox.                                                           | Sponsor-supplied contact and message go to the organizer. The acknowledgement contains no participant details.                                      |
+| Support contact and message                 | Individual organizer request and administration pipeline.                                                   | The request contains the organizer’s submitted contact and message. The system does not join or attach registrant records.                          |
+| Supporting documents, evidence and invoices | Cloudinary authenticated delivery with application references.                                              | An audited, short-lived signed link after a role and object check.                                                                                  |
+
+Private endpoints use no-store responses. Public read models and analytics use separate
+projections. Browser push checks provider destinations before delivery and requires the
+current subscription keys before an endpoint can move to another account on a shared device.
+
+Structured application logs omit raw errors, supplied field names and account IDs.
+Sentry keeps redacted exception types, script coordinates and controlled operational tags.
+PostHog uses anonymous in-memory identity and a closed catalogue of event properties.
+Participants’ own email notifications use the typed templates in the outbox.
+
+| Daily cleanup                 | Rule                                                                 | Regression coverage         |
+| ----------------------------- | -------------------------------------------------------------------- | --------------------------- |
+| Verification, rate-limit rows | Expired verification records and old rate windows after two days     | `email-cron.test.ts`        |
+| Email                         | Finished rows after 30 days. Queued rows stay eligible for delivery. | `email-cron.test.ts`        |
+| Audit                         | Fixed database cutoff after two years, bounded by batch size         | `audit-log.test.ts`         |
+| Rejected organizer documents  | After 90 days, excluding rows under active review or resubmission    | `admin-daily.test.ts`       |
+| Sponsor inquiries             | 12 months after the associated event ends                            | `sponsor-inquiries.test.ts` |

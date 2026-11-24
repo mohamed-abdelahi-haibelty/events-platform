@@ -71,7 +71,7 @@ The wrapper:
    the handler never runs;
 3. runs the handler → its data, or its expected failure translated;
 4. catches anything thrown: an `AppError` becomes its code; anything else is reported
-   with the action name, user id, input **keys** (never values) and a request id, and
+   with the action name, coarse role and a request id, and
    answered as `UNEXPECTED`;
 5. rethrows Next.js control flow (`redirect`, `notFound`) untouched.
 

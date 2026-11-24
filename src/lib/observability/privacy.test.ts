@@ -91,9 +91,9 @@ describe("Sentry outbound privacy", () => {
           },
         ],
       },
-      user: { id: event.user?.id },
       tags: { route: "/profile", locale: "fr", role: "user", action: "profile.save" },
     });
+    expect(clean).not.toHaveProperty("user");
     expect(clean).not.toHaveProperty("request");
     expect(clean).not.toHaveProperty("extra");
     expect(clean).not.toHaveProperty("breadcrumbs");

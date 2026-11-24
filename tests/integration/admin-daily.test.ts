@@ -1,10 +1,11 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { createTestDatabase } from "../helpers/db";
 import { createOrganizer, createUser } from "../helpers/factories";
 import { emailOutbox } from "@/db/schema/email";
 import { notifications, pushOutbox, pushSubscriptions } from "@/db/schema/notifications";
-import { organizerDocuments } from "@/db/schema/organizers";
+import { organizerDocuments, organizers } from "@/db/schema/organizers";
 import { RETENTION } from "@/lib/config";
 
 vi.mock("server-only", () => ({}));
@@ -117,5 +118,28 @@ describe("retention of rejected organizers' documents", () => {
       deleted: 0,
     });
     expect(remove).toHaveBeenCalledTimes(1);
+  });
+  test("retention defers an application being resubmitted", async () => {
+    const publicId = await organizerWithDocument(
+      "rejected",
+      RETENTION.rejectedOrganizerDocumentsDays + 1,
+    );
+    const [document] = await database.db
+      .select()
+      .from(organizerDocuments)
+      .where(eq(organizerDocuments.assetPublicId, publicId));
+    if (!document) throw new Error("Missing test document");
+    const remove = vi.fn(async (ids: string[]) => ids.length);
+    await database.db.transaction(async (tx) => {
+      await tx
+        .update(organizers)
+        .set({ status: "pending" })
+        .where(eq(organizers.id, document.organizerId));
+      expect(await purgeRejectedOrganizerDocuments(now, { db: database.db, remove })).toEqual({
+        deleted: 0,
+      });
+    });
+    expect(await database.db.select().from(organizerDocuments)).toHaveLength(1);
+    expect(remove).not.toHaveBeenCalled();
   });
 });
