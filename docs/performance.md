@@ -78,6 +78,13 @@ with text-led fixtures, and the field Web Vitals dashboard tracks real p75 LCP.
 Reaching 2.5 s simulated on image-led pages needs less framework JavaScript
 before first paint.
 
+After that audit, the install guide moved out of the route group that has a
+loading skeleton. Its prerendered content had arrived as a hidden segment
+revealed by script, so its LCP waited for React's reveal throttle, and the
+guide was invisible without JavaScript. The guide now paints at first paint
+(about 160 ms under 4× CPU throttling locally, down from about 450 ms), and the
+local gate's install LCP no longer varies between about 1 s and 4 s.
+
 ## Provider usage snapshot
 
 | Provider   | Observed on 2026-11-24                                                                                                     | Scope                                          |
