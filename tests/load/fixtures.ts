@@ -2,10 +2,10 @@ import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 
 import { chromium, expect } from "@playwright/test";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
-import { session } from "../../src/db/schema/auth";
+import { session, user } from "../../src/db/schema/auth";
 import { eventDays, events } from "../../src/db/schema/events";
 import { registrations } from "../../src/db/schema/registrations";
 import { connectAuditDatabase } from "./database";
@@ -95,11 +95,21 @@ async function main() {
       .orderBy(registrations.id)
       .limit(2_001);
     if (people.length !== 2_000) throw new Error("Expected 2,000 confirmed scanner fixtures.");
-    const participants = Array.from({ length: 500 }, (_, index) =>
-      buildSession(`audit-${index + 1}`, secret),
+    const emails = [0, ...Array.from({ length: 500 }, (_, index) => index + 1), 2005].map(
+      (index) => `launch-audit-${index}@example.test`,
     );
-    const organizer = buildSession("audit-0", secret);
-    const sample = buildSession("audit-2005", secret);
+    const accounts = await db
+      .select({ id: user.id, email: user.email })
+      .from(user)
+      .where(inArray(user.email, emails));
+    const byEmail = new Map(accounts.map((account) => [account.email, account.id]));
+    const sessions = emails.map((email) =>
+      buildSession(z.uuid().parse(byEmail.get(email)), secret),
+    );
+    const [organizer, ...remaining] = sessions;
+    const sample = remaining.pop();
+    if (!organizer || !sample) throw new Error("Missing audit fixture accounts.");
+    const participants = remaining;
     await db
       .insert(session)
       .values([...participants.map(({ row }) => row), organizer.row, sample.row]);

@@ -14,14 +14,15 @@ async function main() {
           id, email, email_verified, name, first_name, last_name, birth_date, phone,
           city_id, profile_completed_at, reminders_enabled
         )
-        select 'audit-' || n, 'launch-audit-' || n || '@example.test', true, 'Synthetic Participant',
+        select gen_random_uuid()::text, 'launch-audit-' || n || '@example.test', true, 'Synthetic Participant',
           'Synthetic', 'Participant', '1990-01-01', '+22222123456',
           (select id::text from cities where slug = 'nouakchott'), now(), false
         from generate_series(0, 2005) as n
       `);
       await tx.execute(sql`
         insert into organizers (id, owner_user_id, slug, name, status)
-        values (gen_random_uuid(), 'audit-0', 'launch-audit-organizer', 'Launch audit organizer', 'approved')
+        select gen_random_uuid(), id, 'launch-audit-organizer', 'Launch audit organizer', 'approved'
+        from "user" where email = 'launch-audit-0@example.test'
       `);
       await tx.execute(sql`
         with times as (
@@ -39,7 +40,8 @@ async function main() {
         )
         select gen_random_uuid(), 'launch-audit-event-' || n,
           (select id from organizers where slug = 'launch-audit-organizer'),
-          'audit-0', 'published', (select id from domains where slug = 'sante'),
+          (select id from "user" where email = 'launch-audit-0@example.test'),
+          'published', (select id from domains where slug = 'sante'),
           (select id from cities where slug = 'nouakchott'),
           (select id from event_types where slug = 'forum'), starts_at,
           starts_at + case when n = 2 then interval '22 hours' else interval '2 hours' end,
@@ -66,13 +68,14 @@ async function main() {
           id, event_id, user_id, shared_profile, consent_policy_version, consented_at,
           card_token, qr_nonce, created_by, created_at
         )
-        select gen_random_uuid(), e.id, 'audit-' || n,
+        select gen_random_uuid(), e.id, participant.id,
           jsonb_build_object('first_name', 'Synthetic', 'last_name', 'Participant'),
           'fixture', e.starts_at - interval '2 days',
           left(replace(gen_random_uuid()::text, '-', ''), 22),
           left(replace(gen_random_uuid()::text, '-', ''), 16),
-          'audit-' || n, e.starts_at - interval '2 days' + n * interval '1 second'
+          participant.id, e.starts_at - interval '2 days' + n * interval '1 second'
         from events e cross join lateral generate_series(1, e.registered_count) as n
+        join "user" participant on participant.email = 'launch-audit-' || n || '@example.test'
         where e.slug like 'launch-audit-event-%'
       `);
       const { rows } = await tx.execute<{ events: number; registrations: number }>(sql`

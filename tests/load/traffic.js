@@ -110,12 +110,13 @@ export function setup() {
   const robots = health.headers["X-Robots-Tag"] || "";
   if (health.status !== 200 || !robots.includes("noindex") || health.json("database") !== "ok")
     throw new Error("Use a ready, non-indexable preview.");
-  const sample = http.get(`${fixture.base}${browsingPaths[2]}`, {
+  const samplePath = browsingPaths[mode === "eventDay" ? 4 : 2];
+  const sample = http.get(`${fixture.base}${samplePath}`, {
     headers: common,
     responseType: "text",
   });
   if (sample.status !== 200 || !sample.body.includes("Événement de mesure"))
-    throw new Error("The synthetic events are missing from preview.");
+    throw new Error(`The synthetic event was unavailable in preview (HTTP ${sample.status}).`);
   if (mode === "browsing") {
     for (const route of browsingPaths) http.get(fixture.base + route, { headers: common });
     // Leave the warmed cache idle long enough for the temporary Neon compute to suspend.
