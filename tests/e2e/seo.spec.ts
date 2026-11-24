@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, type APIRequestContext } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 async function discover(request: APIRequestContext) {
   const response = await request.get("/sitemap.xml");

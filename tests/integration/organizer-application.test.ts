@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/authz/session";
+import { createUploadName } from "@/lib/cloudinary/upload-owner";
 import type { CloudinaryAsset } from "@/lib/cloudinary/admin";
 import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 import { createTestDatabase } from "../helpers/db";
@@ -52,8 +53,9 @@ const { submitOrganizerApplicationAction, updateOrganizerProfileAction } =
   await import("@/features/organizers/actions");
 const { updateTag } = await import("next/cache");
 
-function privateDocument(name: string, format = "pdf") {
-  const publicId = `dev/private_document/${name}`;
+function privateDocument(format = "pdf", ownerId = state.actor.userId) {
+  const folder = "dev/private_document";
+  const publicId = `${folder}/${createUploadName(folder, ownerId, "secret")}`;
   state.assets.set(publicId, {
     type: "authenticated",
     resource_type: "image",
@@ -63,8 +65,9 @@ function privateDocument(name: string, format = "pdf") {
   });
   return publicId;
 }
-function logo(name: string) {
-  const publicId = `dev/organizer_logo/${name}`;
+function logo() {
+  const folder = "dev/organizer_logo";
+  const publicId = `${folder}/${createUploadName(folder, state.actor.userId, "secret")}`;
   state.assets.set(publicId, {
     type: "upload",
     resource_type: "image",
@@ -87,8 +90,8 @@ const application = (overrides: Record<string, unknown> = {}) => ({
   contactEmail: "contact@comedypod.example",
   contactPhone: "22 12 34 56",
   cityId,
-  logoPublicId: logo("pod"),
-  documents: [privateDocument("statutes")],
+  logoPublicId: logo(),
+  documents: [privateDocument()],
   declaration: true,
   turnstileToken: "token",
   ...overrides,
@@ -114,7 +117,8 @@ beforeEach(async () => {
 afterAll(() => database.close());
 
 test("an application, its documents, the audit row and the email are written together", async () => {
-  const result = await submit(application());
+  const input = application();
+  const result = await submit(input);
   expect(result).toMatchObject({ ok: true });
   const [organizer] = await database.db.select().from(organizers);
   expect(organizer).toMatchObject({
@@ -124,12 +128,12 @@ test("an application, its documents, the audit row and the email are written tog
     organizationType: "association",
     cityId,
     contactPhone: "+22222123456",
-    logoPublicId: "dev/organizer_logo/pod",
+    logoPublicId: input.logoPublicId,
   });
   expect(await database.db.select().from(organizerDocuments)).toEqual([
     expect.objectContaining({
       organizerId: organizer?.id,
-      assetPublicId: "dev/private_document/statutes",
+      assetPublicId: input.documents[0],
       format: "pdf",
       kind: "supporting",
       uploadedBy: applicant.id,
@@ -156,7 +160,7 @@ test("nothing is written when a document cannot be stored with the application",
   // The document already belongs to another application: its insert fails after the
   // organizer row was written, so the whole transaction must roll back.
   const other = await createOrganizer(database.db);
-  const taken = privateDocument("taken");
+  const taken = privateDocument();
   await database.db.insert(organizerDocuments).values({
     organizerId: other.id,
     assetPublicId: taken,
@@ -174,7 +178,7 @@ test("nothing is written when a document cannot be stored with the application",
 });
 
 test("documents must be authenticated private assets of this environment", async () => {
-  const publicCopy = "dev/private_document/public-copy";
+  const publicCopy = privateDocument();
   state.assets.set(publicCopy, {
     type: "upload",
     resource_type: "image",
@@ -184,7 +188,7 @@ test("documents must be authenticated private assets of this environment", async
   });
   for (const documents of [
     [publicCopy],
-    [logo("as-document")],
+    [logo()],
     ["prod/private_document/other-environment"],
     ["https://res.cloudinary.com/demo/image/upload/x.pdf"],
   ])
@@ -217,15 +221,16 @@ test("concurrent first submissions create one organizer", async () => {
 });
 
 test("a rejected application is edited and resubmitted as pending", async () => {
-  expect(await submit(application())).toMatchObject({ ok: true });
+  const input = application();
+  expect(await submit(input)).toMatchObject({ ok: true });
   await database.db
     .update(organizers)
     .set({ status: "rejected", decisionReason: "Document illisible", reviewedAt: new Date() });
-  const replacement = privateDocument("statutes-v2");
+  const replacement = privateDocument();
   const result = await submit(
     application({
       name: "Comedy Pod Nouakchott",
-      documents: ["dev/private_document/statutes", replacement],
+      documents: [input.documents[0], replacement],
     }),
   );
   expect(result).toMatchObject({ ok: true });
@@ -239,7 +244,7 @@ test("a rejected application is edited and resubmitted as pending", async () => 
   });
   expect(
     (await database.db.select().from(organizerDocuments)).map((row) => row.assetPublicId).sort(),
-  ).toEqual(["dev/private_document/statutes", replacement]);
+  ).toEqual([...input.documents, replacement].sort());
   expect((await database.db.select().from(auditLog)).map((row) => row.action)).toContain(
     "organizer.application_resubmitted",
   );
@@ -304,4 +309,11 @@ test("an owner cannot edit another user's organizer, nor a non-approved own one"
     .from(organizers)
     .where(eq(organizers.id, other.id));
   expect(untouched?.name).toBe("Autre");
+});
+
+test("an authenticated private upload issued to another user cannot be attached", async () => {
+  const other = await createUser(database.db);
+  const result = await submit(application({ documents: [privateDocument("pdf", other.id)] }));
+  expect(result).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+  expect(await database.db.select().from(organizerDocuments)).toEqual([]);
 });

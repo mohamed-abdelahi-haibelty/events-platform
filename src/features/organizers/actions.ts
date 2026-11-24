@@ -103,12 +103,12 @@ export const submitOrganizerApplicationAction = createSafeAction({
     const attachedIds = new Set(attached.map((document) => document.id));
     const added: { id: string; format: string }[] = [];
     for (const publicId of input.documents.filter((id) => !attachedIds.has(id))) {
-      const verified = await verifyUpload("private_document", publicId);
+      const verified = await verifyUpload("private_document", publicId, userId);
       if (!verified.ok) return verified;
       added.push({ id: verified.value.publicId, format: verified.value.format });
     }
     if (input.logoPublicId && input.logoPublicId !== current?.logo) {
-      const verified = await verifyUpload("organizer_logo", input.logoPublicId);
+      const verified = await verifyUpload("organizer_logo", input.logoPublicId, userId);
       if (!verified.ok) return verified;
     }
 
@@ -231,7 +231,7 @@ export const updateOrganizerProfileAction = createSafeAction({
       .limit(1);
     if (!current) return fail("NOT_FOUND");
     if (profile.logoPublicId && profile.logoPublicId !== current.logo) {
-      const verified = await verifyUpload("organizer_logo", profile.logoPublicId);
+      const verified = await verifyUpload("organizer_logo", profile.logoPublicId, userId);
       if (!verified.ok) return verified;
     }
     const slug = await db.transaction(async (tx) => {

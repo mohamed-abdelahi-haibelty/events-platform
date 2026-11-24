@@ -1,8 +1,10 @@
 import "server-only";
 
+import { fail } from "../errors/result";
+import { ownsUploadName } from "./upload-owner";
 import { serverEnv } from "../env";
 import { deleteAssets, getAsset } from "./admin";
-import { MEDIA_KIND_RULES, parsePublicId, type MediaKind } from "./media";
+import { MEDIA_KIND_RULES, mediaFolder, parsePublicId, type MediaKind } from "./media";
 import {
   signedPrivateUrl as signPrivateUrl,
   signUpload as signUploadFor,
@@ -23,16 +25,32 @@ export function serverCredentials(): CloudinaryCredentials {
 }
 
 /** Upload signature bound to this environment's folder and the kind's preset. */
-export function signUpload(kind: unknown) {
-  return signUploadFor(kind, { appEnv: serverEnv.APP_ENV, credentials: serverCredentials() });
+export function signUpload(kind: unknown, userId: string) {
+  return signUploadFor(kind, {
+    appEnv: serverEnv.APP_ENV,
+    credentials: serverCredentials(),
+    userId,
+  });
 }
 
 /**
  * Confirms an uploaded asset before its public ID is saved: right environment and
  * folder, right delivery type, allowed format and size. Call in the saving action.
  */
-export function verifyUpload(kind: MediaKind, publicId: unknown) {
+export async function verifyUpload(
+  kind: MediaKind,
+  publicId: string,
+  userId: string,
+  attachedPublicId?: string | null,
+) {
+  if (!parsePublicId(publicId)) return fail("VALIDATION_FAILED");
   const credentials = serverCredentials();
+  const folder = mediaFolder(serverEnv.APP_ENV, kind);
+  if (
+    publicId !== attachedPublicId &&
+    !ownsUploadName(folder, publicId, userId, credentials.apiSecret)
+  )
+    return fail("FORBIDDEN");
   return verify(kind, publicId, {
     appEnv: serverEnv.APP_ENV,
     getAsset: (id, type) => getAsset(credentials, id, type),

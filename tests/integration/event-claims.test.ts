@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/authz/session";
 import type * as OutboxModule from "@/lib/email/outbox";
+import { createUploadName } from "@/lib/cloudinary/upload-owner";
 import type { CloudinaryAsset } from "@/lib/cloudinary/admin";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 import { createTestDatabase } from "../helpers/db";
@@ -113,8 +114,9 @@ async function seeded(overrides: Partial<typeof events.$inferInsert> = {}) {
     { translations: [{ locale: "fr", title: "Soirée au grand théâtre" }] },
   );
 }
-function evidence(name: string) {
-  const publicId = `dev/private_document/${name}`;
+function evidence(ownerId: string) {
+  const folder = "dev/private_document";
+  const publicId = `${folder}/${createUploadName(folder, ownerId, "secret")}`;
   state.assets.set(publicId, {
     type: "authenticated",
     resource_type: "image",
@@ -134,10 +136,8 @@ describe("sending a claim", () => {
   test("an approved organizer claims an added event, with evidence; audited and emailed", async () => {
     const { person, organizer } = await claimant("approved");
     const event = await seeded();
-    const result = await claim(person.id, {
-      eventId: event.id,
-      evidencePublicId: evidence("contrat-salle"),
-    });
+    const evidencePublicId = evidence(person.id);
+    const result = await claim(person.id, { eventId: event.id, evidencePublicId });
     expect(result).toMatchObject({ ok: true });
     expect(await claims()).toMatchObject([
       {
@@ -145,7 +145,7 @@ describe("sending a claim", () => {
         organizerId: organizer?.id,
         status: "pending",
         message: MESSAGE,
-        evidencePublicId: "dev/private_document/contrat-salle",
+        evidencePublicId,
         evidenceFormat: "pdf",
         submittedBy: person.id,
       },
@@ -414,7 +414,8 @@ describe("deciding a claim", () => {
   test("pending claims are an admin queue; evidence opens for administrators only, audited", async () => {
     const { person } = await claimant();
     const event = await seeded();
-    await claim(person.id, { eventId: event.id, evidencePublicId: evidence("contrat") });
+    const evidencePublicId = evidence(person.id);
+    await claim(person.id, { eventId: event.id, evidencePublicId });
     const queues = await countAdminQueues(database.db);
     expect(queues.find((queue) => queue.key === "claims")).toMatchObject({
       count: 1,
@@ -426,7 +427,8 @@ describe("deciding a claim", () => {
     expect(await openClaimEvidence(row.id)).toMatchObject({ ok: false, code: "FORBIDDEN" });
     asAdmin();
     const opened = await openClaimEvidence(row.id);
-    expect(opened.ok && opened.value).toContain("contrat");
+    if (!opened.ok) throw new Error(opened.code);
+    expect(new URL(opened.value).searchParams.get("public_id")).toBe(evidencePublicId);
     expect(await audits("claim_evidence.viewed")).toMatchObject([
       { actorId: admin.id, entityId: row.id, metadata: { relatedId: event.id } },
     ]);

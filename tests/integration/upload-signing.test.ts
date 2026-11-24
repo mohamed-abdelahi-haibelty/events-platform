@@ -48,8 +48,8 @@ async function sign(
   headers: Headers,
   body: unknown = { kind: "event_cover", type: "image/jpeg", size: 300_000 },
 ) {
-  const sign = vi.fn((kind: unknown) =>
-    signUpload(kind, { appEnv: "production", credentials, now }),
+  const sign = vi.fn((kind: unknown, userId: string) =>
+    signUpload(kind, { appEnv: "production", credentials, now, userId }),
   );
   const response = await handleSignRequest(
     new Request("https://example.test/api/uploads/sign", {

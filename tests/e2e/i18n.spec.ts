@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 // The about page is static content; the home page renders its events per request.
 const LOCALE_PAGES = [

@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { authenticate } from "./helpers/auth";
 import { giveEventTo } from "./helpers/registrants";

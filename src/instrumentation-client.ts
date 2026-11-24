@@ -1,5 +1,10 @@
+import { config as configureZod } from "zod/v4/core";
+
 import { hasQueuedErrors, onErrorQueued, reportError } from "./lib/errors/report";
 import { afterInteractive } from "./lib/observability/after-interactive";
+
+// Avoid Zod’s JIT capability probe under the browser’s Content Security Policy.
+configureZod({ jitless: true });
 
 if (
   ["preview", "production"].includes(process.env.NEXT_PUBLIC_APP_ENV ?? "") &&

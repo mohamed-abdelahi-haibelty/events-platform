@@ -10,6 +10,7 @@ import { IMAGE_WIDTHS } from "./src/lib/cloudinary/variants";
 import { resolveCommitSha } from "./src/lib/observability/commit-sha";
 import { requireMonitoringEnv } from "./src/lib/observability/deployment-env";
 import { uploadSourceMaps } from "./src/lib/observability/source-maps";
+import { documentCsp, securityHeaders } from "./src/lib/security-headers";
 import { SCANNER_PERMISSIONS_POLICY } from "./src/lib/pwa/scanner-route";
 
 if (process.env.VERCEL === "1" && ["preview", "production"].includes(serverEnv.APP_ENV)) {
@@ -45,7 +46,21 @@ const nextConfig: NextConfig = {
   headers: () => [
     {
       source: "/:path*",
-      headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" }],
+      headers: [
+        ...securityHeaders,
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        {
+          key:
+            serverEnv.APP_ENV === "preview"
+              ? "Content-Security-Policy-Report-Only"
+              : "Content-Security-Policy",
+          value: documentCsp({
+            development: process.env.NODE_ENV === "development",
+            sentryDsn: publicEnv.NEXT_PUBLIC_SENTRY_DSN,
+            posthogHost: publicEnv.NEXT_PUBLIC_POSTHOG_HOST,
+          }),
+        },
+      ],
     },
     {
       source: "/:locale(fr|ar|en)/scan/:eventId",

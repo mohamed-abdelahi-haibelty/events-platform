@@ -1,4 +1,4 @@
-import { test as base } from "@playwright/test";
+import { test as base } from "./security-fixture";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Client } from "pg";
 

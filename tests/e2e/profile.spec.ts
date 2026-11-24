@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 import { authenticate, readSignInCode } from "./helpers/auth";
 import { chooseOption } from "./helpers/fields";
 import { completeOnboarding } from "./helpers/profile";

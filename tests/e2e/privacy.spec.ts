@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { authenticate, expireResendCooldown, readSignInCode } from "./helpers/auth";
 import { giveEventTo } from "./helpers/registrants";

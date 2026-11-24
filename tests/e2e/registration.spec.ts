@@ -1,7 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
 import { authenticate, readSignInCode } from "./helpers/auth";

@@ -14,10 +14,12 @@ describe("signUpload", () => {
     ["development", "card_artwork", "dev/card_artwork"],
     ["test", "private_document", "dev/private_document"],
   ] as const)("%s %s is bound to its folder and preset", (appEnv, kind, folder) => {
-    const result = signUpload(kind, { appEnv, credentials, now });
+    const result = signUpload(kind, { appEnv, credentials, now, userId: "fixture" });
     if (!result.ok) throw new Error("expected a signature");
     expect(result.value.params).toEqual({
       asset_folder: folder,
+      public_id: expect.stringMatching(/^v1-[a-f0-9]{32}-[a-f0-9]{32}$/),
+      overwrite: "false",
       timestamp: 1794650400,
       upload_preset: kind,
     });
@@ -28,7 +30,12 @@ describe("signUpload", () => {
 
   test("every kind has a distinct preset and folder", () => {
     const signed = MEDIA_KINDS.map((kind) => {
-      const result = signUpload(kind, { appEnv: "production", credentials, now });
+      const result = signUpload(kind, {
+        appEnv: "production",
+        credentials,
+        now,
+        userId: "fixture",
+      });
       if (!result.ok) throw new Error("expected a signature");
       return result.value.params;
     });
@@ -39,7 +46,9 @@ describe("signUpload", () => {
   test.each(["avatar", "", "event_cover/../prod", "EVENT_COVER", null, 3])(
     "unknown kind %j is rejected",
     (kind) => {
-      expect(signUpload(kind, { appEnv: "production", credentials, now })).toEqual({
+      expect(
+        signUpload(kind, { appEnv: "production", credentials, now, userId: "fixture" }),
+      ).toEqual({
         ok: false,
         code: "VALIDATION_FAILED",
       });
@@ -88,4 +97,13 @@ describe("signedPrivateUrl", () => {
       ).toThrow();
     },
   );
+});
+
+test("two signatures for the same uploader allocate distinct immutable asset names", () => {
+  const input = { appEnv: "production", credentials, now, userId: "fixture-uploader" } as const;
+  const first = signUpload("private_document", input);
+  const second = signUpload("private_document", input);
+  if (!first.ok || !second.ok) throw new Error("expected signatures");
+  expect(first.value.params).toMatchObject({ public_id: expect.any(String), overwrite: "false" });
+  expect(first.value.params).not.toEqual(second.value.params);
 });

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { closePushOffer } from "./helpers/push";

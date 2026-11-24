@@ -17,7 +17,7 @@ const requestSchema = z.object({
 type Deps = {
   actor: Result<{ userId: string; role?: "user" | "admin" }>;
   consume: (userId: string) => Promise<{ allowed: boolean; retryAfter: number }>;
-  sign: (kind: (typeof MEDIA_KINDS)[number]) => ReturnType<typeof signUpload>;
+  sign: (kind: (typeof MEDIA_KINDS)[number], userId: string) => ReturnType<typeof signUpload>;
   message: (code: ExpectedErrorCode) => string;
   /** Card artwork: organizers whose event has the active custom-card option. */
   canUploadArtwork: (userId: string) => Promise<boolean>;
@@ -50,7 +50,7 @@ export async function handleSignRequest(request: Request, deps: Deps): Promise<R
   if (size > MEDIA.maxUploadBytes) return refuse("FILE_TOO_LARGE");
   const limit = await deps.consume(deps.actor.value.userId);
   if (!limit.allowed) return refuse("RATE_LIMITED", limit.retryAfter);
-  const signed = deps.sign(kind);
+  const signed = deps.sign(kind, deps.actor.value.userId);
   if (!signed.ok) return refuse(signed.code);
   return Response.json(signed.value, { headers: { "Cache-Control": "no-store" } });
 }

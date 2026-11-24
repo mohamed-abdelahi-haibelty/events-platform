@@ -110,3 +110,33 @@ The matrix checks malformed input as well as refusal for restricted operations.
 | GET `/api/scan/[eventId]/manifest`                  | UUID and pagination schema                           | Event owner or assigned scanner                                                         |
 | POST `/api/scan/[eventId]/sync`                     | Same-origin JSON, UUID and bounded sync schema       | Event owner or assigned scanner, attempts scoped to the same event                      |
 | POST `/api/uploads/sign`                            | JSON kind, declared type and size                    | Active session, with a separate custom-card eligibility check for artwork               |
+
+## Web controls
+
+- Next.js sets HSTS, nosniff, referrer policy, frame denial and permissions policy.
+  Only scanner pages allow same-origin camera access. The document CSP restricts
+  source origins and disables inline script attributes and runtime evaluation in
+  production. The service worker has its own fetch policy.
+- The policy keeps the framework’s inline bootstrap scripts so Next.js can serve
+  cached pages. Per-request nonces require request-time HTML and are incompatible
+  with Next.js Partial Prerendering. The preview uses report-only mode. The
+  browser fixtures collect top-level violations across the journey suite.
+  [Next.js CSP documentation](https://nextjs.org/docs/app/guides/content-security-policy)
+- Auth cookies use Secure, HttpOnly, SameSite=Lax and a host-only prefix on HTTPS.
+  Better Auth validates the canonical deployment origin, and the raw mutation
+  catch-all is disabled. Sign-in returns to validated internal paths. Session
+  cache hits still check current suspension and revocation.
+- Sign-in code requests use IP, address and resend budgets with Turnstile.
+  Organizer applications require a completed session, account budget and Turnstile.
+  Sponsor inquiries use a honeypot, IP and sender budgets, Turnstile and an eligible
+  published event. Resend and fresh-code flows share the OTP budgets. Transactional
+  notifications use state transitions, deduplication and the outbox delivery cap.
+- Uploads are signed with a per-upload random ID bound to the uploader, kind and
+  environment. New attachments recheck this binding and Cloudinary’s folder,
+  delivery type, detected format, dimensions and size. The immutable ID prevents
+  signed retries from replacing an attached file. Existing verified attachments
+  can be retained by the same authorized operation.
+- GitHub repository secret scanning is disabled for the private repository and
+  requires an eligible plan. The local pre-commit hook scans staged changes using
+  Gitleaks with full redaction. The separate dependency audit runs in `pnpm check`.
+  [GitHub secret scanning availability](https://docs.github.com/en/code-security/concepts/secret-security/about-alerts)
