@@ -118,7 +118,14 @@ export function setup() {
   if (sample.status !== 200 || !sample.body.includes("Événement de mesure"))
     throw new Error(`The synthetic event was unavailable in preview (HTTP ${sample.status}).`);
   if (mode === "browsing") {
-    for (const route of browsingPaths) http.get(fixture.base + route, { headers: common });
+    for (const route of browsingPaths) {
+      let warmed = false;
+      for (let attempt = 0; attempt < 3 && !warmed; attempt++) {
+        const reply = http.get(fixture.base + route, { headers: common });
+        warmed = reply.status === 200 && reply.headers["X-Vercel-Cache"] === "HIT";
+      }
+      if (!warmed) throw new Error(`Preview CDN did not warm ${route}.`);
+    }
     // Leave the warmed cache idle long enough for the temporary Neon compute to suspend.
     sleep(330);
   }
