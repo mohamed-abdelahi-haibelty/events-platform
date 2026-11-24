@@ -271,3 +271,20 @@ test("the card link does not grant cancellation rights", async () => {
     .where(eq(registrations.id, ids.registrationId));
   expect(row?.status).toBe("confirmed");
 });
+
+test("the backup route also refuses missing and invalid credentials in production", async () => {
+  const previous = { appEnv: serverEnv.APP_ENV, cronSecret: serverEnv.CRON_SECRET };
+  serverEnv.APP_ENV = "production";
+  serverEnv.CRON_SECRET = "integration-only-backup-bearer-secret";
+  try {
+    const { GET } = await import("@/app/api/cron/backup/route");
+    const url = "https://example.test/api/cron/backup";
+    expect((await GET(new Request(url))).status).toBe(401);
+    expect(
+      (await GET(new Request(url, { headers: { Authorization: "Bearer unrelated" } }))).status,
+    ).toBe(401);
+  } finally {
+    serverEnv.APP_ENV = previous.appEnv;
+    serverEnv.CRON_SECRET = previous.cronSecret;
+  }
+});

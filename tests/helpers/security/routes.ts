@@ -3,6 +3,7 @@ import * as audit from "@/app/api/admin/audit-log/export/route";
 import * as auth from "@/app/api/auth/[...all]/route";
 import * as qr from "@/app/api/cards/[cardToken]/qr.png/route";
 import * as evidence from "@/app/api/claim-evidence/[id]/route";
+import * as backup from "@/app/api/cron/backup/route";
 import * as cron from "@/app/api/cron/daily/route";
 import * as ics from "@/app/api/events/[slug]/ics/route";
 import * as health from "@/app/api/health/route";
@@ -97,6 +98,11 @@ export function matrixRoutes(ids: {
       "api/cron/daily",
       "GET",
       restricted(() => cron.GET(request("/api/cron/daily"))),
+    ),
+    add(
+      "api/cron/backup",
+      "GET",
+      restricted(() => backup.GET(request("/api/cron/backup"))),
     ),
     add("api/events/[slug]/ics", "GET", publicRoute(ics.GET)),
     add("api/health", "GET", publicRoute(health.GET)),

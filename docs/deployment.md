@@ -173,6 +173,7 @@ sessions are per host, so a domain change signs everyone out once.
 
 ## Security and recovery
 
-The deployment uses a source-restricted browser policy with report-only mode for preview.
+Public pages use a source-restricted script policy and private documents use request
+nonces. Preview renders use report-only policy.
 See the [security review](security-review.md) for the action and route inventory and the
 [runbook](runbook.md) for incidents, encrypted backups, restores and secret rotation.

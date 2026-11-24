@@ -43,48 +43,44 @@ through the normal merge flow. [Deployment operations](deployment.md)
    recovery resources after the owner confirms the evidence is sufficient.
    [Neon instant restore](https://neon.com/docs/postgres/backup-restore/branch-restore)
 
-### Encrypted logical dump
+### Weekly encrypted backups
 
-Use PostgreSQL 17 client tools or a version compatible with the source, and OpenSSL 3.
-Store libpq connection profiles in a mode-0600 file outside the checkout, selected
-through `PGSERVICEFILE`. Configure `hec-backup-source` with the dedicated read-only
-role and the direct Neon endpoint. Grant schema usage and table reads for the application
-and Drizzle migration schemas, including default privileges for future migrations.
-Use a separate owner profile named `hec-restore-target` on an isolated recovery branch.
-Use TLS for remote endpoints and store database passwords in an owner-only libpq
-password file or the scheduler’s private credential store.
+Vercel calls `/api/cron/backup` at 04:00 UTC on Sundays. The job reads a repeatable-read
+snapshot from the direct Neon endpoint using a dedicated read-only login. It streams
+Postgres COPY text for application tables, gzips it and encrypts it to the client’s
+public age recipient before multipart upload to the private `events-backups` Blob
+store. The store keeps the newest eight weekly archives. The backup status records
+attempt time, outcome and the last successful timestamp and byte count. The Monday
+usage email flags a failed run or an archive older than eight days.
 
-Generate an RSA recovery certificate and encrypted private key in the owner’s recovery
-vault. Set `HEC_BACKUP_CERT` to the public certificate on the backup machine. Use
-`HEC_OPENSSL_BIN` if OpenSSL 3 is outside the scheduler’s path. Keep the private key and
-passphrase in the restricted recovery vault, separate from stored archives.
+Vercel production uses `BACKUP_DATABASE_URL`, `BACKUP_AGE_RECIPIENT` and the store’s
+`BLOB_READ_WRITE_TOKEN`. The regular cron uses `CRON_SECRET`. An authorized operator
+can trigger the same idempotent route with the backup-only `BACKUP_TRIGGER_SECRET`.
+The encryption identity is held in the client’s non-syncing Keychain, service
+`events.mr.production-backup`, account `age-recovery-key`. The trigger secret has
+its own entry, account `backup-trigger`.
 
-```sh
-scripts/database-backup.sh dump /absolute/path/events-YYYY-MM-DD.cms
-```
+### Restore an encrypted archive
 
-The script publishes the file only after `pg_dump` and authenticated encryption succeed.
-Configure the approved scheduler to run weekly and confirm upload completion before
-pruning the oldest archives. Keep four successful weekly archives as the provisional
-retention window. Alert the owner if a run fails or the newest confirmed archive is
-older than seven days. Store encrypted archives in the approved private storage.
+1. Download the encrypted archive through the private Blob store. Create a new
+   `hec_restore_*` database on an isolated Neon recovery branch. Use the migration revision
+   identified in the archive and apply that schema to the empty database.
+2. Configure an owner-only libpq service file outside the checkout
+   (`PGSERVICEFILE`), with the isolated target named `hec-restore-target`.
+   Use the direct Neon endpoint and TLS. Keep production, outbound email and cron
+   disconnected from the recovery target.
+3. Pipe the recovery identity from its private store into the restore utility.
 
-For a restore, create a new empty `hec_restore_*` database in the restricted recovery
-branch and configure the target profile. Set `HEC_BACKUP_KEY` to the recovery key path
-and load `HEC_BACKUP_KEY_PASSWORD` into the process environment from the vault.
+   ```sh
+   security find-generic-password -w -s events.mr.production-backup -a age-recovery-key |
+     pnpm exec tsx scripts/restore-backup.ts /absolute/path/events-YYYY-WWW.sql.gz.age
+   ```
 
-```sh
-scripts/database-backup.sh restore /absolute/path/events-YYYY-MM-DD.cms
-```
-
-The command authenticates the entire archive before applying a transactional restore.
-Verify the migration journal, registration constraints, audit retention routine,
-and counts or a recovery marker against the backup record. The archive omits ownership
-and grants. Recreate the runtime and migration roles and their grants before connecting
-the application. Restrict database access to the recovery team until the drill is
-closed. Use synthetic data for development and verification.
-[PostgreSQL `pg_dump`](https://www.postgresql.org/docs/17/app-pgdump.html),
-[PostgreSQL `pg_restore`](https://www.postgresql.org/docs/17/app-pgrestore.html)
+4. The script authenticates the stream and checks the migration revision before restore.
+   COPY runs in a single transaction and verifies each table’s row count against
+   the archive. Check the recovery point and remove the temporary recovery branch
+   after recording the result.
+   [PostgreSQL COPY](https://www.postgresql.org/docs/17/sql-copy.html), [age](https://github.com/FiloSottile/age)
 
 ## Rotate credentials
 
@@ -104,9 +100,9 @@ the predecessor. A compromised key follows the incident containment timeline.
 | Turnstile                     | Use the replacement widget site key and secret as a pair. Verify sign-in, organizer applications and sponsor inquiries on the configured host.                                                                                                                                                                                                                                                                                          |
 | Sentry and PostHog            | Rotate ingress and management credentials separately. Verify provider receipt using synthetic events. Check the deployed source map release in Sentry, and confirm PostHog’s IP discard and anonymous capture settings.                                                                                                                                                                                                                 |
 | Vercel, GitHub and Cloudflare | Replace operator tokens in the owner’s vault and any scheduler. Verify deployment read access, repository access or scoped DNS access respectively, then revoke the previous token.                                                                                                                                                                                                                                                     |
-| Cron and launch gate          | Replace `CRON_SECRET` or `LAUNCH_ACCESS_KEY` in its specific environment, redeploy, and verify the next authorized cron or preview-device grant. Expect old device grants to expire after a launch-key change.                                                                                                                                                                                                                          |
+| Cron and launch gate          | Replace `CRON_SECRET`, `BACKUP_TRIGGER_SECRET` or `LAUNCH_ACCESS_KEY` in its specific environment, redeploy, and verify the next authorized cron or preview-device grant. Expect old device grants to expire after a launch-key change.                                                                                                                                                                                                 |
 | Web Push                      | Stage VAPID replacements and communicate re-enrollment if a new public key is required. Verify an actual push on Android Chrome and installed iOS before retiring the old pair.                                                                                                                                                                                                                                                         |
-| Backup encryption             | Put the next public certificate on the scheduled host, take and restore a test archive, and retain prior recovery keys in the vault until their archives expire.                                                                                                                                                                                                                                                                        |
+| Backup encryption             | Put the next public age recipient in Vercel, take and restore a test archive, and keep earlier recovery identities until their archives expire.                                                                                                                                                                                                                                                                                         |
 
 ## Abuse and personal-data requests
 
@@ -132,8 +128,8 @@ for the application.
 
 ## Restore drill evidence
 
-On 2026-11-24 an authenticated encrypted dump from a fresh synthetic Postgres database
-restored into an empty database on an isolated Neon development branch. The smoke
-compared the migration journal, users and events with the synthetic source. It passed
-in 49 seconds, and the branch was deleted. The production backup schedule and its first
-restore remain provisioning steps.
+On 2026-11-24 the production-format COPY, gzip and age pipeline exported the
+synthetic fixture database in 1 second. The restore command applied the archive
+on a newly migrated database in an isolated Neon branch and checked every
+table’s row count. The restore took 14 seconds, including authentication and
+schema verification. The temporary branch was deleted after the drill.

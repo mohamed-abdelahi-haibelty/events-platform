@@ -121,6 +121,17 @@ export const serverEnvSchema = z
     POSTHOG_PROJECT_ID: optional(z.string().regex(/^\d+$/, "must be a numeric project id")),
 
     TURNSTILE_SECRET_KEY: optional(z.string().min(1)),
+    BACKUP_DATABASE_URL: optional(
+      z
+        .url({ protocol: /^postgres(ql)?$/ })
+        .refine(
+          (value) => !new URL(value).hostname.includes("-pooler"),
+          "must be a direct Postgres URL",
+        ),
+    ),
+    BACKUP_TRIGGER_SECRET: optional(z.string().min(32)),
+    BACKUP_AGE_RECIPIENT: optional(z.string().regex(/^age1[0-9a-z]+$/)),
+    BLOB_READ_WRITE_TOKEN: optional(z.string().min(1)),
     CRON_SECRET: optional(z.string().min(16, "must be at least 16 characters")),
     // Pre-launch gate (src/lib/launch-gate.ts): set to hide the site behind a coming-soon page.
     LAUNCH_ACCESS_KEY: optional(z.string().min(32, "must be at least 32 characters")),

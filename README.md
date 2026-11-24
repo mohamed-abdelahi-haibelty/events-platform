@@ -187,7 +187,7 @@ else. The repository and deployment keep the technical name `events-platform`.
 
 The [security review](docs/security-review.md) covers entry-point access, browser
 headers and data flows. The [operations runbook](docs/runbook.md) covers incidents,
-encrypted database backups, recovery and credential rotation.
+weekly encrypted Vercel backups, recovery and credential rotation.
 
 See the [performance and cost audit](docs/performance.md) for route budgets,
 load-test results, cost projections, the weekly usage report, and the

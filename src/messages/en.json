@@ -400,6 +400,8 @@
       "reason": "You are receiving this email because you administer {appName}. It is only sent on days when there is something to handle."
     },
     "usageReport": {
+      "backupFailed": "The last database backup failed.",
+      "backupStale": "No database backup has been confirmed in the last eight days.",
       "subject": "{count, plural, =0 {Usage for week {week}: all clear} one {Usage for week {week}: # service to watch} other {Usage for week {week}: # services to watch}}",
       "label": "Weekly usage",
       "preview": "How {appName}'s services compare with their free plans.",

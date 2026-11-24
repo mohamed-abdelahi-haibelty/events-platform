@@ -10,6 +10,7 @@ import { EmailLayout } from "./layout";
 import { ActionRequiredContent, EmailAction, GoodNewsContent } from "./patterns";
 
 export const usageReportPayloadSchema = z.object({
+  backup: z.object({ stale: z.boolean(), failed: z.boolean() }).optional(),
   week: z.string().regex(/^\d{4}-W\d{2}$/),
   rows: z
     .array(
@@ -45,7 +46,10 @@ export const usageReportTemplate = defineTemplate({
       sentryErrors: t("metrics.sentryErrors"),
       posthogEvents: t("metrics.posthogEvents"),
     };
-    const warnings = payload.rows.filter((row) => row.status === "warning").length;
+    const backupWarning = payload.backup?.failed || payload.backup?.stale;
+    const warnings =
+      payload.rows.filter((row) => row.status === "warning").length +
+      Number(Boolean(backupWarning));
     const values = { appName: chrome.appName, count: warnings, week: payload.week };
     const shared = {
       ...chrome,
@@ -59,6 +63,11 @@ export const usageReportTemplate = defineTemplate({
       element: (
         <EmailLayout chrome={shared}>
           <Content chrome={shared} title={t("title", values)} intro={t("intro")}>
+            {backupWarning ? (
+              <Text style={{ fontWeight: 700 }}>
+                {payload.backup?.failed ? t("backupFailed") : t("backupStale")}
+              </Text>
+            ) : null}
             {payload.rows.map((row) => (
               <Text
                 key={row.metric}

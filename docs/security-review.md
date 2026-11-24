@@ -95,6 +95,7 @@ The matrix checks malformed input as well as refusal for restricted operations.
 | POST `/api/auth/[...all]`                           | All requests return 404                              | Disabled                                                                                |
 | GET `/api/cards/[cardToken]/qr.png`                 | Card token schema                                    | Opaque card capability, live registration only                                          |
 | GET `/api/claim-evidence/[id]`                      | UUID                                                 | Administrator, audited short-lived file URL                                             |
+| GET `/api/cron/backup`                              | Fixed bearer-token comparison                        | Production cron or authorized backup-only operator                                      |
 | GET `/api/cron/daily`                               | Fixed bearer-token comparison                        | Cron secret                                                                             |
 | GET `/api/events/[slug]/ics`                        | Slug and locale schemas                              | Public published event                                                                  |
 | GET `/api/health`                                   | Liveness or readiness query schema                   | Public status and deployment revision                                                   |
@@ -117,10 +118,10 @@ The matrix checks malformed input as well as refusal for restricted operations.
   Only scanner pages allow same-origin camera access. The document CSP restricts
   source origins and disables inline script attributes and runtime evaluation in
   production. The service worker has its own fetch policy.
-- The policy keeps the framework’s inline bootstrap scripts so Next.js can serve
-  cached pages. Per-request nonces require request-time HTML and are incompatible
-  with Next.js Partial Prerendering. The preview uses report-only mode. The
-  browser fixtures collect top-level violations across the journey suite.
+- Public documents allow the framework’s inline bootstrap scripts and keep their
+  existing cache behavior. Private documents render per request and use nonce-based
+  script execution. Preview responses use report-only headers. The browser fixtures
+  collect top-level violations across the journey suite.
   [Next.js CSP documentation](https://nextjs.org/docs/app/guides/content-security-policy)
 - Auth cookies use Secure, HttpOnly, SameSite=Lax and a host-only prefix on HTTPS.
   Better Auth validates the canonical deployment origin, and the raw mutation
