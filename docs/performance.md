@@ -8,22 +8,35 @@ comes from sampled browser interactions.
 
 ## Baseline
 
-| Route                        | Initial JS gzip | Median LCP, French / Arabic | Performance, French / Arabic |
-| ---------------------------- | --------------: | --------------------------: | ---------------------------: |
-| Home                         |       213,299 B |                927 / 933 ms |                     100 / 99 |
-| Calendar                     |       217,831 B |                935 / 932 ms |                    100 / 100 |
-| Event detail                 |       215,151 B |                939 / 931 ms |                     100 / 99 |
-| City, domain, type and month |  213,091 B each |                             |                              |
-| Install guide                |       254,700 B |                             |                              |
-| Registration                 |       403,643 B |                             |                              |
-| Card                         |       301,352 B |                             |                              |
-| My events                    |       341,176 B |                             |                              |
-| Scanner                      |       409,052 B |                             |                              |
-| Organizer dashboard          |       202,758 B |                             |                              |
+| Route               | Initial JS gzip | LCP, French / Arabic | Performance, French / Arabic |
+| ------------------- | --------------: | -------------------: | ---------------------------: |
+| Home                |       213,299 B |         927 / 933 ms |                     100 / 99 |
+| Calendar            |       217,831 B |         935 / 932 ms |                    100 / 100 |
+| Event detail        |       215,151 B |         939 / 931 ms |                     100 / 99 |
+| City landing        |       213,091 B |       2,274 / 674 ms |                     98 / 100 |
+| Domain landing      |       213,091 B |         663 / 617 ms |                     100 / 99 |
+| Type landing        |       213,091 B |         650 / 819 ms |                     100 / 95 |
+| Month landing       |       213,091 B |         654 / 650 ms |                      99 / 99 |
+| Install guide       |       254,700 B |         761 / 700 ms |                     100 / 99 |
+| Registration        |       403,643 B |         645 / 678 ms |                     100 / 99 |
+| Card                |       301,352 B |     1,611 / 1,937 ms |                      74 / 94 |
+| My events           |       341,176 B |     1,708 / 1,553 ms |                     98 / 100 |
+| Scanner             |       409,052 B |         619 / 630 ms |                      99 / 99 |
+| Organizer dashboard |       202,758 B |     1,641 / 1,513 ms |                     99 / 100 |
+
+Home, calendar and event detail use three-run medians. The remaining rows are
+single cold-browser navigations. Each French and Arabic pair loaded the same
+first-load external script bytes. All routes scored 100 for accessibility. The
+French card's 74 performance score included 1,554 ms of Total Blocking Time.
 
 Home, calendar and event detail scored 100 for accessibility, best practices and
 SEO in both languages. Median cached response times were 18–23 ms locally.
 Every measured signed-in page exceeded the 180,000 B first-load target.
+
+Moving install button classes to the server and using lighter client tabs
+brought the install guide from 254,700 B to 224,625 B gzip in both locales,
+a reduction of 11.8%. The guide suite passed on Chromium and WebKit, including
+the 360 px French and Arabic layouts.
 
 Home, calendar, month and install reported prerender status on the CDN.
 A taxonomy landing responded with `private, no-store` and CDN `BYPASS`. The
@@ -34,14 +47,14 @@ headers and database measurements establish the actual runtime behavior.
 
 ## Provider usage snapshot
 
-| Provider   | Observed on 2026-11-24                                                                           | Scope                                          |
-| ---------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| Vercel     | Billing usage gave 404. The 30-day metrics API requires Observability Plus.                      | Linked Hobby team and project                  |
-| Neon       | 3.92 CU-hours across production and development branch metadata; 34.4 MB logical production size | Branch sizes are separate logical measurements |
-| Cloudinary | 2.31 of 25 credits; 2,114 transformations, 178.2 MB stored, 37.2 MB delivered                    | Provider usage period                          |
-| Resend     | 0 of 100 daily; 12 of 3,000 monthly                                                              | Current quota periods                          |
-| Sentry     | 557 accepted errors; 30 client discards                                                          | Organization, prior 30 days                    |
-| PostHog    | 1,196 stored events                                                                              | Project, prior 30 days                         |
+| Provider   | Observed on 2026-11-24                                                                                                     | Scope                                          |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Vercel     | 41 invocations and 4.79 s CPU in one 30-minute window. Billing totals, transfer and edge counts were unavailable on Hobby. | Linked Hobby team and project                  |
+| Neon       | 3.92 CU-hours across production and development branch metadata; 34.4 MB logical production size                           | Branch sizes are separate logical measurements |
+| Cloudinary | 2.31 of 25 credits; 2,114 transformations, 178.2 MB stored, 37.2 MB delivered                                              | Provider usage period                          |
+| Resend     | 0 of 100 daily; 12 of 3,000 monthly                                                                                        | Current quota periods                          |
+| Sentry     | 557 accepted errors; 30 client discards                                                                                    | Organization, prior 30 days                    |
+| PostHog    | 1,196 stored events                                                                                                        | Project, prior 30 days                         |
 
 The [Field Web Vitals dashboard](https://eu.posthog.com/project/348039/dashboard/1146315)
 shows production p75 LCP, INP and CLS by route and locale over 30 days. Each table
@@ -53,3 +66,146 @@ baseline, so it needs more field observations and a preview check.
 Run `nice -n 10 pnpm verify --lighthouse --low-resource` to serialize static
 checks and use one worker for Vitest and both Playwright suites. The build,
 browser tests and Lighthouse also run in sequence. Every check still runs.
+
+## Monthly traffic projections
+
+The volumes are scenarios for one project and one paid Vercel seat. The
+projection uses the measured bundle size and seeded database footprint, plus
+the operating assumptions below. Prices are in USD before taxes and exclude
+other projects, build usage, restore history and exceptional egress.
+
+| Metric per month                          | 10,000 views / 1,000 registrations | 100,000 views / 10,000 registrations | 1,000,000 views / 50,000 registrations |
+| ----------------------------------------- | ---------------------------------: | -----------------------------------: | -------------------------------------: |
+| Vercel edge requests                      |                            126,200 |                              873,200 |                              8,193,200 |
+| Vercel transfer                           |                             3.0 GB |                              30.1 GB |                               300.5 GB |
+| Vercel invocations / active CPU           |                    46,700 / 1.52 h |                      78,200 / 2.54 h |                       243,200 / 7.90 h |
+| Vercel commercial plan with Flat Rate CDN |                                $20 |                                  $20 |               $40 at the next CDN tier |
+| Neon compute                              |                            15 CU-h |                              60 CU-h |                               180 CU-h |
+| Neon database storage                     |                           0.054 GB |                             0.233 GB |                               1.028 GB |
+| Neon estimated plan cost                  |                                 $0 |                                   $0 |                                 $19.44 |
+| Resend transactional email demand         |                              4,000 |                               40,000 |                                200,000 |
+| Resend estimated plan cost                |                                $20 |                                  $20 |                                   $155 |
+| Cloudinary credits                        |                                2.2 |                                   13 |                                    121 |
+| Cloudinary estimated plan cost            |                                 $0 |                                   $0 |                            $99 monthly |
+
+- **Vercel.** Model eight CDN requests and 300 kB per view, three requests and
+  10 kB per registration, and 43,200 monthly health checks. Budget for origin
+  execution on 5% of views and 117 ms active CPU per invocation. The CPU
+  estimate comes from 4.79 seconds across 41 invocations in one 30-minute sample. A better CDN hit
+  rate lowers CPU and Neon wakes. Around 115,000 views at the first two scenarios'
+  ratio reach one million edge requests. Hobby is for personal, non-commercial
+  projects. On Pro, the $20 seat includes one million requests and 1 TB under
+  Flat Rate CDN. Sustained usage above that included tier can increase the
+  recurring price to $40. At the 70% threshold, inspect request counts, crawler
+  traffic and redundant link prefetch first. The estimate assumes compute
+  stays within the $20 usage credit. [Hobby](https://vercel.com/docs/plans/hobby).
+  [Vercel pricing](https://vercel.com/pricing).
+  [Flat Rate CDN](https://vercel.com/changelog/flat-rate-cdn-is-now-ga-for-pro-teams).
+- **Neon.** At 0.25 CU, 60, 240 and 720 active hours yield the three compute
+  scenarios. The indexed registration table used 331.2 MB for 200,000 rows.
+  The storage model extends the 34.4 MB production baseline by one year of
+  registrations at 1,656 bytes each. A year is a projection horizon. Operating
+  limits stay at 100 CU-hours, 1 GB storage and 5 GB monthly transfer on Free
+  for this project. Free storage crosses 1 GB at approximately 48,600 monthly
+  registrations with that history. On Launch, 180 CU-hours at $0.106 consume
+  $19.08. With continuous 0.25 CU use, storage above 2.63 GB at $0.35/GB-month
+  would cross $20 before egress or restore charges. The levers are fewer
+  database wakes, bounded reads and reviewing storage growth.
+  [Neon pricing](https://neon.com/pricing).
+- **Resend.** Plan for one code, one card and up to two reminders per
+  registration. This is a demand model. Free reaches 3,000 messages at 750
+  registrations under the model or sooner on a day with more than 100 sends.
+  Keep the verification reserve, check the age of the outbox, and review the
+  upgrade trigger when deliveries are delayed for two days running.
+  [Resend pricing](https://resend.com/pricing).
+- **Cloudinary.** Model four image reads averaging 30 kB each and one combined
+  credit for monthly transforms and storage. That reaches 25 credits at around
+  200,000 views. Watch the actual bytes by transformation, retain the fixed
+  width set, and measure asset reuse before expanding variants.
+  [Cloudinary pricing](https://cloudinary.com/pricing).
+
+## Regression coverage
+
+The full local gate asserts that the build records a prerender entry for each
+public page and a partial prerender fallback for the listed dynamic public
+templates in all three locales. The check reports empty prerenders explicitly.
+Public bundle checks fetch each French and Arabic page, deduplicate its initial
+external scripts, and verify the smaller of its recorded starting size plus
+10% and the 220 KiB ceiling. A production-build integration check makes two
+anonymous requests per warmed public URL and asserts zero SQL statements. An
+explicit readiness request proves the statement counter is active before each
+run. The counter records one byte per statement in a temporary file in test
+mode. Lighthouse enforces the 2.5 s public LCP target on the same routes.
+
+The client-reference manifest lists code reachable from the route, including
+branches that render only in some states. It complements the initial-script
+byte count, which measures the script files listed in the delivered document.
+That count includes the 39.6 kB legacy polyfill reference. Current mobile
+browsers skip it. The conservative gate still counts the reference, preserving
+the established measurement.
+
+| Route                               | Client entries and purpose                                                                                                                                                                                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| All                                 | `LazyAnalytics` schedules consent-aware telemetry. `PwaRuntime` manages the service worker and updates. `InstallRuntime` listens for browser install events. `OfflineBanner` tracks network state, `LazyToaster` loads notification UI, and error boundaries handle client recovery. |
+| Localized public and account shells | `LanguageLinks`, `NavLink`, `HeaderHomeLink` and `InstallLink` use the active route or browser context for navigation.                                                                                                                                                               |
+| Home and landings                   | `CardClickTracker` captures event-card clicks.                                                                                                                                                                                                                                       |
+| Calendar                            | `FilterSheet` applies URL changes in place. `DateField` provides the date picker. `InstallBannerClient` checks local visit and dismissal history. Event cards use the same click tracker.                                                                                            |
+| Event detail                        | `EventAnalytics` records the view. `ShareSheet` uses the Web Share API and clipboard.                                                                                                                                                                                                |
+| Install guide                       | `InstallGuideTabs` handles keyboard navigation, platform detection, copying the URL and the native install prompt.                                                                                                                                                                   |
+| Registration                        | `ProfileForm` completes a missing profile. `RegistrationForm` handles consent, questions and submission state. `RegisteredCardLink`, `InstallOffer` and `PushOffer` react to a successful registration.                                                                              |
+| Card                                | `CardActions` opens the enlarged QR, prints or saves the card. `CardOfflineStatus` reports the saved copy. `PrintedOn` and `AnimatedCardStamp` read device time and animation state. `CancelRegistration` manages confirmation and mutation state.                                   |
+| My events                           | `MyCards` syncs private offline copies. `CancelRegistration` manages cancellation. `MyEventsTracker` reports account views. `NotificationBell` manages the inbox overlay.                                                                                                            |
+| Scanner                             | `Scanner` operates the camera and IndexedDB queue. `CheckInButton`, `CheckInSearch` and `WalkInForm` handle manual check-in interactions. Push and install offers depend on device state.                                                                                            |
+| Organizer dashboard                 | Navigation state and route progress remain interactive. Dashboard data and sections render on the server.                                                                                                                                                                            |
+
+## Seeded query measurements
+
+The temporary database held 350.6 MB including indexes at the target volume.
+Four representative read plans had the following execution times. Every plan
+used indexes to select the relevant events and registrations.
+
+| Read                                    | PostgreSQL execution | Largest access path                          |
+| --------------------------------------- | -------------------: | -------------------------------------------- |
+| Calendar page and translation selection |              77.4 ms | Indexed events and translation bitmap lookup |
+| Event registrant list                   |              17.5 ms | Ordered registration index scan              |
+| Scanner manifest page                   |              25.4 ms | Event-filtered registration bitmap lookup    |
+| Capacity reconciliation                 |               1.4 ms | Registration index-only count                |
+
+The Neon role rejected changing the slow-statement logging setting
+(SQLSTATE 42501). These read plans cover the sampled statements, and full-suite
+slow-query coverage still needs a provider-supported logging mechanism.
+
+## Isolated load exercise
+
+Run `tests/load/seed.ts` against a temporary Neon schema-only branch and a fresh
+`launch_audit` database within it. Apply normal migrations and baseline seed
+first. The command requires `APP_ENV=preview`, `E2E_TEST_MODE=1`, the isolated
+direct URL for seeding, and the matching pooled URL for application traffic.
+Assign those preview-only settings and a fresh authentication secret to the
+preview. Test mailbox mode keeps synthetic email away from Resend. Budget the
+2,000 events and 200,000 registrations at about 351 MB plus WAL headroom.
+
+Before the exercise, verify quota headroom and allow up to 5,000 requests and
+2 GB transfer. Generate cookies and capture a genuine registration request from
+the preview UI using a disposable sample account. Keep the generated fixture
+file in a private temporary directory. Only the local k6 process needs its
+contents.
+
+```sh
+node --env-file="$AUDIT_ENV_FILE" --import tsx tests/load/seed.ts
+node --env-file="$AUDIT_ENV_FILE" --import tsx tests/load/fixtures.ts
+LOAD_SCENARIO=browsing k6 run --quiet tests/load/traffic.js
+LOAD_SCENARIO=registration k6 run --quiet tests/load/traffic.js
+LOAD_SCENARIO=eventDay k6 run --quiet tests/load/traffic.js
+node --env-file="$AUDIT_ENV_FILE" --import tsx tests/load/check-results.ts eventDay
+```
+
+Set `BASE_URL` and `LOAD_FIXTURES` for the fixture command, then export the same
+`LOAD_FIXTURES` path to k6. The browser burst warms six known URLs, waits for the
+compute to suspend, and tests CDN hit rate and TTFB. The registration rush
+targets 300 confirmed and 200 full responses in 50 seconds. Event day submits
+five device streams of manual offline check-ins and reads the organizer's live
+list every 30 seconds. Sample database connections by running
+`check-results.ts connections` during the rush, then verify its database count
+with `check-results.ts registration`. Compare Neon state before and after the
+anonymous burst using the provider API. Remove the preview credentials and disposable branch on completion.

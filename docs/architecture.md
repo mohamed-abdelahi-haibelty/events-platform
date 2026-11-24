@@ -262,6 +262,11 @@ production-only daily orphan cleanup. See [media](media.md).
 
 ## Rendering and caching model
 
+The build gate verifies public prerender entries in all locales and reports any
+empty fallback. A separate production-build integration check verifies that
+warm anonymous rendering performs no SQL. See [performance](performance.md)
+for the measured distinction between a reusable data cache and a CDN response.
+
 Built for taxonomy, the home page and the calendar. Static public pages (about, contact,
 legal) are prerendered. Home and calendar depend on the request (query string, current
 time, the reader for "For you"), so they render per request, blocking rather than

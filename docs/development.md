@@ -196,7 +196,12 @@ parallel, prints only the output of failing steps and keeps full logs in `.verif
 
 Requirements: Node 24, the Docker test Postgres running (`TEST_DATABASE_URL`) and the
 Playwright browsers installed (`pnpm exec playwright install chromium webkit`). WebKit
-needs macOS 15.4 or newer. Browser tests use two workers against one server.
+needs macOS 15.4 or newer. Browser tests default to two workers against one server.
+Use `nice -n 10 pnpm verify --lighthouse --low-resource` when sharing an 8 GB
+machine with other work. This serializes static checks and uses one Vitest worker
+and one Playwright worker per suite. The full gate also checks public prerender
+entries, compressed initial scripts and zero database statements on repeat visits
+to a warm public route. Coverage and thresholds stay the same in this mode.
 While fixing a browser failure, rerun the affected spec or use
 `E2E_WORKERS=2 pnpm exec playwright test --last-failed`. Run `pnpm verify` on the final tree and
 paste its summary line (`.verify/summary.txt`) into the pull request.

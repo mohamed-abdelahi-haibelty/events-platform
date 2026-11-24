@@ -1151,3 +1151,13 @@ The manifest keeps its ID and shortcuts. Its start URL uses a locale-negotiated,
 private redirect so an installed app opens My events for a verified session and the
 calendar for everyone else. The worker treats the launch address as private. The
 card-by-link install tile was superseded by the guided install experience.
+
+## Public performance budgets and isolated load fixtures
+
+The local gate checks the browser's external first-load scripts against both
+the measured reference plus 10% and the 220 KiB public maximum. Lighthouse
+blocks on the existing 2.5-second LCP budget. The warm-cache integration test
+uses a test-only statement counter, and the prerender check reports empty shells.
+The install guide uses the design tokens and Base UI tab behavior with button
+classes assembled server-side. The isolated preview test uses synthetic
+registrants and the test mailbox. See [performance](performance.md).
