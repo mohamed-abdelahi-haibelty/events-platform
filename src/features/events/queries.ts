@@ -152,7 +152,7 @@ export async function listPublishedEvents(
   cursor: CalendarCursor | null,
   locale: Locale,
 ) {
-  "use cache";
+  "use cache: remote";
   cacheTag(eventsListTag());
   cacheLife("hours");
   const rows = await selectCards(query, cursor, "after", locale, EVENTS.listPageSize + 1);
@@ -176,7 +176,7 @@ export async function listPublishedEventsThrough(
   cursor: CalendarCursor,
   locale: Locale,
 ) {
-  "use cache";
+  "use cache: remote";
   cacheTag(eventsListTag());
   cacheLife("hours");
   const limit = EVENTS.listPageSize * EVENTS.maxLoadedPages;
@@ -187,7 +187,7 @@ export type EventListItem = Awaited<ReturnType<typeof listPublishedEvents>>["ite
 
 /** Published events that have not ended. Cached with the list. */
 export async function countUpcomingEvents() {
-  "use cache";
+  "use cache: remote";
   cacheTag(eventsListTag());
   cacheLife("hours");
   const { db } = await import("@/db");
@@ -350,7 +350,7 @@ const PUBLIC_STATUSES = ["published", "cancelled"] as const;
  * Cached until its event, slug or organizer tag is invalidated.
  */
 export async function getPublishedEventBySlug(slug: string, locale: Locale) {
-  "use cache";
+  "use cache: remote";
   cacheTag(eventSlugTag(slug), taxonomyTag());
   cacheLife("max");
   const { db } = await import("@/db");
@@ -451,7 +451,7 @@ export type PublicEvent = NonNullable<Awaited<ReturnType<typeof getPublishedEven
  * lifetime: the count changes often and is refreshed at most every minute.
  */
 export async function getRegisteredCount(eventId: string) {
-  "use cache";
+  "use cache: remote";
   cacheTag(eventCountTag(eventId));
   cacheLife("minutes");
   const { db } = await import("@/db");
@@ -468,7 +468,7 @@ export async function getRegisteredCount(eventId: string) {
  * bounded. Cached with the organizer and the event list.
  */
 export async function listOrganizerEvents(organizerId: string, past: boolean, locale: Locale) {
-  "use cache";
+  "use cache: remote";
   cacheTag(organizerTag(organizerId), eventsListTag());
   cacheLife("hours");
   const { db } = await import("@/db");

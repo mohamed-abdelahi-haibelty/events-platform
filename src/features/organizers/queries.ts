@@ -64,7 +64,7 @@ export async function listOwnApplicationDocuments() {
  * answers 404). Only public fields: never the owner, review data or contact name.
  */
 export async function getPublicOrganizerBySlug(slug: string) {
-  "use cache";
+  "use cache: remote";
   cacheTag(organizerSlugTag(slug));
   cacheLife("max");
   const { db } = await import("@/db");
