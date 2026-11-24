@@ -54,7 +54,7 @@ export const submitClaimAction = createSafeAction({
     if (!(await allowClaim(userId))) return fail("RATE_LIMITED");
     let evidence: { publicId: string; format: string } | null = null;
     if (input.evidencePublicId) {
-      const verified = await verifyUpload("private_document", input.evidencePublicId);
+      const verified = await verifyUpload("private_document", input.evidencePublicId, userId);
       if (!verified.ok) return verified;
       evidence = verified.value;
     }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import type { Database } from "@/db";
 import { pushSubscriptions } from "@/db/schema/notifications";
@@ -8,8 +8,8 @@ import { type Locale, PUSH } from "@/lib/config";
 
 /**
  * Saves this browser's subscription for the user (a renewed one replaces the old
- * endpoint). An endpoint is one browser: saving it again re-activates it, for whoever
- * is signed in. Beyond `PUSH.maxDevicesPerUser` active devices the oldest are revoked.
+ * endpoint). Another account on the same browser can move an existing endpoint by
+ * presenting its current subscription keys. Beyond `PUSH.maxDevicesPerUser` active devices the oldest are revoked.
  */
 export async function savePushSubscription(
   db: Database,
@@ -27,16 +27,6 @@ export async function savePushSubscription(
 ) {
   const now = input.now ?? new Date();
   return db.transaction(async (tx) => {
-    if (input.oldEndpoint && input.oldEndpoint !== input.endpoint)
-      await tx
-        .update(pushSubscriptions)
-        .set({ revokedAt: now })
-        .where(
-          and(
-            eq(pushSubscriptions.endpoint, input.oldEndpoint),
-            eq(pushSubscriptions.userId, input.userId),
-          ),
-        );
     const [saved] = await tx
       .insert(pushSubscriptions)
       .values({
@@ -60,15 +50,28 @@ export async function savePushSubscription(
           failureCount: 0,
           revokedAt: null,
         },
+        setWhere: sql`${pushSubscriptions.userId} = ${input.userId}
+          or (${pushSubscriptions.auth} = ${input.auth} and ${pushSubscriptions.p256dh} = ${input.p256dh})`,
       })
       .returning({ id: pushSubscriptions.id });
+    if (!saved) return { id: null };
+    if (input.oldEndpoint && input.oldEndpoint !== input.endpoint)
+      await tx
+        .update(pushSubscriptions)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(pushSubscriptions.endpoint, input.oldEndpoint),
+            eq(pushSubscriptions.userId, input.userId),
+          ),
+        );
     const active = await tx
       .select({ id: pushSubscriptions.id })
       .from(pushSubscriptions)
       .where(and(eq(pushSubscriptions.userId, input.userId), isNull(pushSubscriptions.revokedAt)))
       .orderBy(asc(pushSubscriptions.createdAt))
       .limit(PUSH.maxDevicesPerUser * 2);
-    const others = active.filter((row) => row.id !== saved?.id);
+    const others = active.filter((row) => row.id !== saved.id);
     const excess = others.slice(0, Math.max(0, active.length - PUSH.maxDevicesPerUser));
     if (excess.length > 0)
       await tx
@@ -80,7 +83,7 @@ export async function savePushSubscription(
             excess.map((row) => row.id),
           ),
         );
-    return { id: saved?.id ?? null };
+    return saved;
   });
 }
 

@@ -304,7 +304,7 @@ async function saveStep(input: StepInput, userId: string) {
       .where(eq(events.id, input.eventId))
       .limit(1);
     if (current?.cover !== input.coverPublicId) {
-      const verified = await verifyUpload("event_cover", input.coverPublicId);
+      const verified = await verifyUpload("event_cover", input.coverPublicId, userId);
       if (!verified.ok) return verified;
     }
   }

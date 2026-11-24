@@ -2,7 +2,8 @@ import { completeOnboarding } from "./helpers/profile";
 import { mkdir } from "node:fs/promises";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 import { authenticate, expireResendCooldown, readSignInCode } from "./helpers/auth";
 
 for (const locale of ["fr", "ar"] as const) {

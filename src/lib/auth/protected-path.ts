@@ -36,6 +36,7 @@ export function protectedPath(pathname: string) {
     "/notifications",
     "/welcome",
     "/become-organizer",
+    "/claim",
     "/organizer",
     "/admin",
     "/scan",

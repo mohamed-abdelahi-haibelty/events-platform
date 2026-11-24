@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 test("the home page renders its upcoming-events heading", async ({ page }) => {
   const response = await page.goto("/fr");

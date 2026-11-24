@@ -1,5 +1,9 @@
 "use server";
 
+import { and, eq, inArray } from "drizzle-orm";
+import { cardArtworkSubmissions } from "@/db/schema/card-artwork-submissions";
+import { events } from "@/db/schema/events";
+import { organizers } from "@/db/schema/organizers";
 import { requireAdmin, requireEventAccess } from "@/lib/authz";
 import { CARD_ARTWORK } from "@/lib/config";
 import { kickOutbox } from "@/lib/email/kick";
@@ -7,6 +11,8 @@ import { serverEnv } from "@/lib/env";
 import { fail, ok } from "@/lib/errors/result";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { createSafeAction } from "@/lib/safe-action";
+
+import { OPEN_SUBMISSION } from "./artwork-lifecycle";
 
 import {
   artworkEventSchema,
@@ -46,7 +52,32 @@ export const submitCardArtworkAction = createSafeAction({
       3600,
     );
     if (!limit.allowed) return fail("RATE_LIMITED");
-    const result = await submitCardArtwork(db, input, ownerId, { verify: verifyUpload });
+    const result = await submitCardArtwork(db, input, ownerId, {
+      async verify(kind, publicId) {
+        const [current] = await db
+          .select({
+            artwork: cardArtworkSubmissions.artworkPublicId,
+            logo: organizers.logoPublicId,
+          })
+          .from(events)
+          .innerJoin(organizers, eq(organizers.id, events.organizerId))
+          .leftJoin(
+            cardArtworkSubmissions,
+            and(
+              eq(cardArtworkSubmissions.eventId, events.id),
+              inArray(cardArtworkSubmissions.status, [...OPEN_SUBMISSION]),
+            ),
+          )
+          .where(and(eq(events.id, input.eventId), eq(organizers.ownerUserId, ownerId)))
+          .limit(1);
+        return verifyUpload(
+          kind,
+          publicId,
+          ownerId,
+          kind === "card_artwork" ? current?.artwork : current?.logo,
+        );
+      },
+    });
     if (result.emailed) kickOutbox();
     return ok(null);
   },

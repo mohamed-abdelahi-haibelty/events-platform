@@ -332,3 +332,11 @@ French and Arabic. Run it for any change to public pages, layouts, fonts, images
 client JavaScript. Reports are written to `lighthouse-reports/` and `.lighthouseci/`.
 `BASE_URL=<url> pnpm test:lighthouse` audits any other seeded deployment.
 See [SEO](seo.md) for thresholds, preview crawlability and field INP interpretation.
+
+## Security checks
+
+Install Gitleaks on development machines before committing. The pre-commit hook scans
+staged changes with fully redacted output. Run `pnpm exec tsx scripts/security-inventory.ts`
+to compare the entry points with the [security review](security-review.md). Register
+each new Server Action and HTTP method in the integration access matrix and record its
+authorization and validation.

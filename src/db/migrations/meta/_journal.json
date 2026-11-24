@@ -246,6 +246,13 @@
       "when": 1795367357530,
       "tag": "0034_event-capacity-notices",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795547122143,
+      "tag": "0035_restrict-audit-retention",
+      "breakpoints": true
     }
   ]
 }

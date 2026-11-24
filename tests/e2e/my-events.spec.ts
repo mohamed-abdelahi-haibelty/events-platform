@@ -1,6 +1,7 @@
 import { mkdir } from "node:fs/promises";
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { authenticate } from "./helpers/auth";
 import { closeRegistrationOffers } from "./helpers/push";

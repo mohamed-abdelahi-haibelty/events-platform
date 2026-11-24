@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { createUploadName } from "./upload-owner";
+
 import { MEDIA } from "../config";
 import { fail, ok } from "../errors/result";
 import {
@@ -36,11 +38,14 @@ const seconds = (date: Date) => Math.floor(date.getTime() / 1000);
  */
 export function signUpload(
   kind: unknown,
-  options: { appEnv: AppEnv; credentials: CloudinaryCredentials; now?: Date },
+  options: { appEnv: AppEnv; credentials: CloudinaryCredentials; userId: string; now?: Date },
 ) {
   if (!isMediaKind(kind)) return fail("VALIDATION_FAILED");
+  const folder = mediaFolder(options.appEnv, kind);
   const params = {
-    asset_folder: mediaFolder(options.appEnv, kind),
+    asset_folder: folder,
+    public_id: createUploadName(folder, options.userId, options.credentials.apiSecret),
+    overwrite: "false",
     timestamp: seconds(options.now ?? new Date()),
     upload_preset: MEDIA_KIND_RULES[kind].preset,
   };

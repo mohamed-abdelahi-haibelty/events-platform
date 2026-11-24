@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { OFFLINE_DB_NAME } from "../../src/lib/pwa/idb";
 import { EVENT_PAGE_FIXTURES as F } from "../helpers/event-page-fixtures";

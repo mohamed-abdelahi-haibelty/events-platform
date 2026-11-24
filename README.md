@@ -185,6 +185,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 
 ## Documentation
 
+The [security review](docs/security-review.md) covers entry-point access, browser
+headers and data flows. The [operations runbook](docs/runbook.md) covers incidents,
+weekly encrypted Vercel backups, recovery and credential rotation.
+
 See the [performance and cost audit](docs/performance.md) for route budgets,
 load-test results, cost projections, the weekly usage report, and the
 low-resource verification command.
@@ -227,7 +231,7 @@ switching is available in the header (mobile menu) and profile.
 
 ## Getting started
 
-Requirements: Node.js 24 (see `.nvmrc`) and pnpm 11.
+Requirements: Node.js 24 (see `.nvmrc`), pnpm 11, and Gitleaks for contributor commits.
 
 ```sh
 pnpm install

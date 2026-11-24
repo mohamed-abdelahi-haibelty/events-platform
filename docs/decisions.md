@@ -1208,3 +1208,23 @@ secret-link cookie checked in `proxy.ts` was chosen over Vercel password protect
 (paid plan) and Cloudflare Access (requires proxied DNS and shows a login screen, not a
 branded page). The proxy is not a security boundary: the gate only hides pages, and
 every action keeps its own authorization.
+
+## Public caching, telemetry and recovery
+
+Public pages keep their prerendered HTML and use a source-restricted Content Security
+Policy. Next.js supplies inline bootstrap scripts for that cached HTML. Account,
+registration, card, organizer, admin and scanner documents render per request with
+a fresh nonce. Their script policy uses the nonce and strict-dynamic. The browser
+reloads when moving from a public document into a private area. Report-only mode
+in preview helps detect violations before enforcement.
+[Next.js CSP documentation](https://nextjs.org/docs/app/guides/content-security-policy)
+
+PostHog uses anonymous memory-only capture and honors Do Not Track. Application
+logs and Sentry envelopes omit account identifiers, supplied field names and raw
+error text.
+
+Each Sunday a Vercel cron streams a read-only Neon snapshot through gzip and age
+into a dedicated private Vercel Blob store. It keeps the latest eight archives.
+A non-syncing client Keychain stores the recovery identity. Only its public
+recipient is required by the function. The Monday usage report flags a failure
+or an archive older than eight days. [Operations runbook](runbook.md)

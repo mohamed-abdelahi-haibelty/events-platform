@@ -1,4 +1,5 @@
-import { expect, test, type FileChooser, type Locator, type Page } from "@playwright/test";
+import { expect, type FileChooser, type Locator, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { deleteAssets, getAsset } from "../../src/lib/cloudinary/admin";
 import ar from "../../src/messages/ar.json";

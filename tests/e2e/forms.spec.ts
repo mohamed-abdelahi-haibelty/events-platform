@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { DEMO_CRASH_EMAIL, DEMO_FULL_EMAIL } from "../../src/app/[locale]/dev/form/schema";
 

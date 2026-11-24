@@ -119,9 +119,10 @@ export const recordPaymentAction = createSafeAction({
   schema: recordPaymentSchema,
   guard: requireAdmin,
   async handler(input, { userId }) {
+    if (!userId) return fail("UNAUTHENTICATED");
     let invoice: { publicId: string; format: string } | null = null;
     if (input.invoicePublicId) {
-      const verified = await verifyUpload("private_document", input.invoicePublicId);
+      const verified = await verifyUpload("private_document", input.invoicePublicId, userId);
       if (!verified.ok) return verified;
       invoice = verified.value;
     }

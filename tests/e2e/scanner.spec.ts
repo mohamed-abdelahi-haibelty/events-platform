@@ -1,4 +1,5 @@
-import { devices, expect, test, type Page } from "@playwright/test";
+import { devices, expect, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 import { OFFLINE_DB_NAME } from "../../src/lib/pwa/idb";
 
 import { qrPng } from "../../src/lib/qr/qr-image";

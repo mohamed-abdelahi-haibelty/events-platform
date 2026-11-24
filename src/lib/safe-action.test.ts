@@ -125,12 +125,11 @@ describe("createSafeAction", () => {
     expect(report).toMatchObject({
       event: "unexpected_error",
       action: "registrations.register",
-      userId: "usr_1",
-      inputKeys: ["email", "seats", "note"],
+      role: "user",
       requestId: expect.any(String),
     });
     expect(report).not.toHaveProperty("input");
-    for (const value of ["sara@example.com", "bring-a-friend"]) {
+    for (const value of ["sara@example.com", "bring-a-friend", "usr_1", "inputKeys"]) {
       expect(log[0]).not.toContain(value);
     }
   });

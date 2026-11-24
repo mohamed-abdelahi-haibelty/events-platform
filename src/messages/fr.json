@@ -400,6 +400,8 @@
       "reason": "Vous recevez cet email car vous administrez {appName}. Il n'est envoyé que les jours où il y a quelque chose à traiter."
     },
     "usageReport": {
+      "backupFailed": "La dernière sauvegarde de la base de données a échoué.",
+      "backupStale": "La base de données n’a aucune sauvegarde confirmée depuis huit jours.",
       "subject": "{count, plural, =0 {Consommation de la semaine {week} : tout va bien} one {Consommation de la semaine {week} : # service à surveiller} other {Consommation de la semaine {week} : # services à surveiller}}",
       "label": "Consommation hebdomadaire",
       "preview": "La consommation des services de {appName} face à leurs offres gratuites.",

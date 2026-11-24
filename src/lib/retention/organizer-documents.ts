@@ -22,7 +22,9 @@ export async function purgeRejectedOrganizerDocuments(
     .from(organizerDocuments)
     .innerJoin(organizers, eq(organizers.id, organizerDocuments.organizerId))
     .where(and(eq(organizers.status, "rejected"), lt(organizers.reviewedAt, cutoff)))
-    .limit(RETENTION.documentBatchSize);
+    .orderBy(organizers.reviewedAt, organizerDocuments.id)
+    .limit(RETENTION.documentBatchSize)
+    .for("update", { of: organizers, skipLocked: true });
   const deleted = await deps.db
     .delete(organizerDocuments)
     .where(inArray(organizerDocuments.id, expired))

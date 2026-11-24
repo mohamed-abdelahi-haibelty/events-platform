@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { SECRET_ERROR_DETAIL } from "../../src/app/[locale]/dev/error/secret-detail";
 import { expectNoAccessibilityViolations } from "./helpers/axe";

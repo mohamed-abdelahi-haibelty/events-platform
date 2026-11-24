@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
-import { expect, test, type FileChooser, type Page } from "@playwright/test";
+import { expect, type FileChooser, type Page } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { deleteAssets, getAsset, uploadFixedAsset } from "../../src/lib/cloudinary/admin";
 import { signedPrivateUrl } from "../../src/lib/cloudinary/signature";

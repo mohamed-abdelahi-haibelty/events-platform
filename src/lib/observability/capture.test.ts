@@ -37,9 +37,7 @@ describe("Sentry SDK capture pipeline", () => {
       locale: "fr",
       role: "admin",
       action: "profile.save",
-      userId: "0195b098-2a63-7000-8000-000000000001",
       boundary: "action",
-      inputKeys: ["email"],
     });
     await onRequestError(
       new TypeError("request body Sara"),
@@ -63,7 +61,7 @@ describe("Sentry SDK capture pipeline", () => {
     expect(json).toContain('"action":"profile.save"');
     expect(json).toContain('"route":"/contact"');
     expect(json).toContain('"lineno":');
-    expect(json.match(/"user":/g)).toHaveLength(1);
+    expect(json).not.toContain('"user":');
     for (const secret of [
       "Sara",
       "sara@example.com",

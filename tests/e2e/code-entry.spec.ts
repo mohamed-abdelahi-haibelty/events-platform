@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 import { readSignInCode } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";

@@ -342,3 +342,20 @@ Deploy the preview from a clean `git worktree` of the branch with
 values. A deploy from the main checkout would upload untracked local files, and
 branch-scoped preview variables do not reach CLI deployments. The runtime role
 must be able to read the seeded database.
+
+## Weekly database export budget
+
+Vercel Hobby with Fluid Compute allows 300 seconds for the backup function. The job
+uses a 240-second streaming deadline and caps each encrypted archive at 100 MiB.
+Eight retained archives plus one in flight occupy at most 900 MiB of the 1 GB
+Hobby Blob allowance. The dedicated store stays within the free operation and
+transfer budgets at one write per week.
+
+On 2026-11-24 the production application database measured 10,928,128 bytes in
+Postgres, including indexes and catalogues. COPY exports table rows, so this
+measurement provides a baseline for tracking growth. Review the weekly method at
+50 MiB encrypted or 120 seconds elapsed, then measure again with the current data
+mix before increasing either cap. Export size, transfer throughput and restore
+time determine when to move to a longer-running backup worker.
+[Vercel Blob limits](https://vercel.com/docs/vercel-blob/usage-and-pricing),
+[Vercel Function limits](https://vercel.com/docs/functions/limitations)

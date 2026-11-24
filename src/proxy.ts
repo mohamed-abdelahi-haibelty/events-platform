@@ -1,7 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { protectedPath } from "@/lib/auth/protected-path";
-import { serverEnv } from "@/lib/env";
+import { publicEnv, serverEnv } from "@/lib/env";
 import {
   COMING_SOON_PATH,
   LAUNCH_ACCESS_COOKIE,
@@ -12,6 +12,7 @@ import {
 } from "@/lib/launch-gate";
 import { routing } from "@/lib/i18n/routing";
 import { SESSION_HEADER } from "@/lib/pwa/protocol";
+import { documentCsp } from "@/lib/security-headers";
 
 const localize = createMiddleware(routing);
 const taxonomyLandingPaths = [
@@ -94,10 +95,30 @@ export default async function proxy(request: NextRequest) {
     const agent = requestHeaders.get("user-agent") ?? "";
     requestHeaders.set("user-agent", `${agent} Twitterbot`.trim());
   }
-  const response = localize(new NextRequest(request, { headers: requestHeaders }));
   // Card pages are public by their unguessable token, yet personal: never shared-cached.
   const isCardPage = /^\/[a-z]{2}\/(cards|carte)\/[^/]+\/?$/.test(request.nextUrl.pathname);
-  if (locale || isCardPage) response.headers.set("Cache-Control", "private, no-store");
+  const privateDocument = Boolean(locale || isCardPage);
+  const policy = privateDocument
+    ? documentCsp({
+        nonce: Buffer.from(crypto.randomUUID()).toString("base64"),
+        development: process.env.NODE_ENV === "development",
+        sentryDsn: publicEnv.NEXT_PUBLIC_SENTRY_DSN,
+        posthogHost: publicEnv.NEXT_PUBLIC_POSTHOG_HOST,
+      })
+    : null;
+  // Next uses this request header to put the nonce on the scripts it renders.
+  requestHeaders.delete("Content-Security-Policy");
+  if (policy) requestHeaders.set("Content-Security-Policy", policy);
+  const response = localize(new NextRequest(request, { headers: requestHeaders }));
+  if (policy) {
+    response.headers.set(
+      serverEnv.APP_ENV === "preview"
+        ? "Content-Security-Policy-Report-Only"
+        : "Content-Security-Policy",
+      policy,
+    );
+    response.headers.set("Cache-Control", "private, no-store");
+  }
   // The service worker never stores a page answered for a session (it may hold
   // per-user content), even an expired one: presence alone is enough to refuse.
   if (hasSessionCookie) response.headers.set(SESSION_HEADER, "1");

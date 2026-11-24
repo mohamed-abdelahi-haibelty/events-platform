@@ -1,6 +1,6 @@
 /**
  * Structured logger: one JSON line per entry, with a level, an event name, a timestamp
- * and the given fields (request id, user id, entity ids). Never pass names, emails,
+ * and the given fields (request id and operational context). Never pass names, emails,
  * phones, codes, tokens or bodies: keys that look like them are redacted anyway, at
  * any depth, so a mistake does not reach the logs.
  *
@@ -28,6 +28,9 @@ const REDACTED_KEY_FRAGMENTS = [
   "cookie",
   "authorization",
   "answer",
+  "contactvalue",
+  "recipient",
+  "userid",
   "body",
 ];
 
@@ -42,18 +45,8 @@ function isRedactedKey(key: string): boolean {
   );
 }
 
-function serialiseError(error: Error) {
-  const digest = "digest" in error ? error.digest : undefined;
-  return {
-    name: error.name,
-    message: error.message,
-    ...(typeof digest === "string" ? { digest } : {}),
-    ...(error.stack ? { stack: error.stack } : {}),
-  };
-}
-
 function redact(value: unknown): unknown {
-  if (value instanceof Error) return serialiseError(value);
+  if (value instanceof Error) return REDACTED;
   if (Array.isArray(value)) return value.map(redact);
   if (typeof value === "object" && value !== null) {
     return Object.fromEntries(

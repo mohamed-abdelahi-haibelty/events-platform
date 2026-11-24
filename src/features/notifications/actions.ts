@@ -39,7 +39,7 @@ export const subscribePushAction = createSafeAction({
     if (!userId) return fail("UNAUTHENTICATED");
     if (!(await allowSubscribe(userId))) return fail("RATE_LIMITED");
     const { db } = await import("@/db");
-    await savePushSubscription(db, {
+    const saved = await savePushSubscription(db, {
       userId,
       endpoint: subscription.endpoint,
       p256dh: subscription.keys.p256dh,
@@ -48,7 +48,7 @@ export const subscribePushAction = createSafeAction({
       locale,
       timeZone,
     });
-    return ok({ subscribed: true });
+    return saved.id ? ok({ subscribed: true }) : fail("FORBIDDEN");
   },
 });
 

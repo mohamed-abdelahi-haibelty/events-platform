@@ -12,13 +12,13 @@ the browser SDK only once an error is queued and the page is interactive (after 
 event, on interaction or idle): error-free page views never download it. The existing boundaries
 use `reportError`, which deduplicates error objects and isolates SDK failures from recovery.
 The adapter is shared across independently bundled modules; server captures extend
-the request lifetime with a bounded flush. User context is still scoped per capture.
+the request lifetime with a bounded flush. Operational tags are scoped per capture.
 
-`reportError(error, { route, locale, role, action, userId, boundary })` accepts operational
-context. Role means the platform role (`anonymous`, `user`, `admin`); organizer and
-scanner access are relationships. User context is a UUID only and is scoped to each
-capture. Provide a route when reporting from a server handler or action; unknown
-routes become `unknown`. Add future routes to the existing internationalised route map.
+`reportError(error, { route, locale, role, action, boundary })` accepts operational
+context. The platform roles are `anonymous`, `user` and `admin`. Organizer and
+scanner access are relationships. Supply a route when reporting from a server handler
+or action. Unknown routes become `unknown`. Add future routes to the existing
+internationalised route map.
 
 Expected error codes, navigation control flow and browser-extension noise are dropped.
 Browser network noise is ignored. Unexpected errors are sampled at 100%; traces are
@@ -32,11 +32,11 @@ collection is explicitly disabled so the SDK instructs ingestion never to infer 
 
 `src/lib/observability/privacy.ts` constructs an allowlist of fields before sending:
 exception type, script frame locations and coordinates, source-map debug IDs, commit
-release, environment, operational tags and a UUID user id. Messages are replaced
+release, environment and operational tags. Messages are replaced
 entirely with `[redacted]`: arbitrary names and tokens cannot reliably be recognised
 by regular expressions. Readable frames and the source code provide debugging context.
 
-Request bodies, cookies, headers, IPs, URL queries/hashes, arbitrary contexts, extras,
+Account IDs, request bodies, cookies, headers, IPs, URL queries/hashes, arbitrary contexts, extras,
 breadcrumbs, source excerpts, frame variables and custom error properties are removed.
 Route tags use known templates, never raw slugs, identifiers or card tokens. Do not
 add input values to reports or logger calls.

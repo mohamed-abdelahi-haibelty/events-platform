@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers/security-fixture";
 
 // The template renderer loads locale JSON through tsx, as the integration harness
 // does. Playwright's own loader does not support those dynamic JSON imports.

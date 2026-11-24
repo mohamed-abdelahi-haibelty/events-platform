@@ -17,5 +17,6 @@ export const verifyDemoUploadAction = createSafeAction({
   name: "dev.verifyUpload",
   schema: z.object({ kind: z.enum(IMAGE_KINDS), publicId: z.string().max(200) }),
   guard: async () => (serverEnv.APP_ENV === "production" ? fail("FORBIDDEN") : requireUser()),
-  handler: ({ kind, publicId }) => verifyUpload(kind, publicId),
+  handler: ({ kind, publicId }, { userId }) =>
+    userId ? verifyUpload(kind, publicId, userId) : Promise.resolve(fail("UNAUTHENTICATED")),
 });
