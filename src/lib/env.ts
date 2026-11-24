@@ -112,6 +112,14 @@ export const serverEnvSchema = z
     SENTRY_ORG: optional(z.string().min(1)),
     SENTRY_PROJECT: optional(z.string().min(1)),
 
+    // Read-only provider access for the weekly usage report (each optional: a missing
+    // one shows that service as unavailable).
+    NEON_API_KEY: optional(z.string().min(1)),
+    NEON_PROJECT_ID: optional(z.string().regex(/^[a-z0-9-]+$/, "must be a Neon project id")),
+    SENTRY_MANAGEMENT_TOKEN: optional(z.string().min(1)),
+    POSTHOG_PERSONAL_API_KEY: optional(z.string().min(1)),
+    POSTHOG_PROJECT_ID: optional(z.string().regex(/^\d+$/, "must be a numeric project id")),
+
     TURNSTILE_SECRET_KEY: optional(z.string().min(1)),
     CRON_SECRET: optional(z.string().min(16, "must be at least 16 characters")),
 

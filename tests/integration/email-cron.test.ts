@@ -87,6 +87,7 @@ describe("daily cron route", () => {
         { step: "organizer-documents-retention", ok: true, deleted: 0 },
         { step: "data-request-erasure", ok: true, erased: 0, released: 0 },
         { step: "admin-summary", ok: true, waiting: 0, queued: 0 },
+        { step: "usage-report", ok: true, skipped: 1 },
         { step: "event-cancelled-notices", ok: true, queued: 0 },
         { step: "card-resend", ok: true, queued: 0 },
         { step: "reminders", ok: true, events: 0, enqueued: 0 },

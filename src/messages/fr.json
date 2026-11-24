@@ -399,6 +399,28 @@
       "action": "Ouvrir la console",
       "reason": "Vous recevez cet email car vous administrez {appName}. Il n'est envoyé que les jours où il y a quelque chose à traiter."
     },
+    "usageReport": {
+      "subject": "{count, plural, =0 {Consommation de la semaine {week} : tout va bien} one {Consommation de la semaine {week} : # service à surveiller} other {Consommation de la semaine {week} : # services à surveiller}}",
+      "label": "Consommation hebdomadaire",
+      "preview": "La consommation des services de {appName} face à leurs offres gratuites.",
+      "title": "Consommation de la semaine {week}",
+      "intro": "Chaque service est comparé à la limite de son offre gratuite pour le mois en cours. Un service est signalé à partir de 70 %.",
+      "row": "{label} : {used, number, ::precision-integer-or-two-fraction} sur {limit, number} ({percent} %)",
+      "warningRow": "À surveiller : {label} : {used, number, ::precision-integer-or-two-fraction} sur {limit, number} ({percent} %)",
+      "unavailable": "{label} : relevé indisponible cette semaine",
+      "vercel": "Vercel ne publie pas sa consommation par API sur l'offre actuelle : consultez son tableau de bord.",
+      "action": "Ouvrir la console",
+      "reason": "Vous recevez cet email car vous administrez {appName}. Il est envoyé chaque lundi.",
+      "metrics": {
+        "neonCompute": "Neon, calcul (CU-heures)",
+        "neonStorage": "Neon, stockage (Go)",
+        "cloudinaryCredits": "Cloudinary, crédits",
+        "resendDaily": "Resend, emails aujourd'hui",
+        "resendMonthly": "Resend, emails ce mois",
+        "sentryErrors": "Sentry, erreurs reçues ce mois",
+        "posthogEvents": "PostHog, événements ce mois"
+      }
+    },
     "eventPublished": {
       "subject": "Votre événement est en ligne : {title}",
       "label": "Événement publié",

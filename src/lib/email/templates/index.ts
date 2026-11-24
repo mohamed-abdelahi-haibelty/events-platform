@@ -11,6 +11,7 @@ import { absoluteUrl } from "./links";
 import { cardArtworkSubmittedTemplate } from "./card-artwork-submitted";
 import { cardTemplateApproved, cardTemplateReadyForReview } from "./card-template-review";
 import { adminDailySummaryTemplate } from "./admin-daily-summary";
+import { usageReportTemplate } from "./usage-report";
 import { accountSuspendedTemplate } from "./account-suspended";
 import { claimApprovedTemplate } from "./claim-approved";
 import { claimReceivedTemplate } from "./claim-received";
@@ -54,6 +55,7 @@ export const EMAIL_TEMPLATES = {
   "claim-approved": claimApprovedTemplate,
   "claim-rejected": claimRejectedTemplate,
   "admin-daily-summary": adminDailySummaryTemplate,
+  "usage-report": usageReportTemplate,
   "account-suspended": accountSuspendedTemplate,
   "registration-card": registrationCardTemplate,
   "registration-card-updated": registrationCardUpdatedTemplate,

@@ -399,6 +399,28 @@
       "action": "فتح لوحة الإدارة",
       "reason": "تتلقى هذه الرسالة لأنك تدير {appName}. لا تُرسل إلا في الأيام التي يوجد فيها ما يستدعي المعالجة."
     },
+    "usageReport": {
+      "subject": "{count, plural, =0 {استهلاك الأسبوع {week}: كل شيء على ما يرام} one {استهلاك الأسبوع {week}: خدمة واحدة تحتاج إلى متابعة} two {استهلاك الأسبوع {week}: خدمتان تحتاجان إلى متابعة} few {استهلاك الأسبوع {week}: # خدمات تحتاج إلى متابعة} many {استهلاك الأسبوع {week}: # خدمة تحتاج إلى متابعة} other {استهلاك الأسبوع {week}: # خدمة تحتاج إلى متابعة}}",
+      "label": "الاستهلاك الأسبوعي",
+      "preview": "استهلاك خدمات {appName} مقارنة بخططها المجانية.",
+      "title": "استهلاك الأسبوع {week}",
+      "intro": "تُقارَن كل خدمة بحد خطتها المجانية للشهر الجاري. تُبرَز الخدمة ابتداءً من 70٪.",
+      "row": "{label}: {used, number, ::precision-integer-or-two-fraction} من {limit, number} ({percent}٪)",
+      "warningRow": "للمتابعة: {label}: {used, number, ::precision-integer-or-two-fraction} من {limit, number} ({percent}٪)",
+      "unavailable": "{label}: القراءة غير متاحة هذا الأسبوع",
+      "vercel": "لا تنشر Vercel استهلاكها عبر واجهتها البرمجية في الخطة الحالية: راجع لوحة التحكم الخاصة بها.",
+      "action": "فتح لوحة الإدارة",
+      "reason": "تتلقى هذه الرسالة لأنك تدير {appName}. تُرسل كل يوم اثنين.",
+      "metrics": {
+        "neonCompute": "Neon، الحوسبة (ساعات CU)",
+        "neonStorage": "Neon، التخزين (غيغابايت)",
+        "cloudinaryCredits": "Cloudinary، الأرصدة",
+        "resendDaily": "Resend، رسائل اليوم",
+        "resendMonthly": "Resend، رسائل هذا الشهر",
+        "sentryErrors": "Sentry، الأخطاء المستلمة هذا الشهر",
+        "posthogEvents": "PostHog، أحداث هذا الشهر"
+      }
+    },
     "eventPublished": {
       "subject": "فعاليتك منشورة الآن: {title}",
       "label": "فعالية منشورة",

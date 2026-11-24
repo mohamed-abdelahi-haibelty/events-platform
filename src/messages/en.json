@@ -399,6 +399,28 @@
       "action": "Open the console",
       "reason": "You are receiving this email because you administer {appName}. It is only sent on days when there is something to handle."
     },
+    "usageReport": {
+      "subject": "{count, plural, =0 {Usage for week {week}: all clear} one {Usage for week {week}: # service to watch} other {Usage for week {week}: # services to watch}}",
+      "label": "Weekly usage",
+      "preview": "How {appName}'s services compare with their free plans.",
+      "title": "Usage for week {week}",
+      "intro": "Each service is compared with its free plan limit for the current month. A service is flagged from 70%.",
+      "row": "{label}: {used, number, ::precision-integer-or-two-fraction} of {limit, number} ({percent}%)",
+      "warningRow": "Watch: {label}: {used, number, ::precision-integer-or-two-fraction} of {limit, number} ({percent}%)",
+      "unavailable": "{label}: reading unavailable this week",
+      "vercel": "Vercel does not publish usage through its API on the current plan: check its dashboard.",
+      "action": "Open the console",
+      "reason": "You are receiving this email because you administer {appName}. It is sent every Monday.",
+      "metrics": {
+        "neonCompute": "Neon compute (CU-hours)",
+        "neonStorage": "Neon storage (GB)",
+        "cloudinaryCredits": "Cloudinary credits",
+        "resendDaily": "Resend emails today",
+        "resendMonthly": "Resend emails this month",
+        "sentryErrors": "Sentry errors received this month",
+        "posthogEvents": "PostHog events this month"
+      }
+    },
     "eventPublished": {
       "subject": "Your event is live: {title}",
       "label": "Event published",
