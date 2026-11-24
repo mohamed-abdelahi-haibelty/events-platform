@@ -36,7 +36,8 @@ Every measured signed-in page exceeded the 180,000 B first-load target.
 Moving install button classes to the server and using lighter client tabs
 brought the install guide from 254,700 B to 224,625 B gzip in both locales,
 a reduction of 11.8%. The guide suite passed on Chromium and WebKit, including
-the 360 px French and Arabic layouts.
+the 360 px French and Arabic layouts. The hosted preview measured 225,097 B
+for each locale, under the 225,280 B limit.
 
 Home, calendar, month and install reported prerender status on the CDN.
 A taxonomy landing responded with `private, no-store` and CDN `BYPASS`. The
@@ -190,9 +191,21 @@ the original 10-VU limit. All completed requests succeeded and returned
 `HIT` or `PRERENDER`, with p95 TTFB of 296 ms and 56 MB total transfer. The
 Neon activity timestamp advanced during the burst. Vercel recorded 560 function
 invocations and 38.8 CPU seconds in the one-minute bucket containing the
-browsing burst and the start of the registration rush. The browsing target
-requires CDN hits and a sleeping database. The driver now counts `PRERENDER`
-separately from `HIT` and provisions additional VUs for the same arrival rate.
+browsing burst and the start of the registration rush. The driver then
+warmed six preview routes until each returned `HIT`, waited for the Neon
+compute to become idle, and repeated the burst. All 282 completed
+requests returned genuine CDN `HIT` headers and p95 TTFB was 288 ms. Neon
+returned to active during the burst and the driver dropped 19 slots. The hosted
+browsing requirement remains open.
+
+Separate repeat requests to 30 URLs on the preview returned `HIT` on 24.
+The six French and Arabic city, domain and type landing URLs returned
+`BYPASS` and sent private cache headers.
+
+The 30-minute event-day workload passed. Five devices synced 2,000 offline
+manual check-ins over 100 batches while the organizer list made 60 reads.
+Postgres independently counted 2,000 distinct live check-ins. The 160 workload
+requests completed without HTTP failures, dropped iterations or unexpected outcomes.
 
 ## Isolated load exercise
 
