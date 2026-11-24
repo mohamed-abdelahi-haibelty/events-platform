@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Logo } from "@/components/logo";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { InstallGuideTabs } from "@/features/install/components/install-guide-tabs";
 import { getInstallLabels } from "@/features/install/lib/labels";
 import { getPathname } from "@/lib/i18n/navigation";
@@ -32,6 +33,10 @@ export default async function InstallPage() {
       </header>
       <InstallGuideTabs
         href={getPathname({ locale, href: "/install" })}
+        buttonClasses={{
+          install: buttonVariants({ className: "mt-3" }),
+          copy: buttonVariants({ variant: "secondary" }),
+        }}
         labels={{
           ...(await getInstallLabels()),
           platforms: t("platforms"),
