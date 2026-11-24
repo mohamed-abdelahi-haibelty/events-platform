@@ -271,19 +271,18 @@ Built for taxonomy, the home page and the calendar. Static public pages (about, 
 legal) are prerendered. Home and calendar depend on the request (query string, current
 time, the reader for "For you"), so they render per request, blocking rather than
 streaming so the HTML is complete without JavaScript; their data comes from `use cache`
-reads (`events:list`, `taxonomy`). On Vercel those entries live in each instance's memory:
-a repeat visit served by a warm instance runs no query, a new instance queries once per
-cache key. A shared remote cache is a paid option (see decisions).
+reads (`events:list`, `taxonomy`). Public reads used at request time are
+`use cache: remote`, so every Vercel function instance shares the Vercel Runtime Cache
+and a cold instance runs no query either (see decisions and [performance](performance.md)).
 
 1. Public pages are prerendered shells with cached data. Their data functions use
-   `use cache` with `cacheTag` (e.g. `event:<id>`, `events:list`). An anonymous page view
-   performs no database query.
+   `use cache: remote` (request-time reads) or `use cache` with `cacheTag` (e.g.
+   `event:<id>`, `events:list`). An anonymous page view performs no database query.
 2. Per-user content (session state, "you are registered") is a dynamic hole inside
    `<Suspense>` or a small client fetch, never part of the cached shell.
 3. Mutations invalidate by tag in the same Server Action that commits the change. Tags are
    built by helpers in `src/lib/cache/tags.ts`, never as string literals elsewhere
-   (built: `taxonomyTag()`, `eventTag()`, `eventSlugTag()`, `eventsListTag()`, `organizerTag()`; on Vercel, plain `use cache` entries live in one instance's
-   memory, so public pages stay database-free by prerendering their cached data).
+   (built: `taxonomyTag()`, `eventTag()`, `eventSlugTag()`, `eventsListTag()`, `organizerTag()`; tag invalidation also clears the shared remote entries).
 4. Fast-changing counters are cached briefly and invalidated at most once a minute per
    event.
 5. Signed-in areas are dynamic and send `Cache-Control: private, no-store`.

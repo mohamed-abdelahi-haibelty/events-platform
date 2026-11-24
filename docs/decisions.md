@@ -1161,3 +1161,24 @@ uses a test-only statement counter, and the prerender check reports empty shells
 The install guide uses the design tokens and Base UI tab behavior with button
 classes assembled server-side. The isolated preview test uses synthetic
 registrants and the test mailbox. See [performance](performance.md).
+
+## Shared cache for public reads, frozen signed-in bundles, weekly usage email
+
+Hosted measurement showed the database waking behind CDN hits: event pages and
+the calendar finish each response in a function, and plain `use cache` entries
+lived in one instance's memory. Public request-time reads (event lists, counts,
+event and organizer by slug, taxonomy, landings) now use `use cache: remote`,
+the Vercel Runtime Cache. It supersedes the earlier note that the remote cache
+was not needed. Hobby includes 1 million reads and 200,000 writes a month and
+pauses caching rather than billing when they run out; signed-in and
+administrator reads keep plain `use cache`.
+
+The 180 kB signed-in first-load target is below the shared framework itself.
+Each signed-in route instead keeps its measured build size as a reference, and
+the gate fails on growth over 10%. Lighthouse budgets for signed-in pages are
+unchanged.
+
+The weekly provider usage report is a Monday step of the existing daily Vercel
+cron, not a scheduled workflow, because the repository runs no hosted CI. It
+emails active administrators, flags services from 70% of a free limit, and
+reports a provider it cannot read as unavailable. See [performance](performance.md).

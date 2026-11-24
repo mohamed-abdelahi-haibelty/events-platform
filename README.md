@@ -36,6 +36,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > and Google/Outlook calendar links, cancelled/past states) with public organizer pages.
 > Search metadata, structured data, localized search landings, sitemaps, indexing controls
 > and brand icons are built. Preview Lighthouse checks enforce public performance budgets.
+> The performance and cost audit is built: public request-time reads share the Vercel
+> Runtime Cache so cached anonymous views never wake the database, the local gate
+> freezes public and signed-in bundle sizes, `tests/load/` holds the preview load
+> scripts, and administrators get a weekly provider usage email flagging 70% of each
+> free limit.
 > The site is an installable app: manifest and icons, a service worker that caches
 > build assets and visited public pages, a translated offline page, a "new version"
 > refresh prompt, and offline hooks cleared on sign-out. The header menu and localized
@@ -181,7 +186,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 ## Documentation
 
 See the [performance and cost audit](docs/performance.md) for route budgets,
-provider usage, and the low-resource verification command.
+load-test results, cost projections, the weekly usage report, and the
+low-resource verification command.
 
 Detailed documentation lives in [`docs/`](docs/README.md):
 [product](docs/product.md), [architecture](docs/architecture.md),

@@ -62,6 +62,18 @@ shows production p75 LCP, INP and CLS by route and locale over 30 days. Each tab
 includes its sample size. Arabic home p75 LCP was 3,052 ms on three samples at the
 baseline, so it needs more field observations and a preview check.
 
+### Weekly usage report
+
+The Monday run of the daily cron emails every active administrator once per ISO
+week. It reads Neon CU-hours and branch sizes, Cloudinary credits, this app's
+Resend send counter (today and this month), Sentry accepted errors and PostHog
+events, and compares each with its free limit. Services at 70% or more come
+first and appear in bold. A provider without credentials, or one that does not
+answer within 10 seconds, is listed as unavailable and never stops the run.
+Vercel publishes no usage API on Hobby, so the email links to the dashboard.
+Production holds a project-scoped Neon API key, a Sentry organization token, a
+PostHog personal API key and the two project IDs (see `.env.example`).
+
 ## Local verification on limited memory
 
 Run `nice -n 10 pnpm verify --lighthouse --low-resource` to serialize static
@@ -80,6 +92,7 @@ other projects, build usage, restore history and exceptional egress.
 | Vercel edge requests                      |                            126,200 |                              873,200 |                              8,193,200 |
 | Vercel transfer                           |                             3.0 GB |                              30.1 GB |                               300.5 GB |
 | Vercel invocations / active CPU           |                    46,700 / 1.52 h |                      78,200 / 2.54 h |                       243,200 / 7.90 h |
+| Vercel Runtime Cache reads (estimate)     |                             40,000 |                              400,000 |                              4,000,000 |
 | Vercel commercial plan with Flat Rate CDN |                                $20 |                                  $20 |               $40 at the next CDN tier |
 | Neon compute                              |                            15 CU-h |                              60 CU-h |                               180 CU-h |
 | Neon database storage                     |                           0.054 GB |                             0.233 GB |                               1.028 GB |
@@ -102,6 +115,14 @@ other projects, build usage, restore history and exceptional egress.
   stays within the $20 usage credit. [Hobby](https://vercel.com/docs/plans/hobby).
   [Vercel pricing](https://vercel.com/pricing).
   [Flat Rate CDN](https://vercel.com/changelog/flat-rate-cdn-is-now-ga-for-pro-teams).
+- **Vercel Runtime Cache.** Public request-time reads use the shared cache.
+  The estimate assumes four cache reads per page view; it was not measured.
+  Hobby includes 1 million reads and 200,000 writes a month for the whole team
+  and pauses caching when they run out, so pages fall back to the database
+  rather than billing. That point is around 250,000 views. Paid reads cost
+  $0.40–0.64 per million, about $2 at the highest scenario, inside the Pro
+  usage credit. At 70% of the read allowance, check the Runtime Cache usage view
+  and move rarely changing reads into the prerendered shell.
 - **Neon.** At 0.25 CU, 60, 240 and 720 active hours yield the three compute
   scenarios. The indexed registration table used 331.2 MB for 200,000 rows.
   The storage model extends the 34.4 MB production baseline by one year of
@@ -137,6 +158,30 @@ anonymous requests per warmed public URL and asserts zero SQL statements. An
 explicit readiness request proves the statement counter is active before each
 run. The counter records one byte per statement in a temporary file in test
 mode. Lighthouse enforces the 2.5 s public LCP target on the same routes.
+
+Signed-in pages need a session, so `scripts/verify-route-bundles.ts` measures
+them from the build output after the prerender check. It sums the gzip size of
+the polyfill, the root scripts and every segment entry chunk the build records
+for the route. That includes error and not-found segments, so it reads 5–9 kB
+above the delivered-document count. Each route fails when it grows more than
+10% over its reference. Raising a reference is an explicit budget change.
+
+| Signed-in route     | Build reference (gzip) | Fails above |
+| ------------------- | ---------------------: | ----------: |
+| Registration        |              408,498 B |   449,347 B |
+| Card                |              306,207 B |   336,827 B |
+| My events           |              348,695 B |   383,564 B |
+| Scanner             |              418,032 B |   459,835 B |
+| Organizer dashboard |              210,465 B |   231,511 B |
+
+The 180 kB signed-in target is below the shared framework alone: the organizer
+dashboard, which keeps its data on the server, measures 202,758 B in the
+delivered document. Signed-in pages therefore hold their measured size instead.
+On the registration page, the largest page-specific libraries are phone number
+validation (about 29 kB gzip), class merging for the shared form components
+(about 28 kB), client-side schema validation (about 37 kB across two chunks) and
+the toast library. Removing any of them changes validation or styling
+behavior, so they are levers for a later change, not trims.
 
 The client-reference manifest lists code reachable from the route, including
 branches that render only in some states. It complements the initial-script
@@ -195,8 +240,18 @@ browsing burst and the start of the registration rush. The driver then
 warmed six preview routes until each returned `HIT`, waited for the Neon
 compute to become idle, and repeated the burst. All 282 completed
 requests returned genuine CDN `HIT` headers and p95 TTFB was 288 ms. Neon
-returned to active during the burst and the driver dropped 19 slots. The hosted
-browsing requirement remains open.
+returned to active during the burst and the driver dropped 19 slots.
+
+The cause was the cache layer, not the CDN. Event pages read the current time
+and the calendar reads its query string, so Vercel serves the cached shell and
+runs a function to finish each response. Plain `use cache` entries live in one
+function instance's memory, and a new instance queried the database again.
+Public request-time reads now use `use cache: remote`, the Vercel Runtime Cache
+shared by all instances. After this change the driver warmed the same six URLs,
+waited 420 seconds, and Neon reported the compute idle before the burst. All 295
+completed requests returned `HIT`, p95 TTFB was 313 ms, and the compute stayed
+idle with an unchanged last-activity time until after the burst. The load
+generator dropped 6 of 301 scheduled slots on the laptop; no request failed.
 
 Separate repeat requests to 30 URLs on the preview returned `HIT` on 24.
 The six French and Arabic city, domain and type landing URLs returned
@@ -240,4 +295,11 @@ five device streams of manual offline check-ins and reads the organizer's live
 list every 30 seconds. Sample database connections by running
 `check-results.ts connections` during the rush, then verify its database count
 with `check-results.ts registration`. Compare Neon state before and after the
-anonymous burst using the provider API. Remove the preview credentials and disposable branch on completion.
+anonymous burst using the provider API. Remove the preview credentials and
+disposable branch on completion.
+
+Deploy the preview from a clean `git worktree` of the branch with
+`vercel deploy --target preview` and deployment-scoped `-b`/`-e` database
+values. A deploy from the main checkout would upload untracked local files, and
+branch-scoped preview variables do not reach CLI deployments. The runtime role
+must be able to read the seeded database.

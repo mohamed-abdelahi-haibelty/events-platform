@@ -63,7 +63,7 @@ locale, falling back French → English → Arabic, never an empty string.
 
 ### Caching
 
-Every query is a `use cache` function tagged `taxonomy` (`taxonomyTag()` in
+Every query is a `use cache: remote` function tagged `taxonomy` (`taxonomyTag()` in
 `src/lib/cache/tags.ts`) with the `max` lifetime. Administration actions expire this tag and the event-list tag, including cached landing
 pages and sitemap entries. The database client is imported on first
 use, so importing these queries never makes a build need a database.

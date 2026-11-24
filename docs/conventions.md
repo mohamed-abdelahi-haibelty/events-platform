@@ -34,8 +34,10 @@ review and by tests.
 
 - Server Components by default. Add `"use client"` only for interactivity or browser APIs,
   as deep in the tree as possible.
-- Reads live in `queries.ts`. Public reads are `use cache` functions with `cacheTag` and
-  `cacheLife`. Never read cookies or headers inside a cached function.
+- Reads live in `queries.ts`. Public reads are cached functions with `cacheTag` and
+  `cacheLife`: `use cache: remote` when an anonymous page calls them at request time,
+  so every Vercel instance shares the entry, and `use cache` otherwise. Never read
+  cookies or headers inside a cached function.
 - Mutations are Server Actions in `actions.ts`, built with the shared action wrapper:
   parse → authorize → execute → invalidate → return a typed result. Expected failures are
   returned, never thrown.
