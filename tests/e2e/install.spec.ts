@@ -68,6 +68,24 @@ for (const locale of ["fr", "ar"] as const) {
     await page.getByRole("tab", { name: desktopLabel }).click();
     await expect(page.getByRole("tabpanel", { name: desktopLabel })).toContainText("Edge");
   });
+
+  test(`the native button keeps the FAQ in place in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`/${locale}/install`);
+    const android = page.getByRole("tab", { name: locale === "fr" ? "Android" : "أندرويد" });
+    await android.click();
+    await expect(android).toHaveAttribute("aria-selected", "true");
+    await page.evaluate(() => document.fonts.ready);
+    const button = page.getByRole("tabpanel").getByRole("button");
+    await expect(button).toHaveCount(0);
+    const faq = page.locator("main dl");
+    const initial = await faq.boundingBox();
+    expect(initial).not.toBeNull();
+
+    await captureNativePrompt(page);
+    await expect(button).toBeVisible();
+    expect(await faq.boundingBox()).toMatchObject({ y: initial?.y });
+  });
 }
 
 test("WhatsApp gets the external-browser guide on arrival", async ({ browser, page }) => {

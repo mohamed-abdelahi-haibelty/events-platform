@@ -65,33 +65,36 @@ export function InstallGuideTabs({
     };
   }, []);
 
-  const nativeButton =
-    native && !standalone ? (
-      <button
-        type="button"
-        className={buttonClasses.install}
-        onClick={async () => {
-          if (!hasInstallPrompt()) {
-            setNative(false);
-            return;
-          }
-          markOfferShown();
-          recordInstallEvent("install_offer_shown", {
-            variant: "native_prompt",
-            trigger: "install_page",
-          });
-          const outcome = await requestNativeInstall();
+  const canInstall = native && !standalone;
+  // The browser can announce its prompt after paint. Keep the button's space so
+  // showing it does not move the FAQ or replace the page's LCP candidate.
+  const nativeButton = (
+    <button
+      type="button"
+      className={canInstall ? buttonClasses.install : `${buttonClasses.install} invisible`}
+      disabled={!canInstall}
+      onClick={async () => {
+        if (!hasInstallPrompt()) {
           setNative(false);
-          if (outcome === "accepted") recordInstallEvent("install_offer_accepted", {});
-          if (outcome === "dismissed") {
-            markOfferDismissed();
-            recordInstallEvent("install_offer_dismissed", {});
-          }
-        }}
-      >
-        {labels.install}
-      </button>
-    ) : null;
+          return;
+        }
+        markOfferShown();
+        recordInstallEvent("install_offer_shown", {
+          variant: "native_prompt",
+          trigger: "install_page",
+        });
+        const outcome = await requestNativeInstall();
+        setNative(false);
+        if (outcome === "accepted") recordInstallEvent("install_offer_accepted", {});
+        if (outcome === "dismissed") {
+          markOfferDismissed();
+          recordInstallEvent("install_offer_dismissed", {});
+        }
+      }}
+    >
+      {labels.install}
+    </button>
+  );
 
   return (
     <>
