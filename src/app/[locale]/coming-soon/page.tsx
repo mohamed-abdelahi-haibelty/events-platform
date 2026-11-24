@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
+import { Wordmark } from "@/components/wordmark";
 import { Card } from "@/components/ui/card";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +20,8 @@ export default async function ComingSoonPage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-10">
       <Card tone="primary" className="w-full max-w-xl items-center gap-4 p-8 text-center lg:p-12">
-        <Logo size={72} motion="none" />
+        <Logo size={72} motion="none" decorative />
+        <Wordmark height={26} />
         <h1 className="font-display text-h1">{t("title")}</h1>
         <p className="text-body text-on-primary-muted">{t("lead")}</p>
       </Card>

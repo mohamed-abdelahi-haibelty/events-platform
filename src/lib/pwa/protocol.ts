@@ -9,6 +9,12 @@ export const CACHE_VERSION = "v1";
 
 const CACHE_PREFIX = "hec-";
 
+/**
+ * Icons and brand images are cache-first, so a brand change bumps this version alone:
+ * the old icons go, while saved registration cards and pages stay.
+ */
+const ICONS_CACHE_VERSION = "v2";
+
 /** Every cache this app owns starts with the prefix and ends with the version. */
 export const CACHE_NAMES = {
   /** Serwist's precache (offline page, stylesheets); Serwist versions entries itself. */
@@ -16,7 +22,7 @@ export const CACHE_NAMES = {
   /** Hashed build assets (`/_next/static`), cache-first. */
   static: `${CACHE_PREFIX}static-${CACHE_VERSION}`,
   /** Icons, brand images and screenshots from `public/`, cache-first. */
-  icons: `${CACHE_PREFIX}icons-${CACHE_VERSION}`,
+  icons: `${CACHE_PREFIX}icons-${ICONS_CACHE_VERSION}`,
   /** Cloudinary images, stale-while-revalidate. */
   images: `${CACHE_PREFIX}images-${CACHE_VERSION}`,
   /** Anonymous public pages, network-first. Never holds a response for a session. */

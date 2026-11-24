@@ -3,10 +3,11 @@ import type { MetadataRoute } from "next";
 import { APP_NAME, DEFAULT_LOCALE, PWA } from "../config";
 import { getDirection } from "../i18n/direction";
 
-/** Generated from `public/brand/icon.svg` by `scripts/generate-pwa-icons.ts`. */
+/** Generated from the SVGs in `public/brand/` by `scripts/generate-brand-assets.ts`. */
 export const MANIFEST_ICONS = [
   { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
   { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+  { src: "/icons/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
   { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
   {
     src: "/icons/icon-monochrome-512.png",

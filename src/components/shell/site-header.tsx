@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { Logo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand-logo";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { InstallLink } from "@/components/pwa/install-link";
 import { Link } from "@/lib/i18n/navigation";
@@ -30,7 +30,7 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
   return (
     <header className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pt-3.5 pb-2.5 lg:px-8 lg:py-4">
       <HeaderHomeLink backLabel={actions("back")}>
-        <Logo withWordmark label={tCommon("appName")} />
+        <BrandLogo label={tCommon("appName")} />
       </HeaderHomeLink>
 
       <nav aria-label={t("mainLabel")} className="hidden lg:block">

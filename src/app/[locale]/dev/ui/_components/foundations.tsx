@@ -12,6 +12,7 @@ import {
   SparklesIcon,
 } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { Logo } from "@/components/logo";
 import { SectionHeading } from "@/components/section-heading";
 import { Card } from "@/components/ui/card";
@@ -129,7 +130,7 @@ export async function Foundations() {
         <SectionHeading title="Logo et icônes" />
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
           <Card className="items-center justify-center">
-            <Logo withWordmark />
+            <BrandLogo />
           </Card>
           <Card className="items-center justify-center">
             <Logo size={58} motion="idle" />

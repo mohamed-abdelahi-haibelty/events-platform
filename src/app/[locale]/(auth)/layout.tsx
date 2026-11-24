@@ -1,6 +1,7 @@
 import { ArrowLeftIcon, CheckIcon, QrCodeIcon, ShieldCheckIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { BrandLogo } from "@/components/brand-logo";
 import { Logo } from "@/components/logo";
 import { MainContent } from "@/components/shell/main-content";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -17,7 +18,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/[locale]">)
           href="/"
           className="rounded-sm focus-visible:ring-2 focus-visible:ring-primary-foreground"
         >
-          <Logo withWordmark label={common("appName")} />
+          <BrandLogo label={common("appName")} />
         </Link>
         <div className="flex flex-col gap-5">
           <Logo size={132} motion="idle" />
