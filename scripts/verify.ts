@@ -48,7 +48,8 @@ const buildStep: Step = {
 const browserStep: Step = { name: "browser", command: "pnpm test:e2e --reporter=dot" };
 const prerenderStep: Step = {
   name: "prerender",
-  command: "pnpm exec tsx scripts/verify-public-build.ts",
+  command:
+    "pnpm exec tsx scripts/verify-public-build.ts && pnpm exec tsx scripts/verify-route-bundles.ts",
 };
 const localBaseUrl = "http://localhost:3000";
 // Builds its own preview-configured app, so it runs last, after anything that serves
