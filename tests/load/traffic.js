@@ -9,6 +9,7 @@ const [fixture] = new SharedArray("synthetic preview fixtures", () => [
 ]);
 const mode = __ENV.LOAD_SCENARIO;
 const cached = new Rate("cdn_cache_hit");
+const prerendered = new Counter("cdn_prerender");
 const confirmed = new Counter("registrations_confirmed");
 const full = new Counter("registrations_full");
 const rejected = new Counter("unexpected_outcomes");
@@ -23,8 +24,8 @@ const plans = {
         rate: 10,
         timeUnit: "1s",
         duration: "30s",
-        preAllocatedVUs: 5,
-        maxVUs: 10,
+        preAllocatedVUs: 16,
+        maxVUs: 24,
         exec: "browse",
       },
     },
@@ -123,16 +124,21 @@ export function setup() {
 }
 
 export function browse() {
-  const path = browsingPaths[scenario.iterationInTest % browsingPaths.length];
+  const index = scenario.iterationInTest;
+  if (index >= 300) return;
+  const path = browsingPaths[index % browsingPaths.length];
   const result = http.get(fixture.base + path, { headers: common, tags: { name: "catalogue" } });
-  cached.add(
-    result.status === 200 && ["HIT", "PRERENDER"].includes(result.headers["X-Vercel-Cache"]),
-  );
+  const cacheStatus = result.headers["X-Vercel-Cache"];
+  cached.add(result.status === 200 && cacheStatus === "HIT");
+  prerendered.add(Number(cacheStatus === "PRERENDER"));
 }
 
 export function rush() {
   const index = scenario.iterationInTest;
-  if (index >= fixture.participants.length) throw new Error("Missing fixture participant.");
+  // The arrival scheduler can yield a final slot at the boundary. Send exactly 500
+  // requests even when the scheduler supplies that extra iteration.
+  if (index >= 500) return;
+  if (fixture.participants.length !== 500) throw new Error("Expected 500 fixture participants.");
   const { path, action, contentType, body } = fixture.action;
   const result = http.post(fixture.base + path, body, {
     headers: {
