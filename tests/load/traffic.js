@@ -88,7 +88,7 @@ export const options = {
   ...plans[mode],
   discardResponseBodies: true,
   maxRedirects: 0,
-  setupTimeout: "6m",
+  setupTimeout: "8m",
 };
 
 const common = { DNT: "1", "Sec-Fetch-Site": "same-origin" };
@@ -127,7 +127,7 @@ export function setup() {
       if (!warmed) throw new Error(`Preview CDN did not warm ${route}.`);
     }
     // Leave the warmed cache idle long enough for the temporary Neon compute to suspend.
-    sleep(330);
+    sleep(420);
   }
 }
 
