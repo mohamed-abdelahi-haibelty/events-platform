@@ -1,6 +1,9 @@
+import { createHmac } from "node:crypto";
 import { z } from "zod";
 import type { Transaction } from "@/db";
 import { auditLog } from "@/db/schema/audit";
+import { clientAddress } from "@/lib/client-address";
+import { serverEnv } from "@/lib/env";
 import { ADMIN } from "@/lib/config";
 
 /** A state value recorded before/after a change: a code or an id, never free text. */
@@ -64,5 +67,19 @@ export type AuditEntry = z.input<typeof entrySchema>;
 
 /** Caller supplies its mutation's transaction so the audit and change commit together. */
 export async function writeAudit(tx: Transaction, entry: AuditEntry) {
-  await tx.insert(auditLog).values(entrySchema.parse(entry));
+  const row = entrySchema.parse(entry);
+  const secret = serverEnv.BETTER_AUTH_SECRET;
+  if (
+    row.actorRole !== "system" &&
+    !row.ipHash &&
+    process.env.VERCEL === "1" &&
+    serverEnv.APP_ENV === "production" &&
+    secret
+  ) {
+    const { headers } = await import("next/headers");
+    const address = clientAddress(await headers());
+    if (address !== "unknown")
+      row.ipHash = createHmac("sha256", secret).update("audit-ip:").update(address).digest("hex");
+  }
+  await tx.insert(auditLog).values(row);
 }

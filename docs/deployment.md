@@ -166,10 +166,62 @@ through NEOTIC; records never do.
 | CNAME | `rsend`             | Resend return path                                 |
 | TXT   | `_dmarc`            | `v=DMARC1; p=none;` (monitor only for now)         |
 
-Vercel records stay "DNS only" (not proxied) so Vercel issues and renews certificates.
-The production Turnstile widget allows `events.mr` (and the old `vercel.app` host).
-Production sets `NEXT_PUBLIC_APP_URL` and `BETTER_AUTH_URL` to `https://events.mr`;
-sessions are per host, so a domain change signs everyone out once.
+The apex is canonical. Vercel permanently redirects `www.events.mr` and the former
+production Vercel alias to the apex. Production sets `NEXT_PUBLIC_APP_URL` and
+`BETTER_AUTH_URL` to `https://events.mr`. The production Turnstile widget allows
+`events.mr`. Previews use their own Vercel URLs and credentials.
+
+### Cloudflare proxy
+
+Only the apex and `www` web records are eligible for proxying. Resend's records stay
+DNS-only. The Free zone uses Full (strict) against Vercel's public origin certificate,
+TLS 1.2 minimum, and one-year HSTS. An HTTPS redirect rule leaves
+`/.well-known/acme-challenge/*` reachable on HTTP for renewal. Requests to
+`/.well-known/vercel/*` pass through uncached.
+
+Cloudflare caches hashed `/_next/static/*` assets by their origin headers. HTML,
+sitemaps, APIs, localized private paths and the service worker bypass the Cloudflare
+cache. Next.js and Vercel continue to own HTML caching and tag invalidation. Rocket
+Loader, auto-minify, email obfuscation, automatic HTML rewrites and Cloudflare Web
+Analytics are off. PostHog continues to use direct EU ingestion.
+
+The zone uses Cloudflare's built-in Free Managed Ruleset. A custom rule challenges
+cross-site form POSTs on localized sign-in, sponsor inquiry and organizer application
+pages. Cloudflare Free counts bursts by source IP and path on the sign-in routes.
+The app's Turnstile and database-backed limits still apply. Bot Fight Mode is off
+because Free cannot exempt scanner sync or other API traffic from its challenges.
+
+Cloudflare overwrites an origin request header with the value in the production
+Vercel secret `CLOUDFLARE_ORIGIN_SECRET` on HTTPS requests for the apex. The app
+requires this proof before using a valid `CF-Connecting-IP`. For direct Vercel
+traffic it uses the Vercel-supplied address. Audit entries store a namespaced HMAC;
+system audit entries have no request IP.
+
+From the linked project, put the zone-scoped operator token and the origin proof in
+the ignored `.env.local` or the operator environment. The token needs DNS and Zone
+Settings edit, Dynamic URL Redirects Write, Cache Settings Write, Zone Transform
+Rules Write and Zone WAF Write. It also needs access to read bot settings, available
+managed rules and Web Analytics status. Put the same proof in the production-only
+Vercel secret before the deployment that will use the proxy. Supply it to the CLI
+via stdin.
+
+```sh
+pnpm cloudflare:setup          # read-only configuration check
+pnpm cloudflare:setup --apply  # apply settings and rules before cutover
+pnpm cloudflare:setup --proxy  # recheck configuration, then proxy the two web records
+pnpm smoke:production
+```
+
+Production smoke checks the canonical and localized metadata, immutable asset HIT,
+HTML and service worker cache bypass, a private no-store response, an unauthenticated
+scanner call reaching the app, and the sign-in widget. On a populated catalogue it
+also visits a published event. The launch gate cookie lets the suite reach the
+application before launch. Use the [runbook](runbook.md#bypass-the-cloudflare-proxy)
+for a DNS-only recovery.
+
+[Vercel reverse proxy guidance](https://vercel.com/docs/security/reverse-proxy) ·
+[Cloudflare caching settings](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/) ·
+[Cloudflare Free rate-limit fields](https://developers.cloudflare.com/waf/rate-limiting-rules/)
 
 ## Security and recovery
 

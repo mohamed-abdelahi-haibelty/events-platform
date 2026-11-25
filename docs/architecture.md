@@ -18,7 +18,7 @@
 | Client storage | IndexedDB (`idb`)                               | Offline cards, scanner manifests and check-in queues                | Built   |
 | Monitoring     | Sentry, PostHog                                 | Deferred error capture, private source maps, typed manual analytics | Built   |
 | Hosting        | Vercel Fluid compute                            | Git deploys of `main`, migrations in the build, smoke and rollback  | Built   |
-| Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                                  | Planned |
+| Edge           | Cloudflare                                      | DNS, TLS, WAF on the custom domain                                  | Defined |
 | Tests          | Vitest, Testing Library, Playwright             | Unit, integration, end-to-end                                       | Built   |
 
 Exact versions are pinned in `package.json` and `pnpm-lock.yaml`. Always check a
@@ -81,6 +81,9 @@ rendering is still planned.
   automatic offers use browser-local preferences. The standalone entry verifies
   the session and redirects with private response headers. See [installable app](pwa.md).
 
+- Cloudflare edge configuration for the canonical production domain. Cache only
+  immutable Next.js assets at Cloudflare. Application rate limits and sensitive
+  audit entries share the trusted visitor address resolver. Preview stays on Vercel.
 - Public SEO: shared metadata, escaped JSON-LD, city/domain/type/month landings,
   cached bounded sitemap reads, indexing headers and brand icons. Landing data is
   tagged with the public list and taxonomy; no private data enters these caches.

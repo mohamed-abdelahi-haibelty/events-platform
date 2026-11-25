@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { turnOffRemindersByLink } from "@/features/registrations/reminder-opt-out";
 import { optOutSecret } from "@/features/registrations/reminders";
 import type { OptOutStatus } from "@/features/registrations/lib/opt-out-status";
-import { clientAddress } from "@/lib/auth/request-protection";
+import { clientAddress } from "@/lib/client-address";
 import { DEFAULT_LOCALE, type Locale, REMINDERS } from "@/lib/config";
 import { getPathname } from "@/lib/i18n/navigation";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";

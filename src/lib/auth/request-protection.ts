@@ -1,18 +1,10 @@
 import "server-only";
+import { clientAddress } from "@/lib/client-address";
 import { fail, ok } from "@/lib/errors/result";
 import { AUTH } from "@/lib/config";
 import { serverEnv } from "@/lib/env";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
-/** Vercel owns this header; an absent address shares a restrictive fallback bucket. */
-export function clientAddress(headers: Headers) {
-  return (
-    headers
-      .get(process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : "x-forwarded-for")
-      ?.split(",")[0]
-      ?.trim() || "unknown"
-  );
-}
 export async function allowCodeRequest(
   email: string,
   headers: Headers,
