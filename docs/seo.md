@@ -9,7 +9,8 @@ use their own deployment origin. There are no additional runtime environment var
 
 Event metadata uses the selected translation (with the existing language fallback). Covers
 use Cloudinary's named `og_image` transformation: 1200 × 630 JPEG. Other pages use the
-brand card at `/og-default.jpg`. Keep every delivered preview image below 300 kB.
+Events.mr brand card at `/og-default.jpg` (generated from
+`public/brand/og-image-1200x630.png`). Keep every delivered preview image below 300 kB.
 
 ## Structured data
 

@@ -1,5 +1,7 @@
 import { APP_NAME } from "@/lib/config";
 
+import { E_MARK } from "./brand-paths";
+
 /**
  * Joins class names without the token-aware merger: the logo is also drawn by client
  * components (error boundaries) shipped with every page, and its classes never conflict.
@@ -11,13 +13,13 @@ type LogoMotion = "none" | "idle" | "bob" | "pop";
 type LogoProps = {
   /** Mascot width in px (minimum 32). */
   size?: number;
-  /** Shows the wordmark (display 800, 20px) after the mascot. */
-  withWordmark?: boolean;
+  /** Hidden from assistive technology when a visible name sits beside it. */
+  decorative?: boolean;
   /** `celebrate` (white body, peach shoes) is for success moments only. */
   variant?: "default" | "celebrate";
   /** `idle` waves and blinks, `bob` floats (hero tiles), `pop` springs in (success). */
   motion?: LogoMotion;
-  /** Accessible name and wordmark text. */
+  /** Accessible name. */
   label?: string;
   className?: string;
 };
@@ -34,12 +36,13 @@ const VIEWBOX_WIDTH = 124;
 const VIEWBOX_HEIGHT = 139;
 
 /**
- * The ticket mascot, inlined from the brand SVG with colours taken from the tokens.
+ * The ticket mascot with the E on its stub, inlined from `public/brand/ticket-mascot.svg`
+ * with colours taken from the tokens.
  * Never recolour it, never place it on a lime tile or on a paid custom card.
  */
 export function Logo({
   size = 34,
-  withWordmark = false,
+  decorative = false,
   variant = "default",
   motion = "none",
   label = APP_NAME,
@@ -54,7 +57,7 @@ export function Logo({
       width={width}
       height={height}
       className={join("shrink-0 overflow-visible", motionClasses[motion])}
-      {...(withWordmark ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
       fill="none"
     >
       <g className="stroke-foreground" strokeLinecap="round">
@@ -99,30 +102,11 @@ export function Logo({
       </g>
       <ellipse cx="41" cy="62" rx="5.5" ry="3.2" className="fill-brand-peach" />
       <ellipse cx="83" cy="62" rx="5.5" ry="3.2" className="fill-brand-peach" />
-      <text
-        x="62"
-        y="105"
-        textAnchor="middle"
-        fontWeight={800}
-        fontSize={13}
-        className="fill-foreground [font-family:var(--font-jakarta),sans-serif]"
-      >
-        {/* eslint-disable react/jsx-no-literals -- lettering drawn on the mascot's stub: artwork, identical in every language */}
-        HEC
-        {/* eslint-enable react/jsx-no-literals */}
-      </text>
+      <g transform="translate(53.55 93) scale(0.08706) translate(-25.3 -152.5)">
+        <path fillRule="evenodd" d={E_MARK.d} className="fill-foreground" />
+      </g>
     </svg>
   );
 
-  if (!withWordmark) {
-    return <span className={join("inline-flex", className)}>{mascot}</span>;
-  }
-  return (
-    <span className={join("inline-flex items-center gap-2", className)}>
-      {mascot}
-      <span className="font-display text-xl leading-none font-extrabold tracking-[-0.02em]">
-        {label}
-      </span>
-    </span>
-  );
+  return <span className={join("inline-flex", className)}>{mascot}</span>;
 }

@@ -2,7 +2,7 @@ import { PrivateDocument } from "@/components/shell/private-document";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { Logo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand-logo";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { MainContent } from "@/components/shell/main-content";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
@@ -27,7 +27,7 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
           href="/"
           className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <Logo withWordmark label={tCommon("appName")} />
+          <BrandLogo label={tCommon("appName")} />
         </Link>
       </header>
       <Suspense fallback={null}>

@@ -29,7 +29,7 @@ test.describe("installable app", () => {
     );
     await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
       "content",
-      "فعاليات HEC",
+      "Events.mr",
     );
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#efeee9");
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(

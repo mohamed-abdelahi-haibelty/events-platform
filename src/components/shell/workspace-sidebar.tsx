@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { Logo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand-logo";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export async function WorkspaceSidebar({
           href="/"
           className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <Logo withWordmark label={tCommon("appName")} />
+          <BrandLogo label={tCommon("appName")} />
         </Link>
         {badge ? <Badge className="bg-brand-peach text-foreground">{badge}</Badge> : null}
       </div>

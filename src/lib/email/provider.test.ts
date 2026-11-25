@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 
 import {
   createResendTransport,
+  formatSender,
   isRecipientAllowed,
   selectTransportKind,
   type EmailMessage,
@@ -157,4 +158,14 @@ test("preview E2E captures synthetic mail while ordinary preview still enforces 
       "fixture@example.test",
     ),
   ).toBe(true);
+});
+
+describe("formatSender", () => {
+  test.each([
+    ["noreply@events.mr", '"Events.mr" <noreply@events.mr>'],
+    ["Platform <noreply@events.mr>", '"Events.mr" <noreply@events.mr>'],
+    [" Old name <noreply@events.mr> ", '"Events.mr" <noreply@events.mr>'],
+  ])("shows the product name for %s", (configured, expected) => {
+    expect(formatSender(configured)).toBe(expected);
+  });
 });

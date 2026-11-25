@@ -13,7 +13,7 @@ describe("product name", () => {
   });
 
   test("Arabic shows the owner-approved Arabic name", () => {
-    expect(ar.common.appName).toBe("فعاليات HEC");
+    expect(ar.common.appName).toBe("Events.mr");
   });
 });
 

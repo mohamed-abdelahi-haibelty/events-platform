@@ -22,8 +22,8 @@ and a data-free shell for [offline scanning](scanning.md).
   private and excluded from service worker caches.
 - Colours come from `PWA` in `src/lib/config.ts` and must equal the design system's
   canvas `--background` (a unit test checks).
-- Icons in `public/icons/` (192, 512, maskable, monochrome) are rendered from
-  `public/brand/icon.svg` by `pnpm exec tsx scripts/generate-pwa-icons.ts`. Screenshots in
+- Icons in `public/icons/` (rounded 192/512, maskable 192/512, monochrome E) are rendered
+  from the SVGs in `public/brand/` by `pnpm exec tsx scripts/generate-brand-assets.ts`. Screenshots in
   `public/screenshots/` are real captures taken by `scripts/capture-pwa-screenshots.ts`
   against a local server (`BASE_URL` defaults to `http://localhost:3000`).
 - iOS reads the home-screen title and status bar from `appleWebApp` metadata in the
@@ -65,7 +65,7 @@ serves the worker from a `force-static` route handler, which Cache Components fo
 | -------------------------------------------- | --------------------------------------------------------- | --------------- |
 | Offline page and scanner shell (each locale) | Precached at install, versioned by build                  | `hec-precache`  |
 | Build assets (`/_next/static`)               | Cache-first, 300 entries, 1 year                          | `hec-static-v1` |
-| Icons, brand images, screenshots             | Cache-first, 40 entries, 30 days                          | `hec-icons-v1`  |
+| Icons, brand images, screenshots             | Cache-first, 40 entries, 30 days                          | `hec-icons-v2`  |
 | Cloudinary images                            | Stale-while-revalidate (CORS fetch), 120 entries, 30 days | `hec-images-v1` |
 | Public page navigations                      | Network-first, 3 s timeout → cached page → offline page   | `hec-pages-v1`  |
 | Scanner event and home pages                 | Network-only, then the data-free scanner shell            | —               |

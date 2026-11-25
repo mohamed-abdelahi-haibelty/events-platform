@@ -38,6 +38,7 @@ describe(".ics builder", () => {
     expect(ics).toContain("DTEND:20261120T200000Z\r\n");
     expect(ics).toContain("DTSTAMP:20261114T120000Z\r\n");
     expect(ics).toContain(`UID:${EVENT.id}-1@${HOST}\r\n`);
+    expect(ics).toContain(`PRODID:-//Events.mr//${HOST}//EN\r\n`);
     expect(ics).toContain("STATUS:CONFIRMED\r\n");
     expect(unfold(ics)).toContain(`URL:${EVENT.url}\r\n`);
   });

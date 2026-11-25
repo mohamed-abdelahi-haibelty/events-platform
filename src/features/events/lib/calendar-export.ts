@@ -1,3 +1,5 @@
+import { APP_NAME } from "@/lib/config";
+
 /** What an exported calendar entry needs; text is already in the reader's language. */
 export type CalendarExportEvent = {
   id: string;
@@ -61,7 +63,7 @@ export function buildIcs(event: CalendarExportEvent, options: { stamp: Date; hos
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    `PRODID:-//${options.host}//events//EN`,
+    `PRODID:-//${APP_NAME}//${options.host}//EN`,
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];

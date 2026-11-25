@@ -21,6 +21,8 @@ export type EmailChrome = {
   locale: Locale;
   appName: string;
   logoUrl: string;
+  /** The wordmark as a PNG (email clients do not show SVG), 3× for sharp screens. */
+  wordmarkUrl: string;
   celebrateUrl: string;
   securityUrl: string;
   alertUrl: string;
@@ -79,17 +81,13 @@ export function EmailLayout({ chrome, children }: { chrome: EmailChrome; childre
                 />
               </Column>
               <Column style={{ verticalAlign: "middle", textAlign: start }}>
-                <Text
-                  style={{
-                    margin: 0,
-                    fontFamily: fontFor(chrome.locale, true),
-                    fontWeight: 800,
-                    fontSize: "20px",
-                    letterSpacing: chrome.locale === "ar" ? "normal" : "-0.02em",
-                  }}
-                >
-                  {chrome.appName}
-                </Text>
+                <Img
+                  src={chrome.wordmarkUrl}
+                  width="172"
+                  height="19"
+                  alt={chrome.appName}
+                  style={{ display: "inline-block" }}
+                />
               </Column>
               <Column style={{ verticalAlign: "middle", textAlign: end }}>
                 <span

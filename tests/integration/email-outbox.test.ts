@@ -264,7 +264,7 @@ describe("sendNow and the test mailbox", () => {
     expect(captured).toMatchObject({
       toAddress: "person@example.test",
       template: "verification-code",
-      subject: "482 913 est votre code HEC Événements",
+      subject: "482 913 est votre code Events.mr",
       payload: code,
     });
     expect(captured?.textBody).toContain("482 913");

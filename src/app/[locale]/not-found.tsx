@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { Logo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand-logo";
 import { DeveloperCredit } from "@/components/shell/developer-credit";
 import { MainContent } from "@/components/shell/main-content";
 import { NotFoundView } from "@/components/shell/not-found-view";
@@ -20,7 +20,7 @@ export default async function LocaleNotFound() {
           href="/"
           className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
-          <Logo withWordmark label={tCommon("appName")} />
+          <BrandLogo label={tCommon("appName")} />
         </Link>
       </header>
       <MainContent>

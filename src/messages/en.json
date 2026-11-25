@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "HEC Événements"
+    "appName": "Events.mr"
   },
   "languageSwitcher": {
     "label": "Language",
@@ -148,7 +148,7 @@
     "about": {
       "title": "About",
       "headline": "Never miss another forum",
-      "intro": "HEC Événements brings upcoming events together, with one account and one-click registration.",
+      "intro": "Events.mr brings upcoming events together, with one account and one-click registration.",
       "participants": "Participants",
       "participantsHint": "One profile, every registration",
       "organisers": "Organisers",
@@ -563,7 +563,7 @@
     },
     "cardArtwork": {
       "label": "Custom card",
-      "reason": "You receive this email because you administer HEC Événements.",
+      "reason": "You receive this email because you administer Events.mr.",
       "subject": "New card request for {title}",
       "intro": "An organizer sent a card design for {title}. Other requests from today may be waiting in the same list.",
       "action": "See the requests"
@@ -2531,10 +2531,10 @@
       "rows": {
         "publish": "Publish the event and receive registrations",
         "registrants": "Registrant list and export",
-        "standardCard": "Standard card (name, organizer logo, HEC logo)",
+        "standardCard": "Standard card (name, organizer logo, Events.mr logo)",
         "manual": "Manual check-in and on-site registration",
         "qr": "Card with a QR code and scanning at the entrance",
-        "custom": "Card in your colours, without the HEC logo",
+        "custom": "Card in your colours, without the Events.mr logo",
         "report": "Participation report"
       }
     },
@@ -2545,7 +2545,7 @@
       "report": "Attendees, attendance rate, arrivals per hour"
     },
     "custom": {
-      "description": "Your card in your organization’s colours, without the HEC logo, designed with the agency.",
+      "description": "Your card in your organization’s colours, without the Events.mr logo, designed with the agency.",
       "colours": "Your colours and your logo",
       "preview": "A preview before it is sent to registrants"
     },
