@@ -13,8 +13,13 @@ import {
   type Snapshot,
 } from "./inputs";
 
-function state(files: Record<string, string>, text = ""): Snapshot {
-  return { files: new Map(Object.entries(files).sort()), text };
+function state(files: Record<string, string>, text = "", mtime = 0): Snapshot {
+  const entries = Object.entries(files).sort();
+  return {
+    files: new Map(entries),
+    mtimes: new Map(entries.map(([file]) => [file, mtime])),
+    text,
+  };
 }
 const srcOnly = (file: string) => file.startsWith("src/");
 
@@ -134,5 +139,9 @@ describe("sameTree", () => {
     expect(sameTree(before, state({ a: "1", b: "3" }))).toBe(false);
     expect(sameTree(before, state({ a: "1" }))).toBe(false);
     expect(sameTree(before, state({ a: "1", b: "2", c: "3" }))).toBe(false);
+  });
+
+  it("detects a file rewritten with its original content (an edit then a revert)", () => {
+    expect(sameTree(state({ a: "1" }), state({ a: "1" }, "", 5))).toBe(false);
   });
 });

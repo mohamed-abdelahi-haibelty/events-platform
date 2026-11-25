@@ -9,13 +9,17 @@
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { arch, platform, release } from "node:os";
 
 /** Bump to invalidate every stored result when the key scheme changes. */
 const KEY_VERSION = "1";
 
-export type Snapshot = { files: Map<string, string>; text: string };
+/**
+ * Content digest per file (keys), modification times (to notice an edit that was
+ * reverted while a check ran) and the text files' contents (to find env var names).
+ */
+export type Snapshot = { files: Map<string, string>; mtimes: Map<string, number>; text: string };
 export type Predicate = (file: string) => boolean;
 
 const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
@@ -37,19 +41,27 @@ export function repositoryFiles(cwd = process.cwd()): string[] {
 
 export function snapshot(files = repositoryFiles()): Snapshot {
   const digests = new Map<string, string>();
+  const mtimes = new Map<string, number>();
   const text: string[] = [];
   for (const file of files) {
     const content = readFileSync(file);
     digests.set(file, sha256(content));
+    mtimes.set(file, statSync(file).mtimeMs);
     if (TEXT.test(file)) text.push(content.toString("utf8"));
   }
-  return { files: digests, text: text.join("\n") };
+  return { files: digests, mtimes, text: text.join("\n") };
 }
 
-/** True when no file was added, removed or changed since `before`. */
+/**
+ * True when no file was added, removed, changed or rewritten since `before`. A file
+ * created and deleted again in between is not seen.
+ */
 export function sameTree(before: Snapshot, after = snapshot()): boolean {
   if (before.files.size !== after.files.size) return false;
-  for (const [file, digest] of before.files) if (after.files.get(file) !== digest) return false;
+  for (const [file, digest] of before.files) {
+    if (after.files.get(file) !== digest) return false;
+    if (after.mtimes.get(file) !== before.mtimes.get(file)) return false;
+  }
   return true;
 }
 
