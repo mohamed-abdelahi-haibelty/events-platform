@@ -1790,6 +1790,7 @@
     "participant": "المشارك",
     "personLine": "شخص واحد",
     "personLineWith": "شخص واحد · {organizer}",
+    "personLineWithName": "شخص واحد · <name>{organizer}</name>",
     "referencePrefix": "رقم",
     "personal": "شخصية · تُقدَّم عند الدخول",
     "qrLabel": "رمز QR لبطاقة التسجيل",

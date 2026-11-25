@@ -18,6 +18,7 @@ import { listCities } from "@/features/taxonomy/queries";
 import { TURNSTILE_TEST_SITE_KEY } from "@/lib/auth/turnstile";
 import type { Locale } from "@/lib/config";
 import { publicEnv, serverEnv } from "@/lib/env";
+import { getDirection } from "@/lib/i18n/direction";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 
@@ -99,7 +100,11 @@ export default async function SponsorInquiryPage({
         <Badge variant="sponsor" className="self-start">
           {t("eyebrow")}
         </Badge>
-        <p className="font-display text-h3" lang={event.translation.locale}>
+        <p
+          className="font-display text-h3"
+          lang={event.translation.locale}
+          dir={getDirection(event.translation.locale)}
+        >
           <bdi>{event.translation.title}</bdi>
         </p>
         <p className="text-small">{where}</p>

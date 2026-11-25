@@ -122,7 +122,7 @@ export function RegistrationCard({ card, priority = false }: Props) {
                       <span>{initials(organizer.name)}</span>
                     )}
                   </span>
-                  <span className="rc-organizer-name">{organizer.name}</span>
+                  <bdi className="rc-organizer-name">{organizer.name}</bdi>
                 </span>
               </div>
             ) : null}
@@ -175,7 +175,7 @@ export function RegistrationCard({ card, priority = false }: Props) {
               </div>
               <div className="rc-tile">
                 <dt className="rc-tile-label">{t("venue")}</dt>
-                <dd className="rc-tile-value">
+                <dd className="rc-tile-value rc-tile-value-auto">
                   {event.isOnline ? t("online") : (event.venue ?? t("venueTbc"))}
                 </dd>
               </div>
@@ -194,7 +194,10 @@ export function RegistrationCard({ card, priority = false }: Props) {
               {state === "past"
                 ? t("past.line", { date: format.dateTime(event.endsAt, "eventDayMonth") })
                 : organizer
-                  ? t("personLineWith", { organizer: organizer.name })
+                  ? t.rich("personLineWithName", {
+                      organizer: organizer.name,
+                      name: (chunks) => <bdi className="rc-person-organizer">{chunks}</bdi>,
+                    })
                   : t("personLine")}
             </span>
             <span className="rc-reference" dir="ltr" data-testid="card-reference">

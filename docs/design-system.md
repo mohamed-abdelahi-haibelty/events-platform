@@ -142,6 +142,20 @@ layout mirrors in Arabic without special variants. Back arrows, chevrons, arrows
 "send" icons flip with `rtl:-scale-x-100`; the logo, QR codes, phone numbers and media
 do not.
 
+Text in another script keeps its own direction inside the Arabic interface:
+
+- Text typed into a field (`input`, `textarea` without a fixed `dir`) follows its own
+  content (`unicode-bidi: plaintext` in `globals.css`): a French description typed in
+  Arabic aligns left and keeps its full stop at the end.
+- Event content whose language is known (title, summary, audience, description,
+  programme) carries `lang` and the matching `dir` (`getDirection`).
+- Free text of unknown language (organizer description, venue, names) carries
+  `dir="auto"`, or `<bdi>` when it sits inside a sentence.
+- A value that is cut with an ellipsis is isolated, so it loses its own end: on the
+  card, the organizer name and the venue end with "…" after their first letters.
+
+`tests/e2e/rtl-mixed-text.spec.ts` covers these rules.
+
 ## Brand assets
 
 Sources live in `public/brand/`:

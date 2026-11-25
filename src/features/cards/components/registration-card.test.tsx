@@ -62,7 +62,9 @@ describe("RegistrationCard", () => {
     expect(within(card).getByText("Sara")).toBeInTheDocument();
     expect(within(card).getByText("Al Harbi")).toBeInTheDocument();
     expect(within(card).getAllByText("Events.mr").length).toBeGreaterThan(0);
-    expect(within(card).getByText("Comedy Pod")).toBeInTheDocument();
+    // In the organizer pill and, isolated, at the end of the person line.
+    expect(within(card).getAllByText("Comedy Pod")).toHaveLength(2);
+    expect(within(card).getByText(/^1 personne ·/)).toBeInTheDocument();
     expect(within(card).getByText("CP")).toBeInTheDocument();
     expect(within(card).getByText("English Night")).toBeInTheDocument();
     expect(within(card).getByText("Entrée gratuite")).toBeInTheDocument();

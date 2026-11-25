@@ -25,6 +25,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import type { Locale } from "@/lib/config";
+import { getDirection } from "@/lib/i18n/direction";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { mapsUrl } from "@/features/events/lib/maps-url";
 import { Link, type Href } from "@/lib/i18n/navigation";
@@ -337,13 +338,18 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           <div className="flex items-start justify-between gap-3">
             <h1
               lang={translation.locale}
+              dir={getDirection(translation.locale)}
               className="min-w-0 font-display text-h1 font-extrabold break-words lg:text-[44px] lg:leading-tight"
             >
               {translation.title}
             </h1>
           </div>
           {translation.summary ? (
-            <p lang={translation.locale} className="text-muted-foreground">
+            <p
+              lang={translation.locale}
+              dir={getDirection(translation.locale)}
+              className="text-muted-foreground"
+            >
               {translation.summary}
             </p>
           ) : null}
@@ -371,7 +377,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           {location || maps || event.isOnline ? (
             <InfoTile tone="peach" icon={<MapPinIcon aria-hidden />} label={t("info.venue")}>
               {event.isOnline ? <p>{t("online")}</p> : null}
-              {event.venueName ? <p>{event.venueName}</p> : null}
+              {event.venueName ? <p dir="auto">{event.venueName}</p> : null}
               {event.venueAddress ? (
                 <p className="font-sans text-xs font-semibold">{event.venueAddress}</p>
               ) : null}
@@ -394,7 +400,9 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           ) : null}
           {translation.targetAudience ? (
             <InfoTile tone="sky" icon={<UsersIcon aria-hidden />} label={t("info.audience")}>
-              <p lang={translation.locale}>{translation.targetAudience}</p>
+              <p lang={translation.locale} dir={getDirection(translation.locale)}>
+                {translation.targetAudience}
+              </p>
             </InfoTile>
           ) : null}
           <InfoTile
@@ -448,7 +456,11 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         {translation.description ? (
           <Card span="full" className="gap-2 lg:p-7">
             <CardTitle className="text-h2">{t("about")}</CardTitle>
-            <p lang={translation.locale} className="whitespace-pre-line text-muted-foreground">
+            <p
+              lang={translation.locale}
+              dir={getDirection(translation.locale)}
+              className="whitespace-pre-line text-muted-foreground"
+            >
               {translation.description}
             </p>
           </Card>
@@ -457,7 +469,11 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         {translation.program.length ? (
           <Card span="full" className="gap-1 lg:p-7">
             <CardTitle className="text-h2">{t("programme")}</CardTitle>
-            <ol lang={translation.locale} className="divide-y divide-border">
+            <ol
+              lang={translation.locale}
+              dir={getDirection(translation.locale)}
+              className="divide-y divide-border"
+            >
               {translation.program.map((item, index) => (
                 <li key={`${item.time}-${index}`} className="flex gap-3 py-2.5">
                   <span dir="ltr" className="w-13 shrink-0 font-display text-sm font-extrabold">

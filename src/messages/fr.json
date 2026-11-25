@@ -1790,6 +1790,7 @@
     "participant": "Participant·e",
     "personLine": "1 personne",
     "personLineWith": "1 personne · {organizer}",
+    "personLineWithName": "1 personne · <name>{organizer}</name>",
     "referencePrefix": "N°",
     "personal": "Personnelle · à présenter à l’entrée",
     "qrLabel": "Code QR de la carte d’inscription",

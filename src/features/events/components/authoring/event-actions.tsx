@@ -156,7 +156,7 @@ export function EventActions({
           disabled={pending}
           onClick={() => run(actions.withdraw, () => router.refresh())}
         >
-          <Undo2Icon aria-hidden />
+          <Undo2Icon aria-hidden className="rtl:-scale-x-100" />
           {t("withdraw")}
         </Button>
       ) : null}
