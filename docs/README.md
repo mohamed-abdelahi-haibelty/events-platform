@@ -33,6 +33,7 @@ root [README](../README.md) to get the app running, then read these in order.
 | [Taxonomy](taxonomy.md)               | Domains, event types and cities: tables, seed, cached queries, slugs and merges |
 | [Development](development.md)         | Day-to-day workflow: branches, commits, pull requests, environments             |
 | [Deployment](deployment.md)           | Preview databases, production delivery, rollback and environment setup          |
+| [Staging](staging.md)                 | The acceptance copy, its demo data, who can sign in and how to redeploy         |
 | [Decisions](decisions.md)             | Why key technical choices were made, newest first                               |
 
 ## Status markers

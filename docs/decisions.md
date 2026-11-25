@@ -1,5 +1,16 @@
 # Decisions
 
+## 2026-11-25: Staging on a preview deployment with seeded demo data
+
+Client acceptance testing needs realistic data, but production must stay clean (the audit
+log is append-only and sends cannot be undone). Staging is therefore a Vercel preview
+deployment of `main` aliased to `staging.events.mr`, on its own Neon child branch, with a
+dedicated Turnstile widget and VAPID pair. The DNS record is not proxied: the Cloudflare
+rules stay scoped to production. Previews use `BETTER_AUTH_URL` when set, so the staging
+hostname is the trusted origin. Demo data comes from `pnpm db:seed-showcase` (registrations
+through the real service, public-domain covers); the old synthetic catalogue now runs on
+development only.
+
 ## Participation reports: SQL grouping, server SVG, browser PDF (2026-11-22)
 
 - Postgres does all grouping and returns bounded groups; pure functions only shape and
