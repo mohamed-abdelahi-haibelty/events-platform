@@ -29,7 +29,6 @@ import { DEFAULT_TIME_ZONE, PRIVACY_POLICY_VERSION } from "@/lib/config";
 
 import { SHOWCASE_EVENTS, type ShowcaseEvent, type ShowcaseText } from "./events";
 import { SHOWCASE_ORGANIZERS } from "./organizers";
-import { renderPosters } from "./posters";
 import { CITY_NAMES, FILLER_TEMPLATES, FIRST_NAMES, LAST_NAMES } from "./people";
 
 /** The tester's own accounts (Gmail aliases), given on the command line, never committed. */
@@ -49,43 +48,40 @@ const need = (map: Ids, key: string) => {
   return value;
 };
 
-/** Day stamp of a seed run, so a reseed on another day draws fresh posters with its dates. */
-const runDay = (now: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIME_ZONE }).format(now).replaceAll("-", "");
-
-const posterId = (key: string, now: Date) =>
-  `${mediaFolder("preview", "event_cover")}/showcase-poster-${key}-${runDay(now)}`;
-
-/**
- * Uploads the organizer logos once, then draws one poster per event (its own photo, title,
- * dates and place) and uploads it as the event cover. Assets that already exist are kept.
- */
-export async function uploadShowcaseMedia(credentials: CloudinaryCredentials, now: Date) {
+/** Uploads the covers and logos once to the preview folders; existing assets are kept. */
+export async function uploadShowcaseMedia(credentials: CloudinaryCredentials) {
+  const covers = new Set(SHOWCASE_EVENTS.map((e) => e.cover));
+  for (const template of FILLER_TEMPLATES) covers.add(template.cover);
+  const jobs = [
+    ...[...covers].map((name) => ({
+      name,
+      kind: "event_cover" as const,
+      file: `covers/${name}.jpg`,
+    })),
+    ...SHOWCASE_ORGANIZERS.map((o) => ({
+      name: o.key,
+      kind: "organizer_logo" as const,
+      file: `logos/${o.key}.png`,
+    })),
+  ];
   let uploaded = 0;
-  let total = 0;
-  const upload = async (kind: "event_cover" | "organizer_logo", publicId: string, file: Blob) => {
-    total += 1;
-    if (await getAsset(credentials, publicId, "upload")) return;
-    const folder = mediaFolder("preview", kind);
+  for (const job of jobs) {
+    const folder = mediaFolder("preview", job.kind);
+    const id = `showcase-${job.name}`;
+    if (await getAsset(credentials, `${folder}/${id}`, "upload")) continue;
+    const type = job.file.endsWith(".png") ? "image/png" : "image/jpeg";
+    const file = new Blob([await readFile(`${ASSETS}/${job.file}`)], { type });
     await uploadFixedAsset(credentials, file, {
       asset_folder: folder,
-      public_id: publicId.slice(folder.length + 1),
-      upload_preset: MEDIA_KIND_RULES[kind].preset,
+      public_id: id,
+      upload_preset: MEDIA_KIND_RULES[job.kind].preset,
     });
     uploaded += 1;
-  };
-  for (const o of SHOWCASE_ORGANIZERS) {
-    const png = await readFile(`${ASSETS}/logos/${o.key}.png`);
-    await upload("organizer_logo", logoId(o.key), new Blob([png], { type: "image/png" }));
   }
-  const jobs = showcaseSpecs().map((spec) => ({ spec, ...eventWindow(spec, now) }));
-  for await (const poster of renderPosters(jobs, `${ASSETS}/covers`)) {
-    const file = new Blob([new Uint8Array(poster.jpeg)], { type: "image/jpeg" });
-    await upload("event_cover", posterId(poster.key, now), file);
-  }
-  return { total, uploaded };
+  return { total: jobs.length, uploaded };
 }
 
+const coverId = (name: string) => `${mediaFolder("preview", "event_cover")}/showcase-${name}`;
 const logoId = (key: string) => `${mediaFolder("preview", "organizer_logo")}/showcase-${key}`;
 
 async function taxonomy(db: Database) {
@@ -216,18 +212,6 @@ const translation = (locale: "fr" | "ar", text: ShowcaseText) => ({
   })),
 });
 
-/** Start and end of a showcase event, relative to the seed day in the platform time zone. */
-export function eventWindow(spec: ShowcaseEvent, now: Date) {
-  const day = startOfDay(new TZDate(now, DEFAULT_TIME_ZONE));
-  return {
-    startsAt: new Date(setHours(addDays(day, spec.offset), spec.startHour)),
-    endsAt: new Date(setHours(addDays(day, spec.offset + spec.days - 1), spec.endHour)),
-  };
-}
-
-/** Every showcase event: the hand-written ones, then the generated ones. */
-export const showcaseSpecs = (): ShowcaseEvent[] => [...SHOWCASE_EVENTS, ...fillerEvents()];
-
 type Built = { key: string; id: string; spec: ShowcaseEvent; startsAt: Date };
 
 /** Inserts one event with its translations and days; an existing slug is left unchanged. */
@@ -237,7 +221,9 @@ async function insertEvent(
   refs: { tax: Awaited<ReturnType<typeof taxonomy>>; orgs: Ids; owners: Ids; adminId: string },
   now: Date,
 ): Promise<Built> {
-  const { startsAt, endsAt } = eventWindow(spec, now);
+  const day = startOfDay(new TZDate(now, DEFAULT_TIME_ZONE));
+  const startsAt = new Date(setHours(addDays(day, spec.offset), spec.startHour));
+  const endsAt = new Date(setHours(addDays(day, spec.offset + spec.days - 1), spec.endHour));
   const past = endsAt < now;
   const started = startsAt < now;
   const opensAt = started ? subDays(startsAt, 21) : subDays(now, 7);
@@ -264,7 +250,7 @@ async function insertEvent(
     timezone: DEFAULT_TIME_ZONE,
     startsAt,
     endsAt,
-    coverPublicId: posterId(spec.key, now),
+    coverPublicId: coverId(spec.cover),
     entryType: spec.entry,
     priceText: spec.priceText ?? null,
     capacity: spec.capacity ?? null,
@@ -451,7 +437,7 @@ export async function seedShowcase(db: Database, emails: TesterEmails, now = new
   }
 
   const refs = { tax, orgs, owners, adminId };
-  const specs = showcaseSpecs();
+  const specs = [...SHOWCASE_EVENTS, ...fillerEvents()];
   const built: Built[] = [];
   for (const spec of specs) built.push(await insertEvent(db, spec, refs, now));
   const byKey = new Map(built.map((b) => [b.key, b]));
