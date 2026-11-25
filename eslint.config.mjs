@@ -153,6 +153,7 @@ const eslintConfig = defineConfig([
   prettier,
   globalIgnores([
     ".next/**",
+    ".next-preview/**",
     "out/**",
     "build/**",
     "coverage/**",

@@ -25,6 +25,8 @@ import { resolveCommitSha } from "../src/lib/observability/commit-sha";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const OUTPUT = "public/sw.js";
+// The build folder (`distDir`), when the build was made with NEXT_DIST_DIR.
+const DIST = process.env.NEXT_DIST_DIR ?? ".next";
 
 async function listFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true, recursive: true });
@@ -35,15 +37,15 @@ async function listFiles(directory: string): Promise<string[]> {
 
 async function main() {
   const { serverEnv, publicEnv } = await import("../src/lib/env");
-  const buildId = (await readFile(".next/BUILD_ID", "utf8")).trim();
+  const buildId = (await readFile(`${DIST}/BUILD_ID`, "utf8")).trim();
   const offlinePages = Object.fromEntries(
     LOCALES.map((locale) => [locale, `/${locale}${routing.pathnames["/offline"][locale]}`]),
   );
   const scanShells = Object.fromEntries(LOCALES.map((locale) => [locale, `/${locale}/scan-shell`]));
-  const stylesheets = (await listFiles(".next/static"))
+  const stylesheets = (await listFiles(`${DIST}/static`))
     .filter((file) => file.endsWith(".css"))
     .map(
-      (file) => `/_next/static/${path.relative(".next/static", file).split(path.sep).join("/")}`,
+      (file) => `/_next/static/${path.relative(`${DIST}/static`, file).split(path.sep).join("/")}`,
     );
   const manifest = [
     ...[...Object.values(offlinePages), ...Object.values(scanShells)].map((url) => ({
