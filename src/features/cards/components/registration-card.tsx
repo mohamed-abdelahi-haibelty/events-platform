@@ -14,6 +14,7 @@ import { ArtworkPlateCard } from "./artwork-plate-card";
 import { DesignedCard } from "./designed-card";
 import { AnimatedCardStamp } from "./animated-card-stamp";
 import { CheckInStamp } from "@/components/check-in-stamp";
+import { contentProps } from "@/lib/i18n/content-language";
 import "./registration-card.css";
 
 function initials(name: string): string {
@@ -157,7 +158,10 @@ export function RegistrationCard({ card, priority = false }: Props) {
               </span>
             </div>
             <div className="rc-zone rc-title-block" style={zoneStyle(CARD_ZONES.title)}>
-              <h2 className="rc-title" style={{ fontSize: `${titleFontSize(event.title)}em` }}>
+              <h2
+                {...contentProps(event.titleLocale, "rc-title")}
+                style={{ fontSize: `${titleFontSize(event.title)}em` }}
+              >
                 {event.title}
               </h2>
               {event.typeName ? <span className="rc-subtitle">{event.typeName}</span> : null}

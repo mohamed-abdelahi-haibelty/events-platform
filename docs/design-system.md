@@ -149,6 +149,11 @@ Text in another script keeps its own direction inside the Arabic interface:
   Arabic aligns left and keeps its full stop at the end.
 - Event content whose language is known (title, summary, audience, description,
   programme) carries `lang` and the matching `dir` (`getDirection`).
+- Event titles in lists (calendar, home, organizer pages, "My registrations", the card)
+  use `contentProps(titleLocale, className)` (`src/lib/i18n/content-language.ts`): `lang`,
+  `dir`, the `content-text` class, which keeps the page's alignment, and for Arabic the
+  Thmanyah variable, so a French page downloads the Arabic font only when it shows an
+  Arabic title. The list queries return `titleLocale` next to `title`.
 - Free text of unknown language (organizer description, venue, names) carries
   `dir="auto"`, or `<bdi>` when it sits inside a sentence.
 - A value that is cut with an ellipsis is isolated, so it loses its own end: on the

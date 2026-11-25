@@ -1,4 +1,5 @@
 import type { CardColors } from "@/lib/cards/design";
+import type { Locale } from "@/lib/config";
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 
 import type { LocalUsed, ManifestEntry, OfflineScanMeta, QueuedScan } from "./scanner-types";
@@ -27,6 +28,8 @@ export type OfflineCard = {
   /** The card page address, as saved in the worker's user cache. */
   path: string;
   title: string;
+  /** The title's language, for its font and direction. Older device entries omit it. */
+  titleLocale?: Locale;
   /** ISO instants and the event's time zone, for display only. */
   startsAt: string;
   timeZone: string;

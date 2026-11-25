@@ -1283,3 +1283,13 @@ Fields now use `unicode-bidi: plaintext` through one rule in `globals.css` inste
 `dir="auto"` on the protected shadcn `Input` and `Textarea` (both engines verified);
 displayed text uses `dir`/`<bdi>`. Consequence: a Latin value typed in an Arabic form
 aligns left, as browsers do for `dir="auto"`.
+
+## 2026-11-25: Event titles carry their language in lists
+
+Events are shown in the language they were written in, so a French list can show an
+Arabic title and the reverse. List queries now return the title's language; titles get
+`lang`, `dir` and a class that aligns them like the page (`text-align: end` when the
+directions differ, because Chromium does not apply `match-parent` here). Arabic titles on
+French pages attach the Thmanyah variable to the title only: the font downloads only when
+such a title is shown, keeping French pages free of it otherwise. Unit tests stub
+`next/font/local`, which only runs through the Next.js compiler.

@@ -10,10 +10,19 @@ import type { OfflineCard } from "@/lib/pwa/idb";
 import type { SyncedCard } from "../lib/device-sync";
 import { readOfflineCards, syncOwnCards } from "../offline";
 import { CheckInStamp } from "@/components/check-in-stamp";
+import { contentProps } from "@/lib/i18n/content-language";
 
 type Shown = Pick<
   OfflineCard,
-  "cardToken" | "path" | "title" | "startsAt" | "timeZone" | "status" | "checkedInAt" | "cardColors"
+  | "cardToken"
+  | "path"
+  | "title"
+  | "titleLocale"
+  | "startsAt"
+  | "timeZone"
+  | "status"
+  | "checkedInAt"
+  | "cardColors"
 >;
 
 /**
@@ -72,7 +81,9 @@ export function MyCards({
                 <TicketIcon aria-hidden className="size-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-bold">{card.title}</span>
+                <span {...contentProps(card.titleLocale, "block truncate font-bold")}>
+                  {card.title}
+                </span>
                 <span className="block text-small text-muted-foreground">
                   {format.dateTime(new Date(card.startsAt), {
                     weekday: "short",

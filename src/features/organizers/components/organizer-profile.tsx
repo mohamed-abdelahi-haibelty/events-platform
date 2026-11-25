@@ -124,6 +124,7 @@ export async function OrganizerProfile({
                     variant="listing"
                     href={{ pathname: "/events/[slug]", params: { slug: event.slug } }}
                     title={event.title}
+                    titleLocale={event.titleLocale}
                     tone="default"
                     day={format.dateTime(event.startsAt, "eventDayNumber")}
                     month={format.dateTime(event.startsAt, "eventMonthShort")}

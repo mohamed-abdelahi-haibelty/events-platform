@@ -280,6 +280,8 @@ describe("listPublishedEvents", () => {
         "summary",
         "timezone",
         "title",
+        // The title's language, for its font and direction in the list.
+        "titleLocale",
       ].sort(),
     );
   });

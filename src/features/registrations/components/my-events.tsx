@@ -23,6 +23,7 @@ import {
   attendanceOf,
   showsAttendance,
 } from "../lib/my-events";
+import { contentProps } from "@/lib/i18n/content-language";
 import type { MyRegistration } from "../my-events";
 import { CancelRegistration } from "./cancel-registration";
 
@@ -96,7 +97,9 @@ export async function NextEvent({
             ? t("next.ongoing")
             : t("next.days", { days: countdown.days })}
         </h2>
-        <p className="truncate text-small font-semibold">{item.event.title}</p>
+        <p {...contentProps(item.event.titleLocale, "truncate text-small font-semibold")}>
+          {item.event.title}
+        </p>
       </div>
       <a
         href={cardPath(locale, item.cardToken)}
@@ -164,7 +167,7 @@ async function MyEventItem({
           <span aria-hidden className="size-16 shrink-0 rounded-md bg-brand-sky" />
         )}
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <h3 className="w-full truncate font-bold">{event.title}</h3>
+          <h3 {...contentProps(event.titleLocale, "w-full truncate font-bold")}>{event.title}</h3>
           <p className="text-small text-muted-foreground">
             {event.city ? t("dateCity", { date, city: event.city }) : date}
           </p>
