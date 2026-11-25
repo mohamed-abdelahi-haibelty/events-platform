@@ -319,8 +319,10 @@ missing or malformed variables (names only, values are never printed).
 | `pnpm test:observability` | Enabled SDK browser checks using intercepted synthetic endpoints               |
 | `pnpm test:prepare-db`    | Migrate and reset the disposable test database with seed and calendar fixtures |
 | `pnpm i18n:check`         | Same keys in fr/ar/en catalogues, no empty value, no unused key                |
-| `pnpm check`              | Types, lint/format, i18n, unit, integration and audit, in parallel (~1 min)    |
+| `pnpm test:related`       | Unit and integration tests affected by the change since `main` (checkpoints)   |
+| `pnpm check`              | Types, lint/format, i18n, unit, integration and audit, in parallel (~3 min)    |
 | `pnpm verify`             | `check`, then build, full browser suite and monitoring suite (`--lighthouse`)  |
+| `pnpm verify --resume`    | After a fix: reruns only checks without a pass for the current inputs          |
 | `pnpm smoke:production`   | After a merge: wait for the deployment, smoke-test it, roll back on failure    |
 
 A pre-commit hook lints and formats the staged files. `pnpm check` requires a disposable

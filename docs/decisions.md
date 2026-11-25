@@ -1304,3 +1304,26 @@ directions differ, because Chromium does not apply `match-parent` here). Arabic 
 French pages attach the Thmanyah variable to the title only: the font downloads only when
 such a title is shown, keeping French pages free of it otherwise. Unit tests stub
 `next/font/local`, which only runs through the Next.js compiler.
+
+## 2026-11-25: The quality gate reuses checks that passed with identical inputs
+
+`pnpm verify` took 17–29 minutes, mostly the 412-test two-engine browser suite and
+Lighthouse, and a fix after a failure meant running all of it again. Affected-test
+selection would rarely shorten the final run: 53 of the last 60 merged changes touched
+message catalogues, shared libraries, layouts, schema or configuration, so an honest
+dependency rule selects almost every journey. The full gate's scope therefore stays
+unchanged, and three narrower mechanisms remove repeated work:
+
+- `pnpm test:related` runs, at checkpoints, only the unit and integration tests that
+  import a changed file (Vitest's import graph); anything the graph cannot see runs all.
+- `pnpm verify --resume` reuses a check, or a browser spec file, only for a recorded pass
+  with an identical hash of its inputs (files, lockfile, gate code, Node and OS, local env
+  files, referenced environment variables, database server and browser versions).
+  Failures, interrupted runs and runs whose sources changed are never reused. A plain
+  `pnpm verify` still runs everything.
+- The monitoring suite builds into `.next-preview`, so it no longer replaces the test
+  build and both Turbopack caches stay warm (test build 76 s → 49 s, preview 56 s → 37 s).
+
+Spec files are reused independently of each other: they share only the seeded database,
+which each run re-creates, and already run in no fixed order. Parallel integration tests
+were not adopted: they rely on per-file module isolation (599 failures without it).
