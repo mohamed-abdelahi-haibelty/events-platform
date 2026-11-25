@@ -1,6 +1,6 @@
 /**
  * Staging showcase: realistic French and Arabic events, organizers, registrations and
- * check-ins, with poster covers drawn from public-domain photos. Runs against the staging database only.
+ * check-ins, with real public-domain photos. Runs against the staging database only.
  *
  *   SHOWCASE_EMAILS=admin@x,organizer@x,agent@x,participant@x pnpm db:seed-showcase
  *
@@ -24,8 +24,7 @@ async function main() {
     .array(z.email())
     .length(4)
     .parse((process.env.SHOWCASE_EMAILS ?? "").split(",").map((v) => v.trim()));
-  const now = new Date();
-  const media = await uploadShowcaseMedia(credentialsFromEnv(), now);
+  const media = await uploadShowcaseMedia(credentialsFromEnv());
   console.info(`Media: ${media.uploaded} uploaded, ${media.total - media.uploaded} already there.`);
   const pool = new Pool({
     connectionString: getMigrationUrl(),
@@ -33,16 +32,12 @@ async function main() {
     connectionTimeoutMillis: 10_000,
   });
   try {
-    const result = await seedShowcase(
-      drizzle({ client: pool, schema }),
-      {
-        admin: admin ?? "",
-        organizer: organizer ?? "",
-        agent: agent ?? "",
-        participant: participant ?? "",
-      },
-      now,
-    );
+    const result = await seedShowcase(drizzle({ client: pool, schema }), {
+      admin: admin ?? "",
+      organizer: organizer ?? "",
+      agent: agent ?? "",
+      participant: participant ?? "",
+    });
     console.info(
       `Showcase seeded: ${result.events} events, ${result.registered} registrations, ${result.checkedIn} check-ins.`,
     );
