@@ -51,10 +51,16 @@ generated ones across 14 cities, 320 demo participants, about 2,900 registration
 through the real registration service, check-ins on past days, active and requested QR
 options, a scan-agent grant and sponsor messages. The catalogue leans on lively events
 (concerts, DJ nights, comedy, food festivals, games, sport, fireworks) so the interface
-is judged with colourful content. Every event has its own cover, never reused: 81
-public-domain photos (`scripts/assets/showcase/CREDITS.md`) uploaded once to
-`preview/event_cover/showcase-*`. An asset that already exists is not re-uploaded, so a
-changed image needs a new file name.
+is judged with colourful content. Every event has its own **poster** cover, never reused:
+`scripts/showcase/posters.ts` draws it from one of 81 public-domain photos
+(`scripts/assets/showcase/CREDITS.md`) with a colour theme per kind of event, the title in
+French and Arabic, the dates, the place and the price. Posters are drawn by the
+Playwright Chromium already installed for the browser tests (Arabic needs a real browser
+to be shaped) and use macOS system fonts (Avenir Next Condensed, SF Arabic); elsewhere
+the browser falls back to its own fonts. They are uploaded as
+`preview/event_cover/showcase-poster-<event>-<yyyymmdd>`: the day stamp means a reseed on
+another day draws new posters whose dates match the reseeded events. Logos are uploaded
+once to `preview/organizer_logo/showcase-*`; an existing asset is never re-uploaded.
 
 The command needs the four tester accounts (admin, organizer, scan agent, participant),
 given on the command line and never committed:
