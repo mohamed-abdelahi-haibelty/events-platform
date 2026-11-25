@@ -6,7 +6,7 @@ import type { Database } from "@/db";
 import { events } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
 import { cities } from "@/db/schema/taxonomy";
-import { nameColumns, nameOf, titleIn } from "@/features/cards/queries";
+import { nameColumns, nameOf, titleIn, titleLocaleIn } from "@/features/cards/queries";
 import { requireUser } from "@/lib/authz";
 import { MY_EVENTS, type Locale } from "@/lib/config";
 import { cardTokenSchema } from "./schemas";
@@ -54,6 +54,8 @@ export type MyRegistration = {
     slug: string;
     status: "draft" | "submitted" | "rejected" | "published" | "cancelled" | "archived";
     title: string;
+    /** Missing on cards saved on the device by an older version. */
+    titleLocale?: Locale;
     startsAt: Date;
     endsAt: Date;
     timeZone: string;
@@ -108,6 +110,7 @@ export async function listMyRegistrations(
       slug: events.slug,
       eventStatus: events.status,
       title: titleIn(locale),
+      titleLocale: titleLocaleIn(locale),
       startsAt: events.startsAt,
       cursorAt: startsAtText,
       endsAt: events.endsAt,
@@ -141,6 +144,7 @@ export async function listMyRegistrations(
         slug: row.slug,
         status: row.eventStatus,
         title: row.title,
+        titleLocale: row.titleLocale,
         startsAt: row.startsAt,
         endsAt: row.endsAt,
         timeZone: row.timeZone,
@@ -212,6 +216,7 @@ export async function getMyRegistrationByCard(cardToken: string, locale: Locale)
       slug: events.slug,
       eventStatus: events.status,
       title: titleIn(locale),
+      titleLocale: titleLocaleIn(locale),
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       timeZone: events.timezone,
@@ -238,6 +243,7 @@ export async function getMyRegistrationByCard(cardToken: string, locale: Locale)
       slug: row.slug,
       status: row.eventStatus,
       title: row.title,
+      titleLocale: row.titleLocale,
       startsAt: row.startsAt,
       endsAt: row.endsAt,
       timeZone: row.timeZone,

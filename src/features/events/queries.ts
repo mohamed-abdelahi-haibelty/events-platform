@@ -87,7 +87,11 @@ async function selectCards(
   const { db } = await import("@/db");
   // The reader's language, else French, English, Arabic: never an empty title.
   const translation = db
-    .select({ title: eventTranslations.title, summary: eventTranslations.summary })
+    .select({
+      title: eventTranslations.title,
+      locale: eventTranslations.locale,
+      summary: eventTranslations.summary,
+    })
     .from(eventTranslations)
     .where(eq(eventTranslations.eventId, events.id))
     .orderBy(
@@ -103,6 +107,7 @@ async function selectCards(
       id: events.id,
       slug: events.slug,
       title: translation.title,
+      titleLocale: translation.locale,
       summary: translation.summary,
       startsAt: events.startsAt,
       endsAt: events.endsAt,
@@ -473,7 +478,7 @@ export async function listOrganizerEvents(organizerId: string, past: boolean, lo
   cacheLife("hours");
   const { db } = await import("@/db");
   const translation = db
-    .select({ title: eventTranslations.title })
+    .select({ title: eventTranslations.title, locale: eventTranslations.locale })
     .from(eventTranslations)
     .where(eq(eventTranslations.eventId, events.id))
     .orderBy(
@@ -486,6 +491,7 @@ export async function listOrganizerEvents(organizerId: string, past: boolean, lo
       id: events.id,
       slug: events.slug,
       title: translation.title,
+      titleLocale: translation.locale,
       startsAt: events.startsAt,
       timezone: events.timezone,
       cityId: events.cityId,

@@ -300,6 +300,15 @@
   animation: logo-bob 2.6s ease-in-out infinite;
 }
 
+/* Content written in the other direction than the page (a French event title in the
+   Arabic interface) keeps the page's alignment; see contentProps(). */
+@layer components {
+  html[dir="rtl"] .content-text[dir="ltr"],
+  html[dir="ltr"] .content-text[dir="rtl"] {
+    text-align: end;
+  }
+}
+
 /* A horizontal chip row scrolls sideways without a visible scrollbar. */
 @utility scrollbar-none {
   scrollbar-width: none;

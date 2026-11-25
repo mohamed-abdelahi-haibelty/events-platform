@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/config";
+import { contentProps } from "@/lib/i18n/content-language";
 import { type Href, Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { ChevronRightIcon, MapPinIcon } from "lucide-react";
@@ -10,6 +12,8 @@ import { cardVariants } from "@/components/ui/card";
 type EventCardBase = {
   href: Href;
   title: string;
+  /** The language the title is written in, when it can differ from the page's. */
+  titleLocale?: Locale;
   /** The cover image element (next/image), cropped by the card. Decorative when the title says it all. */
   cover: React.ReactNode;
   className?: string;
@@ -93,7 +97,7 @@ export function EventCard(props: EventCardProps) {
           </div>
           <div className="flex items-start justify-between gap-3 px-2 pt-2.5 pb-1.5">
             <div className="flex min-w-0 flex-col gap-1">
-              <h3 className="font-display text-h2">{props.title}</h3>
+              <h3 {...contentProps(props.titleLocale, "font-display text-h2")}>{props.title}</h3>
               <p className="text-xs text-muted-foreground">{props.summary}</p>
               <Venue>{props.venue}</Venue>
             </div>
@@ -121,7 +125,14 @@ export function EventCard(props: EventCardProps) {
             ) : null}
           </div>
           <div className="flex flex-col gap-1 px-1 pb-1">
-            <h3 className="font-display text-sm leading-[1.15] font-extrabold">{props.title}</h3>
+            <h3
+              {...contentProps(
+                props.titleLocale,
+                "font-display text-sm leading-[1.15] font-extrabold",
+              )}
+            >
+              {props.title}
+            </h3>
             <p className="text-xs font-medium">{props.dateLabel}</p>
             <Venue>{props.city}</Venue>
           </div>
@@ -140,7 +151,14 @@ export function EventCard(props: EventCardProps) {
         >
           <div className={cn(coverClasses, "h-17 w-21 shrink-0")}>{props.cover}</div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h3 className="font-display text-sm leading-[1.15] font-extrabold">{props.title}</h3>
+            <h3
+              {...contentProps(
+                props.titleLocale,
+                "font-display text-sm leading-[1.15] font-extrabold",
+              )}
+            >
+              {props.title}
+            </h3>
             <p className="text-xs font-medium text-muted-foreground">{props.meta}</p>
           </div>
           <ChevronRightIcon aria-hidden className="me-1 size-4.5 shrink-0 rtl:-scale-x-100" />
@@ -167,7 +185,7 @@ export function EventCard(props: EventCardProps) {
           </div>
           <div className="flex flex-1 items-start justify-between gap-3 px-1.5 pb-1.5">
             <div className="flex min-w-0 flex-col gap-1">
-              <h3 className="font-display text-h3">{props.title}</h3>
+              <h3 {...contentProps(props.titleLocale, "font-display text-h3")}>{props.title}</h3>
               {props.summary ? <p className="line-clamp-2 text-xs">{props.summary}</p> : null}
               <p className="text-xs font-medium">
                 <time>{props.dateLabel}</time>

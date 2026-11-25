@@ -214,6 +214,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                   cardToken,
                   path,
                   title: event.title,
+                  ...(event.titleLocale ? { titleLocale: event.titleLocale } : {}),
                   startsAt: event.startsAt.toISOString(),
                   timeZone: event.timeZone,
                   checkedInAt: card.checkedInAt?.toISOString() ?? null,

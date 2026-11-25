@@ -44,6 +44,14 @@ export function titleIn(locale: Locale | SQL<string>): SQL<string> {
     limit 1)`;
 }
 
+/** The language of the title `titleIn` picks, so it is shown with its own font and direction. */
+export function titleLocaleIn(locale: Locale | SQL<string>): SQL<Locale> {
+  return sql<Locale>`(select ${eventTranslations.locale} from ${eventTranslations}
+    where ${eventTranslations.eventId} = ${events}.${sql.identifier(events.id.name)}
+    order by case ${eventTranslations.locale} when ${locale} then 0 when 'fr' then 1 when 'en' then 2 else 3 end
+    limit 1)`;
+}
+
 export const nameColumns = (table: typeof cities | typeof eventTypes) => ({
   slug: table.slug,
   fr: table.nameFr,
@@ -79,6 +87,8 @@ export type CardView = {
   event: {
     slug: string;
     title: string;
+    /** Missing on cards saved on the device by an older version. */
+    titleLocale?: Locale;
     typeName: string | null;
     isFree: boolean;
     priceText: string | null;
@@ -206,6 +216,7 @@ async function readCard(
       eventStatus: events.status,
       slug: events.slug,
       title: titleIn(locale),
+      titleLocale: titleLocaleIn(locale),
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       timeZone: events.timezone,
@@ -260,6 +271,7 @@ async function readCard(
     event: {
       slug: row.slug,
       title: row.title,
+      titleLocale: row.titleLocale,
       typeName: nameOf(row.type, locale),
       isFree: row.entryType === "free",
       priceText: row.priceText,
@@ -282,6 +294,8 @@ export type OwnCard = {
   cardToken: string;
   status: "confirmed" | "cancelled";
   title: string;
+  /** Missing on cards saved on the device by an older version. */
+  titleLocale?: Locale;
   startsAt: Date;
   endsAt: Date;
   timeZone: string;
@@ -307,6 +321,7 @@ export async function listOwnCards(locale: Locale, now?: Date): Promise<OwnCard[
       status: sql<OwnCard["status"]>`case when ${events.status} = 'cancelled' then 'cancelled'
         else ${registrations.status}::text end`,
       title: titleIn(locale),
+      titleLocale: titleLocaleIn(locale),
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       timeZone: events.timezone,
@@ -326,6 +341,7 @@ export async function listOwnCards(locale: Locale, now?: Date): Promise<OwnCard[
       cardToken: row.cardToken,
       status: row.status,
       title: row.title,
+      titleLocale: row.titleLocale,
       startsAt: row.startsAt,
       endsAt: row.endsAt,
       timeZone: row.timeZone,
