@@ -1249,3 +1249,27 @@ operating company, so moderation, verification, agency card design and invoice c
 - The pre-launch coming-soon page shows the wordmark under the mascot, as on the opening
   screen design; the installed app's launch splash is drawn by the system from the
   manifest name and icons.
+
+## 2026-11-25 — Cloudflare on the canonical production domain
+
+Vercel requires plain HTTP to reach its ACME validation path, so a Cloudflare redirect
+rule upgrades other HTTP requests while leaving that path available. Full (strict)
+validates Vercel's origin certificate. Only hashed Next.js assets are eligible for
+Cloudflare caching, so publishing takes effect through Next.js tag invalidation and
+service worker updates still revalidate at the origin.
+[Vercel reverse proxy guidance](https://vercel.com/docs/security/reverse-proxy)
+
+Verified Proxy Lite recognizes Cloudflare for Vercel's edge. The application separately
+authenticates its Cloudflare zone with a request header that Cloudflare overwrites. It
+then uses the validated visitor address for rate limits and a namespaced HMAC in
+request-driven audit rows. The Vercel-owned forwarding header handles direct traffic,
+including a DNS-only recovery.
+[Cloudflare request header transforms](https://developers.cloudflare.com/rules/transform/request-header-modification/)
+
+The Free Managed Ruleset is provided by Cloudflare. The sign-in burst rule covers the
+localized form route because Next.js posts both code actions there and Free limits
+matching to path or verified bot fields. The app retains its existing IP and email
+budgets and Turnstile. Free Bot Fight Mode stays off so endpoint-specific rules can
+protect forms without challenging scanner sync.
+[Cloudflare rate-limit fields](https://developers.cloudflare.com/waf/rate-limiting-rules/) ·
+[Cloudflare Bot Fight Mode limitations](https://developers.cloudflare.com/bots/get-started/bot-fight-mode/)

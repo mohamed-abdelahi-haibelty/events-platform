@@ -10,7 +10,7 @@ import { organizers } from "@/db/schema/organizers";
 import { sponsorInquiries } from "@/db/schema/sponsor-inquiries";
 import { trackServer } from "@/lib/analytics/server";
 import { passesBotCheck } from "@/lib/auth/bot-check";
-import { clientAddress } from "@/lib/auth/request-protection";
+import { clientAddress } from "@/lib/client-address";
 import { requireEventAccess } from "@/lib/authz";
 import { DEFAULT_LOCALE, LOCALES, SPONSOR_INQUIRIES, type Locale } from "@/lib/config";
 import { serverEnv } from "@/lib/env";

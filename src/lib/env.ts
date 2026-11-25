@@ -63,6 +63,7 @@ export const serverEnvSchema = z
 
     BETTER_AUTH_SECRET: optional(z.string().min(32, "must be at least 32 characters")),
     BETTER_AUTH_URL: optional(httpsOrLocalUrl),
+    CLOUDFLARE_ORIGIN_SECRET: optional(z.string().min(32).max(128)),
     INITIAL_ADMIN_EMAIL: optional(z.email().max(254)),
     /** Receives sponsor inquiries for events added by the platform (no organizer). */
     AGENCY_CONTACT_EMAIL: optional(z.email().max(254)),

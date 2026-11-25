@@ -5,8 +5,10 @@ The product name lives in `APP_NAME` in `src/lib/config.ts`; never write it anyw
 else. The repository and deployment keep the technical name `events-platform`.
 
 > **Status:** project foundation with a fast local quality gate (`pnpm verify`) and
-> Neon/Drizzle database infrastructure. Vercel deploys `main`, followed by an automated
-> production smoke test with rollback. The design system (tokens, fonts, restyled components and a
+> Neon/Drizzle database infrastructure. Vercel deploys `main` to the canonical
+> `events.mr` domain. The [Cloudflare configuration](docs/deployment.md#cloudflare-proxy)
+> manages TLS, abuse protections and immutable asset caching. The production smoke
+> test checks the deployment and can roll it back. The design system (tokens, fonts, restyled components and a
 > `/fr/dev/ui` reference page) is in place. The app speaks French, Arabic (right-to-left)
 > and English, with locale-prefixed URLs, a language switcher and checked translation
 > catalogues. Every area (public, account, organizer, admin, scanner) has its layout,

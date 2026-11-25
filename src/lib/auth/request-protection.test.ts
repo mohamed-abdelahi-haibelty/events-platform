@@ -1,15 +1,20 @@
 import type * as RateLimit from "@/lib/rate-limit";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 const { consume } = vi.hoisted(() => ({ consume: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/db", () => ({ db: {} }));
 vi.mock("@/lib/env", () => ({
-  serverEnv: { BETTER_AUTH_SECRET: "test-secret-with-at-least-32-characters" },
+  serverEnv: {
+    APP_ENV: "production",
+    BETTER_AUTH_SECRET: "test-secret-with-at-least-32-characters",
+    CLOUDFLARE_ORIGIN_SECRET: "example-private-origin-marker".repeat(3),
+  },
 }));
 vi.mock("@/lib/rate-limit", async (original) => ({
   ...(await original<typeof RateLimit>()),
   consumeRateLimit: consume,
 }));
+import { clientAddress } from "@/lib/client-address";
 import { allowCodeRequest, allowCodeVerification } from "./request-protection";
 beforeEach(() => {
   consume.mockReset();
@@ -53,4 +58,40 @@ test("verification has a separate bounded IP budget", async () => {
   consume.mockResolvedValueOnce({ allowed: false });
   expect(await allowCodeVerification(new Headers())).toBe(false);
   expect(consume).toHaveBeenCalledWith({}, expect.stringMatching(/^otp-verify-ip:/), 30, 60);
+});
+
+afterEach(() => vi.unstubAllEnvs());
+
+test.each([
+  ["authenticated Cloudflare IPv4", "192.0.2.50", "valid", "192.0.2.50"],
+  ["authenticated Cloudflare IPv6", "2001:db8::50", "valid", "2001:db8::50"],
+  ["unauthenticated Cloudflare header", "192.0.2.50", undefined, "192.0.2.20"],
+  ["invalid origin proof", "192.0.2.50", "invalid", "192.0.2.20"],
+  ["ambiguous Cloudflare address", "192.0.2.50, 192.0.2.51", "valid", "192.0.2.20"],
+])("%s uses the expected IP", (_name, cloudflareIp, proof, expected) => {
+  vi.stubEnv("VERCEL", "1");
+  const headers = new Headers({
+    "cf-connecting-ip": cloudflareIp,
+    "x-vercel-forwarded-for": "192.0.2.20",
+    "x-forwarded-for": "192.0.2.99",
+  });
+  if (proof) {
+    headers.set(
+      "x-events-edge",
+      proof === "valid" ? "example-private-origin-marker".repeat(3) : proof,
+    );
+  }
+  expect(clientAddress(headers)).toBe(expected);
+});
+
+test("Vercel without a platform address ignores visitor forwarding headers", () => {
+  vi.stubEnv("VERCEL", "1");
+  expect(
+    clientAddress(
+      new Headers({
+        "cf-connecting-ip": "192.0.2.50",
+        "x-forwarded-for": "192.0.2.99",
+      }),
+    ),
+  ).toBe("unknown");
 });

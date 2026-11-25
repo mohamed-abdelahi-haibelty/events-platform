@@ -26,6 +26,23 @@ post-merge checks fail. Confirm the serving SHA, readiness, and smoke assertions
 Committed migrations stay applied. Use a compatible application revision or fix forward
 through the normal merge flow. [Deployment operations](deployment.md)
 
+## Bypass the Cloudflare proxy
+
+1. Compare the public `/api/health` response and a direct Vercel response for the
+   custom hostname. Check Vercel's public origin certificate for both names before
+   bypassing Cloudflare. A Cloudflare 525 or 526 points to the TLS connection
+   to Vercel. A Cloudflare cache HIT for HTML points to edge cache configuration.
+2. With the owner's approval, set the apex A record and `www` CNAME to DNS only in
+   Cloudflare, or run `pnpm cloudflare:setup --dns-only`. Leave the nameservers
+   and email DNS records in place.
+3. Once DNS resolves to Vercel, check HTTPS, the `www` redirect, `/api/health?db=1`,
+   the pre-launch gate when enabled, sign-in and scanner access. The app continues
+   to use Vercel's client address on direct requests.
+4. Fix the Cloudflare rule or TLS issue, run `pnpm cloudflare:setup --apply`, and
+   restore proxying with owner approval using `pnpm cloudflare:setup --proxy`.
+   Run `pnpm smoke:production` against the proxied domain. Vercel rollback affects
+   the application deployment. DNS and Cloudflare rules have their own recovery steps.
+
 ## Recover Postgres
 
 ### Point in time
