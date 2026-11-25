@@ -1,0 +1,85 @@
+# Staging
+
+`https://staging.events.mr` is a long-lived copy of the application for acceptance
+testing by the owner and the client before launch. It runs the same code as production
+with its own database, its own Turnstile widget, its own push keys and realistic demo
+data. Production is never seeded with demo data.
+
+## How it is built
+
+| Part         | Staging                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| Code         | A Vercel **preview** deployment of `main`, aliased to `staging.events.mr`                      |
+| Environment  | The Vercel **Preview** variables (`APP_ENV=preview`); no other previews exist                  |
+| Database     | Neon branch `staging`, child of `production`, with its own role password                       |
+| DNS          | Cloudflare CNAME `staging` → `cname.vercel-dns.com`, **DNS only** (not proxied)                |
+| Auth URL     | `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` = `https://staging.events.mr`                      |
+| Email        | Real Resend sends from `noreply@events.mr`, only to `EMAIL_ALLOWLIST`                          |
+| Turnstile    | Widget `events-platform-staging` (hostname `staging.events.mr` only)                           |
+| Push         | Staging-only VAPID key pair (`VAPID_*` on Preview)                                             |
+| Indexing     | Previews send `noindex` on every response and disallow everything in `robots.txt`              |
+| Vercel login | Deployment Protection is off for previews so the staging domain opens without a Vercel account |
+
+Production protections that do **not** apply on staging: the Cloudflare proxy rules
+(WAF form challenge, sign-in burst rate limit, origin proof), the pre-launch gate, the
+daily and backup crons (Vercel runs crons on production only). The application's own
+protections (Turnstile, per-email and per-IP limits, authorization) behave as in
+production.
+
+A preview uses its deployment address for authentication unless `BETTER_AUTH_URL` is set
+(`src/lib/auth/base-url.ts`); staging sets it so sign-in and Turnstile accept the staging
+hostname.
+
+## Who can sign in
+
+Sign-in codes reach only the addresses in the Preview `EMAIL_ALLOWLIST`. Before someone
+tests, add their address:
+
+```sh
+vercel env rm EMAIL_ALLOWLIST preview --yes
+printf '%s' "a@x.com,b@y.com,…" | vercel env add EMAIL_ALLOWLIST preview --sensitive
+```
+
+then redeploy staging (below). Demo accounts use `example.test` addresses: their queued
+notices are closed as suppressed, so they never bounce against the `events.mr` sender.
+
+## Demo data
+
+`pnpm db:seed-showcase` fills staging with fictional, realistic content in French and
+Arabic: 9 organizations (7 approved with logos, 2 pending), 33 hand-written events and 48
+generated ones across 14 cities, 320 demo participants, about 2,900 registrations made
+through the real registration service, check-ins on past days, active and requested QR
+options, a scan-agent grant and sponsor messages. Covers are public-domain photos
+(`scripts/assets/showcase/CREDITS.md`) uploaded to `preview/event_cover/showcase-*`.
+
+The command needs the four tester accounts (admin, organizer, scan agent, participant),
+given on the command line and never committed:
+
+```sh
+APP_ENV=preview DATABASE_URL=… DATABASE_URL_UNPOOLED=… NEXT_PUBLIC_APP_URL=https://staging.events.mr \
+SHOWCASE_EMAILS=admin@x,organizer@x,agent@x,participant@x pnpm db:seed-showcase
+```
+
+It refuses any `APP_ENV` other than `preview`. Re-running keeps existing rows.
+
+Dates are relative to the seed run (a festival is live today, others are next week or
+last month). Before a new test round, reset and reseed so the dates are fresh:
+
+```sh
+neonctl branches reset staging --parent --project-id sweet-pond-21815206
+# reset restores the parent's role password: reset it again and update the Preview URLs
+pnpm db:migrate && pnpm db:seed && pnpm db:seed-showcase   # with the staging variables
+```
+
+## Deploy
+
+Staging is redeployed by hand from a clean, up-to-date checkout of `main`
+(`vercel.json` builds `main` only; the build migrates and seeds the staging database):
+
+```sh
+git switch main && git pull
+vercel deploy                     # a preview deployment; prints its URL
+vercel alias set <deployment-url> staging.events.mr
+```
+
+`staging.events.mr` is not a project domain, so production deployments never touch it.

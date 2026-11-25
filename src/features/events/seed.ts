@@ -82,10 +82,13 @@ async function seedOrganizers(tx: Transaction) {
   return result;
 }
 
-/** Fail closed: the demo catalogue must never run on production, test or an unset environment. */
+/**
+ * Fail closed: the synthetic catalogue runs on development only. Staging (preview) gets
+ * the showcase seed instead (`pnpm db:seed-showcase`); production and test never get either.
+ */
 export async function seedCatalogue(db: Database, now = new Date()) {
   const appEnv = process.env.APP_ENV;
-  if (appEnv !== "development" && appEnv !== "preview") return;
+  if (appEnv !== "development") return;
   // Covers uploaded once per environment folder by `pnpm cloudinary:setup`.
   const coverFolder = mediaFolder(appEnv, "event_cover");
   await db.transaction(async (tx) => {

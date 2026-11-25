@@ -9,7 +9,7 @@ import { validateEvent } from "@/features/events/lib/validate-event";
 const database = createTestDatabase(inject("databaseName"));
 beforeEach(() => database.reset());
 afterAll(() => database.close());
-for (const environment of ["development", "preview"])
+for (const environment of ["development"])
   test(`${environment}: complete varied catalogue is idempotent and preserves edits`, async () => {
     vi.stubEnv("APP_ENV", environment);
     await seed(database.db);
@@ -52,7 +52,7 @@ for (const environment of ["development", "preview"])
       if (days.length > 1) multiDay = true;
     }
     expect(multiDay).toBe(true);
-    const folder = environment === "preview" ? "preview" : "dev";
+    const folder = "dev";
     for (const event of list)
       expect(event.coverPublicId).toMatch(new RegExp(`^${folder}/event_cover/seed-cover-[1-6]$`));
     expect(new Set(list.map((e) => e.coverPublicId)).size).toBe(6);
@@ -93,7 +93,8 @@ for (const environment of ["development", "preview"])
       )[0]?.venue,
     ).toBe("Edited fixture");
   });
-for (const environment of ["production", "test", "", "unknown"])
+// Staging (preview) gets the showcase seed instead of the synthetic catalogue.
+for (const environment of ["preview", "production", "test", "", "unknown"])
   test(`${environment || "unset"}: never inserts synthetic accounts/organizers/events`, async () => {
     vi.stubEnv("APP_ENV", environment);
     await seed(database.db);
