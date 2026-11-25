@@ -114,6 +114,7 @@
 }
 
 .rc-organizer-name {
+  unicode-bidi: plaintext;
   font-size: 2.9em;
   font-weight: 700;
   line-height: 1.15;
@@ -256,6 +257,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* A venue typed in another script is cut from its own end, aligned with the tile. */
+.rc-tile-value-auto {
+  unicode-bidi: plaintext;
+  text-align: match-parent;
 }
 
 /* Perforation at 96 mm: 2.2 mm dashes, 1.8 mm gaps, ink at 35 %, between the notches. */
@@ -473,13 +480,23 @@
 }
 
 .rc-person-line {
+  display: flex;
   font-size: 2.7em;
   font-weight: 600;
   color: var(--muted-foreground);
   line-height: 1.15;
-  white-space: nowrap;
+  white-space: pre;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The organizer name is cut from its own end, whatever its script (a Latin name inside
+   an Arabic line would otherwise lose its first letters). */
+.rc-person-organizer {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
 }
 
 .rc-reference {

@@ -79,7 +79,9 @@ export async function OrganizerProfile({
       {organizer.description || website || organizer.contactEmail || organizer.contactPhone ? (
         <Card span="full" className="gap-3">
           {organizer.description ? (
-            <p className="whitespace-pre-line">{organizer.description}</p>
+            <p className="whitespace-pre-line" dir="auto">
+              {organizer.description}
+            </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
             {website ? (

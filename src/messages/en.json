@@ -1790,6 +1790,7 @@
     "participant": "Participant",
     "personLine": "1 person",
     "personLineWith": "1 person · {organizer}",
+    "personLineWithName": "1 person · <name>{organizer}</name>",
     "referencePrefix": "No.",
     "personal": "Personal · show it at the entrance",
     "qrLabel": "Registration card QR code",

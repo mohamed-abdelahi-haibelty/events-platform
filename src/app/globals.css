@@ -236,6 +236,13 @@
   body {
     @apply text-body;
   }
+  /* Typed text takes the direction of its own content (a French description typed in
+     the Arabic interface keeps its punctuation in place); fields with a fixed `dir`
+     (email, phone, codes) keep it. */
+  input:not([dir]),
+  textarea:not([dir]) {
+    unicode-bidi: plaintext;
+  }
   /* An element that switches language re-resolves the family and body line height. */
   [lang] {
     font-family: var(--font-sans);

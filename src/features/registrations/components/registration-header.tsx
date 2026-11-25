@@ -50,7 +50,11 @@ export async function RegistrationHeader({
           />
         ) : null}
         <p className="flex min-w-0 flex-col gap-0.5 px-1">
-          <span lang={titleLocale} className="font-display text-lg font-extrabold break-words">
+          <span
+            lang={titleLocale}
+            dir="auto"
+            className="font-display text-lg font-extrabold break-words"
+          >
             {title}
           </span>
           <span className="text-small text-muted-foreground">{when}</span>
