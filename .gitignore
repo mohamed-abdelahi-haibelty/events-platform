@@ -15,9 +15,12 @@
 /playwright-report/
 /test-results/
 /.verify/
+/.lighthouseci/
+/lighthouse-reports/
 
 # next.js
 /.next/
+/.next-preview/
 /out/
 
 # production

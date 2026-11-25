@@ -7,12 +7,13 @@ See the root [README](../README.md#getting-started). In short: Node.js 24, pnpm 
 
 ## Everyday commands
 
-| Command       | When                                                                 |
-| ------------- | -------------------------------------------------------------------- |
-| `pnpm dev`    | While developing                                                     |
-| `pnpm check`  | Before every push: types, lint/format, i18n, tests, dependency audit |
-| `pnpm build`  | Before opening a pull request that touches build or config           |
-| `pnpm format` | To fix formatting across the project                                 |
+| Command             | When                                                                  |
+| ------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`          | While developing                                                      |
+| `pnpm test:related` | At checkpoints: the unit and integration tests affected by the change |
+| `pnpm check`        | Before every push: types, lint/format, i18n, tests, dependency audit  |
+| `pnpm build`        | Before opening a pull request that touches build or config            |
+| `pnpm format`       | To fix formatting across the project                                  |
 
 The pre-commit hook lints and formats staged files automatically. Formatting covers only
 files known to git (tracked, or new and not ignored).
@@ -187,12 +188,14 @@ There is no GitHub Actions CI (see [decisions](decisions.md)). Every check runs 
 developer's machine through `scripts/verify.ts`, which runs independent checks in
 parallel, prints only the output of failing steps and keeps full logs in `.verify/`:
 
-| Command                    | What runs                                                                                                                     | Typical time |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `pnpm check`               | Types, lint/format, translations, unit coverage, integration, high/critical audit, in parallel                                | ~1 min       |
-| `pnpm verify`              | `pnpm check`, then the production build, the full mobile Chromium and WebKit browser suite, then the monitoring privacy suite | ~8 min       |
-| `pnpm verify --lighthouse` | Also the Lighthouse budgets against the local build (public-page work)                                                        | +4 min       |
-| `pnpm smoke:production`    | After a merge: waits for the deployment, runs the production smoke suite, rolls back on failure                               | ~2 min       |
+| Command                    | What runs                                                                                                                     | Typical time (8 GB laptop) |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `pnpm test:related`        | Unit and integration tests that import a file changed since `main`, without coverage (development checkpoints only)           | seconds to ~2 min          |
+| `pnpm check`               | Types, lint/format, translations, unit coverage, integration, high/critical audit, in parallel                                | ~3 min                     |
+| `pnpm verify`              | `pnpm check`, then the production build, the full mobile Chromium and WebKit browser suite, then the monitoring privacy suite | ~17–20 min                 |
+| `pnpm verify --lighthouse` | Also the Lighthouse budgets against the local build (public-page work)                                                        | +4–14 min                  |
+| `pnpm verify --resume`     | After fixing a failure: reruns only what failed, never ran, or depends on a changed file (see below)                          | from seconds               |
+| `pnpm smoke:production`    | After a merge: waits for the deployment, runs the production smoke suite, rolls back on failure                               | ~2 min                     |
 
 Requirements: Node 24, the Docker test Postgres running (`TEST_DATABASE_URL`) and the
 Playwright browsers installed (`pnpm exec playwright install chromium webkit`). WebKit
@@ -205,6 +208,61 @@ to a warm public route. Coverage and thresholds stay the same in this mode.
 While fixing a browser failure, rerun the affected spec or use
 `E2E_WORKERS=2 pnpm exec playwright test --last-failed`. Run `pnpm verify` on the final tree and
 paste its summary line (`.verify/summary.txt`) into the pull request.
+
+#### Related tests
+
+`pnpm test:related` compares the working tree (committed, staged, unstaged, untracked
+and deleted files) with `main` and passes the changed files to `vitest related`, which
+runs every unit and integration test that imports one of them, directly or through
+other modules. Integration tests import the code they test, so they are selected the
+same way. What the import graph cannot see runs everything: manifests and the lockfile,
+`tsconfig.json`, `vitest.config.mts`, the test setup files, migrations, and deleted or
+moved files. A documentation-only change runs nothing. It runs without coverage
+(coverage is measured on the complete unit suite by `pnpm check`), and it does not see
+`.env.local`. Integration tests need the Docker test Postgres. Use it with `pnpm
+typecheck` and `pnpm lint` (both cached by their tools) at checkpoints; it replaces
+neither `pnpm check` nor `pnpm verify`.
+
+#### Reusing passed checks
+
+Every gate run records the checks that passed in `.verify/results.json`, under a hash
+of their inputs (`scripts/gate/inputs.ts`): the content and path of each repository file
+the check depends on, the lockfile and manifests, the gate's own code, the Node version
+and OS, local `.env*` files, the environment variables the repository names, the exact
+command, and, for checks that use them, the test database server version and the
+installed browser binaries. A plain `pnpm check` or `pnpm verify` reuses nothing and
+runs every check, as before.
+
+`pnpm verify --resume` (or `pnpm check --resume`) skips a check only when a pass with
+exactly the current key is recorded, and runs everything else. Its `PASSED` therefore
+means every check passed for the complete current source state, some of them in an
+earlier run. Rules:
+
+- Failures are never reused; a failed check, a check that never ran and a check whose
+  inputs changed run again.
+- Inputs are deliberately wide: types, translations and unit/integration tests depend on
+  every file except documentation (browser-only test files excepted for unit and
+  integration); lint/format depends on every file; the build depends on everything
+  except tests, test tooling and documentation.
+- The browser suite is reused per spec file. A spec file's key covers the build inputs,
+  the spec itself, every shared file in `tests/e2e/` (helpers, fixtures), the database
+  seeding helpers in `tests/helpers/` and `playwright.config.ts`. Other spec files are
+  not inputs: journeys share only the seeded database, which each run re-creates, and
+  already run in no fixed order. A fix to one spec reruns that spec; a change to
+  application code reruns them all.
+- The build is reused only when it passed with these inputs and, if a later check needs
+  its output, `.next/gate-build.json` and `public/sw.js` show that `.next` still holds
+  exactly that build; otherwise it rebuilds.
+- A run that is interrupted, or during which any repository file changes (even if
+  restored), keeps nothing that finished afterwards and cannot pass.
+- A check that passes with inputs that failed before is marked "possibly flaky" in the
+  summary; report it. The failing log is kept as `.verify/<check>.failed.log`.
+- The dependency audit is reused until midnight UTC.
+
+The summary (`.verify/summary.txt`) gives the verdict, duration, checks run and reused,
+tests run and the revision, then one line per check with its status, time, test count
+and notes. `.verify/history.jsonl` keeps one line per run. Use `pnpm verify` (without
+`--resume`) when in doubt.
 
 Browser journeys run in parallel against one shared test database, so a journey that
 changes shared fixture rows must not change what other journeys read (use its own rows
@@ -280,8 +338,9 @@ The tests verify privacy and deferred loading without needing a service account.
 The home page reads cached events at request time, so the server uses
 `TEST_DATABASE_URL`; migrate and seed it first (running `pnpm test:e2e` does both, as
 `pnpm verify` does in the preceding phase).
-This command rebuilds `.next`; stop any running Next.js server first. For a normal
-local build afterward, use `pnpm build`. Development and test telemetry remain off
+It builds into `.next-preview` (`NEXT_DIST_DIR`), so the test build in `.next` and both
+build caches survive; it still rewrites `public/sw.js`, which the gate detects before
+reusing the test build. Development and test telemetry remain off
 even when local service keys are present. Provider configuration and live delivery
 verification are described in [observability](observability.md).
 

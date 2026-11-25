@@ -39,6 +39,8 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       APP_ENV: "preview",
+      // Its own build folder: the test build in .next (and its build cache) stays intact.
+      NEXT_DIST_DIR: ".next-preview",
       // The home page reads its events (cached) at request time: point it at the
       // disposable test database, which the browser suite migrates and seeds first.
       DATABASE_URL: getTestDatabaseUrl(),

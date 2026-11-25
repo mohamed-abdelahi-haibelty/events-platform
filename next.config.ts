@@ -26,6 +26,9 @@ function serviceWorkerCsp(): string {
 }
 
 const nextConfig: NextConfig = {
+  // The local monitoring suite builds a preview-configured app into its own folder, so it
+  // never replaces the test build (and its build cache) that the browser suite uses.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
