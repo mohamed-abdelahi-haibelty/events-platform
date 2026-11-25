@@ -1,43 +1,89 @@
 # Showcase cover credits
 
-Staging demo covers. Every image is public domain (CC0 or Public Domain Mark), found
-through Openverse; no attribution is required. Sources are listed for traceability.
+Staging demo covers, one per event, never reused. Every image is public domain (CC0)
+from StockSnap, found through Openverse; no attribution is required. Sources are listed
+for traceability. Covers are cropped to 960 × 640.
 
-| File                      | License | Source    | Page                                                                                       |
-| ------------------------- | ------- | --------- | ------------------------------------------------------------------------------------------ |
-| `concert-sahel.jpg`       | CC0     | stocksnap | <https://stocksnap.io/photo/concert-show-5FGWJW4Z5D>                                       |
-| `concert-electro.jpg`     | CC0     | stocksnap | <https://stocksnap.io/photo/people-party-AWAFB2ZLMS>                                       |
-| `concert-solidaire.jpg`   | CC0     | stocksnap | <https://stocksnap.io/photo/concert-show-4SRA1ZTKGU>                                       |
-| `desert-chinguetti.jpg`   | CC0     | rawpixel  | <https://www.rawpixel.com/image/3283036/free-photo-image-desert-public-domain-egypt>       |
-| `desert-trek.jpg`         | CC0     | rawpixel  | <https://www.rawpixel.com/image/5961800/free-public-domain-cc0-photo>                      |
-| `marathon-nouakchott.jpg` | CC0     | rawpixel  | <https://www.rawpixel.com/image/6111914/photo-image-public-domain-green-people>            |
-| `marathon-nouadhibou.jpg` | CC0     | stocksnap | <https://stocksnap.io/photo/9F84030A1E>                                                    |
-| `run-solidaire.jpg`       | CC0     | stocksnap | <https://stocksnap.io/photo/02A196D1B8>                                                    |
-| `health-days.jpg`         | CC0     | stocksnap | <https://stocksnap.io/photo/health-care-NC4RRN3TOV>                                        |
-| `health-screening.jpg`    | CC0     | stocksnap | <https://stocksnap.io/photo/health-care-0DCSAGJ9CM>                                        |
-| `farm-salon.jpg`          | CC0     | stocksnap | <https://stocksnap.io/photo/farming-fields-VRZVVGVJN4>                                     |
-| `farm-rice.jpg`           | CC0     | stocksnap | <https://stocksnap.io/photo/farming-fields-OGUY6JXNBC>                                     |
-| `farm-innovation.jpg`     | CC0     | rawpixel  | <https://www.rawpixel.com/image/422072/free-photo-image-agriculture-farmer-field>          |
-| `harbor-festival.jpg`     | CC0     | stocksnap | <https://stocksnap.io/photo/boats-harbor-02VQUF48K8>                                       |
-| `harbor-blue.jpg`         | CC0     | stocksnap | <https://stocksnap.io/photo/boat-sky-RABQWO3EDD>                                           |
-| `graduation.jpg`          | CC0     | rawpixel  | <https://www.rawpixel.com/image/5921966/photo-image-public-domain-blue-celebration>        |
-| `study-abroad.jpg`        | CC0     | rawpixel  | <https://www.rawpixel.com/image/3285580/free-photo-image-graduation-crowd-people-audience> |
-| `food-festival.jpg`       | CC0     | rawpixel  | <https://www.rawpixel.com/image/6038723/photo-image-public-domain-food-free>               |
-| `food-grill.jpg`          | CC0     | stocksnap | <https://stocksnap.io/photo/fried-chicken-N18XO4WUZZ>                                      |
-| `cinema-club.jpg`         | CC0     | rawpixel  | <https://www.rawpixel.com/image/5927096/photo-image-public-domain-room-free>               |
-| `cinema-festival.jpg`     | CC0     | rawpixel  | <https://www.rawpixel.com/image/5905433/photo-image-background-public-domain-vintage>      |
-| `cinema-night.jpg`        | CC0     | rawpixel  | <https://www.rawpixel.com/image/3284847/free-photo-image-cinema-movie-theatre>             |
-| `solar-forum.jpg`         | CC0     | stocksnap | <https://stocksnap.io/photo/solar-panels-VZK8YEAJDO>                                       |
-| `solar-field.jpg`         | CC0     | stocksnap | <https://stocksnap.io/photo/solar-panels-WVYUXNQBP8>                                       |
-| `drums-festival.jpg`      | CC0     | rawpixel  | <https://www.rawpixel.com/image/9657991/image-art-person-public-domain>                    |
-| `drums-heritage.jpg`      | CC0     | rawpixel  | <https://www.rawpixel.com/image/9656765/image-face-art-people>                             |
-| `drums-workshop.jpg`      | CC0     | rawpixel  | <https://www.rawpixel.com/image/5903594/photo-image-white-background-public-domain-hand>   |
-| `conference-ai.jpg`       | CC0     | stocksnap | <https://stocksnap.io/photo/business-conference-1CA9B8B930>                                |
-| `hackathon.jpg`           | CC0     | stocksnap | <https://stocksnap.io/photo/conferenceroom-meeting-GVUWVKUHZE>                             |
-| `women-tech.jpg`          | CC0     | stocksnap | <https://stocksnap.io/photo/woman-developers-FVWLQXWZ1P>                                   |
-| `web-workshop.jpg`        | CC0     | rawpixel  | <https://www.rawpixel.com/image/5916945/image-background-public-domain-minimal>            |
-| `job-fair.jpg`            | CC0     | rawpixel  | <https://www.rawpixel.com/image/11072914/photo-image-face-hand-people>                     |
-| `book-fair.jpg`           | CC0     | stocksnap | <https://stocksnap.io/photo/books-library-GTWPBBTRRN>                                      |
-| `reading-club.jpg`        | CC0     | stocksnap | <https://stocksnap.io/photo/books-reading-CN63QSUO8C>                                      |
-| `football-tournament.jpg` | CC0     | rawpixel  | <https://www.rawpixel.com/image/5907769/photo-image-light-public-domain-blue>              |
-| `football-kids.jpg`       | CC0     | rawpixel  | <https://www.rawpixel.com/image/5947141/free-public-domain-cc0-photo>                      |
+| File                      | License | Page                                                          |
+| ------------------------- | ------- | ------------------------------------------------------------- |
+| `concert-crowd.jpg`       | CC0     | <https://stocksnap.io/photo/people-crowd-HDS6BBHIRZ>          |
+| `drums-live.jpg`          | CC0     | <https://stocksnap.io/photo/people-man-X3Z67W9XV4>            |
+| `cinema-neon.jpg`         | CC0     | <https://stocksnap.io/photo/neon-lights-Q5FBXIHYEH>           |
+| `lanterns-expo.jpg`       | CC0     | <https://stocksnap.io/photo/chinese-lanterns-QFKDVOYYBO>      |
+| `open-air-cinema.jpg`     | CC0     | <https://stocksnap.io/photo/milky-way-GU161BVOUD>             |
+| `hackathon-neon.jpg`      | CC0     | <https://stocksnap.io/photo/abstract-wave-IYCGUILNRQ>         |
+| `women-coding.jpg`        | CC0     | <https://stocksnap.io/photo/abstract-flowing-TRQLTMBFZY>      |
+| `marathon-run.jpg`        | CC0     | <https://stocksnap.io/photo/running-sprint-9F84030A1E>        |
+| `color-run.jpg`           | CC0     | <https://stocksnap.io/photo/colorrun-rainbowrun-02A196D1B8>   |
+| `run-coast.jpg`           | CC0     | <https://stocksnap.io/photo/people-men-X1T5YTO2MB>            |
+| `electro-night.jpg`       | CC0     | <https://stocksnap.io/photo/concert-show-4SRA1ZTKGU>          |
+| `stars-camp.jpg`          | CC0     | <https://stocksnap.io/photo/people-men-LIAQ9N16WK>            |
+| `gaming-lan.jpg`          | CC0     | <https://stocksnap.io/photo/video-games-YU7ENGR6EK>           |
+| `vr-expo.jpg`             | CC0     | <https://stocksnap.io/photo/virtual-reality-PFHFKXTMYD>       |
+| `quiz-live.jpg`           | CC0     | <https://stocksnap.io/photo/abstract-flowing-TBGPJHSOQC>      |
+| `game-dev.jpg`            | CC0     | <https://stocksnap.io/photo/video-game-6MQCVSOWVZ>            |
+| `comedy-festival.jpg`     | CC0     | <https://stocksnap.io/photo/people-man-SYFRQ71FS5>            |
+| `comedy-openmic.jpg`      | CC0     | <https://stocksnap.io/photo/microphone-music-8KQC04JDT0>      |
+| `streetfood-festival.jpg` | CC0     | <https://stocksnap.io/photo/carnival-carousel-N0KS0SFLO2>     |
+| `burger-battle.jpg`       | CC0     | <https://stocksnap.io/photo/burger-food-G18SFOEWW4>           |
+| `night-market.jpg`        | CC0     | <https://stocksnap.io/photo/chinese-lanterns-1VZO8DDCHZ>      |
+| `kitesurf.jpg`            | CC0     | <https://stocksnap.io/photo/vacation-summer-ILFQRPDLB3>       |
+| `beach-sunset-dj.jpg`     | CC0     | <https://stocksnap.io/photo/people-man-NWRLUAXJX5>            |
+| `gala-party.jpg`          | CC0     | <https://stocksnap.io/photo/women-nightlife-5GP0QNUTQ6>       |
+| `basketball.jpg`          | CC0     | <https://stocksnap.io/photo/basketball-sport-29I66QEHME>      |
+| `karaoke-night.jpg`       | CC0     | <https://stocksnap.io/photo/spotlight-music-9YNG14PQJO>       |
+| `comic-con.jpg`           | CC0     | <https://stocksnap.io/photo/graffiti-mural-4D15112ED8>        |
+| `poetry-night.jpg`        | CC0     | <https://stocksnap.io/photo/fire-lantern-DACCD9418A>          |
+| `fireworks-show.jpg`      | CC0     | <https://stocksnap.io/photo/fireworks-lights-FJKMZCB8FG>      |
+| `street-football.jpg`     | CC0     | <https://stocksnap.io/photo/stadium-gymnasium-EI2ICJ8X5C>     |
+| `funfair.jpg`             | CC0     | <https://stocksnap.io/photo/fun-carnival-96J2EPZ99Q>          |
+| `hiphop-concert.jpg`      | CC0     | <https://stocksnap.io/photo/concert-festival-4CNNMKE9IQ>      |
+| `dune-buggy.jpg`          | CC0     | <https://stocksnap.io/photo/nature-landscape-6B157QDA6Q>      |
+| `rock-night.jpg`          | CC0     | <https://stocksnap.io/photo/people-men-H80Z9EVEGA>            |
+| `jazz-rooftop.jpg`        | CC0     | <https://stocksnap.io/photo/cityscape-skyline-KDOIQSH4ZW>     |
+| `violin-candles.jpg`      | CC0     | <https://stocksnap.io/photo/music-concert-D14AE6DFF7>         |
+| `neon-party.jpg`          | CC0     | <https://stocksnap.io/photo/women-nightlife-CW5XYORZIJ>       |
+| `laser-show.jpg`          | CC0     | <https://stocksnap.io/photo/concert-show-FZE048NY32>          |
+| `live-band.jpg`           | CC0     | <https://stocksnap.io/photo/band-musicians-F5CE4RRRRY>        |
+| `singer-acoustic.jpg`     | CC0     | <https://stocksnap.io/photo/people-singing-IUNZNHX6HJ>        |
+| `festival-summer.jpg`     | CC0     | <https://stocksnap.io/photo/bluesfest-festival-6ZMXTUJ92C>    |
+| `dj-battle.jpg`           | CC0     | <https://stocksnap.io/photo/dj-music-9N8X0HTA44>              |
+| `dance-battle.jpg`        | CC0     | <https://stocksnap.io/photo/people-man-PEY4YEIT4Z>            |
+| `fireworks-night.jpg`     | CC0     | <https://stocksnap.io/photo/fireworks-lights-11JGOISGC7>      |
+| `lantern-festival.jpg`    | CC0     | <https://stocksnap.io/photo/lanterns-art-HPVLLOL6OF>          |
+| `holi-colors.jpg`         | CC0     | <https://stocksnap.io/photo/abstract-painting-93DQTL6EOL>     |
+| `carnival-parade.jpg`     | CC0     | <https://stocksnap.io/photo/balloons-party-DNWA3H3LCU>        |
+| `ferris-wheel.jpg`        | CC0     | <https://stocksnap.io/photo/fair-amusement-LKJINN2P3C>        |
+| `roller-coaster.jpg`      | CC0     | <https://stocksnap.io/photo/park-roller-VBAMVNWQRS>           |
+| `esports-cup.jpg`         | CC0     | <https://stocksnap.io/photo/controller-videogames-OZ4IBMDS8E> |
+| `retro-gaming.jpg`        | CC0     | <https://stocksnap.io/photo/video-game-UXVE8KR1TN>            |
+| `vr-arena.jpg`            | CC0     | <https://stocksnap.io/photo/people-man-NO9CN3QYR3>            |
+| `cinema-premiere.jpg`     | CC0     | <https://stocksnap.io/photo/shibuyacrossing-tokyo-1ZJSU7ORAZ> |
+| `cinema-marathon.jpg`     | CC0     | <https://stocksnap.io/photo/abstract-light-6SUBRNX7BI>        |
+| `theater-show.jpg`        | CC0     | <https://stocksnap.io/photo/sound-mixer-GEACNW7J1L>           |
+| `improv-night.jpg`        | CC0     | <https://stocksnap.io/photo/microphone-music-T97ISBWDU0>      |
+| `magic-show.jpg`          | CC0     | <https://stocksnap.io/photo/colorful-abstract-IX4IEUYYTF>     |
+| `circus-show.jpg`         | CC0     | <https://stocksnap.io/photo/amusement-park-OT2H160UOU>        |
+| `fashion-show.jpg`        | CC0     | <https://stocksnap.io/photo/people-woman-FCX1H7XXFG>          |
+| `art-expo.jpg`            | CC0     | <https://stocksnap.io/photo/abstract-art-YAV56YGKM3>          |
+| `street-art.jpg`          | CC0     | <https://stocksnap.io/photo/colorful-graffiti-T5MG4FBH2Y>     |
+| `paint-party.jpg`         | CC0     | <https://stocksnap.io/photo/paint-color-TTEHLKLNAP>           |
+| `pizza-night.jpg`         | CC0     | <https://stocksnap.io/photo/rustic-pizza-F7EPDH2L1A>          |
+| `dessert-festival.jpg`    | CC0     | <https://stocksnap.io/photo/cookies-dessert-SOYZBHL7J3>       |
+| `coffee-festival.jpg`     | CC0     | <https://stocksnap.io/photo/coffee-latte-RP0EJV51J6>          |
+| `beach-games.jpg`         | CC0     | <https://stocksnap.io/photo/pool-swimming-92FD3561EC>         |
+| `surf-school.jpg`         | CC0     | <https://stocksnap.io/photo/surfing-surfer-C7349D2E65>        |
+| `pool-party.jpg`          | CC0     | <https://stocksnap.io/photo/swim-pool-2LNUFWCVNZ>             |
+| `football-night.jpg`      | CC0     | <https://stocksnap.io/photo/soccer-stadium-UBTHHULIFA>        |
+| `boxing-gala.jpg`         | CC0     | <https://stocksnap.io/photo/boxing-asia-48EKYDFECS>           |
+| `skate-contest.jpg`       | CC0     | <https://stocksnap.io/photo/skateboarder-sunset-BZJWBPQZOS>   |
+| `bmx-show.jpg`            | CC0     | <https://stocksnap.io/photo/skateboard-street-Q5NOVXCE9R>     |
+| `car-show.jpg`            | CC0     | <https://stocksnap.io/photo/sport-car-CPV24PYSKT>             |
+| `hot-air-balloon.jpg`     | CC0     | <https://stocksnap.io/photo/hotair-adventure-TBNDUDMYR3>      |
+| `camp-night.jpg`          | CC0     | <https://stocksnap.io/photo/fire-flame-1UUSUC3BWM>            |
+| `yoga-sunrise.jpg`        | CC0     | <https://stocksnap.io/photo/yoga-fitness-J1T8WY80SV>          |
+| `night-run.jpg`           | CC0     | <https://stocksnap.io/photo/road-street-WYR8HIVM8J>           |
+| `drum-circle.jpg`         | CC0     | <https://stocksnap.io/photo/microphone-drums-N06ELOLAT9>      |
+| `balloon-party.jpg`       | CC0     | <https://stocksnap.io/photo/balloon-colorful-LKSL191V5M>      |
+| `confetti-countdown.jpg`  | CC0     | <https://stocksnap.io/photo/concert-singer-F66MXRQS1K>        |
+| `chess-blitz.jpg`         | CC0     | <https://stocksnap.io/photo/piece-chess-5IKT082305>           |
