@@ -69,6 +69,9 @@ review and by tests.
   `text-start`, `text-end`. Never `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`,
   `text-left`, `text-right`, `border-l/r`, `rounded-l/r` **(lint)**.
 - Directional icons flip in right-to-left layouts with `rtl:-scale-x-100`.
+- User-written text keeps its own direction: `lang` + `dir={getDirection(locale)}` when
+  its language is known, `dir="auto"` (or `<bdi>` inside a sentence) otherwise. Fields
+  follow their content automatically. See [design system](design-system.md#right-to-left).
 - Mobile first: style for a 360 px screen, then add breakpoints.
 - Touch targets are at least 44 × 44 px; focus states are always visible.
 - Respect `prefers-reduced-motion` for every animation.

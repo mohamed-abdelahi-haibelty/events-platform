@@ -1273,3 +1273,13 @@ budgets and Turnstile. Free Bot Fight Mode stays off so endpoint-specific rules 
 protect forms without challenging scanner sync.
 [Cloudflare rate-limit fields](https://developers.cloudflare.com/waf/rate-limiting-rules/) ·
 [Cloudflare Bot Fight Mode limitations](https://developers.cloudflare.com/bots/get-started/bot-fight-mode/)
+
+## 2026-11-25: Text in another script keeps its own direction in Arabic
+
+A right-to-left review of every screen at 360 px found the layout mirrored correctly,
+but Latin text inside the Arabic interface was misplaced: a French description showed
+its full stop at the start, and the card cut "Forum des études" to "…rum des études".
+Fields now use `unicode-bidi: plaintext` through one rule in `globals.css` instead of
+`dir="auto"` on the protected shadcn `Input` and `Textarea` (both engines verified);
+displayed text uses `dir`/`<bdi>`. Consequence: a Latin value typed in an Arabic form
+aligns left, as browsers do for `dir="auto"`.
