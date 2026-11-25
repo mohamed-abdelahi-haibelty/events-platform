@@ -49,8 +49,12 @@ notices are closed as suppressed, so they never bounce against the `events.mr` s
 Arabic: 9 organizations (7 approved with logos, 2 pending), 33 hand-written events and 48
 generated ones across 14 cities, 320 demo participants, about 2,900 registrations made
 through the real registration service, check-ins on past days, active and requested QR
-options, a scan-agent grant and sponsor messages. Covers are public-domain photos
-(`scripts/assets/showcase/CREDITS.md`) uploaded to `preview/event_cover/showcase-*`.
+options, a scan-agent grant and sponsor messages. The catalogue leans on lively events
+(concerts, DJ nights, comedy, food festivals, games, sport, fireworks) so the interface
+is judged with colourful content. Every event has its own cover, never reused: 81
+public-domain photos (`scripts/assets/showcase/CREDITS.md`) uploaded once to
+`preview/event_cover/showcase-*`. An asset that already exists is not re-uploaded, so a
+changed image needs a new file name.
 
 The command needs the four tester accounts (admin, organizer, scan agent, participant),
 given on the command line and never committed:

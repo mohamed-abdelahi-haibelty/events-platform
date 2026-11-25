@@ -36,7 +36,6 @@ export type TesterEmails = { admin: string; organizer: string; agent: string; pa
 
 const ASSETS = "scripts/assets/showcase";
 const DEMO_USERS = 320;
-const FILLER_EVENTS = 48;
 const CONSENT = registerSchema.shape.consent.parse({
   policyVersion: PRIVACY_POLICY_VERSION,
   fields: buildConsentFieldList([]),
@@ -299,13 +298,11 @@ async function insertEvent(
 function fillerEvents(): ShowcaseEvent[] {
   const cityKeys = Object.keys(CITY_NAMES);
   const orgs = SHOWCASE_ORGANIZERS.filter((o) => o.status === "approved" && o.owner === "demo");
-  return Array.from({ length: FILLER_EVENTS }, (_, i): ShowcaseEvent => {
-    const t = FILLER_TEMPLATES[i % FILLER_TEMPLATES.length] ?? FILLER_TEMPLATES[0];
-    if (!t) throw new Error("No filler template");
+  return FILLER_TEMPLATES.map((t, i): ShowcaseEvent => {
     const city = cityKeys[(i * 5) % cityKeys.length] ?? "nouakchott";
     const names = CITY_NAMES[city] ?? { fr: city, ar: city };
     const text = (locale: "fr" | "ar"): ShowcaseText => ({
-      title: locale === "fr" ? `${t.fr} à ${names.fr}` : `${t.ar} في ${names.ar}`,
+      title: locale === "fr" ? t.fr : t.ar,
       summary: locale === "fr" ? t.frSummary : t.arSummary,
       description:
         locale === "fr"
@@ -325,8 +322,8 @@ function fillerEvents(): ShowcaseEvent[] {
       startHour: 10 + (i % 8),
       endHour: 20,
       days: 1,
-      venue: `Centre culturel de ${names.fr}`,
-      address: `Centre-ville, ${names.fr}`,
+      venue: t.venue,
+      address: `${t.venue}, ${names.fr}`,
       entry: "free",
       capacity: 40 + (i % 3) * 30,
       showCount: i % 2 === 0,
