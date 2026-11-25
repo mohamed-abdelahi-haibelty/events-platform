@@ -86,7 +86,19 @@ test("Cloudflare serves the sign-in code form and lets its Turnstile widget load
   expect(response?.status()).toBe(200);
   expect(await response?.headerValue("cf-ray")).toBeTruthy();
   await expect(page.locator('input[type="email"]')).toBeVisible();
-  await expect(page.locator('iframe[src^="https://challenges.cloudflare.com/"]')).toBeAttached({
+  // Turnstile mounts its iframe in a closed shadow root, so check the frame list.
+  await expect(page.locator('input[name="cf-turnstile-response"]')).toBeAttached({
     timeout: 20_000,
   });
+  await expect
+    .poll(
+      () =>
+        page
+          .frames()
+          .some((frame) =>
+            frame.url().startsWith("https://challenges.cloudflare.com/cdn-cgi/challenge-platform/"),
+          ),
+      { timeout: 20_000 },
+    )
+    .toBe(true);
 });
