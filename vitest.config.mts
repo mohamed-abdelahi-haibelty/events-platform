@@ -21,7 +21,7 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/**/*.test.{ts,tsx}", "tests/helpers/**/*.test.ts"],
+          include: ["src/**/*.test.{ts,tsx}", "tests/helpers/**/*.test.ts", "scripts/**/*.test.ts"],
           setupFiles: ["./tests/setup-unit.ts"],
           // next-intl imports `next/server` without an extension, which only a bundler
           // resolves (Next.js has no exports map); let Vite process it.
