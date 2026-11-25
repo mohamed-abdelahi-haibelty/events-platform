@@ -94,6 +94,16 @@ function rules(secret: string) {
         action_parameters: { cache: false },
       },
     ],
+    http_config_settings: [
+      {
+        ref: "events_no_rum",
+        description: "Keep Cloudflare RUM beacon injection out of Events.mr",
+        // Free zones can inject the RUM lite beacon without a Web Analytics site.
+        expression: webHosts,
+        action: "set_config",
+        action_parameters: { disable_rum: true },
+      },
+    ],
     http_request_late_transform: [
       {
         ref: "events_origin_proof",
@@ -133,6 +143,26 @@ function rules(secret: string) {
       },
     ],
   } satisfies Record<string, Rule[]>;
+}
+
+/** Wait until this machine's resolver reaches Cloudflare, so smoke tests see the proxy. */
+async function waitForEdge() {
+  const deadline = Date.now() + 15 * 60_000;
+  for (const name of webNames) {
+    for (;;) {
+      const response = await fetch(`https://${name}/api/health`, {
+        method: "HEAD",
+        redirect: "manual",
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+      }).catch(() => undefined);
+      if (response?.headers.get("cf-ray")) break;
+      if (Date.now() > deadline)
+        throw new Error(`${name} does not reach Cloudflare from this machine yet`);
+      await new Promise((resolve) => setTimeout(resolve, 15_000));
+    }
+    console.log(`${name}: reached through Cloudflare from this machine`);
+  }
 }
 
 class CloudflareError extends Error {
@@ -313,8 +343,10 @@ async function main() {
   }
 
   console.log("Edge settings, rules and DNS-only mail records verified.");
-  if (mode === "--proxy") await setProxy(true);
-  else
+  if (mode === "--proxy") {
+    await setProxy(true);
+    await waitForEdge();
+  } else
     for (const record of webRecords)
       console.log(`${record.name}: ${record.proxied ? "proxied" : "DNS only"}`);
 }

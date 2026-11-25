@@ -183,7 +183,9 @@ Cloudflare caches hashed `/_next/static/*` assets by their origin headers. HTML,
 sitemaps, APIs, localized private paths and the service worker bypass the Cloudflare
 cache. Next.js and Vercel continue to own HTML caching and tag invalidation. Rocket
 Loader, auto-minify, email obfuscation, automatic HTML rewrites and Cloudflare Web
-Analytics are off. PostHog continues to use direct EU ingestion.
+Analytics are off. A Configuration Rule sets `disable_rum`, because Free zones can
+inject the RUM beacon into proxied HTML even without a Web Analytics site; the strict
+CSP would block it. PostHog continues to use direct EU ingestion.
 
 The zone uses Cloudflare's built-in Free Managed Ruleset. A custom rule challenges
 cross-site form POSTs on localized sign-in, sponsor inquiry and organizer application
@@ -199,8 +201,8 @@ system audit entries have no request IP.
 
 From the linked project, put the zone-scoped operator token and the origin proof in
 the ignored `.env.local` or the operator environment. The token needs DNS and Zone
-Settings edit, Dynamic URL Redirects Write, Cache Settings Write, Zone Transform
-Rules Write and Zone WAF Write. It also needs access to read bot settings, available
+Settings edit, Dynamic URL Redirects Write, Cache Settings Write, Config Settings
+Write (Configuration Rules), Zone Transform Rules Write and Zone WAF Write. It also needs access to read bot settings, available
 managed rules and Web Analytics status. Put the same proof in the production-only
 Vercel secret before the deployment that will use the proxy. Supply it to the CLI
 via stdin.
@@ -208,7 +210,7 @@ via stdin.
 ```sh
 pnpm cloudflare:setup          # read-only configuration check
 pnpm cloudflare:setup --apply  # apply settings and rules before cutover
-pnpm cloudflare:setup --proxy  # recheck configuration, then proxy the two web records
+pnpm cloudflare:setup --proxy  # recheck, proxy the two web records, wait for local DNS
 pnpm smoke:production
 ```
 
