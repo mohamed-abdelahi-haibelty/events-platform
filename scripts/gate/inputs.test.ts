@@ -114,6 +114,26 @@ describe("file classes", () => {
     );
     expect(offenders).toEqual([]);
   });
+
+  // Build and browser results are reused across test-file changes. That is only safe while
+  // the code the build compiles imports no test file and nothing under tests/. (Scripts
+  // that seed test data, such as prepare-test-db.ts, may: the checks that run them have
+  // tests/helpers in their keys.)
+  it("the built application imports no test file", () => {
+    const built = repositoryFiles().filter(
+      (file) =>
+        /\.[cm]?[jt]sx?$/.test(file) &&
+        isBuildInput(file) &&
+        (file.startsWith("src/") ||
+          ["next.config.ts", "scripts/build-service-worker.ts"].includes(file)),
+    );
+    const offenders = built.filter((file) =>
+      /from\s+["'][^"']*(\.(test|spec)(\.[cm]?[jt]sx?)?["']|tests\/)/.test(
+        readFileSync(file, "utf8"),
+      ),
+    );
+    expect(offenders).toEqual([]);
+  });
 });
 
 describe("environmentFacts", () => {
