@@ -219,9 +219,11 @@ describe("RegistrationForm", () => {
     act(() => {
       view.rerender(form(action, [FIELD, CITY_TALK], ["first_name", "last_name", "phone"]));
     });
-    expect(screen.queryByLabelText(/Niveau d’études/)).toBeNull();
+    // The submission runs in an async transition that may still be settling: wait until
+    // the refreshed questions are shown before reading the rest of the form.
+    await waitFor(() => expect(screen.queryByLabelText(/Niveau d’études/)).toBeNull());
+    expect((await screen.findByLabelText<HTMLInputElement>(/Atelier choisi/)).value).toBe("");
     expect(screen.getByLabelText<HTMLInputElement>(/Filière/).value).toBe("Droit");
-    expect(screen.getByLabelText<HTMLInputElement>(/Atelier choisi/).value).toBe("");
     expect(consentList()).toEqual(["first_name", "last_name", "phone"]);
     // The new list has to be accepted again.
     expect(accept().getAttribute("aria-checked")).toBe("false");
