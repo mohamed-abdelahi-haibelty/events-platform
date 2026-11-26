@@ -8,6 +8,7 @@ import {
   isBrowserOnly,
   isBuildInput,
   isDoc,
+  isGateInfrastructure,
   repositoryFiles,
   sameTree,
   type Snapshot,
@@ -133,6 +134,32 @@ describe("file classes", () => {
       ),
     );
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("isGateInfrastructure", () => {
+  it("covers the gate, its selection logic, dependencies and test infrastructure", () => {
+    for (const file of [
+      "scripts/verify.ts",
+      "scripts/gate/inputs.ts",
+      "scripts/related.ts",
+      "package.json",
+      "pnpm-lock.yaml",
+      "vitest.config.mts",
+      "playwright.config.ts",
+      "tests/setup-integration.ts",
+      "tests/helpers/db.ts",
+      "scripts/prepare-test-db.ts",
+    ]) {
+      expect(isGateInfrastructure(file), file).toBe(true);
+    }
+    for (const file of [
+      "src/app/page.tsx",
+      "tests/e2e/cards.spec.ts",
+      "scripts/gate/inputs.test.ts",
+    ]) {
+      expect(isGateInfrastructure(file), file).toBe(false);
+    }
   });
 });
 

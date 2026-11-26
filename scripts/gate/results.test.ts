@@ -49,11 +49,11 @@ describe("result store", () => {
 
 describe("verdict", () => {
   const pass: Outcome = { status: "pass", seconds: 1 };
-  const cached: Outcome = { status: "cached", seconds: 0 };
+  const reused: Outcome = { status: "reused", seconds: 0 };
   const clean = { interrupted: false, treeChanged: false };
 
   it("passes only when every planned check passed now or has a valid reused pass", () => {
-    expect(verdict([pass, cached], clean)).toBe("PASSED");
+    expect(verdict([pass, reused], clean)).toBe("PASSED");
     expect(verdict([pass, { status: "not run", seconds: 0 }], clean)).toBe("FAILED");
     expect(verdict([pass, { status: "FAIL", seconds: 1 }], clean)).toBe("FAILED");
     expect(verdict([], clean)).toBe("FAILED");
@@ -77,24 +77,42 @@ describe("countTests", () => {
 });
 
 describe("formatSummary", () => {
-  it("starts with the verdict and lists each check with its status and counts", () => {
+  const run = {
+    at: at.toISOString(),
+    level: "verify, resume",
+    verdict: "PASSED" as const,
+    seconds: 42,
+    revision: "abc1234+uncommitted",
+    treeChanged: false,
+  };
+
+  it("separates checks run now from results reused from earlier runs", () => {
     const text = formatSummary({
-      at: at.toISOString(),
-      level: "verify, resume",
-      verdict: "PASSED",
-      seconds: 42,
-      revision: "abc1234+uncommitted",
-      treeChanged: false,
+      ...run,
       steps: [
         { name: "unit", status: "pass", seconds: 40, tests: 1951 },
-        { name: "build", status: "cached", seconds: 0, note: "reused" },
+        { name: "build", status: "reused", seconds: 0, note: "reused: passed earlier" },
+        {
+          name: "browser",
+          status: "pass",
+          seconds: 9,
+          tests: 4,
+          reusedSpecs: { reused: 42, total: 43 },
+        },
       ],
     });
     const [head, ...lines] = text.split("\n");
-    expect(head).toMatch(
-      /^PASSED in 42s \(verify, resume\) · 1 checks run, 1 reused · 1951 tests run/,
+    expect(head).toBe(
+      "PASSED in 42s (verify, resume) · fresh: 2 checks, 1955 tests · reused: 1 checks, 42 of 43 browser spec files · rev abc1234+uncommitted · 2026-11-25 20:00 UTC",
     );
     expect(lines[0]).toMatch(/unit\s+pass\s+40s\s+1951 tests/);
-    expect(lines[1]).toMatch(/build\s+cached\s+0s\s+reused/);
+    expect(lines[1]).toMatch(/build\s+reused\s+0s\s+reused: passed earlier/);
+    expect(lines.at(-1)).toMatch(/^ {2}Reused: passed in an earlier run with identical inputs/);
+  });
+
+  it("says when nothing was reused", () => {
+    const text = formatSummary({ ...run, steps: [{ name: "unit", status: "pass", seconds: 1 }] });
+    expect(text.split("\n")[0]).toContain("· reused: none ·");
+    expect(text).not.toContain("Reused: passed");
   });
 });

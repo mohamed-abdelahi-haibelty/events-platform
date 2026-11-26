@@ -1,13 +1,14 @@
 /**
- * Per-spec-file reuse of browser results.
+ * Browser results, recorded per spec file.
  *
- * A spec file's result depends on the application build, its own content, every shared
- * browser helper and fixture (anything under tests/e2e that is not another spec file),
- * the shared test helpers that seed the database, the Playwright configuration and the
- * environment facts (browser binaries, database server). Another spec file's content is
- * not an input: specs share only the seeded database, which every run re-creates from
- * inputs above, and run in no fixed order, so a dependency between spec files would
- * already be a flaky test.
+ * Journeys share one seeded database in a run, so a spec's result can depend on what
+ * every other spec writes. A spec file's key therefore covers the whole browser suite:
+ * every file under tests/e2e (all specs, helpers, fixtures), the database seeding helpers
+ * in tests/helpers, the Playwright configuration and the application build inputs
+ * (including migrations and seed data), plus the environment facts (browser binaries,
+ * database server). Any change to one of them reruns every spec, in one run. Per-file
+ * results only let a run with unchanged inputs rerun just the spec files that failed
+ * (a flaky or environmental failure); such a pass is flagged as possibly flaky.
  */
 import { inside, isBuildInput, type Predicate } from "./inputs";
 
@@ -18,14 +19,8 @@ export function specFiles(files: Iterable<string>): string[] {
   return [...files].filter((file) => inside(file, E2E_DIR) && SPEC.test(file)).sort();
 }
 
-export function specInputs(spec: string): Predicate {
-  return (file) =>
-    file === spec ||
-    (inside(file, E2E_DIR) && !SPEC.test(file)) ||
-    inside(file, "tests/helpers") ||
-    file === "playwright.config.ts" ||
-    isBuildInput(file);
-}
+export const browserInputs: Predicate = (file) =>
+  inside(file, E2E_DIR, "tests/helpers") || file === "playwright.config.ts" || isBuildInput(file);
 
 type JsonTest = { status: "expected" | "unexpected" | "flaky" | "skipped" };
 type JsonSpec = { file: string; tests: JsonTest[] };

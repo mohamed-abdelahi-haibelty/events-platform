@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { specFiles, specInputs, specOutcomes, type JsonReport } from "./browser";
+import { browserInputs, specFiles, specOutcomes, type JsonReport } from "./browser";
+import { inputKey, type Snapshot } from "./inputs";
+
+function state(files: Record<string, string>): Snapshot {
+  const entries = Object.entries(files).sort();
+  return { files: new Map(entries), mtimes: new Map(entries.map(([f]) => [f, 0])), text: "" };
+}
 
 describe("specFiles", () => {
   it("lists spec files under tests/e2e only", () => {
@@ -16,33 +22,45 @@ describe("specFiles", () => {
   });
 });
 
-describe("specInputs", () => {
-  const inputs = specInputs("tests/e2e/cards.spec.ts");
+describe("browser result keys", () => {
+  const base: Record<string, string> = {
+    "tests/e2e/cards.spec.ts": "reads the seeded card template",
+    "tests/e2e/registration.spec.ts": "registers a participant",
+    "tests/e2e/helpers/auth.ts": "signs in",
+    "tests/e2e/fixtures/card.png": "png",
+    "tests/helpers/calendar-fixtures.ts": "seeds calendar events",
+    "src/db/seed-data.ts": "reference data",
+    "src/db/migrations/0001_init.sql": "create table",
+    "src/features/cards/lib/template.ts": "template",
+    "src/features/cards/lib/template.test.ts": "unit test",
+    "playwright.config.ts": "config",
+    "docs/cards.md": "docs",
+  };
+  const key = (files: Record<string, string>) => inputKey(state(files), browserInputs, ["env"]);
 
-  it("covers the spec, shared browser helpers and fixtures, seeding helpers, config and the build", () => {
-    for (const file of [
-      "tests/e2e/cards.spec.ts",
-      "tests/e2e/helpers/auth.ts",
-      "tests/e2e/fixtures/card.png",
-      "tests/helpers/calendar-fixtures.ts",
-      "playwright.config.ts",
-      "src/features/cards/lib/template.ts",
-      "src/db/seed-data.ts",
-      "scripts/prepare-test-db.ts",
-      "public/fonts/x.woff2",
-    ]) {
-      expect(inputs(file), file).toBe(true);
-    }
+  // Journeys share one seeded database in a run, so a pass of one spec is only valid
+  // together with the exact content of every other spec and everything that shapes the data.
+  it.each([
+    ["another spec (it may now change shared rows)", "tests/e2e/registration.spec.ts"],
+    ["the seed data", "src/db/seed-data.ts"],
+    ["a migration", "src/db/migrations/0001_init.sql"],
+    ["a shared browser helper", "tests/e2e/helpers/auth.ts"],
+    ["a browser fixture", "tests/e2e/fixtures/card.png"],
+    ["a database seeding helper", "tests/helpers/calendar-fixtures.ts"],
+    ["the Playwright configuration", "playwright.config.ts"],
+    ["application code", "src/features/cards/lib/template.ts"],
+  ])("a change to %s invalidates every spec's result", (_label, file) => {
+    expect(key({ ...base, [file]: "changed" })).not.toBe(key(base));
   });
 
-  it("excludes other spec files, unit tests and docs", () => {
-    for (const file of [
-      "tests/e2e/auth.spec.ts",
-      "src/features/cards/lib/template.test.ts",
-      "docs/cards.md",
-    ]) {
-      expect(inputs(file), file).toBe(false);
-    }
+  it("a new spec file or a new migration invalidates every spec's result", () => {
+    expect(key({ ...base, "tests/e2e/new.spec.ts": "x" })).not.toBe(key(base));
+    expect(key({ ...base, "src/db/migrations/0002_x.sql": "x" })).not.toBe(key(base));
+  });
+
+  it("unit tests and documentation do not affect browser results", () => {
+    expect(key({ ...base, "src/features/cards/lib/template.test.ts": "changed" })).toBe(key(base));
+    expect(key({ ...base, "docs/cards.md": "changed" })).toBe(key(base));
   });
 });
 
