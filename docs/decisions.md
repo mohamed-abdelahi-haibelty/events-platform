@@ -1317,7 +1317,7 @@ unchanged, and three narrower mechanisms remove repeated work:
 - `pnpm test:related` runs, at checkpoints, only the unit and integration tests that
   import a changed file (Vitest's import graph); anything the graph cannot see runs all.
 - `pnpm verify --resume` reuses a check, or a browser spec file, only for a recorded pass
-  with an identical hash of its inputs (files, lockfile, gate code, Node and OS, local env
+  with an identical hash of its inputs (files, lockfile, gate code, UTC date, Node and OS, local env
   files, referenced environment variables, database server and browser versions).
   Failures, interrupted runs and runs whose sources changed are never reused. A plain
   `pnpm verify` still runs everything.

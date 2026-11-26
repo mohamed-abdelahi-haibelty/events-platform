@@ -227,7 +227,7 @@ neither `pnpm check` nor `pnpm verify`.
 
 Every gate run records the checks that passed in `.verify/results.json`, under a hash
 of their inputs (`scripts/gate/inputs.ts`): the content and path of each repository file
-the check depends on, the lockfile and manifests, the gate's own code, the Node version
+the check depends on, the lockfile and manifests, the gate's own code, the UTC date, the Node version
 and OS, local `.env*` files, the environment variables the repository names, the exact
 command, and, for checks that use them, the test database server version and the
 installed browser binaries. A plain `pnpm check` or `pnpm verify` reuses nothing and
@@ -265,7 +265,9 @@ earlier run. Rules:
   restored), keeps nothing that finished afterwards and cannot pass.
 - A check that passes with inputs that failed before is marked "possibly flaky" in the
   summary; report it. The failing log is kept as `.verify/<check>.failed.log`.
-- The dependency audit is reused until midnight UTC.
+- Every result holds only on the UTC day it was recorded, because tests read the clock
+  (reminder windows, "this month", fixtures relative to today); the next day everything
+  runs again.
 
 The summary (`.verify/summary.txt`) starts with the verdict, the duration, what ran in
 this run (`fresh: N checks, N tests`) and what was reused (`reused: N checks, N of M

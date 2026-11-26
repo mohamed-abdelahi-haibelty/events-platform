@@ -172,6 +172,12 @@ describe("environmentFacts", () => {
     expect(facts.join("\n")).not.toContain("TEST_DATABASE_URL=a");
   });
 
+  it("holds only for the UTC day it was recorded", () => {
+    const day = (iso: string) => environmentFacts(tree, {}, new Date(iso));
+    expect(day("2026-11-25T08:00:00Z")).toEqual(day("2026-11-25T23:59:00Z"));
+    expect(day("2026-11-25T23:59:00Z")).not.toEqual(day("2026-11-26T00:00:00Z"));
+  });
+
   it("ignores variables the repository never names", () => {
     expect(environmentFacts(tree, { APP_ENV: "test", TERM_SESSION_ID: "1" })).toEqual(
       environmentFacts(tree, { APP_ENV: "test", TERM_SESSION_ID: "2" }),

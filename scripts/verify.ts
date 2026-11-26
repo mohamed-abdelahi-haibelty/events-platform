@@ -112,10 +112,9 @@ const staticSteps: Step[] = [
   {
     name: "audit",
     command: "pnpm audit --audit-level high",
-    // Manifests and lockfile are in every key; the advisory database changes daily,
-    // so a pass holds until midnight UTC.
+    // Manifests, lockfile and the UTC date are in every key (the advisory database
+    // changes daily too), so a pass holds until midnight UTC.
     inputs: () => false,
-    facts: [`date ${new Date().toISOString().slice(0, 10)}`],
   },
 ];
 

@@ -147,6 +147,7 @@ export function isBuildInput(file: string): boolean {
 export function environmentFacts(
   state: Snapshot,
   env: Record<string, string | undefined> = process.env,
+  now = new Date(),
 ): string[] {
   const names = new Set(state.text.match(/\b[A-Z][A-Z0-9_]{2,}\b/g) ?? []);
   const variables = Object.keys(env)
@@ -158,6 +159,9 @@ export function environmentFacts(
     .sort()
     .map((file) => `${file}:${sha256(readFileSync(file))}`);
   return [
+    // Tests read the clock (reminder windows, "this month", fixtures relative to today):
+    // a result holds only on the UTC day it was recorded.
+    `date ${now.toISOString().slice(0, 10)}`,
     `node ${process.version}`,
     `os ${platform()} ${arch()} ${release()}`,
     `env-files ${envFiles.join(",")}`,
