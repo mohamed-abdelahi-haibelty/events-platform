@@ -87,6 +87,31 @@ export function isGlobalInput(file: string): boolean {
   );
 }
 
+/**
+ * The gate, its selection logic and the test infrastructure every result depends on. A
+ * change to any of these makes `--resume` run everything once (a fresh full pass), so
+ * such a change is never validated only by results recorded before it.
+ */
+export function isGateInfrastructure(file: string): boolean {
+  return (
+    isGlobalInput(file) ||
+    [
+      "scripts/related.ts",
+      "tsconfig.json",
+      "vitest.config.mts",
+      "playwright.config.ts",
+      "playwright.observability.config.ts",
+      "lighthouserc.cjs",
+      "tests/setup-unit.ts",
+      "tests/setup-integration.ts",
+      "tests/helpers/db.ts",
+      "scripts/start-e2e.ts",
+      "scripts/prepare-test-db.ts",
+      "scripts/lighthouse.ts",
+    ].includes(file)
+  );
+}
+
 export const isDoc = (file: string) =>
   file.endsWith(".md") || inside(file, "docs", ".github", ".husky");
 
@@ -122,6 +147,7 @@ export function isBuildInput(file: string): boolean {
 export function environmentFacts(
   state: Snapshot,
   env: Record<string, string | undefined> = process.env,
+  now = new Date(),
 ): string[] {
   const names = new Set(state.text.match(/\b[A-Z][A-Z0-9_]{2,}\b/g) ?? []);
   const variables = Object.keys(env)
@@ -133,6 +159,9 @@ export function environmentFacts(
     .sort()
     .map((file) => `${file}:${sha256(readFileSync(file))}`);
   return [
+    // Tests read the clock (reminder windows, "this month", fixtures relative to today):
+    // a result holds only on the UTC day it was recorded.
+    `date ${now.toISOString().slice(0, 10)}`,
     `node ${process.version}`,
     `os ${platform()} ${arch()} ${release()}`,
     `env-files ${envFiles.join(",")}`,

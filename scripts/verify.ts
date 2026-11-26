@@ -29,14 +29,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseEnv, stripVTControlCharacters } from "node:util";
 
 import { chromium, webkit } from "@playwright/test";
 import { Pool } from "pg";
 
-import { specFiles, specInputs, specOutcomes, type JsonReport } from "./gate/browser";
+import { browserInputs, specFiles, specOutcomes, type JsonReport } from "./gate/browser";
 import {
   environmentFacts,
   inputKey,
@@ -44,10 +44,12 @@ import {
   isBrowserOnly,
   isBuildInput,
   isDoc,
+  isGateInfrastructure,
   sameTree,
   snapshot,
   type Predicate,
 } from "./gate/inputs";
+import { acquireLock, isProcessAlive, releaseLock } from "./gate/lock";
 import {
   countTests,
   findPass,
@@ -87,7 +89,7 @@ const resume = args.has("--resume");
 const logDir = ".verify";
 const storePath = `${logDir}/results.json`;
 const buildStamp = ".next/gate-build.json";
-const level = `${quick ? "check" : "verify"}${lighthouse ? " + lighthouse" : ""}${lowResource ? ", low resource" : ""}${resume ? ", resume" : ""}`;
+let level = `${quick ? "check" : "verify"}${lighthouse ? " + lighthouse" : ""}${lowResource ? ", low resource" : ""}${resume ? ", resume" : ""}`;
 const workerEnv: Record<string, string> = lowResource
   ? { E2E_WORKERS: "1", VITEST_MAX_WORKERS: "1" }
   : {};
@@ -110,10 +112,9 @@ const staticSteps: Step[] = [
   {
     name: "audit",
     command: "pnpm audit --audit-level high",
-    // Manifests and lockfile are in every key; the advisory database changes daily,
-    // so a pass holds until midnight UTC.
+    // Manifests, lockfile and the UTC date are in every key (the advisory database
+    // changes daily too), so a pass holds until midnight UTC.
     inputs: () => false,
-    facts: [`date ${new Date().toISOString().slice(0, 10)}`],
   },
 ];
 
@@ -179,6 +180,35 @@ const startedAt = new Date();
 const revision = `${git(["rev-parse", "--short", "HEAD"]) || "unknown"}${git(["status", "--porcelain"]) ? "+uncommitted" : ""}`;
 const outcomes = new Map<string, Outcome>();
 const store = loadStore(storePath);
+/** Whether recorded passes may be used: --resume, and no infrastructure change since a fresh pass. */
+let reuse = resume;
+
+// Taken before the first check actually runs (a fully reused run needs no lock).
+const machineLock = join(homedir(), ".cache", "dev-gate.lock");
+let locked: Promise<void> | undefined;
+function ensureLock() {
+  locked ??= (async () => {
+    mkdirSync(join(homedir(), ".cache"), { recursive: true });
+    const info = {
+      pid: process.pid,
+      project: process.cwd(),
+      command: `verify ${argv.join(" ")}`.trim(),
+      startedAt: new Date().toISOString(),
+    };
+    await acquireLock(machineLock, info, {
+      isAlive: isProcessAlive,
+      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      onWait: (holder) =>
+        console.log(
+          typeof holder === "string"
+            ? `Waiting for ${machineLock} (unreadable; delete it if no verification is running)`
+            : `Waiting for another heavy verification: ${holder.project} (${holder.command}, pid ${holder.pid}, since ${holder.startedAt})`,
+        ),
+    });
+  })();
+  return locked;
+}
+process.on("exit", () => releaseLock(machineLock, process.pid));
 
 const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 
@@ -208,6 +238,7 @@ async function databaseFact() {
 
 /** Performance checks measure the same build with the synthetic browser fixtures. */
 async function withLocalServer<T>(task: (countFile: string) => Promise<T>) {
+  await ensureLock();
   const directory = await mkdtemp(join(tmpdir(), "events-performance-"));
   const countFile = join(directory, "query-count");
   writeFileSync(countFile, "");
@@ -240,7 +271,8 @@ async function withLocalServer<T>(task: (countFile: string) => Promise<T>) {
   }
 }
 
-function run(step: Step, extraEnv: Record<string, string> = {}, command = step.command) {
+async function run(step: Step, extraEnv: Record<string, string> = {}, command = step.command) {
+  await ensureLock();
   const startedStep = performance.now();
   return new Promise<Result>((resolve) => {
     // Own process group, so an interrupt stops the whole tree (pnpm → next → browsers).
@@ -315,9 +347,18 @@ async function main() {
       step.command,
       JSON.stringify({ ...workerEnv, ...step.env }),
     ]);
-  const reusable = (id: string, key: string) => (resume ? findPass(store, id, key) : undefined);
+  // A change to the gate or the test infrastructure is validated by one fresh full pass,
+  // never by results recorded before it.
+  const scope = quick ? "check" : "verify";
+  const infrastructure = inputKey(tree, isGateInfrastructure, [process.version]);
+  if (resume && store.verified[scope] !== infrastructure) {
+    reuse = false;
+    level += " → fresh: the gate or test infrastructure changed since the last fresh full pass";
+    console.log(`Not reusing results: ${level.split("→ fresh: ")[1]}.`);
+  }
+  const reusable = (id: string, key: string) => (reuse ? findPass(store, id, key) : undefined);
   const reusedOutcome = (at: string, extra = ""): Outcome => ({
-    status: "cached",
+    status: "reused",
     seconds: 0,
     note: `reused: passed ${at.slice(0, 16).replace("T", " ")} UTC with identical inputs${extra}`,
   });
@@ -413,12 +454,12 @@ async function main() {
   }
 
   /** Whole spec files are reused or run, on both browser projects. */
-  async function browser(specs: string[], specKey: (spec: string) => string, toRun: string[]) {
+  async function browser(specs: string[], key: string, toRun: string[]) {
     if (toRun.length === 0) {
       outcomes.set("browser", {
-        status: "cached",
+        status: "reused",
         seconds: 0,
-        note: `all ${specs.length} spec files reused with identical inputs`,
+        note: `all ${specs.length} spec files: reused, passed earlier with identical inputs`,
       });
       console.log(`same ${"browser".padEnd(14)} reused`);
       return true;
@@ -451,17 +492,19 @@ async function main() {
       if (!ok) failed.push(spec);
       tests += outcome?.tests ?? 0;
       skipped += outcome?.skipped ?? 0;
-      const note = settle(`browser ${spec}`, specKey(spec), ok, unchanged);
+      const note = settle(`browser ${spec}`, key, ok, unchanged);
       if (note) notes.push(note.startsWith("passed") ? `${spec} ${note}` : note);
     }
     save();
     const ok = result.ok && failed.length === 0;
+    const reusedCount = specs.length - toRun.length;
     outcomes.set("browser", {
       status: ok ? "pass" : "FAIL",
       seconds: result.seconds,
       tests,
+      reusedSpecs: { reused: reusedCount, total: specs.length },
       note: [
-        `${toRun.length} of ${specs.length} spec files run${skipped ? `, ${skipped} tests skipped` : ""}`,
+        `${toRun.length} of ${specs.length} spec files run now${reusedCount ? `, ${reusedCount} reused (passed earlier with identical inputs)` : ""}${skipped ? `, ${skipped} tests skipped` : ""}`,
         ...(unexpected.length
           ? [`spec files the gate does not know: ${unexpected.join(", ")}`]
           : []),
@@ -505,14 +548,14 @@ async function main() {
   let ok = await phase(staticSteps);
   if (ok && !quick) {
     const specs = specFiles(tree.files.keys());
-    const specKey = (spec: string) =>
-      keyOf({
-        name: "browser",
-        command: "pnpm test:e2e",
-        inputs: specInputs(spec),
-        needs: ["database", "browsers"],
-      });
-    const specsToRun = specs.filter((spec) => !reusable(`browser ${spec}`, specKey(spec)));
+    // One key for the whole suite (see scripts/gate/browser.ts); results kept per spec file.
+    const browserKey = keyOf({
+      name: "browser",
+      command: "pnpm test:e2e",
+      inputs: browserInputs,
+      needs: ["database", "browsers"],
+    });
+    const specsToRun = specs.filter((spec) => !reusable(`browser ${spec}`, browserKey));
     const runtimeSteps = [warmCacheStep, lighthouse ? lighthouseStep : publicBundlesStep];
     const needsOutput =
       specsToRun.length > 0 ||
@@ -521,9 +564,16 @@ async function main() {
     ok =
       (await build(needsOutput)) &&
       (await phase([prerenderStep])) &&
-      (await browser(specs, specKey, specsToRun)) &&
+      (await browser(specs, browserKey, specsToRun)) &&
       (await runtime()) &&
       (await phase([monitoringStep]));
+  }
+  // A fresh run (nothing reused) that passed every check validates the infrastructure.
+  const fresh = [...outcomes.values()].every((outcome) => outcome.status !== "reused");
+  if (ok && fresh && !treeChanged && !interrupted && sameTree(tree)) {
+    store.verified[scope] = infrastructure;
+    if (scope === "verify") store.verified.check = infrastructure;
+    save();
   }
   finish();
   if (!ok || treeChanged) process.exitCode = 1;

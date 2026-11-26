@@ -8,21 +8,29 @@
  */
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
-export type Status = "pass" | "cached" | "FAIL" | "not run";
+/** `pass`/`FAIL`: ran in this run. `reused`: a pass recorded earlier for identical inputs. */
+export type Status = "pass" | "reused" | "FAIL" | "not run";
 export type Outcome = {
   status: Status;
   seconds: number;
   tests?: number | undefined;
   note?: string | undefined;
+  /** Browser suite: spec files reused from earlier runs, out of all spec files. */
+  reusedSpecs?: { reused: number; total: number } | undefined;
 };
 type Entry = { key: string; at: string };
-export type Store = { passes: Record<string, Entry[]>; failures: Record<string, string[]> };
+export type Store = {
+  passes: Record<string, Entry[]>;
+  failures: Record<string, string[]>;
+  /** Per level ("check", "verify"): infrastructure fingerprint of the last fresh full pass. */
+  verified: Record<string, string>;
+};
 
 /** Several keys per check, so returning to an earlier state (a revert) is reused too. */
 const KEEP = 4;
 
 export function emptyStore(): Store {
-  return { passes: {}, failures: {} };
+  return { passes: {}, failures: {}, verified: {} };
 }
 
 export function loadStore(path: string): Store {
@@ -30,7 +38,11 @@ export function loadStore(path: string): Store {
   try {
     const data = JSON.parse(readFileSync(path, "utf8")) as Partial<Store>;
     if (typeof data.passes !== "object" || typeof data.failures !== "object") return emptyStore();
-    return { passes: data.passes ?? {}, failures: data.failures ?? {} };
+    return {
+      passes: data.passes ?? {},
+      failures: data.failures ?? {},
+      verified: data.verified ?? {},
+    };
   } catch {
     return emptyStore();
   }
@@ -68,7 +80,7 @@ export function verdict(
 ): Verdict {
   if (run.interrupted) return "INTERRUPTED";
   if (run.treeChanged) return "FAILED";
-  return outcomes.length > 0 && outcomes.every((o) => o.status === "pass" || o.status === "cached")
+  return outcomes.length > 0 && outcomes.every((o) => o.status === "pass" || o.status === "reused")
     ? "PASSED"
     : "FAILED";
 }
@@ -92,21 +104,33 @@ export type RunRecord = {
 };
 
 export function formatSummary(run: RunRecord): string {
-  const ran = run.steps.filter((s) => s.status === "pass" || s.status === "FAIL").length;
-  const reused = run.steps.filter((s) => s.status === "cached").length;
-  const tests = run.steps.reduce((sum, s) => sum + (s.status === "cached" ? 0 : (s.tests ?? 0)), 0);
+  const fresh = run.steps.filter((s) => s.status === "pass" || s.status === "FAIL").length;
+  const reused = run.steps.filter((s) => s.status === "reused");
+  const tests = run.steps.reduce((sum, s) => sum + (s.status === "reused" ? 0 : (s.tests ?? 0)), 0);
+  const specs = run.steps.find((s) => s.reusedSpecs && s.reusedSpecs.reused > 0)?.reusedSpecs;
+  const reusedText = [
+    ...(reused.length ? [`${reused.length} checks`] : []),
+    ...(specs ? [`${specs.reused} of ${specs.total} browser spec files`] : []),
+  ];
   const when = run.at.slice(0, 16).replace("T", " ");
-  const head = `${run.verdict} in ${run.seconds}s (${run.level}) · ${ran} checks run, ${reused} reused · ${tests} tests run · rev ${run.revision} · ${when} UTC`;
+  const head = `${run.verdict} in ${run.seconds}s (${run.level}) · fresh: ${fresh} checks, ${tests} tests · reused: ${reusedText.join(", ") || "none"} · rev ${run.revision} · ${when} UTC`;
   const width = Math.max(...run.steps.map((s) => s.name.length), 8) + 2;
   const lines = run.steps.map((s) => {
-    const tests = s.tests !== undefined && s.status !== "cached" ? `${s.tests} tests` : "";
+    const tests = s.tests !== undefined && s.status !== "reused" ? `${s.tests} tests` : "";
     const detail = [tests, s.note].filter(Boolean).join(" · ");
     return `  ${s.name.padEnd(width)}${s.status.padEnd(9)}${`${s.seconds}s`.padStart(6)}  ${detail}`.trimEnd();
   });
-  const notes = run.treeChanged
-    ? [
-        "  Sources changed during the run: checks that finished afterwards were not kept; run the gate again.",
-      ]
-    : [];
+  const notes = [
+    ...(reusedText.length
+      ? [
+          "  Reused: passed in an earlier run with identical inputs (files, environment, command); not rerun now.",
+        ]
+      : []),
+    ...(run.treeChanged
+      ? [
+          "  Sources changed during the run: checks that finished afterwards were not kept; run the gate again.",
+        ]
+      : []),
+  ];
   return [head, ...lines, ...notes].join("\n");
 }

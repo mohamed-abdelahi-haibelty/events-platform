@@ -227,7 +227,7 @@ neither `pnpm check` nor `pnpm verify`.
 
 Every gate run records the checks that passed in `.verify/results.json`, under a hash
 of their inputs (`scripts/gate/inputs.ts`): the content and path of each repository file
-the check depends on, the lockfile and manifests, the gate's own code, the Node version
+the check depends on, the lockfile and manifests, the gate's own code, the UTC date, the Node version
 and OS, local `.env*` files, the environment variables the repository names, the exact
 command, and, for checks that use them, the test database server version and the
 installed browser binaries. A plain `pnpm check` or `pnpm verify` reuses nothing and
@@ -244,12 +244,20 @@ earlier run. Rules:
   every file except documentation (browser-only test files excepted for unit and
   integration); lint/format depends on every file; the build depends on everything
   except tests, test tooling and documentation.
-- The browser suite is reused per spec file. A spec file's key covers the build inputs,
-  the spec itself, every shared file in `tests/e2e/` (helpers, fixtures), the database
-  seeding helpers in `tests/helpers/` and `playwright.config.ts`. Other spec files are
-  not inputs: journeys share only the seeded database, which each run re-creates, and
-  already run in no fixed order. A fix to one spec reruns that spec; a change to
-  application code reruns them all.
+- Journeys share one seeded database in a run, so a spec's result can depend on what
+  every other spec writes. Every browser result is therefore keyed by the whole suite:
+  all of `tests/e2e/` (every spec, helper and fixture), the database seeding helpers in
+  `tests/helpers/`, `playwright.config.ts` and the build inputs (including migrations and
+  seed data). A change to any of them reruns every spec, in one run. Results are kept per
+  spec file only so that a rerun with unchanged inputs (a flaky or environmental
+  failure) reruns just the spec files that failed; such a pass is flagged.
+- A change to the gate itself, its selection logic, the dependencies or the test
+  infrastructure (Vitest and Playwright configuration, test setup files, the test
+  database helper, the browser-server and seeding scripts, `lighthouserc.cjs`,
+  `tsconfig.json`; see `isGateInfrastructure` in `scripts/gate/inputs.ts`) makes
+  `--resume` run everything once. Reuse resumes only after a fresh run (nothing reused)
+  passed every check with that infrastructure, so such a change is never validated by
+  results recorded before it.
 - The build is reused only when it passed with these inputs and, if a later check needs
   its output, `.next/gate-build.json` and `public/sw.js` show that `.next` still holds
   exactly that build; otherwise it rebuilds.
@@ -257,12 +265,25 @@ earlier run. Rules:
   restored), keeps nothing that finished afterwards and cannot pass.
 - A check that passes with inputs that failed before is marked "possibly flaky" in the
   summary; report it. The failing log is kept as `.verify/<check>.failed.log`.
-- The dependency audit is reused until midnight UTC.
+- Every result holds only on the UTC day it was recorded, because tests read the clock
+  (reminder windows, "this month", fixtures relative to today); the next day everything
+  runs again.
 
-The summary (`.verify/summary.txt`) gives the verdict, duration, checks run and reused,
-tests run and the revision, then one line per check with its status, time, test count
-and notes. `.verify/history.jsonl` keeps one line per run. Use `pnpm verify` (without
-`--resume`) when in doubt.
+The summary (`.verify/summary.txt`) starts with the verdict, the duration, what ran in
+this run (`fresh: N checks, N tests`) and what was reused (`reused: N checks, N of M
+browser spec files`, or `none`), and the revision. Each check then shows `pass` or `FAIL`
+(ran now), `reused` (passed in an earlier run with identical inputs) or `not run`, with
+its time, test count and notes. `.verify/history.jsonl` keeps one line per run. Use
+`pnpm verify` (without `--resume`) when in doubt.
+
+Heavy runs on one machine never overlap: before its first check runs, the gate takes
+`~/.cache/dev-gate.lock` (shared with other local projects whose gate uses the same file
+and format) and waits, naming the holder, while another verification holds it. A lock
+left by a process that no longer runs is replaced; an unreadable one is never removed
+automatically. `pnpm check` and `pnpm verify` load TypeScript in-process
+(`node --import tsx`), so Ctrl-C always reaches the gate, which stops its checks, writes
+`INTERRUPTED` and releases the lock. A gate killed outright (`kill -9`, a crash) cannot
+stop its checks; stop them by hand.
 
 Browser journeys run in parallel against one shared test database, so a journey that
 changes shared fixture rows must not change what other journeys read (use its own rows

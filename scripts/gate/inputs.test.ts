@@ -8,6 +8,7 @@ import {
   isBrowserOnly,
   isBuildInput,
   isDoc,
+  isGateInfrastructure,
   repositoryFiles,
   sameTree,
   type Snapshot,
@@ -136,6 +137,32 @@ describe("file classes", () => {
   });
 });
 
+describe("isGateInfrastructure", () => {
+  it("covers the gate, its selection logic, dependencies and test infrastructure", () => {
+    for (const file of [
+      "scripts/verify.ts",
+      "scripts/gate/inputs.ts",
+      "scripts/related.ts",
+      "package.json",
+      "pnpm-lock.yaml",
+      "vitest.config.mts",
+      "playwright.config.ts",
+      "tests/setup-integration.ts",
+      "tests/helpers/db.ts",
+      "scripts/prepare-test-db.ts",
+    ]) {
+      expect(isGateInfrastructure(file), file).toBe(true);
+    }
+    for (const file of [
+      "src/app/page.tsx",
+      "tests/e2e/cards.spec.ts",
+      "scripts/gate/inputs.test.ts",
+    ]) {
+      expect(isGateInfrastructure(file), file).toBe(false);
+    }
+  });
+});
+
 describe("environmentFacts", () => {
   const tree = state({}, "reads process.env.TEST_DATABASE_URL and APP_ENV");
 
@@ -143,6 +170,12 @@ describe("environmentFacts", () => {
     const facts = environmentFacts(tree, { TEST_DATABASE_URL: "a", APP_ENV: "test" });
     expect(environmentFacts(tree, { TEST_DATABASE_URL: "b", APP_ENV: "test" })).not.toEqual(facts);
     expect(facts.join("\n")).not.toContain("TEST_DATABASE_URL=a");
+  });
+
+  it("holds only for the UTC day it was recorded", () => {
+    const day = (iso: string) => environmentFacts(tree, {}, new Date(iso));
+    expect(day("2026-11-25T08:00:00Z")).toEqual(day("2026-11-25T23:59:00Z"));
+    expect(day("2026-11-25T23:59:00Z")).not.toEqual(day("2026-11-26T00:00:00Z"));
   });
 
   it("ignores variables the repository never names", () => {
