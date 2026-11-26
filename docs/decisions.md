@@ -1324,6 +1324,10 @@ unchanged, and three narrower mechanisms remove repeated work:
 - The monitoring suite builds into `.next-preview`, so it no longer replaces the test
   build and both Turbopack caches stay warm (test build 76 s → 49 s, preview 56 s → 37 s).
 
-Spec files are reused independently of each other: they share only the seeded database,
-which each run re-creates, and already run in no fixed order. Parallel integration tests
+Browser results are keyed by the whole browser suite (every spec, helper, fixture and
+the seeding inputs), because journeys share one database in a run: one spec's change
+can invalidate another's pass. Results are kept per spec file only to rerun just the
+failed files when nothing changed. A change to the gate or the test infrastructure makes
+`--resume` run everything once before reuse resumes. Heavy runs take a machine-wide lock
+(`~/.cache/dev-gate.lock`, shared with other local projects' gates). Parallel integration tests
 were not adopted: they rely on per-file module isolation (599 failures without it).
