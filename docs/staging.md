@@ -77,13 +77,24 @@ pnpm db:migrate && pnpm db:seed && pnpm db:seed-showcase   # with the staging va
 
 ## Deploy
 
-Staging is redeployed by hand from a clean, up-to-date checkout of `main`
-(`vercel.json` builds `main` only; the build migrates and seeds the staging database):
+Staging is redeployed by hand from a clean, up-to-date copy of `main`
+(`vercel.json` builds `main` only; the build migrates and seeds the staging database).
+Deploy an export of the tracked files, not the working folder, and upload it as one
+archive:
 
 ```sh
 git switch main && git pull
-vercel deploy                     # a preview deployment; prints its URL
+dir=$(mktemp -d)
+git archive main | tar -x -C "$dir" && cp -R .vercel "$dir"/
+(cd "$dir" && vercel deploy --archive=tgz)   # a preview deployment; prints its URL
 vercel alias set <deployment-url> staging.events.mr
+rm -rf "$dir"
 ```
+
+Why: `vercel deploy` from the working folder also uploads ignored local output (build
+caches, test and Lighthouse reports), more than 10,000 files. The upload is slow and can
+abort, and the free plan allows about 5,000 file uploads per day, so failed attempts can
+block deploys until the next day. The export holds only tracked files, and
+`--archive=tgz` sends them as a single upload.
 
 `staging.events.mr` is not a project domain, so production deployments never touch it.
