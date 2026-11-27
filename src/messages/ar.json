@@ -691,6 +691,12 @@
     "name": "M. Abdellahi Haibelty",
     "label": "تصميم وتطوير {name} (يفتح في علامة تبويب جديدة)"
   },
+  "copyright": {
+    "prefix": "© 2026",
+    "name": "Hamed Events & Communication",
+    "suffix": ". جميع الحقوق محفوظة.",
+    "label": "{name} (يفتح في علامة تبويب جديدة)"
+  },
   "profile": {
     "title": "ملفي الشخصي",
     "firstName": "الاسم الأول",

@@ -582,7 +582,8 @@ and explicit confirmation remain unchanged.
 
 Public and participant account layouts use one static, translated credit line. Its HTTPS
 contact destination comes from `NEXT_PUBLIC_DEVELOPER_URL` at build time; an empty value
-hides it. Information links move to a native disclosure menu in the header so anonymous
+hides it. Above it, a fixed copyright line (© 2026 Hamed Events &
+Communication, linking to https://www.hec.mr/) always shows. Information links move to a native disclosure menu in the header so anonymous
 visitors can still reach them on phones. Profile also provides language switching.
 The menu needs no new client component or dependency. The install guide is linked when
 its page exists, keeping navigation limited to available destinations.
