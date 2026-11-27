@@ -120,7 +120,7 @@ rendering is still planned.
   [observability](observability.md).
 
 - App shell: a layout per area (public, account, organizer, admin, scanner) with the
-  mobile bottom bar or desktop top bar / sidebar, a skip link, an information menu and optional developer credit on public/account pages,
+  mobile bottom bar or desktop top bar / sidebar, a skip link, an information menu and copyright line, optional developer credit on public/account pages,
   an error boundary and a loading skeleton per area, a global error page and a
   translated 404. Private areas require a session; the administrator area also requires the current admin role.
   About, contact, privacy policy (`PRIVACY_POLICY_VERSION`) and terms are placeholders.

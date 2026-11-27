@@ -90,49 +90,49 @@ apps.
 
 ## Status
 
-| Area                                                                          | Status  |
-| ----------------------------------------------------------------------------- | ------- |
-| Project foundation and tooling                                                | Built   |
-| Automated quality gates and browser smoke                                     | Built   |
-| Database infrastructure                                                       | Built   |
-| Isolated previews and production delivery                                     | Built   |
-| Design system, colour board and tonal loading                                 | Built   |
-| French, Arabic (right-to-left) and English                                    | Built   |
-| App shell, information menu, optional developer credit, error handling        | Built   |
-| Private error monitoring and manual analytics                                 | Built   |
-| Email sending infrastructure (sign-in code)                                   | Built   |
-| Email-code authentication and authorization core                              | Built   |
-| Optional participant web push and in-app notifications                        | Built   |
-| Operational web push for organizers, scan agents and admins                   | Built   |
-| Domains, event types and cities (seeded, cached)                              | Built   |
-| Profile onboarding, private interests, preferences and verified email changes | Built   |
-| Organizer/event schema, pure rules, ownership guards and demo fixtures        | Built   |
-| Organizer application, status page, workspace gate and organizer settings     | Built   |
-| Administrator verification of organizers                                      | Built   |
-| Event authoring: drafts with autosave, preview, submission, cancel, duplicate | Built   |
-| Event moderation, publication emails and the organizer's share panel          | Built   |
-| Events added by administrators, main-button modes, claims and transfer        | Built   |
-| Registration questions: shared profile fields, custom questions, template     | Built   |
-| Registration engine: capacity-safe register and cancel (server side)          | Built   |
-| Registration screen: profile step, questions, consent, outcomes, offline      | Built   |
-| My events (upcoming/past), cancellation, cancelled-event notices              | Built   |
-| Organizer event dashboard, live registrant list, audited Excel/CSV export     | Built   |
-| Manual check-in, walk-ins and per-day attendance (organizers)                 | Built   |
-| Paid options: request, quote, offline payment with invoice, activation        | Built   |
-| Scan agent grants, offline QR and manual check-in, sync and duplicate counts  | Built   |
-| Participation report, Excel and PDF exports, report-ready email               | Built   |
-| Home page and public calendar: URL filters, past events, "For you"            | Built   |
-| Sponsor contact: public form, organizer inbox, For sponsors page              | Built   |
-| Agency support requests: organizer form and list, admin pipeline and board    | Built   |
-| Trilingual taxonomy maintenance, merges and permanent redirects               | Built   |
-| Account search, suspension, administrator roles and organizer status          | Built   |
-| Personal-data rights: download, correction, deletion, erasure, admin queue    | Built   |
-| Platform overview with attendance, trends, queues and operations              | Built   |
-| Sensitive-action log with search, detail, CSV and entity timelines            | Built   |
-| Public search metadata, structured data, search landings and sitemaps         | Built   |
-| Installable app, service worker caching, offline page and update prompt       | Built   |
-| Install sheet and guide                                                       | Built   |
-| Everything else listed on this page                                           | Planned |
+| Area                                                                                   | Status  |
+| -------------------------------------------------------------------------------------- | ------- |
+| Project foundation and tooling                                                         | Built   |
+| Automated quality gates and browser smoke                                              | Built   |
+| Database infrastructure                                                                | Built   |
+| Isolated previews and production delivery                                              | Built   |
+| Design system, colour board and tonal loading                                          | Built   |
+| French, Arabic (right-to-left) and English                                             | Built   |
+| App shell, information menu, copyright line, optional developer credit, error handling | Built   |
+| Private error monitoring and manual analytics                                          | Built   |
+| Email sending infrastructure (sign-in code)                                            | Built   |
+| Email-code authentication and authorization core                                       | Built   |
+| Optional participant web push and in-app notifications                                 | Built   |
+| Operational web push for organizers, scan agents and admins                            | Built   |
+| Domains, event types and cities (seeded, cached)                                       | Built   |
+| Profile onboarding, private interests, preferences and verified email changes          | Built   |
+| Organizer/event schema, pure rules, ownership guards and demo fixtures                 | Built   |
+| Organizer application, status page, workspace gate and organizer settings              | Built   |
+| Administrator verification of organizers                                               | Built   |
+| Event authoring: drafts with autosave, preview, submission, cancel, duplicate          | Built   |
+| Event moderation, publication emails and the organizer's share panel                   | Built   |
+| Events added by administrators, main-button modes, claims and transfer                 | Built   |
+| Registration questions: shared profile fields, custom questions, template              | Built   |
+| Registration engine: capacity-safe register and cancel (server side)                   | Built   |
+| Registration screen: profile step, questions, consent, outcomes, offline               | Built   |
+| My events (upcoming/past), cancellation, cancelled-event notices                       | Built   |
+| Organizer event dashboard, live registrant list, audited Excel/CSV export              | Built   |
+| Manual check-in, walk-ins and per-day attendance (organizers)                          | Built   |
+| Paid options: request, quote, offline payment with invoice, activation                 | Built   |
+| Scan agent grants, offline QR and manual check-in, sync and duplicate counts           | Built   |
+| Participation report, Excel and PDF exports, report-ready email                        | Built   |
+| Home page and public calendar: URL filters, past events, "For you"                     | Built   |
+| Sponsor contact: public form, organizer inbox, For sponsors page                       | Built   |
+| Agency support requests: organizer form and list, admin pipeline and board             | Built   |
+| Trilingual taxonomy maintenance, merges and permanent redirects                        | Built   |
+| Account search, suspension, administrator roles and organizer status                   | Built   |
+| Personal-data rights: download, correction, deletion, erasure, admin queue             | Built   |
+| Platform overview with attendance, trends, queues and operations                       | Built   |
+| Sensitive-action log with search, detail, CSV and entity timelines                     | Built   |
+| Public search metadata, structured data, search landings and sitemaps                  | Built   |
+| Installable app, service worker caching, offline page and update prompt                | Built   |
+| Install sheet and guide                                                                | Built   |
+| Everything else listed on this page                                                    | Planned |
 
 Standard registration cards are **Built**: account and private-link access, offline
 viewing, signed QR when enabled, the current event day's entry stamp after check-in,
