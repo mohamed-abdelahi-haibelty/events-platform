@@ -5,15 +5,17 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  useTransition,
   type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 
+import { Spinner, useBusyRegion } from "@/components/link-pending";
 import { useRouter } from "@/lib/i18n/navigation";
 
-import { filterNamesInQuery, formEntriesToQuery } from "../lib/calendar-form";
+import { CALENDAR_RESULTS_ID, filterNamesInQuery, formEntriesToQuery } from "../lib/calendar-form";
 
 export const FILTERS_PANEL_ID = "filters";
 const DESKTOP = "(min-width: 1024px)";
@@ -51,6 +53,9 @@ export function FilterSheet({
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // The results stay dimmed until the filtered list has arrived.
+  const [applying, startApplying] = useTransition();
+  useBusyRegion(CALENDAR_RESULTS_ID, applying);
   const toggleRef = useRef<HTMLAnchorElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const hydrated = useSyncExternalStore(
@@ -80,7 +85,7 @@ export function FilterSheet({
     );
     const desktop = window.matchMedia(DESKTOP).matches;
     hide(false);
-    router.push({ pathname: "/events", query }, { scroll: !desktop });
+    startApplying(() => router.push({ pathname: "/events", query }, { scroll: !desktop }));
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -119,7 +124,7 @@ export function FilterSheet({
         }}
         className={`${buttonClasses.toggle} self-start lg:hidden`}
       >
-        <SlidersHorizontalIcon aria-hidden />
+        {applying ? <Spinner /> : <SlidersHorizontalIcon aria-hidden />}
         {labels.open}
       </a>
       {open ? (

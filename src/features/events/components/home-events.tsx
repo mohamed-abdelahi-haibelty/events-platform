@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import type { Locale } from "@/lib/config";
+import { LinkPending } from "@/components/link-pending";
 import { Link, type Href } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ function ChipRow({
           <li key={chip.key} className="shrink-0">
             <Link href={chip.href} className={CHIP}>
               {chip.label}
+              <LinkPending />
             </Link>
           </li>
         ))}
@@ -95,22 +97,26 @@ export async function HomeEvents() {
             >
               <SparklesIcon aria-hidden className="size-3.75" />
               {t("forYou")}
+              <LinkPending />
             </Link>
           </li>
           <li className="shrink-0">
             <Link href={{ pathname: "/events", query: { date: "this-week" } }} className={CHIP}>
               {t("thisWeek")}
+              <LinkPending />
             </Link>
           </li>
           <li className="shrink-0">
             <Link href={{ pathname: "/events", query: { sponsors: "1" } }} className={CHIP}>
               {t("sponsors")}
+              <LinkPending />
             </Link>
           </li>
           <li className="shrink-0">
             <Link href="/events" className={CHIP}>
               <SlidersHorizontalIcon aria-hidden className="size-3.75" />
               {t("allFilters")}
+              <LinkPending />
             </Link>
           </li>
         </ul>
