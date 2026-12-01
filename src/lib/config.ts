@@ -59,7 +59,12 @@ export const EMAIL = {
   claimLeaseSeconds: 5 * 60,
   providerTimeoutMs: 5_000,
   /** Rows sent right after a response by `kickOutbox()`. */
-  kickBatchSize: 3,
+  kickBatchSize: 5,
+  /**
+   * `kickOutbox()` sends rows queued this recently first, so the email a person just
+   * caused never waits behind an older backlog (staging has no cron to clear it).
+   */
+  kickFreshSeconds: 60,
   /** Rows sent by one cron run. Bounded, whatever the queue length. */
   cronBatchSize: 100,
   /** Finished outbox rows (sent, failed, suppressed) are purged after this many days. */

@@ -140,6 +140,24 @@ describe("drainOutbox", () => {
     ]);
   });
 
+  test("sends email queued since freshSince first, ahead of an older backlog", async () => {
+    for (let index = 0; index < 3; index++) await queue(`card:old-${index}`);
+    await database.db.update(emailOutbox).set({ createdAt: new Date("2026-02-28T09:00:00.000Z") });
+    // Between the backlog and the rows queued below (the database clock sets createdAt).
+    const freshSince = new Date("2026-02-28T12:00:00.000Z");
+    await queue("reminder:fresh", "reminder");
+    await queue("notice:fresh", "notice");
+    const { sent, transport } = recordingTransport();
+    const summary = await drainOutbox({ limit: 3, now, transport, freshSince });
+    expect(summary).toMatchObject({ processed: 3, sent: 3 });
+    // Fresh rows by priority, then the oldest backlog row with the slot left.
+    expect(sent.map((message) => message.to)).toEqual([
+      "notice:fresh@example.test",
+      "reminder:fresh@example.test",
+      "card:old-0@example.test",
+    ]);
+  });
+
   test("sends by priority within the budget left after the code reserve", async () => {
     await queue("reminder:1", "reminder");
     await queue("notice:1", "notice");
