@@ -217,7 +217,10 @@ test.describe("printing and the image", () => {
     expect(eco).not.toBe(lime);
   });
 
-  test("the downloaded image is A6 at 300 dpi", async ({ page }) => {
+  test("without file sharing, the image downloads, A6 at 300 dpi", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, "canShare", { value: undefined });
+    });
     const event = await seedRegistrationEvent({ title: "Carte en image", qrEnabled: true });
     const token = await insertRegistration(event.id, { first: "Sara", last: "Al Harbi" });
     await page.goto(`/fr/carte/${token}`);
@@ -229,6 +232,53 @@ test.describe("printing and the image", () => {
     const path = await download.path();
     const { readFile } = await import("node:fs/promises");
     expect(pngSize(await readFile(path))).toEqual({ width: 1240, height: 1748 });
+  });
+
+  /** Stands in for the phone's share sheet; `refusals` first answers like a late tap. */
+  async function stubShareSheet(page: Page, refusals: number) {
+    await page.addInitScript((refused) => {
+      const state = { refused, shared: [] as number[][] };
+      Object.assign(window, { shareSheet: state });
+      Object.defineProperty(Navigator.prototype, "canShare", { value: () => true });
+      Object.defineProperty(Navigator.prototype, "share", {
+        value: async ({ files }: { files: File[] }) => {
+          if (state.refused-- > 0) throw new DOMException("No user activation", "NotAllowedError");
+          for (const file of files)
+            state.shared.push([...new Uint8Array(await file.arrayBuffer())]);
+        },
+      });
+    }, refusals);
+  }
+
+  const sharedImages = (page: Page) =>
+    page.evaluate(
+      () => (window as unknown as { shareSheet: { shared: number[][] } }).shareSheet.shared,
+    );
+
+  test("on a phone, the image opens the share sheet, A6 at 300 dpi", async ({ page }) => {
+    await stubShareSheet(page, 0);
+    const event = await seedRegistrationEvent({ title: "Carte partagée", qrEnabled: true });
+    const token = await insertRegistration(event.id, { first: "Sara", last: "Al Harbi" });
+    await page.goto(`/fr/carte/${token}`);
+    await expect(card(page)).toBeVisible();
+    await page.getByRole("button", { name: "Image" }).click();
+    await expect.poll(async () => (await sharedImages(page)).length).toBe(1);
+    const [image] = await sharedImages(page);
+    expect(pngSize(Buffer.from(image ?? []))).toEqual({ width: 1240, height: 1748 });
+  });
+
+  test("when the phone refuses a late share, the next tap shares the image", async ({ page }) => {
+    await stubShareSheet(page, 1);
+    const event = await seedRegistrationEvent({ title: "Carte à réessayer", qrEnabled: true });
+    const token = await insertRegistration(event.id, { first: "Sara", last: "Al Harbi" });
+    await page.goto(`/fr/carte/${token}`);
+    await expect(card(page)).toBeVisible();
+    await page.getByRole("button", { name: "Image" }).click();
+    const retry = page.getByRole("button", { name: "Touchez pour enregistrer" });
+    await expect(retry).toBeEnabled();
+    await retry.click();
+    await expect.poll(async () => (await sharedImages(page)).length).toBe(1);
+    await expect(page.getByRole("button", { name: "Image" })).toBeVisible();
   });
 });
 

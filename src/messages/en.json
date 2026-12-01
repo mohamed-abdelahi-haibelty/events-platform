@@ -1832,6 +1832,7 @@
     "image": "Image",
     "calendar": "Calendar",
     "imageFailed": "The image could not be created. Use “Print” instead.",
+    "imageReady": "Tap to save",
     "qr": {
       "title": "Show this code at the entrance",
       "brightness": "Turn your screen brightness up for a quick scan.",

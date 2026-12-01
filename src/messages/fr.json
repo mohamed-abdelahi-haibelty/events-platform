@@ -1832,6 +1832,7 @@
     "image": "Image",
     "calendar": "Agenda",
     "imageFailed": "L’image n’a pas pu être créée. Utilisez « Imprimer » à la place.",
+    "imageReady": "Touchez pour enregistrer",
     "qr": {
       "title": "Montrez ce code à l’entrée",
       "brightness": "Montez la luminosité de l’écran au maximum pour un scan rapide.",
