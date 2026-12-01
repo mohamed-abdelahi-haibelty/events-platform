@@ -8,10 +8,8 @@ export const COMPANY_URL = "https://www.hec.mr/";
 /** Static footer for participant-facing pages: copyright, then the optional developer credit. */
 export async function DeveloperCredit() {
   const url = publicEnv.NEXT_PUBLIC_DEVELOPER_URL;
-  const [t, c] = await Promise.all([
-    getTranslations("developerCredit"),
-    getTranslations("copyright"),
-  ]);
+  const t = await getTranslations("developerCredit");
+  const c = await getTranslations("copyright");
 
   // Below the fold on every page: content-visibility defers its rendering, so Arabic
   // pages fetch the Latin names' font (Inter) only when the footer is scrolled near,
