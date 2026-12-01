@@ -15,7 +15,8 @@ import { v7 } from "uuid";
 const actor = vi.hoisted(() => ({ userId: "", allowed: true }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/i18n/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+const nextCache = vi.hoisted(() => ({ refresh: vi.fn(), updateTag: vi.fn() }));
+vi.mock("next/cache", () => nextCache);
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ dnt: "1" }),
   cookies: async () => ({ set: vi.fn() }),
@@ -115,6 +116,14 @@ test("unknown, merged and inactive cities fail without completing a profile", as
     .where(eq(cities.id, cityId));
   expect(await actions.saveProfileAction(profile, "fr")).toMatchObject({ ok: false });
   expect((await queries.getOwnProfile())?.profileCompletedAt).toBeNull();
+});
+
+test("saving interests clears the reader's stale For you pages in the browser", async () => {
+  const { readerTag } = await import("@/lib/cache/tags");
+  nextCache.updateTag.mockClear();
+  await actions.saveInterestsAction({ domainIds: [domainIds[0]] }, "fr");
+  // updateTag (not refresh alone) makes the browser drop its prefetched calendar pages.
+  expect(nextCache.updateTag).toHaveBeenCalledWith(readerTag(actor.userId));
 });
 
 test("interest replacement is atomic, deduplicated, private, and accepts none", async () => {

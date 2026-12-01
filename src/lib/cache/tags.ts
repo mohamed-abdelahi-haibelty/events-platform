@@ -42,3 +42,12 @@ export function reportTag(eventId: string) {
 export function adminStatsTag() {
   return "admin:stats";
 }
+
+/**
+ * One reader's personalised pages ("For you"). No shared cache entry carries it:
+ * updating it only makes that reader's browser drop the pages it kept (prefetched or
+ * visited), which `refresh()` alone leaves in place.
+ */
+export function readerTag(userId: string) {
+  return `reader:${userId}`;
+}
