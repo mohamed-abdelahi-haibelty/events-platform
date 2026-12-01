@@ -86,10 +86,6 @@ const nextConfig: NextConfig = {
   env: {
     APP_COMMIT_SHA: resolveCommitSha(),
     NEXT_PUBLIC_APP_ENV: serverEnv.APP_ENV,
-    NEXT_PUBLIC_APP_URL:
-      serverEnv.APP_ENV === "preview" && process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : publicEnv.NEXT_PUBLIC_APP_URL,
   },
   turbopack: {
     debugIds: true,
