@@ -1347,8 +1347,10 @@ Staging testing showed three things that read as "nothing happened":
   show nothing, as before.
 - **Email order.** The after-response kick sent the three oldest queued rows, so a card
   or cancellation waited behind any backlog until the daily cron. The kick now sends rows
-  queued in the last minute first, then the backlog (5 rows). The daily budget stays and
-  is set by `EMAIL_DAILY_LIMIT`; raise it when the Resend plan is upgraded.
+  queued in the last minute first, then the backlog (5 rows). The application's daily
+  cap (100 a day, 30 kept for sign-in codes, `EMAIL_DAILY_LIMIT`) is removed: the project
+  moves to Resend Pro (50,000 a month, no daily cap). Sends are still counted for the
+  dashboard and the usage report, whose Resend line is now monthly only.
 - **"For you" after editing interests.** `refresh()` leaves the browser's prefetched
   pages in place; saving interests now also updates a per-reader tag (`readerTag`), which
   no shared cache entry carries, so the browser drops those pages without touching the

@@ -93,7 +93,6 @@ function form(
           retry: "Réessayer",
           offline: fr.registration.offline,
           conflict: fr.registration.conflict,
-          emailDelayed: fr.registration.success.emailDelayed,
         }}
       />
     </NextIntlClientProvider>
@@ -113,7 +112,6 @@ const ok = (data: Partial<RegisterResult> = {}): ActionResult<RegisterResult> =>
     created: true,
     firstRegistration: true,
     cardToken: "AbCdEfGhIjKlMnOpQrStUv",
-    emailDelayed: false,
     ...data,
   },
 });
@@ -162,7 +160,7 @@ describe("RegistrationForm", () => {
   });
 
   it("keeps the confirmation when the page re-renders after the submit", async () => {
-    const action = vi.fn<Action>(async () => ok({ emailDelayed: true }));
+    const action = vi.fn<Action>(async () => ok());
     const view = render(form(action, [], ["first_name", "last_name"]));
     fireEvent.click(accept());
     fireEvent.click(submit());
@@ -170,7 +168,6 @@ describe("RegistrationForm", () => {
     // The server now knows the registration: same component, confirmation kept.
     act(() => view.rerender(form(action, [], ["first_name", "last_name"], true)));
     expect(screen.getByRole("heading", { name: DONE })).toBeTruthy();
-    expect(screen.getByText(fr.registration.success.emailDelayed)).toBeTruthy();
   });
 
   it("links the confirmation to the card the action returned, without a page refresh", async () => {
@@ -265,11 +262,9 @@ describe("RegistrationForm", () => {
     expect(screen.getByLabelText<HTMLInputElement>(/Niveau d’études/).value).toBe("Licence");
 
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
-    action.mockImplementation(async () => ok({ emailDelayed: true }));
+    action.mockImplementation(async () => ok());
     fireEvent.click(submit());
     await screen.findByRole("heading", { name: "C’est fait !" });
     expect(action).toHaveBeenCalledTimes(2);
-    // The card email waits for the budget: the card is already available here.
-    expect(screen.getByText(fr.registration.success.emailDelayed)).toBeTruthy();
   });
 });

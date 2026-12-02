@@ -27,7 +27,7 @@ export const auth = createAuth(db, {
       },
       locale,
     );
-    if (result.status === "budget_exhausted" || result.status === "failed") {
+    if (result.status === "failed") {
       throw new APIError("SERVICE_UNAVAILABLE", {
         code: "EMAIL_DELAYED",
         message: "EMAIL_DELAYED",

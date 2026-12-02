@@ -107,9 +107,9 @@ rendering is still planned.
 - Email: Resend through its REST API (timeout, typed results) and React Email
   templates with a shared right-to-left-aware layout; `sendNow` for verification codes,
   `enqueue` into `email_outbox` inside the caller's transaction, `drainOutbox` with
-  `FOR UPDATE SKIP LOCKED`, a daily budget in `email_daily_usage` with 30 sends kept
-  for codes, priority, backoff and five attempts. `kickOutbox()` sends a few rows after
-  the response; `/api/cron/daily` (cron secret, once a day) drains and purges. Preview
+  `FOR UPDATE SKIP LOCKED`, a per-day send count in `email_daily_usage` (no daily cap on
+  Resend Pro), priority, backoff and five attempts. `kickOutbox()` sends a few rows after
+  the response, newest first; `/api/cron/daily` (cron secret, once a day) drains and purges. Preview
   emails only the allow-list; development and tests use the `test_mailbox` table, which
   never exists in production. See [email](email.md).
 
@@ -393,7 +393,7 @@ Migration `0015_card-templates` adds the template table and event foreign key. T
 idempotent deployment seed inserts the approved standard template. Event review and
 resend records use additive migrations. Review, assignment and approval audit rows
 commit together with the organizer notification. The existing daily outbox job limits
-resend batches and shares the email budget. See [cards](cards.md).
+resend batches. See [cards](cards.md).
 
 ### Account administration
 

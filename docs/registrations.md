@@ -94,12 +94,11 @@ with the released place) and the event slug.
 
 In `src/features/registrations/actions.ts`, both guarded by `requireUser`:
 
-- `registerAction(input, locale)` → `{ registrationId, created, cardToken, emailDelayed }`
+- `registerAction(input, locale)` → `{ registrationId, created, firstRegistration, cardToken }`
   (the confirmation links to the card with `cardToken` at once). Limited
   to `REGISTRATION.attemptsPerHour` attempts per user (repeats included). A new
-  registration sends its email right after the response (`kickOutbox`); `emailDelayed`
-  is true when today's budget for queued email is spent (`isQueuedEmailDelayed`), so the
-  screen says the card is already available.
+  registration sends its email right after the response (`kickOutbox`), ahead of any
+  older queued email.
 - `cancelRegistrationAction({ registrationId } | { cardToken }, locale)` →
   `{ cancelled, registerAgain }`. A cancellation expires the public count at once
   (`updateTag`, not throttled), so the released place shows to others and "Register
@@ -142,7 +141,7 @@ displayed list and `PRIVACY_POLICY_VERSION`. Answers are checked on the client w
 Outcomes, in place:
 
 - Success: celebration (`RegistrationSuccess`), "View my card", add to calendar (`.ics`),
-  invite on WhatsApp, and the delayed-email note when `emailDelayed`.
+  invite on WhatsApp.
 - `EVENT_FULL`, `REGISTRATION_CLOSED`, `REGISTRATION_NOT_OPEN`, `EVENT_CANCELLED`,
   `NOT_FOUND`: the translated message and a way back to the event.
 - `CONFLICT`, or `VALIDATION_FAILED` without field errors (the questions changed):
@@ -231,10 +230,9 @@ calendar day (D-1) before the event's first day, counted in the event's time zon
   opt-out link). It logs `reminders_enqueued` (events, enqueued, skipped opt-outs,
   dropped, duration) besides the cron run line.
 - Timing: the cron runs at 08:00 UTC (08:00 in Nouakchott, no daylight saving) and the
-  outbox drain follows in the same run, so D-1 reminders arrive in the morning. On the
-  free Resend plan (100 a day, 30 kept for codes), reminders have the lowest priority but
-  one: a large event's reminders are spread over the day's opportunistic sends and the
-  next runs; the admin overview's outbox numbers show the backlog, and reminders still
+  outbox drain follows in the same run, so D-1 reminders arrive in the morning.
+  Reminders have the lowest priority and the cron sends a bounded batch per run: a large
+  event's reminders are spread over the after-response sends and the next runs; the admin overview's outbox numbers show the backlog, and reminders still
   queued when the event starts are dropped rather than sent late.
 - Turning reminders off: the account switch (`/profile/preferences`) or the email's link
   `GET /api/reminders/off?token=…` (no login). The token is HMAC-signed with
@@ -349,7 +347,7 @@ from the event dashboard. Free for every organizer. Appointed agents use the sam
   randomised burst of cancels and registrations at full capacity (the count always
   equals the confirmed rows and never exceeds the capacity).
 - Integration `tests/integration/registration-actions.test.ts`: the actions, the rate
-  limit, the count refresh throttle, analytics and `emailDelayed`.
+  limit, the count refresh throttle and analytics.
 - Unit `screen.test.ts`, `places-left.test.ts`; component
   `components/registration-form.test.tsx` (exact consent list, button disabled until
   accepted, CONFLICT keeps still-valid answers, refusals, offline retry, confirmation

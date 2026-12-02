@@ -70,7 +70,6 @@ export const serverEnvSchema = z
 
     RESEND_API_KEY: optional(z.string().startsWith("re_", "must start with re_")),
     EMAIL_FROM: optional(z.string().min(3)),
-    EMAIL_DAILY_LIMIT: optional(z.coerce.number().int().positive()),
     EMAIL_ALLOWLIST: optional(
       z
         .string()

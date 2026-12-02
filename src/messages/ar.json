@@ -417,7 +417,6 @@
         "neonCompute": "Neon، الحوسبة (ساعات CU)",
         "neonStorage": "Neon، التخزين (غيغابايت)",
         "cloudinaryCredits": "Cloudinary، الأرصدة",
-        "resendDaily": "Resend، رسائل اليوم",
         "resendMonthly": "Resend، رسائل هذا الشهر",
         "sentryErrors": "Sentry، الأخطاء المستلمة هذا الشهر",
         "posthogEvents": "PostHog، أحداث هذا الشهر"
@@ -1777,8 +1776,7 @@
       "text": "أنت مسجّل في «{event}». بطاقتك جاهزة.",
       "card": "عرض بطاقتي",
       "calendar": "أضف إلى التقويم",
-      "share": "ادعُ أصدقاءك",
-      "emailDelayed": "سيُرسَل البريد الذي يحمل بطاقتك لاحقًا بقليل. بطاقتك متاحة هنا من الآن."
+      "share": "ادعُ أصدقاءك"
     }
   },
   "card": {
@@ -2141,15 +2139,42 @@
         "title": "تم اعتماد حساب المنظّم",
         "body": "يمكنك نشر فعاليتك الأولى."
       },
-      "organizerRejected": { "title": "تم رفض طلب حساب المنظّم", "body": "راجع القرار في حسابك." },
-      "eventPublished": { "title": "تم نشر فعاليتك", "body": "شارك رابط «{title}»." },
-      "eventReturned": { "title": "فعاليتك تحتاج إلى تعديلات", "body": "افتح محرر «{title}»." },
-      "claimApproved": { "title": "تم قبول مطالبتك بالفعالية", "body": "يمكنك إدارة «{title}»." },
-      "claimRejected": { "title": "تم رفض مطالبتك بالفعالية", "body": "راجع حالة «{title}»." },
-      "optionQuote": { "title": "عرض سعر جديد", "body": "راجع عرض السعر لـ«{title}»." },
-      "optionActivated": { "title": "تم تفعيل خيارك", "body": "راجع خيارات «{title}»." },
-      "cardReview": { "title": "بطاقتك جاهزة للمراجعة", "body": "راجع تصميم بطاقة «{title}»." },
-      "cardApproved": { "title": "تم اعتماد بطاقتك", "body": "اعرض بطاقة «{title}»." }
+      "organizerRejected": {
+        "title": "تم رفض طلب حساب المنظّم",
+        "body": "راجع القرار في حسابك."
+      },
+      "eventPublished": {
+        "title": "تم نشر فعاليتك",
+        "body": "شارك رابط «{title}»."
+      },
+      "eventReturned": {
+        "title": "فعاليتك تحتاج إلى تعديلات",
+        "body": "افتح محرر «{title}»."
+      },
+      "claimApproved": {
+        "title": "تم قبول مطالبتك بالفعالية",
+        "body": "يمكنك إدارة «{title}»."
+      },
+      "claimRejected": {
+        "title": "تم رفض مطالبتك بالفعالية",
+        "body": "راجع حالة «{title}»."
+      },
+      "optionQuote": {
+        "title": "عرض سعر جديد",
+        "body": "راجع عرض السعر لـ«{title}»."
+      },
+      "optionActivated": {
+        "title": "تم تفعيل خيارك",
+        "body": "راجع خيارات «{title}»."
+      },
+      "cardReview": {
+        "title": "بطاقتك جاهزة للمراجعة",
+        "body": "راجع تصميم بطاقة «{title}»."
+      },
+      "cardApproved": {
+        "title": "تم اعتماد بطاقتك",
+        "body": "اعرض بطاقة «{title}»."
+      }
     },
     "eventDayTitle": "اليوم: {title}",
     "eventDayBody": "الساعة {time} في {venue}. بطاقتك جاهزة حتى دون إنترنت.",

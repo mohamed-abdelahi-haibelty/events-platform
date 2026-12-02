@@ -12,17 +12,17 @@ the app.
 
 ## Three ways an email leaves
 
-| Path                         | Used for                 | When it is sent                                                  |
-| ---------------------------- | ------------------------ | ---------------------------------------------------------------- |
-| `sendNow()`                  | Verification codes only  | Immediately, in the request                                      |
-| `enqueue()` + `kickOutbox()` | Everything else          | Right after the response (5 rows, newest first), budget allowing |
-| Daily cron                   | Whatever is still queued | Once a day (`/api/cron/daily`), budget allowing                  |
+| Path                         | Used for                 | When it is sent                                 |
+| ---------------------------- | ------------------------ | ----------------------------------------------- |
+| `sendNow()`                  | Verification codes only  | Immediately, in the request                     |
+| `enqueue()` + `kickOutbox()` | Everything else          | Right after the response (5 rows, newest first) |
+| Daily cron                   | Whatever is still queued | Once a day (`/api/cron/daily`)                  |
 
 ```ts
-// Verification code (sign-in): immediate, counted against the budget.
+// Verification code (sign-in): immediate, counted for the day.
 const result = await sendNow("verification-code", email, { code, expiresInMinutes: 10 }, locale);
-// result.status: "sent" | "suppressed" | "budget_exhausted" | "failed"
-// "budget_exhausted" → answer EMAIL_DELAYED; never throw.
+// result.status: "sent" | "suppressed" | "failed"
+// "failed" → answer EMAIL_DELAYED; never throw.
 
 // Any other email: inside the transaction of the action that causes it.
 await withTransaction(async (tx) => {
@@ -50,36 +50,33 @@ kickOutbox(); // after the transaction: sends a few queued rows after the respon
 
 Code lives in `src/lib/email/`:
 
-| File                    | Role                                                                   |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `provider.ts`           | Resend REST call (timeout, typed result), transport choice, allow-list |
-| `transport.ts`          | The transport for the current environment                              |
-| `test-mailbox.ts`       | Transport that stores email in `test_mailbox` (not production)         |
-| `budget.ts`, `retry.ts` | Pure rules: daily budget and code reserve; retry schedule              |
-| `usage.ts`              | Daily counter in `email_daily_usage` (conditional update)              |
-| `send-now.ts`           | `sendNow` for codes                                                    |
-| `outbox.ts`             | `enqueue` and `drainOutbox`                                            |
-| `kick.ts`               | `kickOutbox` (after-response sending)                                  |
-| `maintenance.ts`        | Purge and the admin numbers (`getEmailStats`)                          |
-| `templates/`            | Layout, templates, registry and `renderEmail`                          |
+| File              | Role                                                                   |
+| ----------------- | ---------------------------------------------------------------------- |
+| `provider.ts`     | Resend REST call (timeout, typed result), transport choice, allow-list |
+| `transport.ts`    | The transport for the current environment                              |
+| `test-mailbox.ts` | Transport that stores email in `test_mailbox` (not production)         |
+| `retry.ts`        | Pure rule: retry schedule                                              |
+| `usage.ts`        | Daily counter in `email_daily_usage` (conditional update)              |
+| `send-now.ts`     | `sendNow` for codes                                                    |
+| `outbox.ts`       | `enqueue` and `drainOutbox`                                            |
+| `kick.ts`         | `kickOutbox` (after-response sending)                                  |
+| `maintenance.ts`  | Purge and the admin numbers (`getEmailStats`)                          |
+| `templates/`      | Layout, templates, registry and `renderEmail`                          |
 
-## Daily budget and priority
+## Sending volume and priority
 
-Resend's free plan allows 100 emails a day (quota resets at midnight UTC). The counter
-in `email_daily_usage` is keyed by UTC date and only ever raised by one conditional
-statement, so the limit holds under any concurrency.
+The project uses Resend Pro (50,000 emails a month, no daily cap), so the application has
+no daily limit of its own. Every send is still counted in `email_daily_usage` (keyed by
+UTC date) for the admin dashboard and the weekly usage report.
 
-- The limit is `EMAIL_DAILY_LIMIT`, or 100 when unset (`EMAIL.defaultDailyLimit`).
-- 30 sends a day are reserved for verification codes (`EMAIL.codeReserve`): queued email
-  stops at 70, codes may continue to 100. Codes are never queued behind anything.
 - Queued email goes out by priority: cards (1), then workflow notices (2), then
-  reminders (3); within a priority, oldest first (`EMAIL_PRIORITY`).
-- A send the provider certainly refused is given back to the budget. After a timeout it
+  reminders (3); within a priority, oldest first (`EMAIL_PRIORITY`). The after-response
+  kick puts rows queued in the last minute first.
+- A send the provider certainly refused is taken back from the count. After a timeout it
   is kept, because the provider may have sent it.
-- Suppressed (preview) email does not use the budget.
+- Suppressed (preview) email is not counted.
 
-When the queue is delayed two days running, the plan is to move to Resend Pro; usage is
-visible through `getEmailStats()` (sent today, queued, age of the oldest queued email),
+Usage is visible through `getEmailStats()` (sent today, queued, age of the oldest queued email),
 which the admin dashboard will show.
 
 ## Draining, retries and failures
@@ -171,7 +168,7 @@ dedupe key `cancelled:<registrationId>` in the cancel transaction. `event-cancel
 lowest priority, `bulk`: `notifyEventCancelled` queues the first
 `EVENT_CANCELLATION.requestBatch` (200) in the cancelling transaction and the daily step
 `event-cancelled-notices` queues the rest (`cronBatch` 1000 per run) until the event's
-end; the outbox sends them as the daily budget allows, across days if needed.
+end; the outbox sends them in bounded batches (kicks and the daily cron).
 `reminder` (D-3 or D-1: event, full date, time, venue with a maps link, card button,
 add-to-calendar and a one-click "turn off reminders" link) is queued by the daily step
 `reminders` with `reminder` priority and dedupe key `reminder:<d3|d1>:<registrationId>`;
@@ -233,13 +230,12 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://<deployment>/api/cron/daily
 
 ## Configuration
 
-| Variable            | Where                      | Purpose                                                   |
-| ------------------- | -------------------------- | --------------------------------------------------------- |
-| `RESEND_API_KEY`    | Vercel preview, production | Send-only key, a different one per environment            |
-| `EMAIL_FROM`        | Vercel preview, production | Sender address, `noreply@events.mr` (name ignored)        |
-| `EMAIL_ALLOWLIST`   | Vercel preview             | Comma-separated addresses preview may email               |
-| `EMAIL_DAILY_LIMIT` | optional                   | Overrides the 100/day default (for example on Resend Pro) |
-| `CRON_SECRET`       | Vercel preview, production | Authorises `/api/cron/daily`; at least 16 characters      |
+| Variable          | Where                      | Purpose                                              |
+| ----------------- | -------------------------- | ---------------------------------------------------- |
+| `RESEND_API_KEY`  | Vercel preview, production | Send-only key, a different one per environment       |
+| `EMAIL_FROM`      | Vercel preview, production | Sender address, `noreply@events.mr` (name ignored)   |
+| `EMAIL_ALLOWLIST` | Vercel preview             | Comma-separated addresses preview may email          |
+| `CRON_SECRET`     | Vercel preview, production | Authorises `/api/cron/daily`; at least 16 characters |
 
 Locally, leave `RESEND_API_KEY` empty: development uses the test mailbox. The
 full-access `RESEND_MANAGEMENT_KEY` (account administration: keys, domains) stays only

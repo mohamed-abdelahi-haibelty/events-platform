@@ -9,7 +9,6 @@ import { EMAIL, EMAIL_PRIORITY, type EmailPriority, type Locale, LOCALES } from 
 import { serverEnv } from "../env";
 import { reportError } from "../errors/report";
 import { logger } from "../logger";
-import { remainingSends } from "./budget";
 import { isRecipientAllowed, type SendResult, type Transport } from "./provider";
 import { nextAttempt } from "./retry";
 import {
@@ -20,7 +19,7 @@ import {
   type EmailTemplateName,
 } from "./templates";
 import { defaultTransport } from "./transport";
-import { budgetPlan, getSentToday, releaseSend, reserveSend, usageDay } from "./usage";
+import { countSend, uncountSend, usageDay } from "./usage";
 
 export type EnqueueOptions = {
   locale: Locale;
@@ -69,8 +68,6 @@ export type DrainSummary = {
   /** Permanently failed: refused by the provider, invalid, or out of attempts. */
   failed: number;
   suppressed: number;
-  /** Claimed but given back untouched because the budget ran out meanwhile. */
-  deferred: number;
 };
 
 type ClaimedRow = {
@@ -165,20 +162,6 @@ async function settle(row: ClaimedRow, result: SendResult, now: Date) {
   return next.status === "queued" ? ("retried" as const) : ("failed" as const);
 }
 
-/** Gives claimed rows back as they were, for a later drain. */
-async function unclaim(rows: ClaimedRow[], now: Date) {
-  if (rows.length === 0) return;
-  await db
-    .update(emailOutbox)
-    .set({ attempts: sql`${emailOutbox.attempts} - 1`, sendAfter: now })
-    .where(
-      inArray(
-        emailOutbox.id,
-        rows.map((row) => row.id),
-      ),
-    );
-}
-
 async function deliver(row: ClaimedRow, transport: Transport): Promise<SendResult> {
   if (!isEmailTemplateName(row.template) || !isLocale(row.locale)) {
     return { status: "failed", kind: "permanent", reason: "unknown_template" };
@@ -204,9 +187,8 @@ async function deliver(row: ClaimedRow, transport: Transport): Promise<SendResul
 }
 
 /**
- * Sends due queued email, highest priority first, within today's budget minus the
- * reserve kept for verification codes. Bounded by `limit`; failures are retried with
- * backoff up to `EMAIL.maxAttempts`. A provider outage leaves rows queued.
+ * Sends due queued email, highest priority first. Bounded by `limit`; failures are
+ * retried with backoff up to `EMAIL.maxAttempts`. A provider outage leaves rows queued.
  * `freshSince` sends what was queued since then first (the email a person just caused),
  * then the older backlog with the slots left.
  */
@@ -221,24 +203,11 @@ export async function drainOutbox({
   transport?: Transport;
   freshSince?: Date;
 }): Promise<DrainSummary> {
-  const summary: DrainSummary = {
-    processed: 0,
-    sent: 0,
-    retried: 0,
-    failed: 0,
-    suppressed: 0,
-    deferred: 0,
-  };
+  const summary: DrainSummary = { processed: 0, sent: 0, retried: 0, failed: 0, suppressed: 0 };
   const day = usageDay(now);
-  const allowance = Math.min(
-    limit,
-    remainingSends("queued", { ...budgetPlan(), sentToday: await getSentToday(db, day) }),
-  );
-  if (allowance <= 0) return summary;
-
-  const rows = await claimDueRows(allowance, now, freshSince);
+  const rows = await claimDueRows(limit, now, freshSince);
   summary.processed = rows.length;
-  for (const [index, row] of rows.entries()) {
+  for (const row of rows) {
     if (!isRecipientAllowed(serverEnv, row.toAddress)) {
       await db
         .update(emailOutbox)
@@ -247,15 +216,9 @@ export async function drainOutbox({
       summary.suppressed += 1;
       continue;
     }
-    // Another sender (a code, another drain) may have used the budget meanwhile.
-    if (!(await reserveSend(db, "queued", day))) {
-      const remaining = rows.slice(index);
-      await unclaim(remaining, now);
-      summary.deferred += remaining.length;
-      break;
-    }
+    await countSend(db, day);
     const result = await deliver(row, transport);
-    if (result.status === "failed" && result.reason !== "timeout") await releaseSend(db, day);
+    if (result.status === "failed" && result.reason !== "timeout") await uncountSend(db, day);
     summary[await settle(row, result, now)] += 1;
   }
   return summary;

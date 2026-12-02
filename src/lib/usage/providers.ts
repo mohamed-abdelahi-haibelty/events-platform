@@ -10,7 +10,7 @@ import { getUsage } from "../cloudinary/admin";
 import { serverCredentials } from "../cloudinary/server";
 import { publicEnv, serverEnv } from "../env";
 import { logger } from "../logger";
-import { budgetPlan, usageDay } from "../email/usage";
+import { usageDay } from "../email/usage";
 import { FREE_LIMITS, type UsageMetric, type UsageReading } from "./thresholds";
 
 const TIMEOUT_MS = 10_000;
@@ -91,21 +91,15 @@ function cloudinary(): Promise<UsageReading[]> {
 
 /** Resend: the app's own send counter, which every delivery goes through. */
 function resend(db: Database, now: Date): Promise<UsageReading[]> {
-  return collect("resend", ["resendDaily", "resendMonthly"], async () => {
+  return collect("resend", ["resendMonthly"], async () => {
     const today = usageDay(now);
     const [row] = await db
-      .select({
-        month: sql<number>`coalesce(sum(${emailDailyUsage.sentCount}), 0)::int`,
-        today: sql<number>`coalesce(sum(${emailDailyUsage.sentCount}) filter (where ${emailDailyUsage.day} = ${today}), 0)::int`,
-      })
+      .select({ month: sql<number>`coalesce(sum(${emailDailyUsage.sentCount}), 0)::int` })
       .from(emailDailyUsage)
       .where(
         and(gte(emailDailyUsage.day, usageDay(monthStart(now))), lte(emailDailyUsage.day, today)),
       );
-    return [
-      { metric: "resendDaily", used: row?.today ?? 0, limit: budgetPlan().dailyLimit },
-      { metric: "resendMonthly", used: row?.month ?? 0, limit: FREE_LIMITS.resendMonthly },
-    ];
+    return [{ metric: "resendMonthly", used: row?.month ?? 0, limit: FREE_LIMITS.resendMonthly }];
   });
 }
 

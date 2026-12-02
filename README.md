@@ -275,7 +275,6 @@ missing or malformed variables (names only, values are never printed).
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`                  | deployed analytics     | Public project key and direct ingestion host                                                      |
 | `RESEND_API_KEY`, `EMAIL_FROM`                                         | deployed email         | Send-only key and sender; leave empty locally (test mailbox)                                      |
 | `EMAIL_ALLOWLIST`                                                      | preview email          | Comma-separated addresses a preview may email; others are suppressed                              |
-| `EMAIL_DAILY_LIMIT`                                                    | optional               | Daily send cap; 100 (Resend free plan) when unset                                                 |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`               | web push               | All three or none; `scripts/generate-vapid-keys.ts`, one pair per environment                     |
 | `CRON_SECRET`                                                          | deployed cron          | Bearer secret Vercel Cron sends to `/api/cron/daily`                                              |
 | `LAUNCH_ACCESS_KEY`                                                    | production, optional   | Pre-launch gate: set, visitors see a coming-soon page; `?access=<key>` opens the site on a device |

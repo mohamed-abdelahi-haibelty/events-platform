@@ -417,7 +417,6 @@
         "neonCompute": "Neon compute (CU-hours)",
         "neonStorage": "Neon storage (GB)",
         "cloudinaryCredits": "Cloudinary credits",
-        "resendDaily": "Resend emails today",
         "resendMonthly": "Resend emails this month",
         "sentryErrors": "Sentry errors received this month",
         "posthogEvents": "PostHog events this month"
@@ -1777,8 +1776,7 @@
       "text": "You are registered for “{event}”. Your card is ready.",
       "card": "View my card",
       "calendar": "Add to calendar",
-      "share": "Invite friends",
-      "emailDelayed": "The email with your card will go out a little later. Your card is already available here."
+      "share": "Invite friends"
     }
   },
   "card": {
@@ -2145,7 +2143,10 @@
         "title": "Organizer application declined",
         "body": "Review the decision in your account."
       },
-      "eventPublished": { "title": "Your event is live", "body": "Share the link to “{title}”." },
+      "eventPublished": {
+        "title": "Your event is live",
+        "body": "Share the link to “{title}”."
+      },
       "eventReturned": {
         "title": "Your event needs changes",
         "body": "Open the editor for “{title}”."
@@ -2158,7 +2159,10 @@
         "title": "Your event claim was declined",
         "body": "Check the status of “{title}”."
       },
-      "optionQuote": { "title": "A quote is ready", "body": "Review the quote for “{title}”." },
+      "optionQuote": {
+        "title": "A quote is ready",
+        "body": "Review the quote for “{title}”."
+      },
       "optionActivated": {
         "title": "Your option is active",
         "body": "See the options for “{title}”."
@@ -2167,7 +2171,10 @@
         "title": "Your card is ready to review",
         "body": "Review the design for “{title}”."
       },
-      "cardApproved": { "title": "Your card was approved", "body": "View the card for “{title}”." }
+      "cardApproved": {
+        "title": "Your card was approved",
+        "body": "View the card for “{title}”."
+      }
     },
     "eventDayTitle": "Today: {title}",
     "eventDayBody": "{time} at {venue}. Your card is ready, even offline.",

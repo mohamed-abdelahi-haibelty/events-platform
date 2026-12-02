@@ -9,22 +9,17 @@ import { logger } from "../logger";
 import { isRecipientAllowed, type Transport } from "./provider";
 import { renderEmail, type EmailPayload } from "./templates";
 import { defaultTransport } from "./transport";
-import { releaseSend, reserveSend, usageDay } from "./usage";
+import { countSend, uncountSend, usageDay } from "./usage";
 
-/** `budget_exhausted`: today's limit is reached; the caller tells the user (`EMAIL_DELAYED`). */
 export type SendNowResult =
-  | { status: "sent" }
-  | { status: "suppressed" }
-  | { status: "budget_exhausted" }
-  | { status: "failed"; reason: string };
+  { status: "sent" } | { status: "suppressed" } | { status: "failed"; reason: string };
 
 /** Emails that cannot wait for the outbox: a code, and the last word to an erased account. */
 type ImmediateTemplate = "verification-code" | "account-deleted";
 
 /**
- * Sends an email immediately: never queued behind other email, and still counted
- * against the daily budget (codes may use the reserve; the deletion notice may not,
- * since its address must not be stored in the outbox). Never throws.
+ * Sends an email immediately, never queued behind other email (the deletion notice's
+ * address must not be stored in the outbox). Counted for the day. Never throws.
  */
 export async function sendNow<N extends ImmediateTemplate>(
   template: N,
@@ -44,14 +39,11 @@ export async function sendNow<N extends ImmediateTemplate>(
       requestedAt: now,
     });
     const day = usageDay(now);
-    if (!(await reserveSend(db, template === "verification-code" ? "code" : "queued", day))) {
-      log.warn("email_budget_exhausted");
-      return { status: "budget_exhausted" };
-    }
+    await countSend(db, day);
     const result = await transport({ ...rendered, to, template, payload });
     if (result.status === "sent") return { status: "sent" };
-    // After a timeout the provider may have sent it: keep it counted, to stay under the cap.
-    if (result.reason !== "timeout") await releaseSend(db, day);
+    // After a timeout the provider may have sent it: keep it counted.
+    if (result.reason !== "timeout") await uncountSend(db, day);
     log.warn("email_send_failed", { reason: result.reason });
     return { status: "failed", reason: result.reason };
   } catch (error) {
