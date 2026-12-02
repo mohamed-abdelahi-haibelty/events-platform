@@ -1,4 +1,16 @@
-import { LayoutGridIcon, PlusIcon, UserIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  ClipboardCheckIcon,
+  IdCardIcon,
+  LayoutGridIcon,
+  LifeBuoyIcon,
+  PlusIcon,
+  ReceiptIcon,
+  ScanLineIcon,
+  SettingsIcon,
+  UserIcon,
+  UsersIcon,
+} from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -8,6 +20,7 @@ import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
 import { listSuspendedOrganizerCheckInEvents } from "@/features/checkin/queries";
 import { countOwnEvents, listOwnEventSummaries } from "@/features/events/owner-queries";
 import type { Locale } from "@/lib/config";
+import { deliveryUrl } from "@/lib/cloudinary/url";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { requireUser } from "@/lib/authz";
@@ -62,7 +75,7 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
   const events: SidebarEvent[] = summaries.map((event) => ({
     id: event.id,
     title: event.title,
-    coverPublicId: event.coverPublicId,
+    coverUrl: event.coverPublicId ? deliveryUrl("cover_card", event.coverPublicId) : null,
     detail: ts("eventDetail", {
       date: getAppFormatter({ locale, timeZone: event.timezone }).dateTime(
         event.startsAt,
@@ -94,6 +107,19 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
             support: ts("support"),
             settings: ts("settings"),
             account: ts("account"),
+          }}
+          icons={{
+            dashboard: <LayoutGridIcon aria-hidden />,
+            events: <CalendarDaysIcon aria-hidden />,
+            create: <PlusIcon aria-hidden />,
+            registrants: <UsersIcon aria-hidden />,
+            attendance: <ClipboardCheckIcon aria-hidden />,
+            scanAgents: <ScanLineIcon aria-hidden />,
+            options: <ReceiptIcon aria-hidden />,
+            card: <IdCardIcon aria-hidden />,
+            support: <LifeBuoyIcon aria-hidden />,
+            settings: <SettingsIcon aria-hidden />,
+            account: <UserIcon aria-hidden />,
           }}
         />
       }

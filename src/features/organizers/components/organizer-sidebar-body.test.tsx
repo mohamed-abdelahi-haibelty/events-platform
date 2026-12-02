@@ -8,7 +8,6 @@ import { OrganizerSidebarBody } from "./organizer-sidebar-body";
 let params: { id?: string } = {};
 let pathname = "/organizer";
 vi.mock("next/navigation", () => ({ useParams: () => params }));
-vi.mock("@/components/media/cloud-image", () => ({ CloudImage: () => <span /> }));
 vi.mock("@/lib/i18n/navigation", () => ({
   usePathname: () => pathname,
   Link: ({
@@ -34,7 +33,7 @@ vi.mock("@/lib/i18n/navigation", () => ({
 const EVENT = {
   id: "0b9e7d2c-1111-4c5a-9a59-2a2c0b1d0001",
   title: "English Night",
-  coverPublicId: null,
+  coverUrl: null,
   detail: "20 nov. · publié",
 };
 
@@ -54,9 +53,20 @@ const LABELS = {
 
 const LABEL = "Espace organisateur";
 
+const ICONS = Object.fromEntries(Object.keys(LABELS).map((key) => [key, null])) as Record<
+  keyof typeof LABELS,
+  null
+>;
+
 function renderBody() {
   return render(
-    <OrganizerSidebarBody label={LABEL} events={[EVENT]} eventCount={3} labels={LABELS} />,
+    <OrganizerSidebarBody
+      label={LABEL}
+      events={[EVENT]}
+      eventCount={3}
+      labels={LABELS}
+      icons={ICONS}
+    />,
   );
 }
 

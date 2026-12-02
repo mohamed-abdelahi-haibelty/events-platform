@@ -1,23 +1,9 @@
 "use client";
 
-import {
-  CalendarDaysIcon,
-  ChevronRightIcon,
-  ClipboardCheckIcon,
-  IdCardIcon,
-  ImageIcon,
-  LayoutGridIcon,
-  LifeBuoyIcon,
-  PlusIcon,
-  ReceiptIcon,
-  ScanLineIcon,
-  SettingsIcon,
-  UserIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ChevronRightIcon, ImageIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { useParams } from "next/navigation";
 
-import { CloudImage } from "@/components/media/cloud-image";
 import type { NavItem } from "@/components/shell/nav-items";
 import { WorkspaceNav } from "@/components/shell/workspace-nav";
 import { Link } from "@/lib/i18n/navigation";
@@ -26,10 +12,14 @@ import { Link } from "@/lib/i18n/navigation";
 export type SidebarEvent = {
   id: string;
   title: string;
-  coverPublicId: string | null;
+  /** A small cover delivery URL, built on the server (keeps the image loader out). */
+  coverUrl: string | null;
   /** Already formatted: "20 nov. · publié". */
   detail: string;
 };
+
+/** The destinations' icons, rendered on the server so no icon code ships to the browser. */
+export type OrganizerSidebarIcons = Record<keyof OrganizerSidebarLabels, ReactNode>;
 
 export type OrganizerSidebarLabels = {
   dashboard: string;
@@ -55,11 +45,13 @@ export function OrganizerSidebarBody({
   events,
   eventCount,
   labels,
+  icons,
 }: {
   label: string;
   events: readonly SidebarEvent[];
   eventCount: number;
   labels: OrganizerSidebarLabels;
+  icons: OrganizerSidebarIcons;
 }) {
   const { id } = useParams<{ id?: string }>();
   const current = id ? events.find((event) => event.id === id) : undefined;
@@ -69,47 +61,47 @@ export function OrganizerSidebarBody({
     {
       href: params ? { pathname: "/organizer/events/[id]/overview", params } : "/organizer",
       label: labels.dashboard,
-      icon: <LayoutGridIcon aria-hidden />,
+      icon: icons.dashboard,
     },
     {
       href: "/organizer/events",
       label: labels.events,
-      icon: <CalendarDaysIcon aria-hidden />,
+      icon: icons.events,
       count: eventCount,
     },
-    { href: "/organizer/events/new", label: labels.create, icon: <PlusIcon aria-hidden /> },
+    { href: "/organizer/events/new", label: labels.create, icon: icons.create },
     ...(params
       ? ([
           {
             href: { pathname: "/organizer/events/[id]/registrants", params },
             label: labels.registrants,
-            icon: <UsersIcon aria-hidden />,
+            icon: icons.registrants,
           },
           {
             href: { pathname: "/organizer/events/[id]/check-in", params },
             label: labels.attendance,
-            icon: <ClipboardCheckIcon aria-hidden />,
+            icon: icons.attendance,
           },
           {
             href: { pathname: "/organizer/events/[id]/scan-agents", params },
             label: labels.scanAgents,
-            icon: <ScanLineIcon aria-hidden />,
+            icon: icons.scanAgents,
           },
           {
             href: { pathname: "/organizer/events/[id]/options", params },
             label: labels.options,
-            icon: <ReceiptIcon aria-hidden />,
+            icon: icons.options,
           },
           {
             href: { pathname: "/organizer/events/[id]/card-template", params },
             label: labels.card,
-            icon: <IdCardIcon aria-hidden />,
+            icon: icons.card,
           },
         ] satisfies NavItem[])
       : []),
-    { href: "/organizer/support", label: labels.support, icon: <LifeBuoyIcon aria-hidden /> },
-    { href: "/organizer/settings", label: labels.settings, icon: <SettingsIcon aria-hidden /> },
-    { href: "/profile", label: labels.account, icon: <UserIcon aria-hidden /> },
+    { href: "/organizer/support", label: labels.support, icon: icons.support },
+    { href: "/organizer/settings", label: labels.settings, icon: icons.settings },
+    { href: "/profile", label: labels.account, icon: icons.account },
   ];
 
   return (
@@ -119,13 +111,17 @@ export function OrganizerSidebarBody({
           href={{ pathname: "/organizer/events/[id]/overview", params: { id: current.id } }}
           className="flex items-center gap-2.5 rounded-lg bg-card p-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          {current.coverPublicId ? (
-            <CloudImage
-              family="cover"
-              publicId={current.coverPublicId}
+          {current.coverUrl ? (
+            // A plain image: next/image would add its loader to every organizer page.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={current.coverUrl}
               alt=""
-              sizes="64px"
-              className="h-12 w-16 shrink-0 overflow-hidden rounded-xs"
+              width={64}
+              height={48}
+              loading="lazy"
+              decoding="async"
+              className="h-12 w-16 shrink-0 rounded-xs bg-muted object-cover"
             />
           ) : (
             <span

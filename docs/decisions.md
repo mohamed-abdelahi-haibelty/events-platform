@@ -1395,4 +1395,6 @@ older event outside that list simply shows no tile; the page itself is unaffecte
 event pages are listed only while an event is current, because each needs one; outside
 an event, the sidebar keeps the workspace destinations. The admin sidebar's counters
 reuse the dashboard's queue counts (six small aggregate queries per admin page), read
-live like the dashboard's queues.
+live like the dashboard's queues. To stay inside the organizer route's JavaScript
+budget, the client part carries no icon or image code: the server renders the icons and
+builds the small cover's delivery URL, and the tile uses a plain lazy `<img>`.
