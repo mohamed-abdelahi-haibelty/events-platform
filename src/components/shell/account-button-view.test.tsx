@@ -13,7 +13,7 @@ vi.mock("@/lib/i18n/navigation", () => ({
   ),
 }));
 
-const labels = { signIn: "Se connecter", accountOf: "Mon compte (Sara)" };
+const labels = { signIn: "Se connecter", accountHint: "(mon compte)" };
 
 describe("AccountButtonView", () => {
   it("offers sign-in when signed out", () => {
@@ -23,9 +23,9 @@ describe("AccountButtonView", () => {
 
   it("opens my registrations with the person's initials and first name when signed in", () => {
     render(<AccountButtonView person={{ firstName: "Sara", initials: "SA" }} labels={labels} />);
-    const link = screen.getByRole("link", { name: "Mon compte (Sara)" });
+    const link = screen.getByRole("link", { name: "Sara (mon compte)" });
     expect(link).toHaveAttribute("href", "/registrations");
-    expect(link).toHaveTextContent("SASara");
+    expect(link).toHaveTextContent("SASara (mon compte)");
     expect(screen.queryByText("Se connecter")).not.toBeInTheDocument();
   });
 });

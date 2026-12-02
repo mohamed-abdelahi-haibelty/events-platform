@@ -14,7 +14,7 @@ export async function AccountButton() {
   return (
     <AccountButtonView
       person={summary && { firstName: name || t("account"), initials: summary.initials }}
-      labels={{ signIn: t("signIn"), ...(name ? { accountOf: t("accountOf", { name }) } : {}) }}
+      labels={{ signIn: t("signIn"), ...(name ? { accountHint: t("accountHint") } : {}) }}
     />
   );
 }

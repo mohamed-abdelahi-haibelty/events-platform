@@ -31,7 +31,7 @@
     "create": "إنشاء",
     "account": "الحساب",
     "signIn": "تسجيل الدخول",
-    "accountOf": "حسابي ({name})",
+    "accountHint": "(حسابي)",
     "search": "بحث",
     "notifications": "الإشعارات",
     "about": "من نحن",

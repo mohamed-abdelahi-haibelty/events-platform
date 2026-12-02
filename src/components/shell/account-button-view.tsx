@@ -17,7 +17,7 @@ export function AccountButtonView({
   labels,
 }: {
   person: AccountButtonPerson | null;
-  labels: { signIn: string; accountOf?: string };
+  labels: { signIn: string; accountHint?: string };
 }) {
   if (!person)
     return (
@@ -26,12 +26,10 @@ export function AccountButtonView({
         {labels.signIn}
       </Link>
     );
+  // Spoken after the visible name ("Sara (mon compte)"), so the name starts as shown.
+  const hint = labels.accountHint && ` ${labels.accountHint}`;
   return (
-    <Link
-      href="/registrations"
-      {...(labels.accountOf ? { "aria-label": labels.accountOf } : {})}
-      className={`${CLASSES} ps-1.5 pe-4.5`}
-    >
+    <Link href="/registrations" className={`${CLASSES} ps-1.5 pe-4.5`}>
       <span
         aria-hidden
         className="inline-flex size-8 items-center justify-center rounded-full bg-accent font-display text-xs font-extrabold text-accent-foreground"
@@ -39,6 +37,7 @@ export function AccountButtonView({
         {person.initials || <UserIcon />}
       </span>
       <span className="max-w-32 truncate">{person.firstName}</span>
+      {hint ? <span className="sr-only">{hint}</span> : null}
     </Link>
   );
 }

@@ -3,19 +3,23 @@ import { test } from "./helpers/security-fixture";
 
 // The about page is static content; the home page renders its events per request.
 const LOCALE_PAGES = [
-  { path: "/fr/a-propos", lang: "fr", dir: "ltr" },
-  { path: "/ar/about", lang: "ar", dir: "rtl" },
-  { path: "/en/about", lang: "en", dir: "ltr" },
+  { path: "/fr/a-propos", lang: "fr", dir: "ltr", signIn: "/fr/connexion" },
+  { path: "/ar/about", lang: "ar", dir: "rtl", signIn: "/ar/sign-in" },
+  { path: "/en/about", lang: "en", dir: "ltr", signIn: "/en/sign-in" },
 ] as const;
 
-for (const { path, lang, dir } of LOCALE_PAGES) {
+for (const { path, lang, dir, signIn } of LOCALE_PAGES) {
   test(`${path} renders with lang="${lang}" and dir="${dir}"`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
-    // Served whole from the build-time prerender: i18n forces no dynamic rendering,
-    // not even a postponed (streamed per request) part.
+    // Served from the build-time prerender: i18n forces no dynamic rendering. Since the
+    // desktop top bar shows the signed-in account, its account button is streamed per
+    // request inside Suspense (x-nextjs-postponed); its prerendered fallback, the
+    // sign-in link, and the page content are in the HTML of an anonymous visit.
     expect(await response?.headerValues("x-nextjs-prerender")).toContain("1");
-    expect(await response?.headerValues("x-nextjs-postponed")).toEqual([]);
+    const html = (await response?.text()) ?? "";
+    expect(html).toContain(`href="${signIn}"`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.locator("html")).toHaveAttribute("dir", dir);
   });

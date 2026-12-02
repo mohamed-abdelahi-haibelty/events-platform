@@ -138,7 +138,7 @@ test.describe("on a desktop screen", () => {
     }) => {
       await completeProfile(await authenticate(page));
       await page.goto(start);
-      await page.getByRole("banner").getByRole("link", { name: "Mon compte (Sara)" }).click();
+      await page.getByRole("banner").getByRole("link", { name: "Sara (mon compte)" }).click();
       await expect(page).toHaveURL(/\/fr\/inscriptions$/);
       await expect(page.getByRole("heading", { level: 1, name: "Mes inscriptions" })).toBeVisible();
     });

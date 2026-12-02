@@ -31,7 +31,7 @@
     "create": "Créer",
     "account": "Compte",
     "signIn": "Se connecter",
-    "accountOf": "Mon compte ({name})",
+    "accountHint": "(mon compte)",
     "search": "Rechercher",
     "notifications": "Notifications",
     "about": "À propos",
