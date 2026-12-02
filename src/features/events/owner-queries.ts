@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, ne, sql } from "drizzle-orm";
 
 import { events, eventTranslations } from "@/db/schema/events";
 import { requireOrganizerAccess } from "@/lib/authz";
@@ -103,4 +103,35 @@ export async function countOwnEvents(organizerId: string) {
     Record<EventStatus, number>
   >;
   return { ...counts, all: rows.reduce((total, row) => total + row.total, 0) };
+}
+
+/**
+ * The organizer's latest events (archived left out) for the workspace sidebar, which
+ * shows the one being managed as the current event. Private and uncached.
+ */
+export async function listOwnEventSummaries(organizerId: string, locale: Locale) {
+  const db = await authorized(organizerId);
+  const translation = db
+    .select({ title: eventTranslations.title })
+    .from(eventTranslations)
+    .where(eq(eventTranslations.eventId, events.id))
+    .orderBy(
+      sql`case when ${eventTranslations.locale} = ${locale} then 0 when ${eventTranslations.locale} = ${events.contentLocale} then 1 else 2 end`,
+    )
+    .limit(1)
+    .as("translation");
+  return db
+    .select({
+      id: events.id,
+      status: events.status,
+      title: translation.title,
+      startsAt: events.startsAt,
+      timezone: events.timezone,
+      coverPublicId: events.coverPublicId,
+    })
+    .from(events)
+    .innerJoinLateral(translation, sql`true`)
+    .where(and(eq(events.organizerId, organizerId), ne(events.status, "archived")))
+    .orderBy(desc(events.startsAt), desc(events.id))
+    .limit(EVENT_AUTHORING.sidebarEvents);
 }

@@ -59,6 +59,44 @@
     "adminDataRequests": "Demandes de données",
     "adminAuditLog": "Journal"
   },
+  "adminSidebar": {
+    "label": "Administration",
+    "role": "Administrateur",
+    "dashboard": "Tableau de bord",
+    "organizers": "Organisateurs",
+    "moderation": "Modération",
+    "events": "Événements",
+    "options": "Options et factures",
+    "templates": "Modèles de carte",
+    "support": "Accompagnement",
+    "dataRequests": "Données personnelles",
+    "taxonomy": "Référentiels",
+    "accounts": "Comptes",
+    "auditLog": "Journal"
+  },
+  "organizerSidebar": {
+    "badge": "Organisateur · {name}",
+    "eventDetail": "{date} · {status}",
+    "dashboard": "Tableau de bord",
+    "events": "Mes événements",
+    "create": "Créer un événement",
+    "registrants": "Inscrits",
+    "attendance": "Présences",
+    "scanAgents": "Agents de scan",
+    "options": "Options",
+    "card": "Carte personnalisée",
+    "support": "Accompagnement",
+    "settings": "Paramètres",
+    "account": "Compte",
+    "statuses": {
+      "draft": "brouillon",
+      "submitted": "en vérification",
+      "published": "publié",
+      "rejected": "à corriger",
+      "cancelled": "annulé",
+      "archived": "archivé"
+    }
+  },
   "accountSidebar": {
     "label": "Mon compte",
     "registrations": "Mes inscriptions",

@@ -1,23 +1,32 @@
 import {
   CalendarDaysIcon,
+  ClipboardCheckIcon,
+  IdCardIcon,
   LayoutGridIcon,
   LifeBuoyIcon,
   PlusIcon,
+  ReceiptIcon,
+  ScanLineIcon,
   SettingsIcon,
   UserIcon,
+  UsersIcon,
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { BottomBar } from "@/components/shell/bottom-bar";
-import type { NavItem } from "@/components/shell/nav-items";
 import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
 import { listSuspendedOrganizerCheckInEvents } from "@/features/checkin/queries";
+import { countOwnEvents, listOwnEventSummaries } from "@/features/events/owner-queries";
+import type { Locale } from "@/lib/config";
+import { deliveryUrl } from "@/lib/cloudinary/url";
+import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { requireUser } from "@/lib/authz";
 
 import { getOrganizerForUser } from "../queries";
+import { OrganizerSidebarBody, type SidebarEvent } from "./organizer-sidebar-body";
 import { OrganizerStatusPanel } from "./organizer-status";
 
 /** The approved owner's organizer, or `null` (signed out, no application, not approved). */
@@ -29,50 +38,92 @@ async function approvedOrganizer() {
 }
 
 /**
- * Workspace navigation, only for an approved organizer. Destinations appear as their
- * features are built.
+ * Workspace navigation, only for an approved organizer. Phones get the bottom bar;
+ * from `lg` the sidebar: the organizer's badge, the event being managed and the
+ * workspace destinations.
  */
 export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "bottom" }) {
-  if (!(await approvedOrganizer())) return null;
+  const organizer = await approvedOrganizer();
+  if (!organizer) return null;
   const t = await getTranslations("navigation");
-  const dashboard: NavItem = {
-    href: "/organizer",
-    label: t("dashboard"),
-    icon: <LayoutGridIcon aria-hidden />,
+  if (variant === "bottom") {
+    return (
+      <BottomBar
+        label={t("organizerLabel")}
+        items={[
+          { href: "/organizer", label: t("dashboard"), icon: <LayoutGridIcon aria-hidden /> },
+          { href: "/organizer/events/new", label: t("create"), icon: <PlusIcon aria-hidden /> },
+          { href: "/profile", label: t("account"), icon: <UserIcon aria-hidden /> },
+        ]}
+      />
+    );
+  }
+  const locale = (await getLocale()) as Locale;
+  const [summaries, counts] = await Promise.all([
+    listOwnEventSummaries(organizer.id, locale),
+    countOwnEvents(organizer.id),
+  ]);
+  const ts = await getTranslations("organizerSidebar");
+  const statuses: Record<(typeof summaries)[number]["status"], string> = {
+    draft: ts("statuses.draft"),
+    submitted: ts("statuses.submitted"),
+    published: ts("statuses.published"),
+    rejected: ts("statuses.rejected"),
+    cancelled: ts("statuses.cancelled"),
+    archived: ts("statuses.archived"),
   };
-  const events: NavItem = {
-    href: "/organizer/events",
-    label: t("myEvents"),
-    icon: <CalendarDaysIcon aria-hidden />,
-  };
-  const create: NavItem = {
-    href: "/organizer/events/new",
-    label: t("create"),
-    icon: <PlusIcon aria-hidden />,
-  };
-  const settings: NavItem = {
-    href: "/organizer/settings",
-    label: t("settings"),
-    icon: <SettingsIcon aria-hidden />,
-  };
-  const support: NavItem = {
-    href: "/organizer/support",
-    label: t("support"),
-    icon: <LifeBuoyIcon aria-hidden />,
-  };
-  const account: NavItem = {
-    href: "/profile",
-    label: t("account"),
-    icon: <UserIcon aria-hidden />,
-  };
-  return variant === "sidebar" ? (
+  const events: SidebarEvent[] = summaries.map((event) => ({
+    id: event.id,
+    title: event.title,
+    coverUrl: event.coverPublicId ? deliveryUrl("cover_card", event.coverPublicId) : null,
+    detail: ts("eventDetail", {
+      date: getAppFormatter({ locale, timeZone: event.timezone }).dateTime(
+        event.startsAt,
+        "eventDayMonth",
+      ),
+      status: statuses[event.status],
+    }),
+  }));
+  return (
     <WorkspaceSidebar
       label={t("organizerLabel")}
-      items={[dashboard, events, create, settings, support, account]}
+      badge={ts("badge", { name: organizer.name })}
+      badgeTone="accent"
       className="hidden w-65 shrink-0 lg:flex"
+      body={
+        <OrganizerSidebarBody
+          label={t("organizerLabel")}
+          events={events}
+          eventCount={counts.all}
+          labels={{
+            dashboard: ts("dashboard"),
+            events: ts("events"),
+            create: ts("create"),
+            registrants: ts("registrants"),
+            attendance: ts("attendance"),
+            scanAgents: ts("scanAgents"),
+            options: ts("options"),
+            card: ts("card"),
+            support: ts("support"),
+            settings: ts("settings"),
+            account: ts("account"),
+          }}
+          icons={{
+            dashboard: <LayoutGridIcon aria-hidden />,
+            events: <CalendarDaysIcon aria-hidden />,
+            create: <PlusIcon aria-hidden />,
+            registrants: <UsersIcon aria-hidden />,
+            attendance: <ClipboardCheckIcon aria-hidden />,
+            scanAgents: <ScanLineIcon aria-hidden />,
+            options: <ReceiptIcon aria-hidden />,
+            card: <IdCardIcon aria-hidden />,
+            support: <LifeBuoyIcon aria-hidden />,
+            settings: <SettingsIcon aria-hidden />,
+            account: <UserIcon aria-hidden />,
+          }}
+        />
+      }
     />
-  ) : (
-    <BottomBar label={t("organizerLabel")} items={[dashboard, create, account]} />
   );
 }
 

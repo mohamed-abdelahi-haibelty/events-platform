@@ -59,6 +59,44 @@
     "adminDataRequests": "Data requests",
     "adminAuditLog": "Audit log"
   },
+  "adminSidebar": {
+    "label": "Administration",
+    "role": "Administrator",
+    "dashboard": "Dashboard",
+    "organizers": "Organizers",
+    "moderation": "Moderation",
+    "events": "Events",
+    "options": "Options and invoices",
+    "templates": "Card templates",
+    "support": "Support",
+    "dataRequests": "Personal data",
+    "taxonomy": "Reference data",
+    "accounts": "Accounts",
+    "auditLog": "Audit log"
+  },
+  "organizerSidebar": {
+    "badge": "Organizer · {name}",
+    "eventDetail": "{date} · {status}",
+    "dashboard": "Dashboard",
+    "events": "My events",
+    "create": "Create an event",
+    "registrants": "Registrants",
+    "attendance": "Attendance",
+    "scanAgents": "Scan agents",
+    "options": "Options",
+    "card": "Custom card",
+    "support": "Support",
+    "settings": "Settings",
+    "account": "Account",
+    "statuses": {
+      "draft": "draft",
+      "submitted": "in review",
+      "published": "published",
+      "rejected": "to fix",
+      "cancelled": "cancelled",
+      "archived": "archived"
+    }
+  },
   "accountSidebar": {
     "label": "My account",
     "registrations": "My registrations",

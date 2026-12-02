@@ -59,6 +59,44 @@
     "adminDataRequests": "طلبات البيانات",
     "adminAuditLog": "السجل"
   },
+  "adminSidebar": {
+    "label": "الإدارة",
+    "role": "مسؤول",
+    "dashboard": "لوحة التحكم",
+    "organizers": "المنظّمون",
+    "moderation": "الإشراف",
+    "events": "الفعاليات",
+    "options": "الخيارات والفواتير",
+    "templates": "نماذج البطاقة",
+    "support": "المرافقة",
+    "dataRequests": "البيانات الشخصية",
+    "taxonomy": "المراجع",
+    "accounts": "الحسابات",
+    "auditLog": "السجل"
+  },
+  "organizerSidebar": {
+    "badge": "منظِّم · {name}",
+    "eventDetail": "{date} · {status}",
+    "dashboard": "لوحة التحكم",
+    "events": "فعالياتي",
+    "create": "إنشاء فعالية",
+    "registrants": "المسجَّلون",
+    "attendance": "الحضور",
+    "scanAgents": "وكلاء المسح",
+    "options": "الخيارات",
+    "card": "بطاقة مخصَّصة",
+    "support": "المرافقة",
+    "settings": "الإعدادات",
+    "account": "الحساب",
+    "statuses": {
+      "draft": "مسودة",
+      "submitted": "قيد المراجعة",
+      "published": "منشورة",
+      "rejected": "تحتاج تعديلًا",
+      "cancelled": "ملغاة",
+      "archived": "مؤرشفة"
+    }
+  },
   "accountSidebar": {
     "label": "حسابي",
     "registrations": "تسجيلاتي",

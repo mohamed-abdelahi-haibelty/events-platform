@@ -171,6 +171,8 @@ export const EVENT_AUTHORING = {
   draftsPerHour: 30,
   /** Events per page of the organizer's list (keyset pagination). */
   listPageSize: 20,
+  /** Latest events the workspace sidebar can show as the current event. */
+  sidebarEvents: 50,
 } as const;
 
 /** Paid options (QR code and scanning, custom card): quotes, payments, activation. */
