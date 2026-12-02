@@ -43,7 +43,6 @@ export type OrganizerSidebarLabels = {
   support: string;
   settings: string;
   account: string;
-  currentEvent: string;
 };
 
 /**
@@ -65,8 +64,6 @@ export function OrganizerSidebarBody({
   const { id } = useParams<{ id?: string }>();
   const current = id ? events.find((event) => event.id === id) : undefined;
   const params = current ? { id: current.id } : null;
-  // Its own name: the visible title and detail would be read run together.
-  const tileName = current ? [labels.currentEvent, current.title, current.detail].join(" ") : "";
 
   const items: NavItem[] = [
     {
@@ -120,7 +117,6 @@ export function OrganizerSidebarBody({
       {current ? (
         <Link
           href={{ pathname: "/organizer/events/[id]/overview", params: { id: current.id } }}
-          aria-label={tileName}
           className="flex items-center gap-2.5 rounded-lg bg-card p-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {current.coverPublicId ? (

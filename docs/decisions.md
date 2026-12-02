@@ -1383,3 +1383,16 @@ instead of fully static; the anonymous path still never touches the database, an
 catalogue pages already streamed per-request content the same way. The account sidebar
 comes from a nested route group's layout so that only the account pages get it, without
 reading the URL on the server.
+
+## 2026-12-02: The organizer sidebar finds the current event in the address
+
+The organizer design shows the event being managed at the top of the sidebar, with the
+event's pages listed under it. The workspace layout cannot see a child page's `[id]`, and
+a per-page sidebar would duplicate the layout on every event page. The server sends the
+organizer's latest 50 events (id, title, cover, a formatted date and status) with the
+sidebar, and a client component picks the one named by the address (`useParams`). An
+older event outside that list simply shows no tile; the page itself is unaffected. The
+event pages are listed only while an event is current, because each needs one; outside
+an event, the sidebar keeps the workspace destinations. The admin sidebar's counters
+reuse the dashboard's queue counts (six small aggregate queries per admin page), read
+live like the dashboard's queues.

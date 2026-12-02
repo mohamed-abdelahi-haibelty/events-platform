@@ -16,8 +16,8 @@ and the toast region.
 | `(public)`                    | Header (mobile: logo + account button; desktop `lg`: top bar with navigation, language switcher, account), information menu, copyright line, optional developer credit, participant bottom bar | About, contact, privacy policy, terms (placeholders)                                |
 | `(catalogue)`                 | The same public shell (`PublicShell`), without a route loading state so per-request content arrives in the HTML                                                                                | Home, calendar                                                                      |
 | `(account)`                   | Same header, information menu, copyright line, optional developer credit and bottom bar                                                                                                        | Authenticated registrations placeholder, profile, private interests and preferences |
-| `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: the same items in a start-side sidebar                                                                                        | Authenticated dashboard and create-event placeholders                               |
-| `admin`                       | Start-side sidebar (logo, "Administration" badge, sections); stacks above the content on a phone                                                                                               | Administrator-only dashboard placeholder                                            |
+| `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: full-width layout with the organizer sidebar (below)                                                                          | Organizer dashboard, events and their pages, support, settings                      |
+| `admin`                       | Start-side sidebar (logo, "Administration" badge, sections, counters); full width on desktop, stacks above the content on a phone                                                              | Administrator console and its queues                                                |
 | `scan`                        | Full screen with a back button to the organizer workspace, no bars                                                                                                                             | Authenticated scanner placeholder                                                   |
 | `[...rest]` + `not-found.tsx` | Logo row, not-found tile and copyright line, optional developer credit                                                                                                                         | Any unknown address under a locale (404)                                            |
 | `dev`                         | None (404 in production)                                                                                                                                                                       | `/dev/ui` design system, `/dev/form` form demo, `/dev/skeletons`, `/dev/error`      |
@@ -58,6 +58,34 @@ organizer page (`/organizers/[slug]`, `/fr/organisateurs/…`). The event page h
 route group, `(event)`: the public shell without the mobile bottom bar
 (`PublicShell bottomBar={false}`), whose place its sticky action bar takes.
 
+## Workspace sidebars (Built)
+
+From `lg` the organizer and admin workspaces use the whole window width (24 px side
+padding, 20 px top and bottom, 16 px between sidebar and content) with a start-side
+sidebar of white tiles:
+
+- **Organizer** (260 px, `OrganizerNavigation` → `OrganizerSidebarBody`): the logo with a
+  lime "Organisateur · {name}" badge; the **current event** tile (cover, title,
+  "20 nov. · publié") whenever the address names one of the organizer's events; then
+  Tableau de bord (the event's overview while an event is current, otherwise the
+  workspace dashboard), Mes événements with the number of events, Créer un événement,
+  the event pages (Inscrits, Présences, Agents de scan, Options, Carte personnalisée:
+  only while an event is current, since they need one), Accompagnement, Paramètres and
+  Compte. The current event is read on the client from the address (`useParams`) among
+  the organizer's latest 50 events (`listOwnEventSummaries`, `EVENT_AUTHORING.sidebarEvents`),
+  so the layout needs no per-page data.
+- **Admin** (248 px, `src/app/[locale]/admin/layout.tsx`): the logo with the peach
+  "Administration" badge; Tableau de bord, Organisateurs, Modération, Événements,
+  Options et factures, Modèles de carte, Accompagnement, Données personnelles,
+  Référentiels, Comptes, Journal, each queue with its waiting items in a lime pill
+  (`getAdminQueueCounts`, the same counts as the dashboard's queues, read live); and from
+  `lg` a last tile with the administrator's initials, name and role. Support and
+  personal-data requests stay two entries until they share one requests page. The
+  `<Suspense>` fallback is the same sidebar without counters or current marker.
+
+Both reuse `WorkspaceSidebar` (logo tile + badge), `WorkspaceNav` (44 px rows, current
+page in ink, `count` pill) and, for the admin, `WorkspacePersonTile`.
+
 ## Shell components (Built)
 
 All in `src/components/shell/`:
@@ -68,7 +96,8 @@ All in `src/components/shell/`:
 - `BottomBar`: the floating ink bar (68 px, radius 24, 12 px from the edges, current
   item in a lime pill), hidden from `lg`. Content above it needs 100 px bottom padding
   (`pb-25`), which the layouts apply.
-- `WorkspaceSidebar`: the organizer and admin sidebar of white tiles.
+- `WorkspaceSidebar`, `WorkspaceNav`, `WorkspacePersonTile`: the organizer and admin
+  sidebar tiles (see [workspace sidebars](#workspace-sidebars-built)).
 - `NavLink`: marks itself `aria-current="page"` on its own page; style the current item
   with `aria-[current=page]:` classes. Items are `NavItem`s (`href`, `label`, `icon`).
 - `SkipLink` and `MainContent`: the first focusable element of every page jumps to the

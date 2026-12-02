@@ -1,5 +1,5 @@
 /**
- * The last tile of the admin sidebar: the signed-in person's initials, name and role.
+ * The last tile of the admin sidebar from `lg`: the signed-in person’s initials, name and role.
  */
 export function WorkspacePersonTile({
   person,
@@ -7,7 +7,7 @@ export function WorkspacePersonTile({
   person: { fullName: string; initials: string; role: string };
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-lg bg-card p-3.5">
+    <div className="hidden items-center gap-2.5 rounded-lg bg-card p-3.5 lg:flex">
       <span
         aria-hidden
         className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-sky text-xs font-bold text-foreground"

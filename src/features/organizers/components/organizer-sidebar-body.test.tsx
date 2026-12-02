@@ -50,7 +50,6 @@ const LABELS = {
   support: "Accompagnement",
   settings: "Paramètres",
   account: "Compte",
-  currentEvent: "Événement en cours :",
 };
 
 const LABEL = "Espace organisateur";
@@ -93,7 +92,7 @@ describe("OrganizerSidebarBody", () => {
     pathname = "/organizer/events/[id]/registrants";
     renderBody();
     const tile = screen.getByRole("link", { name: /English Night/ });
-    expect(tile).toHaveAccessibleName("Événement en cours : English Night 20 nov. · publié");
+    expect(tile).toHaveTextContent("English Night20 nov. · publié");
     expect(tile).toHaveAttribute("href", `/organizer/events/${EVENT.id}/overview`);
     expect(navLinks().map((link) => link.textContent)).toEqual([
       "Tableau de bord",

@@ -94,7 +94,6 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
             support: ts("support"),
             settings: ts("settings"),
             account: ts("account"),
-            currentEvent: ts("currentEvent"),
           }}
         />
       }

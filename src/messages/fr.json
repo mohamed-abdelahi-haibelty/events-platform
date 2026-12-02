@@ -76,7 +76,6 @@
   },
   "organizerSidebar": {
     "badge": "Organisateur · {name}",
-    "currentEvent": "Événement en cours :",
     "eventDetail": "{date} · {status}",
     "dashboard": "Tableau de bord",
     "events": "Mes événements",

@@ -76,7 +76,6 @@
   },
   "organizerSidebar": {
     "badge": "منظِّم · {name}",
-    "currentEvent": "الفعالية الحالية:",
     "eventDetail": "{date} · {status}",
     "dashboard": "لوحة التحكم",
     "events": "فعالياتي",

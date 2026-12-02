@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { test } from "./helpers/security-fixture";
 
 import { authenticate } from "./helpers/auth";
-import { completeProfile, seedOrganizer } from "./helpers/organizer";
+import { completeProfile, seedOrganizer, seedSubmittedEvent } from "./helpers/organizer";
 import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
 import fr from "../../src/messages/fr.json";
 import ar from "../../src/messages/ar.json";
@@ -166,6 +166,60 @@ test.describe("on a desktop screen", () => {
         "page",
       );
     }
+  });
+
+  test("the organizer sidebar names the organizer and follows the event being managed", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const email = await authenticate(page);
+    await seedOrganizer(email, "approved", { name: "Sidebar Club" });
+    const event = await seedSubmittedEvent(email, "Sidebar Night");
+    await page.goto("/fr/organizer");
+    const sidebar = page.getByRole("navigation", { name: fr.navigation.organizerLabel });
+    await expect(page.getByText("Organisateur · Sidebar Club")).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Mes événements" })).toContainText("1");
+    // Event pages need an event: none is listed outside one.
+    await expect(sidebar.getByRole("link", { name: "Inscrits" })).toHaveCount(0);
+
+    await page.goto(`/fr/organizer/events/${event.id}`);
+    await expect(page.getByRole("link", { name: /^Sidebar Night/ })).toBeVisible();
+    await expect(sidebar.getByRole("link")).toHaveText([
+      "Tableau de bord",
+      /^Mes événements/,
+      "Créer un événement",
+      "Inscrits",
+      "Présences",
+      "Agents de scan",
+      "Options",
+      "Carte personnalisée",
+      "Accompagnement",
+      "Paramètres",
+      "Compte",
+    ]);
+    await sidebar.getByRole("link", { name: "Tableau de bord" }).click();
+    await expect(page).toHaveURL(new RegExp(`/fr/organizer/events/${event.id}/overview$`));
+    await expect(sidebar.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test("the admin sidebar counts waiting work and shows the administrator", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await seedOrganizer(await authenticate(page), "pending");
+    await authenticate(page, "admin");
+    await page.goto("/fr/admin");
+    const sidebar = page.getByRole("navigation", { name: fr.adminSidebar.label });
+    await expect(sidebar.getByRole("link", { name: fr.adminSidebar.organizers })).toContainText(
+      /\d+$/,
+    );
+    await expect(page.getByText(fr.adminSidebar.role, { exact: true })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: fr.adminSidebar.dashboard })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   for (const { path, label } of [
