@@ -1360,3 +1360,9 @@ On phones the card image goes through the share sheet (iPhone ignores downloads 
 generated files); when the phone no longer counts the tap, the button asks for a second
 tap, which shares the image already made. Text fields use 16 px on touch screens so iPhone
 no longer zooms into them.
+
+The deferred footer (`content-visibility: auto`) now reserves its content box only
+(`contain-intrinsic-size` excludes padding): reserving the padding too made pages shrink
+by 24 px when the footer rendered, and on iPhone a tap near the bottom of the event page
+landed beside the organizer link. `developer-credit.spec.ts` checks the reserved and
+rendered sizes match.
