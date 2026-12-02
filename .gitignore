@@ -17,6 +17,7 @@
 /.verify/
 /.lighthouseci/
 /lighthouse-reports/
+/tests/visual/.out/
 
 # next.js
 /.next/
