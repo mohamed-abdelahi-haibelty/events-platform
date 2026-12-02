@@ -53,7 +53,7 @@ test("journey: an administrator adds an event that links to its website; its org
   await page.goto("/fr/admin");
   await page
     .getByRole("navigation", { name: fr.navigation.adminLabel })
-    .getByRole("link", { name: fr.navigation.adminEvents })
+    .getByRole("link", { name: fr.adminSidebar.events })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(s.list.title);
   await check(page, "fr-admin-list");
