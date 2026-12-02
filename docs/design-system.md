@@ -192,6 +192,42 @@ touch icon in `src/app/`, `public/icons/`, `public/notifications/`, the email im
   `/ar/dev/ui`, and checks that French pages never request the Arabic font while the
   Arabic page does.
 
+## Comparing pages with the mockups
+
+The approved desktop mockups are the target. `pnpm visual:compare` measures a page
+against its mockup; it is a development aid, run by hand, not part of `pnpm verify`.
+
+```bash
+APP_ENV=test DATABASE_URL= DATABASE_URL_UNPOOLED= pnpm build   # the gate's test build
+pnpm visual:compare -- desktop-05 desktop-09        # by name (substring)
+pnpm visual:compare -- --area=account               # shell, public, registration, account,
+                                                    # organizer, admin, system, arabic
+pnpm visual:compare -- --all --responsive           # + 390/834 px against the baseline
+pnpm visual:compare -- --all --rtl                  # Arabic page vs the mirrored mockup
+```
+
+It needs the Docker test Postgres, a free port 3000 and the mockup export (HTML, PNG and
+sample images), which is not in the repository: set `VISUAL_MOCKUPS_DIR` to its `screens`
+folder. Each run rebuilds its own database (`<test database>_visual_test`), seeds the
+mockups' sample world (`tests/visual/fixtures.ts`: English Night, Rashed Al Majid, Sara Al
+Harbi, Comedy Pod…), serves the build against it and compares every selected screen
+(`tests/visual/screens.ts` maps each mockup to its route and account) with 2 browser
+pages at a time. Event dates keep the mockups' distance from "today", so relative copy
+matches and only absolute dates differ. The sample content and posters never go into
+any other database.
+
+Output, in the gitignored `tests/visual/.out/`: per screen `mockup.png`, `result.png`,
+`diff.png` and `report.json` (pixel diff %, texts and boxes matched with their position
+and size deltas, computed-style differences), and `index.html` with mockup, result and
+diff side by side. `--responsive --save-baseline` stores 390 and 834 px screenshots in
+`responsive-baseline/`; later `--responsive` runs diff against them.
+
+The bar for a screen: structural elements within 2 px (x, y, width, height), identical
+computed styles (fonts, colours, radii, shadows, padding, gaps) except where a token
+rounds a value, and no difference a person notices side by side. Accepted differences
+(the Events.mr brand, real data, 44 px touch targets, features that do not exist) are
+listed in the project's design notes.
+
 ## Loading primitives
 
 `Skeleton` accepts `tone="card" | "ink" | "lime" | "peach" | "sky"` and hides itself

@@ -23,7 +23,7 @@ type LanguageLinksProps = {
 // Plain class strings, not `cn`: the class merger and its Tailwind configuration weigh
 // about 150 KB, and this component ships on every page. The classes never conflict.
 const LINK_CLASSES =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 text-small font-bold transition-colors duration-180 ease-out-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none motion-reduce:transition-none";
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 text-small lg:min-w-14 font-bold transition-colors duration-180 ease-out-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none motion-reduce:transition-none";
 const CURRENT_CLASSES = "bg-accent text-accent-foreground";
 const OTHER_CLASSES = "hover:bg-muted";
 

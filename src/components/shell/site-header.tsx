@@ -1,6 +1,6 @@
 import { MenuIcon, PlusIcon, UserIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { BrandLogo } from "@/components/brand-logo";
@@ -9,6 +9,7 @@ import { InstallLink } from "@/components/pwa/install-link";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
+import { AccountButton, SignedOutAccountButton } from "./account-button";
 import { NavLink } from "./nav-link";
 import { HeaderHomeLink } from "./header-home-link";
 
@@ -18,8 +19,11 @@ const NAV_PILL_CLASSES =
 /**
  * Header of the participant-facing areas. Mobile: the logo with the wordmark and an
  * account button (the bottom bar carries the navigation). Desktop (`lg`): the top bar
- * with the navigation pills, the language switcher and the account button. The signed-in
- * area adds the notification bell (`bell`); public pages stay a cached shell without it.
+ * with the navigation pills (Événements · Pour vous · Organisateurs), the language
+ * switcher and the account button ("Se connecter", or the person's avatar and first
+ * name). The account button reads the session per request inside `<Suspense>`, its
+ * signed-out form being the static fallback. The signed-in area adds the notification
+ * bell (`bell`).
  */
 export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
   const t = await getTranslations("navigation");
@@ -28,7 +32,7 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
   const actions = await getTranslations("actions");
 
   return (
-    <header className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pt-3.5 pb-2.5 lg:px-8 lg:py-4">
+    <header className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pt-3.5 pb-2.5 lg:px-8 lg:py-3.5">
       <HeaderHomeLink backLabel={actions("back")}>
         <BrandLogo label={tCommon("appName")} />
       </HeaderHomeLink>
@@ -40,10 +44,23 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
               {t("events")}
             </NavLink>
           </li>
+          <li>
+            <Link
+              href={{ pathname: "/events", query: { view: "for-you" } }}
+              className={NAV_PILL_CLASSES}
+            >
+              {t("forYou")}
+            </Link>
+          </li>
+          <li>
+            <NavLink href="/become-organizer" className={NAV_PILL_CLASSES}>
+              {t("organizers")}
+            </NavLink>
+          </li>
         </ul>
       </nav>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 lg:gap-2.5">
         <LanguageSwitcher className="hidden lg:block" />
         {bell}
         <details className="group relative">
@@ -91,13 +108,9 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
         >
           <UserIcon aria-hidden />
         </Link>
-        <Link
-          href="/profile"
-          className={cn(buttonVariants({ size: "md" }), "hidden lg:inline-flex")}
-        >
-          <UserIcon aria-hidden />
-          {t("account")}
-        </Link>
+        <Suspense fallback={<SignedOutAccountButton />}>
+          <AccountButton />
+        </Suspense>
       </div>
     </header>
   );

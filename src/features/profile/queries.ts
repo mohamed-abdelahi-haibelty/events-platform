@@ -1,8 +1,11 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { user } from "@/db/schema/auth";
+import { cities } from "@/db/schema/taxonomy";
 import { userInterests } from "@/db/schema/user-interests";
-import { requireUser } from "@/lib/authz";
+import { getSession, requireUser } from "@/lib/authz";
+import { localizedName } from "@/features/taxonomy/lib/names";
+import { initialsOf } from "./lib/initials";
 import { AppError } from "@/lib/errors/app-error";
 import { TAXONOMY, type Locale } from "@/lib/config";
 import { redirect } from "@/lib/i18n/navigation";
@@ -29,6 +32,48 @@ export async function getOwnProfile() {
     .limit(1);
   return profile ?? null;
 }
+/**
+ * The signed-in person as the shell shows them (top bar and account sidebar), or null
+ * when signed out. An anonymous request returns before importing the database.
+ */
+export async function getAccountSummary(locale: Locale) {
+  const actor = await getSession();
+  if (!actor.ok) return null;
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      name: user.name,
+      citySlug: cities.slug,
+      cityFr: cities.nameFr,
+      cityAr: cities.nameAr,
+      cityEn: cities.nameEn,
+    })
+    .from(user)
+    .leftJoin(cities, sql`${cities.id}::text = ${user.cityId}`)
+    .where(eq(user.id, actor.value.userId))
+    .limit(1);
+  if (!row) return null;
+  const fullName = [row.firstName, row.lastName].filter(Boolean).join(" ") || row.name;
+  return {
+    firstName: row.firstName?.trim() || fullName,
+    fullName,
+    initials: initialsOf(row),
+    city:
+      row.citySlug === null
+        ? null
+        : localizedName(
+            {
+              slug: row.citySlug,
+              names: { fr: row.cityFr ?? "", ar: row.cityAr ?? "", en: row.cityEn ?? "" },
+            },
+            locale,
+          ),
+  };
+}
+export type AccountSummary = NonNullable<Awaited<ReturnType<typeof getAccountSummary>>>;
+
 export async function listOwnInterests() {
   const actor = await requireUser();
   if (!actor.ok) throw new AppError(actor.code);
