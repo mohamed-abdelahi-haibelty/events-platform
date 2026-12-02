@@ -29,6 +29,8 @@ function styleDifferences(a: Measured, b: Measured) {
   const out: string[] = [];
   for (const [key, value] of Object.entries(a.style)) {
     const other = b.style[key] ?? "";
+    // The mockups leave most line heights at "normal"; the text box height covers them.
+    if (key === "lineHeight" && value === "normal") continue;
     if (value !== other) out.push(`${key}: ${value} → ${other}`);
   }
   return out;
