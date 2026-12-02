@@ -23,7 +23,8 @@ describe("AccountButtonView", () => {
 
   it("opens my registrations with the person's initials and first name when signed in", () => {
     render(<AccountButtonView person={{ firstName: "Sara", initials: "SA" }} labels={labels} />);
-    const link = screen.getByRole("link", { name: "Sara (mon compte)" });
+    // jsdom trims the space that browsers keep before the hidden hint.
+    const link = screen.getByRole("link", { name: /^Sara ?\(mon compte\)$/ });
     expect(link).toHaveAttribute("href", "/registrations");
     expect(link).toHaveTextContent("SASara (mon compte)");
     expect(screen.queryByText("Se connecter")).not.toBeInTheDocument();
