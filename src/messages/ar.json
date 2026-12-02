@@ -31,6 +31,7 @@
     "create": "إنشاء",
     "account": "الحساب",
     "signIn": "تسجيل الدخول",
+    "accountOf": "حسابي ({name})",
     "search": "بحث",
     "notifications": "الإشعارات",
     "about": "من نحن",
@@ -57,6 +58,18 @@
     "adminSupport": "المرافقة",
     "adminDataRequests": "طلبات البيانات",
     "adminAuditLog": "السجل"
+  },
+  "accountSidebar": {
+    "label": "حسابي",
+    "registrations": "تسجيلاتي",
+    "profile": "الملف الشخصي",
+    "interests": "الاهتمامات",
+    "reminders": "التذكيرات",
+    "preferences": "التفضيلات",
+    "organizer": "فضاء المنظّم",
+    "data": "بياناتي",
+    "detail": "حسابي",
+    "detailWithCity": "حسابي · {city}"
   },
   "actions": {
     "continue": "متابعة",

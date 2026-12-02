@@ -31,6 +31,7 @@
     "create": "Créer",
     "account": "Compte",
     "signIn": "Se connecter",
+    "accountOf": "Mon compte ({name})",
     "search": "Rechercher",
     "notifications": "Notifications",
     "about": "À propos",
@@ -57,6 +58,18 @@
     "adminSupport": "Accompagnement",
     "adminDataRequests": "Demandes de données",
     "adminAuditLog": "Journal"
+  },
+  "accountSidebar": {
+    "label": "Mon compte",
+    "registrations": "Mes inscriptions",
+    "profile": "Profil",
+    "interests": "Centres d’intérêt",
+    "reminders": "Rappels",
+    "preferences": "Préférences",
+    "organizer": "Espace organisateur",
+    "data": "Mes données",
+    "detail": "Mon compte",
+    "detailWithCity": "Mon compte · {city}"
   },
   "actions": {
     "continue": "Continuer",

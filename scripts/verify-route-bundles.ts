@@ -14,7 +14,7 @@ import { z } from "zod";
 const signedInRoutes = [
   { route: "/[locale]/(registration)/events/[slug]/register", reference: 408_498 },
   { route: "/[locale]/(card)/cards/[cardToken]", reference: 306_207 },
-  { route: "/[locale]/(account)/registrations", reference: 348_695 },
+  { route: "/[locale]/(account)/(my-account)/registrations", reference: 348_695 },
   { route: "/[locale]/scan/[eventId]", reference: 418_032 },
   { route: "/[locale]/organizer/(workspace)", reference: 210_465 },
 ] as const;

@@ -115,7 +115,10 @@ export function collectElements(rootSelector: string): Measured[] {
               boxShadow: style.boxShadow,
               padding: style.padding,
               gap: style.gap,
-              border: `${style.borderTopWidth} ${rgba(style.borderTopColor)}`,
+              border:
+                Number.parseFloat(style.borderTopWidth) > 0
+                  ? `${style.borderTopWidth} ${rgba(style.borderTopColor)}`
+                  : "none",
             },
       });
     }

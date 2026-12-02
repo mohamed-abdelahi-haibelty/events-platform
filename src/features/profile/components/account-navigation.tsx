@@ -6,7 +6,7 @@ export async function AccountNavigation() {
   const t = await getTranslations("profile");
   const privacy = await getTranslations("privacy");
   return (
-    <nav aria-label={t("accountNavigation")} className="flex flex-wrap gap-2">
+    <nav aria-label={t("accountNavigation")} className="flex flex-wrap gap-2 lg:hidden">
       <NavLink
         href="/profile"
         className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-small font-semibold focus-visible:ring-2 aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"

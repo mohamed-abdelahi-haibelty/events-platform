@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { test } from "./helpers/security-fixture";
 
 import { authenticate } from "./helpers/auth";
-import { seedOrganizer } from "./helpers/organizer";
+import { completeProfile, seedOrganizer } from "./helpers/organizer";
 import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
 import fr from "../../src/messages/fr.json";
 import ar from "../../src/messages/ar.json";
@@ -83,6 +83,15 @@ test("the organizer workspace has its own bar: Tableau, Créer, Compte", async (
   await expect(bar.getByRole("link", { name: "Tableau" })).toHaveAttribute("aria-current", "page");
 });
 
+test("on a phone the bottom bar is the only navigation of the account pages", async ({ page }) => {
+  await authenticate(page);
+  await page.goto("/fr/inscriptions");
+  const nav = page.getByRole("navigation", { name: "Navigation principale" });
+  await expect(nav).toHaveCount(1);
+  await expect(nav.getByRole("link", { name: "Inscriptions" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Mon compte" })).toHaveCount(0);
+});
+
 test("signed-out visitors are redirected to sign-in", async ({ page }) => {
   await page.goto("/fr/profil");
   await expect(page).toHaveURL(/\/fr\/connexion\?next=/);
@@ -113,9 +122,50 @@ test.describe("on a desktop screen", () => {
     const nav = page.getByRole("navigation", { name: "Navigation principale" });
     // Only the top bar's navigation is rendered: the bottom bar is hidden from `lg`.
     await expect(nav).toHaveCount(1);
-    await expect(nav.getByRole("link", { name: "Événements" })).toBeVisible();
+    await expect(nav.getByRole("link")).toHaveText(["Événements", "Pour vous", "Organisateurs"]);
     await expect(page.getByRole("navigation", { name: "Langue" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Compte" })).toBeVisible();
+  });
+
+  test("signed out, the top bar offers sign-in", async ({ page }) => {
+    await page.goto("/fr/a-propos");
+    await page.getByRole("link", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL(/\/fr\/connexion/);
+  });
+
+  for (const start of ["/fr", "/fr/a-propos", "/fr/profil/interets"]) {
+    test(`a signed-in participant reaches Mes inscriptions in one click from ${start}`, async ({
+      page,
+    }) => {
+      await completeProfile(await authenticate(page));
+      await page.goto(start);
+      await page.getByRole("banner").getByRole("link", { name: "Mon compte (Sara)" }).click();
+      await expect(page).toHaveURL(/\/fr\/inscriptions$/);
+      await expect(page.getByRole("heading", { level: 1, name: "Mes inscriptions" })).toBeVisible();
+    });
+  }
+
+  test("every account-sidebar entry opens its page and is marked current there", async ({
+    page,
+  }) => {
+    await authenticate(page);
+    await page.goto("/fr/inscriptions");
+    const sidebar = page.getByRole("navigation", { name: "Mon compte" });
+    for (const [name, url] of [
+      ["Profil", /\/fr\/profil$/],
+      ["Centres d’intérêt", /\/fr\/profil\/interets$/],
+      ["Rappels", /\/fr\/profil\/notifications$/],
+      ["Préférences", /\/fr\/profil\/preferences$/],
+      ["Espace organisateur", /\/fr\/profil\/organisateur$/],
+      ["Mes données", /\/fr\/profil\/donnees$/],
+      ["Mes inscriptions", /\/fr\/inscriptions$/],
+    ] as const) {
+      await sidebar.getByRole("link", { name, exact: true }).click();
+      await expect(page).toHaveURL(url);
+      await expect(sidebar.getByRole("link", { name, exact: true })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    }
   });
 
   for (const { path, label } of [
