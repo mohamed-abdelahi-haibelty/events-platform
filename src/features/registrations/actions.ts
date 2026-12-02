@@ -30,14 +30,12 @@ const load = () =>
     import("./service"),
     import("./count-cache"),
     import("@/lib/email/kick"),
-    import("@/lib/email/usage"),
   ]);
 
 /**
  * Registers the signed-in participant (see `registerForEvent`). Repeating it returns the
  * same registration. Rate limited per user; a new registration sends its email right
- * after the response and refreshes the public count (throttled). `emailDelayed` says
- * that today's email budget is spent, so the card email waits (the card is in the account).
+ * after the response and refreshes the public count (throttled).
  */
 export const registerAction = createSafeAction({
   name: "registrations.register",
@@ -45,8 +43,7 @@ export const registerAction = createSafeAction({
   guard: requireUser,
   async handler(input, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
-    const [{ db }, { registerForEvent }, { refreshRegisteredCount }, { kickOutbox }, usage] =
-      await load();
+    const [{ db }, { registerForEvent }, { refreshRegisteredCount }, { kickOutbox }] = await load();
     const doNotTrack = (await headers()).get("dnt");
     const secret = serverEnv.BETTER_AUTH_SECRET;
     if (!secret) throw new Error("BETTER_AUTH_SECRET is not set");
@@ -64,15 +61,13 @@ export const registerAction = createSafeAction({
         trackServer(doNotTrack, "registration_failed", { code: error.code });
       throw error;
     }
-    let emailDelayed = false;
     if (registered.created) {
       kickOutbox();
       await refreshRegisteredCount(db, input.eventId);
       await refreshReport(db, input.eventId);
       trackServer(doNotTrack, "registration_completed", {});
-      emailDelayed = await usage.isQueuedEmailDelayed(db);
     }
-    return ok({ ...registered, emailDelayed });
+    return ok(registered);
   },
 });
 

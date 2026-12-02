@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/config";
 import { absoluteUrl } from "@/lib/seo/metadata";
 import { buildBreadcrumbs } from "@/lib/seo/structured-data";
 import { JsonLd } from "./json-ld";
+import { LinkPending } from "./link-pending";
 import { getPathname } from "@/lib/i18n/navigation";
 
 export async function Breadcrumbs({
@@ -30,9 +31,10 @@ export async function Breadcrumbs({
                 <Link
                   locale={locale}
                   href={item.href}
-                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center gap-1.5 underline underline-offset-4"
                 >
                   {item.name}
+                  <LinkPending />
                 </Link>
               )}
             </li>

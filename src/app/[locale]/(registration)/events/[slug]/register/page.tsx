@@ -269,7 +269,6 @@ export default async function RegistrationPage({
             retry: t("retry"),
             offline: t("offline"),
             conflict: t("conflict"),
-            emailDelayed: t("success.emailDelayed"),
           }}
         />
       </RegistrationMessagesProvider>

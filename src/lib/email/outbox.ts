@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 
 import { db, type Database, type Transaction } from "@/db";
 import { emailOutbox } from "@/db/schema/email";
@@ -9,7 +9,6 @@ import { EMAIL, EMAIL_PRIORITY, type EmailPriority, type Locale, LOCALES } from 
 import { serverEnv } from "../env";
 import { reportError } from "../errors/report";
 import { logger } from "../logger";
-import { remainingSends } from "./budget";
 import { isRecipientAllowed, type SendResult, type Transport } from "./provider";
 import { nextAttempt } from "./retry";
 import {
@@ -20,7 +19,7 @@ import {
   type EmailTemplateName,
 } from "./templates";
 import { defaultTransport } from "./transport";
-import { budgetPlan, getSentToday, releaseSend, reserveSend, usageDay } from "./usage";
+import { countSend, uncountSend, usageDay } from "./usage";
 
 export type EnqueueOptions = {
   locale: Locale;
@@ -69,8 +68,6 @@ export type DrainSummary = {
   /** Permanently failed: refused by the provider, invalid, or out of attempts. */
   failed: number;
   suppressed: number;
-  /** Claimed but given back untouched because the budget ran out meanwhile. */
-  deferred: number;
 };
 
 type ClaimedRow = {
@@ -81,20 +78,32 @@ type ClaimedRow = {
   locale: string;
   priority: number;
   attempts: number;
+  createdAt: Date;
 };
 
 /**
- * Claims up to `count` due rows, highest priority first. `FOR UPDATE SKIP LOCKED` lets
+ * Claims up to `count` due rows, highest priority first; with `freshSince`, rows queued
+ * since then come before any older row. `FOR UPDATE SKIP LOCKED` lets
  * concurrent drains pick different rows; moving `send_after` past the lease hides the
  * claimed rows from every other drain until they are settled (or the lease expires
  * after a crash, and the provider's idempotency key prevents a second delivery).
  */
-async function claimDueRows(count: number, now: Date): Promise<ClaimedRow[]> {
+async function claimDueRows(
+  count: number,
+  now: Date,
+  freshSince: Date | undefined,
+): Promise<ClaimedRow[]> {
+  const isFresh = (row: { createdAt: Date }) => !!freshSince && row.createdAt >= freshSince;
   const due = db
     .select({ id: emailOutbox.id })
     .from(emailOutbox)
     .where(and(eq(emailOutbox.status, "queued"), lte(emailOutbox.sendAfter, now)))
-    .orderBy(asc(emailOutbox.priority), asc(emailOutbox.sendAfter), asc(emailOutbox.id))
+    .orderBy(
+      ...(freshSince ? [sql`${gte(emailOutbox.createdAt, freshSince)} desc`] : []),
+      asc(emailOutbox.priority),
+      asc(emailOutbox.sendAfter),
+      asc(emailOutbox.id),
+    )
     .limit(count)
     .for("update", { skipLocked: true });
   const rows = await db
@@ -112,8 +121,14 @@ async function claimDueRows(count: number, now: Date): Promise<ClaimedRow[]> {
       locale: emailOutbox.locale,
       priority: emailOutbox.priority,
       attempts: emailOutbox.attempts,
+      createdAt: emailOutbox.createdAt,
     });
-  return rows.sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
+  return rows.sort(
+    (a, b) =>
+      Number(isFresh(b)) - Number(isFresh(a)) ||
+      a.priority - b.priority ||
+      a.id.localeCompare(b.id),
+  );
 }
 
 function isLocale(value: string): value is Locale {
@@ -147,20 +162,6 @@ async function settle(row: ClaimedRow, result: SendResult, now: Date) {
   return next.status === "queued" ? ("retried" as const) : ("failed" as const);
 }
 
-/** Gives claimed rows back as they were, for a later drain. */
-async function unclaim(rows: ClaimedRow[], now: Date) {
-  if (rows.length === 0) return;
-  await db
-    .update(emailOutbox)
-    .set({ attempts: sql`${emailOutbox.attempts} - 1`, sendAfter: now })
-    .where(
-      inArray(
-        emailOutbox.id,
-        rows.map((row) => row.id),
-      ),
-    );
-}
-
 async function deliver(row: ClaimedRow, transport: Transport): Promise<SendResult> {
   if (!isEmailTemplateName(row.template) || !isLocale(row.locale)) {
     return { status: "failed", kind: "permanent", reason: "unknown_template" };
@@ -186,37 +187,27 @@ async function deliver(row: ClaimedRow, transport: Transport): Promise<SendResul
 }
 
 /**
- * Sends due queued email, highest priority first, within today's budget minus the
- * reserve kept for verification codes. Bounded by `limit`; failures are retried with
- * backoff up to `EMAIL.maxAttempts`. A provider outage leaves rows queued.
+ * Sends due queued email, highest priority first. Bounded by `limit`; failures are
+ * retried with backoff up to `EMAIL.maxAttempts`. A provider outage leaves rows queued.
+ * `freshSince` sends what was queued since then first (the email a person just caused),
+ * then the older backlog with the slots left.
  */
 export async function drainOutbox({
   limit,
   now = new Date(),
   transport = defaultTransport(),
+  freshSince,
 }: {
   limit: number;
   now?: Date;
   transport?: Transport;
+  freshSince?: Date;
 }): Promise<DrainSummary> {
-  const summary: DrainSummary = {
-    processed: 0,
-    sent: 0,
-    retried: 0,
-    failed: 0,
-    suppressed: 0,
-    deferred: 0,
-  };
+  const summary: DrainSummary = { processed: 0, sent: 0, retried: 0, failed: 0, suppressed: 0 };
   const day = usageDay(now);
-  const allowance = Math.min(
-    limit,
-    remainingSends("queued", { ...budgetPlan(), sentToday: await getSentToday(db, day) }),
-  );
-  if (allowance <= 0) return summary;
-
-  const rows = await claimDueRows(allowance, now);
+  const rows = await claimDueRows(limit, now, freshSince);
   summary.processed = rows.length;
-  for (const [index, row] of rows.entries()) {
+  for (const row of rows) {
     if (!isRecipientAllowed(serverEnv, row.toAddress)) {
       await db
         .update(emailOutbox)
@@ -225,15 +216,9 @@ export async function drainOutbox({
       summary.suppressed += 1;
       continue;
     }
-    // Another sender (a code, another drain) may have used the budget meanwhile.
-    if (!(await reserveSend(db, "queued", day))) {
-      const remaining = rows.slice(index);
-      await unclaim(remaining, now);
-      summary.deferred += remaining.length;
-      break;
-    }
+    await countSend(db, day);
     const result = await deliver(row, transport);
-    if (result.status === "failed" && result.reason !== "timeout") await releaseSend(db, day);
+    if (result.status === "failed" && result.reason !== "timeout") await uncountSend(db, day);
     summary[await settle(row, result, now)] += 1;
   }
   return summary;

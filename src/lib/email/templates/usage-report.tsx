@@ -41,7 +41,6 @@ export const usageReportTemplate = defineTemplate({
       neonCompute: t("metrics.neonCompute"),
       neonStorage: t("metrics.neonStorage"),
       cloudinaryCredits: t("metrics.cloudinaryCredits"),
-      resendDaily: t("metrics.resendDaily"),
       resendMonthly: t("metrics.resendMonthly"),
       sentryErrors: t("metrics.sentryErrors"),
       posthogEvents: t("metrics.posthogEvents"),

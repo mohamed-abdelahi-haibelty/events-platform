@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
+import { LinkPending } from "@/components/link-pending";
 import { Link } from "@/lib/i18n/navigation";
 
 import {
@@ -13,6 +14,7 @@ import {
   type CalendarFilters,
   type TaxonomyFilterKey,
 } from "../lib/calendar-filters";
+import { CALENDAR_RESULTS_ID } from "../lib/calendar-form";
 import type { FilterFieldsLabels, FilterOption } from "./filter-fields";
 
 type Props = {
@@ -89,6 +91,7 @@ export async function ActiveFilterChips({ filters, options, labels, locale }: Pr
             >
               <XIcon aria-hidden className="size-3.75" />
               {chip.label}
+              <LinkPending busyRegion={CALENDAR_RESULTS_ID} />
             </Link>
           </li>
         ))}
@@ -99,6 +102,7 @@ export async function ActiveFilterChips({ filters, options, labels, locale }: Pr
             scroll={false}
           >
             {t("clearAll")}
+            <LinkPending busyRegion={CALENDAR_RESULTS_ID} />
           </Link>
         </li>
       </ul>

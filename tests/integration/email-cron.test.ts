@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest
 import { createTestDatabase, getTestDatabaseUrl } from "../helpers/db";
 import { emailDailyUsage, emailOutbox } from "@/db/schema/email";
 import { testMailbox } from "@/db/test-support/test-mailbox";
+import { EMAIL } from "@/lib/config";
 
 const { afterCallbacks } = vi.hoisted(() => ({ afterCallbacks: [] as (() => Promise<void>)[] }));
 vi.mock("server-only", () => ({}));
@@ -209,13 +210,13 @@ describe("admin numbers", () => {
 
 describe("kickOutbox", () => {
   test("sends a few queued emails after the response, never all of them", async () => {
-    for (let index = 0; index < 5; index++) await queue(`notice:${index}`);
+    for (let index = 0; index < EMAIL.kickBatchSize + 2; index++) await queue(`notice:${index}`);
     kickOutbox();
     const rowsBefore = await database.db.select({ s: emailOutbox.status }).from(emailOutbox);
     expect(rowsBefore.every((row) => row.s === "queued")).toBe(true);
     expect(afterCallbacks).toHaveLength(1);
     await afterCallbacks[0]?.();
-    expect(await database.db.select().from(testMailbox)).toHaveLength(3);
+    expect(await database.db.select().from(testMailbox)).toHaveLength(EMAIL.kickBatchSize);
   });
 });
 

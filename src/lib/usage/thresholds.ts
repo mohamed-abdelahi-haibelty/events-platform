@@ -5,7 +5,6 @@ export const USAGE_METRICS = [
   "neonCompute",
   "neonStorage",
   "cloudinaryCredits",
-  "resendDaily",
   "resendMonthly",
   "sentryErrors",
   "posthogEvents",
@@ -13,16 +12,16 @@ export const USAGE_METRICS = [
 export type UsageMetric = (typeof USAGE_METRICS)[number];
 
 /**
- * Free-plan limits per month (daily for `resendDaily`), in the unit the report shows:
- * CU-hours, GB, credits, emails, accepted errors and events. Cloudinary's limit is
- * replaced by the one its API reports. See docs/performance.md.
+ * Plan limits per month, in the unit the report shows: CU-hours, GB, credits, emails,
+ * accepted errors and events. Free plans except Resend (Pro: 50,000 emails a month, no
+ * daily cap). Cloudinary's limit is replaced by the one its API reports. See
+ * docs/performance.md.
  */
 export const FREE_LIMITS: Record<UsageMetric, number> = {
   neonCompute: 100,
   neonStorage: 1,
   cloudinaryCredits: 25,
-  resendDaily: 100,
-  resendMonthly: 3_000,
+  resendMonthly: 50_000,
   sentryErrors: 5_000,
   posthogEvents: 1_000_000,
 };

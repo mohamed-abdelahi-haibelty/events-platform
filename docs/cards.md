@@ -56,7 +56,7 @@ Reduced motion and unavailable storage leave the stamp static.
 - **Notify registrants** is an explicit one-time request per event. The email links
   to the private card. The first batch queues up to 200 messages, and the existing
   daily cron continues up to five pending batches per run. All updates use the
-  lowest priority and share the daily budget and authentication-code reserve.
+  lowest priority.
 - Turning off the option clears the assignment. Card rendering also validates the
   active flag, account ownership of the template, approval, assignment and readable
   design. The current standard design is the fallback. Already-delivered emails

@@ -44,13 +44,10 @@ export const DATABASE_POOL = {
 } as const;
 
 /**
- * Email sending (Resend). The daily limit is the provider plan's cap (free plan: 100 a
- * day) unless `EMAIL_DAILY_LIMIT` overrides it; the reserve is kept for verification
- * codes so that a busy day of queued email never delays a sign-in.
+ * Email sending (Resend Pro: no daily cap). Sends are counted per UTC day in
+ * `email_daily_usage` for the admin dashboard and the usage report.
  */
 export const EMAIL = {
-  defaultDailyLimit: 100,
-  codeReserve: 30,
   /** Attempts before a queued email is marked as permanently failed. */
   maxAttempts: 5,
   /** Wait before attempt n + 1 after attempt n failed (index n - 1). */
@@ -59,7 +56,12 @@ export const EMAIL = {
   claimLeaseSeconds: 5 * 60,
   providerTimeoutMs: 5_000,
   /** Rows sent right after a response by `kickOutbox()`. */
-  kickBatchSize: 3,
+  kickBatchSize: 5,
+  /**
+   * `kickOutbox()` sends rows queued this recently first, so the email a person just
+   * caused never waits behind an older backlog (staging has no cron to clear it).
+   */
+  kickFreshSeconds: 60,
   /** Rows sent by one cron run. Bounded, whatever the queue length. */
   cronBatchSize: 100,
   /** Finished outbox rows (sent, failed, suppressed) are purged after this many days. */

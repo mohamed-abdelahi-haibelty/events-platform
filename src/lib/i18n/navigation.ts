@@ -13,3 +13,7 @@ export const { Link, redirect, permanentRedirect, usePathname, useRouter, getPat
 
 /** A typed destination for `Link`: a route from `routing.pathnames`, with its params. */
 export type Href = ComponentProps<typeof Link>["href"];
+
+// The pending state of the enclosing `Link`: a status hook, not a navigation helper.
+// eslint-disable-next-line no-restricted-imports -- this module is the one entry point to next/link
+export { useLinkStatus } from "next/link";

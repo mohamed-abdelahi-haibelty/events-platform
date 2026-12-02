@@ -38,24 +38,29 @@ describe("weekly usage report", () => {
     await createUser(database.db);
     await database.db.insert(emailDailyUsage).values([
       { day: "2026-10-31", sentCount: 900 },
-      { day: "2026-11-02", sentCount: 2_100 },
+      { day: "2026-11-02", sentCount: 35_000 },
       { day: "2026-11-23", sentCount: 75 },
     ]);
 
     expect(await sendUsageReport(database.db, monday)).toEqual({
       queued: 1,
-      warnings: 2,
+      warnings: 1,
       unavailable: 5,
     });
     const [email] = await database.db.select().from(emailOutbox);
     expect(email).toMatchObject({ toAddress: admin.email, template: "usage-report", locale: "ar" });
     const payload = email?.payload as { week: string; rows: { metric: string; status: string }[] };
     expect(payload.week).toBe("2026-W48");
-    expect(payload.rows.slice(0, 2)).toEqual([
-      expect.objectContaining({ metric: "resendDaily", used: 75, percent: 75, status: "warning" }),
-      expect.objectContaining({ metric: "resendMonthly", used: 2_175, status: "warning" }),
-    ]);
-    expect(payload.rows.slice(2).every((row) => row.status === "unavailable")).toBe(true);
+    // Resend Pro: 50,000 emails a month and no daily cap.
+    expect(payload.rows[0]).toEqual(
+      expect.objectContaining({
+        metric: "resendMonthly",
+        used: 35_075,
+        percent: 70,
+        status: "warning",
+      }),
+    );
+    expect(payload.rows.slice(1).every((row) => row.status === "unavailable")).toBe(true);
     // Unconfigured providers are never called.
     expect(fetchSpy).not.toHaveBeenCalled();
 
@@ -72,7 +77,7 @@ describe("weekly usage report", () => {
 
   test("renders in every locale with the flagged services", async () => {
     await createUser(database.db, { role: "admin" });
-    await database.db.insert(emailDailyUsage).values({ day: "2026-11-23", sentCount: 80 });
+    await database.db.insert(emailDailyUsage).values({ day: "2026-11-23", sentCount: 40_000 });
     await sendUsageReport(database.db, monday);
     const [email] = await database.db.select().from(emailOutbox);
     for (const locale of ["fr", "ar", "en"] as const) {

@@ -1,12 +1,13 @@
 "use server";
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { LOCALE_COOKIE_MAX_AGE_SECONDS } from "@/lib/i18n/routing";
 import { user } from "@/db/schema/auth";
 import { cities, domains } from "@/db/schema/taxonomy";
 import { userInterests } from "@/db/schema/user-interests";
 import { trackServer } from "@/lib/analytics/server";
+import { readerTag } from "@/lib/cache/tags";
 import { requireUser } from "@/lib/authz";
 import { createSafeAction } from "@/lib/safe-action";
 import { fail, ok } from "@/lib/errors/result";
@@ -94,6 +95,8 @@ export const saveInterestsAction = createSafeAction({
     });
     if (result.ok) {
       trackServer((await headers()).get("dnt"), "interests_saved", { count: result.value.count });
+      // "For you" pages the browser kept would otherwise still show the old interests.
+      updateTag(readerTag(userId));
       refresh();
     }
     return result;

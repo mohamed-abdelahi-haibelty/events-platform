@@ -5,7 +5,8 @@ canonical, reciprocal French/Arabic/English alternates and French `x-default`, d
 Open Graph and Twitter cards. The locale layout owns the title template; the helper sets `metadataBase` on public pages. Next.js blocks metadata for its known HTML-limited crawlers (including WhatsApp and
 Google Inspection Tool). Normal browsers keep the default streaming and static caching.
 `NEXT_PUBLIC_APP_URL` must be the canonical origin before a production build. Preview builds
-use their own deployment origin. There are no additional runtime environment variables.
+use their configured value too (`https://staging.events.mr`), so links shared from staging
+never carry the Vercel deployment address. There are no additional runtime environment variables.
 
 Event metadata uses the selected translation (with the existing language fallback). Covers
 use Cloudinary's named `og_image` transformation: 1200 × 630 JPEG. Other pages use the

@@ -61,7 +61,7 @@ test("preview never emails an address outside the allow-list", async () => {
     { to: "owner@example.test", status: "sent" },
     { to: "stranger@example.test", status: "suppressed" },
   ]);
-  // Suppressed email does not use the budget.
+  // Suppressed email is not counted as sent.
   const [usage] = await database.db.select().from(emailDailyUsage);
   expect(usage?.sentCount).toBe(2);
 });

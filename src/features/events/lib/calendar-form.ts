@@ -4,6 +4,9 @@
  * validates whatever URL results (`parseCalendarSearchParams`).
  */
 
+/** The calendar results region: the sheet's close target, dimmed while results load. */
+export const CALENDAR_RESULTS_ID = "calendar-results";
+
 const MULTI = ["domain", "type", "city"] as const;
 const FILTER_NAMES = ["domain", "type", "city", "date", "sponsors"] as const;
 export type FormFilterName = (typeof FILTER_NAMES)[number];

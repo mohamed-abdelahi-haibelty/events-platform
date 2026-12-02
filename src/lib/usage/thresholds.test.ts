@@ -7,11 +7,11 @@ describe("assessUsage", () => {
     expect(USAGE_WARNING_RATIO).toBe(0.7);
     const rows = assessUsage([
       { metric: "resendMonthly", used: 2_099, limit: 3_000 },
-      { metric: "resendDaily", used: 70, limit: 100 },
+      { metric: "neonCompute", used: 70, limit: 100 },
       { metric: "cloudinaryCredits", used: 26, limit: 25 },
     ]);
     expect(rows.map(({ metric, status, percent }) => [metric, status, percent])).toEqual([
-      ["resendDaily", "warning", 70],
+      ["neonCompute", "warning", 70],
       ["cloudinaryCredits", "warning", 104],
       ["resendMonthly", "ok", 69],
     ]);

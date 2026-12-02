@@ -417,7 +417,6 @@
         "neonCompute": "Neon, calcul (CU-heures)",
         "neonStorage": "Neon, stockage (Go)",
         "cloudinaryCredits": "Cloudinary, crédits",
-        "resendDaily": "Resend, emails aujourd'hui",
         "resendMonthly": "Resend, emails ce mois",
         "sentryErrors": "Sentry, erreurs reçues ce mois",
         "posthogEvents": "PostHog, événements ce mois"
@@ -1777,8 +1776,7 @@
       "text": "Vous êtes inscrit à « {event} ». Votre carte est prête.",
       "card": "Voir ma carte",
       "calendar": "Ajouter au calendrier",
-      "share": "Inviter des amis",
-      "emailDelayed": "L’email avec votre carte partira un peu plus tard. Votre carte est déjà disponible ici."
+      "share": "Inviter des amis"
     }
   },
   "card": {
@@ -1832,6 +1830,7 @@
     "image": "Image",
     "calendar": "Agenda",
     "imageFailed": "L’image n’a pas pu être créée. Utilisez « Imprimer » à la place.",
+    "imageReady": "Touchez pour enregistrer",
     "qr": {
       "title": "Montrez ce code à l’entrée",
       "brightness": "Montez la luminosité de l’écran au maximum pour un scan rapide.",

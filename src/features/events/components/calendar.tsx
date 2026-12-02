@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 
 import { EmptyState } from "@/components/empty-state";
+import { LinkPending } from "@/components/link-pending";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { listOwnInterests } from "@/features/profile/queries";
 import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
@@ -23,13 +24,12 @@ import {
   withFilters,
   type CalendarFilters,
 } from "../lib/calendar-filters";
+import { CALENDAR_RESULTS_ID } from "../lib/calendar-form";
 import { listPublishedEvents, listPublishedEventsThrough } from "../queries";
 import { ActiveFilterChips } from "./active-filter-chips";
 import { EventList, NEXT_EVENTS_ANCHOR } from "./event-list";
 import { FilterFields, type FilterFieldsLabels } from "./filter-fields";
 import { FilterSheet } from "./filter-sheet";
-
-export const CALENDAR_RESULTS_ID = "calendar-results";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -131,7 +131,10 @@ export async function Calendar({ searchParams }: Props) {
       >
         <FilterFields filters={filters} options={options} labels={labels} locale={locale} />
       </FilterSheet>
-      <div id={CALENDAR_RESULTS_ID} className="flex min-w-0 scroll-mt-4 flex-col gap-4">
+      <div
+        id={CALENDAR_RESULTS_ID}
+        className="flex min-w-0 scroll-mt-4 flex-col gap-4 transition-opacity duration-200 aria-busy:opacity-50 motion-reduce:transition-none"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label={t("views.label")}>
             <ul className="flex gap-1 rounded-full bg-card p-1">
@@ -142,6 +145,7 @@ export async function Calendar({ searchParams }: Props) {
                   className={TAB}
                 >
                   {t("views.all")}
+                  <LinkPending busyRegion={CALENDAR_RESULTS_ID} />
                 </Link>
               </li>
               <li>
@@ -152,6 +156,7 @@ export async function Calendar({ searchParams }: Props) {
                 >
                   <SparklesIcon aria-hidden className="size-3.75" />
                   {t("views.forYou")}
+                  <LinkPending busyRegion={CALENDAR_RESULTS_ID} />
                 </Link>
               </li>
             </ul>
@@ -162,6 +167,7 @@ export async function Calendar({ searchParams }: Props) {
           >
             <HistoryIcon aria-hidden className="size-4" />
             {filters.past ? t("upcoming") : t("past")}
+            <LinkPending busyRegion={CALENDAR_RESULTS_ID} />
           </Link>
         </div>
         <ActiveFilterChips filters={filters} options={options} labels={labels} locale={locale} />
@@ -271,6 +277,7 @@ async function CalendarResults({
           action={
             <Link href={clearedHref} className={secondary}>
               {t("empty.clear")}
+              <LinkPending busyRegion={CALENDAR_RESULTS_ID} />
             </Link>
           }
         />
@@ -334,6 +341,7 @@ async function CalendarResults({
           className={cn(secondary, "self-center")}
         >
           {t("loadMore")}
+          <LinkPending />
         </Link>
       ) : null}
     </>

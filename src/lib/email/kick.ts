@@ -9,14 +9,16 @@ import { drainOutbox } from "./outbox";
 
 /**
  * Sends a few queued emails, then due web push, right after the current response (email
- * within its budget). Call it after a transaction that enqueued either. It never
- * delays or fails the response; what is not sent now goes with the next kick or the
- * daily cron.
+ * within its budget). Call it after a transaction that enqueued either. Email queued in
+ * the last `EMAIL.kickFreshSeconds` (this request's) goes first, then the oldest backlog.
+ * It never delays or fails the response; what is not sent now goes with the next kick
+ * or the daily cron.
  */
 export function kickOutbox(): void {
+  const freshSince = new Date(Date.now() - EMAIL.kickFreshSeconds * 1000);
   after(async () => {
     try {
-      const summary = await drainOutbox({ limit: EMAIL.kickBatchSize });
+      const summary = await drainOutbox({ limit: EMAIL.kickBatchSize, freshSince });
       if (summary.processed > 0) logger.info("email_outbox_kicked", summary);
     } catch (error) {
       reportError(error, { boundary: "route" });

@@ -12,7 +12,6 @@ const testUrl = new URL(getTestDatabaseUrl());
 testUrl.pathname = `/${inject("databaseName")}`;
 vi.stubEnv("DATABASE_URL", testUrl.toString());
 vi.stubEnv("APP_ENV", "test");
-vi.stubEnv("EMAIL_DAILY_LIMIT", "");
 const { db: applicationDb, withTransaction } = await import("@/db");
 const { enqueue, drainOutbox } = await import("@/lib/email/outbox");
 const { sendNow } = await import("@/lib/email/send-now");
@@ -140,50 +139,41 @@ describe("drainOutbox", () => {
     ]);
   });
 
-  test("sends by priority within the budget left after the code reserve", async () => {
+  test("sends email queued since freshSince first, ahead of an older backlog", async () => {
+    for (let index = 0; index < 3; index++) await queue(`card:old-${index}`);
+    await database.db.update(emailOutbox).set({ createdAt: new Date("2026-02-28T09:00:00.000Z") });
+    // Between the backlog and the rows queued below (the database clock sets createdAt).
+    const freshSince = new Date("2026-02-28T12:00:00.000Z");
+    await queue("reminder:fresh", "reminder");
+    await queue("notice:fresh", "notice");
+    const { sent, transport } = recordingTransport();
+    const summary = await drainOutbox({ limit: 3, now, transport, freshSince });
+    expect(summary).toMatchObject({ processed: 3, sent: 3 });
+    // Fresh rows by priority, then the oldest backlog row with the slot left.
+    expect(sent.map((message) => message.to)).toEqual([
+      "notice:fresh@example.test",
+      "reminder:fresh@example.test",
+      "card:old-0@example.test",
+    ]);
+  });
+
+  test("sends by priority, with no daily cap, counting every send for the day", async () => {
     await queue("reminder:1", "reminder");
     await queue("notice:1", "notice");
     await queue("card:1", "card");
-    await setSentToday(68); // 100 a day, 30 reserved: 2 queued sends left
+    await setSentToday(5_000);
     const { sent, transport } = recordingTransport();
     const summary = await drainOutbox({ limit: 10, now, transport });
-    expect(summary).toMatchObject({ processed: 2, sent: 2 });
+    expect(summary).toMatchObject({ processed: 3, sent: 3 });
     expect(sent.map((message) => message.to)).toEqual([
       "card:1@example.test",
       "notice:1@example.test",
+      "reminder:1@example.test",
     ]);
-    expect((await outboxRows()).find((row) => row.dedupeKey === "reminder:1")).toMatchObject({
-      status: "queued",
-      attempts: 0,
-    });
-    expect(await sentToday()).toBe(70);
-  });
-
-  test("queued email waits once only the code reserve is left, while a code still goes", async () => {
-    await queue("card:1");
-    await setSentToday(95);
-    const { sent, transport } = recordingTransport();
-    expect(await drainOutbox({ limit: 10, now, transport })).toMatchObject({ processed: 0 });
-    expect(sent).toHaveLength(0);
     expect(
       await sendNow("verification-code", "a@example.test", code, "fr", { transport, now }),
     ).toEqual({ status: "sent" });
-    expect(sent).toHaveLength(1);
-    expect(await sentToday()).toBe(96);
-  });
-
-  test("the daily limit is never exceeded, even by concurrent codes", async () => {
-    await setSentToday(97);
-    const { sent, transport } = recordingTransport({ status: "sent" }, 10);
-    const results = await Promise.all(
-      Array.from({ length: 6 }, (_, index) =>
-        sendNow("verification-code", `p${index}@example.test`, code, "fr", { transport, now }),
-      ),
-    );
-    expect(results.filter((result) => result.status === "sent")).toHaveLength(3);
-    expect(results.filter((result) => result.status === "budget_exhausted")).toHaveLength(3);
-    expect(sent).toHaveLength(3);
-    expect(await sentToday()).toBe(100);
+    expect(await sentToday()).toBe(5_004);
   });
 
   test("a provider outage does not throw: the row stays queued and the send is refunded", async () => {

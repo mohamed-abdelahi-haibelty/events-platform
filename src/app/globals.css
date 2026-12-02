@@ -250,6 +250,16 @@
   }
 }
 
+/* iPhone browsers zoom into a focused field whose text is smaller than 16px, and the
+   page stays zoomed. On touch screens, fields at the 15px body size use the root size
+   (16px) instead. Outside the layers so it outranks the `text-body` utility. */
+@media (pointer: coarse) {
+  input.text-body,
+  textarea.text-body {
+    font-size: 1rem;
+  }
+}
+
 /* Logo mascot: the inline SVG keeps these class names from the design export. */
 @keyframes logo-wave {
   0%,

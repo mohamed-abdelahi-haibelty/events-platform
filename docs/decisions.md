@@ -1332,3 +1332,37 @@ failed files when nothing changed. A change to the gate or the test infrastructu
 `--resume` run everything once before reuse resumes. Heavy runs take a machine-wide lock
 (`~/.cache/dev-gate.lock`, shared with other local projects' gates). Parallel integration tests
 were not adopted: they rely on per-file module isolation (599 failures without it).
+
+## 2026-12-02: Feedback while request-time pages load, and email sent newest first
+
+Staging testing showed three things that read as "nothing happened":
+
+- **Navigation to request-time pages.** The calendar, its filters, "Load more", the
+  breadcrumb back to the calendar and the profile tabs render on the server per request.
+  The catalogue deliberately has no route loading state (results must be in the HTML),
+  so a click changed nothing until the page arrived. `LinkPending`
+  (`src/components/link-pending.tsx`, built on `useLinkStatus`) now shows a spinner in the
+  clicked link and dims the calendar results (`aria-busy`); the filter form wraps its
+  navigation in a transition and dims the results the same way. Prefetched destinations
+  show nothing, as before.
+- **Email order.** The after-response kick sent the three oldest queued rows, so a card
+  or cancellation waited behind any backlog until the daily cron. The kick now sends rows
+  queued in the last minute first, then the backlog (5 rows). The application's daily
+  cap (100 a day, 30 kept for sign-in codes, `EMAIL_DAILY_LIMIT`) is removed: the project
+  moves to Resend Pro (50,000 a month, no daily cap). Sends are still counted for the
+  dashboard and the usage report, whose Resend line is now monthly only.
+- **"For you" after editing interests.** `refresh()` leaves the browser's prefetched
+  pages in place; saving interests now also updates a per-reader tag (`readerTag`), which
+  no shared cache entry carries, so the browser drops those pages without touching the
+  public cache.
+
+On phones the card image goes through the share sheet (iPhone ignores downloads of
+generated files); when the phone no longer counts the tap, the button asks for a second
+tap, which shares the image already made. Text fields use 16 px on touch screens so iPhone
+no longer zooms into them.
+
+The deferred footer (`content-visibility: auto`) now reserves its content box only
+(`contain-intrinsic-size` excludes padding): reserving the padding too made pages shrink
+by 24 px when the footer rendered, and on iPhone a tap near the bottom of the event page
+landed beside the organizer link. `developer-credit.spec.ts` checks the reserved and
+rendered sizes match.
