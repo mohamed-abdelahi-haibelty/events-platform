@@ -1366,3 +1366,20 @@ The deferred footer (`content-visibility: auto`) now reserves its content box on
 by 24 px when the footer rendered, and on iPhone a tap near the bottom of the event page
 landed beside the organizer link. `developer-credit.spec.ts` checks the reserved and
 rendered sizes match.
+
+## 2026-12-02: Desktop pages are measured against the mockups
+
+The desktop pages had drifted from the approved designs because nothing compared them.
+`pnpm visual:compare` now renders each mockup and its page at the reference width and
+reports geometry, computed-style and pixel differences (two small development
+dependencies: `pixelmatch` and `pngjs`). It stays out of the gate: it needs the mockup
+export and costs a full browser run, so it is run by hand per screen while fixing. It
+seeds the mockups' sample content into a database of its own, rebuilt per run, so the
+posters (which carry other brands' logos) can never reach a real database.
+
+The desktop top bar's account button is per request (session) inside Suspense with the
+signed-out button as its static fallback. Public pages become partially prerendered
+instead of fully static; the anonymous path still never touches the database, and
+catalogue pages already streamed per-request content the same way. The account sidebar
+comes from a nested route group's layout so that only the account pages get it, without
+reading the URL on the server.

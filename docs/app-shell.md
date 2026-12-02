@@ -29,6 +29,27 @@ See [authentication](authentication.md) for redirect and session behavior. Local
 for example `/fr/inscriptions`, `/fr/profil`, `/fr/a-propos`, `/fr/confidentialite`,
 `/fr/conditions`; workspaces keep one address in every language (`/fr/organizer`).
 
+## Desktop navigation (Built)
+
+From `lg` (1024 px) the header becomes the design's top bar: logo, a pill navigation
+(**Événements** → calendar, **Pour vous** → the calendar's For-you view
+`?view=for-you`, **Organisateurs** → the become-organizer page), the FR · ع · EN switcher,
+the information menu and the account button. The account button (`AccountButton`) reads
+the session per request inside `<Suspense>`: signed out it is "Se connecter" (sign-in);
+signed in it shows the person's initials and first name and opens "Mes inscriptions".
+Its signed-out form is the static fallback, and an anonymous request never imports the
+database (`getSession` checks for the cookie first), so public pages stay cached. The
+bottom bar is hidden from `lg`; phones and tablets keep it as their only navigation.
+
+The account pages (`/registrations`, `/profile/*`, `/notifications`) live in the
+`(account)/(my-account)` route group, whose layout adds the **account sidebar** from `lg`:
+a 260 px start-side column with an ink profile tile (initials, full name, city) and the
+account navigation, current page in ink: Mes inscriptions, Profil, Centres d'intérêt,
+Rappels (notification settings), Préférences, Espace organisateur, Mes données
+(`accountDestinations` in `src/components/shell/account-destinations.tsx`). Phones keep
+the profile tabs (`AccountNavigation`, hidden from `lg`). Become-organizer and claim stay
+outside the group: their designs have no sidebar.
+
 Only routes that exist are linked. Navigation items for pages that do not exist yet
 (For you, Organizers, the admin sections, notifications, search) are added with their
 pages. The calendar (`/events`, `/fr/evenements`) is linked from the top bar and the
@@ -42,6 +63,8 @@ route group, `(event)`: the public shell without the mobile bottom bar
 All in `src/components/shell/`:
 
 - `SiteHeader`, `DeveloperCredit`, `ParticipantBottomBar`: the participant-facing frame.
+- `AccountButton` (+ `AccountButtonView`): the desktop top bar's session-aware account entry.
+- `AccountSidebar` (+ `AccountSidebarView`, `accountDestinations`): the account pages' sidebar.
 - `BottomBar`: the floating ink bar (68 px, radius 24, 12 px from the edges, current
   item in a lime pill), hidden from `lg`. Content above it needs 100 px bottom padding
   (`pb-25`), which the layouts apply.

@@ -14,7 +14,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > catalogues. Every area (public, account, organizer, admin, scanner) has its layout,
 > navigation, tonal loading skeletons, delayed top progress and an error page; unknown
 > addresses get a translated 404. Public and account pages have an optional developer
-> credit line; information links live in the header menu.
+> credit line; information links live in the header menu. On desktop the top bar carries
+> the design's navigation and a session-aware account button, and the account pages have
+> the account sidebar; `pnpm visual:compare` measures desktop pages against the mockups.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
 > Error reports use Sentry with outbound data minimisation. Deferred PostHog analytics
 > records manual page views and sampled performance metrics. Email goes through Resend
@@ -295,34 +297,35 @@ missing or malformed variables (names only, values are never printed).
 
 ## Scripts
 
-| Script                    | What it does                                                                   |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm dev`                | Development server                                                             |
-| `pnpm build`              | Production build, then the service worker (`public/sw.js`)                     |
-| `pnpm start`              | Serve the production build                                                     |
-| `pnpm typecheck`          | Generate route types, then run `tsc --noEmit`                                  |
-| `pnpm lint`               | ESLint with zero warnings, then Prettier check                                 |
-| `pnpm format`             | Format all files with Prettier                                                 |
-| `pnpm format:check`       | Check formatting                                                               |
-| `pnpm db:generate`        | Generate a reviewed SQL migration from the Drizzle schema                      |
-| `pnpm db:migrate`         | Apply committed migrations using the direct URL                                |
-| `pnpm db:auth-generate`   | Regenerate the library-owned authentication schema                             |
-| `pnpm db:seed-admin`      | Promote the configured verified administrator account                          |
-| `pnpm db:studio`          | Open local Drizzle Studio against the direct development URL                   |
-| `pnpm db:seed`            | Idempotent taxonomy; demo catalogue only in development/preview                |
-| `pnpm cloudinary:setup`   | Idempotent Cloudinary presets, variants, folders and seed covers               |
-| `pnpm cloudinary:usage`   | This month's Cloudinary credits against the free plan                          |
-| `pnpm test`               | Unit/component tests with v8 coverage                                          |
-| `pnpm test:integration`   | Integration tests using `TEST_DATABASE_URL`                                    |
-| `pnpm test:e2e`           | Browser journeys and smoke on mobile Chromium and WebKit                       |
-| `pnpm test:observability` | Enabled SDK browser checks using intercepted synthetic endpoints               |
-| `pnpm test:prepare-db`    | Migrate and reset the disposable test database with seed and calendar fixtures |
-| `pnpm i18n:check`         | Same keys in fr/ar/en catalogues, no empty value, no unused key                |
-| `pnpm test:related`       | Unit and integration tests affected by the change since `main` (checkpoints)   |
-| `pnpm check`              | Types, lint/format, i18n, unit, integration and audit, in parallel (~3 min)    |
-| `pnpm verify`             | `check`, then build, full browser suite and monitoring suite (`--lighthouse`)  |
-| `pnpm verify --resume`    | After a fix: reruns only checks without a pass for the current inputs          |
-| `pnpm smoke:production`   | After a merge: wait for the deployment, smoke-test it, roll back on failure    |
+| Script                    | What it does                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                | Development server                                                                                                           |
+| `pnpm build`              | Production build, then the service worker (`public/sw.js`)                                                                   |
+| `pnpm start`              | Serve the production build                                                                                                   |
+| `pnpm typecheck`          | Generate route types, then run `tsc --noEmit`                                                                                |
+| `pnpm lint`               | ESLint with zero warnings, then Prettier check                                                                               |
+| `pnpm format`             | Format all files with Prettier                                                                                               |
+| `pnpm format:check`       | Check formatting                                                                                                             |
+| `pnpm db:generate`        | Generate a reviewed SQL migration from the Drizzle schema                                                                    |
+| `pnpm db:migrate`         | Apply committed migrations using the direct URL                                                                              |
+| `pnpm db:auth-generate`   | Regenerate the library-owned authentication schema                                                                           |
+| `pnpm db:seed-admin`      | Promote the configured verified administrator account                                                                        |
+| `pnpm db:studio`          | Open local Drizzle Studio against the direct development URL                                                                 |
+| `pnpm db:seed`            | Idempotent taxonomy; demo catalogue only in development/preview                                                              |
+| `pnpm cloudinary:setup`   | Idempotent Cloudinary presets, variants, folders and seed covers                                                             |
+| `pnpm cloudinary:usage`   | This month's Cloudinary credits against the free plan                                                                        |
+| `pnpm test`               | Unit/component tests with v8 coverage                                                                                        |
+| `pnpm test:integration`   | Integration tests using `TEST_DATABASE_URL`                                                                                  |
+| `pnpm test:e2e`           | Browser journeys and smoke on mobile Chromium and WebKit                                                                     |
+| `pnpm test:observability` | Enabled SDK browser checks using intercepted synthetic endpoints                                                             |
+| `pnpm test:prepare-db`    | Migrate and reset the disposable test database with seed and calendar fixtures                                               |
+| `pnpm i18n:check`         | Same keys in fr/ar/en catalogues, no empty value, no unused key                                                              |
+| `pnpm test:related`       | Unit and integration tests affected by the change since `main` (checkpoints)                                                 |
+| `pnpm check`              | Types, lint/format, i18n, unit, integration and audit, in parallel (~3 min)                                                  |
+| `pnpm verify`             | `check`, then build, full browser suite and monitoring suite (`--lighthouse`)                                                |
+| `pnpm verify --resume`    | After a fix: reruns only checks without a pass for the current inputs                                                        |
+| `pnpm visual:compare`     | By hand: measure desktop pages against the mockups ([design system](docs/design-system.md#comparing-pages-with-the-mockups)) |
+| `pnpm smoke:production`   | After a merge: wait for the deployment, smoke-test it, roll back on failure                                                  |
 
 A pre-commit hook lints and formats the staged files. `pnpm check` requires a disposable
 Postgres database; [testing setup](docs/development.md#testing) includes a local Docker
