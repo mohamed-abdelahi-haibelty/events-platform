@@ -39,7 +39,18 @@ for (const locale of ["fr", "ar", "en"] as const) {
         } else {
           await expect(credit).toHaveCount(0);
         }
+        // The space kept for the footer before it renders is the space it takes after:
+        // a change shifts the page, and a tap during the shift misses its target.
+        const footer = page.locator("[class*='content-visibility']").last();
+        const height = () => footer.evaluate((node) => node.getBoundingClientRect().height);
+        const reserved = await height();
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await expect(
+          page.getByRole("link", {
+            name: messages.copyright.label.replace("{name}", messages.copyright.name),
+          }),
+        ).toBeVisible();
+        expect(await height()).toBe(reserved);
         if (width === 360 && developerUrl) {
           const line = await page
             .getByRole("link", { name: /M\. Abdellahi Haibelty/ })
