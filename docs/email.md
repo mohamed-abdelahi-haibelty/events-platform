@@ -12,11 +12,11 @@ the app.
 
 ## Three ways an email leaves
 
-| Path                         | Used for                 | When it is sent                                        |
-| ---------------------------- | ------------------------ | ------------------------------------------------------ |
-| `sendNow()`                  | Verification codes only  | Immediately, in the request                            |
-| `enqueue()` + `kickOutbox()` | Everything else          | Right after the response (a few rows), budget allowing |
-| Daily cron                   | Whatever is still queued | Once a day (`/api/cron/daily`), budget allowing        |
+| Path                         | Used for                 | When it is sent                                                  |
+| ---------------------------- | ------------------------ | ---------------------------------------------------------------- |
+| `sendNow()`                  | Verification codes only  | Immediately, in the request                                      |
+| `enqueue()` + `kickOutbox()` | Everything else          | Right after the response (5 rows, newest first), budget allowing |
+| Daily cron                   | Whatever is still queued | Once a day (`/api/cron/daily`), budget allowing                  |
 
 ```ts
 // Verification code (sign-in): immediate, counted against the budget.
@@ -42,7 +42,11 @@ kickOutbox(); // after the transaction: sends a few queued rows after the respon
   back, no email exists. A repeated `dedupeKey` is ignored (`{ queued: false }`).
 - The payload is validated against the template's Zod schema when enqueued and again
   when rendered.
-- `kickOutbox()` uses `after()`; it never delays or fails the response.
+- `kickOutbox()` uses `after()`; it never delays or fails the response. It sends up to
+  `EMAIL.kickBatchSize` (5) rows: first those queued in the last `EMAIL.kickFreshSeconds`
+  (60 s, so the email the visitor just caused), by priority, then the oldest backlog with
+  the slots left (`drainOutbox({ freshSince })`). Without this a new card waited behind
+  any backlog; staging, which has no cron, never cleared one.
 
 Code lives in `src/lib/email/`:
 
