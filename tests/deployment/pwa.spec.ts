@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import { expectInstallable } from "../e2e/helpers/pwa";
 
+/** How long the installed worker may take to control the page on a fresh deployment. */
+const WORKER_WAIT_MS = 30_000;
+
 test("the deployed worker script is served fresh, with its own policy", async ({ request }) => {
   const response = await request.get("/sw.js");
   expect(response.status()).toBe(200);
@@ -25,11 +28,14 @@ test.describe("installed app on the deployment", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "Chromium reports installability");
 
   test("is installable, and its worker serves the offline page", async ({ page, context }) => {
+    // Right after a deploy the worker installs and precaches on a cold deployment: the
+    // wait below allows it 30 s, and the offline steps after it need their own time.
+    test.setTimeout(WORKER_WAIT_MS + 45_000);
     await page.goto("/fr");
     await expectInstallable(page);
     await expect
       .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {
-        timeout: 30_000,
+        timeout: WORKER_WAIT_MS,
       })
       .toBe(true);
     await page.reload();

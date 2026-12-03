@@ -21,9 +21,18 @@ Git integration deploys `main`.
    `/api/health` on the production domain reports the merge commit, then runs the
    deployment smoke suite: home rendering, health status and cache headers, exact
    commit, migrated database readiness (`/api/health?db=1`) and indexing policy.
-4. **If the smoke fails**, the same command runs `vercel rollback` (this machine's
-   Vercel CLI login) to return production to the previous deployment, and exits with
-   an error. Fix forward through a new PR.
+4. **If the smoke fails**, the same command rolls production back (this machine's
+   Vercel CLI login) and exits with an error. Before waiting, it records the deployment
+   the production domain serves (`vercel inspect`); on failure it runs
+   `vercel rollback <that deployment>` (or, if the new commit already served at the start,
+   the newest ready production deployment of another commit) and then checks
+   `/api/health` until production serves another commit. `vercel rollback` without a
+   target only prints the rollback status, so the target is always named. If no target
+   is found or the switch is not confirmed, it says so and points to the dashboard's
+   Instant Rollback. Fix forward through a new PR: after a rollback Vercel stops moving
+   the production domain to new deployments, so once the fix's deployment is ready,
+   promote it (`pnpm dlx vercel@59.16.0 promote <deployment URL>` or the dashboard) and
+   run `pnpm smoke:production` again.
 
 `vercel.json` enables Git deployments but its `ignoreCommand` skips every branch except
 `main`, so pushes to topic branches and PRs never build or migrate anything. There are
