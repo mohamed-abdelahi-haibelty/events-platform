@@ -82,12 +82,24 @@ Pour vous, Cette semaine, Cherche sponsors and Tous les filtres; then the five u
 events as one large "À la une" card (4 columns, 2 rows, venue · city line, large date
 tile) with two cards stacked beside it, two more cards and the green organizer tile.
 Desktop cards show title, summary, city and the date tile; the date line and the tags
-stay for screen readers only (`EventCard` `homeLayout`, `DateBadge` `desktopSize`). The
+stay for screen readers only (`EventCard` `desktopLayout`, `DateBadge` `desktopSize`). The
 "Par ville" / "Par domaine" sections, the separate organizer and agency tiles and the
 visible "Prochains événements" heading are phone and tablet only. Every change is an
 `lg:` class, so phones and tablets render as before. The heading's greeting and search
 field in the design are not built (no per-person greeting on the cached page, no
 catalogue text search yet).
+
+**Calendar and landing pages on desktop.** Calendar and landing lists use the same
+compact desktop card as the home row (`desktopLayout="bottom"`: 170 px cover, title,
+summary, city and date tile; on white cards the summary is muted). The calendar keeps
+two cards per row beside its filters. Its title moves to the top of the results column,
+and the filter panel spans both rows, so it starts at the top. Filters apply on change
+once the page has hydrated, so the panel's "Voir les événements" footer only shows
+without JavaScript and on phones. City, domain, type and month pages show three cards
+per row under a tinted hero tile: the kind as an eyebrow, the title in `text-hero`, the
+intro in ink (sky for a city, peach for a domain, lime for a type or the month). The
+explore links sit in a white tile with a visible heading. Phones keep their layout:
+the hero uses `display: contents`, and the explore heading is visually hidden there.
 
 **For you.** `view=for-you` reads the session and `listOwnInterests()` at request time,
 then calls the same cached list with the reader's domain IDs (no user data in the key or

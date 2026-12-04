@@ -60,12 +60,12 @@ type ListingEventCard = EventCardBase & {
   /** Short facts under the title: type, price, registration state. */
   tags: readonly string[];
   /**
-   * The home grid's desktop presentation (from `lg`, phones unchanged): `featured` is the
-   * large "À la une" card, `side` the two stacked beside it (150 px image) and `bottom`
-   * the row under it (170 px image); all keep the date line and tags
-   * for screen readers only (the date tile shows the date).
+   * The desktop presentation (from `lg`, phones unchanged). On the home grid `featured` is
+   * the large "À la une" card, `side` the two stacked beside it (150 px image) and `bottom`
+   * the row under it (170 px image); calendar and landing grids use `bottom`. All keep the
+   * date line and tags for screen readers only (the date tile shows the date).
    */
-  homeLayout?: "featured" | "side" | "bottom";
+  desktopLayout?: "featured" | "side" | "bottom";
   /** "À la une" pill on a featured card's image, from `lg`. */
   featuredLabel?: string;
   /** "Venue · city", the featured card's location line from `lg`. */
@@ -176,8 +176,8 @@ export function EventCard(props: EventCardProps) {
         </Link>
       );
     case "listing": {
-      const featured = props.homeLayout === "featured";
-      const compact = props.homeLayout === "side" || props.homeLayout === "bottom";
+      const featured = props.desktopLayout === "featured";
+      const compact = props.desktopLayout === "side" || props.desktopLayout === "bottom";
       return (
         <Link
           href={props.href}
@@ -195,8 +195,8 @@ export function EventCard(props: EventCardProps) {
               coverClasses,
               "aspect-video",
               featured && "lg:aspect-auto lg:h-95 lg:rounded-lg",
-              props.homeLayout === "side" && "lg:aspect-auto lg:h-37.5",
-              props.homeLayout === "bottom" && "lg:aspect-auto lg:h-42.5",
+              props.desktopLayout === "side" && "lg:aspect-auto lg:h-37.5",
+              props.desktopLayout === "bottom" && "lg:aspect-auto lg:h-42.5",
             )}
           >
             {props.cover}
@@ -241,12 +241,13 @@ export function EventCard(props: EventCardProps) {
                     featured &&
                       "lg:line-clamp-1 lg:text-body lg:font-medium lg:text-muted-foreground",
                     compact && "lg:line-clamp-1 lg:text-small lg:leading-tight lg:font-medium",
+                    compact && props.tone === "default" && "lg:text-muted-foreground",
                   )}
                 >
                   {props.summary}
                 </p>
               ) : null}
-              <p className={cn("text-xs font-medium", props.homeLayout && "lg:sr-only")}>
+              <p className={cn("text-xs font-medium", props.desktopLayout && "lg:sr-only")}>
                 <time>{props.dateLabel}</time>
               </p>
               {props.city ? (
@@ -263,7 +264,9 @@ export function EventCard(props: EventCardProps) {
                 <Venue className="hidden text-sm leading-tight lg:flex">{props.venueLine}</Venue>
               ) : null}
               {props.tags.length ? (
-                <ul className={cn("mt-1 flex flex-wrap gap-1", props.homeLayout && "lg:sr-only")}>
+                <ul
+                  className={cn("mt-1 flex flex-wrap gap-1", props.desktopLayout && "lg:sr-only")}
+                >
                   {props.tags.map((tag) => (
                     <li key={tag}>
                       <Badge variant={props.tone === "default" ? "muted" : "featured"}>{tag}</Badge>
@@ -276,8 +279,8 @@ export function EventCard(props: EventCardProps) {
               aria-hidden
               day={props.day}
               month={props.month}
-              {...(props.homeLayout
-                ? { desktopSize: props.homeLayout === "featured" ? "featured" : "compact" }
+              {...(props.desktopLayout
+                ? { desktopSize: props.desktopLayout === "featured" ? "featured" : "compact" }
                 : {})}
               {...(props.tone === "default" ? {} : { className: "bg-card" })}
             />
