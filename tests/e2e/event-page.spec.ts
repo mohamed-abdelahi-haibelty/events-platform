@@ -10,6 +10,7 @@ import { getTestDatabaseUrl } from "../helpers/db";
 import { EVENT_PAGE_FIXTURES as F } from "../helpers/event-page-fixtures";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 import { eventTranslations } from "../../src/db/schema/events";
+import fr from "../../src/messages/fr.json";
 
 // These journeys need the synthetic event pages seeded by the local browser-test server.
 test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
@@ -124,6 +125,32 @@ test("an event added by HEC shows its source, the claim link and the external bu
   );
   // No organizer, so no organizer website link (the button above is the ticket link).
   await expect(page.getByRole("link", { name: "موقع المنظِّم", exact: true })).toHaveCount(0);
+});
+
+test("on a desktop screen the page follows the design's two columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(MAIN);
+  await expect(heading(page)).toHaveText(F.main.title);
+  // The event sits under Events in the top bar.
+  await expect(
+    page
+      .getByRole("navigation", { name: fr.navigation.mainLabel })
+      .getByRole("link", { name: fr.navigation.events }),
+  ).toHaveAttribute("aria-current", "true");
+  const side = page.getByRole("complementary");
+  await expect(side.getByRole("link", { name: fr.eventPage.cta.register })).toBeVisible();
+  // Registering gives a card, in the account and by email.
+  await expect(side.getByText(fr.eventPage.cardNote)).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+
+  // An event added by HEC: its source and the claim offer move to the side column.
+  await page.goto(`/fr/evenements/${F.seeded.slug}`);
+  await expect(side.getByText(F.seeded.source, { exact: false })).toBeVisible();
+  await expect(side.getByRole("link", { name: fr.eventPage.claim.link })).toBeVisible();
+  await expect(page.getByRole("link", { name: fr.eventPage.claim.link })).toHaveCount(1);
+  // The ticket button is external: no card to announce.
+  await expect(page.getByText(fr.eventPage.cardNote)).toBeHidden();
+  await expectNoAccessibilityViolations(page);
 });
 
 test("cancelled events stay visible and say so; past events point to the organizer", async ({

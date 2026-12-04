@@ -137,6 +137,19 @@ description, programme, the source line and claim link for events added by HEC
 (claim → contact page until the claim flow), and the organizer block (website in a new
 tab with `noopener noreferrer`, link to the organizer page).
 
+**Event page on desktop.** From `lg` the page follows the desktop design in two columns
+(content, 392 px side column). The top bar marks Events as the current section
+(`aria-current="true"`, `NavLink section`), and breadcrumbs use chevrons. Tiles have the
+24 px radius, the title is set in `text-title`, and the side column has a 64×70 date badge.
+WhatsApp and Calendar sit as muted pills inside the registration tile. While registration
+is open, an ink note says the card arrives in the account and by email and works offline
+(`eventPage.cardNote`). For events added by HEC, the source line and the claim offer move
+to the side column; phones keep them in the page column. Full and closed states are
+outlined, and a finished event reads in ink. Two content fixes apply on every screen:
+organizer initials come from `initialsOf` (first letters of the first two words), and the
+venue's address line is omitted when it repeats the venue name. The layout on phones and
+tablets is unchanged.
+
 **Call to action.** `getEventCta(event, now)` (pure, `lib/event-cta.ts`) turns
 `getRegistrationState` and `cta_mode` into one of: register (link to sign-in with
 `next` back to the page until registration exists), not open, closed, full, external

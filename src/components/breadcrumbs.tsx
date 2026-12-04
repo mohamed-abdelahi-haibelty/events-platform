@@ -1,3 +1,4 @@
+import { ChevronRightIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link, type Href } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/config";
@@ -21,17 +22,29 @@ export async function Breadcrumbs({
         data={buildBreadcrumbs(items.map(({ name, url }) => ({ name, url: absoluteUrl(url) })))}
       />
       <nav aria-label={t("breadcrumbs")} className="mb-3 text-small text-muted-foreground">
-        <ol className="flex flex-wrap items-center gap-2">
+        <ol className="flex flex-wrap items-center gap-2 lg:gap-x-3">
           {items.map((item, index) => (
-            <li key={item.url} className="flex items-center gap-2">
-              {index > 0 ? <span aria-hidden>/</span> : null}
+            <li key={item.url} className="flex items-center gap-2 lg:gap-3">
+              {index > 0 ? (
+                <>
+                  <span aria-hidden className="lg:hidden">
+                    /
+                  </span>
+                  <ChevronRightIcon
+                    aria-hidden
+                    className="hidden size-3.5 lg:block rtl:-scale-x-100"
+                  />
+                </>
+              ) : null}
               {index === items.length - 1 ? (
-                <span aria-current="page">{item.name}</span>
+                <span aria-current="page" className="lg:font-semibold lg:text-foreground">
+                  {item.name}
+                </span>
               ) : (
                 <Link
                   locale={locale}
                   href={item.href}
-                  className="inline-flex min-h-11 items-center gap-1.5 underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center gap-1.5 underline underline-offset-4 lg:font-semibold"
                 >
                   {item.name}
                   <LinkPending />

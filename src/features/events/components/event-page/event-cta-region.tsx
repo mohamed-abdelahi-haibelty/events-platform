@@ -27,13 +27,16 @@ type Props = {
   formatInstant: (date: Date) => string;
 };
 
-/** A state that cannot be acted on: looks like a button, is plain text. */
+/**
+ * A state that cannot be acted on: looks like a button, is plain text. On desktop a
+ * refusal (`blocked`: full, closed) is outlined and a finished event reads in ink.
+ */
 function Status({
   tone,
   icon,
   children,
 }: {
-  tone: "muted" | "danger";
+  tone: "muted" | "blocked" | "done" | "danger";
   icon: ReactNode;
   children: ReactNode;
 }) {
@@ -44,6 +47,8 @@ function Status({
         tone === "danger"
           ? "bg-destructive text-destructive-foreground"
           : "bg-muted text-muted-foreground",
+        tone === "blocked" && "lg:border-2 lg:border-border",
+        tone === "done" && "lg:text-foreground",
       )}
     >
       {icon}
@@ -103,7 +108,7 @@ export async function EventCtaRegion({
       break;
     case "closed":
       action = (
-        <Status tone="muted" icon={<ClockIcon aria-hidden />}>
+        <Status tone="blocked" icon={<ClockIcon aria-hidden />}>
           {t("closed")}
         </Status>
       );
@@ -111,7 +116,7 @@ export async function EventCtaRegion({
       break;
     case "full":
       action = (
-        <Status tone="muted" icon={<XIcon aria-hidden />}>
+        <Status tone="blocked" icon={<XIcon aria-hidden />}>
           {t("full")}
         </Status>
       );
@@ -137,7 +142,7 @@ export async function EventCtaRegion({
       break;
     case "past":
       action = (
-        <Status tone="muted" icon={<CalendarCheckIcon aria-hidden />}>
+        <Status tone="done" icon={<CalendarCheckIcon aria-hidden />}>
           {t("past")}
         </Status>
       );
