@@ -1,7 +1,8 @@
 module.exports = {
   ci: {
     collect: {
-      numberOfRuns: 3,
+      // Five runs, median: one noisy run (shared CI machines) cannot decide the result.
+      numberOfRuns: 5,
       settings: {
         formFactor: "mobile",
         throttlingMethod: "simulate",

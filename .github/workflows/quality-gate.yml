@@ -22,6 +22,9 @@ env:
   HUSKY: "0"
   NEXT_TELEMETRY_DISABLED: "1"
   FORCE_COLOR: "0"
+  # Inside the Playwright container "localhost" resolves to IPv6 and IPv4; the server and
+  # Node's fetch must agree on one, or the readiness check is refused (ECONNREFUSED).
+  NODE_OPTIONS: --dns-result-order=ipv4first
   APP_ENV: test
   NEXT_PUBLIC_APP_URL: http://localhost:3000
   BETTER_AUTH_URL: http://localhost:3000
@@ -49,6 +52,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.classify.outputs.code }}
+      playwright: ${{ steps.playwright.outputs.version }}
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,6 +82,16 @@ jobs:
           fi
           echo "Code changed: $code"
           echo "code=$code" >> "$GITHUB_OUTPUT"
+      # The Playwright image must match the installed @playwright/test exactly, so it
+      # follows dependency updates without a workflow change.
+      - name: Installed Playwright version
+        id: playwright
+        run: |
+          set -euo pipefail
+          version=$(grep -A2 "^      '@playwright/test':" pnpm-lock.yaml | sed -n 's/^ *version: \([0-9][0-9.]*\).*/\1/p' | head -1)
+          [ -n "$version" ] || { echo "::error::@playwright/test not found in pnpm-lock.yaml"; exit 1; }
+          echo "Playwright $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   check:
     name: Static checks, unit and integration tests
@@ -152,9 +166,14 @@ jobs:
 
   browser:
     name: Browser tests (${{ matrix.shard }}/4)
-    needs: build
+    needs: [changes, build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Browsers and their system libraries come preinstalled (no apt step, which once
+    # stalled for 19 minutes), matching the installed @playwright/test version.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.changes.outputs.playwright }}-noble
+      options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -165,7 +184,6 @@ jobs:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/browsers
       - name: Download the build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -173,7 +191,7 @@ jobs:
       - name: Unpack the build
         run: tar -xf build.tar && rm build.tar
       - name: Mobile Chromium and WebKit journeys against the production build
-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/4 --reporter=dot
+        run: node scripts/ci/with-postgres.mjs pnpm exec playwright test --shard=${{ matrix.shard }}/4 --reporter=dot
       - name: Upload browser failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -187,9 +205,14 @@ jobs:
 
   runtime:
     name: Lighthouse budgets (${{ matrix.shard }}/3)
-    needs: build
+    needs: [changes, build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Browsers and their system libraries come preinstalled (no apt step, which once
+    # stalled for 19 minutes), matching the installed @playwright/test version.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.changes.outputs.playwright }}-noble
+      options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -200,9 +223,6 @@ jobs:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/browsers
-        with:
-          engines: chromium
       - name: Download the build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -213,7 +233,7 @@ jobs:
       - name: Warm-cache statements and Lighthouse budgets on French and Arabic pages
         env:
           LIGHTHOUSE_SHARD: ${{ matrix.shard }}/3
-        run: pnpm exec tsx scripts/ci/runtime.ts
+        run: node scripts/ci/with-postgres.mjs pnpm exec tsx scripts/ci/runtime.ts
       - name: Upload Lighthouse reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -232,13 +252,17 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Browsers and their system libraries come preinstalled (no apt step, which once
+    # stalled for 19 minutes), matching the installed @playwright/test version.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.changes.outputs.playwright }}-noble
+      options: --user 1001 --ipc=host
     services:
       postgres: *postgres
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/browsers
       - name: Restore the Next.js build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -247,7 +271,7 @@ jobs:
           restore-keys: nextjs-monitoring-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       # Builds its own preview-configured app into .next-preview (see its configuration).
       - name: Monitoring privacy and deferred loading
-        run: pnpm test:prepare-db && pnpm test:observability --reporter=dot
+        run: node scripts/ci/with-postgres.mjs "pnpm test:prepare-db && pnpm test:observability --reporter=dot"
       - name: Upload monitoring failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
