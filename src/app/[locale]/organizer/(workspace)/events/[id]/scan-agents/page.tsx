@@ -12,6 +12,7 @@ import { InviteAgentForm, RevokeAgentForm } from "@/features/scan/components/sta
 import { getScanAgents } from "@/features/scan/staff";
 import type { Locale } from "@/lib/config";
 import { getPathname, Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 const badges = { invited: "pending", active: "approved", revoked: "suspended" } as const;
 
@@ -40,52 +41,59 @@ export default async function ScanAgentsPage({
       <Link
         href={{ pathname: "/organizer/events/[id]/options", params: { id } }}
         aria-label={t("backToOptions")}
-        className={buttonVariants({ variant: "icon" })}
+        className={cn(buttonVariants({ variant: "icon" }), "lg:hidden")}
       >
         <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
       </Link>
-      <div>
-        <h1 className="font-display text-h1">{t("agents")}</h1>
-        <p className="text-muted-foreground">
-          <bdi>{view.title}</bdi>
-        </p>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="lg:flex lg:flex-col lg:gap-1">
+          <h1 className="font-display text-h1">{t("agents")}</h1>
+          <p className="text-muted-foreground lg:text-sm lg:font-medium">
+            <bdi>{view.title}</bdi>
+          </p>
+        </div>
+        <a
+          href={getPathname({
+            locale,
+            href: { pathname: "/scan/[eventId]", params: { eventId: id } },
+          })}
+          className={cn(
+            buttonVariants({ variant: "secondary" }),
+            "lg:h-11 lg:bg-primary lg:px-4 lg:text-primary-foreground",
+          )}
+        >
+          <ScanLineIcon aria-hidden />
+          {t("open")}
+        </a>
       </div>
-      <a
-        href={getPathname({
-          locale,
-          href: { pathname: "/scan/[eventId]", params: { eventId: id } },
-        })}
-        className={buttonVariants({ variant: "secondary" })}
-      >
-        <ScanLineIcon aria-hidden />
-        {t("open")}
-      </a>
-      <FormMessagesProvider>
-        <Card className="gap-3 px-4 py-3">
-          <h2 className="font-display text-h2">{t("inviteTitle")}</h2>
-          <p>{t("inviteHint")}</p>
-          <InviteAgentForm eventId={id} email={t("email")} invite={t("invite")} />
-        </Card>
-        {view.staff.length === 0 ? (
-          <p>{t("noAgents")}</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {view.staff.map(({ id: staffId, email, status }) => (
-              <li key={staffId}>
-                <Card className="gap-2 px-4 py-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <bdi className="min-w-0 break-all">{email}</bdi>
-                    <StatusBadge status={badges[status]} label={statusLabels[status]} />
-                  </div>
-                  {status !== "revoked" && (
-                    <RevokeAgentForm eventId={id} staffId={staffId} label={t("revoke")} />
-                  )}
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-      </FormMessagesProvider>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-3">
+        <FormMessagesProvider>
+          <Card className="gap-3 px-4 py-3 lg:order-2 lg:bg-brand-sky lg:p-5 lg:[&_input]:bg-card">
+            <h2 className="font-display text-h2 lg:text-[18px]">{t("inviteTitle")}</h2>
+            <p className="lg:text-sm">{t("inviteHint")}</p>
+            <InviteAgentForm eventId={id} email={t("email")} invite={t("invite")} />
+          </Card>
+          {view.staff.length === 0 ? (
+            <p className="lg:order-1 lg:rounded-lg lg:bg-card lg:p-5">{t("noAgents")}</p>
+          ) : (
+            <ul className="flex flex-col gap-2 lg:order-1 lg:gap-0 lg:rounded-lg lg:bg-card lg:px-4.5 lg:py-2">
+              {view.staff.map(({ id: staffId, email, status }) => (
+                <li key={staffId} className="lg:border-b lg:border-muted lg:last:border-b-0">
+                  <Card className="gap-2 px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:rounded-none lg:bg-transparent lg:px-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <bdi className="min-w-0 break-all">{email}</bdi>
+                      <StatusBadge status={badges[status]} label={statusLabels[status]} />
+                    </div>
+                    {status !== "revoked" && (
+                      <RevokeAgentForm eventId={id} staffId={staffId} label={t("revoke")} />
+                    )}
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+        </FormMessagesProvider>
+      </div>
       {view.next && (
         <Link
           href={{

@@ -31,6 +31,13 @@ vi.mock("next-intl/server", () => ({
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ cookie: "hec.session_token=fixture" }),
 }));
+// The event dashboard reads the report's cached aggregates.
+vi.mock("next/cache", () => ({
+  cacheTag: () => undefined,
+  cacheLife: () => undefined,
+  updateTag: () => undefined,
+  revalidateTag: () => undefined,
+}));
 vi.mock("@/lib/auth/server", () => ({ auth: {} }));
 vi.mock("@/lib/analytics/server", () => ({ trackServer: spies.trackServer }));
 vi.mock("@/lib/i18n/navigation", () => ({ getPathname: () => "/" }));
@@ -57,7 +64,7 @@ vi.mock("@/db", () => ({
     return database.db;
   },
 }));
-const { getRegistrantsView, listRegistrants } =
+const { getEventOverview, getRegistrantsView, listRegistrants } =
   await import("@/features/registrations/registrants");
 const { parseRegistrantFilters } = await import("@/features/registrations/lib/registrants");
 const { GET } = await import("@/app/api/organizer/events/[id]/registrants/export/route");
@@ -160,6 +167,46 @@ describe("the projection", () => {
       expect(text).not.toContain("36001122");
       expect(text).not.toContain("1999-04-12");
     }
+  });
+
+  test("the dashboard lists the latest confirmed registrants with only what they shared", async () => {
+    const at = (time: string) => new Date(`2026-11-10T${time}:00Z`);
+    // The account has a phone, but this registration did not share it.
+    const withPhone = await createUser(db, { phone: "+22236001122" });
+    await register({ userId: withPhone.id, createdAt: at("08:00") });
+    await register({
+      sharedProfile: { first_name: "Sidi", last_name: "Ould Cheikh", phone: "+22245009988" },
+      createdAt: at("09:00"),
+    });
+    await register({
+      sharedProfile: { first_name: "Khadija", last_name: "Sy" },
+      createdAt: at("10:00"),
+    });
+    await register({
+      sharedProfile: { first_name: "Mariem", last_name: "Ba" },
+      status: "cancelled",
+      cancelledAt: at("12:00"),
+      createdAt: at("11:00"),
+    });
+    await register({
+      sharedProfile: { first_name: "Oumar", last_name: "Diallo" },
+      createdAt: at("07:00"),
+    });
+
+    const overview = await getEventOverview(eventId, "fr");
+    expect(REGISTRANTS.overviewRecentRows).toBe(3);
+    // Newest first, confirmed only, at most three.
+    expect(overview?.recent.map((row) => row.firstName)).toEqual(["Khadija", "Sidi", "Aïcha"]);
+    expect(overview?.recent.map((row) => row.phone)).toEqual([null, "+22245009988", null]);
+    expect(Object.keys(overview?.recent[0] ?? {}).sort()).toEqual([
+      "createdAt",
+      "firstName",
+      "id",
+      "lastName",
+      "phone",
+    ]);
+    // The chart counts confirmed registrations by day (event time zone).
+    expect(overview?.report?.byDay).toEqual([{ date: "2026-11-10", count: 4 }]);
   });
 
   test("shows the snapshot taken at registration after the profile changes", async () => {

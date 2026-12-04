@@ -55,7 +55,11 @@ export function InviteAgentForm({
         />
       </FormField>
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} disabled={form.pending || !hydrated}>
+      <Button
+        {...form.submitProps}
+        disabled={form.pending || !hydrated}
+        className="lg:h-12 lg:font-sans lg:text-sm lg:font-bold"
+      >
         {invite}
       </Button>
     </form>

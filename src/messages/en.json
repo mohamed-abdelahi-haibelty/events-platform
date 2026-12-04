@@ -1395,7 +1395,15 @@
       "archived": "Archived"
     },
     "more": "Show more",
-    "waiting": "“{title}” is waiting for the HEC team to check it (organizer, date, venue)."
+    "waiting": "“{title}” is waiting for the HEC team to check it (organizer, date, venue).",
+    "count": "{count, plural, one {# event} other {# events}}",
+    "open": "Open",
+    "columns": {
+      "event": "Event",
+      "date": "Date",
+      "status": "Status",
+      "follow": "Follow-up"
+    }
   },
   "eventEditor": {
     "metaTitle": "Edit event",
@@ -2462,7 +2470,10 @@
       "ongoing": "Ongoing",
       "ended": "Ended",
       "unlimited": "Unlimited",
-      "remaining": "left of {capacity}"
+      "remaining": "left of {capacity}",
+      "thisWeek": "+{count, number} this week",
+      "cancelledShare": "{share} of registrations",
+      "noCapacity": "No capacity limit"
     },
     "shortcuts": {
       "title": "Shortcuts",
@@ -2483,6 +2494,32 @@
       "sponsorsNew": "{count, plural, one {# new} other {# new}}",
       "support": "Need a hand?",
       "supportHint": "The agency can help with this event"
+    },
+    "byDay": "Registrations per day",
+    "byAge": "Registrants by age",
+    "noRegistrations": "No registrations yet.",
+    "actions": {
+      "export": "Export the list",
+      "exportHint": "Excel or CSV",
+      "checkIn": "Check someone in",
+      "checkInHint": "By name or phone",
+      "scanAgents": "Scan agents",
+      "scanAgentsHint": "QR option required",
+      "scanAgentsActiveHint": "Invite or remove an agent",
+      "support": "Support",
+      "supportHint": "Communication, sponsorship…"
+    },
+    "recent": {
+      "title": "Latest registrations",
+      "all": "See all",
+      "participant": "Participant",
+      "phone": "Phone",
+      "registered": "Registered"
+    },
+    "qr": {
+      "title": "Turn on the QR card and scanning",
+      "body": "Phone scanning even offline, attendance and arrivals per hour. A quote comes before activation.",
+      "cta": "Request a quote"
     }
   },
   "checkIn": {
@@ -2503,7 +2540,8 @@
       "total": "All days",
       "totalHint": "attendances in total",
       "walkIns": "On site",
-      "walkInsHint": "registered at the door"
+      "walkInsHint": "registered at the door",
+      "rate": "Attendance rate"
     },
     "search": {
       "label": "Name or phone",
@@ -2614,7 +2652,8 @@
         "qr": "Card with a QR code and scanning at the entrance",
         "custom": "Card in your colours, without the Events.mr logo",
         "report": "Participation report"
-      }
+      },
+      "freeNote": "Publishing, registrations, export and manual check-in stay free."
     },
     "qr": {
       "description": "A card with a signed QR code, scan agents and the full attendance report.",
@@ -3044,7 +3083,13 @@
       "replyOn": "on {date}",
       "noReply": "The agency will get in touch soon.",
       "next": "Older requests",
-      "first": "Back to the latest"
+      "first": "Back to the latest",
+      "all": "See all",
+      "columns": {
+        "kind": "Need",
+        "event": "Event",
+        "status": "Status"
+      }
     },
     "form": {
       "title": "Ask for help",

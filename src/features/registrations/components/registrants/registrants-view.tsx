@@ -19,6 +19,8 @@ import {
   registrantName,
   type RegistrantFilters,
 } from "../../lib/registrants";
+import { initialsOf } from "@/features/profile/lib/initials";
+
 import { getRegistrantLabels } from "../../registrant-labels";
 import type { getRegistrantsView } from "../../registrants";
 import { ExportDialog } from "./export-dialog";
@@ -59,6 +61,11 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
   const rows = page.rows.map((row) => ({
     id: row.id,
     name: registrantName(row.sharedProfile) || labels.cells.anonymised,
+    initials: initialsOf({
+      firstName: row.sharedProfile.first_name,
+      lastName: row.sharedProfile.last_name,
+      name: registrantName(row.sharedProfile),
+    }),
     status: row.status,
     cells: columns.map((column) => cellText(row, column, context)),
     consentedAt: row.consentedAt ? format.dateTime(row.consentedAt, "emailDateTime") : null,
@@ -74,7 +81,7 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
       <div className="flex flex-col gap-4">
         <Link
           href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
-          className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+          className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
           aria-label={t("back")}
         >
           <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
@@ -89,14 +96,15 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
           <ExportDialog eventId={event.id} query={query} matching={matching} />
         </div>
         <section aria-label={t("title")} className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-          <Stat label={t("summary.confirmed")} value={format.number(summary.confirmed)} />
-          <Card className="gap-1 px-4 py-3.5">
-            <p className="text-xs font-semibold">{t("summary.cancelled")}</p>
-            <p className="font-display text-stat tabular-nums">
-              {format.number(summary.cancelled)}
-            </p>
-          </Card>
+          <Stat workspace label={t("summary.confirmed")} value={format.number(summary.confirmed)} />
           <Stat
+            workspace
+            tone="default"
+            label={t("summary.cancelled")}
+            value={format.number(summary.cancelled)}
+          />
+          <Stat
+            workspace
             tone="lime"
             className="col-span-2 md:col-span-1"
             label={t("summary.remaining")}

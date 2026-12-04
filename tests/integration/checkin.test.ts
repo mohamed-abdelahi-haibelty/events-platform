@@ -25,7 +25,13 @@ vi.mock("next/server", () => ({
   after: (task: () => unknown) => task(),
 }));
 // Check-in writes expire the report: by `updateTag` in actions, `revalidateTag` in the sync route.
-vi.mock("next/cache", () => ({ updateTag: () => undefined, revalidateTag: () => undefined }));
+vi.mock("next/cache", () => ({
+  updateTag: () => undefined,
+  revalidateTag: () => undefined,
+  // The event dashboard reads the report's cached aggregates.
+  cacheTag: () => undefined,
+  cacheLife: () => undefined,
+}));
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => `[${key}]`,
 }));
