@@ -39,14 +39,18 @@ export default async function PrivacyPage() {
 
   return (
     <>
-      <PageHeader title={t("title")} />
+      <PageHeader title={t("title")} titleClassName="lg:text-[32px]" />
       <AccountNavigation />
-      <p className="mt-4 max-w-3xl text-small text-muted-foreground">{t("intro", { days })}</p>
+      {/* From `lg` the intro sits right under the title, as a subtitle. */}
+      <p className="mt-4 max-w-3xl text-small text-muted-foreground lg:-mt-3 lg:max-w-none lg:text-body">
+        {t("intro", { days })}
+      </p>
       <FormMessagesProvider>
-        <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        {/* From `lg`: download and deletion first, then correction and the requests. */}
+        <div className="mt-4 grid items-start gap-4 lg:mt-0 lg:grid-cols-2">
           <section
             aria-labelledby="privacy-download"
-            className="flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 lg:p-6"
+            className="flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 lg:rounded-lg lg:p-6"
           >
             <h2 id="privacy-download" className="font-display text-h2 font-extrabold">
               {t("download.title")}
@@ -68,7 +72,7 @@ export default async function PrivacyPage() {
 
           <section
             aria-labelledby="privacy-correct"
-            className="flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 lg:p-6"
+            className="flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 lg:order-1 lg:rounded-lg lg:p-6"
           >
             <h2 id="privacy-correct" className="font-display text-h2 font-extrabold">
               {t("correct.title")}
@@ -89,14 +93,14 @@ export default async function PrivacyPage() {
 
           <section
             aria-labelledby="privacy-delete"
-            className="flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 lg:p-6"
+            className="flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 lg:self-stretch lg:rounded-lg lg:bg-brand-peach lg:p-6"
             data-testid="privacy-delete"
           >
             <h2 id="privacy-delete" className="font-display text-h2 font-extrabold">
               {t("delete.title")}
             </h2>
             <p className="text-small">{t("delete.intro")}</p>
-            <ul className="flex list-disc flex-col gap-1 ps-5 text-small text-muted-foreground">
+            <ul className="flex list-disc flex-col gap-1 ps-5 text-small text-muted-foreground lg:text-foreground">
               <li>{t("delete.signOut")}</li>
               <li>{t("delete.registrations")}</li>
               <li>{t("delete.statistics")}</li>
@@ -125,7 +129,7 @@ export default async function PrivacyPage() {
 
           <section
             aria-labelledby="privacy-requests"
-            className="flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 lg:p-6"
+            className="flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 lg:order-1 lg:rounded-lg lg:p-6"
           >
             <h2 id="privacy-requests" className="font-display text-h2 font-extrabold">
               {t("requests.title")}

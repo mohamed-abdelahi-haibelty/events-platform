@@ -44,10 +44,13 @@ export default async function NotificationSettingsPage() {
   }));
   return (
     <>
-      <PageHeader title={t("title")} />
+      <PageHeader title={t("title")} titleClassName="lg:text-[32px]" />
       <AccountNavigation />
-      <p className="mt-4 max-w-2xl text-body text-muted-foreground">{t("settings.intro")}</p>
-      <div className="mt-4 max-w-2xl">
+      {/* From `lg` the intro sits right under the title, and the settings use the full width. */}
+      <p className="mt-4 max-w-2xl text-body text-muted-foreground lg:-mt-3 lg:max-w-none">
+        {t("settings.intro")}
+      </p>
+      <div className="mt-4 max-w-2xl lg:mt-0 lg:max-w-none">
         <NotificationMessagesProvider>
           <NotificationSettings
             context={context}

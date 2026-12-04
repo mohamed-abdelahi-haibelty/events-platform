@@ -787,7 +787,10 @@
     "accountNavigation": "Paramètres du compte",
     "changeAddress": "Utiliser une autre adresse",
     "organizerLink": "Organisateur",
-    "notificationsLink": "Notifications"
+    "notificationsLink": "Notifications",
+    "subtitle": "Utilisé pour pré-remplir vos inscriptions.",
+    "information": "Informations",
+    "complete": "Profil complet"
   },
   "calendar": {
     "title": "Calendrier",

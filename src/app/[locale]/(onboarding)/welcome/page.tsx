@@ -97,7 +97,7 @@ async function WelcomeScreen({ searchParams }: PageProps<"/[locale]/welcome">) {
             labels={await getProfileLabels(true)}
             action={saveProfileAction}
             destination={nextStep}
-            columns
+            columns={2}
           />
         )}
       </FormMessagesProvider>

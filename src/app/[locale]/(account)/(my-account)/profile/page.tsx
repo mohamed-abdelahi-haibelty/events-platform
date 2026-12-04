@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ShieldCheckIcon } from "lucide-react";
+
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { listScanEvents } from "@/features/scan/queries";
 import { getPathname } from "@/lib/i18n/navigation";
@@ -33,9 +36,19 @@ export default async function ProfilePage() {
     listScanEvents(locale, 1),
     getTranslations("navigation"),
   ]);
+  const complete = [
+    profile.firstName,
+    profile.lastName,
+    profile.birthDate,
+    profile.phone,
+    profile.cityId,
+  ].every((value) => Boolean(value?.trim()));
   return (
     <>
-      <PageHeader title={t("title")} />
+      <div className="flex flex-col lg:gap-1">
+        <PageHeader title={t("title")} titleClassName="lg:text-[32px]" />
+        <p className="hidden text-body text-muted-foreground lg:block">{t("subtitle")}</p>
+      </div>
       <AccountNavigation />
       {scanEvents.length > 0 && (
         <a
@@ -45,11 +58,25 @@ export default async function ProfilePage() {
           {navigation("scan")}
         </a>
       )}
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      {/* From `lg`: the details tile across, then the email and session tiles side by side. */}
+      <div className="mt-4 grid items-start gap-4 lg:mt-0">
         <FormMessagesProvider>
           <div className="flex min-w-0 flex-col gap-4">
-            <p className="rounded-md bg-brand-sky p-4 text-small">{t("snapshotNote")}</p>
+            <p className="rounded-md bg-brand-sky p-4 text-small lg:hidden">{t("snapshotNote")}</p>
             <ProfileForm
+              columns={3}
+              header={
+                <div className="hidden items-center justify-between gap-3 lg:col-span-3 lg:flex">
+                  <h2 className="font-display text-h2 font-extrabold">{t("information")}</h2>
+                  {complete ? <StatusBadge status="present" label={t("complete")} /> : null}
+                </div>
+              }
+              note={
+                <p className="hidden items-center gap-2 text-small lg:flex">
+                  <ShieldCheckIcon aria-hidden className="size-4.5 shrink-0" />
+                  {t("snapshotNote")}
+                </p>
+              }
               initial={profile}
               cities={cities.map((entry) => ({
                 id: entry.id,
@@ -59,7 +86,7 @@ export default async function ProfilePage() {
               action={saveProfileAction}
             />
           </div>
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
             <EmailChangeForm
               labels={{
                 title: t("changeEmail"),
@@ -73,8 +100,10 @@ export default async function ProfilePage() {
                 change: t("changeAddress"),
               }}
             />
-            <LanguageSwitcher className="self-start" />
-            <SignOutButtons labels={{ one: auth("signOut"), all: auth("signOutAll") }} />
+            <div className="flex min-w-0 flex-col gap-4">
+              <LanguageSwitcher className="self-start" />
+              <SignOutButtons labels={{ one: auth("signOut"), all: auth("signOutAll") }} />
+            </div>
           </div>
         </FormMessagesProvider>
       </div>

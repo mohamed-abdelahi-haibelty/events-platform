@@ -15,7 +15,7 @@ export default async function LocaleNotFound() {
 
   return (
     <>
-      <header className="mx-auto flex w-full max-w-content items-center px-4 pt-3.5 pb-2.5 lg:py-4">
+      <header className="mx-auto flex w-full max-w-content items-center px-4 pt-3.5 pb-2.5 lg:px-8 lg:py-4">
         <Link
           href="/"
           className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"

@@ -787,7 +787,10 @@
     "accountNavigation": "إعدادات الحساب",
     "changeAddress": "استخدام عنوان آخر",
     "organizerLink": "المنظّم",
-    "notificationsLink": "الإشعارات"
+    "notificationsLink": "الإشعارات",
+    "subtitle": "يُستخدم لملء تسجيلاتك مسبقًا.",
+    "information": "المعلومات",
+    "complete": "الملف مكتمل"
   },
   "calendar": {
     "title": "التقويم",
