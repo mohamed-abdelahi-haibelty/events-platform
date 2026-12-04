@@ -29,11 +29,12 @@ export const instant = false;
 export default async function HomePage() {
   const t = await getTranslations("home");
   return (
-    <div className="grid grid-cols-2 gap-2.5 lg:gap-4">
+    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-6 lg:gap-4">
       <JsonLd data={buildOrganization({ name: AGENCY_NAME, url: absoluteUrl("/") })} />
       <JsonLd data={buildWebSite({ name: APP_NAME, url: absoluteUrl("/") })} />
       <HomeEvents />
-      <Card tone="green" span="full" className="gap-2 p-5 lg:col-span-1 lg:p-6">
+      {/* Phones and tablets; the desktop grid carries its own organizer tile. */}
+      <Card tone="green" span="full" className="gap-2 p-5 lg:hidden">
         <h2 className="font-display text-h2">{t("organizersTitle")}</h2>
         <p className="text-small">{t("organizersBody")}</p>
         <Link
@@ -46,7 +47,7 @@ export default async function HomePage() {
           {t("organizersAction")}
         </Link>
       </Card>
-      <Card tone="peach" span="full" className="gap-2 p-5 lg:col-span-1 lg:p-6">
+      <Card tone="peach" span="full" className="gap-2 p-5 lg:hidden">
         <h2 className="font-display text-h2">{t("agencyTitle")}</h2>
         <p className="text-small">{t("agencyBody", { agency: AGENCY_NAME })}</p>
         <Link href="/about" className={cn(buttonVariants({ size: "md" }), "mt-2 self-start")}>

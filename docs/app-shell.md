@@ -133,8 +133,9 @@ render this component.
 
 The header's native disclosure menu holds About, Contact, privacy and terms. Mobile
 language switching is in that menu; desktop keeps its top-bar switcher, and profile has
-its own switcher. The install guide remains planned; add its navigation
-with their implementation. No placeholder install destination is published.
+its own switcher. The menu links to the install guide (`/install`, `InstallLink`, which
+opens the browser's install prompt when one is available); on desktop the home page's
+lime tile does too.
 
 ## Loading states (Built)
 

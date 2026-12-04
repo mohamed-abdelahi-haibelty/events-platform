@@ -845,6 +845,7 @@
     }
   },
   "eventCard": {
+    "featured": "Featured",
     "sponsors": "Seeking sponsors",
     "free": "Free",
     "paid": "Paid",
@@ -869,6 +870,10 @@
     "byCity": "By city",
     "byDomain": "By field",
     "empty": "No upcoming events yet.",
+    "installTitle": "Install the app",
+    "installBody": "Your card stays available offline, even at the entrance.",
+    "installAction": "See how",
+    "becomeOrganizer": "Become an organizer",
     "organizersTitle": "Organising an event?",
     "organizersBody": "Publish it for free and receive registrations online.",
     "organizersAction": "Publish your event",

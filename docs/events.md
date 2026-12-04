@@ -75,6 +75,20 @@ remove themselves. Cards show cover, title, date in the event's time zone, city,
 price text, sponsor badge and the registration hint from `getRegistrationState` (computed
 at request time, outside the cache). Card links point to the event page.
 
+**Home on desktop.** From `lg` the home page follows the desktop design on a 6-column
+grid: the ink heading tile (4 columns) beside a lime install tile (`InstallLink` to
+`/install`); one shortcut row where the first city and the first three domains join
+Pour vous, Cette semaine, Cherche sponsors and Tous les filtres; then the five upcoming
+events as one large "À la une" card (4 columns, 2 rows, venue · city line, large date
+tile) with two cards stacked beside it, two more cards and the green organizer tile.
+Desktop cards show title, summary, city and the date tile; the date line and the tags
+stay for screen readers only (`EventCard` `homeLayout`, `DateBadge` `desktopSize`). The
+"Par ville" / "Par domaine" sections, the separate organizer and agency tiles and the
+visible "Prochains événements" heading are phone and tablet only. Every change is an
+`lg:` class, so phones and tablets render as before. The heading's greeting and search
+field in the design are not built (no per-person greeting on the cached page, no
+catalogue text search yet).
+
 **For you.** `view=for-you` reads the session and `listOwnInterests()` at request time,
 then calls the same cached list with the reader's domain IDs (no user data in the key or
 the cached value). Signed out → sign-in prompt (returns to the same view); no interests →
