@@ -19,7 +19,7 @@
  * in `.verify/history.jsonl`.
  */
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import {
   appendFileSync,
   existsSync,
@@ -28,8 +28,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseEnv, stripVTControlCharacters } from "node:util";
 
@@ -50,6 +49,7 @@ import {
   type Predicate,
 } from "./gate/inputs";
 import { acquireLock, isProcessAlive, releaseLock } from "./gate/lock";
+import { LOCAL_BASE_URL, startLocalServer } from "./gate/server";
 import {
   countTests,
   findPass,
@@ -133,7 +133,7 @@ const prerenderStep: Step = {
   inputs: isBuildInput,
 };
 const browserCommand = "pnpm test:e2e --reporter=dot,json";
-const localBaseUrl = "http://localhost:3000";
+const localBaseUrl = LOCAL_BASE_URL;
 const warmCacheStep: Step = {
   name: "warm-cache",
   command: "pnpm exec tsx scripts/verify-warm-cache.ts",
@@ -239,35 +239,12 @@ async function databaseFact() {
 /** Performance checks measure the same build with the synthetic browser fixtures. */
 async function withLocalServer<T>(task: (countFile: string) => Promise<T>) {
   await ensureLock();
-  const directory = await mkdtemp(join(tmpdir(), "events-performance-"));
-  const countFile = join(directory, "query-count");
-  writeFileSync(countFile, "");
-  const server = spawn("pnpm", ["exec", "tsx", "scripts/start-e2e.ts"], {
-    env: {
-      ...process.env,
-      E2E_AUTH_SECRET: randomBytes(48).toString("base64url"),
-      TEST_DB_QUERY_COUNT_FILE: countFile,
-    },
-    stdio: "ignore",
-    detached: true,
-  });
-  children.add(server);
+  const local = await startLocalServer((server) => children.add(server));
   try {
-    const deadline = Date.now() + 60_000;
-    for (;;) {
-      const up = await fetch(`${localBaseUrl}/api/health`).then(
-        (response) => response.ok,
-        () => false,
-      );
-      if (up) break;
-      if (Date.now() > deadline) throw new Error("Local server did not start for Lighthouse.");
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
-    return await task(countFile);
+    return await task(local.countFile);
   } finally {
-    children.delete(server);
-    if (server.pid) process.kill(-server.pid, "SIGTERM");
-    await rm(directory, { recursive: true, force: true });
+    children.delete(local.server);
+    await local.stop();
   }
 }
 
