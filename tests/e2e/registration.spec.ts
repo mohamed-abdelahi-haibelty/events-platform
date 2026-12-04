@@ -7,7 +7,7 @@ import { test } from "./helpers/security-fixture";
 import { PRIVACY_POLICY_VERSION } from "../../src/lib/config";
 import { authenticate, readSignInCode } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
-import { chooseDate, chooseOption } from "./helpers/fields";
+import { chooseDate, chooseOption, SEEDED_CITY } from "./helpers/fields";
 import { closeRegistrationOffers } from "./helpers/push";
 import {
   ageRegistrations,
@@ -53,7 +53,7 @@ test("a new visitor signs up, completes the profile, answers and is registered",
   await page.locator('input[name="lastName"]').fill("Exemple");
   await chooseDate(page, page.locator('[data-field="birthDate"]'), "2000-01-01");
   await page.locator('input[name="phone"]').fill("22 12 34 56");
-  await chooseOption(page, page.locator('[data-field="cityId"]'));
+  await chooseOption(page, page.locator('[data-field="cityId"]'), SEEDED_CITY);
   await page.getByRole("button", { name: "Continuer" }).click();
 
   // The form: the profile prefilled, only the event's own questions.

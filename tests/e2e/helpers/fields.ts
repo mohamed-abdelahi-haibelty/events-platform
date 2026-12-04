@@ -5,6 +5,14 @@ import { expect, type Locator, type Page } from "@playwright/test";
  * trigger, tap the option. Without `name`, the first option is chosen. Returns the
  * chosen option's label.
  */
+/**
+ * The city to pick in a city field: a seeded one, never "the first option". The admin
+ * taxonomy journey creates cities and merges them away while other journeys run, so the
+ * first option can be gone by the time a form is submitted. Matched by prefix in French,
+ * English and Arabic, because the taxonomy journey briefly renames it.
+ */
+export const SEEDED_CITY = /^(Nouakchott|نواكشوط)/;
+
 export async function chooseOption(page: Page, trigger: Locator, name?: string | RegExp) {
   const listbox = page.getByRole("listbox");
   // Retried: a tap before hydration does not open the list yet.

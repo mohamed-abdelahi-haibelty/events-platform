@@ -6,7 +6,7 @@ import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { authenticate } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
-import { chooseDate, chooseOption } from "./helpers/fields";
+import { chooseDate, chooseOption, SEEDED_CITY } from "./helpers/fields";
 import { completeProfile, seedOrganizer } from "./helpers/organizer";
 
 const SCREENS = "/tmp/hec-authoring-screens";
@@ -82,7 +82,7 @@ test("journey: an organizer creates a multi-day event with capacity, previews it
 
   // Step 2: one entry per day of the multi-day event.
   await expect(page.getByText(/^Jour \d · /)).toHaveCount(3);
-  await chooseOption(page, page.getByLabel(e.schedule.city));
+  await chooseOption(page, page.getByLabel(e.schedule.city), SEEDED_CITY);
   await page.getByLabel(e.schedule.venue, { exact: true }).fill("Palais des congrès");
   await page.getByLabel(e.schedule.dayLabel).nth(1).fill("Journée entretiens");
   await expectNoAccessibilityViolations(page);
