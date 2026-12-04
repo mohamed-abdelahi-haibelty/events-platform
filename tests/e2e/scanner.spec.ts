@@ -28,6 +28,10 @@ async function fakeCamera(page: Page) {
     const context = canvas.getContext("2d");
     if (!context) return;
     let frame: HTMLImageElement | null = null;
+    // Set once the stream exists: hands each painted canvas to the video track explicitly.
+    // WebKit's automatic canvas capture can stop delivering frames on a busy machine,
+    // which left the camera feed on its first blank frame.
+    let requestFrame = () => {};
     const paint = () => {
       context.fillStyle = "white";
       context.fillRect(0, 0, 512, 512);
@@ -35,6 +39,7 @@ async function fakeCamera(page: Page) {
         context.imageSmoothingEnabled = false;
         context.drawImage(frame, 32, 32, 448, 448);
       }
+      requestFrame();
     };
     window.addEventListener("scanner-test-frame", (event) => {
       const url = (event as CustomEvent<string | null>).detail;
@@ -62,8 +67,10 @@ async function fakeCamera(page: Page) {
       configurable: true,
       value: {
         getUserMedia: async () => {
-          paint();
           const stream = canvas.captureStream(12);
+          const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[];
+          requestFrame = () => track?.requestFrame();
+          paint();
           const timer = setInterval(paint, 80);
           window.addEventListener("pagehide", () => clearInterval(timer), { once: true });
           return stream;
@@ -75,9 +82,9 @@ async function fakeCamera(page: Page) {
 
 /**
  * Holds a code (or nothing) in front of the fake camera. The scanner is the agent's
- * foreground screen: a background tab gets throttled timers and camera frames, so a
- * journey with a second tab open would otherwise wait on a frame that never comes.
- * Resolves once the code is painted on the camera canvas.
+ * foreground screen (a background tab gets throttled timers and camera frames).
+ * Resolves once the scanner's camera feed itself shows the code (or a blank frame), so
+ * a following assertion waits only on the scanner, never on the fake camera.
  */
 async function showCode(page: Page, token: string | null) {
   const detail = token
@@ -88,6 +95,25 @@ async function showCode(page: Page, token: string | null) {
     window.dispatchEvent(new CustomEvent("scanner-test-frame", { detail: value }));
     if (value) await Reflect.get(window, "scannerTestFrame");
   }, detail);
+  await expect
+    .poll(() => cameraShowsCode(page), { message: "The camera feed shows the held frame" })
+    .toBe(detail !== null);
+}
+
+/** Whether the scanner's video currently shows dark modules (a code) or only white. */
+function cameraShowsCode(page: Page) {
+  return page.evaluate(() => {
+    const video = document.querySelector("video");
+    if (!video || video.readyState < 2) return false;
+    const sample = document.createElement("canvas");
+    sample.width = sample.height = 64;
+    const context = sample.getContext("2d");
+    if (!context) return false;
+    context.drawImage(video, 0, 0, 64, 64);
+    const { data } = context.getImageData(0, 0, 64, 64);
+    for (let index = 0; index < data.length; index += 4) if ((data[index] ?? 255) < 96) return true;
+    return false;
+  });
 }
 
 async function fitsPhone(page: Page) {
