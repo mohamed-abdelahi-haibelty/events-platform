@@ -14,7 +14,7 @@ import { NavLink } from "./nav-link";
 import { HeaderHomeLink } from "./header-home-link";
 
 const NAV_PILL_CLASSES =
-  "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors duration-180 ease-out-soft hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground motion-reduce:transition-none";
+  "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors duration-180 ease-out-soft hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground motion-reduce:transition-none";
 
 /**
  * Header of the participant-facing areas. Mobile: the logo with the wordmark and an
@@ -40,7 +40,7 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
       <nav aria-label={t("mainLabel")} className="hidden lg:block">
         <ul className="flex gap-1 rounded-full bg-card p-1">
           <li>
-            <NavLink href="/events" className={NAV_PILL_CLASSES}>
+            <NavLink href="/events" section className={NAV_PILL_CLASSES}>
               {t("events")}
             </NavLink>
           </li>

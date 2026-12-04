@@ -4,7 +4,10 @@ import type { ComponentProps } from "react";
 
 import { Link, usePathname } from "@/lib/i18n/navigation";
 
-type NavLinkProps = Omit<ComponentProps<typeof Link>, "aria-current">;
+type NavLinkProps = Omit<ComponentProps<typeof Link>, "aria-current"> & {
+  /** Also mark the link (`aria-current="true"`) on the pages below it, e.g. an event under Events. */
+  section?: boolean;
+};
 
 /**
  * A navigation link that marks itself `aria-current="page"` on its own page, so the
@@ -15,9 +18,15 @@ type NavLinkProps = Omit<ComponentProps<typeof Link>, "aria-current">;
  * would show in the static HTML of every page until revealed, so the shell instead
  * keeps URL-reading navigation out of the catch-all not-found route.
  */
-export function NavLink({ href, ...props }: NavLinkProps) {
+export function NavLink({ href, section = false, ...props }: NavLinkProps) {
   // The internal pathname (`/registrations`), whatever the locale shows in the address bar.
   const pathname = usePathname();
   const target = typeof href === "string" ? href : href.pathname;
-  return <Link href={href} aria-current={pathname === target ? "page" : undefined} {...props} />;
+  const current =
+    pathname === target
+      ? "page"
+      : section && pathname.startsWith(`${target}/`)
+        ? "true"
+        : undefined;
+  return <Link href={href} aria-current={current} {...props} />;
 }

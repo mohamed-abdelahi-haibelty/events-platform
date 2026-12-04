@@ -1408,3 +1408,15 @@ goes live, rolls back to it by id, and trusts only `/api/health`: the rollback c
 once production serves another commit. The deployment smoke test of the installed app
 also gets a budget covering its 30-second wait for the worker, which on a cold
 deployment had used up the whole default test time.
+
+## 2026-12-04: Desktop type sizes are tokens, so Arabic keeps its own rules
+
+The desktop design uses a few sizes that the phone scale has no step for: a 48 px home
+hero, a 44 px page title, 22 px tile titles and 17 px compact card titles, with tight
+line heights and negative tracking. Arbitrary classes would apply that tracking to Arabic
+too, which the design forbids for a connected script. They are theme tokens instead
+(`text-hero`, `text-title`, `text-tile`, `text-lead`). The `:lang(ar)` block resets their
+tracking and raises their line heights, as it does for the other tokens.
+
+The event page marks Events as the current section with `aria-current="true"`, not
+`"page"`, because the page is under that section, not the section itself.

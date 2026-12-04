@@ -19,6 +19,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
 import { DateBadge } from "@/components/date-badge";
+import { Logo } from "@/components/logo";
 import { CloudImage } from "@/components/media/cloud-image";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -28,6 +29,7 @@ import type { Locale } from "@/lib/config";
 import { getDirection } from "@/lib/i18n/direction";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { mapsUrl } from "@/features/events/lib/maps-url";
+import { initialsOf } from "@/features/profile/lib/initials";
 import { Link, type Href } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -78,10 +80,16 @@ function InfoTile({
   children: ReactNode;
 }) {
   return (
-    <Card tone={tone} span={1} className="gap-1.5 rounded-md p-3 [&_svg]:size-5">
+    <Card
+      tone={tone}
+      span={1}
+      className="gap-1.5 rounded-md p-3 lg:rounded-[18px] lg:p-4 [&_svg]:size-5"
+    >
       {icon}
       <h2 className="text-[11px] font-bold tracking-[0.04em] uppercase">{label}</h2>
-      <div className="font-display text-sm leading-tight font-extrabold">{children}</div>
+      <div className="font-display text-sm leading-tight font-extrabold lg:text-base lg:leading-tight">
+        {children}
+      </div>
     </Card>
   );
 }
@@ -163,10 +171,10 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
     { key: "price", label: price },
   ];
 
-  const calendarMenu = (
+  const calendarMenu = (button: string) => (
     <AnalyticsClicks className="contents">
       <details className="group relative">
-        <summary className={cn(secondary, "list-none [&::-webkit-details-marker]:hidden")}>
+        <summary className={cn(button, "list-none [&::-webkit-details-marker]:hidden")}>
           <CalendarPlusIcon aria-hidden />
           {t("calendar.button")}
         </summary>
@@ -196,7 +204,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
     </AnalyticsClicks>
   );
 
-  const shareRow = (
+  const shareRow = (button: string) => (
     <div className="grid grid-cols-2 gap-2">
       <AnalyticsClicks className="contents">
         <a
@@ -205,14 +213,66 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           rel="noopener noreferrer"
           data-analytics="share:whatsapp"
           aria-label={t("share.whatsapp")}
-          className={secondary}
+          className={button}
         >
           <MessageCircleIcon aria-hidden />
           {t("share.whatsappShort")}
         </a>
       </AnalyticsClicks>
-      {calendarMenu}
+      {calendarMenu(button)}
     </div>
+  );
+
+  // An event added by the platform: its source and the claim offer. Phones show them in
+  // the page column; desktops in the side column, as the design places them.
+  const seededNotes = (desktop: boolean) => (
+    <>
+      <Card
+        tone="muted"
+        span="full"
+        className={cn("flex-row items-start gap-3 text-small", desktop && "rounded-xl p-5")}
+      >
+        <GlobeIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <p>
+          {t("source.text", { source: event.sourceLabel ?? "" })}{" "}
+          {sourceUrl ? (
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
+              {t("source.link")}
+            </a>
+          ) : null}
+        </p>
+      </Card>
+      {event.status === "published" && !isPast ? (
+        <Card span="full" className={cn("gap-1.5", desktop && "rounded-xl p-5")}>
+          <CardTitle className="text-h3">{t("claim.title")}</CardTitle>
+          <p className="text-small text-muted-foreground">{t("claim.text")}</p>
+          <div className={cn("flex flex-col gap-2", desktop && "items-start")}>
+            <Link
+              href={{ pathname: "/claim", query: { event: event.slug } }}
+              className={
+                desktop
+                  ? cn(LINK, "inline-flex min-h-11 items-center text-sm")
+                  : buttonVariants({ variant: "secondary" })
+              }
+            >
+              {t("claim.link")}
+            </Link>
+            {organizerWebsite ? (
+              <a
+                href={organizerWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(LINK, "inline-flex items-center gap-1 text-small")}
+              >
+                {t("organizerWebsite")}
+                <span className="sr-only">{t("newTab")}</span>
+                <ExternalLinkIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
+              </a>
+            ) : null}
+          </div>
+        </Card>
+      ) : null}
+    </>
   );
 
   const navigation = await getTranslations("navigation");
@@ -271,7 +331,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
   return (
     <article className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-4">
       {preview ? null : <JsonLd data={structured} />}
-      <div className="lg:col-span-2">
+      <div className="lg:col-span-2 lg:-mt-3.25 lg:-mb-3.5 lg:[&_nav]:mb-0">
         <Breadcrumbs items={crumbs} locale={locale} />
       </div>
       {preview ? null : <EventViewTracker />}
@@ -309,19 +369,19 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         ) : null}
 
         {event.coverPublicId ? (
-          <Card padding="image" span="full">
+          <Card padding="image" span="full" className="lg:rounded-xl lg:p-2.5">
             <CloudImage
               family="cover"
               publicId={event.coverPublicId}
               alt=""
               sizes="(min-width: 1280px) 800px, (min-width: 1024px) 60vw, 100vw"
               priority
-              className="w-full overflow-hidden rounded-sm"
+              className="w-full overflow-hidden rounded-sm lg:rounded-[18px]"
             />
           </Card>
         ) : null}
 
-        <Card span="full" className="gap-3 lg:p-7">
+        <Card span="full" className="gap-3 lg:gap-3.5 lg:rounded-xl lg:p-7">
           <ul className="flex flex-wrap gap-2">
             {chips.map((chip) => (
               <li key={chip.key}>
@@ -339,7 +399,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
             <h1
               lang={translation.locale}
               dir={getDirection(translation.locale)}
-              className="min-w-0 font-display text-h1 font-extrabold break-words lg:text-[44px] lg:leading-tight"
+              className="min-w-0 font-display text-h1 font-extrabold break-words lg:text-title"
             >
               {translation.title}
             </h1>
@@ -348,7 +408,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
             <p
               lang={translation.locale}
               dir={getDirection(translation.locale)}
-              className="text-muted-foreground"
+              className="text-muted-foreground lg:-mt-1.5 lg:text-[17px] lg:font-medium"
             >
               {translation.summary}
             </p>
@@ -378,7 +438,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
             <InfoTile tone="peach" icon={<MapPinIcon aria-hidden />} label={t("info.venue")}>
               {event.isOnline ? <p>{t("online")}</p> : null}
               {event.venueName ? <p dir="auto">{event.venueName}</p> : null}
-              {event.venueAddress ? (
+              {event.venueAddress && event.venueAddress.trim() !== event.venueName?.trim() ? (
                 <p className="font-sans text-xs font-semibold">{event.venueAddress}</p>
               ) : null}
               {cityName ? <p>{cityName}</p> : null}
@@ -415,7 +475,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         </div>
 
         {multiDay ? (
-          <Card span="full" className="gap-2 lg:p-7">
+          <Card span="full" className="gap-2 lg:rounded-xl lg:p-7">
             <CardTitle className="text-h2">{t("schedule")}</CardTitle>
             <ul className="divide-y divide-border">
               {event.days.map((day) => (
@@ -437,7 +497,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         ) : null}
 
         {event.seekingSponsors ? (
-          <Card tone="green" span="full" className="gap-2">
+          <Card tone="green" span="full" className="gap-2 lg:rounded-xl lg:p-7">
             <CardTitle className="text-h3">{t("sponsors.title")}</CardTitle>
             {event.sponsorContactName ? (
               <p className="text-small">
@@ -454,12 +514,12 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         ) : null}
 
         {translation.description ? (
-          <Card span="full" className="gap-2 lg:p-7">
+          <Card span="full" className="gap-2 lg:rounded-xl lg:p-7">
             <CardTitle className="text-h2">{t("about")}</CardTitle>
             <p
               lang={translation.locale}
               dir={getDirection(translation.locale)}
-              className="whitespace-pre-line text-muted-foreground"
+              className="whitespace-pre-line text-muted-foreground lg:text-base lg:leading-[1.6]"
             >
               {translation.description}
             </p>
@@ -467,7 +527,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         ) : null}
 
         {translation.program.length ? (
-          <Card span="full" className="gap-1 lg:p-7">
+          <Card span="full" className="gap-1 lg:gap-1.5 lg:rounded-xl lg:p-7">
             <CardTitle className="text-h2">{t("programme")}</CardTitle>
             <ol
               lang={translation.locale}
@@ -475,11 +535,14 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
               className="divide-y divide-border"
             >
               {translation.program.map((item, index) => (
-                <li key={`${item.time}-${index}`} className="flex gap-3 py-2.5">
-                  <span dir="ltr" className="w-13 shrink-0 font-display text-sm font-extrabold">
+                <li key={`${item.time}-${index}`} className="flex gap-3 py-2.5 lg:py-2.75">
+                  <span
+                    dir="ltr"
+                    className="w-13 shrink-0 font-display text-sm font-extrabold lg:w-17 lg:text-base"
+                  >
                     {item.time}
                   </span>
-                  <span className="flex flex-col text-sm font-medium">
+                  <span className="flex flex-col text-sm font-medium lg:text-body">
                     {item.title}
                     {item.speaker ? (
                       <span className="text-xs text-muted-foreground">{item.speaker}</span>
@@ -494,64 +557,25 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           </Card>
         ) : null}
 
-        {seeded ? (
-          <>
-            <Card tone="muted" span="full" className="flex-row items-start gap-3 text-small">
-              <GlobeIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-              <p>
-                {t("source.text", { source: event.sourceLabel ?? "" })}{" "}
-                {sourceUrl ? (
-                  <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
-                    {t("source.link")}
-                  </a>
-                ) : null}
-              </p>
-            </Card>
-            {event.status === "published" && !isPast ? (
-              <Card span="full" className="gap-1.5">
-                <CardTitle className="text-h3">{t("claim.title")}</CardTitle>
-                <p className="text-small text-muted-foreground">{t("claim.text")}</p>
-                <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-                  <Link
-                    href={{ pathname: "/claim", query: { event: event.slug } }}
-                    className={cn(buttonVariants({ variant: "secondary" }), "lg:self-start")}
-                  >
-                    {t("claim.link")}
-                  </Link>
-                  {organizerWebsite ? (
-                    <a
-                      href={organizerWebsite}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cn(LINK, "inline-flex items-center gap-1 text-small")}
-                    >
-                      {t("organizerWebsite")}
-                      <span className="sr-only">{t("newTab")}</span>
-                      <ExternalLinkIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
-                    </a>
-                  ) : null}
-                </div>
-              </Card>
-            ) : null}
-          </>
-        ) : null}
+        {seeded ? <div className="contents lg:hidden">{seededNotes(false)}</div> : null}
 
-        <div className="lg:hidden">{shareRow}</div>
+        <div className="lg:hidden">{shareRow(secondary)}</div>
       </div>
 
       <aside className="flex flex-col gap-2.5 lg:sticky lg:top-4 lg:gap-4">
-        <Card span="full" className="gap-3 lg:p-5">
+        <Card span="full" className="gap-3 lg:gap-3.5 lg:rounded-xl lg:p-5.5">
           <div className="hidden items-center gap-3 lg:flex">
             <DateBadge
               day={format.dateTime(event.startsAt, "eventDayNumber")}
               month={format.dateTime(event.startsAt, "eventMonthShort")}
+              desktopSize="panel"
               aria-hidden
             />
             <p className="flex flex-col">
               <span className="font-display text-lg font-extrabold">
                 {format.dateTime(event.startsAt, "eventDate")}
               </span>
-              <span className="text-small text-muted-foreground">
+              <span className="text-small text-muted-foreground lg:text-sm lg:font-medium">
                 {[
                   t("timeRange", { start: time(event.startsAt), end: time(event.endsAt) }),
                   cityName,
@@ -600,12 +624,25 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
                 close: cn(buttonVariants({ variant: "icon" }), "bg-muted"),
               }}
             />
-            <div className="hidden lg:block">{shareRow}</div>
+            <div className="hidden lg:block">{shareRow(cn(secondary, "bg-muted"))}</div>
           </div>
         </Card>
 
+        {cta.kind === "register" ? (
+          <Card
+            tone="primary"
+            span="full"
+            className="hidden flex-row items-center gap-4 lg:flex lg:rounded-xl lg:px-6 lg:py-5"
+          >
+            <Logo decorative size={52} />
+            <p className="text-sm font-medium">{t("cardNote")}</p>
+          </Card>
+        ) : null}
+
+        {seeded ? <div className="hidden lg:contents">{seededNotes(true)}</div> : null}
+
         {organizer ? (
-          <Card span="full" className="gap-3 lg:p-5">
+          <Card span="full" className="gap-3 lg:gap-2.5 lg:rounded-xl lg:p-5.5">
             <CardTitle className="text-h3">{t("organizedBy")}</CardTitle>
             <div className="flex items-center gap-3">
               {organizer.logoPublicId ? (
@@ -621,7 +658,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
                   aria-hidden
                   className="flex size-12 shrink-0 items-center justify-center rounded-sm bg-primary font-display text-lg font-extrabold text-brand-lime"
                 >
-                  {organizer.name.slice(0, 2).toUpperCase()}
+                  {initialsOf({ firstName: null, lastName: null, name: organizer.name })}
                 </span>
               )}
               <div className="flex min-w-0 flex-col gap-0.5">

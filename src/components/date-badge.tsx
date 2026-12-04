@@ -6,8 +6,11 @@ type DateBadgeProps = {
   /** Short month, already formatted ("nov."); shown in capitals. */
   month: string;
   className?: string;
-  /** From `lg` on the home grid: 68×74 with a 28 px day (`featured`) or 52×56 (`compact`). */
-  desktopSize?: "featured" | "compact";
+  /**
+   * From `lg`: on the home grid 68×74 with a 28 px day (`featured`) or 52×56 (`compact`);
+   * on the event page's registration tile 64×70 with a 28 px day (`panel`).
+   */
+  desktopSize?: "featured" | "compact" | "panel";
   /** Hide from assistive technology when the full date is also given as text. */
   "aria-hidden"?: boolean;
 };
@@ -27,13 +30,14 @@ export function DateBadge({
         "flex h-15 w-14 shrink-0 flex-col items-center justify-center rounded-sm bg-brand-lime text-foreground",
         desktopSize === "featured" && "lg:h-18.5 lg:w-17 lg:rounded-md",
         desktopSize === "compact" && "lg:h-14 lg:w-13",
+        desktopSize === "panel" && "lg:h-17.5 lg:w-16 lg:rounded-md",
         className,
       )}
     >
       <span
         className={cn(
           "font-display text-[22px] leading-none font-extrabold tabular-nums",
-          desktopSize === "featured" && "lg:text-[28px]",
+          (desktopSize === "featured" || desktopSize === "panel") && "lg:text-[28px]",
           desktopSize === "compact" && "lg:text-xl",
         )}
       >
@@ -42,7 +46,7 @@ export function DateBadge({
       <span
         className={cn(
           "text-caption font-bold uppercase",
-          desktopSize === "featured" && "lg:text-xs",
+          (desktopSize === "featured" || desktopSize === "panel") && "lg:text-xs",
         )}
       >
         {month}

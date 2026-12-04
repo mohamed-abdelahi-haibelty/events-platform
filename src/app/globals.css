@@ -180,6 +180,22 @@
   --font-display: var(--font-jakarta), var(--font-arabic, ui-sans-serif), system-ui, sans-serif;
   --font-sans: var(--font-inter), var(--font-arabic, ui-sans-serif), system-ui, sans-serif;
 
+  /* Desktop sizes from the design (lg and up): home hero, page title, tile title, lead. */
+  --text-hero: 48px;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.035em;
+  --text-hero--font-weight: 800;
+  --text-title: 44px;
+  --text-title--line-height: 1.02;
+  --text-title--letter-spacing: -0.035em;
+  --text-title--font-weight: 800;
+  --text-tile: 22px;
+  --text-tile--line-height: 1.1;
+  --text-tile--letter-spacing: -0.02em;
+  --text-tile--font-weight: 800;
+  --text-lead: 17px;
+  --text-lead--line-height: 1.2;
+  --text-lead--letter-spacing: -0.02em;
   --text-display: 30px;
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.03em;
@@ -223,6 +239,14 @@
   --text-h3--font-weight: 700;
   --text-stat--letter-spacing: 0;
   --text-body--line-height: 1.6;
+  --text-hero--line-height: 1.15;
+  --text-hero--letter-spacing: 0;
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: 0;
+  --text-tile--line-height: 1.25;
+  --text-tile--letter-spacing: 0;
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: 0;
 }
 
 @layer base {
