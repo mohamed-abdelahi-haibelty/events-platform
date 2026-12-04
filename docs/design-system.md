@@ -212,7 +212,8 @@ It needs the Docker test Postgres, a free port 3000 and the mockup export (HTML,
 sample images), which is not in the repository: set `VISUAL_MOCKUPS_DIR` to its `screens`
 folder. Each run rebuilds its own database (`<test database>_visual_test`), seeds the
 mockups' sample world (`tests/visual/fixtures.ts`: English Night, Rashed Al Majid, Sara Al
-Harbi, Comedy Pod…), serves the build against it and compares every selected screen
+Harbi, Comedy Pod…; two of Comedy Pod's past nights carry the custom card option, one
+with a design waiting for approval), serves the build against it and compares every selected screen
 (`tests/visual/screens.ts` maps each mockup to its route and account) with 2 browser
 pages at a time. Event dates keep the mockups' distance from "today", so relative copy
 matches and only absolute dates differ. The sample content and posters never go into

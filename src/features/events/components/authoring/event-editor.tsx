@@ -471,41 +471,71 @@ export async function EventEditor({
 
   // The review shows the public page, whose title is the page's heading.
   const Heading = shown === "review" ? "p" : "h1";
+  // Wide screens (design): the step beside a column with the banner and the share panel;
+  // the review keeps one column for the full-width public page.
+  const split = shown !== "review";
   return (
     <EditorAreaProvider area={area}>
-      <div className="flex flex-col gap-3 lg:max-w-3xl">
+      <div
+        className={cn(
+          "flex flex-col gap-3 lg:max-w-3xl",
+          split &&
+            "xl:grid xl:max-w-none xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start",
+        )}
+      >
         <Link
           href={area === "admin" ? "/admin/events" : "/organizer/events"}
-          className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+          className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
           aria-label={area === "admin" ? tSeeded("editor.backToList") : t("backToList")}
         >
           <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
         </Link>
-        <div className="flex flex-col items-start gap-1.5">
-          <StatusBadge status={EVENT_BADGE[event.status]} label={status[event.status]} />
-          <Heading className="font-display text-h1 wrap-break-word">{title}</Heading>
+        <div
+          className={cn(
+            "contents",
+            split && "xl:col-span-2 xl:flex xl:items-end xl:justify-between xl:gap-4",
+          )}
+        >
+          <div className="flex min-w-0 flex-col items-start gap-1.5">
+            <StatusBadge status={EVENT_BADGE[event.status]} label={status[event.status]} />
+            <Heading className="font-display text-h1 wrap-break-word">{title}</Heading>
+          </div>
+          {area === "organizer" &&
+          (event.status === "published" ||
+            event.status === "cancelled" ||
+            event.status === "archived") ? (
+            <Link
+              href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
+              className={cn(buttonVariants({ variant: "ghost" }), "self-start bg-card xl:self-end")}
+            >
+              <LayoutDashboardIcon aria-hidden />
+              {t("overview")}
+            </Link>
+          ) : null}
         </div>
-        {area === "organizer" &&
-        (event.status === "published" ||
-          event.status === "cancelled" ||
-          event.status === "archived") ? (
-          <Link
-            href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
-            className={cn(buttonVariants({ variant: "ghost" }), "self-start bg-card")}
-          >
-            <LayoutDashboardIcon aria-hidden />
-            {t("overview")}
-          </Link>
-        ) : null}
-        {banner}
-        {event.status === "published" ? (
-          <SharePanel
-            title={title}
-            canonicalUrl={eventCanonicalUrl(event.slug, locale)}
-            slug={event.slug}
-          />
-        ) : null}
-        {content}
+        <div
+          className={cn(
+            "contents",
+            split && "xl:col-start-2 xl:row-start-2 xl:flex xl:flex-col xl:gap-3",
+          )}
+        >
+          {banner}
+          {event.status === "published" ? (
+            <SharePanel
+              title={title}
+              canonicalUrl={eventCanonicalUrl(event.slug, locale)}
+              slug={event.slug}
+            />
+          ) : null}
+        </div>
+        <div
+          className={cn(
+            "contents",
+            split && "xl:col-start-1 xl:row-start-2 xl:flex xl:min-w-0 xl:flex-col xl:gap-3",
+          )}
+        >
+          {content}
+        </div>
       </div>
     </EditorAreaProvider>
   );

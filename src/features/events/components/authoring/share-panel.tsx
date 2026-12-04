@@ -28,7 +28,7 @@ export async function SharePanel({
   return (
     <section
       aria-labelledby="share-panel"
-      className="flex flex-col gap-3 rounded-lg bg-card p-4 lg:flex-row lg:items-start lg:gap-5 lg:p-5"
+      className="flex flex-col gap-3 rounded-lg bg-card p-4 lg:flex-row lg:items-start lg:gap-5 lg:p-5 xl:flex-col xl:items-stretch"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <h2 id="share-panel" className="font-display text-h3">
@@ -51,7 +51,10 @@ export async function SharePanel({
           href={shareTargets(title, canonicalUrl).whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(buttonVariants({ width: "full" }), "lg:w-auto lg:self-start")}
+          className={cn(
+            buttonVariants({ width: "full" }),
+            "lg:w-auto lg:self-start xl:w-full xl:self-stretch",
+          )}
         >
           <MessageCircleIcon aria-hidden />
           {t("whatsapp")}

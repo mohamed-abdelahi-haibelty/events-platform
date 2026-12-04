@@ -35,14 +35,19 @@ export default async function OrganizerCardTemplatePage({
   const messages = await getMessages();
   return (
     <>
+      {/* Wide screens: the sidebar's Options entry leads back. */}
       <Link
         href={{ pathname: "/organizer/events/[id]/options", params: { id } }}
-        className="inline-flex min-h-11 items-center underline"
+        className="inline-flex min-h-11 items-center underline lg:hidden"
       >
         {t("review.back")}
       </Link>
-      <PageHeader title={t("review.title")} />
-      <p className="font-bold">{event.title}</p>
+      <div className="contents lg:flex lg:flex-col lg:gap-1">
+        <PageHeader title={t("review.title")} />
+        <p className="font-bold lg:text-sm lg:font-medium lg:text-muted-foreground">
+          {event.title}
+        </p>
+      </div>
       {review?.status === "changes_requested" ? (
         <div role="status" className="rounded-lg bg-muted p-tile">
           <p className="font-bold">{t("review.changesRequested")}</p>
@@ -52,32 +57,39 @@ export default async function OrganizerCardTemplatePage({
         </div>
       ) : null}
       {template && sample ? (
-        <section className="grid max-w-xl min-w-0 gap-4 rounded-lg bg-card p-tile">
-          <h2 className="font-display text-h3 font-extrabold">{t("review.eventPreview")}</h2>
-          <p>{t("review.sampleParticipant")}</p>
-          <RegistrationCard
-            card={{
-              ...sample,
-              event,
-              organizer,
-              template,
-              state: qrEnabled ? "valid" : "no_qr",
-              qrToken: qrEnabled ? "v1.sample.preview" : null,
-            }}
-          />
-          {reviewing ? (
-            <NextIntlClientProvider
-              messages={{
-                cardTemplates: messages.cardTemplates,
-                boundary: messages.boundary,
-                forms: messages.forms,
-                validation: messages.validation,
+        // Wide screens (design): the card on the start side, the decision beside it.
+        <section className="grid max-w-xl min-w-0 gap-4 rounded-lg bg-card p-tile xl:max-w-none xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] xl:items-start xl:gap-gutter xl:bg-transparent xl:p-0">
+          <div className="contents xl:grid xl:min-w-0 xl:gap-4 xl:rounded-lg xl:bg-card xl:p-tile">
+            <h2 className="font-display text-h3 font-extrabold">{t("review.eventPreview")}</h2>
+            <p>{t("review.sampleParticipant")}</p>
+            <RegistrationCard
+              card={{
+                ...sample,
+                event,
+                organizer,
+                template,
+                state: qrEnabled ? "valid" : "no_qr",
+                qrToken: qrEnabled ? "v1.sample.preview" : null,
               }}
-            >
-              <OrganizerTemplateDecision key={review.id} eventId={id} reviewId={review.id} />
-            </NextIntlClientProvider>
+            />
+          </div>
+          {reviewing ? (
+            <div className="contents xl:grid xl:gap-3 xl:rounded-lg xl:bg-card xl:p-tile">
+              <NextIntlClientProvider
+                messages={{
+                  cardTemplates: messages.cardTemplates,
+                  boundary: messages.boundary,
+                  forms: messages.forms,
+                  validation: messages.validation,
+                }}
+              >
+                <OrganizerTemplateDecision key={review.id} eventId={id} reviewId={review.id} />
+              </NextIntlClientProvider>
+            </div>
           ) : assigned ? (
-            <p role="status">{t("review.live")}</p>
+            <p role="status" className="xl:rounded-lg xl:bg-card xl:p-tile">
+              {t("review.live")}
+            </p>
           ) : null}
         </section>
       ) : (

@@ -1029,6 +1029,15 @@
     "title": "Become an organizer",
     "pitchTitle": "Publish your events for free",
     "pitch": "Publishing your events is free. Your account becomes active once our team has checked it.",
+    "steps": {
+      "label": "The steps of your application",
+      "account": "Your account",
+      "accountHint": "Signed in by email",
+      "organization": "Your organization",
+      "organizationHint": "This step",
+      "review": "Review by our team",
+      "reviewHint": "Your account becomes active"
+    },
     "rejectedTitle": "Reason for the refusal",
     "stepOne": "Your organization",
     "stepTwo": "Contact and supporting documents",

@@ -1483,3 +1483,15 @@ Design items that need data the product does not keep (how a participant heard o
 event, exports per day, scan counts per agent) are left out rather than invented. The
 "what a scan agent sees" tile is also left out: an agent's check-in search shows phone
 numbers too, so the drawn list would mislead organizers.
+
+## 2026-12-04: Desktop authoring pages keep the product's steps
+
+The desktop designs show a three-step event wizard (details, questions, registrations
+and options) with a live calendar preview, and a scanner page that hands off to the
+phone through a QR code. The product's event form has eight steps, saves each one, and
+previews the public page at the review; the scanner runs in the browser that opens it.
+The desktop pages therefore take the designs' layout (columns, header row, side column,
+step row) and keep the product's steps and behaviour: no step is merged, no live preview
+is added, and the scanner's phone hand-off is an open product question rather than a
+desktop-only behaviour. The back links of the event form and card pages are hidden from
+`lg`, as on the other event pages, because the sidebar leads back.

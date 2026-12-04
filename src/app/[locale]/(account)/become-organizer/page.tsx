@@ -16,6 +16,7 @@ import { listCities } from "@/features/taxonomy/queries";
 import { TURNSTILE_TEST_SITE_KEY } from "@/lib/auth/turnstile";
 import { publicEnv, serverEnv } from "@/lib/env";
 import { getPathname, redirect } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { z } from "zod";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -76,6 +77,39 @@ export default async function BecomeOrganizerPage({
               <p className="text-small">{t("pitch")}</p>
             </div>
           </div>
+          {/* Wide screens (design): where this form sits in the application. */}
+          <ol
+            aria-label={t("steps.label")}
+            className="hidden flex-col gap-3 rounded-lg bg-card p-5 lg:flex"
+          >
+            {(
+              [
+                [t("steps.account"), t("steps.accountHint"), "done"],
+                [t("steps.organization"), t("steps.organizationHint"), "current"],
+                [t("steps.review"), t("steps.reviewHint"), "next"],
+              ] as const
+            ).map(([title, hint, state], index) => (
+              <li
+                key={state}
+                aria-current={state === "current" ? "step" : undefined}
+                className="flex items-center gap-3"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-sm font-display text-base font-extrabold",
+                    state === "next" ? "bg-muted" : "bg-primary text-brand-lime",
+                  )}
+                >
+                  {index + 1}
+                </span>
+                <span className="flex flex-col">
+                  <span className="text-small font-bold">{title}</span>
+                  <span className="text-caption text-muted-foreground">{hint}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
           {organizer?.decisionReason ? (
             <div role="note" className="rounded-lg bg-card p-4">
               <h2 className="text-small font-bold">{t("rejectedTitle")}</h2>

@@ -286,7 +286,7 @@ export function CardArtworkForm({ eventId, samples, initial, replacing }: Props)
           <Button {...form.submitProps}>{t("brief.submit")}</Button>
         </section>
       ) : (
-        <div className="grid min-w-0 items-start gap-gutter lg:grid-cols-2">
+        <div className="grid min-w-0 items-start gap-gutter lg:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <section className="flex min-w-0 flex-col gap-4 rounded-lg bg-card p-tile">
             <h2 className="font-display text-h3 font-extrabold">{t("file.title")}</h2>
             <p className="text-small text-muted-foreground">
