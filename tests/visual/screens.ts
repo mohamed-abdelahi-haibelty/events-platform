@@ -97,6 +97,7 @@ export const SCREENS: Screen[] = [
     "registration",
     "participant",
     card("/registrations/cancel/[cardToken]"),
+    "Cancel dialog over the card page; compared with the email link's page, which shows the same confirmation in place.",
   ),
   pub("desktop-08-connexion", "registration", "anonymous", () => ({ path: "/sign-in" })),
   pub("desktop-32-onboarding-profil", "registration", "newcomer", () => ({ path: "/welcome" })),

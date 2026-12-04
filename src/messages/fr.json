@@ -1790,6 +1790,9 @@
   },
   "registration": {
     "title": "Inscription",
+    "desktopTitle": "Confirmer votre inscription",
+    "desktopIntro": "{count, plural, =0 {Vérifiez les données partagées, puis confirmez.} other {Vérifiez les données partagées, répondez aux questions, puis confirmez.}}",
+    "desktopNote": "{count, plural, =0 {Une seule inscription : votre profil est réutilisé, rien à retaper.} one {Une seule inscription : votre profil est réutilisé, vous ne répondez qu’à la question de l’organisateur.} other {Une seule inscription : votre profil est réutilisé, vous ne répondez qu’aux # questions de l’organisateur.}}",
     "close": "Retour à l’événement",
     "details": {
       "title": "Données transmises",

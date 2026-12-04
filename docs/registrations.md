@@ -90,6 +90,11 @@ The same transaction queues the `registration-cancelled` email. The result also 
 whether the event takes registrations now (`registerAgain`, from `getRegistrationState`
 with the released place) and the event slug.
 
+The confirmation (`CancelRegistration`) is a bottom sheet on phones, from My events and
+the card page. From `lg` the same sheet is a dialog centred on the page: the title, the
+three consequences and one row of answers ending with the cancellation. The email
+link's page shows the same confirmation in place, under the site's top bar.
+
 ## Server Actions (Built)
 
 In `src/features/registrations/actions.ts`, both guarded by `requireUser`:
@@ -150,6 +155,16 @@ Outcomes, in place:
 - `PROFILE_INCOMPLETE` / `UNAUTHENTICATED`: refresh (profile step or sign-in).
 - No connection: a warning that registering needs a connection, the answers kept, the
   button becomes "Try again". Nothing is queued.
+
+On phones the screen is one focused column without navigation bars: a close button
+back to the event, the title and a compact event tile above the blocks. From `lg` the
+layout adds the site's top bar, and `RegistrationHeader` frames every screen in two
+columns: a trail back to the event, then the event with a large cover, its date and
+place chips and, on the form, a dark note on the start side ("your profile is reused",
+with the number of questions); the title ("Confirm your registration", with a short
+intro on the form) and the screen on the end side. Short questions sit two by two
+(`QuestionFields` `columns`) and the button ends the column. The trail is a plain
+navigation without structured data, since the page is private.
 
 Why the confirmation window: the action's count refresh (`updateTag`) re-renders the
 current page. The page then sees the registration; within the window it renders the

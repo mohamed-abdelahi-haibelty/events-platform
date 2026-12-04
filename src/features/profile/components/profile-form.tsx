@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics/track";
 import type { Locale } from "@/lib/config";
+import { cn } from "@/lib/utils";
 import type { SafeAction } from "@/lib/safe-action";
 import { PROFILE_AGE, profileSchema } from "../schemas";
 
@@ -44,6 +45,7 @@ export function ProfileForm({
   destination,
   fields,
   savedEvent,
+  columns = false,
 }: {
   initial: ProfileInitial;
   cities: Choice[];
@@ -54,6 +56,8 @@ export function ProfileForm({
   fields?: readonly EditableField[];
   /** Tracked once the profile is saved. */
   savedEvent?: "registration_profile_completed";
+  /** From `lg`, the fields sit two by two (the welcome screen's wide column). */
+  columns?: boolean;
 }) {
   const locale = useLocale() as Locale;
   const [saved, setSaved] = useState(false);
@@ -72,9 +76,17 @@ export function ProfileForm({
     shows(name) ? null : <input key={name} type="hidden" name={name} value={initial[name] ?? ""} />;
   const names = (["firstName", "lastName"] as const).filter(shows);
   return (
-    <form {...form.formProps} className="flex flex-col gap-4 rounded-md bg-card p-4 lg:p-6">
+    <form
+      {...form.formProps}
+      className={cn(
+        "flex flex-col gap-4 rounded-md bg-card p-4 lg:p-6",
+        columns && "lg:grid lg:grid-cols-2 lg:gap-x-4 lg:rounded-xl",
+      )}
+    >
       {(["firstName", "lastName", "birthDate", "phone", "cityId"] as const).map(hidden)}
-      <div className={names.length ? "grid grid-cols-2 gap-3" : "hidden"}>
+      <div
+        className={cn(names.length ? "grid grid-cols-2 gap-3" : "hidden", columns && "lg:contents")}
+      >
         {names.map((name) => (
           <div key={name} className="min-w-0">
             <label {...form.labelProps(name)} className="mb-1.5 block text-small font-semibold">
@@ -166,11 +178,18 @@ export function ProfileForm({
           />
         </div>
       )}
-      <FormAlert message={form.formError} />
-      <p role="status" className="text-small text-success empty:hidden">
+      <FormAlert message={form.formError} className={cn(columns && "lg:col-span-2")} />
+      <p
+        role="status"
+        className={cn("text-small text-success empty:hidden", columns && "lg:col-span-2")}
+      >
         {saved ? labels.saved : null}
       </p>
-      <Button {...form.submitProps} width="full">
+      <Button
+        {...form.submitProps}
+        width="full"
+        className={cn(columns && "lg:col-span-2 lg:w-fit lg:justify-self-end lg:px-8")}
+      >
         {form.pending ? labels.pending : labels.submit}
       </Button>
     </form>

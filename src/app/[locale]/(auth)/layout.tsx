@@ -22,7 +22,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/[locale]">)
         </Link>
         <div className="flex flex-col gap-5">
           <Logo size={132} motion="idle" />
-          <h2 className="font-display text-5xl leading-none font-extrabold tracking-tight">
+          <h2 className="font-display text-hero font-extrabold">
             {auth("brandTitle")}
             <br />
             {auth("brandSubtitle")}

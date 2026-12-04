@@ -13,7 +13,7 @@ export async function SharedDetails({ rows }: { rows: DetailRow[] }) {
   return (
     <section
       aria-labelledby="registration-details"
-      className="flex flex-col gap-3 rounded-lg bg-brand-sky px-4 py-3.5"
+      className="flex flex-col gap-3 rounded-lg bg-brand-sky px-4 py-3.5 lg:rounded-xl lg:px-5 lg:pt-4.5 lg:pb-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -29,7 +29,7 @@ export async function SharedDetails({ rows }: { rows: DetailRow[] }) {
           {t("edit")}
         </Link>
       </div>
-      <dl className="flex flex-col rounded-sm bg-card px-3">
+      <dl className="flex flex-col rounded-sm bg-card px-3 lg:rounded-md lg:px-4">
         {rows.map((row) => (
           <div
             key={row.label}

@@ -45,21 +45,25 @@ async function WelcomeScreen({ searchParams }: PageProps<"/[locale]/welcome">) {
   const t = await getTranslations("profile");
   const nextStep = `${getPathname({ locale, href: "/welcome" })}?step=interests&next=${encodeURIComponent(destination)}`;
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-small text-muted-foreground">{interests ? t("stepTwo") : t("stepOne")}</p>
+    <div className="flex flex-col gap-3 lg:gap-3.5">
+      <p className="text-small text-muted-foreground lg:sr-only">
+        {interests ? t("stepTwo") : t("stepOne")}
+      </p>
       <div aria-hidden className="flex gap-2">
         <span className="h-2 flex-1 rounded-full bg-primary" />
         <span
           className={`h-2 flex-1 rounded-full ${interests ? "bg-primary" : "bg-on-primary-muted"}`}
         />
       </div>
-      <div className="flex items-center gap-4 rounded-md bg-accent p-4">
+      <div className="flex items-center gap-4 rounded-md bg-accent p-4 lg:gap-6 lg:rounded-xl lg:px-6 lg:py-6">
         <Logo variant="celebrate" size={56} />
         <div>
-          <h1 className="font-display text-h1 font-extrabold">
+          <h1 className="font-display text-h1 font-extrabold lg:text-display">
             {interests ? t("interests") : t("welcome")}
           </h1>
-          <p className="mt-2 text-small">{interests ? t("interestsHint") : t("welcomeHint")}</p>
+          <p className="mt-2 text-small lg:mt-1 lg:text-body lg:font-medium">
+            {interests ? t("interestsHint") : t("welcomeHint")}
+          </p>
         </div>
       </div>
       <FormMessagesProvider>
@@ -93,6 +97,7 @@ async function WelcomeScreen({ searchParams }: PageProps<"/[locale]/welcome">) {
             labels={await getProfileLabels(true)}
             action={saveProfileAction}
             destination={nextStep}
+            columns
           />
         )}
       </FormMessagesProvider>

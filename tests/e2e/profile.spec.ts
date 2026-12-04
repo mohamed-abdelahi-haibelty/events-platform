@@ -6,6 +6,10 @@ import { authenticate, readSignInCode } from "./helpers/auth";
 import { chooseOption } from "./helpers/fields";
 import { completeOnboarding } from "./helpers/profile";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
+import ar from "../../src/messages/ar.json";
+import fr from "../../src/messages/fr.json";
+
+const messages = { fr, ar };
 
 // Local account fixtures represent clients separate from the sign-in/code-entry suite.
 // Vercel previews use the provider-owned address and keep the combined request budget.
@@ -36,6 +40,14 @@ for (const locale of ["fr", "ar"] as const) {
       fullPage: true,
     });
     await page.setViewportSize({ width: 1280, height: 800 });
+    // Desktop: the site's top bar and the fields two by two.
+    await expect(
+      page.getByRole("navigation", { name: messages[locale].navigation.mainLabel }),
+    ).toBeVisible();
+    const rowOf = async (selector: string) =>
+      Math.round((await page.locator(selector).boundingBox())?.y ?? -1);
+    expect(await rowOf('input[name="firstName"]')).toBe(await rowOf('input[name="lastName"]'));
+    expect(await rowOf('[data-field="birthDate"]')).toBe(await rowOf('input[name="phone"]'));
     await expectNoAccessibilityViolations(page);
     await page.screenshot({
       path: `/tmp/hec-profile-screens/${locale}-1280-onboarding.png`,

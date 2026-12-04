@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { test } from "./helpers/security-fixture";
 
 import { authenticate } from "./helpers/auth";
+import { BASE_UI_FOCUS_GUARDS, expectNoAccessibilityViolations } from "./helpers/axe";
 import { closeRegistrationOffers } from "./helpers/push";
 import {
   cancelEvent,
@@ -106,6 +107,35 @@ test("the card page lets its signed-in owner cancel", async ({ page }) => {
   await page.getByTestId("cancel-done").getByRole("button", { name: "Fermer" }).click();
   await expect(card(page)).toHaveAttribute("data-state", "cancelled");
   await expect(page.getByRole("button", { name: "Annuler mon inscription" })).toHaveCount(0);
+});
+
+test("on a desktop screen cancelling asks in a dialog centred on the page", async ({ page }) => {
+  const event = await seedRegistrationEvent({ title: "Soirée au centre" });
+  await completeProfile(await authenticate(page));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await registerThroughTheForm(page, event.slug);
+  await page.getByRole("button", { name: "Annuler mon inscription" }).click();
+  const dialog = page.getByRole("dialog", { name: "Annuler votre inscription ?" });
+  await expect(dialog).toBeVisible();
+  // Measured once the opening animation has settled.
+  const offCentre = async () => {
+    const box = await dialog.boundingBox();
+    return box
+      ? Math.max(Math.abs(box.x + box.width / 2 - 640), Math.abs(box.y + box.height / 2 - 400))
+      : 999;
+  };
+  await expect.poll(offCentre).toBeLessThanOrEqual(2);
+  // Both answers on one row, ending with the cancellation.
+  const keep = await dialog.getByRole("button", { name: "Garder ma place" }).boundingBox();
+  const confirm = await dialog
+    .getByRole("button", { name: "Oui, annuler mon inscription" })
+    .boundingBox();
+  expect(keep && confirm && Math.abs(keep.y - confirm.y)).toBeLessThanOrEqual(1);
+  expect(keep && confirm && keep.x < confirm.x).toBe(true);
+  await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
+  await dialog.getByRole("button", { name: "Garder ma place" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(card(page)).not.toHaveAttribute("data-state", "cancelled");
 });
 
 test("the email's cancel link needs sign-in and works only for the owner", async ({ page }) => {

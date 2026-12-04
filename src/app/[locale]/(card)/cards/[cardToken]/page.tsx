@@ -119,7 +119,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
             </>
           ) : null}
 
-          <div className="grid items-start gap-gutter lg:grid-cols-[34.5rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-4 print:block">
+          <div className="grid items-start gap-gutter lg:grid-cols-[32.5rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-4 print:block">
             <header className="flex flex-col gap-3 lg:col-start-2 lg:row-start-1 print:hidden">
               {isOwner ? null : (
                 <p className="flex items-start gap-3 rounded-lg bg-brand-sky p-4 text-small font-medium lg:items-center lg:rounded-md lg:px-4 lg:py-2.5">
@@ -128,7 +128,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                 </p>
               )}
               <div className={cn(!isOwner && "sr-only lg:not-sr-only")}>
-                <h1 className="font-display text-h1 font-extrabold lg:text-display">
+                <h1 className="font-display text-h1 font-extrabold lg:text-display lg:text-[40px]">
                   {isOwner ? (
                     <>
                       <span className="lg:hidden">{t("title")}</span>
@@ -177,7 +177,7 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
               </div>
             </header>
 
-            <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:rounded-xl lg:bg-card/50 lg:px-16.5 lg:py-9 print:p-0">
+            <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:rounded-xl lg:bg-card/50 lg:px-12.5 lg:py-9 print:p-0">
               <CardPrintSheet
                 title={event.title}
                 summary={[name, dateTime, venue].filter(Boolean).join(" · ")}
@@ -249,7 +249,13 @@ export default async function CardPage({ params }: PageProps<"/[locale]/cards/[c
                   trigger={{
                     label: tCancel("link"),
                     name: tCancel("link"),
-                    className: buttonVariants({ variant: "ghost", width: "full" }),
+                    // Desktop: a quiet link under the tiles, as the design draws it.
+                    className: buttonVariants({
+                      variant: "ghost",
+                      width: "full",
+                      className:
+                        "lg:h-auto lg:w-fit lg:px-0 lg:py-0.5 lg:text-small lg:text-muted-foreground lg:underline lg:underline-offset-4 lg:hover:translate-y-0",
+                    }),
                   }}
                 />
               ) : null}
