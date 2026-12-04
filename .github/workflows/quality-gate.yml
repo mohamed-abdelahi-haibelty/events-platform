@@ -186,10 +186,14 @@ jobs:
           retention-days: 3
 
   runtime:
-    name: Warm cache and Lighthouse budgets
+    name: Lighthouse budgets (${{ matrix.shard }}/3)
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     services:
       postgres: *postgres
     steps:
@@ -205,13 +209,16 @@ jobs:
           name: build-${{ github.run_id }}
       - name: Unpack the build
         run: tar -xf build.tar && rm build.tar
+      # Each shard measures every third public page; shard 1 also runs the warm-cache check.
       - name: Warm-cache statements and Lighthouse budgets on French and Arabic pages
+        env:
+          LIGHTHOUSE_SHARD: ${{ matrix.shard }}/3
         run: pnpm exec tsx scripts/ci/runtime.ts
       - name: Upload Lighthouse reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lighthouse-${{ github.run_id }}
+          name: lighthouse-${{ github.run_id }}-${{ matrix.shard }}
           include-hidden-files: true
           path: |
             lighthouse-reports/

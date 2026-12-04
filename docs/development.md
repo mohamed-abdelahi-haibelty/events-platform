@@ -217,14 +217,14 @@ While fixing a browser failure, rerun the affected spec or use
 from the Actions tab). Its jobs run in parallel on GitHub's standard Linux runners, free
 because the repository is public:
 
-| Job                                       | What runs                                                                                                      |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Static checks, unit and integration tests | `pnpm check` (the local gate script) against a Postgres service                                                |
-| Production build                          | `pnpm build` with the test configuration, the prerender and route-bundle checks; the build is shared as a file |
-| Browser tests (1/4 … 4/4)                 | The mobile Chromium and WebKit suite in four Playwright shards against that build, each with its own database  |
-| Warm cache and Lighthouse budgets         | `scripts/ci/runtime.ts`: zero statements on warm public routes, then `pnpm test:lighthouse`                    |
-| Monitoring privacy and deferred loading   | `pnpm test:observability` (builds its own preview-configured app)                                              |
-| Quality gate                              | Passes when every job above passed; the one check the `main` ruleset requires                                  |
+| Job                                       | What runs                                                                                                                         |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Static checks, unit and integration tests | `pnpm check` (the local gate script) against a Postgres service                                                                   |
+| Production build                          | `pnpm build` with the test configuration, the prerender and route-bundle checks; the build is shared as a file                    |
+| Browser tests (1/4 … 4/4)                 | The mobile Chromium and WebKit suite in four Playwright shards against that build, each with its own database                     |
+| Lighthouse budgets (1/3 … 3/3)            | `scripts/ci/runtime.ts` with `LIGHTHOUSE_SHARD`: every third public page each; shard 1 also checks zero statements on warm routes |
+| Monitoring privacy and deferred loading   | `pnpm test:observability` (builds its own preview-configured app)                                                                 |
+| Quality gate                              | Passes when every job above passed; the one check the `main` ruleset requires                                                     |
 
 A pull request that changes only documentation (Markdown, `docs/`, `.github/` other than
 workflows and actions, `.husky/`) skips every job except the final **Quality gate**,
