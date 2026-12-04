@@ -22,6 +22,9 @@ env:
   HUSKY: "0"
   NEXT_TELEMETRY_DISABLED: "1"
   FORCE_COLOR: "0"
+  # Inside the Playwright container "localhost" resolves to IPv6 and IPv4; the server and
+  # Node's fetch must agree on one, or the readiness check is refused (ECONNREFUSED).
+  NODE_OPTIONS: --dns-result-order=ipv4first
   APP_ENV: test
   NEXT_PUBLIC_APP_URL: http://localhost:3000
   BETTER_AUTH_URL: http://localhost:3000
