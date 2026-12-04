@@ -1420,3 +1420,12 @@ tracking and raises their line heights, as it does for the other tokens.
 
 The event page marks Events as the current section with `aria-current="true"`, not
 `"page"`, because the page is under that section, not the section itself.
+
+## 2026-12-04: On a computer, the install guide points to the phone
+
+The app is meant to be installed on the phone people bring to the event, so the desktop
+install guide leads with a QR code that opens the same guide on a phone, then shows the
+iPhone and Android steps side by side. The per-device tabs stay on phones and tablets,
+where they pick the visitor's own device. Installing on the computer itself stays a one-line
+instruction; the browser's own install button is unchanged. The QR code is drawn on the
+server by the same encoder as the attendee cards, so the page ships no extra JavaScript.

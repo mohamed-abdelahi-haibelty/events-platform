@@ -40,6 +40,11 @@ desktop browser. The guide selects the relevant tab on the visitor's device and 
 them choose the others. In-app browser instructions use known user-agent markers,
 with generic instructions and a public copy link when the host app is unknown.
 
+On a computer, `/install` shows a dark header with a QR code to the same guide (drawn on
+the server with `qrPath`, no client code), the iPhone and Android steps side by side, three
+short feature tiles and a one-line instruction for the computer. The device tabs are
+phone and tablet only there; the questions are shared.
+
 Automatic offers are quiet in standalone mode, after installation, for 30 days
 after a dismissal, and after an offer in the same browser session. Registration
 earns a sheet only after the account's first successful submission. The calendar
@@ -143,8 +148,8 @@ leaving the page. A new sign-in clears the previous scanner’s private display 
 
 ## Testing
 
-- Install (`tests/e2e/install.spec.ts`): French and Arabic at 360 px, platform
-  guides, WhatsApp, second-session timing, registration, dismissal, launch and the
+- Install (`tests/e2e/install.spec.ts`): French and Arabic at 360 px, the desktop
+  layout with its QR code, platform guides, WhatsApp, second-session timing, registration, dismissal, launch and the
   offline tip. The monitoring suite exercises the PostHog funnel.
 - Unit: route matcher, cacheable responses, router navigations, worker messages, reporter,
   reload guard, platform detection, install prompt, explicit cache and sign-out cleanup.
