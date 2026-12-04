@@ -334,10 +334,11 @@ dedicated branch. See [deployment](deployment.md).
 The repository is public on GitHub Free. A ruleset on `main` requires a pull request
 whose **Quality gate** check passed, and rejects force pushes and branch deletion.
 Merges are squash-only and merged branches are deleted automatically. After a merge, run
-`pnpm smoke:production`. Repository administrators can bypass the ruleset; do so only
-when GitHub Actions itself is down, after `pnpm verify` passed locally on the final
-tree. Secret scanning with push protection is on; pull requests from forks need the
-owner's approval before a workflow runs.
+`pnpm smoke:production`. Nobody bypasses the ruleset. If GitHub Actions itself is down,
+the owner may set it to "Disabled" in Settings → Rules for one merge, after `pnpm
+verify` passed locally on the final tree, and enable it again right after. Secret
+scanning with push protection is on; pull requests from forks need the owner's approval
+before a workflow runs.
 
 ## Database infrastructure
 
