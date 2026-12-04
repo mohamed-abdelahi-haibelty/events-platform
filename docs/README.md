@@ -54,3 +54,4 @@ changes behaviour without updating the docs is not finished.
 - [Profiles, private interests and preferences](profile.md)
 
 - [Registration cards](cards.md): private links, offline storage, QR keys and email.
+
