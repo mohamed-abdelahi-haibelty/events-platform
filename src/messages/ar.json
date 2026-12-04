@@ -912,7 +912,7 @@
     "organizerPage": "صفحة المنظِّم",
     "newTab": "(علامة تبويب جديدة)",
     "source": {
-      "text": "أضاف فريق HEC هذه الصفحة استنادًا إلى: {source}.",
+      "text": "أضاف فريق HEC هذه الصفحة استنادًا إلى: <source>{label}</source>.",
       "link": "عرض المصدر"
     },
     "claim": {

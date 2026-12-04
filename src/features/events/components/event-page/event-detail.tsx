@@ -234,7 +234,11 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
       >
         <GlobeIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
         <p>
-          {t("source.text", { source: event.sourceLabel ?? "" })}{" "}
+          {/* The source keeps its own direction inside the sentence. */}
+          {t.rich("source.text", {
+            label: event.sourceLabel ?? "",
+            source: (chunks) => <bdi>{chunks}</bdi>,
+          })}{" "}
           {sourceUrl ? (
             <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
               {t("source.link")}

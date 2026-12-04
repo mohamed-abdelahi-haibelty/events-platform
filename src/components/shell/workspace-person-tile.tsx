@@ -15,7 +15,9 @@ export function WorkspacePersonTile({
         {person.initials}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-small font-bold">{person.fullName}</span>
+        <span className="truncate text-small font-bold">
+          <bdi>{person.fullName}</bdi>
+        </span>
         <span className="text-xs font-medium text-muted-foreground">{person.role}</span>
       </span>
     </div>

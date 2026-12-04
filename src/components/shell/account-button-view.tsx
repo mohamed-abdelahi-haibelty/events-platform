@@ -36,7 +36,9 @@ export function AccountButtonView({
       >
         {person.initials || <UserIcon />}
       </span>
-      <span className="max-w-32 truncate">{person.firstName}</span>
+      <span className="max-w-32 truncate">
+        <bdi>{person.firstName}</bdi>
+      </span>
       {hint ? <span className="sr-only">{hint}</span> : null}
     </Link>
   );

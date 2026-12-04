@@ -912,7 +912,7 @@
     "organizerPage": "Page de l’organisateur",
     "newTab": "(nouvel onglet)",
     "source": {
-      "text": "Fiche ajoutée par HEC d’après : {source}.",
+      "text": "Fiche ajoutée par HEC d’après : <source>{label}</source>.",
       "link": "Voir la source"
     },
     "claim": {

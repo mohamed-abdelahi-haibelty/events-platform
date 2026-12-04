@@ -912,7 +912,7 @@
     "organizerPage": "Organizer’s page",
     "newTab": "(new tab)",
     "source": {
-      "text": "Listed by HEC from: {source}.",
+      "text": "Listed by HEC from: <source>{label}</source>.",
       "link": "View the source"
     },
     "claim": {

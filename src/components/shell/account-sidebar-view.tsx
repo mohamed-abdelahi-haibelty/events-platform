@@ -28,7 +28,7 @@ export function AccountSidebarView({
           </span>
           <div className="flex min-w-0 flex-col">
             <p className="truncate font-display text-base leading-[1.1] font-extrabold tracking-[-0.02em]">
-              {person.fullName}
+              <bdi>{person.fullName}</bdi>
             </p>
             <p className="truncate text-xs font-medium text-on-primary-muted">{person.detail}</p>
           </div>
