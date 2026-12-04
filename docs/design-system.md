@@ -157,7 +157,9 @@ Text in another script keeps its own direction inside the Arabic interface:
   Thmanyah variable, so a French page downloads the Arabic font only when it shows an
   Arabic title. The list queries return `titleLocale` next to `title`.
 - Free text of unknown language (organizer description, venue, names) carries
-  `dir="auto"`, or `<bdi>` when it sits inside a sentence.
+  `dir="auto"`, or `<bdi>` when it sits inside a sentence or must keep the tile's
+  alignment (the person's name in the account sidebar, the account button and the admin
+  tile; the event's source inside "added by the team from: …", a rich `<source>` tag).
 - A value that is cut with an ellipsis is isolated, so it loses its own end: on the
   card, the organizer name and the venue end with "…" after their first letters.
 
@@ -217,7 +219,8 @@ with a design waiting for approval), serves the build against it and compares ev
 (`tests/visual/screens.ts` maps each mockup to its route and account) with 2 browser
 pages at a time. Event dates keep the mockups' distance from "today", so relative copy
 matches and only absolute dates differ. The sample content and posters never go into
-any other database.
+any other database. The sample events are written in French, so `--rtl` and the
+`desktop-ar-*` screens show their titles and texts left to right inside the Arabic page.
 
 Output, in the gitignored `tests/visual/.out/`: per screen `mockup.png`, `result.png`,
 `diff.png` and `report.json` (pixel diff %, texts and boxes matched with their position
