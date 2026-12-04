@@ -159,7 +159,11 @@ export function SupportRequestForm({
         <Input {...form.controlProps("preferredTime")} maxLength={SUPPORT.preferredTimeMaxLength} />
       </FormField>
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} width="full" className="sm:w-auto sm:self-end">
+      <Button
+        {...form.submitProps}
+        width="full"
+        className="sm:w-auto sm:self-end lg:h-11 lg:px-4 lg:font-sans lg:text-sm lg:font-bold"
+      >
         <SendIcon aria-hidden className="rtl:-scale-x-100" />
         {form.pending ? labels.sending : labels.submit}
       </Button>

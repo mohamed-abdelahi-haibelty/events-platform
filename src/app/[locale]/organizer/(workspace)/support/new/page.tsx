@@ -38,11 +38,9 @@ export default async function NewSupportRequestPage({
     listOwnSupportRequests(null, locale),
   ]);
   if (!data) notFound();
-  const [t, tl, tc] = await Promise.all([
-    getTranslations("support.form"),
-    getTranslations("support.list"),
-    getTranslations("support.cta"),
-  ]);
+  const t = await getTranslations("support.form");
+  const tl = await getTranslations("support.list");
+  const tc = await getTranslations("support.cta");
   const { kinds, statuses } = await getSupportLabels();
   const recent = own?.rows.slice(0, SUPPORT.recentOnForm) ?? [];
   const eventId = data.events.some((event) => event.id === query.event) ? query.event : null;

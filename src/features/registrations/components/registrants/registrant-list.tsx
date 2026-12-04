@@ -173,7 +173,7 @@ export function RegistrantList({ columns, rows }: Props) {
                       className="lg:p-3 lg:text-sm lg:font-normal"
                     >
                       {column.key === "name" ? (
-                        <span className="inline-flex items-center gap-2">
+                        <span className="contents lg:inline-flex lg:items-center lg:gap-2">
                           {row.initials ? (
                             <span
                               aria-hidden

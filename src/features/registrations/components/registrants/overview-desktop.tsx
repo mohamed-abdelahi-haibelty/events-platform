@@ -164,7 +164,10 @@ export async function OverviewDesktop({
       icon: CameraIcon,
       title: t("actions.scanAgents"),
       hint: qrEnabled ? t("actions.scanAgentsActiveHint") : t("actions.scanAgentsHint"),
-      href: { pathname: "/organizer/events/[id]/scan-agents", params },
+      // Scan agents need the QR option: until it is active the tile leads to the options.
+      href: qrEnabled
+        ? { pathname: "/organizer/events/[id]/scan-agents", params }
+        : { pathname: "/organizer/events/[id]/options", params },
       tone: "default",
     },
     {

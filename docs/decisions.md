@@ -1470,3 +1470,16 @@ on a free plan allow only for public repositories. The code is visible to anyone
 license is granted, so it stays all rights reserved. Production deployment and the
 post-merge `pnpm smoke:production` with its rollback are unchanged. `pnpm verify` stays
 the local fallback if the repository becomes private again.
+
+## 2026-12-04: The organizer dashboard reuses the report's aggregates on desktop
+
+The desktop design of the event dashboard adds registrations per day, an age breakdown
+and the latest registrations. The first two come from the participation report's cached
+aggregate queries (counts per day and per age band, no person), which the organizer can
+already open for free, so the dashboard adds no new statistics and no new cache. The
+latest registrations reuse the registrant list's query (three rows, confirmed only) and
+show only the name and, when the participant shared it, the phone, like the list itself.
+Design items that need data the product does not keep (how a participant heard of the
+event, exports per day, scan counts per agent) are left out rather than invented. The
+"what a scan agent sees" tile is also left out: an agent's check-in search shows phone
+numbers too, so the drawn list would mislead organizers.

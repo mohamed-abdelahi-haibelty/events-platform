@@ -271,7 +271,7 @@ export async function CheckInView({
           {!embedded && screen.isOpen ? (
             <section
               aria-labelledby="walk-in-title"
-              className="flex flex-col gap-3 rounded-lg bg-brand-peach p-4 lg:p-5"
+              className="flex flex-col gap-3 rounded-lg bg-brand-peach p-4 lg:p-5 lg:[&_input]:bg-card"
             >
               <h2
                 id="walk-in-title"

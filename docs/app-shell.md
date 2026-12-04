@@ -112,6 +112,34 @@ sidebar of white tiles:
 Both reuse `WorkspaceSidebar` (logo tile + badge), `WorkspaceNav` (44 px rows, current
 page in ink, `count` pill) and, for the admin, `WorkspacePersonTile`.
 
+Beside the organizer sidebar, the event pages follow their 1440 px designs with `lg:`
+classes only (phones and tablets keep their markup). Titles are 30 px (`text-display`,
+set once on the workspace's main column) and the back buttons are hidden from `lg`,
+since the sidebar's event tile and entries lead back:
+
+- **Event dashboard** (`EventOverview` + `OverviewDesktop`): four key figures with their
+  desktop lines (registrations this week, the cancelled share, "Capacité désactivée");
+  registrations per day (the last ten days, server-rendered columns, no client code) and,
+  when the event asks the birth date, the age bands, both read from the report's cached
+  aggregates; four action tiles (export, check-in, scan agents, support; the scan agents
+  tile leads to the options while the QR option is off); the three latest
+  confirmed registrations (name and, only if shared, phone) beside the QR option offer
+  while the option is off. The shortcuts that neither the tiles nor the sidebar reach
+  stay below. `Stat` has a `workspace` density (13 px label, 32 px figure) and a white
+  `default` tone for these figures.
+- **Mes événements**: the count beside the organizer's name, the create button in the
+  header, and the list as a five-column table (event, date, status, follow-up, "Ouvrir")
+  in one white tile; the row is still one link.
+- **Inscrits**: sentence-case column headers and an initials avatar beside each name.
+- **Présences**: present (ink), attendance rate (lime, desktop only) and walk-ins; the
+  search in a white tile beside the walk-in form (3 : 2 columns).
+- **Agents de scan**: the agent list beside the invitation tile; the scanner link in the
+  header.
+- **Options**: the current plan on one line, the two options as sky and peach tiles side
+  by side, the comparison table below them.
+- **Accompagnement** (request form): the form beside the agency tile and the latest three
+  requests (`SUPPORT.recentOnForm`) with a link to all of them.
+
 ## Shell components (Built)
 
 All in `src/components/shell/`:

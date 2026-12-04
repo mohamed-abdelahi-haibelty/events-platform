@@ -193,7 +193,8 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
             href={editor}
             className={buttonVariants({
               variant: "secondary",
-              className: "bg-primary text-primary-foreground lg:h-11 lg:px-4",
+              className:
+                "bg-primary text-primary-foreground lg:h-11 lg:bg-primary lg:px-4 lg:text-primary-foreground",
             })}
           >
             <PencilIcon aria-hidden />

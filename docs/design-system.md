@@ -44,6 +44,7 @@ that uses it.
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Surfaces and text | `bg-background` (canvas), `bg-card`, `bg-primary` (ink), `bg-muted`, `text-foreground`, `text-muted-foreground`, `text-primary-foreground`                                          |
 | Accents           | `bg-accent` / `bg-brand-lime`, `bg-brand-peach`, `bg-brand-sky`, `bg-brand-green`, `text-on-primary-muted`                                                                          |
+| Charts            | `bg-chart-bar` (earlier columns of the dashboard's day chart; the latest day is `bg-brand-green`)                                                                                   |
 | Status            | `bg-success`, `bg-warning`, `bg-destructive` and their `-foreground`                                                                                                                |
 | Lines and focus   | `border-border` (hairlines inside tiles only), `bg-input` (fields), `ring-ring`                                                                                                     |
 | Radius            | `rounded-xs` 10 · `rounded-sm` 14 · `rounded-md` 16 · `rounded-lg` 20 (tile) · `rounded-xl` 24 · `rounded-full`                                                                     |

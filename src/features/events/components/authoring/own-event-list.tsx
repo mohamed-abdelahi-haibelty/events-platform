@@ -44,7 +44,7 @@ type Props = {
 };
 
 /** Desktop table columns (mockup: 38/16/16/18/12 %, the cover inside the first). */
-const ROW_GRID = "lg:grid lg:grid-cols-[auto_30fr_16fr_16fr_18fr_12fr] lg:items-center";
+const ROW_GRID = "lg:grid lg:grid-cols-[--spacing(21)_28fr_16fr_16fr_18fr_12fr] lg:items-center";
 
 /** The organizer's events: status, date, registrations or the next thing to do. */
 export async function OwnEventList({ items, counts, filter, next, locale }: Props) {
@@ -150,7 +150,7 @@ export async function OwnEventList({ items, counts, filter, next, locale }: Prop
                     )}
                     {/* From `lg` its parts are the row's cells (title, date, status, follow-up). */}
                     <span className="flex min-w-0 flex-1 flex-col items-start gap-1 lg:contents">
-                      <span className="lg:order-4 lg:px-3">
+                      <span className="flex lg:order-4 lg:px-3">
                         <StatusBadge
                           status={EVENT_BADGE[item.status]}
                           label={status[item.status]}

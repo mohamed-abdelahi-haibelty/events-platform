@@ -32,16 +32,17 @@ export default async function OrganizerEventsPage({
   if (organizer?.status !== "approved") return null;
   const { status, cursor } = searchSchema.parse(await searchParams);
   const locale = (await getLocale()) as Locale;
-  const [t, te, page, counts] = await Promise.all([
+  const te = await getTranslations("organizerEvents");
+  const [t, page, counts] = await Promise.all([
     getTranslations("navigation"),
-    getTranslations("organizerEvents"),
     listOwnEvents(organizer.id, status, parseKeysetCursor(cursor), locale),
     countOwnEvents(organizer.id),
   ]);
   return (
     <>
-      <div className="flex items-center justify-between gap-3 lg:mb-3.5">
-        <div className="flex min-w-0 flex-col">
+      {/* Phones keep the title and the line as two items of the page column. */}
+      <div className="contents lg:flex lg:items-center lg:justify-between lg:gap-3">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col">
           <PageHeader title={t("myEvents")} />
           <p className="mt-1 mb-3 text-small text-muted-foreground lg:mb-0 lg:text-sm lg:font-medium">
             {organizer.name}
