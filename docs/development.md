@@ -226,6 +226,13 @@ because the repository is public:
 | Monitoring privacy and deferred loading   | `pnpm test:observability` (builds its own preview-configured app)                                                                 |
 | Quality gate                              | Passes when every job above passed; the one check the `main` ruleset requires                                                     |
 
+The browser, Lighthouse and monitoring jobs run inside Playwright's official image
+(`mcr.microsoft.com/playwright`, at the `@playwright/test` version read from
+`pnpm-lock.yaml`, so dependency updates move it too), so no job installs browsers or
+system packages. Their Postgres service is
+reached through `scripts/ci/with-postgres.mjs`, which forwards `127.0.0.1:5432` to it, so
+the test helpers' loopback-only rule stays intact.
+
 A pull request that changes only documentation (Markdown, `docs/`, `.github/` other than
 workflows and actions, `.husky/`) skips every job except the final **Quality gate**,
 which then passes. A new push cancels the run of the previous commit. Failure evidence
