@@ -11,6 +11,11 @@ import { RETENTION } from "@/lib/config";
 vi.mock("server-only", () => ({}));
 vi.stubEnv("APP_ENV", "test");
 const database = createTestDatabase(inject("databaseName"));
+vi.mock("@/db", () => ({
+  get db() {
+    return database.db;
+  },
+}));
 const { sendAdminDailySummary } = await import("@/lib/admin/daily-summary");
 const { purgeRejectedOrganizerDocuments } = await import("@/lib/retention/organizer-documents");
 

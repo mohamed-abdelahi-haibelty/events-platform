@@ -17,6 +17,11 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => undefined, after: vi.fn() }));
 vi.mock("@/lib/i18n/navigation", () => ({ getPathname: () => "/" }));
 const database = createTestDatabase(inject("databaseName"));
+vi.mock("@/db", () => ({
+  get db() {
+    return database.db;
+  },
+}));
 const db = database.db;
 const service = await import("@/features/cards/artwork-service");
 const { sendCardTemplateForReview, decideCardTemplate } =
