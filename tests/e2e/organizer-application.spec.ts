@@ -8,6 +8,7 @@ import { authenticate } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 import { chooseOption } from "./helpers/fields";
 import { completeProfile, readOrganizer, seedOrganizer } from "./helpers/organizer";
+import { emulateIphoneTab } from "./helpers/push";
 
 /**
  * Real uploads to the development folder of the media account (credentials from
@@ -71,6 +72,7 @@ test("a participant applies from a phone with a logo and a document, then sees p
   browserName,
 }, info) => {
   const t = fr.organizerApplication;
+  if (browserName === "webkit") await emulateIphoneTab(page);
   const email = await authenticate(page, "user", "fr");
   await completeProfile(email);
   recordUploads(page);
@@ -170,6 +172,7 @@ test("a rejected applicant reads the reason in Arabic, edits and resubmits", asy
   browserName,
 }, info) => {
   const t = ar.organizerApplication;
+  if (browserName === "webkit") await emulateIphoneTab(page);
   const email = await authenticate(page, "user", "ar");
   await completeProfile(email);
   await seedOrganizer(email, "rejected", { decisionReason: "الوثيقة غير مقروءة." });

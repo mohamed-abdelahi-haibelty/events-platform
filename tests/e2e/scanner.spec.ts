@@ -12,6 +12,7 @@ import {
   insertRegistration,
   seedRegistrationEvent,
 } from "./helpers/registrations";
+import { emulateIphoneTab } from "./helpers/push";
 import { waitForWorker } from "./helpers/pwa";
 import { decodeQrScreenshot } from "./helpers/qr";
 import { CACHE_NAMES } from "../../src/lib/pwa/protocol";
@@ -115,6 +116,7 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     serviceWorkers: "block",
     viewport: { width: 360, height: 800 },
   });
+  if (browserName === "webkit") await emulateIphoneTab(agentContext);
   try {
     const agent = await agentContext.newPage();
     await fakeCamera(agent);
