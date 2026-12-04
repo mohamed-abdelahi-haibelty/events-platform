@@ -40,18 +40,19 @@ contain raw colour values. Tailwind exposes them as utilities, so components nev
 mention a colour directly. Changing a value in `globals.css` changes every component
 that uses it.
 
-| Kind              | Utilities                                                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Surfaces and text | `bg-background` (canvas), `bg-card`, `bg-primary` (ink), `bg-muted`, `text-foreground`, `text-muted-foreground`, `text-primary-foreground`                               |
-| Accents           | `bg-accent` / `bg-brand-lime`, `bg-brand-peach`, `bg-brand-sky`, `bg-brand-green`, `text-on-primary-muted`                                                               |
-| Status            | `bg-success`, `bg-warning`, `bg-destructive` and their `-foreground`                                                                                                     |
-| Lines and focus   | `border-border` (hairlines inside tiles only), `bg-input` (fields), `ring-ring`                                                                                          |
-| Radius            | `rounded-xs` 10 · `rounded-sm` 14 · `rounded-md` 16 · `rounded-lg` 20 (tile) · `rounded-xl` 24 · `rounded-full`                                                          |
-| Elevation         | `shadow-sticky` (sticky action bar), `shadow-popover` (menus, sheets, dialogs)                                                                                           |
-| Spacing           | Tailwind's 4 px scale plus `gutter` (12 px) and `tile` (16 px): `px-gutter`, `p-tile`                                                                                    |
-| Width             | `max-w-content` (1280 px outer, 1216 px content with 32 px side gutters)                                                                                                 |
-| Motion            | `ease-out-soft`; `animate-tile-in`, `animate-nav-in`, `animate-pop`, `animate-bar-grow`, `animate-pulse-ring`, `animate-image-in`                                        |
-| Type              | `text-display` 30, `text-h1` 26, `text-h2` 20, `text-h3` 15, `text-stat` 34, `text-body` 15, `text-small` 13, `text-caption` 11; families `font-display` and `font-sans` |
+| Kind              | Utilities                                                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces and text | `bg-background` (canvas), `bg-card`, `bg-primary` (ink), `bg-muted`, `text-foreground`, `text-muted-foreground`, `text-primary-foreground`                                          |
+| Accents           | `bg-accent` / `bg-brand-lime`, `bg-brand-peach`, `bg-brand-sky`, `bg-brand-green`, `text-on-primary-muted`                                                                          |
+| Status            | `bg-success`, `bg-warning`, `bg-destructive` and their `-foreground`                                                                                                                |
+| Lines and focus   | `border-border` (hairlines inside tiles only), `bg-input` (fields), `ring-ring`                                                                                                     |
+| Radius            | `rounded-xs` 10 · `rounded-sm` 14 · `rounded-md` 16 · `rounded-lg` 20 (tile) · `rounded-xl` 24 · `rounded-full`                                                                     |
+| Elevation         | `shadow-sticky` (sticky action bar), `shadow-popover` (menus, sheets, dialogs)                                                                                                      |
+| Spacing           | Tailwind's 4 px scale plus `gutter` (12 px) and `tile` (16 px): `px-gutter`, `p-tile`                                                                                               |
+| Width             | `max-w-content` (1280 px outer, 1216 px content with 32 px side gutters)                                                                                                            |
+| Motion            | `ease-out-soft`; `animate-tile-in`, `animate-nav-in`, `animate-pop`, `animate-bar-grow`, `animate-pulse-ring`, `animate-image-in`                                                   |
+| Type              | `text-display` 30, `text-h1` 26, `text-h2` 20, `text-h3` 15, `text-stat` 34, `text-body` 15, `text-small` 13, `text-caption` 11; families `font-display` and `font-sans`            |
+| Desktop type      | From `lg` only: `text-hero` 48 (home hero), `text-title` 44 (page title), `text-tile` 22 (tile titles), `text-lead` 17 (compact card titles); same Arabic rules as the other tokens |
 
 Rules: text on lime, peach or sky is always ink; white text only goes on ink, green,
 warning or destructive; repeating accent tiles alternate peach → sky → lime

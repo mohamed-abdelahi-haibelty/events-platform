@@ -68,9 +68,7 @@ function OrganizerTile({ labels }: { labels: { title: string; body: string; acti
     <Card tone="green" className="w-full justify-between gap-4 p-6">
       <MicIcon aria-hidden className="size-6 text-brand-lime" />
       <div className="flex flex-col gap-1.5">
-        <h3 className="font-display text-[22px] leading-[1.1] font-extrabold tracking-[-0.02em]">
-          {labels.title}
-        </h3>
+        <h3 className="font-display text-tile">{labels.title}</h3>
         <p className="text-sm leading-tight font-medium">{labels.body}</p>
       </div>
       <Link
@@ -124,7 +122,7 @@ export async function HomeEvents() {
         span="full"
         className="gap-2 p-5 lg:col-span-4 lg:min-h-44 lg:justify-start lg:p-8"
       >
-        <h1 className="max-w-xl font-display text-display lg:max-w-125 lg:text-5xl lg:leading-none lg:tracking-[-0.035em]">
+        <h1 className="max-w-xl font-display text-display lg:max-w-125 lg:text-hero">
           {t("title", { count: total })}
         </h1>
       </Card>
@@ -132,9 +130,7 @@ export async function HomeEvents() {
       <Card tone="lime" className="hidden justify-between gap-0 p-6 lg:col-span-2 lg:flex">
         <Logo decorative size={88} motion="bob" />
         <div className="flex flex-col items-start gap-1.5">
-          <h2 className="font-display text-[22px] leading-[1.1] font-extrabold tracking-[-0.02em]">
-            {t("installTitle")}
-          </h2>
+          <h2 className="font-display text-tile">{t("installTitle")}</h2>
           <p className="text-sm leading-tight font-medium">{t("installBody")}</p>
           <InstallLink className={cn(buttonVariants({ size: "md" }), "mt-1.5 h-11 px-4")}>
             {t("installAction")}

@@ -227,8 +227,8 @@ export function EventCard(props: EventCardProps) {
                   props.titleLocale,
                   cn(
                     "font-display text-h3",
-                    featured && "lg:text-display lg:leading-tight lg:tracking-[-0.03em]",
-                    compact && "lg:text-[17px] lg:tracking-[-0.02em]",
+                    featured && "lg:text-display lg:leading-tight",
+                    compact && "lg:text-lead",
                   ),
                 )}
               >
