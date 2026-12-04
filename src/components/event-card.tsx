@@ -59,6 +59,17 @@ type ListingEventCard = EventCardBase & {
   sponsorLabel?: string;
   /** Short facts under the title: type, price, registration state. */
   tags: readonly string[];
+  /**
+   * The home grid's desktop presentation (from `lg`, phones unchanged): `featured` is the
+   * large "À la une" card, `side` the two stacked beside it (150 px image) and `bottom`
+   * the row under it (170 px image); all keep the date line and tags
+   * for screen readers only (the date tile shows the date).
+   */
+  homeLayout?: "featured" | "side" | "bottom";
+  /** "À la une" pill on a featured card's image, from `lg`. */
+  featuredLabel?: string;
+  /** "Venue · city", the featured card's location line from `lg`. */
+  venueLine?: string;
 };
 
 type EventCardProps = FeaturedEventCard | TileEventCard | RowEventCard | ListingEventCard;
@@ -69,9 +80,9 @@ const linkClasses =
 const coverClasses =
   "relative overflow-hidden rounded-sm bg-muted [&_img]:size-full [&_img]:animate-image-in [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-550 [&_img]:ease-out-soft group-hover/event:[&_img]:scale-106";
 
-function Venue({ children }: { children: React.ReactNode }) {
+function Venue({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className="flex items-center gap-1 text-xs font-semibold">
+    <span className={cn("flex items-center gap-1 text-xs font-semibold", className)}>
       <MapPinIcon aria-hidden className="size-3.25 shrink-0" />
       {children}
     </span>
@@ -164,35 +175,95 @@ export function EventCard(props: EventCardProps) {
           <ChevronRightIcon aria-hidden className="me-1 size-4.5 shrink-0 rtl:-scale-x-100" />
         </Link>
       );
-    case "listing":
+    case "listing": {
+      const featured = props.homeLayout === "featured";
+      const compact = props.homeLayout === "side" || props.homeLayout === "bottom";
       return (
         <Link
           href={props.href}
           className={cn(
             cardVariants({ tone: props.tone, span: 1, padding: "image" }),
             "h-full gap-2",
+            featured && "lg:gap-3.5 lg:rounded-xl lg:p-2.5",
+            compact && "lg:gap-3 lg:p-2.5",
             linkClasses,
             props.className,
           )}
         >
-          <div className={cn(coverClasses, "aspect-video")}>
+          <div
+            className={cn(
+              coverClasses,
+              "aspect-video",
+              featured && "lg:aspect-auto lg:h-95 lg:rounded-lg",
+              props.homeLayout === "side" && "lg:aspect-auto lg:h-37.5",
+              props.homeLayout === "bottom" && "lg:aspect-auto lg:h-42.5",
+            )}
+          >
             {props.cover}
             {props.sponsorLabel ? (
               <Badge variant="sponsor" className="absolute start-2.5 top-2.5">
                 {props.sponsorLabel}
               </Badge>
             ) : null}
+            {featured && props.featuredLabel ? (
+              <Badge
+                variant="featured"
+                className="absolute start-3.5 top-3.5 hidden px-3 py-1.25 text-xs lg:inline-flex"
+              >
+                {props.featuredLabel}
+              </Badge>
+            ) : null}
           </div>
-          <div className="flex flex-1 items-start justify-between gap-3 px-1.5 pb-1.5">
-            <div className="flex min-w-0 flex-col gap-1">
-              <h3 {...contentProps(props.titleLocale, "font-display text-h3")}>{props.title}</h3>
-              {props.summary ? <p className="line-clamp-2 text-xs">{props.summary}</p> : null}
-              <p className="text-xs font-medium">
+          <div
+            className={cn(
+              "flex flex-1 items-start justify-between gap-3 px-1.5 pb-1.5",
+              featured && "lg:items-end lg:px-3 lg:pb-2.5",
+              compact && "lg:items-end lg:gap-2.5",
+            )}
+          >
+            <div className={cn("flex min-w-0 flex-col gap-1", compact && "lg:gap-0.75")}>
+              <h3
+                {...contentProps(
+                  props.titleLocale,
+                  cn(
+                    "font-display text-h3",
+                    featured && "lg:text-display lg:leading-tight lg:tracking-[-0.03em]",
+                    compact && "lg:text-[17px] lg:tracking-[-0.02em]",
+                  ),
+                )}
+              >
+                {props.title}
+              </h3>
+              {props.summary ? (
+                <p
+                  className={cn(
+                    "line-clamp-2 text-xs",
+                    featured &&
+                      "lg:line-clamp-1 lg:text-body lg:font-medium lg:text-muted-foreground",
+                    compact && "lg:line-clamp-1 lg:text-small lg:leading-tight lg:font-medium",
+                  )}
+                >
+                  {props.summary}
+                </p>
+              ) : null}
+              <p className={cn("text-xs font-medium", props.homeLayout && "lg:sr-only")}>
                 <time>{props.dateLabel}</time>
               </p>
-              {props.city ? <Venue>{props.city}</Venue> : null}
+              {props.city ? (
+                <Venue
+                  className={cn(
+                    featured && props.venueLine && "lg:hidden",
+                    compact && "lg:text-small lg:leading-tight",
+                  )}
+                >
+                  {props.city}
+                </Venue>
+              ) : null}
+              {featured && props.venueLine ? (
+                <Venue className="hidden text-sm leading-tight lg:flex">{props.venueLine}</Venue>
+              ) : null}
               {props.tags.length ? (
-                <ul className="mt-1 flex flex-wrap gap-1">
+                <ul className={cn("mt-1 flex flex-wrap gap-1", props.homeLayout && "lg:sr-only")}>
                   {props.tags.map((tag) => (
                     <li key={tag}>
                       <Badge variant={props.tone === "default" ? "muted" : "featured"}>{tag}</Badge>
@@ -205,11 +276,15 @@ export function EventCard(props: EventCardProps) {
               aria-hidden
               day={props.day}
               month={props.month}
+              {...(props.homeLayout
+                ? { desktopSize: props.homeLayout === "featured" ? "featured" : "compact" }
+                : {})}
               {...(props.tone === "default" ? {} : { className: "bg-card" })}
             />
           </div>
         </Link>
       );
+    }
     default: {
       const exhaustive: never = props;
       return exhaustive;

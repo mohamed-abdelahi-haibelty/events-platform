@@ -282,6 +282,8 @@ describe("listPublishedEvents", () => {
         "title",
         // The title's language, for its font and direction in the list.
         "titleLocale",
+        // The home page's featured card shows "venue · city" on desktop.
+        "venueName",
       ].sort(),
     );
   });

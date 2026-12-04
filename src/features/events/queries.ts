@@ -109,6 +109,7 @@ async function selectCards(
       title: translation.title,
       titleLocale: translation.locale,
       summary: translation.summary,
+      venueName: events.venueName,
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       timezone: events.timezone,

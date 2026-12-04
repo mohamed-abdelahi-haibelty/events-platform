@@ -845,6 +845,7 @@
     }
   },
   "eventCard": {
+    "featured": "مميّزة",
     "sponsors": "تبحث عن رعاة",
     "free": "مجاني",
     "paid": "مدفوع",
@@ -869,6 +870,10 @@
     "byCity": "حسب المدينة",
     "byDomain": "حسب المجال",
     "empty": "لا توجد فعاليات قادمة حاليًا.",
+    "installTitle": "ثبّت التطبيق",
+    "installBody": "تبقى بطاقتك متاحة دون اتصال، حتى عند المدخل.",
+    "installAction": "اعرف الطريقة",
+    "becomeOrganizer": "كن منظِّمًا",
     "organizersTitle": "هل تنظم فعالية؟",
     "organizersBody": "انشرها مجانًا واستقبل التسجيلات عبر الإنترنت.",
     "organizersAction": "انشر فعاليتك",

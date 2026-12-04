@@ -845,6 +845,7 @@
     }
   },
   "eventCard": {
+    "featured": "À la une",
     "sponsors": "Cherche sponsors",
     "free": "Gratuit",
     "paid": "Payant",
@@ -869,6 +870,10 @@
     "byCity": "Par ville",
     "byDomain": "Par domaine",
     "empty": "Aucun événement à venir pour le moment.",
+    "installTitle": "Installez l’application",
+    "installBody": "Votre carte reste disponible hors connexion, même à l’entrée.",
+    "installAction": "Voir comment",
+    "becomeOrganizer": "Devenir organisateur",
     "organizersTitle": "Vous organisez un événement ?",
     "organizersBody": "Publiez-le gratuitement et recevez les inscriptions en ligne.",
     "organizersAction": "Publier votre événement",
