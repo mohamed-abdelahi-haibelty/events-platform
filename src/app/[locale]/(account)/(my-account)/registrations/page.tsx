@@ -71,7 +71,7 @@ export default async function RegistrationsPage({
           }))}
         >
           <div className="flex flex-col gap-gutter">
-            <PageHeader title={t("title")} />
+            <PageHeader title={t("title")} titleClassName="lg:text-[32px]" />
             {next ? <NextEvent item={next} locale={locale} now={data.now} /> : null}
             <MyEventsTabs scope={scope} counts={data.counts} />
             {data.items.length === 0 ? (

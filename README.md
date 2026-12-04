@@ -16,7 +16,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > addresses get a translated 404. Public and account pages have an optional developer
 > credit line; information links live in the header menu. On desktop the top bar carries
 > the design's navigation and a session-aware account button, the account pages have
-> the account sidebar, and the full-width organizer and admin workspaces have the
+> the account sidebar and their desktop tile layouts (registrations, profile, data,
+> notification settings), and the full-width organizer and admin workspaces have the
 > design's sidebars (current event, queue counters); `pnpm visual:compare` measures
 > desktop pages against the mockups.
 > Server Actions and forms share one error-handling pipeline with translated error codes.

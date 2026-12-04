@@ -1,6 +1,6 @@
 "use client";
 import { useLocale } from "next-intl";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { DateField } from "@/components/date-field";
 import { FormSelect } from "@/components/form-select";
 import { FormAlert } from "@/components/forms/form-alert";
@@ -45,7 +45,9 @@ export function ProfileForm({
   destination,
   fields,
   savedEvent,
-  columns = false,
+  columns,
+  header,
+  note,
 }: {
   initial: ProfileInitial;
   cities: Choice[];
@@ -56,8 +58,15 @@ export function ProfileForm({
   fields?: readonly EditableField[];
   /** Tracked once the profile is saved. */
   savedEvent?: "registration_profile_completed";
-  /** From `lg`, the fields sit two by two (the welcome screen's wide column). */
-  columns?: boolean;
+  /**
+   * From `lg`, the fields sit two by two (the welcome screen's wide column) or three by
+   * three (the profile page: names and birth date, then phone, email and city).
+   */
+  columns?: 2 | 3;
+  /** Desktop-only heading row of the tile (the caller hides it below `lg`). */
+  header?: ReactNode;
+  /** Desktop-only note beside the save button (the caller hides it below `lg`). */
+  note?: ReactNode;
 }) {
   const locale = useLocale() as Locale;
   const [saved, setSaved] = useState(false);
@@ -75,14 +84,17 @@ export function ProfileForm({
   const hidden = (name: EditableField) =>
     shows(name) ? null : <input key={name} type="hidden" name={name} value={initial[name] ?? ""} />;
   const names = (["firstName", "lastName"] as const).filter(shows);
+  const wide = columns === 2 ? "lg:col-span-2" : columns === 3 ? "lg:order-3 lg:col-span-3" : "";
   return (
     <form
       {...form.formProps}
       className={cn(
         "flex flex-col gap-4 rounded-md bg-card p-4 lg:p-6",
-        columns && "lg:grid lg:grid-cols-2 lg:gap-x-4 lg:rounded-xl",
+        columns === 2 && "lg:grid lg:grid-cols-2 lg:gap-x-4 lg:rounded-xl",
+        columns === 3 && "lg:grid lg:grid-cols-3 lg:gap-x-3.5 lg:rounded-lg lg:p-5.5",
       )}
     >
+      {header}
       {(["firstName", "lastName", "birthDate", "phone", "cityId"] as const).map(hidden)}
       <div
         className={cn(names.length ? "grid grid-cols-2 gap-3" : "hidden", columns && "lg:contents")}
@@ -147,7 +159,7 @@ export function ProfileForm({
         </div>
       ) : null}
       {shows("cityId") ? (
-        <div>
+        <div className={cn(columns === 3 && "lg:order-2")}>
           <label {...form.labelProps("cityId")} className="mb-1.5 block text-small font-semibold">
             {labels.cityId}
           </label>
@@ -164,7 +176,7 @@ export function ProfileForm({
         </div>
       ) : null}
       {fields ? null : (
-        <div>
+        <div className={cn(columns === 3 && "lg:order-1")}>
           <label {...form.labelProps("email")} className="mb-1.5 block text-small font-semibold">
             {labels.email}
           </label>
@@ -178,20 +190,28 @@ export function ProfileForm({
           />
         </div>
       )}
-      <FormAlert message={form.formError} className={cn(columns && "lg:col-span-2")} />
-      <p
-        role="status"
-        className={cn("text-small text-success empty:hidden", columns && "lg:col-span-2")}
-      >
+      <FormAlert message={form.formError} className={cn(wide)} />
+      <p role="status" className={cn("text-small text-success empty:hidden", wide)}>
         {saved ? labels.saved : null}
       </p>
-      <Button
-        {...form.submitProps}
-        width="full"
-        className={cn(columns && "lg:col-span-2 lg:w-fit lg:justify-self-end lg:px-8")}
+      <div
+        className={cn(
+          "contents",
+          columns === 3 && "lg:order-3 lg:col-span-3 lg:flex lg:items-center lg:gap-4",
+        )}
       >
-        {form.pending ? labels.pending : labels.submit}
-      </Button>
+        {note}
+        <Button
+          {...form.submitProps}
+          width="full"
+          className={cn(
+            columns === 2 && "lg:col-span-2 lg:w-fit lg:justify-self-end lg:px-8",
+            columns === 3 && "lg:ms-auto lg:w-fit",
+          )}
+        >
+          {form.pending ? labels.pending : labels.submit}
+        </Button>
+      </div>
     </form>
   );
 }

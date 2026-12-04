@@ -1441,6 +1441,18 @@ and both layouts render the top bar only from `lg`, so phones keep their markup.
 cancel confirmation stays one component: a bottom sheet on phones and, from `lg`, the
 same sheet centred as a dialog, as the design draws it.
 
+## 2026-12-04: Desktop account pages keep their existing features
+
+The desktop designs of the account pages also show things the product does not have
+as such: past registrations as a table beside the upcoming ones, interests and
+preferences edited on the profile page, a "who received my data" table, direct
+download buttons, a list of saved cards on the offline page and upcoming events on the
+not-found page. These pages keep their current behaviour (tabs with cursor pagination,
+separate interests and preferences pages, downloads confirmed by an emailed code) and take the
+designs' layout around it: tiles, columns, order and type. The calendar action of a
+registration moves to an icon in the card's corner so the card and cancel buttons fit
+one row beside the cover, as drawn.
+
 ## 2026-12-04: The quality gate runs on GitHub Actions in a public repository
 
 The full gate took about 25 minutes on the 8 GB development laptop, where memory pressure

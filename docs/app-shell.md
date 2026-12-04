@@ -54,6 +54,28 @@ Rappels (notification settings), Préférences, Espace organisateur, Mes donnée
 the profile tabs (`AccountNavigation`, hidden from `lg`). Become-organizer and claim stay
 outside the group: their designs have no sidebar.
 
+Beside the sidebar, the account pages follow their desktop designs with `lg:` classes
+only, so phones and tablets keep their markup:
+
+- **Mes inscriptions**: the next event on one line (title · countdown, clock icon); each
+  registration puts its cover (180 × 130) on the start side with the status above the
+  title, "Voir ma carte" and "Annuler" on one row and the calendar as an icon button in
+  the card's top end corner. Upcoming and past stay two tabs.
+- **Profil**: subtitle under the title; one "Informations" tile with the fields three by
+  three (names and birth date, then phone, email and city), a "Profil complet" badge when
+  every field is filled and the snapshot note beside the save button
+  (`ProfileForm columns={3}`, with `header` and `note` slots); the email change and the
+  language and sign-out tiles share the row below.
+- **Mes données**: the intro as a subtitle; download and account deletion (peach tile)
+  side by side, then correction and the requests.
+- **Notifications** (settings): two columns, this device and the switches, then quiet
+  hours and the devices; the device tile takes the tone of its state (ink when on, peach
+  when the browser blocks notifications).
+
+The offline page (`/offline`) sets its message tile (status badge, title, actions)
+beside a lime mascot tile from `lg`, with what works offline below; the 404's logo row
+uses the top bar's 32 px side padding.
+
 Only routes that exist are linked. Navigation items for pages that do not exist yet
 (For you, Organizers, the admin sections, notifications, search) are added with their
 pages. The calendar (`/events`, `/fr/evenements`) is linked from the top bar and the

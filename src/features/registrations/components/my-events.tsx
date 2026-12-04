@@ -1,6 +1,6 @@
 import { cardColorStyle } from "@/lib/cards/appearance";
 import type { CardColors } from "@/lib/cards/design";
-import { CalendarPlusIcon, QrCodeIcon } from "lucide-react";
+import { CalendarPlusIcon, Clock3Icon, QrCodeIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { CloudImage } from "@/components/media/cloud-image";
@@ -87,27 +87,43 @@ export async function NextEvent({
   return (
     <section
       aria-labelledby="next-event"
-      className="flex flex-col items-stretch gap-3 rounded-lg bg-brand-lime p-4.5 sm:flex-row sm:items-center sm:gap-4"
+      className="flex flex-col items-stretch gap-3 rounded-lg bg-brand-lime p-4.5 sm:flex-row sm:items-center sm:gap-4 lg:px-5 lg:py-4"
       data-testid="next-event"
     >
       <div className="min-w-0 flex-1">
-        <p className="text-caption font-bold tracking-wide uppercase">{t("next.label")}</p>
-        <h2 id="next-event" className="font-display text-h3 font-extrabold">
-          {countdown.kind === "ongoing"
-            ? t("next.ongoing")
-            : t("next.days", { days: countdown.days })}
+        <p className="text-caption font-bold tracking-wide uppercase lg:text-small lg:font-semibold lg:tracking-normal lg:normal-case">
+          {t("next.label")}
+        </p>
+        {/* From `lg`, the title and the countdown share one line (one line on the mockup). */}
+        <h2
+          id="next-event"
+          className="font-display text-h3 font-extrabold lg:flex lg:gap-x-2 lg:text-tile"
+        >
+          <span {...contentProps(item.event.titleLocale, "hidden min-w-0 truncate lg:inline")}>
+            {item.event.title}
+          </span>
+          <span aria-hidden className="hidden lg:inline">
+            ·
+          </span>
+          <span className="lg:shrink-0">
+            {countdown.kind === "ongoing"
+              ? t("next.ongoing")
+              : t("next.days", { days: countdown.days })}
+          </span>
         </h2>
-        <p {...contentProps(item.event.titleLocale, "truncate text-small font-semibold")}>
+        <p {...contentProps(item.event.titleLocale, "truncate text-small font-semibold lg:hidden")}>
           {item.event.title}
         </p>
       </div>
+      {/* On desktop, every registration below carries its own card button. */}
       <a
         href={cardPath(locale, item.cardToken)}
-        className={buttonVariants({ size: "md", className: "sm:shrink-0" })}
+        className={buttonVariants({ size: "md", className: "sm:shrink-0 lg:hidden" })}
       >
         <QrCodeIcon aria-hidden />
         {t("actions.card")}
       </a>
+      <Clock3Icon aria-hidden className="hidden size-7 shrink-0 lg:block" />
     </section>
   );
 }
@@ -150,28 +166,39 @@ async function MyEventItem({
   });
   return (
     <li
-      className="flex flex-col gap-3 rounded-lg bg-card p-4"
+      className="flex flex-col gap-3 rounded-lg bg-card p-4 lg:relative lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:content-start lg:gap-x-4.5 lg:gap-y-2.5 lg:p-2.5"
       data-testid="my-event"
       data-status={badge}
     >
-      <div className="flex gap-3">
+      {/* From `lg`: the cover on the start side, the details and the actions beside it. */}
+      <div className="flex gap-3 lg:contents">
         {event.coverPublicId ? (
           <CloudImage
             family="cover"
             publicId={event.coverPublicId}
             alt=""
-            sizes="64px"
-            className="aspect-square size-16 shrink-0 rounded-md"
+            sizes="(min-width: 1024px) 180px, 64px"
+            className="aspect-square size-16 shrink-0 rounded-md lg:row-span-2 lg:aspect-auto lg:h-32.5 lg:w-45"
           />
         ) : (
-          <span aria-hidden className="size-16 shrink-0 rounded-md bg-brand-sky" />
+          <span
+            aria-hidden
+            className="size-16 shrink-0 rounded-md bg-brand-sky lg:row-span-2 lg:h-32.5 lg:w-45"
+          />
         )}
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <h3 {...contentProps(event.titleLocale, "w-full truncate font-bold")}>{event.title}</h3>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1 lg:pe-12 lg:pt-2.5">
+          <h3
+            {...contentProps(
+              event.titleLocale,
+              "w-full truncate font-bold lg:font-display lg:text-lead lg:font-extrabold",
+            )}
+          >
+            {event.title}
+          </h3>
           <p className="text-small text-muted-foreground">
             {event.city ? t("dateCity", { date, city: event.city }) : date}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 lg:order-first lg:mb-1">
             <StatusBadge {...badges[badge]} />
             {active && checkedInAt ? (
               <CheckInStamp at={checkedInAt} timeZone={event.timeZone} />
@@ -196,11 +223,15 @@ async function MyEventItem({
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:col-start-2 lg:self-end lg:pb-1.5">
         {/* A full page load, so the worker can answer it from the saved card offline. */}
         <a
           href={cardPath(locale, item.cardToken)}
-          className={buttonVariants({ size: "md", className: "col-span-2 sm:col-span-1" })}
+          className={buttonVariants({
+            size: "md",
+            // The design's 14/700 label on desktop (the ink variant's display type wins below).
+            className: "col-span-2 sm:col-span-1 lg:px-4 lg:font-sans lg:text-sm lg:font-bold",
+          })}
           style={cardColorStyle(cardColors)}
         >
           <QrCodeIcon aria-hidden />
@@ -209,10 +240,16 @@ async function MyEventItem({
         {active && cancellable ? (
           <a
             href={icsHref(event.slug, locale)}
-            className={buttonVariants({ variant: "secondary", size: "md" })}
+            // From `lg`, an icon button in the card's top end corner, so the card and
+            // cancel buttons share one row beside the cover.
+            className={buttonVariants({
+              variant: "secondary",
+              size: "md",
+              className: "lg:absolute lg:end-2.5 lg:top-2.5 lg:size-11 lg:px-0",
+            })}
           >
             <CalendarPlusIcon aria-hidden />
-            <span className="sr-only sm:not-sr-only">{t("actions.calendar")}</span>
+            <span className="sr-only sm:not-sr-only lg:sr-only">{t("actions.calendar")}</span>
           </a>
         ) : null}
         {cancellable ? (
@@ -224,7 +261,11 @@ async function MyEventItem({
             trigger={{
               label: t("actions.cancel"),
               name: t("actions.cancelFor", { title: event.title }),
-              className: buttonVariants({ variant: "ghost", size: "md" }),
+              className: buttonVariants({
+                variant: "ghost",
+                size: "md",
+                className: "lg:bg-muted lg:px-4 lg:font-bold",
+              }),
             }}
           />
         ) : null}

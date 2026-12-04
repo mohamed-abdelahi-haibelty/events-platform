@@ -43,6 +43,7 @@ export default async function NotificationsPage() {
     <NotificationMessagesProvider>
       <PageHeader
         title={t("title")}
+        titleClassName="lg:text-[32px]"
         action={
           <Link
             href="/profile/notifications"
