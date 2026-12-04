@@ -198,6 +198,8 @@ export const OPTIONS = {
 export const REGISTRANTS = {
   /** Rows per page of the list (keyset pagination). */
   pageSize: 50,
+  /** Latest registrations listed on the event's dashboard. */
+  overviewRecentRows: 3,
   /** Longest name or phone search. */
   searchMaxLength: 80,
   /** Rows read per database round trip while an export streams. */
@@ -448,6 +450,8 @@ export const SUPPORT = {
   publicNoteMaxLength: 2000,
   /** Requests an organizer may send per day (each one sends an email). */
   perOrganizerPerDay: 5,
+  /** Latest requests listed beside the request form on desktop. */
+  recentOnForm: 3,
   /** Events offered in the request form's event list (most recent first). */
   eventChoices: 50,
   /** Rows per page of the organizer's list and of the admin list. */

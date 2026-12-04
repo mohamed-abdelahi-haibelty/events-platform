@@ -43,7 +43,11 @@ export function RequestOptionForm({
         />
       </FormField>
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} width="full">
+      <Button
+        {...form.submitProps}
+        width="full"
+        className="lg:h-11 lg:w-auto lg:self-start lg:px-4 lg:font-sans lg:text-sm lg:font-bold"
+      >
         <SendIcon aria-hidden className="rtl:-scale-x-100" />
         {form.pending ? labels.sending : labels.submit}
       </Button>

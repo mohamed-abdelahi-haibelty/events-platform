@@ -13,6 +13,7 @@ import { requireEventAccess } from "@/lib/authz";
 import type { CheckInMethod } from "@/features/checkin/lib/decide";
 import { REGISTRANTS, type Locale } from "@/lib/config";
 import type { KeysetCursor } from "@/lib/keyset-cursor";
+import { loadReportView } from "@/features/reports/queries";
 
 import {
   buildRegistrantColumns,
@@ -321,9 +322,27 @@ export async function getEventOverview(eventId: string, locale: Locale) {
   const { db } = await import("@/db");
   const event = await getRegistrantEvent(db, eventId, locale);
   if (!event) return null;
-  const [summary, duplicateScans] = await Promise.all([
+  const [summary, duplicateScans, reportView, latest] = await Promise.all([
     getRegistrantSummary(db, eventId, event.capacity),
     countScanDuplicates(db, eventId),
+    // The report's cached aggregates (days, ages): counts only, no person.
+    loadReportView(eventId, locale),
+    listRegistrants(db, {
+      eventId,
+      filters: { status: "confirmed" },
+      timeZone: event.timeZone,
+      locale,
+      cursor: null,
+      limit: REGISTRANTS.overviewRecentRows,
+    }),
   ]);
-  return { event, summary, duplicateScans, now };
+  // Only what the participants agreed to share: their name and, when shared, the phone.
+  const recent = latest.rows.map((row) => ({
+    id: row.id,
+    firstName: row.sharedProfile.first_name,
+    lastName: row.sharedProfile.last_name,
+    phone: row.sharedProfile.phone ?? null,
+    createdAt: row.createdAt,
+  }));
+  return { event, summary, duplicateScans, now, report: reportView?.report ?? null, recent };
 }

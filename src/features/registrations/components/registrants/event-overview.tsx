@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { differenceInCalendarDays } from "date-fns";
+import { differenceInCalendarDays, format as formatDate } from "date-fns";
 import {
   ArrowLeftIcon,
   ChartColumnIcon,
@@ -20,13 +20,14 @@ import { getTranslations } from "next-intl/server";
 import { Stat } from "@/components/stat";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Card } from "@/components/ui/card";
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
+import { cancelledShare, registeredInLastDays } from "../../lib/overview";
 import type { getEventOverview } from "../../registrants";
+import { OverviewDesktop } from "./overview-desktop";
 
 type Props = {
   overview: NonNullable<Awaited<ReturnType<typeof getEventOverview>>>;
@@ -44,12 +45,14 @@ type Shortcut = {
   tone: "sky" | "peach" | "default";
   /** A count badge ("2 new"). */
   badge?: string;
+  /** On desktop the action tiles or the sidebar already lead there. */
+  desktopHidden?: boolean;
 };
 
 /** The event's dashboard: key numbers, then shortcuts to what an organizer does next. */
 export async function EventOverview({ overview, locale, sponsorInquiries }: Props) {
   const t = await getTranslations("eventOverview");
-  const { event, summary, duplicateScans, now } = overview;
+  const { event, summary, duplicateScans, now, report, recent } = overview;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
   const editor = { pathname: "/organizer/events/[id]" as const, params: { id: event.id } };
   const daysLeft = differenceInCalendarDays(
@@ -62,6 +65,9 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
       : now <= event.endsAt
         ? t("stats.ongoing")
         : t("stats.ended");
+  const today = formatDate(new TZDate(now, event.timeZone), "yyyy-MM-dd");
+  const thisWeek = registeredInLastDays(report?.byDay ?? [], today);
+  const share = cancelledShare(summary.confirmed, summary.cancelled);
 
   const shortcuts: Shortcut[] = [
     {
@@ -71,6 +77,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
       hint: t("shortcuts.registrantsHint"),
       href: { pathname: "/organizer/events/[id]/registrants", params: { id: event.id } },
       tone: "sky",
+      desktopHidden: true,
     },
     {
       key: "report",
@@ -129,6 +136,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
       hint: t("shortcuts.optionsHint"),
       href: { pathname: "/organizer/events/[id]/options", params: { id: event.id } },
       tone: "default",
+      desktopHidden: true,
     },
     {
       key: "check-in",
@@ -137,6 +145,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
       hint: t("shortcuts.checkInHint"),
       href: { pathname: "/organizer/events/[id]/check-in", params: { id: event.id } },
       tone: "default",
+      desktopHidden: true,
     },
     {
       key: "support",
@@ -145,6 +154,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
       hint: t("shortcuts.supportHint"),
       href: { pathname: "/organizer/support/new", query: { event: event.id } },
       tone: "default",
+      desktopHidden: true,
     },
   ];
 
@@ -152,7 +162,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
     <div className="flex flex-col gap-4">
       <Link
         href="/organizer/events"
-        className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+        className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
         aria-label={t("back")}
       >
         <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
@@ -170,7 +180,10 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
           {event.status === "published" ? (
             <Link
               href={{ pathname: "/events/[slug]", params: { slug: event.slug } }}
-              className={buttonVariants({ variant: "ghost", className: "bg-card" })}
+              className={buttonVariants({
+                variant: "ghost",
+                className: "bg-card lg:bg-card lg:font-bold",
+              })}
             >
               <GlobeIcon aria-hidden />
               {t("publicPage")}
@@ -180,7 +193,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
             href={editor}
             className={buttonVariants({
               variant: "secondary",
-              className: "bg-primary text-primary-foreground",
+              className: "bg-primary text-primary-foreground lg:h-11 lg:px-4",
             })}
           >
             <PencilIcon aria-hidden />
@@ -189,40 +202,73 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
         </div>
       </div>
       <section aria-label={t("subtitle")} className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <Stat label={t("stats.registered")} value={format.number(summary.confirmed)} />
         <Stat
+          workspace
+          label={t("stats.registered")}
+          value={format.number(summary.confirmed)}
+          delta={t("stats.thisWeek", { count: thisWeek })}
+          deltaClassName="hidden lg:block"
+        />
+        <Stat
+          workspace
           tone="lime"
           label={t("stats.dDay")}
           value={dDay}
           delta={format.dateTime(event.startsAt, "cardDate")}
         />
-        <Card className="gap-1 px-4 py-3.5">
-          <p className="text-xs font-semibold">{t("stats.cancelled")}</p>
-          <p className="font-display text-stat tabular-nums">{format.number(summary.cancelled)}</p>
-        </Card>
-        <Card className="gap-1 px-4 py-3.5">
-          <p className="text-xs font-semibold">{t("stats.places")}</p>
-          <p className="font-display text-stat tabular-nums">
-            {summary.remaining === null ? t("stats.unlimited") : format.number(summary.remaining)}
-          </p>
-          {event.capacity !== null ? (
-            <p className="text-xs font-semibold text-muted-foreground">
-              {t("stats.remaining", { capacity: format.number(event.capacity) })}
-            </p>
-          ) : null}
-        </Card>
+        <Stat
+          workspace
+          tone="default"
+          label={t("stats.cancelled")}
+          value={format.number(summary.cancelled)}
+          {...(share === null
+            ? {}
+            : {
+                delta: t("stats.cancelledShare", {
+                  share: format.number(share, { style: "percent", maximumFractionDigits: 1 }),
+                }),
+                deltaClassName: "hidden text-success lg:block",
+              })}
+        />
+        <Stat
+          workspace
+          tone="default"
+          label={t("stats.places")}
+          value={
+            summary.remaining === null ? t("stats.unlimited") : format.number(summary.remaining)
+          }
+          {...(event.capacity === null
+            ? {
+                delta: t("stats.noCapacity"),
+                deltaClassName: "hidden text-muted-foreground lg:block",
+              }
+            : {
+                delta: t("stats.remaining", { capacity: format.number(event.capacity) }),
+                deltaClassName: "text-muted-foreground",
+              })}
+        />
       </section>
       {duplicateScans > 0 && (
         <p className="rounded-md bg-warning px-4 py-3 text-small text-warning-foreground">
           {t("duplicateScans", { count: duplicateScans })}
         </p>
       )}
+      <OverviewDesktop
+        eventId={event.id}
+        timeZone={event.timeZone}
+        locale={locale}
+        now={now}
+        days={report?.byDay ?? []}
+        ages={report?.ages ?? null}
+        qrEnabled={event.qrEnabled}
+        recent={recent}
+      />
       <section aria-labelledby="shortcuts" className="flex flex-col gap-2.5">
         <h2 id="shortcuts" className="font-display text-h2">
           {t("shortcuts.title")}
         </h2>
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {shortcuts.map(({ key, icon: Icon, title, hint, href, tone, badge }) => {
+          {shortcuts.map(({ key, icon: Icon, title, hint, href, tone, badge, desktopHidden }) => {
             const body = (
               <>
                 <Icon aria-hidden className="size-5 shrink-0" />
@@ -242,7 +288,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
               tone === "sky" ? "bg-brand-sky" : tone === "peach" ? "bg-brand-peach" : "bg-card",
             );
             return (
-              <li key={key}>
+              <li key={key} className={cn(desktopHidden && "lg:hidden")}>
                 <Link
                   href={href}
                   className={cn(

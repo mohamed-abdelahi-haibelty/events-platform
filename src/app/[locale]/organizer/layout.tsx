@@ -34,7 +34,7 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
       <Suspense fallback={null}>
         <OrganizerNavigation variant="sidebar" />
       </Suspense>
-      <MainContent className="pb-25 lg:px-0 lg:pb-8">
+      <MainContent className="pb-25 lg:px-0 lg:pb-8 lg:[&_h1]:text-display">
         <Suspense
           fallback={
             <LoadingRegion>

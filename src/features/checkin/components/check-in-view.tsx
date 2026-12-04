@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { toShownQuestions } from "@/features/registrations/lib/questions";
+import { attendanceRate } from "@/features/reports/lib/attendance";
 import { registrantName } from "@/features/registrations/lib/registrants";
 import { CHECKIN, type Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
@@ -51,6 +52,7 @@ export async function CheckInView({
     override: override && !screen.scanAgent,
   };
   const canValidate = screen.isOpen && (!screen.scanAgent || !override);
+  const rate = attendanceRate(counts.present, counts.registered);
 
   return (
     <CheckInMessagesProvider>
@@ -59,17 +61,20 @@ export async function CheckInView({
           <>
             <Link
               href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
-              className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+              className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
               aria-label={t("back")}
             >
               <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
             </Link>
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-small font-semibold text-muted-foreground">
+              {/* On desktop the sidebar's event tile names the event. */}
+              <p className="text-small font-semibold text-muted-foreground lg:hidden">
                 <bdi>{event.title}</bdi>
               </p>
               <h1 className="font-display text-h1">{t("title")}</h1>
-              <p className="text-small text-muted-foreground">{t("subtitle")}</p>
+              <p className="text-small text-muted-foreground lg:text-sm lg:font-medium">
+                {t("subtitle")}
+              </p>
             </div>
           </>
         )}
@@ -122,23 +127,42 @@ export async function CheckInView({
 
         <section
           aria-label={t("title")}
-          className="grid grid-cols-2 gap-2.5 lg:grid-cols-3"
+          className={cn(
+            "grid grid-cols-2 gap-2.5 lg:gap-3",
+            !embedded && days.length > 1 ? "lg:grid-cols-4" : "lg:grid-cols-3",
+          )}
           data-testid="check-in-counts"
         >
           <Stat
             tone="lime"
+            workspace={!embedded}
+            desktopInk={!embedded}
             label={t("stats.present")}
             value={format.number(counts.present)}
             delta={t("stats.presentOf", { count: format.number(counts.registered) })}
           />
           {!embedded && (
-            <Card className="gap-1 px-4 py-3.5">
-              <p className="text-xs font-semibold">{t("stats.walkIns")}</p>
-              <p className="font-display text-stat tabular-nums">{format.number(counts.walkIns)}</p>
-              <p className="text-xs font-semibold text-muted-foreground">
-                {t("stats.walkInsHint")}
-              </p>
-            </Card>
+            <Stat
+              workspace
+              tone="lime"
+              className="hidden lg:flex"
+              label={t("stats.rate")}
+              value={
+                rate === null
+                  ? "—"
+                  : format.number(rate, { style: "percent", maximumFractionDigits: 0 })
+              }
+            />
+          )}
+          {!embedded && (
+            <Stat
+              workspace
+              tone="default"
+              label={t("stats.walkIns")}
+              value={format.number(counts.walkIns)}
+              delta={t("stats.walkInsHint")}
+              deltaClassName="text-muted-foreground lg:text-success"
+            />
           )}
           {days.length > 1 ? (
             <Card className="col-span-2 gap-1 px-4 py-3.5 lg:col-span-1">
@@ -152,10 +176,16 @@ export async function CheckInView({
         <div
           className={cn(
             "grid grid-cols-1 gap-4 lg:items-start",
-            !embedded && "lg:grid-cols-[minmax(0,1fr)_22rem]",
+            !embedded && "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-3",
           )}
         >
-          <section className="flex flex-col gap-2.5" aria-label={t("search.label")}>
+          <section
+            className={cn(
+              "flex flex-col gap-2.5",
+              !embedded && "lg:rounded-lg lg:bg-card lg:p-4.5 lg:pb-5",
+            )}
+            aria-label={t("search.label")}
+          >
             <CheckInSearch
               eventId={event.id}
               dayId={selectedDay.id}
@@ -175,7 +205,12 @@ export async function CheckInView({
                 <p role="status" className="sr-only">
                   {t("search.results", { count: candidates.length })}
                 </p>
-                <ul className="flex flex-col rounded-lg bg-card px-3.5 py-1">
+                <ul
+                  className={cn(
+                    "flex flex-col rounded-lg bg-card px-3.5 py-1",
+                    !embedded && "lg:px-0",
+                  )}
+                >
                   {candidates.map((candidate) => (
                     <li
                       key={candidate.id}
@@ -236,9 +271,12 @@ export async function CheckInView({
           {!embedded && screen.isOpen ? (
             <section
               aria-labelledby="walk-in-title"
-              className="flex flex-col gap-3 rounded-lg bg-brand-peach p-4"
+              className="flex flex-col gap-3 rounded-lg bg-brand-peach p-4 lg:p-5"
             >
-              <h2 id="walk-in-title" className="flex items-center gap-2.5 font-display text-h3">
+              <h2
+                id="walk-in-title"
+                className="flex items-center gap-2.5 font-display text-h3 lg:text-[18px]"
+              >
                 <PlusIcon aria-hidden className="size-5.5" />
                 {t("walkIn.title")}
               </h2>

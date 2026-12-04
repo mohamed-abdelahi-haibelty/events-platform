@@ -1395,7 +1395,15 @@
       "archived": "Archivé"
     },
     "more": "Voir plus",
-    "waiting": "« {title} » attend la vérification de l'équipe HEC (organisateur, date, lieu)."
+    "waiting": "« {title} » attend la vérification de l'équipe HEC (organisateur, date, lieu).",
+    "count": "{count, plural, one {# événement} other {# événements}}",
+    "open": "Ouvrir",
+    "columns": {
+      "event": "Événement",
+      "date": "Date",
+      "status": "Statut",
+      "follow": "Suivi"
+    }
   },
   "eventEditor": {
     "metaTitle": "Modifier l'événement",
@@ -2462,7 +2470,10 @@
       "ongoing": "En cours",
       "ended": "Terminé",
       "unlimited": "Illimitées",
-      "remaining": "restantes sur {capacity}"
+      "remaining": "restantes sur {capacity}",
+      "thisWeek": "+{count, number} cette semaine",
+      "cancelledShare": "{share} des inscrits",
+      "noCapacity": "Capacité désactivée"
     },
     "shortcuts": {
       "title": "Raccourcis",
@@ -2483,6 +2494,32 @@
       "sponsorsNew": "{count, plural, one {# nouvelle} other {# nouvelles}}",
       "support": "Besoin d’un coup de main ?",
       "supportHint": "L’agence peut aider pour cet événement"
+    },
+    "byDay": "Inscriptions par jour",
+    "byAge": "Inscrits par âge",
+    "noRegistrations": "Aucune inscription pour l’instant.",
+    "actions": {
+      "export": "Exporter la liste",
+      "exportHint": "Excel ou CSV",
+      "checkIn": "Valider une présence",
+      "checkInHint": "Par nom ou téléphone",
+      "scanAgents": "Agents de scan",
+      "scanAgentsHint": "Option QR requise",
+      "scanAgentsActiveHint": "Inviter ou retirer un agent",
+      "support": "Accompagnement",
+      "supportHint": "Communication, sponsoring…"
+    },
+    "recent": {
+      "title": "Dernières inscriptions",
+      "all": "Tout voir",
+      "participant": "Participant",
+      "phone": "Téléphone",
+      "registered": "Inscrit"
+    },
+    "qr": {
+      "title": "Activer la carte QR et le scan",
+      "body": "Scan au téléphone même hors connexion, présents et affluence par heure. Devis avant activation.",
+      "cta": "Demander un devis"
     }
   },
   "checkIn": {
@@ -2503,7 +2540,8 @@
       "total": "Toutes journées",
       "totalHint": "présences cumulées",
       "walkIns": "Sur place",
-      "walkInsHint": "inscriptions à l’entrée"
+      "walkInsHint": "inscriptions à l’entrée",
+      "rate": "Taux de présence"
     },
     "search": {
       "label": "Nom ou téléphone",
@@ -2614,7 +2652,8 @@
         "qr": "Carte avec code QR et scan à l’entrée",
         "custom": "Carte à vos couleurs, sans logo Events.mr",
         "report": "Rapport de participation"
-      }
+      },
+      "freeNote": "Publication, inscriptions, export et validation manuelle restent gratuits."
     },
     "qr": {
       "description": "Une carte avec code QR signé, des agents de scan et le rapport complet de présence.",
@@ -3044,7 +3083,13 @@
       "replyOn": "le {date}",
       "noReply": "L’agence vous contactera bientôt.",
       "next": "Demandes plus anciennes",
-      "first": "Retour aux plus récentes"
+      "first": "Retour aux plus récentes",
+      "all": "Tout voir",
+      "columns": {
+        "kind": "Besoin",
+        "event": "Événement",
+        "status": "Statut"
+      }
     },
     "form": {
       "title": "Demander de l’aide",

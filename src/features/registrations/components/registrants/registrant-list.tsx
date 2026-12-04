@@ -35,6 +35,8 @@ export type ListColumn = { key: string; label: string };
 export type ListRow = {
   id: string;
   name: string;
+  /** Avatar initials (desktop table); empty for an erased account. */
+  initials: string;
   status: "confirmed" | "cancelled";
   /** One text per column, in column order (the export's cell texts). */
   cells: string[];
@@ -44,6 +46,10 @@ export type ListRow = {
 };
 
 type Props = { columns: ListColumn[]; rows: ListRow[] };
+
+/** Desktop column headers: 12/700 sentence case (mockup), not the small caps of phones. */
+const DESKTOP_HEAD = "lg:h-auto lg:px-3 lg:py-2.5 lg:text-xs lg:tracking-normal lg:normal-case";
+const AVATAR_TONES = ["bg-brand-lime", "bg-brand-peach", "bg-brand-sky"] as const;
 
 /** Rows of a refreshed list that were not on screen before: they are highlighted. */
 function useFreshRows(rows: ListRow[]) {
@@ -147,21 +153,42 @@ export function RegistrantList({ columns, rows }: Props) {
             <TableHeader>
               <TableRow>
                 {shownColumns.map((column) => (
-                  <TableHead key={column.key}>{column.label}</TableHead>
+                  <TableHead key={column.key} className={DESKTOP_HEAD}>
+                    {column.label}
+                  </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row) => (
+              {rows.map((row, rowIndex) => (
                 <TableRow
                   key={row.id}
                   data-fresh={fresh.has(row.id) ? "" : undefined}
                   className="data-fresh:bg-brand-lime/30"
                 >
                   {shownColumns.map((column) => (
-                    <TableCell key={column.key} dir={column.key === "name" ? undefined : "auto"}>
+                    <TableCell
+                      key={column.key}
+                      dir={column.key === "name" ? undefined : "auto"}
+                      className="lg:p-3 lg:text-sm lg:font-normal"
+                    >
                       {column.key === "name" ? (
-                        nameButton(row)
+                        <span className="inline-flex items-center gap-2">
+                          {row.initials ? (
+                            <span
+                              aria-hidden
+                              className={cn(
+                                "hidden size-8 shrink-0 items-center justify-center rounded-full text-caption font-extrabold lg:flex",
+                                row.status === "cancelled"
+                                  ? "bg-muted"
+                                  : AVATAR_TONES[rowIndex % AVATAR_TONES.length],
+                              )}
+                            >
+                              {row.initials}
+                            </span>
+                          ) : null}
+                          {nameButton(row)}
+                        </span>
                       ) : column.key === "status" ? (
                         <StatusBadge status={row.status} label={row.cells[column.index] ?? ""} />
                       ) : (

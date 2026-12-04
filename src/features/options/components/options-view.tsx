@@ -1,4 +1,11 @@
-import { ArrowLeftIcon, CheckIcon, FileTextIcon, MinusIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  FileTextIcon,
+  MinusIcon,
+  PaletteIcon,
+  QrCodeIcon,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Timeline } from "@/components/admin/timeline";
@@ -68,42 +75,51 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:gap-3.5">
       <Link
         href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
-        className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+        className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
         aria-label={t("back")}
       >
         <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
       </Link>
       <div className="flex min-w-0 flex-col gap-1">
         <h1 className="font-display text-h1">{t("title")}</h1>
-        <p className="text-small text-muted-foreground">
+        <p className="text-small text-muted-foreground lg:text-sm lg:font-medium">
           <bdi>{event.title}</bdi>
         </p>
       </div>
 
-      <section aria-labelledby="plan" className="flex flex-col gap-2.5">
-        <div className="flex flex-col gap-0.5">
+      {/* Desktop (mockup): the plan tile, the two option tiles, then the comparison. */}
+      <section aria-labelledby="plan" className="flex flex-col gap-2.5 lg:contents">
+        <div className="flex flex-col gap-0.5 lg:sr-only">
           <h2 id="plan" className="font-display text-h2">
             {t("plan.title")}
           </h2>
           <p className="text-small text-muted-foreground">{t("plan.intro")}</p>
         </div>
-        <Card className="gap-1 bg-brand-lime px-4 py-3.5" data-testid="current-plan">
-          <p className="text-xs font-semibold">{t("plan.current")}</p>
-          <p className="font-display text-h3 font-extrabold">
-            {active.length === 0
-              ? t("plan.free")
-              : active.map(({ option }) => labels.names[option]).join(" + ")}
-          </p>
-          <p className="text-small">
-            {hasOption(event, "custom_card")
-              ? t("plan.customCardLine")
-              : t("plan.standardCardLine")}
+        <Card
+          className="gap-1 bg-brand-lime px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:bg-card lg:px-5 lg:py-4"
+          data-testid="current-plan"
+        >
+          <div className="flex flex-col gap-1 lg:gap-0.5">
+            <p className="text-xs font-semibold lg:text-muted-foreground">{t("plan.current")}</p>
+            <p className="font-display text-h3 font-extrabold lg:text-h2">
+              {active.length === 0
+                ? t("plan.free")
+                : active.map(({ option }) => labels.names[option]).join(" + ")}
+            </p>
+            <p className="text-small">
+              {hasOption(event, "custom_card")
+                ? t("plan.customCardLine")
+                : t("plan.standardCardLine")}
+            </p>
+          </div>
+          <p className="hidden text-small font-medium text-muted-foreground lg:block">
+            {t("plan.freeNote")}
           </p>
         </Card>
-        <div className="overflow-hidden rounded-lg bg-card">
+        <div className="overflow-hidden rounded-lg bg-card lg:order-last">
           <table className="w-full text-start text-small">
             <caption className="sr-only">{t("plan.caption")}</caption>
             <thead>
@@ -143,18 +159,18 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
       {hasOption(event, "qr_scan") && (
         <Link
           href={{ pathname: "/organizer/events/[id]/scan-agents", params: { id: event.id } }}
-          className={buttonVariants({ variant: "secondary" })}
+          className={cn(buttonVariants({ variant: "secondary" }), "lg:hidden")}
         >
           {scan("agents")}
         </Link>
       )}
 
       <section aria-labelledby="paid-options" className="flex flex-col gap-2.5">
-        <h2 id="paid-options" className="font-display text-h2">
+        <h2 id="paid-options" className="font-display text-h2 lg:sr-only">
           {t("paidTitle")}
         </h2>
         <FormMessagesProvider>
-          <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-4">
             {view.options.map((entry) => (
               <li key={entry.option}>
                 <OptionCard
@@ -346,15 +362,36 @@ async function OptionCard({
   }
 
   return (
-    <Card className="h-full gap-3 p-4" data-testid={`option-${option}`}>
-      <header className="flex flex-col gap-1.5">
+    <Card
+      className={cn(
+        "h-full gap-3 p-4 lg:p-5.5 lg:[&_[data-testid=quote]]:bg-card",
+        option === "qr_scan" ? "lg:bg-brand-sky" : "lg:bg-brand-peach",
+      )}
+      data-testid={`option-${option}`}
+    >
+      <header className="flex flex-col gap-1.5 lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-x-3 lg:gap-y-3">
+        <span
+          aria-hidden
+          className="hidden size-12 items-center justify-center rounded-md bg-card lg:order-1 lg:flex"
+        >
+          {option === "qr_scan" ? (
+            <QrCodeIcon className="size-6" />
+          ) : (
+            <PaletteIcon className="size-6" />
+          )}
+        </span>
         <StatusBadge
+          className="lg:order-2 lg:justify-self-end"
           status={request && open ? OPTION_BADGE[request.status] : "draft"}
           label={request && open ? labels.statuses[request.status] : t("notRequested")}
         />
-        <h3 className="font-display text-h3 font-extrabold">{labels.names[option]}</h3>
-        <p className="text-small">{copy.description}</p>
-        <ul className="flex flex-col gap-1 text-small">
+        <h3 className="font-display text-h3 font-extrabold lg:order-3 lg:col-span-2 lg:text-tile">
+          {labels.names[option]}
+        </h3>
+        <p className="text-small lg:order-4 lg:col-span-2 lg:text-sm lg:font-medium">
+          {copy.description}
+        </p>
+        <ul className="flex flex-col gap-1 text-small lg:order-5 lg:col-span-2 lg:gap-2 lg:text-sm">
           {copy.features.map((feature) => (
             <li key={feature} className="flex items-start gap-2">
               <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
