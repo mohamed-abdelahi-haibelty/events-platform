@@ -287,7 +287,9 @@ test.describe("participant card after a scan", () => {
   test("the account and card pick up the stamp and the enlarged QR still scans", async ({
     page,
     context,
+    browser,
     browserName,
+    baseURL,
   }, info) => {
     const offlineSupported = browserName === "chromium";
     const locale = offlineSupported ? "fr" : "ar";
@@ -333,98 +335,112 @@ test.describe("participant card after a scan", () => {
     const token = await card.getByTestId("card-qr").getAttribute("data-token");
     if (!token) throw new Error("The test card has no QR token");
 
-    await fakeCamera(page);
-    await page.goto(`/${locale}/scan/${event.id}`);
-    await expect(page.getByTestId("scan-ready")).toBeVisible();
-    await page.getByRole("button", { name: messages.scanner.cameraStart }).click();
-    await expect(page.getByText(messages.scanner.aim, { exact: true })).toBeVisible();
-    await showCode(page, token);
-    await expect(page.getByRole("heading", { name: messages.scanner.valid })).toBeVisible();
-    await expect.poll(() => scannerStoreCount(page, "queue")).toBe(0);
-    await showCode(page, null);
-
-    // The participant now looks at their own phone.
-    await participant.bringToFront();
-    await participant.goto(accountPath);
-    const accountStamp = participant.getByTestId("my-events").getByTestId("check-in-stamp");
-    await expect(accountStamp).toBeVisible();
-    await expect(accountStamp).toContainText(label);
-    const instant = await accountStamp.locator("time").getAttribute("datetime");
-    expect(instant).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
-    await expect(accountStamp.locator("time")).toHaveText(/\d.+ · \d{2}:\d{2}/);
-    await fitsPhone(participant);
-    await participant.screenshot({
-      path: info.outputPath(`${locale}-account.png`),
-      animations: "disabled",
-      fullPage: true,
+    // The door agent's phone: its own browser context, signed in to the same account.
+    // Sharing one context with the participant's card tab left WebKit's camera feed on its
+    // first frame (CI), so the scan never happened. Two devices, as at a real door.
+    const scannerContext = await browser.newContext({
+      ...devices[browserName === "webkit" ? "iPhone 14" : "Pixel 7"],
+      baseURL: baseURL ?? "http://localhost:3000",
+      viewport: { width: 360, height: 800 },
+      serviceWorkers: "allow",
+      storageState: await context.storageState(),
     });
-    if (offlineSupported) {
-      await expect
-        .poll(() =>
-          participant.evaluate(
-            async ({ cacheName, path }) => {
-              const response = await (await caches.open(cacheName)).match(path);
-              return (await response?.text())?.includes('data-state="checked_in"') ?? false;
-            },
-            { cacheName: CACHE_NAMES.user, path: cardPath },
-          ),
-        )
-        .toBe(true);
-    }
+    const scanner = await scannerContext.newPage();
+    try {
+      await fakeCamera(scanner);
+      await scanner.goto(`/${locale}/scan/${event.id}`);
+      await expect(scanner.getByTestId("scan-ready")).toBeVisible();
+      await scanner.getByRole("button", { name: messages.scanner.cameraStart }).click();
+      await expect(scanner.getByText(messages.scanner.aim, { exact: true })).toBeVisible();
+      await showCode(scanner, token);
+      await expect(scanner.getByRole("heading", { name: messages.scanner.valid })).toBeVisible();
+      await expect.poll(() => scannerStoreCount(scanner, "queue")).toBe(0);
+      await showCode(scanner, null);
 
-    await participant.goto(cardPath);
-    await expect(card).toHaveAttribute("data-state", "checked_in");
-    await expect(ticket).toBeVisible();
-    await expect(ticket).toContainText(label);
-    await expect(ticket.locator("time")).toHaveAttribute("datetime", instant ?? "");
-    await expect(card.getByTestId("card-qr")).toHaveCSS("opacity", "0.18");
-    const animatedStamp = card.locator("[data-test-stamp-animation]");
-    if (offlineSupported) {
-      await expect(animatedStamp).toHaveCount(1);
-      await expect
-        .poll(() => animatedStamp.evaluate((node) => node.getAnimations().length))
-        .toBe(0);
-    }
-    await fitsPhone(participant);
-    await participant.screenshot({
-      path: info.outputPath(`${locale}-card.png`),
-      animations: "disabled",
-      fullPage: true,
-    });
-
-    await participant.getByRole("button", { name: messages.cardPage.enlarge }).click();
-    const fullscreen = participant.getByTestId("qr-fullscreen");
-    await expect(fullscreen.getByTestId("check-in-stamp")).toContainText(label);
-    const rescanned = await decodeQrScreenshot(participant, fullscreen.getByTestId("qr-plate"));
-    expect(rescanned).toBe(token);
-    await fitsPhone(participant);
-    await participant.screenshot({
-      path: info.outputPath(`${locale}-enlarged.png`),
-      animations: "disabled",
-    });
-    await expect(page.getByText(messages.scanner.aim, { exact: true })).toBeVisible();
-    await showCode(page, rescanned);
-    await expect(page.getByRole("heading", { name: messages.scanner.alreadyUsed })).toBeVisible();
-
-    if (offlineSupported) {
-      await participant.bringToFront();
-      await context.setOffline(true);
       await participant.goto(accountPath);
-      const offlineList = participant.getByTestId("my-cards");
-      await expect(offlineList.getByTestId("check-in-stamp")).toBeVisible();
-      await expect(offlineList.getByTestId("check-in-stamp")).toContainText(label);
+      const accountStamp = participant.getByTestId("my-events").getByTestId("check-in-stamp");
+      await expect(accountStamp).toBeVisible();
+      await expect(accountStamp).toContainText(label);
+      const instant = await accountStamp.locator("time").getAttribute("datetime");
+      expect(instant).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
+      await expect(accountStamp.locator("time")).toHaveText(/\d.+ · \d{2}:\d{2}/);
+      await fitsPhone(participant);
       await participant.screenshot({
-        path: info.outputPath("fr-offline-account.png"),
+        path: info.outputPath(`${locale}-account.png`),
+        animations: "disabled",
         fullPage: true,
       });
-      await offlineList.getByRole("link").click();
-      await expect(participant).toHaveURL(cardPath);
+      if (offlineSupported) {
+        await expect
+          .poll(() =>
+            participant.evaluate(
+              async ({ cacheName, path }) => {
+                const response = await (await caches.open(cacheName)).match(path);
+                return (await response?.text())?.includes('data-state="checked_in"') ?? false;
+              },
+              { cacheName: CACHE_NAMES.user, path: cardPath },
+            ),
+          )
+          .toBe(true);
+      }
+
+      await participant.goto(cardPath);
+      await expect(card).toHaveAttribute("data-state", "checked_in");
+      await expect(ticket).toBeVisible();
       await expect(ticket).toContainText(label);
       await expect(ticket.locator("time")).toHaveAttribute("datetime", instant ?? "");
+      await expect(card.getByTestId("card-qr")).toHaveCSS("opacity", "0.18");
+      const animatedStamp = card.locator("[data-test-stamp-animation]");
+      if (offlineSupported) {
+        await expect(animatedStamp).toHaveCount(1);
+        await expect
+          .poll(() => animatedStamp.evaluate((node) => node.getAnimations().length))
+          .toBe(0);
+      }
+      await fitsPhone(participant);
+      await participant.screenshot({
+        path: info.outputPath(`${locale}-card.png`),
+        animations: "disabled",
+        fullPage: true,
+      });
+
       await participant.getByRole("button", { name: messages.cardPage.enlarge }).click();
+      const fullscreen = participant.getByTestId("qr-fullscreen");
       await expect(fullscreen.getByTestId("check-in-stamp")).toContainText(label);
+      const rescanned = await decodeQrScreenshot(participant, fullscreen.getByTestId("qr-plate"));
+      expect(rescanned).toBe(token);
+      await fitsPhone(participant);
+      await participant.screenshot({
+        path: info.outputPath(`${locale}-enlarged.png`),
+        animations: "disabled",
+      });
+      await expect(scanner.getByText(messages.scanner.aim, { exact: true })).toBeVisible();
+      await showCode(scanner, rescanned);
+      await expect(
+        scanner.getByRole("heading", { name: messages.scanner.alreadyUsed }),
+      ).toBeVisible();
+
+      if (offlineSupported) {
+        await context.setOffline(true);
+        await participant.goto(accountPath);
+        const offlineList = participant.getByTestId("my-cards");
+        await expect(offlineList.getByTestId("check-in-stamp")).toBeVisible();
+        await expect(offlineList.getByTestId("check-in-stamp")).toContainText(label);
+        await participant.screenshot({
+          path: info.outputPath("fr-offline-account.png"),
+          fullPage: true,
+        });
+        await offlineList.getByRole("link").click();
+        await expect(participant).toHaveURL(cardPath);
+        await expect(ticket).toContainText(label);
+        await expect(ticket.locator("time")).toHaveAttribute("datetime", instant ?? "");
+        await participant.getByRole("button", { name: messages.cardPage.enlarge }).click();
+        await expect(fullscreen.getByTestId("check-in-stamp")).toContainText(label);
+      }
+      await expect(animatedStamp).toHaveCount(0);
+    } finally {
+      await scannerContext.close();
     }
-    await expect(animatedStamp).toHaveCount(0);
   });
 });
 
