@@ -13,7 +13,7 @@ export default function AboutLoading() {
         >
           <Skeleton tone="ink" className="h-19 w-17 lg:h-47.5 lg:w-42.5" />
           <div className="flex w-full flex-col gap-3 lg:max-w-2xl">
-            <Skeleton tone="ink" className="h-[2lh] w-3/4 text-h1 lg:text-5xl" />
+            <Skeleton tone="ink" className="h-[2lh] w-3/4 text-h1 lg:text-hero" />
             <Skeleton tone="ink" className="h-[2lh] w-full text-sm lg:h-[1lh] lg:text-lg" />
           </div>
         </Card>

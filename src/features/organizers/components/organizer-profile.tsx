@@ -7,6 +7,7 @@ import { CloudImage } from "@/components/media/cloud-image";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { listOrganizerEvents } from "@/features/events/queries";
+import { initialsOf } from "@/features/profile/lib/initials";
 import { listCities } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import type { Locale } from "@/lib/config";
@@ -48,62 +49,83 @@ export async function OrganizerProfile({
     return city ? localizedName(city, locale) : undefined;
   };
   const website = httpsUrl(organizer.websiteUrl);
-  const secondary = cn(buttonVariants({ variant: "secondary" }), "flex-1 bg-muted");
+  const secondary = cn(
+    buttonVariants({ variant: "secondary" }),
+    "flex-1 bg-muted lg:h-11 lg:flex-none lg:px-4",
+  );
 
   return (
     <div className="flex flex-col gap-2.5 lg:gap-4">
-      <Card tone="primary" span="full" className="flex-row items-center gap-4 p-4 lg:p-6">
-        {organizer.logoPublicId ? (
-          <CloudImage
-            family="logo"
-            publicId={organizer.logoPublicId}
-            alt=""
-            sizes="72px"
-            priority
-            className="size-18 shrink-0 rounded-md"
-          />
-        ) : (
-          <span
-            aria-hidden
-            className="flex size-18 shrink-0 items-center justify-center rounded-md bg-brand-lime font-display text-2xl font-extrabold text-foreground"
-          >
-            {organizer.name.slice(0, 2).toUpperCase()}
-          </span>
-        )}
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-display text-h1 font-extrabold break-words">{organizer.name}</h1>
-          <p className="text-small font-semibold text-on-primary-muted">{t("verified")}</p>
-        </div>
-      </Card>
-
-      {organizer.description || website || organizer.contactEmail || organizer.contactPhone ? (
-        <Card span="full" className="gap-3">
-          {organizer.description ? (
-            <p className="whitespace-pre-line" dir="auto">
-              {organizer.description}
+      {/* Phones: an ink name tile, then a white tile with the description and contacts.
+          Desktops: one ink tile (avatar | name, line and description | buttons): the
+          two tiles become `contents` of this grid, so nothing is rendered twice. */}
+      <div className="contents lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 lg:gap-y-2 lg:rounded-xl lg:bg-primary lg:p-8 lg:text-primary-foreground">
+        <Card tone="primary" span="full" className="flex-row items-center gap-4 p-4 lg:contents">
+          {organizer.logoPublicId ? (
+            <CloudImage
+              family="logo"
+              publicId={organizer.logoPublicId}
+              alt=""
+              sizes="(min-width: 1024px) 112px, 72px"
+              priority
+              className="size-18 shrink-0 rounded-md lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:size-28 lg:rounded-3xl"
+            />
+          ) : (
+            <span
+              aria-hidden
+              className="flex size-18 shrink-0 items-center justify-center rounded-md bg-brand-lime font-display text-2xl font-extrabold text-foreground lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:size-28 lg:rounded-3xl lg:text-[40px]"
+            >
+              {initialsOf({ firstName: null, lastName: null, name: organizer.name })}
+            </span>
+          )}
+          <div className="flex min-w-0 flex-col gap-1 lg:col-start-2 lg:row-start-1 lg:self-end">
+            <h1 className="font-display text-h1 font-extrabold break-words lg:text-title">
+              {organizer.name}
+            </h1>
+            <p className="text-small font-semibold text-on-primary-muted lg:text-body lg:font-bold">
+              {t("verified")}
             </p>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            {website ? (
-              <OrganizerWebsiteLink href={website} className={secondary}>
-                <ExternalLinkIcon aria-hidden className="rtl:-scale-x-100" />
-                {t("website")}
-              </OrganizerWebsiteLink>
-            ) : null}
-            {organizer.contactEmail ? (
-              <a href={`mailto:${organizer.contactEmail}`} className={secondary}>
-                <MailIcon aria-hidden />
-                {t("contact")}
-              </a>
-            ) : organizer.contactPhone ? (
-              <a href={`tel:${organizer.contactPhone}`} className={secondary}>
-                <PhoneIcon aria-hidden />
-                {t("call")}
-              </a>
-            ) : null}
           </div>
         </Card>
-      ) : null}
+
+        {organizer.description || website || organizer.contactEmail || organizer.contactPhone ? (
+          <Card span="full" className="gap-3 lg:contents">
+            {organizer.description ? (
+              <p
+                className="whitespace-pre-line lg:col-start-2 lg:row-start-2 lg:self-start lg:text-on-primary-muted"
+                dir="auto"
+              >
+                {organizer.description}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-2 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:flex-nowrap lg:gap-2.5">
+              {website ? (
+                <OrganizerWebsiteLink href={website} className={cn(secondary, "lg:bg-card")}>
+                  <ExternalLinkIcon aria-hidden className="rtl:-scale-x-100" />
+                  {t("website")}
+                </OrganizerWebsiteLink>
+              ) : null}
+              {organizer.contactEmail ? (
+                <a
+                  href={`mailto:${organizer.contactEmail}`}
+                  className={cn(secondary, "lg:bg-brand-lime")}
+                >
+                  <MailIcon aria-hidden />
+                  {t("contact")}
+                </a>
+              ) : organizer.contactPhone ? (
+                <a
+                  href={`tel:${organizer.contactPhone}`}
+                  className={cn(secondary, "lg:bg-brand-lime")}
+                >
+                  <PhoneIcon aria-hidden />
+                  {t("call")}
+                </a>
+              ) : null}
+            </div>
+          </Card>
+        ) : null}
+      </div>
 
       <section aria-labelledby="organizer-upcoming" className="flex flex-col gap-2.5">
         <h2 id="organizer-upcoming" className="font-display text-h2 font-extrabold">
@@ -145,6 +167,8 @@ export async function OrganizerProfile({
                       )
                     }
                     {...(city ? { city } : {})}
+                    // Compact on desktop, except a cancelled event: its tag must stay visible.
+                    {...(event.status === "cancelled" ? {} : { desktopLayout: "bottom" as const })}
                   />
                 </li>
               );

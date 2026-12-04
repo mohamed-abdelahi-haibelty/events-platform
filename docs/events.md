@@ -194,6 +194,13 @@ organizers only. `listOrganizerEvents(id, past, locale)` (`organizer:<id>` and
 `events:list`) lists up to 12 upcoming (soonest first; cancelled ones are tagged) and 12
 past events (latest first). The page shows the profile, website and contact buttons.
 
+From `lg` the profile is one ink tile, as in the desktop design: a 112 px avatar, the
+name in `text-title` with the "verified" line and the description, and the website
+(white) and contact (lime) buttons on the end side. Phones keep the ink name tile and a
+white tile below it. The two tiles become `display: contents` of a desktop-only grid,
+so nothing is rendered twice. Upcoming events use the compact desktop card. The
+avatar's initials come from `initialsOf`.
+
 ## Organizer applications (Built)
 
 A signed-in participant becomes an organizer by applying; an administrator decides.
@@ -374,7 +381,10 @@ Administrators add events that have no registered organizer (see
   completed profile required): event summary, then by state — the claim form (organization,
   message, optional private evidence through `DocumentUploader`), "claim pending", "apply
   first" (link to `/become-organizer?claim=<slug>`, whose form then returns here), a
-  suspended account, or "can no longer be claimed".
+  suspended account, or "can no longer be claimed". From `lg` the event (large cover) and
+  the verification note form the start column, with the title and the state's tile
+  beside them. A desktop-only grid ends in a flexible row that takes the start column's
+  extra height. Phones keep one column.
 - **Rules** (`src/features/claims/lib/rules.ts`): `claimRefusal` (published, organizer-less
   event; organizer approved or pending; one pending claim) and `approvalRefusal` (pending
   claim, event still unclaimed, organizer approved).

@@ -20,7 +20,7 @@ export default async function TermsPage() {
 
   return (
     <>
-      <PageHeader title={t("title")} />
+      <PageHeader title={t("title")} titleClassName="lg:text-[40px]" />
       <Card>
         <p className="text-body">{t("body")}</p>
       </Card>

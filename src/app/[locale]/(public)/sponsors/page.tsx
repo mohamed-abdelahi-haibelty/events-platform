@@ -29,7 +29,7 @@ export default async function SponsorsPage() {
   return (
     <div className="flex flex-col gap-2.5 lg:gap-4">
       <Card tone="primary" className="gap-3 p-5 lg:rounded-xl lg:p-10">
-        <h1 className="max-w-2xl font-display text-h1 lg:text-5xl">{t("title")}</h1>
+        <h1 className="max-w-2xl font-display text-h1 lg:text-hero">{t("title")}</h1>
         <p className="max-w-2xl text-sm text-on-primary-muted lg:text-lg">{t("intro")}</p>
         <Link
           href={calendar}

@@ -134,51 +134,58 @@ export default async function ClaimEventPage({ searchParams }: PageProps<"/[loca
     );
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
+    // Phones: one column. Desktops: the event and the note on the start side, the title
+    // and the form beside them. The start column spans a last flexible row, which takes
+    // its extra height, so the title and the form stay together.
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 lg:grid lg:max-w-none lg:grid-cols-[500px_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-4">
       <Link
         href={eventHref}
-        className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+        className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:col-span-2 lg:row-start-1")}
         aria-label={t("back")}
       >
         <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
       </Link>
-      <div className="flex flex-col gap-0.5">
-        <h1 className="font-display text-h1">{t("title")}</h1>
+      <div className="flex flex-col gap-0.5 lg:col-start-2 lg:row-start-2">
+        <h1 className="font-display text-h1 lg:text-[34px]">{t("title")}</h1>
         <p className="text-small text-muted-foreground">{t("subtitle")}</p>
       </div>
-      <Card className="flex-row items-center gap-3 p-3">
-        {event.coverPublicId ? (
-          <CloudImage
-            family="cover"
-            publicId={event.coverPublicId}
-            alt=""
-            sizes="96px"
-            className="aspect-video w-24 shrink-0 rounded-sm object-cover"
-          />
+      <div className="contents lg:col-start-1 lg:row-span-3 lg:row-start-2 lg:flex lg:flex-col lg:gap-3">
+        <Card className="flex-row items-center gap-3 p-3 lg:flex-col lg:items-stretch lg:rounded-xl lg:p-2.5 lg:pb-4">
+          {event.coverPublicId ? (
+            <CloudImage
+              family="cover"
+              publicId={event.coverPublicId}
+              alt=""
+              sizes="(min-width: 1024px) 480px, 96px"
+              className="aspect-video w-24 shrink-0 rounded-sm object-cover lg:aspect-auto lg:h-50 lg:w-full lg:rounded-lg"
+            />
+          ) : null}
+          <div className="flex min-w-0 flex-col gap-0.5 lg:px-1.5">
+            <Link
+              href={eventHref}
+              className="font-bold underline-offset-4 hover:underline lg:font-display lg:text-lg lg:font-extrabold"
+              dir="auto"
+            >
+              {event.title}
+            </Link>
+            <p className="text-small text-muted-foreground">
+              {[date, event.isOnline ? null : city && localizedName(city, locale)]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+        </Card>
+        <p className="flex gap-3 rounded-md bg-brand-sky p-4 text-small font-medium lg:rounded-xl lg:px-5 lg:text-sm">
+          <ShieldCheckIcon aria-hidden className="size-5 shrink-0" />
+          {t("verify")}
+        </p>
+      </div>
+      <div className="contents lg:col-start-2 lg:row-start-3 lg:flex lg:flex-col lg:gap-3">
+        {body}
+        {organizer?.status === "pending" ? (
+          <AutomaticPushOffer source="organizer_application" milestoneId={organizer.id} />
         ) : null}
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <Link
-            href={eventHref}
-            className="font-bold underline-offset-4 hover:underline"
-            dir="auto"
-          >
-            {event.title}
-          </Link>
-          <p className="text-small text-muted-foreground">
-            {[date, event.isOnline ? null : city && localizedName(city, locale)]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
-      </Card>
-      <p className="flex gap-3 rounded-md bg-brand-sky p-4 text-small font-medium">
-        <ShieldCheckIcon aria-hidden className="size-5 shrink-0" />
-        {t("verify")}
-      </p>
-      {body}
-      {organizer?.status === "pending" ? (
-        <AutomaticPushOffer source="organizer_application" milestoneId={organizer.id} />
-      ) : null}
+      </div>
     </div>
   );
 }

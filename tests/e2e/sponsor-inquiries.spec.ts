@@ -128,3 +128,26 @@ test("the For sponsors page explains the flow and opens the filtered calendar", 
   await page.getByRole("link", { name: "Voir les événements qui cherchent des sponsors" }).click();
   await expect(page).toHaveURL(/\/fr\/evenements\?sponsors=1/);
 });
+
+test("on a desktop screen the sponsor form sits beside the event and its privacy note", async ({
+  page,
+}, testInfo) => {
+  const event = await seedSponsorEvent("Salon en deux colonnes", {
+    name: "Mariem",
+    email: `colonnes-${testInfo.project.name}-${Date.now()}@org.example`,
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/fr/evenements/${event.slug}/sponsoriser`);
+  const heading = page.getByRole("heading", { level: 1, name: "Devenir sponsor" });
+  const eventTitle = page.getByText(/^Salon en deux colonnes/);
+  await expect(heading).toBeVisible();
+  const [headingBox, eventBox] = await Promise.all([
+    heading.boundingBox(),
+    eventTitle.boundingBox(),
+  ]);
+  expect(headingBox && eventBox && headingBox.x > eventBox.x + eventBox.width).toBe(true);
+  // The privacy note shows once, under the event.
+  await expect(
+    page.getByText(/Aucune donnée de participant/).filter({ visible: true }),
+  ).toHaveCount(1);
+});
