@@ -3,6 +3,8 @@
  * runs them locally (see scripts/verify.ts): zero database statements on repeat visits
  * to a warm public route, then the Lighthouse budgets (which include the compressed
  * initial-script budgets of scripts/verify-public-bundles.ts). Stops at the first failure.
+ * With LIGHTHOUSE_SHARD=index/total, Lighthouse measures that share of the pages and the
+ * warm-cache check runs in the first shard only.
  *
  *   pnpm exec tsx scripts/ci/runtime.ts
  */
@@ -11,9 +13,13 @@ import { spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 
 import { LOCAL_BASE_URL, startLocalServer } from "../gate/server";
+import { parseShard } from "../gate/shard";
 
+const shard = parseShard(process.env.LIGHTHOUSE_SHARD);
 const steps = [
-  { name: "warm-cache", command: "pnpm exec tsx scripts/verify-warm-cache.ts" },
+  ...(!shard || shard.index === 1
+    ? [{ name: "warm-cache", command: "pnpm exec tsx scripts/verify-warm-cache.ts" }]
+    : []),
   { name: "lighthouse", command: "pnpm test:lighthouse" },
 ];
 

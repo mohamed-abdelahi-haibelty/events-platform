@@ -3,10 +3,15 @@ import { readFile, readdir, rm } from "node:fs/promises";
 import { z } from "zod";
 import { readLighthouseServerResponse } from "../src/lib/seo/lighthouse-metrics";
 
+import { parseShard, takeShard } from "./gate/shard";
 import { checkInitialScripts, getPublicTargets, performanceBaseUrl } from "./performance-targets";
 
 async function main() {
-  const targets = await getPublicTargets(performanceBaseUrl());
+  // CI measures the pages in parallel jobs (LIGHTHOUSE_SHARD=index/total); locally, all.
+  const targets = takeShard(
+    await getPublicTargets(performanceBaseUrl()),
+    parseShard(process.env.LIGHTHOUSE_SHARD),
+  );
   await checkInitialScripts(targets);
   const urls = targets.map(({ url }) => url.toString());
   function run(args: string[]) {
