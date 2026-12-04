@@ -21,8 +21,8 @@
 
 Open the production deployment list in Vercel and select the previous healthy deployment.
 Use Vercel’s instant rollback after the owner authorizes the incident action. The
-production smoke command uses the preflight rollback target automatically when its
-post-merge checks fail. Confirm the serving SHA, readiness, and smoke assertions.
+production smoke command rolls back to the deployment recorded before the merge went
+live when its post-merge checks fail, and confirms production serves another commit. Confirm the serving SHA, readiness, and smoke assertions.
 Committed migrations stay applied. Use a compatible application revision or fix forward
 through the normal merge flow. [Deployment operations](deployment.md)
 

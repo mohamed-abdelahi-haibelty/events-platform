@@ -1398,3 +1398,13 @@ reuse the dashboard's queue counts (six small aggregate queries per admin page),
 live like the dashboard's queues. To stay inside the organizer route's JavaScript
 budget, the client part carries no icon or image code: the server renders the icons and
 builds the small cover's delivery URL, and the tile uses a plain lazy `<img>`.
+
+## 2026-12-03: The production smoke names its rollback target
+
+After a failed smoke test the script ran `vercel rollback` without a target. That form
+only prints the rollback status and exits successfully, so the script reported a
+rollback that never happened. It now records the serving deployment before the merge
+goes live, rolls back to it by id, and trusts only `/api/health`: the rollback counts
+once production serves another commit. The deployment smoke test of the installed app
+also gets a budget covering its 30-second wait for the worker, which on a cold
+deployment had used up the whole default test time.

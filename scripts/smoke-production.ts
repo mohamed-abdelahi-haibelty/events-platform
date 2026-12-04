@@ -1,7 +1,8 @@
 /**
  * After a merge to main: wait until Vercel serves that commit in production, then run
  * the deployment smoke tests against it. A failed smoke test rolls production back to
- * the previous deployment through the Vercel CLI login of this machine.
+ * the deployment that served before (recorded before waiting) through the Vercel CLI
+ * login of this machine, and checks that production really serves another commit.
  *
  *   pnpm smoke:production            checks the current origin/main commit
  *   pnpm smoke:production <sha>      checks a specific commit
@@ -11,6 +12,8 @@ import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
 import { z } from "zod";
+
+import { chooseRollbackTarget, parseDeployments } from "./smoke/rollback-target";
 
 /**
  * While the pre-launch gate is closed, the smoke tests need its key to see the real site.
@@ -55,8 +58,58 @@ async function servedCommit() {
   }
 }
 
+const VERCEL = ["dlx", "vercel@59.16.0"];
+
+/** A Vercel CLI command's standard output, or `null` when it fails. */
+function vercel(args: string[]) {
+  const result = spawnSync("pnpm", [...VERCEL, ...args], { encoding: "utf8" });
+  return result.status === 0 ? result.stdout : null;
+}
+
+/** The deployment the production alias points to now, with the commit it serves. */
+async function servingDeployment() {
+  const output = vercel(["inspect", new URL(productionUrl).hostname, "--json"]);
+  if (!output) return null;
+  const parsed = z.object({ id: z.string() }).safeParse(JSON.parse(output));
+  return parsed.success
+    ? { id: parsed.data.id, commit: (await servedCommit()) ?? undefined }
+    : null;
+}
+
+/** Sends production back to a named earlier deployment and confirms it took effect. */
+async function rollBack(commit: string, serving: Awaited<ReturnType<typeof servingDeployment>>) {
+  const listed = vercel(["ls", "events-platform", "--environment", "production", "--json"]);
+  const target = chooseRollbackTarget({
+    commit,
+    serving,
+    deployments: listed ? parseDeployments(listed) : [],
+  });
+  if (!target) {
+    console.error(
+      "No earlier production deployment found: roll back from the Vercel dashboard " +
+        "(Deployments → Instant Rollback).",
+    );
+    return false;
+  }
+  console.error(`Rolling back to ${target}.`);
+  const rollback = spawnSync("pnpm", [...VERCEL, "rollback", target, "--yes", "--timeout", "3m"], {
+    stdio: "inherit",
+  });
+  if (rollback.status !== 0) return false;
+  // The CLI's success is not proof: production must stop serving the failed commit.
+  const deadline = Date.now() + 2 * 60_000;
+  while (Date.now() < deadline) {
+    const served = await servedCommit();
+    if (served && served !== commit) return true;
+    await new Promise((resolve) => setTimeout(resolve, 10_000));
+  }
+  return false;
+}
+
 async function main() {
   const commit = targetCommit();
+  // Read before the new deployment goes live: the rollback target if the smoke fails.
+  const serving = await servingDeployment();
   console.log(`Waiting for production to serve ${commit.slice(0, 7)} at ${productionUrl}`);
   const deadline = Date.now() + waitMinutes * 60_000;
   while ((await servedCommit()) !== commit) {
@@ -89,15 +142,11 @@ async function main() {
     return;
   }
   console.error("Production smoke tests failed. Rolling back to the previous deployment.");
-  const rollback = spawnSync(
-    "pnpm",
-    ["dlx", "vercel@59.16.0", "rollback", "--yes", "--timeout", "3m"],
-    { stdio: "inherit" },
-  );
+  const rolledBack = await rollBack(commit, serving);
   console.error(
-    rollback.status === 0
-      ? "Rolled back. Fix forward through a new pull request."
-      : "Rollback failed: roll back from the Vercel dashboard (Deployments → Instant Rollback).",
+    rolledBack
+      ? "Rolled back: production serves the previous commit. Fix forward through a new pull request."
+      : "Rollback not confirmed: roll back from the Vercel dashboard (Deployments → Instant Rollback).",
   );
   process.exit(1);
 }
