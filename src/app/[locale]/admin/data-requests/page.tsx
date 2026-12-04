@@ -125,8 +125,9 @@ export default async function AdminDataRequestsPage({
           />
         </FormMessagesProvider>
       </Card>
-      <Card className="gap-3 p-3 lg:p-4">
+      <Card className="gap-3 p-3 lg:bg-transparent lg:p-0">
         <LinkPills
+          onPage
           label={t("byKind")}
           links={[
             { label: t("all"), href: href({ kind: undefined }), current: !params.kind },

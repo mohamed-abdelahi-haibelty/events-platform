@@ -3124,7 +3124,7 @@
     }
   },
   "adminAccounts": {
-    "title": "Comptes",
+    "title": "Comptes et rôles",
     "detail": "Détail du compte",
     "name": "Nom",
     "email": "Adresse e-mail",
@@ -3174,7 +3174,7 @@
     "saved": "Décision enregistrée."
   },
   "adminTaxonomy": {
-    "title": "Taxonomie",
+    "title": "Référentiels",
     "domain": "Domaines",
     "event_type": "Types d’événement",
     "city": "Villes",
@@ -3208,7 +3208,18 @@
     "redirect": "L’ancienne adresse redirigera définitivement vers la nouvelle.",
     "oldUrl": "Ancienne adresse",
     "newUrl": "Nouvelle adresse",
-    "confirmMerge": "Confirmer la fusion"
+    "confirmMerge": "Confirmer la fusion",
+    "subtitle": "Domaines, types et villes en français, arabe et anglais.",
+    "caption": "Entrées et leurs noms dans les trois langues",
+    "columns": {
+      "nameFr": "Français",
+      "slug": "Identifiant",
+      "nameAr": "العربية",
+      "nameEn": "English",
+      "events": "Événements",
+      "interests": "Intérêts",
+      "actions": "Actions"
+    }
   },
   "adminSupport": {
     "list": {

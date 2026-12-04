@@ -15,6 +15,7 @@ import { checkIn } from "../../src/features/checkin/service";
 import { deriveEventDays } from "../../src/features/events/lib/days";
 import { generateEventSlug } from "../../src/features/events/lib/slug";
 import { validateEvent } from "../../src/features/events/lib/validate-event";
+import { generateOrganizerSlug } from "../../src/features/organizers/lib/slug";
 import { buildConsentFieldList } from "../../src/features/registrations/lib/consent-fields";
 import { registerSchema } from "../../src/features/registrations/schemas";
 import { registerForEvent } from "../../src/features/registrations/service";
@@ -395,6 +396,25 @@ export async function seedVisualFixtures(db: VisualDatabase): Promise<VisualRefs
     contactEmail: "laila@example.com",
     status: "pending",
   });
+  // The rest of the admin verification queue (admin-02), sent one and three days ago.
+  await db.insert(organizers).values(
+    (
+      [
+        ["omar", "Association Jeunes Talents", "nouakchott", 1],
+        ["nora", "Tech Nouadhibou", "nouadhibou", 3],
+      ] as const
+    ).map(([owner, name, city, daysAgo]) => ({
+      ownerUserId: userId(owner),
+      name,
+      slug: generateOrganizerSlug(name),
+      organizationType: "association" as const,
+      cityId: need(cityIds.get(city), city),
+      contactName: name,
+      contactEmail: `${owner}@example.com`,
+      status: "pending" as const,
+      createdAt: subDays(now, daysAgo),
+    })),
+  );
 
   const refs: VisualRefs = {
     events: {},

@@ -180,7 +180,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
       <Suspense fallback={<AdminSidebar labels={labels} withoutCurrent />}>
         <LiveAdminSidebar labels={labels} locale={locale} />
       </Suspense>
-      <MainContent className="min-w-0 px-0 pb-8 md:px-0">
+      <MainContent className="min-w-0 px-0 pb-8 md:px-0 lg:px-0 lg:[&_h1]:text-display lg:[&_header+p]:font-medium">
         <Suspense
           fallback={
             <LoadingRegion>

@@ -1495,3 +1495,15 @@ step row) and keep the product's steps and behaviour: no step is merged, no live
 is added, and the scanner's phone hand-off is an open product question rather than a
 desktop-only behaviour. The back links of the event form and card pages are hidden from
 `lg`, as on the other event pages, because the sidebar leads back.
+
+## 2026-12-04: Admin desktop pages keep a list page and a review page
+
+The admin designs draw most queues as a list beside the selected item (organizer
+verification, moderation, claims, options, accounts) and the card templates as three
+columns with a live editor. The product opens each item on its own review page, whose
+address can be shared and reloaded, and whose decision forms are already tested. The
+desktop console therefore takes the designs' page frame (full width, 30 px titles,
+filter pills on the page, sentence-case table headers, one white tile per table) and
+keeps the list and review pages; the dashboard keeps all the figures, trends and
+operations the platform reports. The reference-data page gets the designs' table with
+the three languages side by side, because it shows the same data in less space.
