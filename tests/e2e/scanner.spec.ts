@@ -95,9 +95,28 @@ async function showCode(page: Page, token: string | null) {
     window.dispatchEvent(new CustomEvent("scanner-test-frame", { detail: value }));
     if (value) await Reflect.get(window, "scannerTestFrame");
   }, detail);
-  await expect
-    .poll(() => cameraShowsCode(page), { message: "The camera feed shows the held frame" })
-    .toBe(detail !== null);
+  try {
+    await expect.poll(() => cameraShowsCode(page)).toBe(detail !== null);
+  } catch (error) {
+    // Names the feed's state, so a stalled fake camera is told apart from a paused video.
+    const feed = await page.evaluate(() => {
+      const video = document.querySelector("video");
+      const track = (video?.srcObject as MediaStream | null)?.getVideoTracks()[0];
+      return video
+        ? {
+            readyState: video.readyState,
+            paused: video.paused,
+            currentTime: video.currentTime,
+            size: `${video.videoWidth}x${video.videoHeight}`,
+            track: track ? { state: track.readyState, muted: track.muted } : null,
+            visibility: document.visibilityState,
+          }
+        : null;
+    });
+    throw new Error(`The camera feed does not show the held frame: ${JSON.stringify(feed)}`, {
+      cause: error,
+    });
+  }
 }
 
 /** Whether the scanner's video currently shows dark modules (a code) or only white. */

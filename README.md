@@ -336,7 +336,7 @@ command. Browser tests need `pnpm exec playwright install chromium webkit`, then
 
 Every pull request to `main` runs the quality gate on GitHub Actions
 (`.github/workflows/quality-gate.yml`): `pnpm check`, one production build shared by
-four browser shards, the warm-cache and Lighthouse checks and the monitoring suite, in
+eight browser shards, the warm-cache and Lighthouse checks and the monitoring suite, in
 parallel jobs (about 10 minutes). `main` accepts a squash merge only after its
 **Quality gate** check passed. The repository is public, so GitHub's standard runners
 are free. While working, run `pnpm test:related`, `pnpm typecheck` and `pnpm lint`

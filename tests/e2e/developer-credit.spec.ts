@@ -69,6 +69,10 @@ for (const locale of ["fr", "ar", "en"] as const) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
+        // The whole page is audited with the menu closed. The open menu covers part of the
+        // page, and how much of a link under it peeks out depends on other journeys' data
+        // (chip labels), so with the menu open the audit covers the header and its menu.
+        await expectNoAccessibilityViolations(page);
         await page
           .getByRole("button", { name: messages.navigation.menuLabel, exact: true })
           .click();
@@ -81,7 +85,7 @@ for (const locale of ["fr", "ar", "en"] as const) {
         await expect(
           page.getByRole("navigation", { name: messages.languageSwitcher.label }),
         ).toBeVisible();
-        await expectNoAccessibilityViolations(page);
+        await expectNoAccessibilityViolations(page, { include: "header" });
       }
     });
   }

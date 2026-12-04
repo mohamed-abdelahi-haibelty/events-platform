@@ -1448,9 +1448,9 @@ made WebKit journeys fail on timing, and the laptop could do little else meanwhi
 repository is now public, so GitHub's standard runners are free with no monthly minute
 limit and larger than the private-repository ones. Every pull request to `main` runs the
 same checks as `pnpm verify --lighthouse` in parallel jobs: `pnpm check` itself (one
-definition of the static checks), one production build shared as a file with four
+definition of the static checks), one production build shared as a file with eight
 browser shards, the warm-cache check and the Lighthouse budgets against that build
-(the 16 public pages split over three jobs with `LIGHTHOUSE_SHARD`; locally all run), and
+(the 16 public pages split over five jobs with `LIGHTHOUSE_SHARD`; locally all run), and
 the monitoring suite. Each shard has its own database, so journeys in different shards never
 share fixture rows. Documentation-only pull requests skip the heavy jobs; a single
 aggregate **Quality gate** result is what the `main` ruleset requires, which branch rules
