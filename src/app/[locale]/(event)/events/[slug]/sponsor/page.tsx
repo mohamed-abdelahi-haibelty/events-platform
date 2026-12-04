@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 
+import { ShieldCheckIcon } from "lucide-react";
+
 import { EmptyState } from "@/components/empty-state";
+import { CloudImage } from "@/components/media/cloud-image";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -95,27 +98,51 @@ export default async function SponsorInquiryPage({
     (serverEnv.APP_ENV === "production" ? "" : TURNSTILE_TEST_SITE_KEY);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <Card tone="green" className="gap-2">
-        <Badge variant="sponsor" className="self-start">
-          {t("eyebrow")}
-        </Badge>
-        <p
-          className="font-display text-h3"
-          lang={event.translation.locale}
-          dir={getDirection(event.translation.locale)}
+    // Phones: one column (green event tile, then the form). Desktops: the event and a
+    // privacy note on the start side, the form beside them, as the design draws it.
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 lg:grid lg:max-w-none lg:grid-cols-[500px_minmax(0,1fr)] lg:items-start">
+      <div className="flex flex-col gap-4 lg:gap-3">
+        <Card
+          tone="green"
+          className="relative gap-2 lg:gap-0.5 lg:rounded-xl lg:bg-card lg:p-2.5 lg:pb-6 lg:text-foreground"
         >
-          <bdi>{event.translation.title}</bdi>
+          {event.coverPublicId ? (
+            <CloudImage
+              family="cover"
+              publicId={event.coverPublicId}
+              alt=""
+              sizes="480px"
+              className="mb-3 hidden aspect-auto h-60 overflow-hidden rounded-lg lg:block"
+            />
+          ) : null}
+          <Badge variant="sponsor" className="self-start lg:absolute lg:start-5.5 lg:top-5.5">
+            {t("eyebrow")}
+          </Badge>
+          <p
+            className="font-display text-h3 lg:px-2.5 lg:text-[26px] lg:leading-tight"
+            lang={event.translation.locale}
+            dir={getDirection(event.translation.locale)}
+          >
+            <bdi>{event.translation.title}</bdi>
+          </p>
+          <p className="text-small lg:px-2.5 lg:text-sm lg:font-medium lg:text-muted-foreground">
+            {where}
+          </p>
+          {event.sponsorContactName ? (
+            <p className="text-small lg:px-2.5 lg:pt-1">
+              {t("contactName", { name: event.sponsorContactName })}
+            </p>
+          ) : null}
+        </Card>
+        <p className="hidden items-start gap-3 rounded-xl bg-brand-sky px-5 py-4 text-sm font-medium lg:flex">
+          <ShieldCheckIcon aria-hidden className="mt-0.5 size-5 shrink-0" />
+          {t("intro")}
         </p>
-        <p className="text-small">{where}</p>
-        {event.sponsorContactName ? (
-          <p className="text-small">{t("contactName", { name: event.sponsorContactName })}</p>
-        ) : null}
-      </Card>
-      <Card className="gap-4">
+      </div>
+      <Card className="gap-4 lg:rounded-xl lg:p-6.5">
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-h1">{t("title")}</h1>
-          <p className="text-small text-muted-foreground">{t("intro")}</p>
+          <h1 className="font-display text-h1 lg:text-[34px]">{t("title")}</h1>
+          <p className="text-small text-muted-foreground lg:hidden">{t("intro")}</p>
         </div>
         <FormMessagesProvider>
           <InquiryForm

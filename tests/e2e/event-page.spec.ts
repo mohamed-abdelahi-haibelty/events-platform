@@ -182,6 +182,23 @@ test("cancelled events stay visible and say so; past events point to the organiz
   );
 });
 
+test("on a desktop screen the organizer page is one ink profile tile", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/fr/organisateurs/${F.organizer.slug}`);
+  const name = heading(page);
+  const website = page.getByRole("link", { name: "Site web" });
+  await expect(name).toHaveText(F.organizer.name);
+  await expect(website).toBeVisible();
+  // Name and buttons share one row of the tile; a cancelled event stays marked.
+  const [nameBox, websiteBox] = await Promise.all([name.boundingBox(), website.boundingBox()]);
+  expect(nameBox && websiteBox && websiteBox.x > nameBox.x + nameBox.width).toBe(true);
+  expect(nameBox && websiteBox && Math.abs(websiteBox.y - nameBox.y) < 80).toBe(true);
+  await expect(
+    page.getByRole("region", { name: "À venir" }).getByText("Annulé", { exact: true }),
+  ).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+});
+
 test("unknown and unpublished events show the not-found page and are never indexed", async ({
   page,
 }) => {

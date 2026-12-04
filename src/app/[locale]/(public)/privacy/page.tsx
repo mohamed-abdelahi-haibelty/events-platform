@@ -23,7 +23,7 @@ export default async function PrivacyPage() {
 
   return (
     <>
-      <PageHeader title={t("title")} />
+      <PageHeader title={t("title")} titleClassName="lg:text-[40px]" />
       <Card>
         <p className="text-small font-semibold text-muted-foreground">
           {t("version", { version: PRIVACY_POLICY_VERSION })}

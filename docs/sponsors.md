@@ -16,7 +16,10 @@ workspace. **No participant data is involved at any point.**
 - **Form** (`/events/[slug]/sponsor`, French `/evenements/[slug]/sponsoriser`): name,
   company or organisation, email, optional phone, a message of 20 to 2,000 characters,
   and a line saying the details go to the organizer. The page is not indexed and renders
-  from the cached event read.
+  from the cached event read. From `lg` it has two columns, as in the desktop design: on
+  the start side a white event tile (cover, "seeking sponsors" pill, title, date and city,
+  contact name) and the privacy note in a sky tile; on the other side the form. Phones keep
+  one column, with the green event tile and the note under the form title.
 
 ## Code
 
