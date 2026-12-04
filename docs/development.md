@@ -221,8 +221,8 @@ because the repository is public:
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Static checks, unit and integration tests | `pnpm check` (the local gate script) against a Postgres service                                                                   |
 | Production build                          | `pnpm build` with the test configuration, the prerender and route-bundle checks; the build is shared as a file                    |
-| Browser tests (1/4 … 4/4)                 | The mobile Chromium and WebKit suite in four Playwright shards against that build, each with its own database                     |
-| Lighthouse budgets (1/3 … 3/3)            | `scripts/ci/runtime.ts` with `LIGHTHOUSE_SHARD`: every third public page each; shard 1 also checks zero statements on warm routes |
+| Browser tests (1/8 … 8/8)                 | The mobile Chromium and WebKit suite in eight Playwright shards against that build, each with its own database                    |
+| Lighthouse budgets (1/5 … 5/5)            | `scripts/ci/runtime.ts` with `LIGHTHOUSE_SHARD`: every fifth public page each; shard 1 also checks zero statements on warm routes |
 | Monitoring privacy and deferred loading   | `pnpm test:observability` (builds its own preview-configured app)                                                                 |
 | Quality gate                              | Passes when every job above passed; the one check the `main` ruleset requires                                                     |
 

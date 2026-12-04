@@ -165,7 +165,7 @@ jobs:
           retention-days: 1
 
   browser:
-    name: Browser tests (${{ matrix.shard }}/4)
+    name: Browser tests (${{ matrix.shard }}/8)
     needs: [changes, build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -177,7 +177,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     services:
       postgres: *postgres
     steps:
@@ -191,7 +191,7 @@ jobs:
       - name: Unpack the build
         run: tar -xf build.tar && rm build.tar
       - name: Mobile Chromium and WebKit journeys against the production build
-        run: node scripts/ci/with-postgres.mjs pnpm exec playwright test --shard=${{ matrix.shard }}/4 --reporter=dot
+        run: node scripts/ci/with-postgres.mjs pnpm exec playwright test --shard=${{ matrix.shard }}/8 --reporter=dot
       - name: Upload browser failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -204,7 +204,7 @@ jobs:
           retention-days: 3
 
   runtime:
-    name: Lighthouse budgets (${{ matrix.shard }}/3)
+    name: Lighthouse budgets (${{ matrix.shard }}/5)
     needs: [changes, build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -216,7 +216,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     services:
       postgres: *postgres
     steps:
@@ -229,10 +229,10 @@ jobs:
           name: build-${{ github.run_id }}
       - name: Unpack the build
         run: tar -xf build.tar && rm build.tar
-      # Each shard measures every third public page; shard 1 also runs the warm-cache check.
+      # Each shard measures every fifth public page; shard 1 also runs the warm-cache check.
       - name: Warm-cache statements and Lighthouse budgets on French and Arabic pages
         env:
-          LIGHTHOUSE_SHARD: ${{ matrix.shard }}/3
+          LIGHTHOUSE_SHARD: ${{ matrix.shard }}/5
         run: node scripts/ci/with-postgres.mjs pnpm exec tsx scripts/ci/runtime.ts
       - name: Upload Lighthouse reports
         if: failure()
