@@ -23,7 +23,11 @@ and the toast region.
 | `dev`                         | None (404 in production)                                                                                                                                                                       | `/dev/ui` design system, `/dev/form` form demo, `/dev/skeletons`, `/dev/error`      |
 
 Private layouts enforce the session; the administrator layout also checks the role.
-The `(auth)` layout holds email/code sign-in and guarded two-step profile/interests onboarding.
+The `(auth)` layout holds email/code sign-in (a dark brand panel beside the form on
+desktop). The `(onboarding)` layout holds the guarded two-step profile/interests
+onboarding: on phones it looks like sign-in (a way home, the language switcher, one
+column); on desktop it shows the site's top bar above a centred 760 px column with the
+fields two by two. The `(registration)` layout also adds the top bar on desktop only.
 See [profiles](profile.md) for account editing and safe return behavior.
 See [authentication](authentication.md) for redirect and session behavior. Localised addresses are in `src/lib/i18n/routing.ts`:
 for example `/fr/inscriptions`, `/fr/profil`, `/fr/a-propos`, `/fr/confidentialite`,

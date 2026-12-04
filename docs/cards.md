@@ -137,8 +137,10 @@ designs use flow layout with three field groups and a reserved QR plate.
 
 The page follows the phone layout (back button, card, actions) for the owner and the
 card-by-link layout (site header, personal-link notice, install tile when the browser
-offers installation) for visitors; on desktop the card sits in a panel beside the
-action tiles. Cancellation from the card page arrives with the cancellation screen.
+offers installation) for visitors; on desktop the card sits in a 520 px panel beside the
+action tiles, under a 40 px title. The signed-in owner can cancel from the page: a
+button under the tiles on phones, a quiet link on desktop, both opening the
+cancellation confirmation (see [registrations](registrations.md#cancelling-built)).
 
 ## Keys and QR
 

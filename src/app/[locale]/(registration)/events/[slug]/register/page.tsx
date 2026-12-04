@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import type { ReactNode } from "react";
 import { z } from "zod";
 
 import { EmptyState } from "@/components/empty-state";
@@ -116,7 +117,10 @@ export default async function RegistrationPage({
       {t("back")}
     </Link>
   );
-  const header = (
+  const frame = (
+    children: ReactNode,
+    desktop: { heading?: string; intro?: string; note?: string } = {},
+  ) => (
     <RegistrationHeader
       slug={slug}
       title={event.translation.title}
@@ -124,16 +128,24 @@ export default async function RegistrationPage({
       when={[format.dateTime(event.startsAt, "eventCardDate"), cityName(event.cityId)]
         .filter(Boolean)
         .join(" · ")}
+      date={`${format.dateTime(event.startsAt, "eventDayMonth")} · ${format.dateTime(event.startsAt, "eventTime")}`}
+      place={
+        event.isOnline
+          ? null
+          : [event.venueName, cityName(event.cityId)].filter(Boolean).join(", ") || null
+      }
       coverPublicId={event.coverPublicId}
       placesLeft={placesLeft ? t("placesLeft", { count: placesLeft }) : null}
-    />
+      {...desktop}
+    >
+      {children}
+    </RegistrationHeader>
   );
 
   if (screen.kind === "unavailable") {
     const time = (date: Date) => format.dateTime(date, "eventTime");
-    return (
+    return frame(
       <>
-        {header}
         <section
           className="flex flex-col gap-4 rounded-lg bg-card p-tile"
           data-screen="unavailable"
@@ -150,15 +162,14 @@ export default async function RegistrationPage({
           />
           {backLink}
         </section>
-      </>
+      </>,
     );
   }
 
   if (screen.kind === "profile") {
     const labels = await getProfileLabels(true);
-    return (
+    return frame(
       <>
-        {header}
         <section className="rounded-lg bg-brand-lime p-tile" data-screen="profile">
           <h2 className="font-display text-h3 font-extrabold">{t("profile.title")}</h2>
           <p className="mt-1 text-small font-medium">
@@ -185,7 +196,7 @@ export default async function RegistrationPage({
             savedEvent="registration_profile_completed"
           />
         </RegistrationMessagesProvider>
-      </>
+      </>,
     );
   }
 
@@ -214,65 +225,70 @@ export default async function RegistrationPage({
   const organizerName = event.organizer?.name ?? event.organizerName ?? APP_NAME;
   const canonical = eventCanonicalUrl(slug, locale);
 
-  return (
-    <>
-      {header}
-      <RegistrationMessagesProvider>
-        <RegistrationForm
-          eventId={event.id}
-          registered={screen.kind === "confirmation"}
-          questions={activeQuestions(questions)}
-          shown={toShownQuestions(questions, locale, event.translation.locale)}
-          consentFields={consentFields}
-          policyVersion={PRIVACY_POLICY_VERSION}
-          action={registerAction}
-          details={<SharedDetails rows={rows} />}
-          acceptLabel={t.rich("consent.accept", {
-            organizer: organizerName,
-            policy: (chunks) => (
-              <Link
-                href="/privacy"
-                target="_blank"
-                rel="noopener"
-                className="font-bold underline underline-offset-4"
-              >
-                {chunks}
-                <span className="sr-only">{tEvent("newTab")}</span>
-              </Link>
-            ),
-          })}
-          afterRegistration={<RegistrationInstallOffer />}
-          success={
-            <RegistrationSuccess
-              eventTitle={event.translation.title}
-              cardToken={existing?.cardToken ?? null}
-              icsHref={`/api/events/${encodeURIComponent(slug)}/ics?locale=${locale}`}
-              whatsappHref={shareTargets(event.translation.title, canonical).whatsapp}
-              after={<AutomaticPushOffer source="registration" />}
-            />
-          }
-          back={backLink}
-          labels={{
-            questionsTitle: t("questions.title"),
-            consentTitle: t("consent.title", { organizer: organizerName }),
-            answers: t("consent.answers"),
-            fields: {
-              first_name: t("fields.first_name"),
-              last_name: t("fields.last_name"),
-              email: t("fields.email"),
-              phone: t("fields.phone"),
-              city: t("fields.city"),
-              birth_date: t("fields.birth_date"),
-            },
-            submit: t("submit"),
-            pending: t("pending"),
-            retry: t("retry"),
-            offline: t("offline"),
-            conflict: t("conflict"),
-          }}
-        />
-      </RegistrationMessagesProvider>
-    </>
+  const shownQuestions = toShownQuestions(questions, locale, event.translation.locale);
+  return frame(
+    <RegistrationMessagesProvider>
+      <RegistrationForm
+        eventId={event.id}
+        registered={screen.kind === "confirmation"}
+        questions={activeQuestions(questions)}
+        shown={shownQuestions}
+        consentFields={consentFields}
+        policyVersion={PRIVACY_POLICY_VERSION}
+        action={registerAction}
+        details={<SharedDetails rows={rows} />}
+        acceptLabel={t.rich("consent.accept", {
+          organizer: organizerName,
+          policy: (chunks) => (
+            <Link
+              href="/privacy"
+              target="_blank"
+              rel="noopener"
+              className="font-bold underline underline-offset-4"
+            >
+              {chunks}
+              <span className="sr-only">{tEvent("newTab")}</span>
+            </Link>
+          ),
+        })}
+        afterRegistration={<RegistrationInstallOffer />}
+        success={
+          <RegistrationSuccess
+            eventTitle={event.translation.title}
+            cardToken={existing?.cardToken ?? null}
+            icsHref={`/api/events/${encodeURIComponent(slug)}/ics?locale=${locale}`}
+            whatsappHref={shareTargets(event.translation.title, canonical).whatsapp}
+            after={<AutomaticPushOffer source="registration" />}
+          />
+        }
+        back={backLink}
+        labels={{
+          questionsTitle: t("questions.title"),
+          consentTitle: t("consent.title", { organizer: organizerName }),
+          answers: t("consent.answers"),
+          fields: {
+            first_name: t("fields.first_name"),
+            last_name: t("fields.last_name"),
+            email: t("fields.email"),
+            phone: t("fields.phone"),
+            city: t("fields.city"),
+            birth_date: t("fields.birth_date"),
+          },
+          submit: t("submit"),
+          pending: t("pending"),
+          retry: t("retry"),
+          offline: t("offline"),
+          conflict: t("conflict"),
+        }}
+      />
+    </RegistrationMessagesProvider>,
+    screen.kind === "confirmation"
+      ? {}
+      : {
+          heading: t("desktopTitle"),
+          intro: t("desktopIntro", { count: shownQuestions.length }),
+          note: t("desktopNote", { count: shownQuestions.length }),
+        },
   );
 }
 

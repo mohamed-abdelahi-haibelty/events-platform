@@ -22,7 +22,11 @@ type Outcome = { eventSlug: string; registerAgain: boolean; changed: boolean };
 
 const OutcomeContext = createContext<(outcome: Outcome) => void>(() => undefined);
 
-const SHEET = "lg:mx-auto lg:mb-8 lg:max-w-lg lg:rounded-xl";
+// From lg the sheet is a dialog centred on the page, without the grab handle.
+const SHEET =
+  "lg:inset-0 lg:m-auto lg:h-fit lg:w-120 lg:max-w-[calc(100%-2rem)] lg:rounded-3xl lg:p-6.5 lg:[&>span[aria-hidden]:first-child]:hidden";
+const FULL_ON_PHONES = "lg:w-auto";
+const KEEP = "lg:w-auto lg:bg-muted";
 
 /**
  * Shows the outcome of a cancellation ("Register again" while the event still takes
@@ -140,28 +144,32 @@ export function CancelRegistration({
   const body = (
     <div className="flex flex-col gap-4">
       {inSheet ? (
-        <SheetTitle className="pe-12 font-display text-h3 font-extrabold">{t("title")}</SheetTitle>
+        <SheetTitle className="pe-12 font-display text-h3 font-extrabold lg:text-[26px] lg:leading-tight">
+          {t("title")}
+        </SheetTitle>
       ) : (
-        <h2 className="font-display text-h3 font-extrabold">{t("title")}</h2>
+        <h2 className="font-display text-h3 font-extrabold lg:text-[26px] lg:leading-tight">
+          {t("title")}
+        </h2>
       )}
       {inSheet ? (
-        <SheetDescription className="text-body">
+        <SheetDescription className="text-body lg:sr-only">
           {t("intro", { title: eventTitle })}
         </SheetDescription>
       ) : (
         <p className="text-body text-muted-foreground">{t("intro", { title: eventTitle })}</p>
       )}
-      <ul className="flex flex-col gap-2.5 rounded-lg bg-muted p-4 text-small font-medium">
+      <ul className="flex flex-col gap-2.5 rounded-lg bg-muted p-4 text-small font-medium lg:gap-3.5 lg:bg-transparent lg:p-0 lg:text-body lg:font-normal">
         <li className="flex items-start gap-2.5">
-          <TicketIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <TicketIcon aria-hidden className="mt-0.5 size-4 shrink-0 lg:size-5" />
           {t("place")}
         </li>
         <li className="flex items-start gap-2.5">
-          <QrCodeIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <QrCodeIcon aria-hidden className="mt-0.5 size-4 shrink-0 lg:size-5" />
           {t("code")}
         </li>
         <li className="flex items-start gap-2.5">
-          <BellOffIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <BellOffIcon aria-hidden className="mt-0.5 size-4 shrink-0 lg:size-5" />
           {t("reminders")}
         </li>
       </ul>
@@ -170,13 +178,18 @@ export function CancelRegistration({
           {error}
         </p>
       ) : null}
-      <div className="flex flex-col gap-2">
+      {/* Phones: confirm on top. Desktop: one row ending with confirm, as dialogs do. */}
+      <div className="flex flex-col gap-2 lg:flex-row-reverse lg:justify-start lg:gap-2.5 lg:pt-1">
         <button
           type="button"
           onClick={confirm}
           disabled={pending}
           aria-busy={pending}
-          className={buttonVariants({ variant: "destructive", width: "full" })}
+          className={buttonVariants({
+            variant: "destructive",
+            width: "full",
+            className: FULL_ON_PHONES,
+          })}
         >
           {pending ? t("pending") : t("confirm")}
         </button>
@@ -184,12 +197,23 @@ export function CancelRegistration({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className={buttonVariants({ variant: "secondary", width: "full" })}
+            className={buttonVariants({
+              variant: "secondary",
+              width: "full",
+              className: KEEP,
+            })}
           >
             {t("keep")}
           </button>
         ) : keepHref ? (
-          <Link href={keepHref} className={buttonVariants({ variant: "secondary", width: "full" })}>
+          <Link
+            href={keepHref}
+            className={buttonVariants({
+              variant: "secondary",
+              width: "full",
+              className: KEEP,
+            })}
+          >
             {t("keep")}
           </Link>
         ) : null}

@@ -1790,6 +1790,9 @@
   },
   "registration": {
     "title": "Registration",
+    "desktopTitle": "Confirm your registration",
+    "desktopIntro": "{count, plural, =0 {Check the details you share, then confirm.} other {Check the details you share, answer the questions, then confirm.}}",
+    "desktopNote": "{count, plural, =0 {One registration: your profile is reused, nothing to type again.} one {One registration: your profile is reused, you only answer the organizer’s question.} other {One registration: your profile is reused, you only answer the organizer’s # questions.}}",
     "close": "Back to the event",
     "details": {
       "title": "Data shared",

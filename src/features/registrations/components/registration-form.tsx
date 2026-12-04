@@ -207,11 +207,15 @@ export function RegistrationForm({
     >
       {details}
       {shown.length ? (
-        <section aria-labelledby="registration-questions" className="rounded-lg bg-card p-tile">
+        <section
+          aria-labelledby="registration-questions"
+          className="rounded-lg bg-card p-tile lg:rounded-xl lg:p-5"
+        >
           <h2 id="registration-questions" className="mb-3 font-display text-h3 font-extrabold">
             {labels.questionsTitle}
           </h2>
           <QuestionFields
+            columns
             questions={shown}
             wiring={(id) => ({
               control: form.controlProps(`${ANSWER}${id}`),
@@ -224,7 +228,7 @@ export function RegistrationForm({
       <section
         aria-labelledby="registration-consent"
         data-consent
-        className="flex flex-col gap-3 rounded-lg bg-card p-tile"
+        className="flex flex-col gap-3 rounded-lg bg-card p-tile lg:rounded-xl lg:p-5"
       >
         <h2 id="registration-consent" className="font-display text-h3 font-extrabold">
           {labels.consentTitle}
@@ -263,7 +267,12 @@ export function RegistrationForm({
       ) : (
         <FormAlert message={form.formError} />
       )}
-      <Button {...form.submitProps} disabled={form.pending || !accepted} width="full">
+      <Button
+        {...form.submitProps}
+        disabled={form.pending || !accepted}
+        width="full"
+        className="lg:w-70 lg:self-end"
+      >
         {form.pending ? labels.pending : offline ? labels.retry : labels.submit}
       </Button>
     </form>

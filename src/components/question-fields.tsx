@@ -8,6 +8,7 @@ import { FormSelect } from "@/components/form-select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { REGISTRATION_QUESTIONS } from "@/lib/config";
+import { cn } from "@/lib/utils";
 
 /** A question as shown to a participant: text already in the reader's language. */
 export type ShownQuestion = {
@@ -97,14 +98,17 @@ function MultipleChoice({
 export function QuestionFields({
   questions,
   wiring,
+  columns = false,
 }: {
   questions: readonly ShownQuestion[];
   wiring?: (questionId: string) => AnswerControl;
+  /** From `lg`, short answers and choice lists sit two by two; long ones span the row. */
+  columns?: boolean;
 }) {
   const t = useTranslations("questionFields");
   const prefix = useId();
   return (
-    <div className="flex flex-col gap-4">
+    <div className={cn("flex flex-col gap-4", columns && "lg:grid lg:grid-cols-2 lg:gap-x-4")}>
       {questions.map((question) => {
         const own = wiring?.(question.id) ?? {
           control: { name: "", id: `${prefix}-${question.id}` },
@@ -166,12 +170,13 @@ export function QuestionFields({
             </p>
           </>
         );
+        const span = columns && (isChoices || question.kind === "long_text") && "lg:col-span-2";
         return isChoices ? (
-          <fieldset key={question.id} className="min-w-0">
+          <fieldset key={question.id} className={cn("min-w-0", span)}>
             {body}
           </fieldset>
         ) : (
-          <div key={question.id} className="min-w-0">
+          <div key={question.id} className={cn("min-w-0", span)}>
             {body}
           </div>
         );

@@ -137,6 +137,30 @@ test("a returning participant registers for an event without questions in one ta
   expect(await readRegistrations(email, event.id)).toHaveLength(1);
 });
 
+test("on a desktop screen the form sits beside the event, under the top bar", async ({ page }) => {
+  const event = await seedRegistrationEvent({ title: "Soirée en deux colonnes" });
+  await completeProfile(await authenticate(page));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/fr/evenements/${event.slug}/inscription`);
+
+  const heading = page.getByRole("heading", { level: 1, name: "Confirmer votre inscription" });
+  await expect(heading).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+  const trail = page.getByRole("navigation", { name: "Fil d’Ariane" });
+  await expect(trail.getByRole("link", { name: "Soirée en deux colonnes" })).toBeVisible();
+  await expect(page.getByText("votre profil est réutilisé, rien à retaper")).toBeVisible();
+  // The event on the start side, the title and the form on the end side.
+  const eventTitle = await page.getByText("Soirée en deux colonnes").last().boundingBox();
+  const title = await heading.boundingBox();
+  expect(eventTitle && title && eventTitle.x + eventTitle.width < title.x).toBe(true);
+  await expectNoAccessibilityViolations(page);
+
+  await acceptPolicy(page).click();
+  await page.getByRole("button", { name: "S’inscrire" }).click();
+  await closeRegistrationOffers(page);
+  await expect(page.getByRole("heading", { name: "C’est fait !" })).toBeVisible();
+});
+
 test("the last place: two people submit together, one is in, the other is told it is full", async ({
   browser,
 }) => {
@@ -187,7 +211,8 @@ test("the whole flow in Arabic at 360 px", async ({ page }, testInfo) => {
   await page.goto(`/ar/events/${event.slug}/register`);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { name: "التسجيل", level: 1 })).toBeVisible();
-  await expect(page.getByText("منتدى الدراسات")).toBeVisible();
+  // The desktop trail repeats the title, hidden on a phone.
+  await expect(page.getByText("منتدى الدراسات").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "أسئلة المنظّم" })).toBeVisible();
   await expectNoAccessibilityViolations(page);
   // Nothing wider than the screen.
