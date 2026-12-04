@@ -166,11 +166,13 @@ async function MyEventItem({
   });
   return (
     <li
-      className="flex flex-col gap-3 rounded-lg bg-card p-4 lg:relative lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:content-start lg:gap-x-4.5 lg:gap-y-2.5 lg:p-2.5"
+      className="flex flex-col gap-3 rounded-lg bg-card p-4 lg:relative lg:grid lg:grid-cols-[minmax(0,11.25rem)_minmax(min-content,1fr)] lg:content-start lg:gap-x-4.5 lg:gap-y-2.5 lg:p-2.5"
       data-testid="my-event"
       data-status={badge}
     >
-      {/* From `lg`: the cover on the start side, the details and the actions beside it. */}
+      {/* From `lg`: the cover (up to 180 px) on the start side, the details and the actions
+          beside it. The details column is never narrower than its row of buttons; the
+          cover gives way first, so the buttons stay on one row in every language. */}
       <div className="flex gap-3 lg:contents">
         {event.coverPublicId ? (
           <CloudImage
@@ -178,19 +180,19 @@ async function MyEventItem({
             publicId={event.coverPublicId}
             alt=""
             sizes="(min-width: 1024px) 180px, 64px"
-            className="aspect-square size-16 shrink-0 rounded-md lg:row-span-2 lg:aspect-auto lg:h-32.5 lg:w-45"
+            className="aspect-square size-16 shrink-0 rounded-md lg:row-span-2 lg:aspect-auto lg:h-32.5 lg:w-full"
           />
         ) : (
           <span
             aria-hidden
-            className="size-16 shrink-0 rounded-md bg-brand-sky lg:row-span-2 lg:h-32.5 lg:w-45"
+            className="size-16 shrink-0 rounded-md bg-brand-sky lg:row-span-2 lg:h-32.5 lg:w-full"
           />
         )}
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1 lg:pe-12 lg:pt-2.5">
           <h3
             {...contentProps(
               event.titleLocale,
-              "w-full truncate font-bold lg:font-display lg:text-lead lg:font-extrabold",
+              "w-full truncate font-bold lg:w-0 lg:min-w-full lg:font-display lg:text-lead lg:font-extrabold",
             )}
           >
             {event.title}
@@ -223,7 +225,7 @@ async function MyEventItem({
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:col-start-2 lg:self-end lg:pb-1.5">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:col-start-2 lg:flex-nowrap lg:self-end lg:pb-1.5">
         {/* A full page load, so the worker can answer it from the saved card offline. */}
         <a
           href={cardPath(locale, item.cardToken)}
