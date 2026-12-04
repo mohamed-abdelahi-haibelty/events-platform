@@ -2,17 +2,17 @@
 
 Production runs on Vercel Hobby with Neon Free in Frankfurt: <https://events.mr>. The
 old `events-platform-theta-ten.vercel.app` address and `www.events.mr` redirect there
-(308). See [domain and DNS](#domain-and-dns). There is no GitHub Actions pipeline
-(see [decisions](decisions.md)): every check runs locally before a merge, and Vercel's
-Git integration deploys `main`.
+(308). See [domain and DNS](#domain-and-dns). GitHub Actions runs the quality gate on every
+pull request (see [development](development.md#continuous-integration)); it deploys
+nothing. Vercel's Git integration deploys `main`.
 
 ## Pipeline
 
-1. **Before the merge, locally:** `pnpm verify` runs the static checks, unit and
-   integration tests and dependency audit in parallel, then the production build and
-   the full mobile Chromium and WebKit browser suite (`--lighthouse` adds the page
-   budgets). See [development](development.md#quality-gate). The PR records its
-   summary line.
+1. **Before the merge, on GitHub Actions:** the **Quality gate** workflow runs the
+   static checks, unit and integration tests and dependency audit, one production build,
+   the full mobile Chromium and WebKit browser suite in four shards, the warm-cache and
+   Lighthouse budgets and the monitoring suite, in parallel. The `main` ruleset accepts
+   the merge only once it passed. See [development](development.md#quality-gate).
 2. **Merge to `main`:** Vercel builds the merge commit. The build command in
    `vercel.json` runs `pnpm db:migrate` with the direct URL, then `pnpm db:seed`
    (idempotent reference data, see [taxonomy](taxonomy.md)), then `pnpm build`. A failed

@@ -137,9 +137,11 @@ The matrix checks malformed input as well as refusal for restricted operations.
   delivery type, detected format, dimensions and size. The immutable ID prevents
   signed retries from replacing an attached file. Existing verified attachments
   can be retained by the same authorized operation.
-- GitHub repository secret scanning is disabled for the private repository and
-  requires an eligible plan. The local pre-commit hook scans staged changes using
-  Gitleaks with full redaction. The separate dependency audit runs in `pnpm check`.
+- The repository is public. GitHub secret scanning and push protection are enabled,
+  and the full history was scanned with Gitleaks before it was published (only
+  synthetic test values matched). The local pre-commit hook also scans staged changes
+  using Gitleaks with full redaction. Pull requests from forks get no secrets and need
+  the owner's approval before a workflow runs; the CI jobs hold only test values. The separate dependency audit runs in `pnpm check`.
   The dependency tree pins patched esbuild and minimatch releases. The existing
   approved picomatch audit exception remains while the fixed release is unavailable.
   [GitHub secret scanning availability](https://docs.github.com/en/code-security/concepts/secret-security/about-alerts)

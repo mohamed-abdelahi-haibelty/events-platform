@@ -50,11 +50,11 @@ subject, no trailing period, at most 72 characters:
 - One pull request per change, titled with a Conventional Commit subject (it becomes the
   squash commit on `main`).
 - Fill in `.github/pull_request_template.md`: what changed, acceptance criteria with the
-  check that proves each, evidence (the `pnpm verify` summary line, screenshots in French
-  and Arabic at 360 px for UI work), migrations, budget impact, self-check.
-- Merge with **squash** once `pnpm verify` passed on the final tree, then delete the
-  branch and run `pnpm smoke:production`.
-- A pull request whose `pnpm verify` fails is not merged. Never disable a check or skip a test.
+  check that proves each, evidence (the passing **Quality gate** run, screenshots in
+  French and Arabic at 360 px for UI work), migrations, budget impact, self-check.
+- Merge with **squash** once the **Quality gate** check passed on the final commit, then
+  delete the branch and run `pnpm smoke:production`.
+- A pull request whose gate fails is not merged. Never disable a check or skip a test.
 
 ## Definition of done
 
@@ -184,9 +184,12 @@ keys the source never reads; see [internationalisation](i18n.md#checks).
 
 ### Quality gate
 
-There is no GitHub Actions CI (see [decisions](decisions.md)). Every check runs on the
-developer's machine through `scripts/verify.ts`, which runs independent checks in
-parallel, prints only the output of failing steps and keeps full logs in `.verify/`:
+The gate runs on GitHub Actions for every pull request to `main` (see
+[continuous integration](#continuous-integration) below and [decisions](decisions.md)).
+The same checks run on one machine through `scripts/verify.ts`, which runs independent
+checks in parallel, prints only the output of failing steps and keeps full logs in
+`.verify/`. Locally, use the quick commands while working and `pnpm verify` when CI is
+unavailable or a failure needs reproducing:
 
 | Command                    | What runs                                                                                                                     | Typical time (8 GB laptop) |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
@@ -206,8 +209,36 @@ and one Playwright worker per suite. The full gate also checks public prerender
 entries, compressed initial scripts and zero database statements on repeat visits
 to a warm public route. Coverage and thresholds stay the same in this mode.
 While fixing a browser failure, rerun the affected spec or use
-`E2E_WORKERS=2 pnpm exec playwright test --last-failed`. Run `pnpm verify` on the final tree and
-paste its summary line (`.verify/summary.txt`) into the pull request.
+`E2E_WORKERS=2 pnpm exec playwright test --last-failed`.
+
+#### Continuous integration
+
+`.github/workflows/quality-gate.yml` runs on every pull request to `main` (and by hand
+from the Actions tab). Its jobs run in parallel on GitHub's standard Linux runners, free
+because the repository is public:
+
+| Job                                       | What runs                                                                                                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Static checks, unit and integration tests | `pnpm check` (the local gate script) against a Postgres service                                                |
+| Production build                          | `pnpm build` with the test configuration, the prerender and route-bundle checks; the build is shared as a file |
+| Browser tests (1/4 … 4/4)                 | The mobile Chromium and WebKit suite in four Playwright shards against that build, each with its own database  |
+| Warm cache and Lighthouse budgets         | `scripts/ci/runtime.ts`: zero statements on warm public routes, then `pnpm test:lighthouse`                    |
+| Monitoring privacy and deferred loading   | `pnpm test:observability` (builds its own preview-configured app)                                              |
+| Quality gate                              | Passes when every job above passed; the one check the `main` ruleset requires                                  |
+
+A pull request that changes only documentation (Markdown, `docs/`, `.github/` other than
+workflows and actions, `.husky/`) skips every job except the final **Quality gate**,
+which then passes. A new push cancels the run of the previous commit. Failure evidence
+(Playwright report and traces, `.verify/` logs, Lighthouse reports) is uploaded only when
+a job fails and kept three days. A flaky failure is rerun with "Re-run failed jobs" (or
+`gh run rerun <run> --failed`), which repeats only the failed shard; report the test
+instead of raising its timeout.
+
+The jobs read test-only values from repository secrets: the Cloudinary development keys
+for the media journeys, and the `CI_QR_*` and `CI_VAPID_*` key pairs (generated with
+`scripts/generate-qr-keys.ts --kid ci` and `scripts/generate-vapid-keys.ts`, used by no
+deployment). Pull requests from forks get no secrets and need the owner's approval
+before any workflow runs.
 
 #### Related tests
 
@@ -288,20 +319,25 @@ stop its checks; stop them by hand.
 Browser journeys run in parallel against one shared test database, so a journey that
 changes shared fixture rows must not change what other journeys read (use its own rows
 or a field only it reads). The media journeys upload to the Cloudinary `dev/` folder
-with the development keys from `.env.local` and delete what they create.
+with the development keys from `.env.local` (repository secrets in CI) and delete what
+they create.
 
-Dependabot opens grouped npm update PRs weekly on Mondays at 06:00 UTC. Check them out
-and run `pnpm verify` before merging. Major updates of `@types/node`, `typescript` and
+Dependabot opens grouped npm update PRs weekly on Mondays at 06:00 UTC; the quality
+gate runs on them like any pull request. Workflows started by Dependabot read only
+Dependabot secrets, so the test values above must be stored there too
+(`gh secret set <name> --app dependabot`). Major updates of `@types/node`, `typescript` and
 `eslint` are ignored because each needs a planned migration; upgrade them by hand on a
 dedicated branch. See [deployment](deployment.md).
 
 ### Merge policy
 
-The repository stays private on GitHub Free without branch protection, by owner
-decision. Contributors run `pnpm verify` on the final tree before squash-merging, then
-`pnpm smoke:production`. GitHub does not enforce this policy or reject direct and force
-pushes. Never push directly or force-push to `main`. Squash-only merges and automatic
-branch cleanup are configured.
+The repository is public on GitHub Free. A ruleset on `main` requires a pull request
+whose **Quality gate** check passed, and rejects force pushes and branch deletion.
+Merges are squash-only and merged branches are deleted automatically. After a merge, run
+`pnpm smoke:production`. Repository administrators can bypass the ruleset; do so only
+when GitHub Actions itself is down, after `pnpm verify` passed locally on the final
+tree. Secret scanning with push protection is on; pull requests from forks need the
+owner's approval before a workflow runs.
 
 ## Database infrastructure
 
