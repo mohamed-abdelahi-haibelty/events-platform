@@ -13,7 +13,7 @@ export const BASE_UI_FOCUS_GUARDS = "[data-base-ui-focus-guard]";
 /** Fails with the rule ids and targets of every WCAG 2.2 AA violation on the page. */
 export async function expectNoAccessibilityViolations(
   page: Page,
-  options: { exclude?: string } = {},
+  options: { include?: string; exclude?: string } = {},
 ) {
   // A streamed re-render (after a Server Action) can leave <title> empty for a moment;
   // wait for it so the audit sees the settled page. A page that never gets a title
@@ -30,6 +30,7 @@ export async function expectNoAccessibilityViolations(
     ),
   );
   const builder = new AxeBuilder({ page }).withTags(WCAG_AA_TAGS);
+  if (options.include) builder.include(options.include);
   if (options.exclude) builder.exclude(options.exclude);
   const results = await builder.analyze();
   expect(
