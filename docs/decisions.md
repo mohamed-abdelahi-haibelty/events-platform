@@ -1429,3 +1429,13 @@ iPhone and Android steps side by side. The per-device tabs stay on phones and ta
 where they pick the visitor's own device. Installing on the computer itself stays a one-line
 instruction; the browser's own install button is unchanged. The QR code is drawn on the
 server by the same encoder as the attendee cards, so the page ships no extra JavaScript.
+
+## 2026-12-04: Onboarding and registration show the top bar on desktop only
+
+On a phone, sign-in, onboarding and registration are focused screens without
+navigation bars. The desktop design draws onboarding and registration under the site's
+top bar, in wider columns, while sign-in keeps its dark brand panel. Onboarding
+therefore leaves the `(auth)` group for its own `(onboarding)` layout (same address),
+and both layouts render the top bar only from `lg`, so phones keep their markup. The
+cancel confirmation stays one component: a bottom sheet on phones and, from `lg`, the
+same sheet centred as a dialog, as the design draws it.
