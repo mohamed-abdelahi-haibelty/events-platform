@@ -55,7 +55,10 @@ export function CreateEventForm({
     changed: () => undefined,
   };
   return (
-    <form {...form.formProps} className="flex flex-col gap-4 rounded-lg bg-card p-4 lg:p-6">
+    <form
+      {...form.formProps}
+      className="flex flex-col gap-4 rounded-lg bg-card p-4 lg:p-6 xl:col-start-1 xl:row-start-2"
+    >
       {organizerId ? (
         <>
           <input type="hidden" name="step" value="create" />

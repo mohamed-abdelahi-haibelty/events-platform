@@ -21,9 +21,12 @@ export default async function CreateEventPage() {
   const t = await getTranslations("eventEditor");
   const tLanguages = await getTranslations("languageSwitcher");
   return (
-    <div className="flex flex-col gap-3 lg:max-w-3xl">
-      <PageHeader title={t("newTitle")} />
-      <p className="rounded-md bg-brand-peach p-4 text-small font-medium">{t("freeNote")}</p>
+    // Wide screens (design): the form beside a column with the free-publication note.
+    <div className="flex flex-col gap-3 lg:max-w-3xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
+      <PageHeader title={t("newTitle")} className="xl:col-span-2" />
+      <p className="rounded-md bg-brand-peach p-4 text-small font-medium xl:col-start-2 xl:row-start-2 xl:rounded-lg xl:p-4.5">
+        {t("freeNote")}
+      </p>
       <EditorMessagesProvider>
         <CreateEventForm
           organizerId={organizer.id}

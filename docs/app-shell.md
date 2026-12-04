@@ -139,6 +139,18 @@ since the sidebar's event tile and entries lead back:
   by side, the comparison table below them.
 - **Accompagnement** (request form): the form beside the agency tile and the latest three
   requests (`SUPPORT.recentOnForm`) with a link to all of them.
+- **Event form** (`EventEditor`, from 1280 px): the step (step list and form) beside a
+  column with the status banner and, once published, the share panel (stacked there);
+  the event dashboard link sits at the end of the title row. The review keeps one column
+  for the full-width public page preview. A new event (`/organizer/events/new`) puts the
+  form beside the free-publication note.
+- **Custom card** (`/card` and `/card-template`): the event title under the page title,
+  the five steps as one white row of numbered (ticked when done) circles, the visual
+  beside a wider preview (5 : 7 from 1280 px), and a design to approve beside the
+  decision (7 : 4).
+- **Organizer application** (account area): the form shows where it sits (account,
+  organization, review by the team) under the pitch; once sent, the mascot sits beside
+  the title and the three stages become green, peach and grey tiles on one row.
 
 ## Shell components (Built)
 

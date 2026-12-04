@@ -38,10 +38,13 @@ const event =
     path,
     params: { slug: refs.events[key]?.slug ?? key },
   });
-const organizerEvent = (path: string) => (refs: VisualRefs) => ({
-  path,
-  params: { id: refs.events.english?.id ?? "" },
-});
+const organizerEvent =
+  (path: string, key = "english", query?: string) =>
+  (refs: VisualRefs) => ({
+    path,
+    params: { id: refs.events[key]?.id ?? "" },
+    ...(query ? { query } : {}),
+  });
 const card = (path: string) => (refs: VisualRefs) => ({
   path,
   params: { cardToken: refs.cards.english ?? "" },
@@ -126,14 +129,14 @@ export const SCREENS: Screen[] = [
     "desktop-45-org-creer-etape-3",
     "organizer",
     "organizer",
-    () => ({ path: "/organizer/events/new" }),
-    "Step 3 of the form, reached after steps 1 and 2.",
+    organizerEvent("/organizer/events/[id]", "english", "step=registration"),
+    "The registration step of the event form (the mockup's step 3 of a new event).",
   ),
   ws(
     "desktop-12-org-questions",
     "organizer",
     "organizer",
-    organizerEvent("/organizer/events/[id]"),
+    organizerEvent("/organizer/events/[id]", "english", "step=questions"),
     "The questions step of the event form.",
   ),
   ws(
@@ -164,13 +167,15 @@ export const SCREENS: Screen[] = [
     "desktop-18-org-carte-personnalisee",
     "organizer",
     "organizer",
-    organizerEvent("/organizer/events/[id]/card-template"),
+    organizerEvent("/organizer/events/[id]/card", "comedynight"),
+    "The design step; the mockup shows a visual already uploaded and checked.",
   ),
   ws(
     "desktop-18c-org-carte-approbation",
     "organizer",
     "organizer",
-    organizerEvent("/organizer/events/[id]/card"),
+    organizerEvent("/organizer/events/[id]/card-template", "openmic"),
+    "A design the team prepared, waiting for the organizer's approval.",
   ),
   ws("desktop-27-org-accompagnement", "organizer", "organizer", () => ({
     path: "/organizer/support/new",

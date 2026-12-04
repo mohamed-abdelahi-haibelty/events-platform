@@ -1029,6 +1029,15 @@
     "title": "Devenir organisateur",
     "pitchTitle": "Publiez vos événements gratuitement",
     "pitch": "Publier vos événements est gratuit. Votre compte est actif après vérification par notre équipe.",
+    "steps": {
+      "label": "Les étapes de votre demande",
+      "account": "Votre compte",
+      "accountHint": "Connexion par email",
+      "organization": "Votre organisation",
+      "organizationHint": "Cette étape",
+      "review": "Vérification par notre équipe",
+      "reviewHint": "Votre compte devient actif"
+    },
     "rejectedTitle": "Motif du refus",
     "stepOne": "Votre organisation",
     "stepTwo": "Contact et justificatifs",

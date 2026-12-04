@@ -1,13 +1,16 @@
 import { TZDate } from "@date-fns/tz";
 import { addDays, differenceInCalendarDays, subDays, subMinutes } from "date-fns";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { v7 } from "uuid";
 
 import { user } from "../../src/db/schema/auth";
+import { cardTemplateReviews } from "../../src/db/schema/card-template-reviews";
+import { cardTemplates } from "../../src/db/schema/card-templates";
 import { eventDays, events, eventTranslations } from "../../src/db/schema/events";
 import { organizers } from "../../src/db/schema/organizers";
 import { cities, domains, eventTypes } from "../../src/db/schema/taxonomy";
 import { userInterests } from "../../src/db/schema/user-interests";
+import { DEFAULT_CARD_DESIGN } from "../../src/features/cards/lib/template";
 import { checkIn } from "../../src/features/checkin/service";
 import { deriveEventDays } from "../../src/features/events/lib/days";
 import { generateEventSlug } from "../../src/features/events/lib/slug";
@@ -517,6 +520,27 @@ export async function seedVisualFixtures(db: VisualDatabase): Promise<VisualRefs
       now: arrival,
     });
   }
+
+  // The custom card pages: Comedy Night designs its card (18), Open mic approves the
+  // design the team prepared (18c). Both need the active option.
+  const cardEvent = (key: string) => need(refs.events[key], key).id;
+  await db
+    .update(events)
+    .set({ customCardEnabled: true })
+    .where(inArray(events.id, [cardEvent("comedynight"), cardEvent("openmic")]));
+  const [design] = await db
+    .insert(cardTemplates)
+    .values({
+      kind: "custom",
+      organizerId,
+      name: "Open mic arabe",
+      config: DEFAULT_CARD_DESIGN,
+      status: "draft",
+    })
+    .returning({ id: cardTemplates.id });
+  await db
+    .insert(cardTemplateReviews)
+    .values({ eventId: cardEvent("openmic"), templateId: need(design, "card design").id });
 
   // Comedy Pod's past nights show their final registration totals.
   for (const spec of EVENTS.filter((e) => e.registeredCount !== undefined)) {

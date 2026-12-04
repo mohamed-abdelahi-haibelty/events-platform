@@ -17,6 +17,8 @@ export type OrganizerStatusView = {
 } | null;
 
 const ACTION = cn(buttonVariants(), "w-full lg:w-auto lg:self-start");
+/** One step of a pending application: a row on phones, a coloured tile on wide screens. */
+const STEP = "flex items-start gap-3 lg:flex-col lg:gap-2 lg:rounded-lg lg:p-4";
 
 /**
  * What the applicant can see of their application: nothing yet (an invitation to
@@ -43,39 +45,42 @@ export async function OrganizerStatusPanel({ organizer }: { organizer: Organizer
     case "pending":
       return (
         <div className="flex flex-col gap-3">
-          <section className="flex flex-col items-center gap-2 rounded-lg bg-card p-6 text-center">
+          {/* Wide screens (design): the mascot beside the title, then three step tiles. */}
+          <section className="flex flex-col items-center gap-2 rounded-lg bg-card p-6 text-center lg:flex-row lg:gap-8 lg:p-8 lg:text-start">
             <Logo size={64} variant="celebrate" />
-            <h2 className="font-display text-h1">{t("pending.title")}</h2>
-            <p className="text-small text-muted-foreground">
-              {t("pending.body", { name: organizer.name })}
-            </p>
+            <div className="flex flex-col gap-2 lg:gap-1">
+              <h2 className="font-display text-h1">{t("pending.title")}</h2>
+              <p className="text-small text-muted-foreground lg:text-base lg:font-medium">
+                {t("pending.body", { name: organizer.name })}
+              </p>
+            </div>
           </section>
-          <ol className="flex flex-col gap-4 rounded-lg bg-card p-5">
-            <li className="flex items-start gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground">
-                <CheckIcon aria-hidden className="size-4" />
+          <ol className="flex flex-col gap-4 rounded-lg bg-card p-5 lg:grid lg:grid-cols-3 lg:gap-3 lg:p-6">
+            <li className={cn(STEP, "lg:bg-success lg:text-success-foreground")}>
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground lg:size-6 lg:justify-start lg:bg-transparent lg:text-current">
+                <CheckIcon aria-hidden className="size-4 lg:size-5" />
               </span>
               <span className="flex flex-col">
                 <span className="text-small font-bold">{t("pending.received")}</span>
-                <span className="text-caption text-muted-foreground">
+                <span className="text-caption text-muted-foreground lg:text-current">
                   {format.dateTime(organizer.updatedAt, "eventDateTime")}
                 </span>
               </span>
             </li>
-            <li className="flex items-start gap-3" aria-current="step">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-warning text-warning-foreground">
-                <ClockIcon aria-hidden className="size-4" />
+            <li className={cn(STEP, "lg:bg-brand-peach")} aria-current="step">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-warning text-warning-foreground lg:size-6 lg:justify-start lg:bg-transparent lg:text-foreground">
+                <ClockIcon aria-hidden className="size-4 lg:size-5" />
               </span>
               <span className="flex flex-col">
                 <span className="text-small font-bold">{t("pending.review")}</span>
-                <span className="text-caption text-muted-foreground">
+                <span className="text-caption text-muted-foreground lg:text-foreground">
                   {t("pending.reviewBody")}
                 </span>
               </span>
             </li>
-            <li className="flex items-start gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted">
-                <CheckIcon aria-hidden className="size-4 text-muted-foreground" />
+            <li className={cn(STEP, "lg:bg-muted")}>
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted lg:size-6 lg:justify-start">
+                <CheckIcon aria-hidden className="size-4 text-muted-foreground lg:size-5" />
               </span>
               <span className="flex flex-col">
                 <span className="text-small font-bold">{t("pending.active")}</span>

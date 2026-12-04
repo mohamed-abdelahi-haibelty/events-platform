@@ -1,4 +1,4 @@
-import { DownloadIcon } from "lucide-react";
+import { CheckIcon, DownloadIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
@@ -57,30 +57,60 @@ export default async function OrganizerCardPage({
   };
   return (
     <>
+      {/* Wide screens: the sidebar's Options entry leads back. */}
       <Link
         href={{ pathname: "/organizer/events/[id]/options", params: { id } }}
-        className="inline-flex min-h-11 items-center underline"
+        className="inline-flex min-h-11 items-center underline lg:hidden"
       >
         {t("back")}
       </Link>
-      <PageHeader title={t("title")} />
-      <p className="font-bold">{view.event.title}</p>
-      <ol className="grid grid-cols-5 gap-2" aria-label={t("steps.label")} data-testid="card-steps">
+      <div className="contents lg:flex lg:flex-col lg:gap-1">
+        <PageHeader title={t("title")} />
+        <p className="font-bold lg:text-sm lg:font-medium lg:text-muted-foreground">
+          {view.event.title}
+        </p>
+      </div>
+      <ol
+        className="grid grid-cols-5 gap-2 lg:flex lg:items-center lg:gap-4 lg:rounded-lg lg:bg-card lg:px-4.5 lg:py-3.5"
+        aria-label={t("steps.label")}
+        data-testid="card-steps"
+      >
         {ARTWORK_STEPS.map((key, index) => (
           <li
             key={key}
             aria-current={index === current ? "step" : undefined}
             className={cn(
-              "flex min-w-0 flex-col gap-1 text-small",
-              index === current ? "font-bold" : "text-muted-foreground",
+              "flex min-w-0 flex-col gap-1 text-small lg:flex-1 lg:flex-row lg:items-center lg:gap-2.5 lg:text-sm",
+              index === current
+                ? "font-bold"
+                : index < current
+                  ? "text-muted-foreground lg:font-semibold lg:text-foreground"
+                  : "text-muted-foreground lg:font-semibold",
             )}
           >
+            {/* Phones: a progress bar; wide screens: a numbered (or ticked) circle. */}
             <span
               aria-hidden
-              className={cn("h-1.5 rounded-full", index <= current ? "bg-primary" : "bg-border")}
-            />
-            <span className="hyphens-auto">
+              className={cn(
+                "h-1.5 rounded-full lg:flex lg:size-7 lg:shrink-0 lg:items-center lg:justify-center lg:text-xs lg:font-bold",
+                index < current
+                  ? "bg-primary lg:bg-success lg:text-success-foreground"
+                  : index === current
+                    ? "bg-primary lg:text-primary-foreground"
+                    : "bg-border lg:border-2 lg:bg-transparent",
+              )}
+            >
+              {index < current ? (
+                <CheckIcon className="hidden size-4 lg:block" />
+              ) : (
+                <span className="hidden lg:inline">{index + 1}</span>
+              )}
+            </span>
+            <span className="hyphens-auto lg:sr-only">
               {t("steps.item", { number: String(index + 1), label: stepLabels[key] })}
+            </span>
+            <span aria-hidden className="hidden truncate lg:inline">
+              {stepLabels[key]}
             </span>
           </li>
         ))}
