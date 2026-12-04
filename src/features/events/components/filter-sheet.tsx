@@ -141,24 +141,24 @@ export function FilterSheet({
         aria-modal={open ? true : undefined}
         aria-labelledby={`${FILTERS_PANEL_ID}-title`}
         onKeyDown={onKeyDown}
-        className="hidden lg:sticky lg:top-4 lg:flex lg:flex-col lg:self-start lg:rounded-lg lg:bg-card max-lg:sheet-open:fixed max-lg:sheet-open:inset-x-0 max-lg:sheet-open:bottom-0 max-lg:sheet-open:z-50 max-lg:sheet-open:flex max-lg:sheet-open:max-h-[88dvh] max-lg:sheet-open:flex-col max-lg:sheet-open:rounded-t-xl max-lg:sheet-open:bg-card max-lg:sheet-open:shadow-popover"
+        className="hidden lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:self-start lg:rounded-lg lg:bg-card max-lg:sheet-open:fixed max-lg:sheet-open:inset-x-0 max-lg:sheet-open:bottom-0 max-lg:sheet-open:z-50 max-lg:sheet-open:flex max-lg:sheet-open:max-h-[88dvh] max-lg:sheet-open:flex-col max-lg:sheet-open:rounded-t-xl max-lg:sheet-open:bg-card max-lg:sheet-open:shadow-popover"
       >
         <span
           aria-hidden
           className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-muted lg:hidden"
         />
-        <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2 lg:px-5 lg:pt-5">
+        <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2 lg:px-4.5 lg:pt-4.5">
           <h2
             ref={titleRef}
             id={`${FILTERS_PANEL_ID}-title`}
             tabIndex={-1}
-            className="font-display text-h2 outline-none"
+            className="font-display text-h2 outline-none lg:text-lg"
           >
             {labels.title}
           </h2>
           <a
             href={resetHref}
-            className="hidden min-h-11 items-center text-small font-bold underline underline-offset-4 lg:inline-flex"
+            className="hidden min-h-11 items-center text-small font-bold underline underline-offset-4 lg:-my-3 lg:inline-flex"
           >
             {labels.reset}
           </a>
@@ -181,9 +181,11 @@ export function FilterSheet({
           onChange={onChange}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-5 lg:pb-5">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-4.5 lg:pb-4.5">
+            {children}
+          </div>
           <div
-            className={`flex items-center justify-between gap-3 border-t border-border px-4 py-3 lg:px-5${hydrated ? "lg:hidden" : ""}`}
+            className={`flex items-center justify-between gap-3 border-t border-border px-4 py-3 lg:px-5 ${hydrated ? "lg:hidden" : ""}`}
           >
             <a
               href={resetHref}

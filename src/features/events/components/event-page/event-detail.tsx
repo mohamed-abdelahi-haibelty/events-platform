@@ -331,7 +331,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
   return (
     <article className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-4">
       {preview ? null : <JsonLd data={structured} />}
-      <div className="lg:col-span-2 lg:-mt-3.25 lg:-mb-3.5 lg:[&_nav]:mb-0">
+      <div className="lg:col-span-2">
         <Breadcrumbs items={crumbs} locale={locale} />
       </div>
       {preview ? null : <EventViewTracker />}

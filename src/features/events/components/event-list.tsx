@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 import { lcpCoverIndex } from "../lib/lcp-cover";
 import type { EventListItem } from "../queries";
@@ -26,6 +27,8 @@ type Props = {
   label: string;
   /** The "seeking sponsors" filter is on: each card also links to its sponsor form. */
   sponsorContact?: { label: string } | undefined;
+  /** Cards per row from `lg`: 2 beside the calendar's filters, 3 on full-width pages. */
+  desktopColumns?: 2 | 3;
 };
 
 type MonthGroup = {
@@ -63,6 +66,7 @@ export function EventList({
   source,
   label,
   sponsorContact,
+  desktopColumns = 2,
 }: Props) {
   const coverIndex = lcpCoverIndex(events);
   return (
@@ -76,7 +80,12 @@ export function EventList({
           >
             {group.heading}
           </h3>
-          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:gap-4">
+          <ul
+            className={cn(
+              "grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:gap-4",
+              desktopColumns === 3 && "lg:grid-cols-3",
+            )}
+          >
             {group.items.map(({ event, index }) => (
               <li
                 key={event.id}
@@ -91,6 +100,7 @@ export function EventList({
                   names={names}
                   tone={toneAt(index)}
                   priority={index === coverIndex}
+                  desktopLayout="bottom"
                   {...(sponsorContact ? { className: "flex-1" } : {})}
                 />
                 {sponsorContact && event.seekingSponsors ? (

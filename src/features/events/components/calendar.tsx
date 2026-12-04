@@ -4,6 +4,7 @@ import { buildBreadcrumbs, buildItemList } from "@/lib/seo/structured-data";
 import { HistoryIcon, SparklesIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
+import type { ReactNode } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { LinkPending } from "@/components/link-pending";
@@ -31,7 +32,11 @@ import { EventList, NEXT_EVENTS_ANCHOR } from "./event-list";
 import { FilterFields, type FilterFieldsLabels } from "./filter-fields";
 import { FilterSheet } from "./filter-sheet";
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  /** The page title: above the filters on phones, atop the results column on desktop. */
+  header: ReactNode;
+};
 
 type Interests = { status: "signed_out" } | { status: "ready"; domainIds: string[] };
 
@@ -55,7 +60,7 @@ const calendarHref = (filters: CalendarFilters) => ({
  * runs at request time inside the page's Suspense boundary; its data comes from the
  * cached taxonomy and event-list reads, and for-you adds the reader's own interests.
  */
-export async function Calendar({ searchParams }: Props) {
+export async function Calendar({ searchParams, header }: Props) {
   const filters = parseCalendarSearchParams(await searchParams);
   const locale: Locale = await getLocale();
   // Request time: date presets and registration hints depend on the current instant.
@@ -112,6 +117,7 @@ export async function Calendar({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+      <div className="lg:col-start-2 lg:row-start-1">{header}</div>
       <FilterSheet
         action={getPathname({ locale, href: "/events" })}
         resetHref={path(cleared)}
@@ -133,7 +139,7 @@ export async function Calendar({ searchParams }: Props) {
       </FilterSheet>
       <div
         id={CALENDAR_RESULTS_ID}
-        className="flex min-w-0 scroll-mt-4 flex-col gap-4 transition-opacity duration-200 aria-busy:opacity-50 motion-reduce:transition-none"
+        className="flex min-w-0 scroll-mt-4 flex-col gap-4 transition-opacity duration-200 aria-busy:opacity-50 motion-reduce:transition-none lg:col-start-2 lg:row-start-2"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label={t("views.label")}>

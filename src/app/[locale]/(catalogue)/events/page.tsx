@@ -61,8 +61,10 @@ export default async function EventsPage({ searchParams }: PageProps<"/[locale]/
   return (
     <div className="flex flex-col gap-4">
       <InstallBanner trigger="calendar" />
-      <PageHeader title={t("title")} />
-      <Calendar searchParams={searchParams} />
+      <Calendar
+        searchParams={searchParams}
+        header={<PageHeader title={t("title")} titleClassName="lg:text-[34px]" />}
+      />
     </div>
   );
 }

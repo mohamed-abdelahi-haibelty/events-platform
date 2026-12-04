@@ -55,7 +55,7 @@ function MultiChoice({
   selected: readonly string[];
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 lg:gap-1.5">
       {options.map((option) => (
         <label key={option.slug} className={cn(CHIP, MULTI)}>
           <input
@@ -83,7 +83,7 @@ export function FilterFields({ filters, options, labels, locale }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <Section legend={labels.date}>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 lg:gap-1.5">
           {CALENDAR_DATE_PRESETS.map((value) => (
             <label key={value} className={cn(CHIP, SINGLE)}>
               <input

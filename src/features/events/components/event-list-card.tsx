@@ -30,7 +30,7 @@ type Props = {
   /** The page's LCP image. */
   priority?: boolean;
   /** The home grid's desktop presentation (see `EventCard`). */
-  homeLayout?: "featured" | "side" | "bottom";
+  desktopLayout?: "featured" | "side" | "bottom";
   className?: string;
 };
 
@@ -42,7 +42,7 @@ export async function EventListCard({
   names,
   tone,
   priority = false,
-  homeLayout,
+  desktopLayout,
   className,
 }: Props) {
   const t = await getTranslations("eventCard");
@@ -83,7 +83,7 @@ export async function EventListCard({
             publicId={event.coverPublicId}
             alt=""
             sizes={
-              homeLayout === "featured"
+              desktopLayout === "featured"
                 ? "(min-width: 1280px) 800px, 100vw"
                 : "(min-width: 1280px) 460px, (min-width: 640px) 50vw, 100vw"
             }
@@ -94,9 +94,9 @@ export async function EventListCard({
           <span aria-hidden className="block size-full bg-muted" />
         )
       }
-      {...(homeLayout ? { homeLayout } : {})}
-      {...(homeLayout === "featured" ? { featuredLabel: t("featured") } : {})}
-      {...(homeLayout === "featured" && venueLine ? { venueLine } : {})}
+      {...(desktopLayout ? { desktopLayout } : {})}
+      {...(desktopLayout === "featured" ? { featuredLabel: t("featured") } : {})}
+      {...(desktopLayout === "featured" && venueLine ? { venueLine } : {})}
       {...(className ? { className } : {})}
       {...(event.summary ? { summary: event.summary } : {})}
       {...(city ? { city } : {})}

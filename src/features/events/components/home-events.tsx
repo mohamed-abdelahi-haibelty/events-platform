@@ -222,7 +222,7 @@ export async function HomeEvents() {
                     names={names}
                     tone={index === 0 ? "default" : toneAt(index - 1)}
                     priority={index === coverIndex}
-                    homeLayout={index === 0 ? "featured" : index < 3 ? "side" : "bottom"}
+                    desktopLayout={index === 0 ? "featured" : index < 3 ? "side" : "bottom"}
                   />
                 </li>
               ))}

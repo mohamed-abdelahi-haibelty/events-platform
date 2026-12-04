@@ -21,7 +21,12 @@ export async function Breadcrumbs({
       <JsonLd
         data={buildBreadcrumbs(items.map(({ name, url }) => ({ name, url: absoluteUrl(url) })))}
       />
-      <nav aria-label={t("breadcrumbs")} className="mb-3 text-small text-muted-foreground">
+      {/* From lg the 44 px target overlaps the gaps around it (16 px in its pages), so
+          the trail sits as close to the top bar and the first tile as the design draws. */}
+      <nav
+        aria-label={t("breadcrumbs")}
+        className="mb-3 text-small text-muted-foreground lg:-mt-3.25 lg:-mb-3.5"
+      >
         <ol className="flex flex-wrap items-center gap-2 lg:gap-x-3">
           {items.map((item, index) => (
             <li key={item.url} className="flex items-center gap-2 lg:gap-3">

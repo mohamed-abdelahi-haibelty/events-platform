@@ -99,6 +99,34 @@ for (const { locale, path, filters, custom, from, apply } of [
     await expect(page).toHaveURL(/from=\d{4}-\d{2}-15/);
   });
 
+test("on a desktop screen the calendar and the landing pages follow the design", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/fr/evenements");
+  // The title heads the results column; the filters beside it apply on change.
+  const title = page.getByRole("heading", { level: 1, name: "Calendrier" });
+  const panel = page.locator("#filters");
+  await expect(title).toBeVisible();
+  await expect(cardTitles(page).first()).toBeVisible();
+  const [titleBox, panelBox] = await Promise.all([title.boundingBox(), panel.boundingBox()]);
+  expect(titleBox && panelBox && titleBox.x > panelBox.x + panelBox.width).toBe(true);
+  expect(titleBox && panelBox && Math.abs(titleBox.y - panelBox.y) < 24).toBe(true);
+  await expect(panel.getByRole("button", { name: "Voir les événements" })).toBeHidden();
+  await expectNoAccessibilityViolations(page);
+
+  // A city page: a hero tile with the kind, three cards per row, the explore tile.
+  await page.goto("/fr/evenements/ville/nouakchott");
+  await expect(page.getByText("Ville", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Explorer les événements" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Explorer les événements" }).getByRole("link").first(),
+  ).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+});
+
 test("filters work without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
