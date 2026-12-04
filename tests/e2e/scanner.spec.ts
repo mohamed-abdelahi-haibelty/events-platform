@@ -44,10 +44,18 @@ async function fakeCamera(page: Page) {
         return;
       }
       const image = new Image();
-      image.onload = () => {
-        frame = image;
-        paint();
-      };
+      // showCode waits for this: the code is on the camera canvas before any assertion.
+      Reflect.set(
+        window,
+        "scannerTestFrame",
+        new Promise<void>((resolve) => {
+          image.onload = () => {
+            frame = image;
+            paint();
+            resolve();
+          };
+        }),
+      );
       image.src = url;
     });
     Object.defineProperty(navigator, "mediaDevices", {
@@ -65,14 +73,21 @@ async function fakeCamera(page: Page) {
   });
 }
 
+/**
+ * Holds a code (or nothing) in front of the fake camera. The scanner is the agent's
+ * foreground screen: a background tab gets throttled timers and camera frames, so a
+ * journey with a second tab open would otherwise wait on a frame that never comes.
+ * Resolves once the code is painted on the camera canvas.
+ */
 async function showCode(page: Page, token: string | null) {
   const detail = token
     ? `data:image/png;base64,${Buffer.from(qrPng(token)).toString("base64")}`
     : null;
-  await page.evaluate(
-    (value) => window.dispatchEvent(new CustomEvent("scanner-test-frame", { detail: value })),
-    detail,
-  );
+  await page.bringToFront();
+  await page.evaluate(async (value) => {
+    window.dispatchEvent(new CustomEvent("scanner-test-frame", { detail: value }));
+    if (value) await Reflect.get(window, "scannerTestFrame");
+  }, detail);
 }
 
 async function fitsPhone(page: Page) {
@@ -302,6 +317,8 @@ test.describe("participant card after a scan", () => {
     await expect.poll(() => scannerStoreCount(page, "queue")).toBe(0);
     await showCode(page, null);
 
+    // The participant now looks at their own phone.
+    await participant.bringToFront();
     await participant.goto(accountPath);
     const accountStamp = participant.getByTestId("my-events").getByTestId("check-in-stamp");
     await expect(accountStamp).toBeVisible();
@@ -364,6 +381,7 @@ test.describe("participant card after a scan", () => {
     await expect(page.getByRole("heading", { name: messages.scanner.alreadyUsed })).toBeVisible();
 
     if (offlineSupported) {
+      await participant.bringToFront();
       await context.setOffline(true);
       await participant.goto(accountPath);
       const offlineList = participant.getByTestId("my-cards");
