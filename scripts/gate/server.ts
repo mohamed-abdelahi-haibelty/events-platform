@@ -57,15 +57,26 @@ export async function startLocalServer(
   };
   try {
     const deadline = Date.now() + 60_000;
+    let last = "no answer yet";
     for (;;) {
       const up = await fetch(`${LOCAL_BASE_URL}/api/health`).then(
-        (response) => response.ok,
-        () => false,
+        (response) => {
+          last = `HTTP ${response.status}`;
+          return response.ok;
+        },
+        (error: unknown) => {
+          const cause =
+            error instanceof Error ? (error.cause as { code?: string } | undefined) : undefined;
+          last = `${error instanceof Error ? error.message : "request failed"}${cause?.code ? ` (${cause.code})` : ""}`;
+          return false;
+        },
       );
       if (up) break;
       if (Date.now() > deadline || server.exitCode !== null) {
         const output = readFileSync(logFile, "utf8").trim().split("\n").slice(-25).join("\n");
-        throw new Error(`Local server did not start for Lighthouse.\n${output}`);
+        throw new Error(
+          `Local server did not start for Lighthouse (last check: ${last}).\n${output}`,
+        );
       }
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
