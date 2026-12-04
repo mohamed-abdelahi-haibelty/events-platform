@@ -6,7 +6,7 @@
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -30,15 +30,19 @@ export async function startLocalServer(
   const directory = await mkdtemp(join(tmpdir(), "events-performance-"));
   const countFile = join(directory, "query-count");
   writeFileSync(countFile, "");
+  // The server's own output, shown only if it fails to start.
+  const logFile = join(directory, "server.log");
+  const log = openSync(logFile, "w");
   const server = spawn("pnpm", ["exec", "tsx", "scripts/start-e2e.ts"], {
     env: {
       ...process.env,
       E2E_AUTH_SECRET: randomBytes(48).toString("base64url"),
       TEST_DB_QUERY_COUNT_FILE: countFile,
     },
-    stdio: "ignore",
+    stdio: ["ignore", log, log],
     detached: true,
   });
+  closeSync(log);
   track?.(server);
   const stop = async () => {
     // Own process group, so the whole tree (pnpm → tsx → next) stops.
@@ -59,7 +63,10 @@ export async function startLocalServer(
         () => false,
       );
       if (up) break;
-      if (Date.now() > deadline) throw new Error("Local server did not start for Lighthouse.");
+      if (Date.now() > deadline || server.exitCode !== null) {
+        const output = readFileSync(logFile, "utf8").trim().split("\n").slice(-25).join("\n");
+        throw new Error(`Local server did not start for Lighthouse.\n${output}`);
+      }
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   } catch (error) {
