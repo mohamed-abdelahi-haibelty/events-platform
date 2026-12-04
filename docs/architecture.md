@@ -180,11 +180,11 @@ rendering is still planned.
 - Test harnesses: Vitest unit/component and serial real-Postgres integration projects;
   v8 enforces 90% line and branch coverage for business rules and QR helpers. Playwright
   exercises home and health on mobile Chromium and WebKit against a production build.
-- Quality gate: no GitHub Actions; `pnpm verify` runs the static checks, dependency
-  audit, unit and integration tests in parallel, then the build, the browser suite and
-  the monitoring suite on the developer's machine. Weekly grouped dependency updates are
-  configured. Contributors run it before merging; branch protection is omitted by owner
-  decision.
+- Quality gate: the GitHub Actions **Quality gate** workflow runs on every pull request
+  (static checks, dependency audit, unit and integration tests, one build shared by four
+  browser shards, warm-cache and Lighthouse budgets, monitoring suite, in parallel jobs),
+  and the `main` ruleset requires it. `pnpm verify` runs the same checks on one machine.
+  Weekly grouped dependency updates are configured.
 
 Organizer/event foundations are built: constrained tables, immutable published URLs,
 actor-specific status rules, one registration-state helper, timezone-aware days and

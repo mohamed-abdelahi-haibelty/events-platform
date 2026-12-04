@@ -20,6 +20,22 @@ async function withDb<T>(run: (db: ReturnType<typeof drizzle>) => Promise<T>): P
   }
 }
 
+/**
+ * Safari on iPhone in a tab: `navigator.standalone` is false and there is no
+ * `PushManager` (see detectPushSupport in src/lib/push/prompt.ts). Playwright's WebKit
+ * matches that on macOS but not on Linux, so the iPhone journeys state it explicitly
+ * and behave the same on every host. Applies to pages opened or navigated afterwards.
+ */
+export function emulateIphoneTab(target: Page | BrowserContext) {
+  return target.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "standalone", {
+      configurable: true,
+      get: () => false,
+    });
+    Reflect.deleteProperty(window, "PushManager");
+  });
+}
+
 /** The account's active push subscriptions, as saved by the page. */
 export function readSubscriptions(email: string) {
   return withDb((db) =>

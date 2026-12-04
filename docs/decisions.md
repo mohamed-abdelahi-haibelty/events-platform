@@ -203,7 +203,8 @@ month/year dropdowns because events are planned months ahead.
 
 ## Local quality gate instead of GitHub Actions
 
-**Date:** 2026-11-15
+**Date:** 2026-11-15 (superseded on 2026-12-04: the gate runs on GitHub Actions again,
+see the last entry of that date)
 
 The private repository ran out of GitHub Actions minutes, and each pull request run took
 about ten minutes (four browser shards each rebuilt the app), with a full rerun after
@@ -1439,3 +1440,20 @@ therefore leaves the `(auth)` group for its own `(onboarding)` layout (same addr
 and both layouts render the top bar only from `lg`, so phones keep their markup. The
 cancel confirmation stays one component: a bottom sheet on phones and, from `lg`, the
 same sheet centred as a dialog, as the design draws it.
+
+## 2026-12-04: The quality gate runs on GitHub Actions in a public repository
+
+The full gate took about 25 minutes on the 8 GB development laptop, where memory pressure
+made WebKit journeys fail on timing, and the laptop could do little else meanwhile. The
+repository is now public, so GitHub's standard runners are free with no monthly minute
+limit and larger than the private-repository ones. Every pull request to `main` runs the
+same checks as `pnpm verify --lighthouse` in parallel jobs: `pnpm check` itself (one
+definition of the static checks), one production build shared as a file with four
+browser shards, the warm-cache and Lighthouse checks against that build, and the
+monitoring suite. Each shard has its own database, so journeys in different shards never
+share fixture rows. Documentation-only pull requests skip the heavy jobs; a single
+aggregate **Quality gate** result is what the `main` ruleset requires, which branch rules
+on a free plan allow only for public repositories. The code is visible to anyone; no
+license is granted, so it stays all rights reserved. Production deployment and the
+post-merge `pnpm smoke:production` with its rollback are unchanged. `pnpm verify` stays
+the local fallback if the repository becomes private again.

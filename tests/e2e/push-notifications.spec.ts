@@ -12,6 +12,7 @@ import {
   clickShownNotification,
   deliverPush,
   disableQuietHours,
+  emulateIphoneTab,
   fakePushService,
   readCapturedPush,
   readPreference,
@@ -257,6 +258,7 @@ test("an iPhone shows the installation prerequisite when notifications are reque
   browserName,
 }) => {
   test.skip(browserName !== "webkit", "WebKit's iPhone emulation: a tab without web push");
+  await emulateIphoneTab(page);
   await completeProfile(await authenticate(page));
   await page.goto("/fr/profil/notifications");
   await page

@@ -16,6 +16,11 @@ for (const name of [
   vi.stubEnv(name, "");
 const fetchSpy = vi.spyOn(globalThis, "fetch");
 const database = createTestDatabase(inject("databaseName"));
+vi.mock("@/db", () => ({
+  get db() {
+    return database.db;
+  },
+}));
 const { sendUsageReport } = await import("@/lib/usage/report");
 const { renderEmail } = await import("@/lib/email/templates");
 

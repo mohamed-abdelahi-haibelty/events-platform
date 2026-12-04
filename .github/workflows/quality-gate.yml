@@ -1,0 +1,280 @@
+name: Quality gate
+
+# The pull request gate: the same checks as `pnpm verify --lighthouse` on the laptop,
+# split into parallel jobs. The production build runs once and is shared by the browser
+# shards and the runtime checks. A pull request that changes only documentation skips
+# the heavy jobs. "Quality gate" is the one result the main branch ruleset requires.
+# Production deploys come from Vercel's Git integration on main, not from here.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUSKY: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
+  FORCE_COLOR: "0"
+  APP_ENV: test
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  BETTER_AUTH_URL: http://localhost:3000
+  TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/events_platform_test
+  E2E_WORKERS: "2"
+  # Development folder of the media account: the media journeys upload real images
+  # there and delete them afterwards.
+  CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+  CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+  CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+  # Test-only key pairs (never a deployed environment's keys). The QR public key is
+  # inlined at build time, so the build and the browser jobs must share the pair.
+  QR_SIGNING_KEY_ID: ${{ secrets.CI_QR_SIGNING_KEY_ID }}
+  QR_SIGNING_PRIVATE_KEY: ${{ secrets.CI_QR_SIGNING_PRIVATE_KEY }}
+  NEXT_PUBLIC_QR_PUBLIC_KEYS: ${{ secrets.CI_QR_PUBLIC_KEYS }}
+  VAPID_PUBLIC_KEY: ${{ secrets.CI_VAPID_PUBLIC_KEY }}
+  VAPID_PRIVATE_KEY: ${{ secrets.CI_VAPID_PRIVATE_KEY }}
+  VAPID_SUBJECT: ${{ secrets.CI_VAPID_SUBJECT }}
+
+jobs:
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Documentation only?
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          code=false
+          if [ "$EVENT" != pull_request ]; then
+            code=true
+          else
+            # Documentation as the local gate defines it (isDoc in scripts/gate/inputs.ts),
+            # except workflow and action files, which always run the gate.
+            while IFS= read -r file; do
+              case "$file" in
+                .github/workflows/* | .github/actions/*) code=true ;;
+                *.md | docs/* | .github/* | .husky/*) ;;
+                *) code=true ;;
+              esac
+            done < <(git diff --name-only "$BASE...$HEAD")
+          fi
+          echo "Code changed: $code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Static checks, unit and integration tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres: &postgres
+        image: postgres:17
+        env:
+          POSTGRES_DB: events_platform_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d events_platform_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Types, lint, translations, unit, integration and audit (pnpm check)
+        run: pnpm check
+      - name: Upload gate logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: check-logs-${{ github.run_id }}
+          path: .verify/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 3
+
+  build:
+    name: Production build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Restore the Next.js build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: nextjs-test-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts') }}
+          restore-keys: nextjs-test-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      # Same build as the local gate: test configuration, no database at build time.
+      - name: Production build
+        env:
+          DATABASE_URL: ""
+          DATABASE_URL_UNPOOLED: ""
+        run: pnpm build
+      - name: Public prerender entries and route bundles
+        run: |
+          pnpm exec tsx scripts/verify-public-build.ts
+          pnpm exec tsx scripts/verify-route-bundles.ts
+      - name: Package the build
+        run: tar --exclude=.next/cache -cf build.tar .next public/sw.js
+      - name: Upload the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ github.run_id }}
+          path: build.tar
+          compression-level: 1
+          retention-days: 1
+
+  browser:
+    name: Browser tests (${{ matrix.shard }}/4)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    services:
+      postgres: *postgres
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-${{ github.run_id }}
+      - name: Unpack the build
+        run: tar -xf build.tar && rm build.tar
+      - name: Mobile Chromium and WebKit journeys against the production build
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/4 --reporter=dot
+      - name: Upload browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failure-${{ github.run_id }}-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  runtime:
+    name: Warm cache and Lighthouse budgets
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres: *postgres
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
+        with:
+          engines: chromium
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-${{ github.run_id }}
+      - name: Unpack the build
+        run: tar -xf build.tar && rm build.tar
+      - name: Warm-cache statements and Lighthouse budgets on French and Arabic pages
+        run: pnpm exec tsx scripts/ci/runtime.ts
+      - name: Upload Lighthouse reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-${{ github.run_id }}
+          include-hidden-files: true
+          path: |
+            lighthouse-reports/
+            .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  monitoring:
+    name: Monitoring privacy and deferred loading
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres: *postgres
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
+      - name: Restore the Next.js build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next-preview/cache
+          key: nextjs-monitoring-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts') }}
+          restore-keys: nextjs-monitoring-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      # Builds its own preview-configured app into .next-preview (see its configuration).
+      - name: Monitoring privacy and deferred loading
+        run: pnpm test:prepare-db && pnpm test:observability --reporter=dot
+      - name: Upload monitoring failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: monitoring-failure-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  gate:
+    name: Quality gate
+    needs: [changes, check, build, browser, runtime, monitoring]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every required check passed
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          CHANGES: ${{ needs.changes.result }}
+          CHECK: ${{ needs.check.result }}
+          BUILD: ${{ needs.build.result }}
+          BROWSER: ${{ needs.browser.result }}
+          RUNTIME: ${{ needs.runtime.result }}
+          MONITORING: ${{ needs.monitoring.result }}
+        run: |
+          echo "code=$CODE changes=$CHANGES check=$CHECK build=$BUILD browser=$BROWSER runtime=$RUNTIME monitoring=$MONITORING"
+          [ "$CHANGES" = success ] || { echo "::error::Changed-file detection did not pass"; exit 1; }
+          if [ "$CODE" != true ]; then
+            echo "Documentation only: the checks are not needed."
+            exit 0
+          fi
+          for result in "$CHECK" "$BUILD" "$BROWSER" "$RUNTIME" "$MONITORING"; do
+            [ "$result" = success ] || { echo "::error::A check did not pass"; exit 1; }
+          done

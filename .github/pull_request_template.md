@@ -14,7 +14,7 @@
 
 ## Evidence
 
-<!-- `pnpm verify` summary line (.verify/summary.txt), screenshots (French and Arabic, 360 px) for UI work. -->
+<!-- Link to the passing Quality gate run, screenshots (French and Arabic, 360 px) for UI work. -->
 
 ## Migrations
 

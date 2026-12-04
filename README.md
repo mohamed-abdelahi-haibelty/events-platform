@@ -334,12 +334,16 @@ Postgres database; [testing setup](docs/development.md#testing) includes a local
 command. Browser tests need `pnpm exec playwright install chromium webkit`, then
 `pnpm build && pnpm test:e2e`. Set `BASE_URL` in the shell to test an existing deployment.
 
-There is no GitHub Actions CI: `pnpm verify` runs every gate locally, in parallel,
-printing only failures (logs in `.verify/`). Run it once on the final tree before
-squash-merging a PR and paste its summary into the PR; see the
-[quality gate](docs/development.md#quality-gate) and
+Every pull request to `main` runs the quality gate on GitHub Actions
+(`.github/workflows/quality-gate.yml`): `pnpm check`, one production build shared by
+four browser shards, the warm-cache and Lighthouse checks and the monitoring suite, in
+parallel jobs (about 10 minutes). `main` accepts a squash merge only after its
+**Quality gate** check passed. The repository is public, so GitHub's standard runners
+are free. While working, run `pnpm test:related`, `pnpm typecheck` and `pnpm lint`
+locally; `pnpm verify` still runs the whole gate on one machine when CI is unavailable.
+See the [quality gate](docs/development.md#quality-gate) and
 [merge policy](docs/development.md#merge-policy). Dependabot groups dependency updates
-weekly. The repository stays private on GitHub Free without branch protection.
+weekly.
 
 ## Project structure
 
