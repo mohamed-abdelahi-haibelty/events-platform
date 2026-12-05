@@ -152,6 +152,24 @@ since the sidebar's event tile and entries lead back:
   organization, review by the team) under the pitch; once sent, the mascot sits beside
   the title and the three stages become green, peach and grey tiles on one row.
 
+Beside the admin sidebar, the console pages follow their 1440 px designs the same way
+(`lg:` classes only; the layout sets 30 px titles and a medium-weight subtitle once):
+
+- **Queues** (`DataTable` in `src/components/admin/`: organizers, moderation, events,
+  options, support, data requests, accounts): on a phone the filters and the list share
+  one tile; from `lg` the filter pills (`LinkPills onPage`, white on the page background),
+  the search and the sort sit above the table's own white tile, and the column headers
+  are in sentence case (12 px, bold). Pills keep their 40 px height.
+- **Référentiels** (`/admin/taxonomy`): the title and subtitle of the design, and from
+  `lg` one table row per entry with its French, identifier, Arabic and English names, its
+  event and interest counts, and edit and merge icon buttons (a peach pill marks merged or
+  inactive entries); the type tabs leave the tile while no form is open. Phones keep the
+  entry tiles.
+- The dashboard, journal and card templates keep the product's sections (period,
+  trends, distributions, queues, operations; filters and export; list and preview) in
+  the shared layout; list pages still open each item on its own review page (the
+  designs draw a list beside the selected item).
+
 ## Shell components (Built)
 
 All in `src/components/shell/`:

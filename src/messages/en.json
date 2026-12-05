@@ -912,7 +912,7 @@
     "organizerPage": "Organizer’s page",
     "newTab": "(new tab)",
     "source": {
-      "text": "Listed by HEC from: {source}.",
+      "text": "Listed by HEC from: <source>{label}</source>.",
       "link": "View the source"
     },
     "claim": {
@@ -3124,7 +3124,7 @@
     }
   },
   "adminAccounts": {
-    "title": "Accounts",
+    "title": "Accounts and roles",
     "detail": "Account details",
     "name": "Name",
     "email": "Email address",
@@ -3174,7 +3174,7 @@
     "saved": "Decision recorded."
   },
   "adminTaxonomy": {
-    "title": "Taxonomy",
+    "title": "Reference data",
     "domain": "Domains",
     "event_type": "Event types",
     "city": "Cities",
@@ -3208,7 +3208,18 @@
     "redirect": "The old address will permanently redirect to the new one.",
     "oldUrl": "Old address",
     "newUrl": "New address",
-    "confirmMerge": "Confirm merge"
+    "confirmMerge": "Confirm merge",
+    "subtitle": "Domains, types and cities in French, Arabic and English.",
+    "caption": "Entries and their names in the three languages",
+    "columns": {
+      "nameFr": "Français",
+      "slug": "Identifier",
+      "nameAr": "العربية",
+      "nameEn": "English",
+      "events": "Events",
+      "interests": "Interests",
+      "actions": "Actions"
+    }
   },
   "adminSupport": {
     "list": {

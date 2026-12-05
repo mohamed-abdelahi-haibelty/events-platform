@@ -19,7 +19,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > the account sidebar and their desktop tile layouts (registrations, profile, data,
 > notification settings), and the full-width organizer and admin workspaces have the
 > design's sidebars (current event, queue counters) and the event pages, event form,
-> custom card and organizer application in their desktop columns; `pnpm visual:compare` measures
+> custom card and organizer application in their desktop columns, and the admin queues and
+> reference data in the design's tables; `pnpm visual:compare` measures
 > desktop pages against the mockups.
 > Server Actions and forms share one error-handling pipeline with translated error codes.
 > Error reports use Sentry with outbound data minimisation. Deferred PostHog analytics

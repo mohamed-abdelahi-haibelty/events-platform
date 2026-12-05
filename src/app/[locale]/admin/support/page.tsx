@@ -93,6 +93,7 @@ export default async function AdminSupportPage({
 
   const views = (
     <LinkPills
+      onPage
       label={t("view")}
       links={[
         { label: t("viewList"), href: href({ view: "list" }), current: params.view === "list" },
@@ -102,6 +103,7 @@ export default async function AdminSupportPage({
   );
   const kindPills = (
     <LinkPills
+      onPage
       label={t("byKind")}
       links={[
         { label: t("all"), href: href({ kind: undefined }), current: !params.kind },
@@ -115,6 +117,7 @@ export default async function AdminSupportPage({
   );
   const ownerPills = (
     <LinkPills
+      onPage
       label={t("byOwner")}
       links={[
         { label: t("all"), href: href({ owner: undefined }), current: !params.owner },
@@ -140,7 +143,7 @@ export default async function AdminSupportPage({
     return (
       <div className="flex flex-col gap-gutter lg:gap-4">
         {header}
-        <Card className="gap-3 p-3 lg:p-4">
+        <Card className="gap-3 p-3 lg:bg-transparent lg:p-0">
           {views}
           {kindPills}
           {ownerPills}
@@ -225,7 +228,7 @@ export default async function AdminSupportPage({
   return (
     <div className="flex flex-col gap-gutter lg:gap-4">
       {header}
-      <Card className="gap-3 p-3 lg:p-4">
+      <Card className="gap-3 p-3 lg:bg-transparent lg:p-0">
         {views}
         {kindPills}
         {ownerPills}

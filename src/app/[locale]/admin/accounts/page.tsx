@@ -58,8 +58,9 @@ export default async function AccountsPage({
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <PageHeader title={t("title")} />
-      <Card className="gap-3 p-3">
+      <Card className="gap-3 p-3 lg:bg-transparent lg:p-0">
         <LinkPills
+          onPage
           label={t("role")}
           links={[
             { label: t("allRoles"), href: href({ role: undefined }), current: !filters.role },

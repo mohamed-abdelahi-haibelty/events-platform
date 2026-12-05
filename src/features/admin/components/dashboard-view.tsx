@@ -161,6 +161,7 @@ export async function DashboardView({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <LinkPills
+          onPage
           label={t("periodLabel")}
           links={DASHBOARD.periods.map((value) => ({
             label: periodLabels[PERIOD_KEYS[value]],

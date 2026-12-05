@@ -96,10 +96,10 @@ test("add a trilingual domain to the public filter and merge cities with a perma
   await expect(page).toHaveURL(new RegExp(`${newPath}$`));
   await expect(page.getByRole("heading", { name: eventTitle })).toBeVisible();
   await page.goto("/ar/admin/taxonomy?kind=city");
-  await expect(page.getByRole("heading", { level: 1, name: "التصنيفات" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "المراجع" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await checkAdminLayout(page, testInfo, "taxonomy-list-ar");
   await page.goto("/fr/admin/taxonomy?kind=city");
-  await expect(page.getByRole("heading", { level: 1, name: "Taxonomie" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Référentiels" })).toBeVisible();
   await checkAdminLayout(page, testInfo, "taxonomy-list-fr");
 });
