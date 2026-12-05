@@ -261,6 +261,10 @@ moved files. A documentation-only change runs nothing. It runs without coverage
 typecheck` and `pnpm lint` (both cached by their tools) at checkpoints; it replaces
 neither `pnpm check` nor `pnpm verify`.
 
+`pnpm lint` skips what git ignores on your machine only (`.git/info/exclude`, for local
+tool folders): Prettier sees git's file list, and the ESLint config reads that file
+(absent in CI, so CI lints the whole repository).
+
 #### Reusing passed checks
 
 Every gate run records the checks that passed in `.verify/results.json`, under a hash
