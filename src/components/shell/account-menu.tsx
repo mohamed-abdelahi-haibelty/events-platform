@@ -1,6 +1,7 @@
 import {
   CalendarDaysIcon,
   ChevronDownIcon,
+  LogOutIcon,
   PlusIcon,
   SettingsIcon,
   TicketIcon,
@@ -10,8 +11,6 @@ import type { ReactNode } from "react";
 
 import { Link, type Href } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
-
-import { SignOutMenuItem } from "./sign-out-menu-item";
 
 /** The fields of the signed-in person that the account menu shows. */
 export type AccountMenuPerson = {
@@ -29,6 +28,8 @@ export type AccountMenuLabels = {
   myRegistrations: string;
   settings: string;
   signOut: string;
+  /** Shown when the sign-out code cannot load (offline). */
+  signOutFailed: string;
 };
 
 const ITEM =
@@ -37,8 +38,8 @@ const ITEM =
 /**
  * The signed-in person's menu: the avatar and first name open the account's
  * destinations and "Se déconnecter". A native disclosure (`<details data-menu>`), so it
- * works before the page is interactive; `MenuCloser` adds Escape, outside click and
- * closing on navigation. `bar` is the desktop top bar's pill; `tile` is the last tile of
+ * works before the page is interactive; `ShellMenus` adds Escape, outside click,
+ * closing on navigation and the sign-out click, which loads its code only then. `bar` is the desktop top bar's pill; `tile` is the last tile of
  * the organizer sidebar, opening upwards.
  */
 export function AccountMenu({
@@ -123,7 +124,16 @@ export function AccountMenu({
             </li>
           ))}
           <li className="mt-1 border-t border-border pt-1">
-            <SignOutMenuItem label={labels.signOut} className={ITEM} />
+            <button
+              type="button"
+              data-sign-out
+              data-sign-out-error={labels.signOutFailed}
+              className={ITEM}
+            >
+              <LogOutIcon aria-hidden className="rtl:-scale-x-100" />
+              {labels.signOut}
+            </button>
+            <p role="alert" hidden className="px-3 pb-2 text-xs font-medium text-destructive" />
           </li>
         </ul>
       </div>

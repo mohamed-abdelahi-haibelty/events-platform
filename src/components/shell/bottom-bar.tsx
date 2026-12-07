@@ -1,9 +1,14 @@
+import { cn } from "@/lib/utils";
+
 import { NavLink } from "./nav-link";
 import type { NavItem } from "./nav-items";
 
 type BottomBarProps = {
   label: string;
   items: readonly NavItem[];
+  className?: string;
+  /** Marks the approved organizer's bar, which hides the participant bar. */
+  organizerBar?: boolean;
 };
 
 /**
@@ -11,11 +16,15 @@ type BottomBarProps = {
  * three or four labelled items, the current one (or its section) in a lime pill. Hidden from `lg`, where the
  * top bar or the sidebar takes over. Content above it needs 100px of bottom padding.
  */
-export function BottomBar({ label, items }: BottomBarProps) {
+export function BottomBar({ label, items, className, organizerBar }: BottomBarProps) {
   return (
     <nav
       aria-label={label}
-      className="fixed inset-x-3 bottom-[max(--spacing(3),env(safe-area-inset-bottom))] z-40 animate-nav-in lg:hidden"
+      data-organizer-bar={organizerBar || undefined}
+      className={cn(
+        "fixed inset-x-3 bottom-[max(--spacing(3),env(safe-area-inset-bottom))] z-40 animate-nav-in lg:hidden",
+        className,
+      )}
     >
       <ul className="flex h-17 items-center rounded-xl bg-primary px-1.5">
         {items.map((item) => (

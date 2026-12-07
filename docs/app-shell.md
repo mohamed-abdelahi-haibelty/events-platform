@@ -48,14 +48,17 @@ never flashes "Se connecter" while it streams; an anonymous request never import
 database (`getSession` checks for the cookie first), so public pages stay cached.
 
 Header menus (the account menu, the ☰ information menu) are native disclosures
-(`<details data-menu>`), so they open before the page is interactive; the small client
-`MenuCloser` closes them on Escape (focus returns to the button), on a click outside and
-on navigation. "Se déconnecter" loads the sign-out code only when clicked
-(`SignOutMenuItem` → `src/features/auth/lib/sign-out.ts`, shared with the profile's
-sign-out buttons), keeping it out of every page's JavaScript.
+(`<details data-menu>`), so they open and close before the page is interactive. After
+hydration, `ShellMenus` loads `shell-menus-behaviour.ts`, one set of document listeners
+for every menu: Escape closes them (focus returns to the button), and so do a click
+outside and following one of their links. "Se déconnecter" is a server-rendered
+`button[data-sign-out]`; its click loads `src/features/auth/lib/sign-out.ts` (shared with
+the profile's sign-out buttons) only then, so neither is part of a page's first load.
 
 The bottom bar is hidden from `lg`; phones and tablets keep it as their only navigation.
-It depends on the person (`ShellBottomBar`, streamed, participant bar as fallback):
+It depends on the person (`ShellBottomBar`): the participant bar renders with the page (no
+`<Suspense>`, so a tap right after loading is never lost) and an approved organizer's bar
+streams in beside it and hides it with CSS (`:has([data-organizer-bar])`):
 participants get Accueil · Inscriptions · Profil; an approved organizer gets the same
 bar in every area, public, account and organizer: Accueil · Mes événements · Créer ·
 Profil (`organizerBarItems`). Mes événements and Profil stay current on every page of
@@ -206,7 +209,7 @@ All in `src/components/shell/`:
 - `SiteHeader`, `DeveloperCredit`, `ParticipantBottomBar`: the participant-facing frame.
 - `AccountButton` (+ `AccountButtonView`, `AccountButtonPlaceholder`): the desktop top
   bar's session-aware account entry.
-- `AccountMenu`, `SignOutMenuItem`, `MenuCloser`: the account menu (top bar and organizer
+- `AccountMenu`, `ShellMenus`: the account menu (top bar and organizer
   sidebar) and the closing behaviour of every `<details data-menu>`.
 - `AccountSidebar` (+ `AccountSidebarView`, `accountDestinations`): the account pages' sidebar.
 - `ShellBottomBar`, `ParticipantBottomBar`, `organizerBarItems`: the phone bars per person.

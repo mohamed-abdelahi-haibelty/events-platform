@@ -21,6 +21,7 @@ const MENU = {
   myRegistrations: "Mes inscriptions",
   settings: "Paramètres",
   signOut: "Se déconnecter",
+  signOutFailed: "Une erreur inattendue s’est produite.",
 };
 
 describe("AccountButtonView", () => {

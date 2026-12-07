@@ -10,7 +10,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import { AccountButton, AccountButtonPlaceholder } from "./account-button";
-import { MenuCloser } from "./menu-closer";
+import { ShellMenus } from "./shell-menus";
 import { NavLink } from "./nav-link";
 import { HeaderHomeLink } from "./header-home-link";
 
@@ -112,7 +112,7 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
         <Suspense fallback={<AccountButtonPlaceholder />}>
           <AccountButton />
         </Suspense>
-        <MenuCloser />
+        <ShellMenus />
       </div>
     </header>
   );

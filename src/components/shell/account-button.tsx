@@ -8,7 +8,11 @@ import type { AccountMenuLabels } from "./account-menu";
 
 /** The account menu's labels, for the top bar and the organizer sidebar. */
 export async function getAccountMenuLabels(withHint: boolean): Promise<AccountMenuLabels> {
-  const [t, tAuth] = [await getTranslations("navigation"), await getTranslations("auth")];
+  const [t, tAuth, tErrors] = await Promise.all([
+    getTranslations("navigation"),
+    getTranslations("auth"),
+    getTranslations("errors"),
+  ]);
   return {
     ...(withHint ? { accountHint: t("accountHint") } : {}),
     myEvents: t("myEvents"),
@@ -16,6 +20,7 @@ export async function getAccountMenuLabels(withHint: boolean): Promise<AccountMe
     myRegistrations: t("myRegistrations"),
     settings: t("settings"),
     signOut: tAuth("signOut"),
+    signOutFailed: tErrors("UNEXPECTED"),
   };
 }
 

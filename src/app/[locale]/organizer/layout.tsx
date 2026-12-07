@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { MainContent } from "@/components/shell/main-content";
-import { MenuCloser } from "@/components/shell/menu-closer";
+import { ShellMenus } from "@/components/shell/shell-menus";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import { OrganizerNavigation } from "@/features/organizers/components/workspace";
 import { Link } from "@/lib/i18n/navigation";
@@ -53,9 +53,7 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
       <Suspense fallback={null}>
         <OrganizerNavigation variant="bottom" />
       </Suspense>
-      <Suspense fallback={null}>
-        <MenuCloser />
-      </Suspense>
+      <ShellMenus />
     </div>
   );
 }

@@ -8,10 +8,20 @@ import type { Locale } from "@/lib/config";
 import { BottomBar } from "./bottom-bar";
 import type { NavItem } from "./nav-items";
 
-/** The participant bar from the design: Accueil, Inscriptions, Profil. */
+/**
+ * The participant bar from the design: Accueil, Inscriptions, Profil. Rendered outside
+ * any `<Suspense>`, so it is hydrated with the page and a tap right after loading is not
+ * lost; an approved organizer's bar hides it (see `ShellBottomBar`).
+ */
 export async function ParticipantBottomBar() {
   const t = await getTranslations("navigation");
-  return <BottomBar label={t("mainLabel")} items={await participantItems()} />;
+  return (
+    <BottomBar
+      label={t("mainLabel")}
+      items={await participantItems()}
+      className="[body:has([data-organizer-bar])_&]:hidden"
+    />
+  );
 }
 
 async function participantItems(): Promise<NavItem[]> {
@@ -44,26 +54,26 @@ export async function organizerBarItems(): Promise<NavItem[]> {
   ];
 }
 
-/** Per request (reads the session): the organizer's bar for an approved organizer. */
-async function AccountBottomBar() {
+/** Per request (reads the session): an approved organizer's bar, or nothing. */
+async function OrganizerBottomBar() {
   const [t, locale] = await Promise.all([getTranslations("navigation"), getLocale()]);
   const summary = await getAccountSummary(locale as Locale);
-  return (
-    <BottomBar
-      label={t("mainLabel")}
-      items={summary?.organizer ? await organizerBarItems() : await participantItems()}
-    />
-  );
+  if (!summary?.organizer) return null;
+  return <BottomBar label={t("mainLabel")} items={await organizerBarItems()} organizerBar />;
 }
 
 /**
- * The phone bar of the public and account pages: the participant bar, which an approved
- * organizer's bar replaces once the session is read.
+ * The phone bar of the public and account pages. Everyone gets the participant bar at
+ * once; for an approved organizer, the organizer's bar streams in once the session is
+ * read and the participant bar hides itself (CSS `:has`, no client code).
  */
 export function ShellBottomBar() {
   return (
-    <Suspense fallback={<ParticipantBottomBar />}>
-      <AccountBottomBar />
-    </Suspense>
+    <>
+      <ParticipantBottomBar />
+      <Suspense fallback={null}>
+        <OrganizerBottomBar />
+      </Suspense>
+    </>
   );
 }
