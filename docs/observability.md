@@ -135,11 +135,15 @@ In the dedicated Sentry project, production has a new-issue email alert to the o
 a global error-count monitor (at least 10 errors in five minutes) and an email alert
 when that monitor reaches high priority. Notification throttling is 30 minutes.
 
-One active uptime monitor checks the default `/api/health` every minute, with a
-10-second timeout, three consecutive failures before an outage and one success to
-recover. It emails the owner. Response capture and tracing are off. It never requests
-`?db=1`: normal monitoring must not wake Postgres. This is approximately 43,200 public
-function invocations in a 30-day month (4.32% of the starting one-million allowance).
+One active uptime monitor checks `https://events.mr/api/health` every 10 minutes, with
+a 10-second timeout, two consecutive failures before an outage (about 20 minutes) and
+one success to recover. It emails the owner. Response capture and tracing are off. It
+never requests `?db=1`: normal monitoring must not wake Postgres. This is about 4,320
+function invocations in a 30-day month. The interval is set by CPU, not invocations: a
+warm health call costs a few milliseconds, but a check that finds no warm instance pays
+a cold start (about 0.6 s of CPU), and a check every minute was the largest share of
+the Hobby team's monthly Fluid Active CPU before launch. Shorten the interval only once
+the plan has room for it.
 Only the included active monitor is used; additional monitors or paid features need
 approval. No plan or billing settings are changed.
 
