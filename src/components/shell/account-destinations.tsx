@@ -1,41 +1,29 @@
-import {
-  BellIcon,
-  BriefcaseBusinessIcon,
-  ShieldCheckIcon,
-  SlidersHorizontalIcon,
-  StarIcon,
-  TicketIcon,
-  UserIcon,
-} from "lucide-react";
+import { CalendarDaysIcon, SettingsIcon, TicketIcon } from "lucide-react";
 
 import type { NavItem } from "./nav-items";
 
-export type AccountDestinationLabels = Record<
-  "registrations" | "profile" | "interests" | "reminders" | "preferences" | "organizer" | "data",
-  string
->;
+export type AccountDestinationLabels = Record<"registrations" | "settings" | "myEvents", string>;
 
 /**
- * The account sidebar's destinations, in the design's order. "Rappels" is the
- * notification settings page; preferences and the organizer page are kept so every
- * existing account page stays reachable on desktop.
+ * The account sidebar's destinations: the registrations, then "Paramètres", current on
+ * every settings page (profile, interests, notifications, preferences, data), whose
+ * sections are tabs on the page. An approved organizer also finds their events.
  */
-export function accountDestinations(labels: AccountDestinationLabels): NavItem[] {
+export function accountDestinations(
+  labels: AccountDestinationLabels,
+  organizer: boolean,
+): NavItem[] {
   return [
+    ...(organizer
+      ? [
+          {
+            href: "/organizer/events" as const,
+            label: labels.myEvents,
+            icon: <CalendarDaysIcon aria-hidden />,
+          },
+        ]
+      : []),
     { href: "/registrations", label: labels.registrations, icon: <TicketIcon aria-hidden /> },
-    { href: "/profile", label: labels.profile, icon: <UserIcon aria-hidden /> },
-    { href: "/profile/interests", label: labels.interests, icon: <StarIcon aria-hidden /> },
-    { href: "/profile/notifications", label: labels.reminders, icon: <BellIcon aria-hidden /> },
-    {
-      href: "/profile/preferences",
-      label: labels.preferences,
-      icon: <SlidersHorizontalIcon aria-hidden />,
-    },
-    {
-      href: "/profile/organizer",
-      label: labels.organizer,
-      icon: <BriefcaseBusinessIcon aria-hidden />,
-    },
-    { href: "/profile/privacy", label: labels.data, icon: <ShieldCheckIcon aria-hidden /> },
+    { href: "/profile", label: labels.settings, icon: <SettingsIcon aria-hidden />, section: true },
   ];
 }

@@ -10,6 +10,7 @@ import { OrganizerTemplateDecision } from "@/features/cards/components/organizer
 import { ResendCardsForm } from "@/features/cards/components/resend-cards-form";
 import { RegistrationCard } from "@/features/cards/components/registration-card";
 import { getOrganizerTemplateReview } from "@/features/cards/template-queries";
+import { redirectToOptions } from "@/features/organizers/option-redirect";
 import { templateSample } from "@/features/cards/template-samples";
 import type { Locale } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
@@ -26,7 +27,8 @@ export default async function OrganizerCardTemplatePage({
   if (!z.uuid().safeParse(id).success) notFound();
   const locale = (await getLocale()) as Locale;
   const view = await getOrganizerTemplateReview(id, locale);
-  if (!view) notFound();
+  // Without the custom card option the page does not exist: its owner is offered the option.
+  if (!view) return redirectToOptions(id);
   const t = await getTranslations("cardTemplates");
   const { review, assigned, event, organizer, qrEnabled, alreadyResent } = view;
   const reviewing = review?.status === "pending";

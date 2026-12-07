@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 
-import { PlusIcon } from "lucide-react";
+import { LifeBuoyIcon, PlusIcon, SettingsIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -19,6 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("myEvents") };
 }
 
+const PAGE_LINK =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-4";
+
 const searchSchema = z.object({
   status: z.enum(OWN_EVENT_FILTERS).catch("all").default("all"),
   cursor: z.string().max(200).optional().catch(undefined),
@@ -33,6 +36,7 @@ export default async function OrganizerEventsPage({
   const { status, cursor } = searchSchema.parse(await searchParams);
   const locale = (await getLocale()) as Locale;
   const te = await getTranslations("organizerEvents");
+  const ts = await getTranslations("organizerSidebar");
   const [t, page, counts] = await Promise.all([
     getTranslations("navigation"),
     listOwnEvents(organizer.id, status, parseKeysetCursor(cursor), locale),
@@ -61,6 +65,17 @@ export default async function OrganizerEventsPage({
           {te("create")}
         </Link>
       </div>
+      {/* Phones have no sidebar: the organizer's other pages, under the title. */}
+      <nav aria-label={t("organizerLabel")} className="mb-3 flex flex-wrap gap-2 lg:hidden">
+        <Link href="/organizer/settings" className={PAGE_LINK}>
+          <SettingsIcon aria-hidden />
+          {ts("settings")}
+        </Link>
+        <Link href="/organizer/support" className={PAGE_LINK}>
+          <LifeBuoyIcon aria-hidden />
+          {ts("support")}
+        </Link>
+      </nav>
       <OwnEventList
         items={page.items}
         next={page.next}

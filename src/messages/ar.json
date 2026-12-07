@@ -51,13 +51,16 @@
     "adminTemplates": "نماذج البطاقة",
     "adminOptions": "الخيارات والفواتير",
     "sponsors": "للرعاة",
-    "support": "المرافقة",
+    "support": "مساعدة الوكالة",
     "eventDayAccess": "الوصول إلى تسجيل الحضور",
     "adminAccounts": "الحسابات",
     "adminTaxonomy": "التصنيفات",
     "adminSupport": "المرافقة",
     "adminDataRequests": "طلبات البيانات",
-    "adminAuditLog": "السجل"
+    "adminAuditLog": "السجل",
+    "myRegistrations": "تسجيلاتي",
+    "createEvent": "إنشاء فعالية",
+    "accountMenu": "حسابي"
   },
   "adminSidebar": {
     "label": "الإدارة",
@@ -77,17 +80,15 @@
   "organizerSidebar": {
     "badge": "منظِّم · {name}",
     "eventDetail": "{date} · {status}",
-    "dashboard": "لوحة التحكم",
     "events": "فعالياتي",
     "create": "إنشاء فعالية",
     "registrants": "المسجَّلون",
     "attendance": "الحضور",
     "scanAgents": "وكلاء المسح",
-    "options": "الخيارات",
+    "options": "الخيارات المدفوعة",
     "card": "بطاقة مخصَّصة",
-    "support": "المرافقة",
-    "settings": "الإعدادات",
-    "account": "الحساب",
+    "support": "مساعدة الوكالة",
+    "settings": "الملف العام",
     "statuses": {
       "draft": "مسودة",
       "submitted": "قيد المراجعة",
@@ -95,19 +96,17 @@
       "rejected": "تحتاج تعديلًا",
       "cancelled": "ملغاة",
       "archived": "مؤرشفة"
-    }
+    },
+    "overview": "نظرة عامة",
+    "eventNav": "إدارة {title}"
   },
   "accountSidebar": {
     "label": "حسابي",
     "registrations": "تسجيلاتي",
-    "profile": "الملف الشخصي",
-    "interests": "الاهتمامات",
-    "reminders": "التذكيرات",
-    "preferences": "التفضيلات",
-    "organizer": "فضاء المنظّم",
-    "data": "بياناتي",
     "detail": "حسابي",
-    "detailWithCity": "حسابي · {city}"
+    "detailWithCity": "حسابي · {city}",
+    "settings": "الإعدادات",
+    "myEvents": "فعالياتي"
   },
   "actions": {
     "continue": "متابعة",
@@ -1091,7 +1090,7 @@
     "approved": {
       "title": "حساب المنظّم الخاص بك نشط",
       "body": "تم اعتماد {name}. أدِر فعالياتك من مساحة المنظّم.",
-      "action": "فتح مساحة المنظّم"
+      "action": "عرض فعالياتي"
     },
     "rejected": {
       "title": "رُفض الطلب",
@@ -1104,17 +1103,14 @@
       "action": "تواصل معنا"
     }
   },
-  "organizerDashboard": {
-    "welcome": "مرحبًا بك في مساحة {name}.",
-    "settings": "الملف العام والشعار",
-    "publicPage": "عرض صفحتي العامة"
-  },
   "organizerSettings": {
     "intro": "تظهر هذه المعلومات في صفحة المنظّم وفي فعالياتك.",
     "logo": "شعار الجهة",
     "save": "حفظ",
     "saving": "جارٍ الحفظ…",
-    "saved": "تم حفظ التغييرات."
+    "saved": "تم حفظ التغييرات.",
+    "publicPage": "عرض صفحتي العامة",
+    "title": "الملف العام"
   },
   "admin": {
     "overview": {
@@ -2515,7 +2511,7 @@
       "scanAgents": "وكلاء المسح",
       "scanAgentsHint": "يتطلّب خيار QR",
       "scanAgentsActiveHint": "دعوة وكيل أو إزالته",
-      "support": "المرافقة",
+      "support": "مساعدة الوكالة",
       "supportHint": "تواصل، رعاية…"
     },
     "recent": {
@@ -2599,7 +2595,7 @@
     }
   },
   "options": {
-    "metaTitle": "الباقة والخيارات",
+    "metaTitle": "الخيارات المدفوعة",
     "title": "الخيارات المدفوعة",
     "back": "العودة إلى لوحة التحكم",
     "paidTitle": "خيارات الفعالية",
@@ -3083,7 +3079,7 @@
       "action": "اطلب المساعدة"
     },
     "list": {
-      "title": "المرافقة",
+      "title": "مساعدة الوكالة",
       "intro": "طلباتك إلى الوكالة وتقدمها وردودها.",
       "heading": "طلباتي",
       "empty": "لم ترسل أي طلب بعد.",
@@ -3103,7 +3099,7 @@
     "form": {
       "title": "اطلب المساعدة",
       "intro": "أخبر الوكالة بما تحتاج إليه وستعاود التواصل معك. لا تتم مشاركة أي بيانات عن المسجلين لديك.",
-      "back": "المرافقة",
+      "back": "مساعدة الوكالة",
       "kind": "نوع المساعدة",
       "event": "الفعالية المعنية (اختياري)",
       "noEvent": "لا شيء محدد",

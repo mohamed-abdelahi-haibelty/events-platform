@@ -5,7 +5,7 @@ import { DeveloperCredit } from "@/components/shell/developer-credit";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import { MainContent } from "@/components/shell/main-content";
-import { ParticipantBottomBar } from "@/components/shell/participant-bottom-bar";
+import { ShellBottomBar } from "@/components/shell/participant-bottom-bar";
 import { SiteHeader } from "@/components/shell/site-header";
 import { AccountBell } from "@/features/notifications/components/account-bell";
 
@@ -40,7 +40,7 @@ export default function AccountLayout({ children }: LayoutProps<"/[locale]">) {
       <div className="pb-25 lg:pb-8">
         <DeveloperCredit />
       </div>
-      <ParticipantBottomBar />
+      <ShellBottomBar />
     </>
   );
 }

@@ -15,15 +15,18 @@ export function WorkspaceNav({
   label,
   items,
   withoutCurrent = false,
+  flat = false,
 }: {
   label: string;
   items: readonly NavItem[];
   /** Plain links without the current-page marker (a `<Suspense>` fallback). */
   withoutCurrent?: boolean;
+  /** Inside another tile (the managed event's): no tile of its own. */
+  flat?: boolean;
 }) {
   const ItemLink = withoutCurrent ? Link : NavLink;
   return (
-    <nav aria-label={label} className="rounded-lg bg-card p-2">
+    <nav aria-label={label} className={flat ? undefined : "rounded-lg bg-card p-2"}>
       <ul className="flex flex-col gap-0.5">
         {items.map((item) => (
           <li key={item.label}>

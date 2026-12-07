@@ -4,6 +4,20 @@ import { getAccountSummary } from "@/features/profile/queries";
 import type { Locale } from "@/lib/config";
 
 import { AccountButtonView } from "./account-button-view";
+import type { AccountMenuLabels } from "./account-menu";
+
+/** The account menu's labels, for the top bar and the organizer sidebar. */
+export async function getAccountMenuLabels(withHint: boolean): Promise<AccountMenuLabels> {
+  const [t, tAuth] = [await getTranslations("navigation"), await getTranslations("auth")];
+  return {
+    ...(withHint ? { accountHint: t("accountHint") } : {}),
+    myEvents: t("myEvents"),
+    createEvent: t("createEvent"),
+    myRegistrations: t("myRegistrations"),
+    settings: t("settings"),
+    signOut: tAuth("signOut"),
+  };
+}
 
 /** Per request (it reads the session): render it inside `<Suspense>`. */
 export async function AccountButton() {
@@ -13,14 +27,25 @@ export async function AccountButton() {
   const name = summary?.firstName.trim();
   return (
     <AccountButtonView
-      person={summary && { firstName: name || t("account"), initials: summary.initials }}
-      labels={{ signIn: t("signIn"), ...(name ? { accountHint: t("accountHint") } : {}) }}
+      person={
+        summary && {
+          firstName: name || t("account"),
+          initials: summary.initials,
+          organizer: summary.organizer,
+        }
+      }
+      labels={{
+        signIn: t("signIn"),
+        ...(summary ? { menu: await getAccountMenuLabels(Boolean(name)) } : {}),
+      }}
     />
   );
 }
 
-/** The signed-out button: the static fallback while the session is read. */
-export async function SignedOutAccountButton() {
-  const t = await getTranslations("navigation");
-  return <AccountButtonView person={null} labels={{ signIn: t("signIn") }} />;
+/**
+ * The placeholder while the session is read: the button's space, without claiming the
+ * visitor is signed out (a signed-in person would otherwise see "Se connecter" flash).
+ */
+export function AccountButtonPlaceholder() {
+  return <span aria-hidden className="hidden h-11 w-28 rounded-full bg-card lg:block" />;
 }

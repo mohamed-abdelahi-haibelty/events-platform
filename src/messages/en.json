@@ -51,13 +51,16 @@
     "adminTemplates": "Card templates",
     "adminOptions": "Options and invoices",
     "sponsors": "For sponsors",
-    "support": "Support",
+    "support": "Agency help",
     "eventDayAccess": "Event-day check-in",
     "adminAccounts": "Accounts",
     "adminTaxonomy": "Taxonomy",
     "adminSupport": "Support",
     "adminDataRequests": "Data requests",
-    "adminAuditLog": "Audit log"
+    "adminAuditLog": "Audit log",
+    "myRegistrations": "My registrations",
+    "createEvent": "Create an event",
+    "accountMenu": "My account"
   },
   "adminSidebar": {
     "label": "Administration",
@@ -77,17 +80,15 @@
   "organizerSidebar": {
     "badge": "Organizer · {name}",
     "eventDetail": "{date} · {status}",
-    "dashboard": "Dashboard",
     "events": "My events",
     "create": "Create an event",
     "registrants": "Registrants",
     "attendance": "Attendance",
     "scanAgents": "Scan agents",
-    "options": "Options",
+    "options": "Paid options",
     "card": "Custom card",
-    "support": "Support",
-    "settings": "Settings",
-    "account": "Account",
+    "support": "Agency help",
+    "settings": "Public profile",
     "statuses": {
       "draft": "draft",
       "submitted": "in review",
@@ -95,19 +96,17 @@
       "rejected": "to fix",
       "cancelled": "cancelled",
       "archived": "archived"
-    }
+    },
+    "overview": "Overview",
+    "eventNav": "Manage {title}"
   },
   "accountSidebar": {
     "label": "My account",
     "registrations": "My registrations",
-    "profile": "Profile",
-    "interests": "Interests",
-    "reminders": "Reminders",
-    "preferences": "Preferences",
-    "organizer": "Organizer space",
-    "data": "My data",
     "detail": "My account",
-    "detailWithCity": "My account · {city}"
+    "detailWithCity": "My account · {city}",
+    "settings": "Settings",
+    "myEvents": "My events"
   },
   "actions": {
     "continue": "Continue",
@@ -1091,7 +1090,7 @@
     "approved": {
       "title": "Your organizer account is active",
       "body": "{name} is approved. Manage your events from your organizer workspace.",
-      "action": "Open the organizer workspace"
+      "action": "See my events"
     },
     "rejected": {
       "title": "Application declined",
@@ -1104,17 +1103,14 @@
       "action": "Contact us"
     }
   },
-  "organizerDashboard": {
-    "welcome": "Welcome to the workspace of {name}.",
-    "settings": "Public profile and logo",
-    "publicPage": "View my public page"
-  },
   "organizerSettings": {
     "intro": "This information appears on your organizer page and your events.",
     "logo": "Organization logo",
     "save": "Save",
     "saving": "Saving…",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "publicPage": "View my public page",
+    "title": "Public profile"
   },
   "admin": {
     "overview": {
@@ -2515,7 +2511,7 @@
       "scanAgents": "Scan agents",
       "scanAgentsHint": "QR option required",
       "scanAgentsActiveHint": "Invite or remove an agent",
-      "support": "Support",
+      "support": "Agency help",
       "supportHint": "Communication, sponsorship…"
     },
     "recent": {
@@ -2599,7 +2595,7 @@
     }
   },
   "options": {
-    "metaTitle": "Plan and options",
+    "metaTitle": "Paid options",
     "title": "Paid options",
     "back": "Back to the dashboard",
     "paidTitle": "Event options",
@@ -3083,7 +3079,7 @@
       "action": "Ask for help"
     },
     "list": {
-      "title": "Support",
+      "title": "Agency help",
       "intro": "Your requests to the agency, their progress and its replies.",
       "heading": "My requests",
       "empty": "You have not sent any request yet.",
@@ -3103,7 +3099,7 @@
     "form": {
       "title": "Ask for help",
       "intro": "Tell the agency what you need; it will get back to you. No data about your registrants is shared.",
-      "back": "Support",
+      "back": "Agency help",
       "kind": "Kind of help",
       "event": "Related event (optional)",
       "noEvent": "None in particular",

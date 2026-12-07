@@ -8,14 +8,16 @@ import {
   ReceiptIcon,
   ScanLineIcon,
   SettingsIcon,
-  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/page-header";
+import { getAccountMenuLabels } from "@/components/shell/account-button";
+import { AccountMenu } from "@/components/shell/account-menu";
 import { BottomBar } from "@/components/shell/bottom-bar";
+import { organizerBarItems } from "@/components/shell/participant-bottom-bar";
 import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
 import { listSuspendedOrganizerCheckInEvents } from "@/features/checkin/queries";
 import { countOwnEvents, listOwnEventSummaries } from "@/features/events/owner-queries";
@@ -24,6 +26,7 @@ import { deliveryUrl } from "@/lib/cloudinary/url";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { requireUser } from "@/lib/authz";
+import { getAccountSummary } from "@/features/profile/queries";
 
 import { getOrganizerForUser } from "../queries";
 import { OrganizerSidebarBody, type SidebarEvent } from "./organizer-sidebar-body";
@@ -46,22 +49,13 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
   const organizer = await approvedOrganizer();
   if (!organizer) return null;
   const t = await getTranslations("navigation");
-  if (variant === "bottom") {
-    return (
-      <BottomBar
-        label={t("organizerLabel")}
-        items={[
-          { href: "/organizer", label: t("dashboard"), icon: <LayoutGridIcon aria-hidden /> },
-          { href: "/organizer/events/new", label: t("create"), icon: <PlusIcon aria-hidden /> },
-          { href: "/profile", label: t("account"), icon: <UserIcon aria-hidden /> },
-        ]}
-      />
-    );
-  }
+  if (variant === "bottom")
+    return <BottomBar label={t("mainLabel")} items={await organizerBarItems()} />;
   const locale = (await getLocale()) as Locale;
-  const [summaries, counts] = await Promise.all([
+  const [summaries, counts, person] = await Promise.all([
     listOwnEventSummaries(organizer.id, locale),
     countOwnEvents(organizer.id),
+    getAccountSummary(locale),
   ]);
   const ts = await getTranslations("organizerSidebar");
   const statuses: Record<(typeof summaries)[number]["status"], string> = {
@@ -83,7 +77,10 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
       ),
       status: statuses[event.status],
     }),
+    qrEnabled: event.qrEnabled,
+    customCardEnabled: event.customCardEnabled,
   }));
+  const name = person?.firstName.trim();
   return (
     <WorkspaceSidebar
       label={t("organizerLabel")}
@@ -96,9 +93,9 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
           events={events}
           eventCount={counts.all}
           labels={{
-            dashboard: ts("dashboard"),
             events: ts("events"),
             create: ts("create"),
+            overview: ts("overview"),
             registrants: ts("registrants"),
             attendance: ts("attendance"),
             scanAgents: ts("scanAgents"),
@@ -106,12 +103,13 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
             card: ts("card"),
             support: ts("support"),
             settings: ts("settings"),
-            account: ts("account"),
+            // Formatted in the browser with the managed event's title.
+            eventNav: ts.raw("eventNav") as string,
           }}
           icons={{
-            dashboard: <LayoutGridIcon aria-hidden />,
             events: <CalendarDaysIcon aria-hidden />,
             create: <PlusIcon aria-hidden />,
+            overview: <LayoutGridIcon aria-hidden />,
             registrants: <UsersIcon aria-hidden />,
             attendance: <ClipboardCheckIcon aria-hidden />,
             scanAgents: <ScanLineIcon aria-hidden />,
@@ -119,9 +117,21 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
             card: <IdCardIcon aria-hidden />,
             support: <LifeBuoyIcon aria-hidden />,
             settings: <SettingsIcon aria-hidden />,
-            account: <UserIcon aria-hidden />,
           }}
         />
+      }
+      footer={
+        person ? (
+          <AccountMenu
+            variant="tile"
+            person={{
+              firstName: name || t("account"),
+              initials: person.initials,
+              organizer: true,
+            }}
+            labels={await getAccountMenuLabels(Boolean(name))}
+          />
+        ) : null
       }
     />
   );

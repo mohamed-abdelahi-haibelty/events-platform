@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { InviteAgentForm, RevokeAgentForm } from "@/features/scan/components/staff-form";
+import { redirectToOptions } from "@/features/organizers/option-redirect";
 import { getScanAgents } from "@/features/scan/staff";
 import type { Locale } from "@/lib/config";
 import { getPathname, Link } from "@/lib/i18n/navigation";
@@ -35,7 +36,8 @@ export default async function ScanAgentsPage({
   if (!z.uuid().safeParse(id).success) notFound();
   const cursor = z.uuid().safeParse(before);
   const view = await getScanAgents(id, cursor.data, locale);
-  if (!view) notFound();
+  // Without the QR option the page does not exist: its owner is offered the option.
+  if (!view) return redirectToOptions(id);
   return (
     <div className="flex flex-col gap-4">
       <Link

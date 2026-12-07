@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { OrganizerSidebarBody } from "./organizer-sidebar-body";
+import { OrganizerSidebarBody, type SidebarEvent } from "./organizer-sidebar-body";
 
 let params: { id?: string } = {};
 let pathname = "/organizer";
@@ -35,34 +35,37 @@ const EVENT = {
   title: "English Night",
   coverUrl: null,
   detail: "20 nov. · publié",
+  qrEnabled: true,
+  customCardEnabled: true,
 };
 
 const LABELS = {
-  dashboard: "Tableau de bord",
   events: "Mes événements",
   create: "Créer un événement",
+  overview: "Vue d’ensemble",
   registrants: "Inscrits",
   attendance: "Présences",
   scanAgents: "Agents de scan",
-  options: "Options",
+  options: "Options payantes",
   card: "Carte personnalisée",
-  support: "Accompagnement",
-  settings: "Paramètres",
-  account: "Compte",
+  support: "Aide de l’agence",
+  settings: "Profil public",
+  eventNav: "Gérer {title}",
 };
 
 const LABEL = "Espace organisateur";
 
-const ICONS = Object.fromEntries(Object.keys(LABELS).map((key) => [key, null])) as Record<
-  keyof typeof LABELS,
-  null
->;
+const ICONS = Object.fromEntries(
+  Object.keys(LABELS)
+    .filter((key) => key !== "eventNav")
+    .map((key) => [key, null]),
+) as Record<Exclude<keyof typeof LABELS, "eventNav">, null>;
 
-function renderBody() {
+function renderBody(event: SidebarEvent = EVENT) {
   return render(
     <OrganizerSidebarBody
       label={LABEL}
-      events={[EVENT]}
+      events={[event]}
       eventCount={3}
       labels={LABELS}
       icons={ICONS}
@@ -74,24 +77,33 @@ function navLinks() {
   return within(screen.getByRole("navigation", { name: LABEL })).getAllByRole("link");
 }
 
+function eventLinks() {
+  return within(screen.getByRole("navigation", { name: "Gérer English Night" })).getAllByRole(
+    "link",
+  );
+}
+
 describe("OrganizerSidebarBody", () => {
   beforeEach(() => {
     params = {};
     pathname = "/organizer";
   });
 
-  it("without a current event, lists only the workspace destinations", () => {
+  it("without a current event, offers creation and the organizer's destinations", () => {
+    pathname = "/organizer/events";
     renderBody();
+    expect(screen.getByRole("link", { name: "Créer un événement" })).toHaveAttribute(
+      "href",
+      "/organizer/events/new",
+    );
     expect(navLinks().map((link) => link.textContent)).toEqual([
-      "Tableau de bord",
       "Mes événements3",
-      "Créer un événement",
-      "Accompagnement",
-      "Paramètres",
-      "Compte",
+      "Profil public",
+      "Aide de l’agence",
     ]);
     expect(screen.queryByText("English Night")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute(
+    expect(screen.queryByRole("navigation", { name: /^Gérer/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Mes événements/ })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -104,25 +116,32 @@ describe("OrganizerSidebarBody", () => {
     const tile = screen.getByRole("link", { name: /English Night/ });
     expect(tile).toHaveTextContent("English Night20 nov. · publié");
     expect(tile).toHaveAttribute("href", `/organizer/events/${EVENT.id}/overview`);
-    expect(navLinks().map((link) => link.textContent)).toEqual([
-      "Tableau de bord",
-      "Mes événements3",
-      "Créer un événement",
+    expect(eventLinks().map((link) => link.textContent)).toEqual([
+      "Vue d’ensemble",
       "Inscrits",
       "Présences",
       "Agents de scan",
-      "Options",
+      "Options payantes",
       "Carte personnalisée",
-      "Accompagnement",
-      "Paramètres",
-      "Compte",
     ]);
-    expect(screen.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Vue d’ensemble" })).toHaveAttribute(
       "href",
       `/organizer/events/${EVENT.id}/overview`,
     );
-    const current = navLinks().filter((link) => link.getAttribute("aria-current"));
+    const current = eventLinks().filter((link) => link.getAttribute("aria-current"));
     expect(current.map((link) => link.textContent)).toEqual(["Inscrits"]);
+  });
+
+  it("lists scan agents and the custom card only when their option is active", () => {
+    params = { id: EVENT.id };
+    pathname = "/organizer/events/[id]/overview";
+    renderBody({ ...EVENT, qrEnabled: false, customCardEnabled: false });
+    expect(eventLinks().map((link) => link.textContent)).toEqual([
+      "Vue d’ensemble",
+      "Inscrits",
+      "Présences",
+      "Options payantes",
+    ]);
   });
 
   it("ignores an address id that is not one of the organizer's events", () => {

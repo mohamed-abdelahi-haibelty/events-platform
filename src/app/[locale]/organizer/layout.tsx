@@ -5,12 +5,14 @@ import { Suspense } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { MainContent } from "@/components/shell/main-content";
+import { MenuCloser } from "@/components/shell/menu-closer";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import { OrganizerNavigation } from "@/features/organizers/components/workspace";
 import { Link } from "@/lib/i18n/navigation";
 
 /**
- * Organizer workspace. Mobile: logo row and the bar Tableau, Créer, Compte.
+ * Organizer workspace. Mobile: logo row and the organizer's bar (Accueil, Mes événements,
+ * Créer, Profil), the same as on the public and account pages.
  * Desktop: the full window width, a start-side sidebar of white tiles (organizer badge,
  * current event, destinations) beside the content.
  * The workspace group gates management pages. The check-in route authorizes event-day access.
@@ -50,6 +52,9 @@ export default async function OrganizerLayout({ children }: LayoutProps<"/[local
       </MainContent>
       <Suspense fallback={null}>
         <OrganizerNavigation variant="bottom" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <MenuCloser />
       </Suspense>
     </div>
   );

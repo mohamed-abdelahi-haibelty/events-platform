@@ -33,6 +33,16 @@ describe("NavLink", () => {
     expect(screen.getByRole("link", { name: LABEL })).toHaveAttribute("aria-current", "true");
   });
 
+  it("leaves a section link unmarked on a page below it that has its own link", () => {
+    pathname = "/organizer/events/new";
+    render(
+      <NavLink href="/organizer/events" section sectionExcept={["/organizer/events/new"]}>
+        {LABEL}
+      </NavLink>,
+    );
+    expect(screen.getByRole("link", { name: LABEL })).not.toHaveAttribute("aria-current");
+  });
+
   it("does not mark a plain link on the pages below it, nor a section on a lookalike path", () => {
     pathname = "/events/[slug]";
     const { unmount } = render(<NavLink href="/events">{LABEL}</NavLink>);

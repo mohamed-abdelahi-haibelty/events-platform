@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRightIcon, ImageIcon } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useParams } from "next/navigation";
 
@@ -16,15 +16,21 @@ export type SidebarEvent = {
   coverUrl: string | null;
   /** Already formatted: "20 nov. · publié". */
   detail: string;
+  /** The paid options active on it: their pages exist only then. */
+  qrEnabled: boolean;
+  customCardEnabled: boolean;
 };
 
 /** The destinations' icons, rendered on the server so no icon code ships to the browser. */
-export type OrganizerSidebarIcons = Record<keyof OrganizerSidebarLabels, ReactNode>;
+export type OrganizerSidebarIcons = Record<
+  Exclude<keyof OrganizerSidebarLabels, "eventNav">,
+  ReactNode
+>;
 
 export type OrganizerSidebarLabels = {
-  dashboard: string;
   events: string;
   create: string;
+  overview: string;
   registrants: string;
   attendance: string;
   scanAgents: string;
@@ -32,13 +38,15 @@ export type OrganizerSidebarLabels = {
   card: string;
   support: string;
   settings: string;
-  account: string;
+  /** Accessible name of the event's navigation: "Gérer {title}". */
+  eventNav: string;
 };
 
 /**
- * The organizer sidebar under the logo tile: the event being managed (from the address),
- * then the navigation. Event pages (registrants, attendance, scan agents, options, custom
- * card) are listed only while an event is current: they need one.
+ * The organizer sidebar under the logo tile: "Créer un événement" as the primary action,
+ * the organizer's destinations, then, while an event is managed (from the address), the
+ * event and its pages. Scan agents and the custom card are listed only when their paid
+ * option is active on the event: without it their pages do not exist.
  */
 export function OrganizerSidebarBody({
   label,
@@ -55,23 +63,21 @@ export function OrganizerSidebarBody({
 }) {
   const { id } = useParams<{ id?: string }>();
   const current = id ? events.find((event) => event.id === id) : undefined;
-  const params = current ? { id: current.id } : null;
 
   const items: NavItem[] = [
-    {
-      href: params ? { pathname: "/organizer/events/[id]/overview", params } : "/organizer",
-      label: labels.dashboard,
-      icon: icons.dashboard,
-    },
-    {
-      href: "/organizer/events",
-      label: labels.events,
-      icon: icons.events,
-      count: eventCount,
-    },
-    { href: "/organizer/events/new", label: labels.create, icon: icons.create },
-    ...(params
-      ? ([
+    { href: "/organizer/events", label: labels.events, icon: icons.events, count: eventCount },
+    { href: "/organizer/settings", label: labels.settings, icon: icons.settings },
+    { href: "/organizer/support", label: labels.support, icon: icons.support },
+  ];
+  const params = current ? { id: current.id } : null;
+  const eventItems: NavItem[] =
+    current && params
+      ? [
+          {
+            href: { pathname: "/organizer/events/[id]/overview", params },
+            label: labels.overview,
+            icon: icons.overview,
+          },
           {
             href: { pathname: "/organizer/events/[id]/registrants", params },
             label: labels.registrants,
@@ -82,65 +88,82 @@ export function OrganizerSidebarBody({
             label: labels.attendance,
             icon: icons.attendance,
           },
-          {
-            href: { pathname: "/organizer/events/[id]/scan-agents", params },
-            label: labels.scanAgents,
-            icon: icons.scanAgents,
-          },
+          ...(current.qrEnabled
+            ? [
+                {
+                  href: { pathname: "/organizer/events/[id]/scan-agents" as const, params },
+                  label: labels.scanAgents,
+                  icon: icons.scanAgents,
+                },
+              ]
+            : []),
           {
             href: { pathname: "/organizer/events/[id]/options", params },
             label: labels.options,
             icon: icons.options,
           },
-          {
-            href: { pathname: "/organizer/events/[id]/card-template", params },
-            label: labels.card,
-            icon: icons.card,
-          },
-        ] satisfies NavItem[])
-      : []),
-    { href: "/organizer/support", label: labels.support, icon: icons.support },
-    { href: "/organizer/settings", label: labels.settings, icon: icons.settings },
-    { href: "/profile", label: labels.account, icon: icons.account },
-  ];
+          ...(current.customCardEnabled
+            ? [
+                {
+                  href: { pathname: "/organizer/events/[id]/card-template" as const, params },
+                  label: labels.card,
+                  icon: icons.card,
+                },
+              ]
+            : []),
+        ]
+      : [];
 
   return (
     <>
-      {current ? (
-        <Link
-          href={{ pathname: "/organizer/events/[id]/overview", params: { id: current.id } }}
-          className="flex items-center gap-2.5 rounded-lg bg-card p-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          {current.coverUrl ? (
-            // A plain image: next/image would add its loader to every organizer page.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={current.coverUrl}
-              alt=""
-              width={64}
-              height={48}
-              loading="lazy"
-              decoding="async"
-              className="h-12 w-16 shrink-0 rounded-xs bg-muted object-cover"
-            />
-          ) : (
-            <span
-              aria-hidden
-              className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xs bg-muted text-muted-foreground"
-            >
-              <ImageIcon className="size-5" />
-            </span>
-          )}
-          <span className="flex min-w-0 flex-1 flex-col">
-            <b className="truncate text-small font-bold" dir="auto">
-              {current.title}
-            </b>
-            <span className="text-xs text-muted-foreground">{current.detail}</span>
-          </span>
-          <ChevronRightIcon aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
-        </Link>
-      ) : null}
+      <Link
+        href="/organizer/events/new"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground transition-transform duration-180 ease-out-soft hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-97 motion-reduce:transition-none [&_svg]:size-4.5"
+      >
+        {icons.create}
+        {labels.create}
+      </Link>
       <WorkspaceNav label={label} items={items} />
+      {current ? (
+        <div className="flex flex-col gap-1.5 rounded-lg bg-card p-2">
+          <Link
+            href={{ pathname: "/organizer/events/[id]/overview", params: { id: current.id } }}
+            className="flex items-center gap-2.5 rounded-sm p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {current.coverUrl ? (
+              // A plain image: next/image would add its loader to every organizer page.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={current.coverUrl}
+                alt=""
+                width={64}
+                height={48}
+                loading="lazy"
+                decoding="async"
+                className="h-12 w-16 shrink-0 rounded-xs bg-muted object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xs bg-muted text-muted-foreground"
+              >
+                <ImageIcon className="size-5" />
+              </span>
+            )}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <b className="truncate text-small font-bold" dir="auto">
+                {current.title}
+              </b>
+              <span className="text-xs text-muted-foreground">{current.detail}</span>
+            </span>
+          </Link>
+          <WorkspaceNav
+            label={labels.eventNav.replace("{title}", current.title)}
+            items={eventItems}
+            flat
+          />
+        </div>
+      ) : null}
     </>
   );
 }

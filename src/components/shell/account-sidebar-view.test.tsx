@@ -18,15 +18,12 @@ vi.mock("@/lib/i18n/navigation", () => ({
   ),
 }));
 
-const items = accountDestinations({
+const LABELS = {
   registrations: "Mes inscriptions",
-  profile: "Profil",
-  interests: "Centres d’intérêt",
-  reminders: "Rappels",
-  preferences: "Préférences",
-  organizer: "Espace organisateur",
-  data: "Mes données",
-});
+  settings: "Paramètres",
+  myEvents: "Mes événements",
+};
+let items = accountDestinations(LABELS, false);
 
 const LABEL = "Mon compte";
 
@@ -41,28 +38,38 @@ function renderSidebar() {
 }
 
 describe("AccountSidebarView", () => {
-  it("lists the design's entries first, in order, and only existing pages", () => {
+  it("lists the registrations and the settings, and only existing pages", () => {
+    items = accountDestinations(LABELS, false);
     renderSidebar();
     const links = within(screen.getByRole("navigation", { name: "Mon compte" })).getAllByRole(
       "link",
     );
-    expect(links.slice(0, 4).map((link) => link.textContent)).toEqual([
-      "Mes inscriptions",
-      "Profil",
-      "Centres d’intérêt",
-      "Rappels",
-    ]);
-    expect(links.at(-1)?.textContent).toBe("Mes données");
+    expect(links.map((link) => link.textContent)).toEqual(["Mes inscriptions", "Paramètres"]);
     for (const item of items) expect(Object.keys(routing.pathnames)).toContain(item.href);
   });
 
-  it("marks the current page, and only it", () => {
+  it("starts with the events of an approved organizer", () => {
+    items = accountDestinations(LABELS, true);
+    renderSidebar();
+    const links = within(screen.getByRole("navigation", { name: "Mon compte" })).getAllByRole(
+      "link",
+    );
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Mes événements",
+      "Mes inscriptions",
+      "Paramètres",
+    ]);
+    expect(links[0]).toHaveAttribute("href", "/organizer/events");
+  });
+
+  it("marks Paramètres on every settings page, and only it", () => {
+    items = accountDestinations(LABELS, false);
     pathname = "/profile/notifications";
     renderSidebar();
     const current = screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current"));
     expect(current).toHaveLength(1);
-    expect(current[0]).toHaveTextContent("Rappels");
-    expect(current[0]).toHaveAttribute("aria-current", "page");
+    expect(current[0]).toHaveTextContent("Paramètres");
+    expect(current[0]).toHaveAttribute("aria-current", "true");
   });
 
   it("shows the signed-in person in the profile tile", () => {
