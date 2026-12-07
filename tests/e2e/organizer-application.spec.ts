@@ -223,12 +223,16 @@ test("an approved organizer gets the workspace and edits the public profile", as
 
   await page.goto("/fr/profil/organisateur");
   await page.getByRole("link", { name: fr.organizerStatus.approved.action }).click();
-  await expect(page).toHaveURL(/\/fr\/organizer$/);
+  await expect(page).toHaveURL(/\/fr\/organizer\/events$/);
   await expect(page.getByRole("navigation", { name: fr.navigation.organizerLabel })).toBeVisible();
-  await page.getByRole("link", { name: fr.organizerDashboard.settings }).click();
+  await page
+    .getByRole("navigation", { name: fr.navigation.organizerLabel })
+    .getByRole("link", { name: fr.organizerSidebar.settings })
+    .filter({ visible: true })
+    .click();
   await expect(page).toHaveURL(/\/fr\/organizer\/settings$/);
   // The title of a request-time page arrives with the streamed metadata.
-  await expect(page).toHaveTitle(new RegExp(fr.navigation.settings));
+  await expect(page).toHaveTitle(new RegExp(fr.organizerSettings.title));
   await expectNoAccessibilityViolations(page);
 
   const name = page.getByLabel(fr.organizerApplication.name);

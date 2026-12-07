@@ -1,6 +1,8 @@
 import "server-only";
-import { asc, eq, sql } from "drizzle-orm";
+import { cache } from "react";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { user } from "@/db/schema/auth";
+import { organizers } from "@/db/schema/organizers";
 import { cities } from "@/db/schema/taxonomy";
 import { userInterests } from "@/db/schema/user-interests";
 import { getSession, requireUser } from "@/lib/authz";
@@ -33,10 +35,12 @@ export async function getOwnProfile() {
   return profile ?? null;
 }
 /**
- * The signed-in person as the shell shows them (top bar and account sidebar), or null
- * when signed out. An anonymous request returns before importing the database.
+ * The signed-in person as the shell shows them (top bar, account menu, sidebars and the
+ * phone bar), or null when signed out. `organizer` is true for an approved organizer:
+ * the shell then offers their events. An anonymous request returns before importing the
+ * database. Memoised for one request (several shell parts read it).
  */
-export async function getAccountSummary(locale: Locale) {
+export const getAccountSummary = cache(async (locale: Locale) => {
   const actor = await getSession();
   if (!actor.ok) return null;
   const { db } = await import("@/db");
@@ -49,9 +53,14 @@ export async function getAccountSummary(locale: Locale) {
       cityFr: cities.nameFr,
       cityAr: cities.nameAr,
       cityEn: cities.nameEn,
+      organizerId: organizers.id,
     })
     .from(user)
     .leftJoin(cities, sql`${cities.id}::text = ${user.cityId}`)
+    .leftJoin(
+      organizers,
+      and(eq(organizers.ownerUserId, user.id), eq(organizers.status, "approved")),
+    )
     .where(eq(user.id, actor.value.userId))
     .limit(1);
   if (!row) return null;
@@ -70,8 +79,9 @@ export async function getAccountSummary(locale: Locale) {
             },
             locale,
           ),
+    organizer: row.organizerId !== null,
   };
-}
+});
 export type AccountSummary = NonNullable<Awaited<ReturnType<typeof getAccountSummary>>>;
 
 export async function listOwnInterests() {

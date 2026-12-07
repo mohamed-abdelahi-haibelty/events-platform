@@ -16,7 +16,7 @@ and the toast region.
 | `(public)`                    | Header (mobile: logo + account button; desktop `lg`: top bar with navigation, language switcher, account), information menu, copyright line, optional developer credit, participant bottom bar | About, contact, privacy policy, terms (placeholders)                                |
 | `(catalogue)`                 | The same public shell (`PublicShell`), without a route loading state so per-request content arrives in the HTML                                                                                | Home, calendar                                                                      |
 | `(account)`                   | Same header, information menu, copyright line, optional developer credit and bottom bar                                                                                                        | Authenticated registrations placeholder, profile, private interests and preferences |
-| `organizer`                   | Mobile: logo row + bottom bar Tableau · Créer · Compte. Desktop: full-width layout with the organizer sidebar (below)                                                                          | Organizer dashboard, events and their pages, support, settings                      |
+| `organizer`                   | Mobile: logo row + bottom bar Accueil · Mes événements · Créer · Profil. Desktop: full-width layout with the organizer sidebar (below)                                                         | Events and their pages, agency help, public profile                                 |
 | `admin`                       | Start-side sidebar (logo, "Administration" badge, sections, counters); full width on desktop, stacks above the content on a phone                                                              | Administrator console and its queues                                                |
 | `scan`                        | Full screen with a back button to the organizer workspace, no bars                                                                                                                             | Authenticated scanner placeholder                                                   |
 | `[...rest]` + `not-found.tsx` | Logo row, not-found tile and copyright line, optional developer credit                                                                                                                         | Any unknown address under a locale (404)                                            |
@@ -40,19 +40,42 @@ From `lg` (1024 px) the header becomes the design's top bar: logo, a pill naviga
 `?view=for-you`, **Organisateurs** → the become-organizer page), the FR · ع · EN switcher,
 the information menu and the account button. The account button (`AccountButton`) reads
 the session per request inside `<Suspense>`: signed out it is "Se connecter" (sign-in);
-signed in it shows the person's initials and first name and opens "Mes inscriptions".
-Its signed-out form is the static fallback, and an anonymous request never imports the
-database (`getSession` checks for the cookie first), so public pages stay cached. The
-bottom bar is hidden from `lg`; phones and tablets keep it as their only navigation.
+signed in it shows the person's initials and first name and opens the **account menu**
+(`AccountMenu`): for an approved organizer Mes événements and Créer un événement first,
+then Mes inscriptions, Paramètres and Se déconnecter. The `<Suspense>` fallback is a
+neutral placeholder of the same size (`AccountButtonPlaceholder`), so a signed-in page
+never flashes "Se connecter" while it streams; an anonymous request never imports the
+database (`getSession` checks for the cookie first), so public pages stay cached.
+
+Header menus (the account menu, the ☰ information menu) are native disclosures
+(`<details data-menu>`), so they open and close before the page is interactive. After
+hydration, `ShellMenus` loads `shell-menus-behaviour.ts`, one set of document listeners
+for every menu: Escape closes them (focus returns to the button), and so do a click
+outside and following one of their links. "Se déconnecter" is a server-rendered
+`button[data-sign-out]`; its click loads `src/features/auth/lib/sign-out.ts` (shared with
+the profile's sign-out buttons) only then, so neither is part of a page's first load.
+
+The bottom bar is hidden from `lg`; phones and tablets keep it as their only navigation.
+It depends on the person (`ShellBottomBar`): the participant bar renders with the page (no
+`<Suspense>`, so a tap right after loading is never lost) and an approved organizer's bar
+streams in beside it and hides it with CSS (`:has([data-organizer-bar])`):
+participants get Accueil · Inscriptions · Profil; an approved organizer gets the same
+bar in every area, public, account and organizer: Accueil · Mes événements · Créer ·
+Profil (`organizerBarItems`). Mes événements and Profil stay current on every page of
+their section (`NavItem.section`, with `sectionExcept` so the create page marks Créer).
 
 The account pages (`/registrations`, `/profile/*`, `/notifications`) live in the
 `(account)/(my-account)` route group, whose layout adds the **account sidebar** from `lg`:
 a 260 px start-side column with an ink profile tile (initials, full name, city) and the
-account navigation, current page in ink: Mes inscriptions, Profil, Centres d'intérêt,
-Rappels (notification settings), Préférences, Espace organisateur, Mes données
-(`accountDestinations` in `src/components/shell/account-destinations.tsx`). Phones keep
-the profile tabs (`AccountNavigation`, hidden from `lg`). Become-organizer and claim stay
-outside the group: their designs have no sidebar.
+account navigation, current page in ink: Mes événements (approved organizers only), Mes
+inscriptions and Paramètres (`accountDestinations` in
+`src/components/shell/account-destinations.tsx`). Paramètres stays current on every
+`/profile/*` page. The settings sections (profile, interests, reminders, preferences,
+organizer, data) are tabs at the top of those pages on every screen size
+(`AccountNavigation`); an approved organizer has no Organisateur tab (their events are in
+the menu and the bar) and, on a phone, a Mes inscriptions tab first, since their bottom
+bar has no registrations entry. Become-organizer and claim stay outside the group: their
+designs have no sidebar.
 
 Beside the sidebar, the account pages follow their desktop designs with `lg:` classes
 only, so phones and tablets keep their markup:
@@ -91,15 +114,24 @@ padding, 20 px top and bottom, 16 px between sidebar and content) with a start-s
 sidebar of white tiles:
 
 - **Organizer** (260 px, `OrganizerNavigation` → `OrganizerSidebarBody`): the logo with a
-  lime "Organisateur · {name}" badge; the **current event** tile (cover, title,
-  "20 nov. · publié") whenever the address names one of the organizer's events; then
-  Tableau de bord (the event's overview while an event is current, otherwise the
-  workspace dashboard), Mes événements with the number of events, Créer un événement,
-  the event pages (Inscrits, Présences, Agents de scan, Options, Carte personnalisée:
-  only while an event is current, since they need one), Accompagnement, Paramètres and
-  Compte. The current event is read on the client from the address (`useParams`) among
-  the organizer's latest 50 events (`listOwnEventSummaries`, `EVENT_AUTHORING.sidebarEvents`),
-  so the layout needs no per-page data.
+  lime "Organisateur · {name}" badge; a primary **Créer un événement** button; Mes
+  événements (with the number of events), Profil public (the organizer's settings and a
+  link to their public page) and Aide de l'agence. Whenever the address names one of the
+  organizer's events, a card follows with the **current event** tile (cover, title,
+  "20 nov. · publié") and that event's pages, labelled "Gérer {title}": Vue d'ensemble,
+  Inscrits, Présences, Agents de scan (only with the QR option), Options payantes and
+  Carte personnalisée (only with the custom card option). The last tile is the person
+  with the same account menu as the top bar, opening upwards. The current event is read
+  on the client from the address (`useParams`) among the organizer's latest 50 events
+  (`listOwnEventSummaries`, `EVENT_AUTHORING.sidebarEvents`), so the layout needs no
+  per-page data. On a phone, Mes événements links to Profil public and Aide de l'agence,
+  which the bottom bar does not hold.
+
+  The organizer's home is their events: `/organizer` redirects an approved organizer to
+  `/organizer/events` and shows anyone else the status of their application. An option
+  page opened without its option (`/scan-agents` without QR, `/card-template` without the
+  custom card) redirects to the event's paid options instead of a 404.
+
 - **Admin** (248 px, `src/app/[locale]/admin/layout.tsx`): the logo with the peach
   "Administration" badge; Tableau de bord, Organisateurs, Modération, Événements,
   Options et factures, Modèles de carte, Accompagnement, Données personnelles,
@@ -137,7 +169,7 @@ since the sidebar's event tile and entries lead back:
   header.
 - **Options**: the current plan on one line, the two options as sky and peach tiles side
   by side, the comparison table below them.
-- **Accompagnement** (request form): the form beside the agency tile and the latest three
+- **Aide de l'agence** (request form): the form beside the agency tile and the latest three
   requests (`SUPPORT.recentOnForm`) with a link to all of them.
 - **Event form** (`EventEditor`, from 1280 px): the step (step list and form) beside a
   column with the status banner and, once published, the share panel (stacked there);
@@ -175,15 +207,21 @@ Beside the admin sidebar, the console pages follow their 1440 px designs the sam
 All in `src/components/shell/`:
 
 - `SiteHeader`, `DeveloperCredit`, `ParticipantBottomBar`: the participant-facing frame.
-- `AccountButton` (+ `AccountButtonView`): the desktop top bar's session-aware account entry.
+- `AccountButton` (+ `AccountButtonView`, `AccountButtonPlaceholder`): the desktop top
+  bar's session-aware account entry.
+- `AccountMenu`, `ShellMenus`: the account menu (top bar and organizer
+  sidebar) and the closing behaviour of every `<details data-menu>`.
 - `AccountSidebar` (+ `AccountSidebarView`, `accountDestinations`): the account pages' sidebar.
+- `ShellBottomBar`, `ParticipantBottomBar`, `organizerBarItems`: the phone bars per person.
 - `BottomBar`: the floating ink bar (68 px, radius 24, 12 px from the edges, current
   item in a lime pill), hidden from `lg`. Content above it needs 100 px bottom padding
   (`pb-25`), which the layouts apply.
 - `WorkspaceSidebar`, `WorkspaceNav`, `WorkspacePersonTile`: the organizer and admin
   sidebar tiles (see [workspace sidebars](#workspace-sidebars-built)).
-- `NavLink`: marks itself `aria-current="page"` on its own page; style the current item
-  with `aria-[current=page]:` classes. Items are `NavItem`s (`href`, `label`, `icon`).
+- `NavLink`: marks itself `aria-current="page"` on its own page, and `aria-current="true"`
+  on the pages of its section (`section`, minus `sectionExcept`); style the current item
+  with `aria-[current=page]:` and `aria-[current=true]:` classes. Items are `NavItem`s
+  (`href`, `label`, `icon`, `section`, `sectionExcept`).
 - `SkipLink` and `MainContent`: the first focusable element of every page jumps to the
   single `<main id="main">` landmark. Every page renders inside `MainContent` (or a
   `<main id={MAIN_CONTENT_ID}>`), and has exactly one `h1`.

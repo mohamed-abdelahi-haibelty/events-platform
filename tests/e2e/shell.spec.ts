@@ -74,13 +74,39 @@ test("the bottom bar marks the current page and navigates by keyboard, in Arabic
   await expect(bar.getByRole("link", { name: "تسجيلاتي" })).not.toHaveAttribute("aria-current");
 });
 
-test("the organizer workspace has its own bar: Tableau, Créer, Compte", async ({ page }) => {
+test("an approved organizer has the same bar on every page: Accueil, Mes événements, Créer, Profil", async ({
+  page,
+}) => {
   // Only an approved organizer gets the workspace (anyone else sees their application status).
   await seedOrganizer(await authenticate(page), "approved");
   await page.goto("/fr/organizer");
-  const bar = page.getByRole("navigation", { name: "Espace organisateur" });
-  await expect(bar.getByRole("link")).toHaveText(["Tableau", "Créer", "Compte"]);
-  await expect(bar.getByRole("link", { name: "Tableau" })).toHaveAttribute("aria-current", "page");
+  // The organizer's home is their events.
+  await expect(page).toHaveURL(/\/fr\/organizer\/events$/);
+  const bar = page.getByRole("navigation", { name: "Navigation principale" });
+  const items = ["Accueil", "Mes événements", "Créer", "Profil"];
+  await expect(bar.getByRole("link")).toHaveText(items);
+  await expect(bar.getByRole("link", { name: "Mes événements" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  for (const [path, current] of [
+    ["/fr/profil/interets", "Profil"],
+    ["/fr", "Accueil"],
+  ] as const) {
+    await page.goto(path);
+    await expect(bar.getByRole("link")).toHaveText(items);
+    await expect(bar.getByRole("link", { name: current })).toHaveAttribute(
+      "aria-current",
+      /page|true/,
+    );
+  }
+  // Their own registrations stay one tap away, in the settings tabs.
+  await page.goto("/fr/profil");
+  await page
+    .getByRole("navigation", { name: "Paramètres du compte" })
+    .getByRole("link", { name: "Mes inscriptions" })
+    .click();
+  await expect(page).toHaveURL(/\/fr\/inscriptions$/);
 });
 
 test("on a phone the bottom bar is the only navigation of the account pages", async ({ page }) => {
@@ -133,77 +159,141 @@ test.describe("on a desktop screen", () => {
   });
 
   for (const start of ["/fr", "/fr/a-propos", "/fr/profil/interets"]) {
-    test(`a signed-in participant reaches Mes inscriptions in one click from ${start}`, async ({
+    test(`a signed-in participant opens the account menu from ${start} and reaches Mes inscriptions`, async ({
       page,
     }) => {
       await completeProfile(await authenticate(page));
       await page.goto(start);
-      await page.getByRole("banner").getByRole("link", { name: "Sara (mon compte)" }).click();
+      const button = page.getByRole("banner").getByRole("button", { name: "Sara (mon compte)" });
+      await button.click();
+      const menu = page.getByRole("banner").getByRole("list").filter({ hasText: "Se déconnecter" });
+      await expect(menu.getByRole("link")).toHaveText(["Mes inscriptions", "Paramètres"]);
+      await menu.getByRole("link", { name: "Mes inscriptions" }).click();
       await expect(page).toHaveURL(/\/fr\/inscriptions$/);
       await expect(page.getByRole("heading", { level: 1, name: "Mes inscriptions" })).toBeVisible();
+      // The menu closes on navigation.
+      await expect(menu.getByRole("link", { name: "Paramètres" })).toBeHidden();
     });
   }
 
-  test("every account-sidebar entry opens its page and is marked current there", async ({
+  test("the account menu closes with Escape and signs out", async ({ page }) => {
+    await completeProfile(await authenticate(page));
+    await page.goto("/fr/inscriptions");
+    const button = page.getByRole("banner").getByRole("button", { name: "Sara (mon compte)" });
+    const signOut = page.getByRole("banner").getByRole("button", { name: "Se déconnecter" });
+    await button.click();
+    await expect(signOut).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(signOut).toBeHidden();
+    await expect(button).toBeFocused();
+    await button.click();
+    await signOut.click();
+    await expect(page).toHaveURL(/\/fr\/connexion/);
+    await page.goto("/fr/inscriptions");
+    await expect(page).toHaveURL(/\/fr\/connexion\?next=/);
+  });
+
+  test("an approved organizer's account menu starts with their events", async ({ page }) => {
+    const email = await authenticate(page);
+    await completeProfile(email);
+    await seedOrganizer(email, "approved");
+    await page.goto("/fr");
+    await page.getByRole("banner").getByRole("button", { name: "Sara (mon compte)" }).click();
+    const menu = page.getByRole("banner").getByRole("list").filter({ hasText: "Se déconnecter" });
+    await expect(menu.getByRole("link")).toHaveText([
+      "Mes événements",
+      "Créer un événement",
+      "Mes inscriptions",
+      "Paramètres",
+    ]);
+    await menu.getByRole("link", { name: "Créer un événement" }).click();
+    await expect(page).toHaveURL(/\/fr\/organizer\/events\/new$/);
+  });
+
+  test("the account sidebar holds registrations and settings; settings sections are tabs", async ({
     page,
   }) => {
     await authenticate(page);
     await page.goto("/fr/inscriptions");
     const sidebar = page.getByRole("navigation", { name: "Mon compte" });
+    await expect(sidebar.getByRole("link")).toHaveText(["Mes inscriptions", "Paramètres"]);
+    await expect(sidebar.getByRole("link", { name: "Mes inscriptions" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await sidebar.getByRole("link", { name: "Paramètres" }).click();
+    await expect(page).toHaveURL(/\/fr\/profil$/);
+    const tabs = page.getByRole("navigation", { name: "Paramètres du compte" });
     for (const [name, url] of [
-      ["Profil", /\/fr\/profil$/],
       ["Centres d’intérêt", /\/fr\/profil\/interets$/],
-      ["Rappels", /\/fr\/profil\/notifications$/],
+      ["Notifications", /\/fr\/profil\/notifications$/],
       ["Préférences", /\/fr\/profil\/preferences$/],
-      ["Espace organisateur", /\/fr\/profil\/organisateur$/],
+      ["Organisateur", /\/fr\/profil\/organisateur$/],
       ["Mes données", /\/fr\/profil\/donnees$/],
-      ["Mes inscriptions", /\/fr\/inscriptions$/],
     ] as const) {
-      await sidebar.getByRole("link", { name, exact: true }).click();
+      await tabs.getByRole("link", { name, exact: true }).click();
       await expect(page).toHaveURL(url);
-      await expect(sidebar.getByRole("link", { name, exact: true })).toHaveAttribute(
+      await expect(tabs.getByRole("link", { name, exact: true })).toHaveAttribute(
         "aria-current",
         "page",
+      );
+      // Every section is part of "Paramètres".
+      await expect(sidebar.getByRole("link", { name: "Paramètres" })).toHaveAttribute(
+        "aria-current",
+        "true",
       );
     }
   });
 
-  test("the organizer sidebar names the organizer and follows the event being managed", async ({
+  test("the organizer sidebar leads with creation and follows the event being managed", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const email = await authenticate(page);
+    await completeProfile(email);
     await seedOrganizer(email, "approved", { name: "Sidebar Club" });
     const event = await seedSubmittedEvent(email, "Sidebar Night");
-    await page.goto("/fr/organizer");
+    await page.goto("/fr/organizer/events");
     const sidebar = page.getByRole("navigation", { name: fr.navigation.organizerLabel });
     await expect(page.getByText("Organisateur · Sidebar Club")).toBeVisible();
-    await expect(sidebar.getByRole("link", { name: "Mes événements" })).toContainText("1");
+    await expect(page.getByRole("link", { name: "Créer un événement" }).first()).toBeVisible();
+    await expect(sidebar.getByRole("link")).toHaveText([
+      /^Mes événements/,
+      "Profil public",
+      "Aide de l’agence",
+    ]);
+    await expect(sidebar.getByRole("link", { name: /^Mes événements/ })).toContainText("1");
     // Event pages need an event: none is listed outside one.
-    await expect(sidebar.getByRole("link", { name: "Inscrits" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Inscrits" })).toHaveCount(0);
 
     await page.goto(`/fr/organizer/events/${event.id}`);
     await expect(page.getByRole("link", { name: /^Sidebar Night/ })).toBeVisible();
-    await expect(sidebar.getByRole("link")).toHaveText([
-      "Tableau de bord",
-      /^Mes événements/,
-      "Créer un événement",
+    const eventNav = page.getByRole("navigation", { name: "Gérer Sidebar Night" });
+    // No paid option on this event: no scan agents, no custom card.
+    await expect(eventNav.getByRole("link")).toHaveText([
+      "Vue d’ensemble",
       "Inscrits",
       "Présences",
-      "Agents de scan",
-      "Options",
-      "Carte personnalisée",
-      "Accompagnement",
-      "Paramètres",
-      "Compte",
+      "Options payantes",
     ]);
-    await sidebar.getByRole("link", { name: "Tableau de bord" }).click();
+    await eventNav.getByRole("link", { name: "Vue d’ensemble" }).click();
     await expect(page).toHaveURL(new RegExp(`/fr/organizer/events/${event.id}/overview$`));
-    await expect(sidebar.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute(
+    await expect(eventNav.getByRole("link", { name: "Vue d’ensemble" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     await expectNoAccessibilityViolations(page);
+    // The sidebar ends with the person's menu. Open, it covers part of the sidebar (as
+    // any popup does): audit the menu itself, the page was audited above.
+    await page.getByRole("button", { name: "Sara (mon compte)" }).click();
+    await expect(page.getByRole("button", { name: "Se déconnecter" })).toBeVisible();
+    await expectNoAccessibilityViolations(page, { include: "details[data-menu][open]" });
+
+    // An option page without its option leads to the paid options, not to a 404.
+    for (const page_ of ["scan-agents", "card-template"]) {
+      await page.goto(`/fr/organizer/events/${event.id}/${page_}`);
+      await expect(page).toHaveURL(new RegExp(`/fr/organizer/events/${event.id}/options$`));
+    }
   });
 
   test("the admin sidebar counts waiting work and shows the administrator", async ({ page }) => {

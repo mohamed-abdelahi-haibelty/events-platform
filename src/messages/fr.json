@@ -51,13 +51,16 @@
     "adminTemplates": "Modèles de carte",
     "adminOptions": "Options et factures",
     "sponsors": "Pour les sponsors",
-    "support": "Accompagnement",
+    "support": "Aide de l’agence",
     "eventDayAccess": "Accès au contrôle des présences",
     "adminAccounts": "Comptes",
     "adminTaxonomy": "Taxonomie",
     "adminSupport": "Accompagnement",
     "adminDataRequests": "Demandes de données",
-    "adminAuditLog": "Journal"
+    "adminAuditLog": "Journal",
+    "myRegistrations": "Mes inscriptions",
+    "createEvent": "Créer un événement",
+    "accountMenu": "Mon compte"
   },
   "adminSidebar": {
     "label": "Administration",
@@ -77,17 +80,15 @@
   "organizerSidebar": {
     "badge": "Organisateur · {name}",
     "eventDetail": "{date} · {status}",
-    "dashboard": "Tableau de bord",
     "events": "Mes événements",
     "create": "Créer un événement",
     "registrants": "Inscrits",
     "attendance": "Présences",
     "scanAgents": "Agents de scan",
-    "options": "Options",
+    "options": "Options payantes",
     "card": "Carte personnalisée",
-    "support": "Accompagnement",
-    "settings": "Paramètres",
-    "account": "Compte",
+    "support": "Aide de l’agence",
+    "settings": "Profil public",
     "statuses": {
       "draft": "brouillon",
       "submitted": "en vérification",
@@ -95,19 +96,17 @@
       "rejected": "à corriger",
       "cancelled": "annulé",
       "archived": "archivé"
-    }
+    },
+    "overview": "Vue d’ensemble",
+    "eventNav": "Gérer {title}"
   },
   "accountSidebar": {
     "label": "Mon compte",
     "registrations": "Mes inscriptions",
-    "profile": "Profil",
-    "interests": "Centres d’intérêt",
-    "reminders": "Rappels",
-    "preferences": "Préférences",
-    "organizer": "Espace organisateur",
-    "data": "Mes données",
     "detail": "Mon compte",
-    "detailWithCity": "Mon compte · {city}"
+    "detailWithCity": "Mon compte · {city}",
+    "settings": "Paramètres",
+    "myEvents": "Mes événements"
   },
   "actions": {
     "continue": "Continuer",
@@ -1091,7 +1090,7 @@
     "approved": {
       "title": "Votre compte organisateur est actif",
       "body": "{name} est validé. Gérez vos événements depuis votre espace organisateur.",
-      "action": "Ouvrir l'espace organisateur"
+      "action": "Voir mes événements"
     },
     "rejected": {
       "title": "Demande refusée",
@@ -1104,17 +1103,14 @@
       "action": "Nous contacter"
     }
   },
-  "organizerDashboard": {
-    "welcome": "Bienvenue dans l'espace de {name}.",
-    "settings": "Profil public et logo",
-    "publicPage": "Voir ma page publique"
-  },
   "organizerSettings": {
     "intro": "Ces informations apparaissent sur votre page organisateur et vos événements.",
     "logo": "Logo de l'organisation",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
-    "saved": "Modifications enregistrées."
+    "saved": "Modifications enregistrées.",
+    "publicPage": "Voir ma page publique",
+    "title": "Profil public"
   },
   "admin": {
     "overview": {
@@ -2515,7 +2511,7 @@
       "scanAgents": "Agents de scan",
       "scanAgentsHint": "Option QR requise",
       "scanAgentsActiveHint": "Inviter ou retirer un agent",
-      "support": "Accompagnement",
+      "support": "Aide de l’agence",
       "supportHint": "Communication, sponsoring…"
     },
     "recent": {
@@ -2599,7 +2595,7 @@
     }
   },
   "options": {
-    "metaTitle": "Formule et options",
+    "metaTitle": "Options payantes",
     "title": "Options payantes",
     "back": "Retour au tableau de bord",
     "paidTitle": "Options de l’événement",
@@ -3083,7 +3079,7 @@
       "action": "Demander de l’aide"
     },
     "list": {
-      "title": "Accompagnement",
+      "title": "Aide de l’agence",
       "intro": "Vos demandes à l’agence, leur avancement et ses réponses.",
       "heading": "Mes demandes",
       "empty": "Vous n’avez encore envoyé aucune demande.",
@@ -3103,7 +3099,7 @@
     "form": {
       "title": "Demander de l’aide",
       "intro": "Dites à l’agence ce dont vous avez besoin ; elle vous recontacte. Aucune donnée de vos inscrits n’est transmise.",
-      "back": "Accompagnement",
+      "back": "Aide de l’agence",
       "kind": "Type d’aide",
       "event": "Événement concerné (facultatif)",
       "noEvent": "Aucun en particulier",

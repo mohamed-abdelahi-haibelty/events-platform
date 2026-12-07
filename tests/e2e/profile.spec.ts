@@ -159,8 +159,11 @@ for (const locale of ["fr", "ar"] as const) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
-        // Phones show the profile tabs, desktop the account sidebar: one visible current page.
-        await expect(page.locator('main nav a[aria-current="page"]:visible')).toHaveCount(1);
+        // The settings tabs show on every screen and mark one current section.
+        const tabs = page.getByRole("navigation", {
+          name: messages[locale].profile.accountNavigation,
+        });
+        await expect(tabs.locator('a[aria-current="page"]')).toHaveCount(1);
         await expectNoAccessibilityViolations(page);
         await page.screenshot({
           path: `/tmp/hec-profile-screens/${locale}-${width}-${suffix.replace("/", "") || "profile"}.png`,

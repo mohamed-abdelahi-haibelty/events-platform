@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/config";
 import { accountDestinations } from "./account-destinations";
 import { AccountSidebarView } from "./account-sidebar-view";
 
-/** Per request (it reads the session). Shown from `lg`; phones keep the page tabs. */
+/** Per request (it reads the session). Shown from `lg`; phones use the bottom bar. */
 export async function AccountSidebar() {
   const t = await getTranslations("accountSidebar");
   const locale = (await getLocale()) as Locale;
@@ -14,15 +14,14 @@ export async function AccountSidebar() {
   return (
     <AccountSidebarView
       label={t("label")}
-      items={accountDestinations({
-        registrations: t("registrations"),
-        profile: t("profile"),
-        interests: t("interests"),
-        reminders: t("reminders"),
-        preferences: t("preferences"),
-        organizer: t("organizer"),
-        data: t("data"),
-      })}
+      items={accountDestinations(
+        {
+          registrations: t("registrations"),
+          settings: t("settings"),
+          myEvents: t("myEvents"),
+        },
+        person?.organizer ?? false,
+      )}
       person={
         person && {
           fullName: person.fullName,

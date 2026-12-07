@@ -97,7 +97,7 @@ export async function OrganizerStatusPanel({ organizer }: { organizer: Organizer
         <section className="flex flex-col gap-3 rounded-lg bg-card p-5 lg:p-6">
           <h2 className="font-display text-h2">{t("approved.title")}</h2>
           <p className="text-small">{t("approved.body", { name: organizer.name })}</p>
-          <Link href="/organizer" className={ACTION}>
+          <Link href="/organizer/events" className={ACTION}>
             {t("approved.action")}
           </Link>
         </section>

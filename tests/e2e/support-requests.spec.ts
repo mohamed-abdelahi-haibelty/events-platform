@@ -10,6 +10,7 @@ import { authenticate } from "./helpers/auth";
 import { chooseOption } from "./helpers/fields";
 import { giveEventTo } from "./helpers/registrants";
 import { completeProfile, seedRegistrationEvent } from "./helpers/registrations";
+import ar from "../../src/messages/ar.json";
 
 // These journeys write fixtures straight into the local test database.
 test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
@@ -108,7 +109,9 @@ test("an organizer asks for communication help; the agency takes it on and repli
   // Arabic, right to left, at 360 px.
   await organizer.goto("/ar/organizer/support");
   await expect(organizer.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(organizer.getByRole("heading", { level: 1, name: "المرافقة" })).toBeVisible();
+  await expect(
+    organizer.getByRole("heading", { level: 1, name: ar.support.list.title }),
+  ).toBeVisible();
   await expect(organizer.getByTestId("support-request").first()).toContainText("تم التواصل");
   expect(await organizer.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     360,

@@ -9,7 +9,8 @@ import { InstallLink } from "@/components/pwa/install-link";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-import { AccountButton, SignedOutAccountButton } from "./account-button";
+import { AccountButton, AccountButtonPlaceholder } from "./account-button";
+import { ShellMenus } from "./shell-menus";
 import { NavLink } from "./nav-link";
 import { HeaderHomeLink } from "./header-home-link";
 
@@ -21,9 +22,9 @@ const NAV_PILL_CLASSES =
  * account button (the bottom bar carries the navigation). Desktop (`lg`): the top bar
  * with the navigation pills (Événements · Pour vous · Organisateurs), the language
  * switcher and the account button ("Se connecter", or the person's avatar and first
- * name). The account button reads the session per request inside `<Suspense>`, its
- * signed-out form being the static fallback. The signed-in area adds the notification
- * bell (`bell`).
+ * name, opening the account menu). The account button reads the session per request
+ * inside `<Suspense>` behind a neutral placeholder. The signed-in area adds the
+ * notification bell (`bell`).
  */
 export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
   const t = await getTranslations("navigation");
@@ -63,7 +64,7 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
       <div className="flex items-center gap-2 lg:gap-2.5">
         <LanguageSwitcher className="hidden lg:block" />
         {bell}
-        <details className="group relative">
+        <details data-menu className="group relative">
           <summary
             role="button"
             aria-label={t("menuLabel")}
@@ -108,9 +109,10 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
         >
           <UserIcon aria-hidden />
         </Link>
-        <Suspense fallback={<SignedOutAccountButton />}>
+        <Suspense fallback={<AccountButtonPlaceholder />}>
           <AccountButton />
         </Suspense>
+        <ShellMenus />
       </div>
     </header>
   );

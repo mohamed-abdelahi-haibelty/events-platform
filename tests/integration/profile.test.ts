@@ -3,9 +3,10 @@ import { randomBytes } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 import { createTestDatabase } from "../helpers/db";
-import { createEvent } from "../helpers/factories";
+import { createEvent, createOrganizer } from "../helpers/factories";
 import { user } from "@/db/schema/auth";
 import { emailOutbox } from "@/db/schema/email";
+import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import { PRIVACY_POLICY_VERSION } from "@/lib/config";
 import { cities, domains } from "@/db/schema/taxonomy";
@@ -22,12 +23,13 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ set: vi.fn() }),
 }));
 vi.mock("@/lib/analytics/server", () => ({ trackServer: vi.fn() }));
-vi.mock("@/lib/authz", () => ({
-  requireUser: async () =>
+vi.mock("@/lib/authz", () => {
+  const session = async () =>
     actor.allowed
       ? { ok: true, value: { userId: actor.userId } }
-      : { ok: false, code: "UNAUTHENTICATED" },
-}));
+      : { ok: false, code: "UNAUTHENTICATED" };
+  return { requireUser: session, getSession: session };
+});
 const database = createTestDatabase(inject("databaseName"));
 vi.mock("@/db", () => ({
   get db() {
@@ -288,4 +290,20 @@ test("the registration guard returns completed profiles and routes incomplete us
     locale: "en",
     href: { pathname: "/sign-in", query: { next: "/en/registrations" } },
   });
+});
+
+test("the shell's account summary says whether the person is an approved organizer", async () => {
+  expect(await queries.getAccountSummary("fr")).toMatchObject({ organizer: false });
+  const organizer = await createOrganizer(database.db, {
+    ownerUserId: actor.userId,
+    status: "pending",
+  });
+  expect(await queries.getAccountSummary("fr")).toMatchObject({ organizer: false });
+  await database.db
+    .update(organizers)
+    .set({ status: "approved" })
+    .where(eq(organizers.id, organizer.id));
+  expect(await queries.getAccountSummary("ar")).toMatchObject({ organizer: true });
+  actor.allowed = false;
+  expect(await queries.getAccountSummary("fr")).toBeNull();
 });

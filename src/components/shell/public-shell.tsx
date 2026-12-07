@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { DeveloperCredit } from "./developer-credit";
 import { MainContent } from "./main-content";
-import { ParticipantBottomBar } from "./participant-bottom-bar";
+import { ShellBottomBar } from "./participant-bottom-bar";
 import { SiteHeader } from "./site-header";
 
 /**
@@ -23,7 +23,7 @@ export function PublicShell({
       <div className={bottomBar ? "pb-25 lg:pb-8" : "pb-36 lg:pb-8"}>
         <DeveloperCredit />
       </div>
-      {bottomBar ? <ParticipantBottomBar /> : null}
+      {bottomBar ? <ShellBottomBar /> : null}
     </>
   );
 }

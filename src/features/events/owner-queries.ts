@@ -128,6 +128,8 @@ export async function listOwnEventSummaries(organizerId: string, locale: Locale)
       startsAt: events.startsAt,
       timezone: events.timezone,
       coverPublicId: events.coverPublicId,
+      qrEnabled: events.qrEnabled,
+      customCardEnabled: events.customCardEnabled,
     })
     .from(events)
     .innerJoinLateral(translation, sql`true`)

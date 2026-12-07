@@ -9,4 +9,10 @@ export type NavItem = {
   icon: ReactNode;
   /** Items waiting there (a workspace sidebar shows it in a lime pill); none when 0. */
   count?: number | undefined;
+  /**
+   * Also current on the pages below it (an event under "Mes événements"), except those
+   * listed (the create page, which has its own item).
+   */
+  section?: boolean;
+  sectionExcept?: readonly string[];
 };
