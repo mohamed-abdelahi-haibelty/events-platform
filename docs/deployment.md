@@ -1,8 +1,8 @@
 # Deployment
 
 Production runs on Vercel Hobby with Neon Free in Frankfurt: <https://events.mr>. The
-old `events-platform-theta-ten.vercel.app` address and `www.events.mr` redirect there
-(308). See [domain and DNS](#domain-and-dns). GitHub Actions runs the quality gate on every
+project's default `events-platform-gules.vercel.app` address and `www.events.mr`
+redirect there (308). See [domain and DNS](#domain-and-dns). GitHub Actions runs the quality gate on every
 pull request (see [development](development.md#continuous-integration)); it deploys
 nothing. Vercel's Git integration deploys `main`.
 
@@ -22,8 +22,9 @@ nothing. Vercel's Git integration deploys `main`.
    deployment smoke suite: home rendering, health status and cache headers, exact
    commit, migrated database readiness (`/api/health?db=1`) and indexing policy.
 4. **If the smoke fails**, the same command rolls production back (this machine's
-   Vercel CLI login) and exits with an error. Before waiting, it records the deployment
-   the production domain serves (`vercel inspect`); on failure it runs
+   Vercel CLI login, or `VERCEL_TOKEN`; see [Vercel account](#vercel-account)) and
+   exits with an error. Before waiting, it records the deployment the production
+   domain serves (`vercel inspect`); on failure it runs
    `vercel rollback <that deployment>` (or, if the new commit already served at the start,
    the newest ready production deployment of another commit) and then checks
    `/api/health` until production serves another commit. `vercel rollback` without a
@@ -52,9 +53,23 @@ crons on production only.
 | Vercel CLI | 59.16.0, run through `pnpm dlx` (rollback, env variables)                     |
 
 Production database URLs and service keys live in Vercel environment variables, never
-in GitHub. `PRODUCTION_URL` overrides the domain `pnpm smoke:production` checks. The
+in GitHub. Private Blob store `events-backups` (`fra1`) holds the weekly encrypted
+database backups (see [runbook](runbook.md#weekly-encrypted-backups)). `PRODUCTION_URL` overrides the domain `pnpm smoke:production` checks. The
 older repository Actions secrets (`VERCEL_TOKEN`, `NEON_API_KEY`) are unused and can be
 deleted.
+
+## Vercel account
+
+The project lives in the Hobby team `mohamed-abdellahis-projects-79369ab4`;
+`.vercel/project.json` (ignored) links a checkout to it with `vercel link`. Fluid
+Active CPU is the Hobby limit to watch: 4 hours a month for the whole team, which also
+hosts another site. When a team passes it, Vercel pauses every project in it until the
+next period (see [performance](performance.md#provider-usage-snapshot)).
+
+The Vercel CLI uses this machine's login (`pnpm dlx vercel@59.16.0 login`) or, when set,
+a `VERCEL_TOKEN` environment variable for the same team. Both work for
+`pnpm smoke:production`, rollback and promotion; a token from another account cannot see
+the project.
 
 ## Add or update a variable
 

@@ -98,3 +98,5 @@ block deploys until the next day. The export holds only tracked files, and
 `--archive=tgz` sends them as a single upload.
 
 `staging.events.mr` is not a project domain, so production deployments never touch it.
+Cloudflare serves it DNS-only (CNAME `cname.vercel-dns.com`), so the alias above is the
+only step; the domain itself stays registered on the Vercel team.
