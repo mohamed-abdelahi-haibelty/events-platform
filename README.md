@@ -15,10 +15,12 @@ else. The repository and deployment keep the technical name `events-platform`.
 > navigation, tonal loading skeletons, delayed top progress and an error page; unknown
 > addresses get a translated 404. Public and account pages have an optional developer
 > credit line; information links live in the header menu. On desktop the top bar carries
-> the design's navigation and a session-aware account button, the account pages have
-> the account sidebar and their desktop tile layouts (registrations, profile, data,
-> notification settings), and the full-width organizer and admin workspaces have the
-> design's sidebars (current event, queue counters) and the event pages, event form,
+> the design's navigation and an account menu (an organizer's events, registrations,
+> settings, sign-out), the account pages have a short sidebar, settings tabs and their
+> desktop tile layouts (registrations, profile, data, notification settings), approved
+> organizers get one phone bar everywhere (home, events, create, profile), and the
+> full-width organizer and admin workspaces have sidebars (create first, the current
+> event's pages, queue counters) and the event pages, event form,
 > custom card and organizer application in their desktop columns, and the admin queues and
 > reference data in the design's tables; `pnpm visual:compare` measures
 > desktop pages against the mockups.

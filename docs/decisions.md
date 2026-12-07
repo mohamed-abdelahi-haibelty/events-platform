@@ -1507,3 +1507,20 @@ filter pills on the page, sentence-case table headers, one white tile per table)
 keeps the list and review pages; the dashboard keeps all the figures, trends and
 operations the platform reports. The reference-data page gets the designs' table with
 the three languages side by side, because it shows the same data in less space.
+
+## 2026-12-07: Organizers navigate from their events, with one account menu
+
+Organizers walking the workspace found three menus that overlapped: the account button
+led to a sidebar of seven settings pages, the organization dashboard repeated links the
+sidebar already had, and the event pages sat in the same list as the workspace pages.
+Navigation now follows what an organizer does. The organizer's home is Mes événements
+(`/organizer` redirects there once approved, and the organization dashboard is gone:
+each event keeps its own overview). Creating an event is the sidebar's first, primary
+action. An event's pages appear in their own group, under the event, only while that
+event is open, and pages for paid options the event does not have are hidden; their
+addresses lead to the paid options instead of a 404. One account menu, the same in the
+top bar and at the foot of the organizer sidebar, holds the person's destinations and
+sign-out, and the account settings are one Paramètres page with tabs. On a phone an
+approved organizer keeps the same bottom bar in every area. Names follow the place a
+link leads to: "Profil public" for the organizer's settings, "Aide de l'agence" for
+support, "Options payantes" for the options page.
