@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-07: Production moves to a second Vercel Hobby team
+
+The first Vercel team was paused after the project used most of the Hobby plan's
+monthly Fluid Active CPU before launch. Rather than pay for Pro before there is traffic,
+the project moved to a second Hobby team (see [deployment](deployment.md#vercel-account)).
+Environment variables kept their values; the domains, cron and settings were recreated;
+the weekly backups start again in a new private `events-backups` store. DNS did not
+change. The site stays on Hobby through launch and moves to Pro once real traffic
+arrives; until then, function CPU is kept low and checked when it changes.
+
 ## 2026-11-25: Staging on a preview deployment with seeded demo data
 
 Client acceptance testing needs realistic data, but production must stay clean (the audit

@@ -142,7 +142,8 @@ other projects, build usage, restore history and exceptional egress.
 | Cloudinary estimated plan cost            |                                 $0 |                                   $0 |                            $99 monthly |
 
 - **Vercel.** Model eight CDN requests and 300 kB per view, three requests and
-  10 kB per registration, and 43,200 monthly health checks. Budget for origin
+  10 kB per registration, and 43,200 monthly health checks (a check every minute, as
+  planned on Pro; on Hobby before launch it runs every 10 minutes). Budget for origin
   execution on 5% of views and 117 ms active CPU per invocation. The CPU
   estimate comes from 4.79 seconds across 41 invocations in one 30-minute sample. A better CDN hit
   rate lowers CPU and Neon wakes. Around 115,000 views at the first two scenarios'
@@ -342,6 +343,13 @@ Deploy the preview from a clean `git worktree` of the branch with
 values. A deploy from the main checkout would upload untracked local files, and
 branch-scoped preview variables do not reach CLI deployments. The runtime role
 must be able to read the seeded database.
+
+On 2026-12-07, after the move to the new Vercel team, a 30-minute sample showed what
+drives Fluid Active CPU before launch: a warm `/api/health` call costs about 7 ms, but
+the first call after an idle gap costs about 590 ms, and one cold event-page render
+about 1.26 s. Cold starts, not request work, dominate. The uptime monitor therefore
+checks every 10 minutes instead of every minute (see
+[observability](observability.md#alerts-and-uptime)).
 
 ## Weekly database export budget
 
