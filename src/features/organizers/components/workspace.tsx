@@ -103,8 +103,8 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
             card: ts("card"),
             support: ts("support"),
             settings: ts("settings"),
-            // Formatted in the browser with the managed event's title.
-            eventNav: ts.raw("eventNav") as string,
+            // The managed event is known in the browser: its title replaces the marker there.
+            eventNav: ts("eventNav", { title: "{title}" }),
           }}
           icons={{
             events: <CalendarDaysIcon aria-hidden />,

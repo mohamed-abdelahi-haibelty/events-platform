@@ -109,8 +109,8 @@ export function AccountMenu({
       </summary>
       <div
         className={cn(
-          "absolute z-40 w-60 rounded-lg bg-card p-2 shadow-popover",
-          variant === "bar" ? "end-0 mt-2" : "start-0 bottom-full mb-2",
+          "absolute z-40 rounded-lg bg-card p-2 shadow-popover",
+          variant === "bar" ? "end-0 mt-2 w-60" : "inset-x-0 bottom-full mb-2",
         )}
       >
         <ul className="flex flex-col gap-0.5">
