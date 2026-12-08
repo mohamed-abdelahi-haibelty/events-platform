@@ -257,29 +257,46 @@ A signed-in participant becomes an organizer by applying; an administrator decid
 An approved organizer creates an event on a phone, saves it as a draft, previews it and
 submits it for moderation.
 
-| Piece                                                                                                      | Where                                                                                                                             |
-| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| List `/organizer/events` (upcoming, drafts and past tabs, title search, status filter, keyset "Show more") | `components/authoring/own-event-list.tsx`, `owner-queries.ts`, `lib/own-event-views.ts`                                           |
-| Overview `/organizer/events/[id]/overview` before publication (checklist, send for review)                 | `components/authoring/draft-overview.tsx`, `components/authoring/submission-issues.ts`                                            |
-| New event `/organizer/events/new`                                                                          | `components/authoring/create-event-form.tsx`                                                                                      |
-| Editor `/organizer/events/[id]?step=…`                                                                     | `components/authoring/event-editor.tsx` and one `*-step.tsx` per step                                                             |
-| Save (create + each step)                                                                                  | `saveEventDraftAction` in `features/events/actions.ts`                                                                            |
-| Submit, withdraw, cancel, duplicate                                                                        | `features/events/lifecycle-actions.ts`                                                                                            |
-| Rules                                                                                                      | `lib/submission.ts`, `lib/published-edit.ts`, `buildEventDays` (`lib/days.ts`), `lib/local-time.ts`, step schemas in `schemas.ts` |
+| Piece                                                                                                      | Where                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List `/organizer/events` (upcoming, drafts and past tabs, title search, status filter, keyset "Show more") | `components/authoring/own-event-list.tsx`, `owner-queries.ts`, `lib/own-event-views.ts`                                                                                                                                     |
+| Overview `/organizer/events/[id]/overview` before publication (checklist, send for review)                 | `components/authoring/draft-overview.tsx`, `components/authoring/submission-issues.ts`                                                                                                                                      |
+| New event `/organizer/events/new`                                                                          | `components/authoring/create-event-form.tsx`                                                                                                                                                                                |
+| Editor `/organizer/events/[id]?step=…`                                                                     | `components/authoring/event-editor.tsx`, `step-page.tsx` (one step), `step-form.tsx` (one section), the `*-step.tsx` sections                                                                                               |
+| Save (create + each step)                                                                                  | `saveEventDraftAction` in `features/events/actions.ts`                                                                                                                                                                      |
+| Submit, withdraw, cancel, duplicate                                                                        | `features/events/lifecycle-actions.ts`                                                                                                                                                                                      |
+| Rules                                                                                                      | `lib/submission.ts`, `lib/published-edit.ts`, `buildEventDays` (`lib/days.ts`), `lib/local-time.ts`, `lib/editor-steps.ts`, `lib/map-location.ts`, `lib/content-locale.ts`, `lib/audience.ts`, step schemas in `schemas.ts` |
 
-- **Creating**: the first save needs what every event row needs (content language,
-  title, start and end): it creates the draft (one translation, one `event_days` row per
-  local date). Drafts per organizer are rate limited (`EVENT_AUTHORING.draftsPerHour`).
-- **Steps**: basics (content language, text, optional translations in tabs, domain,
-  type), when and where (start/end in the event's time zone, default
-  `Africa/Nouakchott`; one entry per day with an optional label and hours; city, venue,
-  address, coordinates, online), programme and audience (per language), registration
-  (opening/closing, closing defaults to the start; free or paid entry; capacity off by
-  default for free entry and mandatory for paid entry; show the registered count), media
-  (16:9 cover, the event's website), sponsors (switch, contact name and email),
-  [registration questions](#registration-questions-built), review.
-- **Autosave**: a draft or rejected event saves the current step 1.5 s after the last
-  change and before moving to another step (staying on the step if it cannot be saved);
+- **Creating**: the first screen asks only the name and when (a date with start and end
+  times, or "Sur plusieurs jours" for an end date). The content language is guessed from
+  the name (`guessContentLocale`: Arabic script → Arabic, otherwise the interface
+  language, French on the Arabic interface) and the time zone is `Africa/Nouakchott`;
+  both are hidden fields. The save creates the draft (one translation, one `event_days`
+  row per local date) and shares the phone number by default
+  (`PROFILE_FIELDS_BY_DEFAULT`). Drafts per organizer are rate limited
+  (`EVENT_AUTHORING.draftsPerHour`).
+- **Steps** (`EDITOR_STEPS`, four then the review; `?step=` values of the former eight
+  steps open the step that holds them, `editorStepOf`): **L'essentiel** (text in the
+  content language with examples, type, domain; the language can be corrected, which
+  relabels the saved text unless a translation already uses that language,
+  `TRANSLATION_EXISTS`; poster and website), **Date et lieu** (dates, one entry per day
+  for a multi-day event with an optional label and hours; city, venue, address, an
+  optional map position pasted as a link or coordinates, `parseMapLocation`; online),
+  **Inscription** (free or paid entry, capacity, registered count, optional
+  opening/closing; [registration questions](#registration-questions-built)), **Programme
+  et plus** (optional: audience with suggestion chips in the event's language, programme,
+  sponsors, and every translation in one panel), then the review. The navigation shows
+  the share of steps done and the minutes left (`stepProgress`,
+  `EVENT_AUTHORING.stepMinutes`), the steps on desktop and a step picker on phones.
+  Times use `TimeField` (hours and five-minute steps in two shadcn selects).
+- **Sections**: a step holds one or more sections; each is its own form and save
+  (`basics`, `media`, `schedule`, `registration`, `questions`, `programme`, `sponsors`,
+  and one `translation` save per other language: text, audience and programme, removed
+  once emptied). `basics` sends only the content language; a language left out keeps its
+  saved text.
+- **Autosave**: a draft or rejected event saves each section 1.5 s after the last
+  change, and every changed section before moving to another step (staying on the step
+  if one cannot be saved);
   the browser warns before leaving with unsaved changes. Form controls post dotted
   names (`translations.fr.title`, `days.0.label`) read by `nestValues`, so error paths
   land under their control. `useActionForm().submit({ quiet: true })` saves without

@@ -7,7 +7,8 @@ import type { CustomQuestion } from "@/features/registrations/lib/questions";
 import type { SafeAction } from "@/lib/safe-action";
 import fr from "@/messages/fr.json";
 
-import { QuestionsStep } from "./questions-step";
+import { QuestionsSection } from "./questions-step";
+import { StepPage } from "./step-page";
 
 const push = vi.fn();
 vi.mock("@/lib/i18n/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -24,7 +25,9 @@ const SAVED: CustomQuestion = {
   archived: false,
 };
 
-function renderStep(options: { hasRegistrations?: boolean; questions?: CustomQuestion[] } = {}) {
+function renderStep(
+  options: { hasRegistrations?: boolean; questions?: CustomQuestion[]; typeSlug?: string } = {},
+) {
   const action = vi.fn<SafeAction<{ eventId: string; savedAt: string }>>(async () => ({
     ok: true,
     data: { eventId: EVENT, savedAt: new Date().toISOString() },
@@ -40,16 +43,18 @@ function renderStep(options: { hasRegistrations?: boolean; questions?: CustomQue
       }}
       timeZone="Africa/Nouakchott"
     >
-      <QuestionsStep
-        eventId={EVENT}
-        autosave={false}
-        action={action}
-        contentLocale="fr"
-        otherLocales={[]}
-        languages={{ fr: "Français", ar: "العربية", en: "English" }}
-        hasRegistrations={options.hasRegistrations ?? false}
-        initial={{ profileFields: [], questions: options.questions ?? [] }}
-      />
+      <StepPage step="registration" eventId={EVENT} autosave={false}>
+        <QuestionsSection
+          eventId={EVENT}
+          action={action}
+          eventTypeSlug={options.typeSlug ?? null}
+          contentLocale="fr"
+          otherLocales={[]}
+          languages={{ fr: "Français", ar: "العربية", en: "English" }}
+          hasRegistrations={options.hasRegistrations ?? false}
+          initial={{ profileFields: [], questions: options.questions ?? [] }}
+        />
+      </StepPage>
     </NextIntlClientProvider>,
   );
   return action;
@@ -68,13 +73,16 @@ function labelInput(index: number) {
 }
 const save = () =>
   act(async () => fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ })));
-const add = (kind: string) => fireEvent.click(screen.getByRole("button", { name: kind }));
+async function add(kind: string) {
+  fireEvent.click(screen.getByRole("button", { name: "Ajouter une question" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: kind }));
+}
 
 describe("QuestionsStep", () => {
-  it("adds a question and shows it in the live preview", () => {
+  it("adds a question and shows it in the live preview", async () => {
     renderStep();
     expect(screen.getByText(/Aucune question pour l’instant/)).toBeTruthy();
-    add("Texte court");
+    await add("Texte court");
     fireEvent.change(labelInput(0), { target: { value: "Votre école" } });
     const preview = screen.getByRole("region", { name: "Aperçu participant" });
     expect(within(preview).getByText("Votre école")).toBeTruthy();
@@ -83,8 +91,8 @@ describe("QuestionsStep", () => {
 
   it("reorders with the up and down buttons and saves in the new order", async () => {
     const action = renderStep();
-    add("Texte court");
-    add("Texte long");
+    await add("Texte court");
+    await add("Texte long");
     fireEvent.change(labelInput(0), { target: { value: "Première" } });
     fireEvent.change(labelInput(1), { target: { value: "Seconde" } });
     expect(screen.getByRole("button", { name: "Monter la question 1" })).toHaveProperty(
@@ -103,7 +111,7 @@ describe("QuestionsStep", () => {
 
   it("validates choices before saving: labelled, at least two", async () => {
     const action = renderStep();
-    add("Liste");
+    await add("Liste");
     fireEvent.change(labelInput(0), { target: { value: "Niveau" } });
     const remove = screen.getByRole("button", { name: "Retirer le choix 1" });
     expect(remove).toHaveProperty("disabled", true);
@@ -142,11 +150,22 @@ describe("QuestionsStep", () => {
     fireEvent.click(screen.getByRole("button", { name: "Actions de la question 1" }));
     expect(screen.queryByRole("menuitem", { name: "Supprimer" })).toBeNull();
     fireEvent.click(await screen.findByRole("menuitem", { name: "Archiver" }));
+    // Archived questions are tucked away, still sent with the form.
+    const toggle = screen.getByRole("button", { name: "Voir les questions archivées (1)" });
+    expect(list().querySelector("li")?.hidden).toBe(true);
+    fireEvent.click(toggle);
     expect(screen.getByText(/Archivée : masquée/)).toBeTruthy();
     const preview = screen.getByRole("region", { name: "Aperçu participant" });
     expect(within(preview).queryByText("Filière")).toBeNull();
     await save();
     const input = action.mock.calls[0]?.[0] as { questions: { id: string; archived: string }[] };
     expect(input.questions).toEqual([expect.objectContaining({ id: SAVED.id, archived: "true" })]);
+  });
+
+  it("suggests the template that fits the event's type first", () => {
+    renderStep({ typeSlug: "atelier-formation" });
+    const templates = screen.getByText("Partir d'un modèle").parentElement?.querySelector("ul");
+    const first = templates?.querySelector("li button");
+    expect(first?.textContent).toMatch(/Atelier ou formation.*Suggéré/);
   });
 });

@@ -15,15 +15,13 @@ import { StepForm } from "./step-form";
 
 type StepProps<Initial> = {
   eventId: string;
-  autosave: boolean;
   action: SafeAction<{ eventId: string; savedAt: string }>;
   initial: Initial;
 };
 
-/** Step 5: the cover image (16:9) and the organizer's website for this event. */
-export function MediaStep({
+/** The cover image (16:9) and the organizer's website for this event (step 1). */
+export function MediaSection({
   eventId,
-  autosave,
   action,
   initial,
 }: StepProps<{ coverPublicId: string | null; websiteUrl: string }>) {
@@ -33,9 +31,10 @@ export function MediaStep({
     <StepForm
       step="media"
       eventId={eventId}
-      autosave={autosave}
       schema={mediaStepSchema}
       action={action}
+      title={t("sectionTitle")}
+      intro={t("sectionIntro")}
     >
       {(form) => (
         <>
@@ -58,6 +57,7 @@ export function MediaStep({
               type="url"
               dir="ltr"
               inputMode="url"
+              placeholder={t("websiteExample")}
               defaultValue={initial.websiteUrl}
             />
           </FormField>
@@ -67,10 +67,9 @@ export function MediaStep({
   );
 }
 
-/** Step 6 (O13): looking for sponsors, and who they should contact. */
-export function SponsorsStep({
+/** O13: looking for sponsors, and who they should contact (step 4). */
+export function SponsorsSection({
   eventId,
-  autosave,
   action,
   initial,
 }: StepProps<{
@@ -84,9 +83,9 @@ export function SponsorsStep({
     <StepForm
       step="sponsors"
       eventId={eventId}
-      autosave={autosave}
       schema={sponsorsStepSchema}
       action={action}
+      title={t("sectionTitle")}
     >
       {(form) => (
         <>
@@ -105,6 +104,7 @@ export function SponsorsStep({
               <Input
                 {...form.controlProps("sponsorContactName")}
                 autoComplete="name"
+                placeholder={t("contactNameExample")}
                 defaultValue={initial.sponsorContactName}
                 maxLength={EVENT_AUTHORING.sponsorNameMaxLength}
               />
@@ -120,6 +120,7 @@ export function SponsorsStep({
                 type="email"
                 dir="ltr"
                 autoComplete="email"
+                placeholder={t("contactEmailExample")}
                 defaultValue={initial.sponsorContactEmail}
               />
             </FormField>

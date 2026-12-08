@@ -16,7 +16,7 @@ import {
   getSourceLabels,
 } from "@/features/events/components/seeded/seeded-labels";
 import { getEventForOwner } from "@/features/events/queries";
-import { EDITOR_STEPS } from "@/features/events/schemas";
+import { editorStepOf } from "@/features/events/lib/editor-steps";
 import type { Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import { getAppFormatter } from "@/lib/i18n/format";
@@ -27,7 +27,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle") };
 }
 
-const searchSchema = z.object({ step: z.enum(EDITOR_STEPS).catch("basics").default("basics") });
+// Addresses of the former eight steps open the step that now holds them.
+const searchSchema = z.object({
+  step: z.string().optional().catch(undefined).transform(editorStepOf),
+});
 
 /**
  * An added event in the step editor. Once claimed it belongs to its organizer: the

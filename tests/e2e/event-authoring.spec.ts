@@ -6,7 +6,7 @@ import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { authenticate } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
-import { chooseDate, chooseOption, SEEDED_CITY } from "./helpers/fields";
+import { chooseDate, chooseOption, chooseTime, SEEDED_CITY } from "./helpers/fields";
 import { completeProfile, seedOrganizer } from "./helpers/organizer";
 
 const SCREENS = "/tmp/hec-authoring-screens";
@@ -24,13 +24,13 @@ async function shot(page: Page, name: string) {
 }
 const visible = (page: Page, label: string) =>
   page.getByLabel(label, { exact: true }).filter({ visible: true });
-async function setDateTime(page: Page, legend: string, date: string, time: string) {
+async function setDateTime(page: Page, legend: string, date: string | null, time: string) {
   const group = page.getByRole("group", { name: legend, exact: true });
-  await chooseDate(page, group.getByRole("button"), date);
-  await group.getByLabel(e.time).fill(time);
+  if (date) await chooseDate(page, group.getByRole("button"), date);
+  await chooseTime(page, group, time);
 }
 async function next(page: Page, step: keyof typeof e.steps) {
-  await page.getByRole("button", { name: e.continue }).click();
+  await page.getByRole("button", { name: step === "review" ? e.toReview : e.continue }).click();
   await expect(page).toHaveURL(new RegExp(`step=${step}`));
 }
 
@@ -52,22 +52,31 @@ test("journey: an organizer creates a multi-day event with capacity, previews it
   await shot(page, "fr-list-empty");
   await page.getByRole("link", { name: fr.organizerEvents.create }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(e.newTitle);
+  // The first screen asks only the name and when; no language or time zone.
+  await expect(page.getByText(e.basics.contentLocale)).toHaveCount(0);
   await page.getByLabel(e.basics.title).fill(title);
+  await page.getByRole("switch", { name: new RegExp(e.schedule.multiDay) }).click();
   await setDateTime(page, e.schedule.start, isoDay(30), "09:00");
-  await setDateTime(page, e.schedule.end, isoDay(32), "17:00");
+  await setDateTime(page, e.schedule.end, isoDay(32), "17:30");
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
-  await page.getByRole("button", { name: e.createDraft }).click();
+  await shot(page, "fr-new");
+  await page.getByRole("button", { name: e.start }).click();
 
   // Step 1, with autosave: the draft is saved without a button, and resumes after a reload.
   await expect(page).toHaveURL(/\/fr\/organizer\/events\/[0-9a-f-]{36}\?step=basics/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  await expect(page.getByRole("progressbar", { name: e.progressLabel })).toHaveAttribute(
+    "aria-valuenow",
+    "0",
+  );
+  await expect(visible(page, e.basics.title)).toHaveAttribute("placeholder", e.basics.titleExample);
   await visible(page, e.basics.summary).fill("Rencontres entre étudiants et recruteurs.");
   await visible(page, e.basics.description).fill(
     "Trois jours de stands, d'ateliers CV et d'entretiens.",
   );
+  await chooseOption(page, page.getByLabel(e.basics.type), "Atelier / Formation");
   await chooseOption(page, page.getByLabel(e.basics.domain));
-  await chooseOption(page, page.getByLabel(e.basics.type));
   await expect(page.getByRole("status").filter({ hasText: e.save.saved })).toBeVisible({
     timeout: 15_000,
   });
@@ -80,23 +89,23 @@ test("journey: an organizer creates a multi-day event with capacity, previews it
   await shot(page, "fr-basics");
   await next(page, "schedule");
 
-  // Step 2: one entry per day of the multi-day event.
+  // Step 2: one entry per day of the multi-day event; the place takes a map link.
   await expect(page.getByText(/^Jour \d · /)).toHaveCount(3);
   await chooseOption(page, page.getByLabel(e.schedule.city), SEEDED_CITY);
   await page.getByLabel(e.schedule.venue, { exact: true }).fill("Palais des congrès");
   await page.getByLabel(e.schedule.dayLabel).nth(1).fill("Journée entretiens");
+  await page.getByLabel(e.schedule.mapLocation).fill("https://maps.app.goo.gl/AbCdEf");
+  await page.getByRole("button", { name: e.continue }).click();
+  await expect(page.getByText(fr.validation.mapLocation)).toBeVisible();
+  await page
+    .getByLabel(e.schedule.mapLocation)
+    .fill("https://www.google.com/maps/@18.0861,-15.9785,17z");
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
   await shot(page, "fr-schedule");
-  await next(page, "programme");
-
-  // Step 3: an ordered programme.
-  await page.getByRole("button", { name: e.programme.add }).click();
-  await visible(page, e.programme.time).fill("09:00");
-  await visible(page, e.programme.title).fill("Accueil des participants");
   await next(page, "registration");
 
-  // Step 4: paid entry requires a capacity.
+  // Step 3: paid entry requires a capacity.
   await page.getByText(e.registration.paid, { exact: true }).click();
   await expect(page.getByRole("switch", { name: new RegExp(e.registration.limit) })).toBeDisabled();
   await page.getByRole("button", { name: e.continue }).click();
@@ -106,14 +115,16 @@ test("journey: an organizer creates a multi-day event with capacity, previews it
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
   await shot(page, "fr-registration");
-  await next(page, "media");
-  await next(page, "sponsors");
-  await next(page, "questions");
 
-  // Questions: the MauriSup example from the student forum preset, well under two minutes.
+  // Questions: the phone is shared by default, the template for a workshop comes first;
+  // the MauriSup example from the student forum template, well under two minutes.
   const q = e.questions;
   const started = Date.now();
   const shared = page.getByRole("group", { name: q.profileTitle });
+  await expect(shared.getByRole("checkbox", { name: q.fields.phone })).toBeChecked();
+  await expect(page.getByRole("button", { name: q.presets.suggested })).toContainText(
+    q.presets.workshop,
+  );
   await shared.getByText(q.fields.email, { exact: true }).click();
   await expect(shared.getByRole("checkbox", { name: q.fields.email })).toBeChecked();
   await page.getByRole("button", { name: q.presets.studentForum }).click();
@@ -139,6 +150,28 @@ test("journey: an organizer creates a multi-day event with capacity, previews it
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
   await shot(page, "fr-questions");
+  await next(page, "details");
+
+  // Step 4 (optional): audience chips, an ordered programme and an Arabic version.
+  await page.getByRole("button", { name: "Étudiants" }).click();
+  await expect(page.getByLabel(e.programme.audienceText)).toHaveValue("Étudiants");
+  await page.getByRole("button", { name: e.programme.add }).click();
+  const item = page
+    .getByRole("listitem")
+    .filter({ hasText: e.programme.item.replace("{index, number}", "1") });
+  await chooseTime(page, item, "09:00");
+  await item.getByLabel(e.programme.title).fill("Accueil des participants");
+  await page
+    .getByRole("button", {
+      name: e.translations.add.replace("{language}", ar.languageSwitcher.ar.name),
+    })
+    .click();
+  const arabic = page.getByRole("form", { name: ar.languageSwitcher.ar.name });
+  const arabicTitle = `ملتقى التوظيف ${title.slice(-6)}`;
+  await arabic.getByLabel(e.basics.title).fill(arabicTitle);
+  await expectNoAccessibilityViolations(page);
+  await noOverflow(page);
+  await shot(page, "fr-details");
   await next(page, "review");
 
   // Review: the public page as it will look, then the submission.
@@ -168,7 +201,8 @@ test("journey: an organizer creates a multi-day event with capacity, previews it
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
   await shot(page, "ar-list");
-  await page.getByRole("link", { name: new RegExp(title) }).click();
+  // Arabic readers see the Arabic version added in step 4.
+  await page.getByRole("link", { name: new RegExp(arabicTitle) }).click();
   await expect(page.getByText(ar.eventEditor.banner.submitted)).toBeVisible();
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
@@ -186,16 +220,21 @@ test("Arabic editor steps render right to left at 360 px", async ({ page }) => {
   await page.goto("/ar/organizer/events/new");
   await page.getByLabel(a.basics.title).fill("ملتقى التوظيف");
   const group = (legend: string) => page.getByRole("group", { name: legend, exact: true });
-  await chooseDate(page, group(a.schedule.start).getByRole("button"), isoDay(40));
-  await group(a.schedule.start).getByLabel(a.time).fill("10:00");
-  await chooseDate(page, group(a.schedule.end).getByRole("button"), isoDay(40));
-  await group(a.schedule.end).getByLabel(a.time).fill("18:00");
-  await page.getByRole("button", { name: a.createDraft }).click();
+  await chooseDate(page, group(a.schedule.when).getByRole("button"), isoDay(40));
+  await chooseTime(page, group(a.schedule.when), "10:00");
+  await chooseTime(page, group(a.schedule.endTime), "18:00");
+  await expectNoAccessibilityViolations(page);
+  await noOverflow(page);
+  await shot(page, "ar-new");
+  await page.getByRole("button", { name: a.start }).click();
   await expect(page).toHaveURL(/step=basics/);
-  for (const step of ["basics", "schedule", "registration", "questions", "review"] as const) {
+  // The Arabic title made Arabic the language of the text.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ملتقى التوظيف");
+  await expect(page.locator('input[name="translations.ar.title"]')).toBeVisible();
+  for (const step of ["basics", "schedule", "registration", "details", "review"] as const) {
     await page.goto(page.url().replace(/step=\w+/, `step=${step}`));
     await expect(page.getByText(new RegExp(a.steps[step])).first()).toBeVisible();
-    if (step === "questions") {
+    if (step === "registration") {
       await page.getByRole("button", { name: a.questions.presets.studentForum }).click();
       await expect(page.getByRole("region", { name: a.questions.preview })).toContainText(
         "المستوى الدراسي",

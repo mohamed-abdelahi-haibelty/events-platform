@@ -49,11 +49,8 @@ export async function DraftOverview({ event, now }: { event: DraftEvent; now: Da
   const stepLabels: Record<EditorStep, string> = {
     basics: te("steps.basics"),
     schedule: te("steps.schedule"),
-    programme: te("steps.programme"),
     registration: te("steps.registration"),
-    media: te("steps.media"),
-    sponsors: te("steps.sponsors"),
-    questions: te("steps.questions"),
+    details: te("steps.details"),
     review: te("steps.review"),
   };
   const done = steps.filter((step) => REQUIRED_STEPS.has(step) && !byStep.has(step)).length;

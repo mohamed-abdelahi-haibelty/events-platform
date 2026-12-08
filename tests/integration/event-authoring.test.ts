@@ -8,6 +8,7 @@ import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
 import { eventDays, events, eventTranslations } from "@/db/schema/events";
+import { eventQuestions } from "@/db/schema/questions";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import { cities, domains, eventTypes } from "@/db/schema/taxonomy";
@@ -117,8 +118,7 @@ const schedule = (eventId: string, overrides: Record<string, unknown> = {}) => (
   cityId: taxonomy.cityId,
   venueName: "Palais des congrès",
   venueAddress: "",
-  latitude: "",
-  longitude: "",
+  mapLocation: "",
   ...overrides,
 });
 const registration = (eventId: string, overrides: Record<string, unknown> = {}) => ({
@@ -163,7 +163,8 @@ test("autosave of a partial draft never violates database constraints", async ()
     ],
     [schedule(eventId, { cityId: "", venueName: "" }), null],
     [schedule(eventId, { endDate: "2027-03-09" }), "VALIDATION_FAILED"],
-    [schedule(eventId, { latitude: "18.08" }), "VALIDATION_FAILED"],
+    [schedule(eventId, { mapLocation: "18.08" }), "VALIDATION_FAILED"],
+    [schedule(eventId, { mapLocation: "https://maps.app.goo.gl/AbCdEf" }), "VALIDATION_FAILED"],
     [
       schedule(eventId, {
         days: [{ date: "2027-03-11", label: "J2", start: "18:00", end: "17:00" }],
@@ -229,6 +230,121 @@ test("autosave of a partial draft never violates database constraints", async ()
     .from(eventTranslations)
     .where(eq(eventTranslations.eventId, eventId));
   expect(translations.map((row) => [row.locale, row.program.length])).toEqual([["fr", 1]]);
+});
+
+test("a new event shares the phone number by default", async () => {
+  const eventId = await draft();
+  const rows = await database.db
+    .select({ kind: eventQuestions.kind, profileField: eventQuestions.profileField })
+    .from(eventQuestions)
+    .where(eq(eventQuestions.eventId, eventId));
+  expect(rows).toEqual([{ kind: "profile", profileField: "phone" }]);
+});
+
+test("a map link or coordinates give the place's position", async () => {
+  const eventId = await draft();
+  const link = "https://www.google.com/maps/place/X/@18.09,-15.97,17z/data=!3d18.0912!4d-15.9734";
+  expect(await save(schedule(eventId, { mapLocation: link }))).toMatchObject({ ok: true });
+  const position = () =>
+    database.db
+      .select({ latitude: events.latitude, longitude: events.longitude })
+      .from(events)
+      .where(eq(events.id, eventId));
+  expect(await position()).toEqual([{ latitude: 18.0912, longitude: -15.9734 }]);
+  expect(await save(schedule(eventId, { mapLocation: "" }))).toMatchObject({ ok: true });
+  expect(await position()).toEqual([{ latitude: null, longitude: null }]);
+});
+
+describe("languages", () => {
+  const texts = async (eventId: string) =>
+    (
+      await database.db
+        .select({
+          locale: eventTranslations.locale,
+          title: eventTranslations.title,
+          audience: eventTranslations.targetAudience,
+          program: eventTranslations.program,
+        })
+        .from(eventTranslations)
+        .where(eq(eventTranslations.eventId, eventId))
+    ).sort((a, b) => a.locale.localeCompare(b.locale));
+  const translation = (eventId: string, overrides: Record<string, unknown> = {}) => ({
+    step: "translation",
+    eventId,
+    locale: "ar",
+    title: "سجن الجزيرة",
+    summary: "",
+    description: "",
+    targetAudience: "الطلاب",
+    program: [{ time: "09:00", title: "استقبال", speaker: "", description: "" }],
+    ...overrides,
+  });
+
+  test("a translation is saved with its programme, and removed once emptied", async () => {
+    const eventId = await draft();
+    expect(await save(translation(eventId))).toMatchObject({ ok: true });
+    expect(await texts(eventId)).toEqual([
+      {
+        locale: "ar",
+        title: "سجن الجزيرة",
+        audience: "الطلاب",
+        program: [{ time: "09:00", title: "استقبال" }],
+      },
+      { locale: "fr", title: "Prison Island", audience: null, program: [] },
+    ]);
+    // The content language's text does not touch the translation.
+    const main = { ...basics(eventId), translations: { fr: basics(eventId).translations.fr } };
+    expect(await save(main)).toMatchObject({ ok: true });
+    expect((await texts(eventId)).map((row) => row.locale)).toEqual(["ar", "fr"]);
+    const emptied = translation(eventId, { title: "", targetAudience: "", program: [] });
+    expect(await save(emptied)).toMatchObject({ ok: true });
+    expect((await texts(eventId)).map((row) => row.locale)).toEqual(["fr"]);
+  });
+
+  test("a started translation needs a title; the content language is not a translation", async () => {
+    const eventId = await draft();
+    for (const input of [
+      translation(eventId, { title: "" }),
+      translation(eventId, { locale: "fr", title: "Autre titre" }),
+    ]) {
+      const result = await save(input);
+      expect(result.ok ? null : result.error.code).toBe("VALIDATION_FAILED");
+    }
+  });
+
+  test("a changed content language moves the saved text, unless a translation holds it", async () => {
+    const eventId = await draft();
+    expect(
+      await save({
+        step: "programme",
+        eventId,
+        translations: { fr: { program: [{ time: "09:00", title: "Welcome" }] } },
+      }),
+    ).toMatchObject({ ok: true });
+    const relabelled = {
+      ...basics(eventId),
+      contentLocale: "en",
+      translations: { en: { title: "Prison Island", summary: "", description: "" } },
+    };
+    expect(await save(relabelled)).toMatchObject({ ok: true });
+    expect(await texts(eventId)).toEqual([
+      {
+        locale: "en",
+        title: "Prison Island",
+        audience: null,
+        program: [{ time: "09:00", title: "Welcome" }],
+      },
+    ]);
+    expect(await save(translation(eventId, { locale: "fr", title: "Île prison" }))).toMatchObject({
+      ok: true,
+    });
+    const taken = await save({
+      ...relabelled,
+      contentLocale: "fr",
+      translations: { fr: { title: "Prison Island", summary: "", description: "" } },
+    });
+    expect(taken.ok ? null : taken.error.code).toBe("TRANSLATION_EXISTS");
+  });
 });
 
 test("edited day labels and hours are kept by date", async () => {

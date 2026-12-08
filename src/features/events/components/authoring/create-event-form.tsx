@@ -1,47 +1,45 @@
 "use client";
 
 import { ArrowRightIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
 import { useActionForm } from "@/components/forms/use-action-form";
-import { FormSelect } from "@/components/form-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { EVENT_AUTHORING, LOCALES, type Locale } from "@/lib/config";
+import { DEFAULT_TIME_ZONE, EVENT_AUTHORING, type Locale } from "@/lib/config";
 import { useRouter } from "@/lib/i18n/navigation";
 import type { SafeAction } from "@/lib/safe-action";
 
+import { guessContentLocale } from "../../lib/content-locale";
 import { createEventSchema, createSeededEventSchema } from "../../schemas";
 import { SourceFields, type SourceLabels } from "../seeded/source-fields";
 import { useEditorHref } from "./editor-area";
-import { DateTimeField } from "./editor-fields";
+import { EventDateFields } from "./event-dates";
 import type { StepFormApi } from "./step-form";
 
 /**
- * A new event starts with what every event needs: its language, title and dates. The
- * draft exists from then on, and the editor saves each later step automatically. An
- * administrator's event without organizer (`organizerId` null) also needs its source.
+ * A new event starts with its name and when it takes place; everything else comes in
+ * the four steps that follow. The language of the text is guessed from the name and
+ * the times are Nouakchott's (both can be changed later). An administrator's event
+ * without organizer (`organizerId` null) also needs its source.
  */
 export function CreateEventForm({
   organizerId,
   sourceLabels,
   action,
-  defaults,
-  timezones,
-  languages,
 }: {
   organizerId: string | null;
   sourceLabels?: SourceLabels;
   action: SafeAction<{ eventId: string; savedAt: string }>;
-  defaults: { contentLocale: Locale; timezone: string };
-  timezones: string[];
-  languages: Record<Locale, string>;
 }) {
   const t = useTranslations("eventEditor");
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const href = useEditorHref();
+  const [title, setTitle] = useState("");
   const form = useActionForm({
     schema: organizerId ? createEventSchema : createSeededEventSchema,
     action,
@@ -67,61 +65,23 @@ export function CreateEventForm({
       ) : (
         <input type="hidden" name="step" value="create_seeded" />
       )}
-      <FormField
-        form={form}
-        name="contentLocale"
-        label={t("basics.contentLocale")}
-        hint={t("basics.contentLocaleHint")}
-      >
-        <FormSelect
-          control={form.controlProps("contentLocale")}
-          options={LOCALES.map((locale) => ({
-            value: locale,
-            label: languages[locale],
-            lang: locale,
-          }))}
-          defaultValue={defaults.contentLocale}
-          required
-        />
-      </FormField>
-      <FormField form={form} name="title" label={t("basics.title")}>
+      <input type="hidden" name="contentLocale" value={guessContentLocale(title, locale)} />
+      <input type="hidden" name="timezone" value={DEFAULT_TIME_ZONE} />
+      <FormField form={form} name="title" label={t("basics.title")} hint={t("basics.titleHint")}>
         <Input
           {...form.controlProps("title")}
+          dir="auto"
+          placeholder={t("basics.titleExample")}
           maxLength={EVENT_AUTHORING.titleMaxLength}
+          onChange={(event) => setTitle(event.target.value)}
           required
         />
       </FormField>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <DateTimeField
-          form={fields}
-          dateName="startDate"
-          timeName="startTime"
-          label={t("schedule.start")}
-          date=""
-          time=""
-        />
-        <DateTimeField
-          form={fields}
-          dateName="endDate"
-          timeName="endTime"
-          label={t("schedule.end")}
-          date=""
-          time=""
-        />
-      </div>
-      <FormField
-        form={form}
-        name="timezone"
-        label={t("schedule.timezone")}
-        hint={t("schedule.timezoneHint")}
-      >
-        <FormSelect
-          control={form.controlProps("timezone")}
-          options={timezones.map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }))}
-          defaultValue={defaults.timezone}
-          required
-        />
-      </FormField>
+      <EventDateFields
+        form={fields}
+        initial={{ startDate: "", startTime: "", endDate: "", endTime: "" }}
+      />
+      <p className="text-small text-muted-foreground">{t("timesNote")}</p>
       {sourceLabels ? (
         <SourceFields
           form={form}
@@ -131,7 +91,7 @@ export function CreateEventForm({
       ) : null}
       <FormAlert message={form.formError} />
       <Button {...form.submitProps} width="full" className="lg:w-auto lg:self-end">
-        {form.pending ? t("creating") : t("createDraft")}
+        {form.pending ? t("creating") : t("start")}
         <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
       </Button>
     </form>

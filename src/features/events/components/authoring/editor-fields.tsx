@@ -1,14 +1,133 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { DateField } from "@/components/date-field";
-import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import type { Locale } from "@/lib/config";
 
 import type { StepFormApi } from "./step-form";
+
+const pad = (value: number) => String(value).padStart(2, "0");
+const HOURS = Array.from({ length: 24 }, (_, hour) => pad(hour));
+/** Five-minute steps; a saved time on another minute keeps its own. */
+const MINUTES = Array.from({ length: 12 }, (_, step) => pad(step * 5));
+const NONE = "none";
+
+/**
+ * A time (`HH:MM`) picked like the date beside it: hours and minutes in two shadcn
+ * selects, posted through one hidden input under `name`. `optional` adds "--" to clear
+ * it. Browser tests reach the parts by `data-time-part`.
+ */
+export function TimeField({
+  form,
+  name,
+  label,
+  defaultValue,
+  optional = false,
+  showLabel = false,
+}: {
+  form: StepFormApi;
+  name: string;
+  label: string;
+  defaultValue: string;
+  optional?: boolean;
+  /** Shows the label above (alone); beside a date the legend names both. */
+  showLabel?: boolean;
+}) {
+  const t = useTranslations("eventEditor");
+  const [hour, setHour] = useState(defaultValue.slice(0, 2));
+  const [minute, setMinute] = useState(defaultValue.slice(3, 5));
+  const control = form.controlProps(name);
+  const { id } = control;
+  const wiring = {
+    "data-field": control["data-field"],
+    "aria-invalid": control["aria-invalid"],
+    "aria-describedby": control["aria-describedby"],
+  };
+  const value = hour ? `${hour}:${minute || "00"}` : "";
+  const minutes = minute && !MINUTES.includes(minute) ? [...MINUTES, minute].sort() : MINUTES;
+  const hourItems = [
+    ...(optional ? [{ value: NONE, label: "--" }] : []),
+    ...HOURS.map((entry) => ({ value: entry, label: entry })),
+  ];
+  const minuteItems = minutes.map((entry) => ({ value: entry, label: entry }));
+  return (
+    <div role="group" aria-labelledby={`${id}-label`} className="min-w-0">
+      <span
+        id={`${id}-label`}
+        className={showLabel ? "mb-1.5 block text-small font-semibold" : "sr-only"}
+      >
+        {label}
+      </span>
+      <input type="hidden" name={name} value={value} />
+      <div className="flex items-center gap-1" dir="ltr">
+        <Select
+          items={hourItems}
+          value={hour || null}
+          onValueChange={(next) => {
+            const chosen = next === NONE || next === null ? "" : String(next);
+            setHour(chosen);
+            if (!chosen) setMinute("");
+            form.changed();
+          }}
+        >
+          <SelectTrigger
+            id={id}
+            data-time-part="hour"
+            aria-label={t("hours", { label })}
+            className="w-full min-w-0 gap-1 px-3"
+            {...wiring}
+          >
+            <SelectValue placeholder={t("noTime")} />
+          </SelectTrigger>
+          <SelectContent>
+            {hourItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span aria-hidden className="font-semibold">
+          :
+        </span>
+        <Select
+          items={minuteItems}
+          value={hour ? minute || "00" : null}
+          disabled={!hour}
+          onValueChange={(next) => {
+            setMinute(next === null ? "" : String(next));
+            form.changed();
+          }}
+        >
+          <SelectTrigger
+            data-time-part="minute"
+            aria-label={t("minutes", { label })}
+            className="w-full min-w-0 gap-1 px-3"
+          >
+            <SelectValue placeholder={t("noTime")} />
+          </SelectTrigger>
+          <SelectContent>
+            {minuteItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+  );
+}
 
 /** A local date (picker) and time, side by side, each with its own error. */
 export function DateTimeField({
@@ -19,6 +138,7 @@ export function DateTimeField({
   hint,
   date,
   time,
+  optionalTime = false,
 }: {
   form: StepFormApi;
   dateName: string;
@@ -27,6 +147,8 @@ export function DateTimeField({
   hint?: string;
   date: string;
   time: string;
+  /** The date and time may both stay empty (registration opening and closing). */
+  optionalTime?: boolean;
 }) {
   const t = useTranslations("eventEditor");
   const locale = useLocale() as Locale;
@@ -37,7 +159,7 @@ export function DateTimeField({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1.5 text-small font-semibold">{label}</legend>
-      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2">
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <label htmlFor={dateControl.id} className="sr-only">
             {t("date")}
@@ -52,12 +174,13 @@ export function DateTimeField({
             yearRange={{ from: Math.min(saved, year), to: Math.max(saved, year) + 3 }}
           />
         </div>
-        <div className="min-w-0">
-          <label {...form.labelProps(timeName)} className="sr-only">
-            {t("time")}
-          </label>
-          <Input {...form.controlProps(timeName)} type="time" dir="ltr" defaultValue={time} />
-        </div>
+        <TimeField
+          form={form}
+          name={timeName}
+          label={t("timeOf", { label })}
+          defaultValue={time}
+          optional={optionalTime}
+        />
       </div>
       {hint ? <p className="mt-1 text-small text-muted-foreground">{hint}</p> : null}
       {[dateName, timeName].map((name) => (

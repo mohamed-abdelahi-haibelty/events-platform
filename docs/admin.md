@@ -155,7 +155,7 @@ hand them over when the real organizer claims them.
   the required source (label, optional link) and the optional unregistered organizer's
   name and website. It goes through `saveEventDraftAction` with step `create_seeded`
   (guard `requireAdmin`) and writes `event.seeded` to the audit log.
-- **Edit** `/admin/events/[id]?step=`: the same seven-step editor (`EventEditor` with
+- **Edit** `/admin/events/[id]?step=`: the same four-step editor (`EventEditor` with
   `area="admin"`; step links come from `editor-paths.ts`). `requireEventAccess(manage)`
   lets administrators manage organizer-less events only. Its review step adds two panels:
   source and organizer (`saveSeededDetailsAction`) and the main button, and publishes

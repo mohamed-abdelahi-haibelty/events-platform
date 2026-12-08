@@ -5,8 +5,8 @@ import { useState } from "react";
 
 import { FormField } from "@/components/forms/form-field";
 import { FormSelect } from "@/components/form-select";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { EVENT_AUTHORING, LOCALES, type Locale } from "@/lib/config";
 import type { SafeAction } from "@/lib/safe-action";
@@ -17,10 +17,13 @@ import { StepForm } from "./step-form";
 type Text = { title: string; summary: string; description: string };
 export type Option = { id: string; label: string };
 
-/** Step 1: the text in the content language, optional translations, domain and type. */
-export function BasicsStep({
+/**
+ * The event's text in the language it is written in (translations come in step 4),
+ * its type and domain. The language is shown and can be corrected: the text then
+ * becomes that language's.
+ */
+export function BasicsSection({
   eventId,
-  autosave,
   action,
   initial,
   domains,
@@ -28,11 +31,10 @@ export function BasicsStep({
   languages,
 }: {
   eventId: string;
-  autosave: boolean;
   action: SafeAction<{ eventId: string; savedAt: string }>;
   initial: {
     contentLocale: Locale;
-    translations: Record<Locale, Text>;
+    text: Text;
     domainId: string | null;
     eventTypeId: string | null;
   };
@@ -43,115 +45,62 @@ export function BasicsStep({
 }) {
   const t = useTranslations("eventEditor.basics");
   const [main, setMain] = useState(initial.contentLocale);
-  const ordered = [main, ...LOCALES.filter((locale) => locale !== main)];
+  const [choosing, setChoosing] = useState(false);
+  const name = (field: keyof Text) => `translations.${main}.${field}`;
+  const dir = main === "ar" ? "rtl" : "ltr";
   return (
     <StepForm
       step="basics"
       eventId={eventId}
-      autosave={autosave}
       schema={basicsStepSchema}
       action={action}
+      title={t("sectionTitle")}
     >
       {(form) => (
         <>
-          <FormField
-            form={form}
-            name="contentLocale"
-            label={t("contentLocale")}
-            hint={t("contentLocaleHint")}
-          >
-            <FormSelect
-              control={form.controlProps("contentLocale")}
-              options={LOCALES.map((locale) => ({
-                value: locale,
-                label: languages[locale],
-                lang: locale,
-              }))}
-              defaultValue={initial.contentLocale}
-              onValueChange={(value) => {
-                if (value === "fr" || value === "ar" || value === "en") setMain(value);
-                form.changed();
-              }}
-              required
+          <FormField form={form} name={name("title")} label={t("title")} hint={t("titleHint")}>
+            <Input
+              {...form.controlProps(name("title"))}
+              lang={main}
+              dir={dir}
+              defaultValue={initial.text.title}
+              placeholder={t("titleExample")}
+              maxLength={EVENT_AUTHORING.titleMaxLength}
             />
           </FormField>
-          <Tabs defaultValue={initial.contentLocale}>
-            <TabsList aria-label={t("languages")}>
-              {ordered.map((locale) => (
-                <TabsTrigger key={locale} value={locale}>
-                  <span lang={locale}>{languages[locale]}</span>
-                  {locale === main ? <span className="sr-only">{t("main")}</span> : null}
-                  {form.fieldError(`translations.${locale}.title`) ? (
-                    <span className="text-destructive">
-                      <span aria-hidden>•</span>
-                      <span className="sr-only">{t("tabError")}</span>
-                    </span>
-                  ) : null}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            {LOCALES.map((locale) => {
-              const text = initial.translations[locale];
-              const name = (field: keyof Text) => `translations.${locale}.${field}`;
-              const dir = locale === "ar" ? "rtl" : "ltr";
-              return (
-                <TabsContent
-                  key={locale}
-                  value={locale}
-                  keepMounted
-                  className="mt-3 flex flex-col gap-4"
-                >
-                  {locale === main ? null : (
-                    <p className="text-small text-muted-foreground">{t("translationHint")}</p>
-                  )}
-                  <FormField form={form} name={name("title")} label={t("title")}>
-                    <Input
-                      {...form.controlProps(name("title"))}
-                      lang={locale}
-                      dir={dir}
-                      defaultValue={text.title}
-                      maxLength={EVENT_AUTHORING.titleMaxLength}
-                    />
-                  </FormField>
-                  <FormField
-                    form={form}
-                    name={name("summary")}
-                    label={t("summary")}
-                    hint={t("summaryHint")}
-                  >
-                    <Textarea
-                      {...form.controlProps(name("summary"))}
-                      lang={locale}
-                      dir={dir}
-                      defaultValue={text.summary}
-                      maxLength={EVENT_AUTHORING.summaryMaxLength}
-                    />
-                  </FormField>
-                  <FormField form={form} name={name("description")} label={t("description")}>
-                    <Textarea
-                      {...form.controlProps(name("description"))}
-                      lang={locale}
-                      dir={dir}
-                      defaultValue={text.description}
-                      maxLength={EVENT_AUTHORING.descriptionMaxLength}
-                      className="min-h-40"
-                    />
-                  </FormField>
-                </TabsContent>
-              );
-            })}
-          </Tabs>
+          <FormField
+            form={form}
+            name={name("summary")}
+            label={t("summary")}
+            hint={t("summaryHint")}
+          >
+            <Textarea
+              {...form.controlProps(name("summary"))}
+              lang={main}
+              dir={dir}
+              defaultValue={initial.text.summary}
+              placeholder={t("summaryExample")}
+              maxLength={EVENT_AUTHORING.summaryMaxLength}
+            />
+          </FormField>
+          <FormField
+            form={form}
+            name={name("description")}
+            label={t("description")}
+            hint={t("descriptionHint")}
+          >
+            <Textarea
+              {...form.controlProps(name("description"))}
+              lang={main}
+              dir={dir}
+              defaultValue={initial.text.description}
+              placeholder={t("descriptionExample")}
+              maxLength={EVENT_AUTHORING.descriptionMaxLength}
+              className="min-h-40"
+            />
+          </FormField>
           <div className="grid gap-4 lg:grid-cols-2">
-            <FormField form={form} name="domainId" label={t("domain")}>
-              <FormSelect
-                control={form.controlProps("domainId")}
-                options={domains.map((entry) => ({ value: entry.id, label: entry.label }))}
-                defaultValue={initial.domainId}
-                placeholder={t("choose")}
-                onValueChange={form.changed}
-              />
-            </FormField>
-            <FormField form={form} name="eventTypeId" label={t("type")}>
+            <FormField form={form} name="eventTypeId" label={t("type")} hint={t("typeHint")}>
               <FormSelect
                 control={form.controlProps("eventTypeId")}
                 options={types.map((entry) => ({ value: entry.id, label: entry.label }))}
@@ -160,7 +109,58 @@ export function BasicsStep({
                 onValueChange={form.changed}
               />
             </FormField>
+            <FormField form={form} name="domainId" label={t("domain")} hint={t("domainHint")}>
+              <FormSelect
+                control={form.controlProps("domainId")}
+                options={domains.map((entry) => ({ value: entry.id, label: entry.label }))}
+                defaultValue={initial.domainId}
+                placeholder={t("choose")}
+                onValueChange={form.changed}
+              />
+            </FormField>
           </div>
+          {choosing ? (
+            <FormField
+              form={form}
+              name="contentLocale"
+              label={t("contentLocale")}
+              hint={t("contentLocaleHint")}
+            >
+              <FormSelect
+                control={form.controlProps("contentLocale")}
+                options={LOCALES.map((locale) => ({
+                  value: locale,
+                  label: languages[locale],
+                  lang: locale,
+                }))}
+                defaultValue={main}
+                onValueChange={(value) => {
+                  if (value === "fr" || value === "ar" || value === "en") setMain(value);
+                  form.changed();
+                }}
+                required
+              />
+            </FormField>
+          ) : (
+            <p className="flex flex-wrap items-center gap-x-2 text-small text-muted-foreground">
+              <input type="hidden" name="contentLocale" value={main} />
+              {t.rich("writtenIn", {
+                language: () => (
+                  <span lang={main} className="font-semibold text-foreground">
+                    {languages[main]}
+                  </span>
+                ),
+              })}
+              <Button
+                type="button"
+                variant="ghost"
+                className="px-2 underline underline-offset-4"
+                onClick={() => setChoosing(true)}
+              >
+                {t("changeLanguage")}
+              </Button>
+            </p>
+          )}
         </>
       )}
     </StepForm>

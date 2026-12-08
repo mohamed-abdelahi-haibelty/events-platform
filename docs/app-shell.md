@@ -154,7 +154,7 @@ since the sidebar's event tile and entries lead back:
 
 - **Vue d'ensemble** (`/organizer/events/[id]/overview`): what opening an event shows,
   from "Mes événements" and the sidebar's event tile; the editor stays one "Modifier"
-  away. Before publication (`DraftOverview`) it lists the editor's steps with what each
+  away. Before publication (`DraftOverview`) it lists the editor's four steps with what each
   one still misses (the editor's submission rules), how many of the three required steps
   are done, and the actions to send the event for review or take it back. Once
   published (`EventOverview` + `OverviewDesktop`) the header holds at most three buttons

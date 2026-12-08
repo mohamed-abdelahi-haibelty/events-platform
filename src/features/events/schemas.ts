@@ -8,6 +8,7 @@ import {
 } from "@/features/registrations/lib/questions";
 import { ADMIN, EVENT_AUTHORING, LOCALES, REGISTRATION_QUESTIONS } from "@/lib/config";
 import { buildEventDays } from "./lib/days";
+import { parseMapLocation } from "./lib/map-location";
 import { isTimeZone, zonedInstant } from "./lib/local-time";
 
 export const eventStatusSchema = z.enum([
@@ -132,20 +133,31 @@ const translationText = z.object({
   summary: optionalText(A.summaryMaxLength),
   description: optionalText(A.descriptionMaxLength),
 });
+/**
+ * The event's text in its content language, its domain and type. A language left out
+ * is kept as saved: the editor sends the content language here and each translation
+ * with the `translation` step. A changed content language relabels the saved text.
+ */
 export const basicsStepSchema = z
   .object({
     step: z.literal("basics"),
     eventId: z.uuid(),
     contentLocale: localeSchema,
-    translations: z.object({ fr: translationText, ar: translationText, en: translationText }),
+    translations: z.object({
+      fr: translationText.optional(),
+      ar: translationText.optional(),
+      en: translationText.optional(),
+    }),
     domainId: optionalUuid,
     eventTypeId: optionalUuid,
   })
   .superRefine((value, ctx) => {
     for (const locale of LOCALES) {
       const text = value.translations[locale];
+      const isMain = locale === value.contentLocale;
+      if (!text && !isMain) continue;
       // The content language always has its title; a translation needs one once started.
-      if (!text.title && (locale === value.contentLocale || text.summary || text.description))
+      if (!text?.title && (isMain || text?.summary || text?.description))
         ctx.addIssue({
           code: "custom",
           path: ["translations", locale, "title"],
@@ -170,19 +182,15 @@ export const scheduleStepSchema = z
     cityId: optionalUuid,
     venueName: optionalText(A.venueMaxLength),
     venueAddress: optionalText(A.addressMaxLength),
-    latitude: optionalNumber(z.number().min(-90).max(90)),
-    longitude: optionalNumber(z.number().min(-180).max(180)),
+    /** Coordinates or a map link that contains them (`parseMapLocation`); empty for none. */
+    mapLocation: z.string().trim().max(2000).optional().default(""),
     /** A published event's new date or venue, confirmed by the organizer. */
     confirmed: flag,
   })
   .superRefine((value, ctx) => {
     checkRange(value, ctx);
-    if ((value.latitude === null) !== (value.longitude === null))
-      ctx.addIssue({
-        code: "custom",
-        path: [value.latitude === null ? "latitude" : "longitude"],
-        message: "required",
-      });
+    if (!parseMapLocation(value.mapLocation).ok)
+      ctx.addIssue({ code: "custom", path: ["mapLocation"], message: "mapLocation" });
     const bounds = isTimeZone(value.timezone) ? eventRange(value) : null;
     if (!bounds) return;
     value.days.forEach((day, index) => {
@@ -222,6 +230,28 @@ export const programmeStepSchema = z.object({
   eventId: z.uuid(),
   translations: z.object({ fr: programmeText, ar: programmeText, en: programmeText }),
 });
+
+/**
+ * One translation (not the content language): its text, audience and programme in one
+ * save. Emptied entirely, the translation is removed; once started it needs a title.
+ */
+export const translationStepSchema = z
+  .object({
+    step: z.literal("translation"),
+    eventId: z.uuid(),
+    locale: localeSchema,
+    title: optionalText(A.titleMaxLength),
+    summary: optionalText(A.summaryMaxLength),
+    description: optionalText(A.descriptionMaxLength),
+    targetAudience: optionalText(A.audienceMaxLength),
+    program: z.array(programItem).max(A.programMaxItems).optional().default([]),
+  })
+  .superRefine((value, ctx) => {
+    const started =
+      value.summary || value.description || value.targetAudience || value.program.length;
+    if (!value.title && started)
+      ctx.addIssue({ code: "custom", path: ["title"], message: "required" });
+  });
 
 export const registrationStepSchema = z
   .object({
@@ -418,17 +448,7 @@ export const createSeededEventSchema = z
 /** The source line and the unregistered organizer of an added event. */
 export const seededDetailsSchema = z.object({ eventId: z.uuid(), ...sourceFields });
 
-export const EDITOR_STEPS = [
-  "basics",
-  "schedule",
-  "programme",
-  "registration",
-  "media",
-  "sponsors",
-  "questions",
-  "review",
-] as const;
-export type EditorStep = (typeof EDITOR_STEPS)[number];
+export { EDITOR_STEPS, type EditorStep } from "./lib/editor-steps";
 
 /** One save of the editor: the first one creates the draft, the others save one step. */
 export const saveEventDraftSchema = z.discriminatedUnion("step", [
@@ -441,5 +461,8 @@ export const saveEventDraftSchema = z.discriminatedUnion("step", [
   mediaStepSchema,
   sponsorsStepSchema,
   questionsStepSchema,
+  translationStepSchema,
 ]);
 export type SaveEventDraftInput = z.infer<typeof saveEventDraftSchema>;
+/** What one editor section saves (each step of the editor holds one or more). */
+export type EditorSection = Exclude<SaveEventDraftInput["step"], "create" | "create_seeded">;

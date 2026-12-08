@@ -54,3 +54,13 @@ export async function chooseDate(page: Page, trigger: Locator, isoDate: string) 
   await day.click();
   await expect(page.locator(".rdp-root")).toBeHidden();
 }
+
+/**
+ * Picks a time (`HH:MM`) in the editor's time field (`TimeField`): the hour select,
+ * then the minutes select. `scope` holds exactly one time field.
+ */
+export async function chooseTime(page: Page, scope: Locator, time: string) {
+  const [hour = "", minute = "00"] = time.split(":");
+  await chooseOption(page, scope.locator('[data-time-part="hour"]'), hour);
+  if (minute !== "00") await chooseOption(page, scope.locator('[data-time-part="minute"]'), minute);
+}

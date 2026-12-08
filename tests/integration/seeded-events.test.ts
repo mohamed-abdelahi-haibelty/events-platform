@@ -121,8 +121,7 @@ async function completeSeeded() {
       cityId: taxonomy.cityId,
       venueName: "Mohammed Abdu Arena",
       venueAddress: "",
-      latitude: "",
-      longitude: "",
+      mapLocation: "",
     },
   ];
   for (const input of steps) expect(await save(input)).toMatchObject({ ok: true });
@@ -272,8 +271,7 @@ describe("direct publication", () => {
       cityId: taxonomy.cityId,
       venueName: "Mohammed Abdu Arena",
       venueAddress: "",
-      latitude: "",
-      longitude: "",
+      mapLocation: "",
       confirmed: "true",
     };
     expect(await save(moved)).toMatchObject({ ok: true });

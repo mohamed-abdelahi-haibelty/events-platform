@@ -30,7 +30,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { buildConsentFieldList } from "@/features/registrations/lib/consent-fields";
-import { presetQuestions, QUESTION_PRESETS } from "@/features/registrations/lib/presets";
+import {
+  presetOrder,
+  presetQuestions,
+  QUESTION_PRESETS,
+  type QuestionPresetName,
+} from "@/features/registrations/lib/presets";
 import {
   hasOptions,
   PROFILE_FIELDS,
@@ -101,7 +106,9 @@ function QuestionCard({
   onRemove,
   onDragStart,
   onDrop,
+  hidden,
 }: {
+  hidden: boolean;
   form: StepFormApi;
   question: CustomQuestion;
   index: number;
@@ -157,6 +164,7 @@ function QuestionCard({
 
   return (
     <li
+      hidden={hidden}
       className={cn(
         "flex flex-col gap-3 rounded-lg bg-card p-4 shadow-[inset_0_0_0_1px_var(--border)]",
         question.archived && "bg-muted",
@@ -401,10 +409,10 @@ function QuestionCard({
  * preview of the participant's form. Once people registered, only changes that keep
  * their answers valid are offered (the server enforces the same rules).
  */
-export function QuestionsStep({
+export function QuestionsSection({
   eventId,
-  autosave,
   action,
+  eventTypeSlug,
   contentLocale,
   otherLocales,
   languages,
@@ -412,8 +420,9 @@ export function QuestionsStep({
   initial,
 }: {
   eventId: string;
-  autosave: boolean;
   action: SafeAction<{ eventId: string; savedAt: string }>;
+  /** The event's type (taxonomy slug), to suggest the template that fits it. */
+  eventTypeSlug: string | null;
   contentLocale: Locale;
   otherLocales: Locale[];
   languages: Record<Locale, string>;
@@ -438,7 +447,17 @@ export function QuestionsStep({
         ]),
       ),
   );
+  const [showArchived, setShowArchived] = useState(false);
   const inUse = questions.filter((question) => !question.archived).length;
+  const archivedCount = questions.length - inUse;
+  const templates = presetOrder(eventTypeSlug);
+  const templateLabels: Record<QuestionPresetName, { name: string; hint: string }> = {
+    studentForum: { name: t("presets.studentForum"), hint: t("presets.studentForumHint") },
+    conference: { name: t("presets.conference"), hint: t("presets.conferenceHint") },
+    workshop: { name: t("presets.workshop"), hint: t("presets.workshopHint") },
+    hackathon: { name: t("presets.hackathon"), hint: t("presets.hackathonHint") },
+    general: { name: t("presets.general"), hint: t("presets.generalHint") },
+  };
   const full = inUse >= Q.maxQuestions;
   const fieldLabels: Record<ConsentField, string> = {
     first_name: t("fields.first_name"),
@@ -462,9 +481,10 @@ export function QuestionsStep({
     <StepForm
       step="questions"
       eventId={eventId}
-      autosave={autosave}
       schema={questionsStepSchema}
       action={action}
+      title={t("sectionTitle")}
+      intro={t("sectionIntro")}
     >
       {(form) => {
         function update(next: CustomQuestion[]) {
@@ -531,6 +551,7 @@ export function QuestionsStep({
                 {questions.map((question, index) => (
                   <QuestionCard
                     key={question.id}
+                    hidden={question.archived && !showArchived}
                     form={form}
                     question={question}
                     index={index}
@@ -571,26 +592,45 @@ export function QuestionsStep({
               <p className="text-small text-muted-foreground">{t("empty")}</p>
             )}
 
+            {archivedCount ? (
+              <Button
+                type="button"
+                variant="ghost"
+                className="self-start"
+                aria-expanded={showArchived}
+                onClick={() => setShowArchived(!showArchived)}
+              >
+                <ArchiveIcon aria-hidden />
+                {showArchived ? t("hideArchived") : t("showArchived", { count: archivedCount })}
+              </Button>
+            ) : null}
+
             <div className="flex flex-col gap-3 rounded-lg p-4 outline-2 -outline-offset-2 outline-border outline-dashed">
-              <p className="flex items-center gap-2 font-semibold" id={`${eventId}-add`}>
-                <PlusIcon aria-hidden className="size-5" />
-                {t("add")}
-                <span className="ms-auto text-small font-normal text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    disabled={full}
+                    render={
+                      <Button type="button" variant="secondary">
+                        <PlusIcon aria-hidden />
+                        {t("add")}
+                      </Button>
+                    }
+                  />
+                  <DropdownMenuContent align="start">
+                    {QUESTION_KINDS.map((kind) => (
+                      <DropdownMenuItem
+                        key={kind}
+                        onClick={() => update([...questions, blankQuestion(kind)])}
+                      >
+                        {kinds[kind]}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <span className="ms-auto text-small text-muted-foreground">
                   {t("count", { count: inUse, max: Q.maxQuestions })}
                 </span>
-              </p>
-              <div role="group" aria-labelledby={`${eventId}-add`} className="flex flex-wrap gap-2">
-                {QUESTION_KINDS.map((kind) => (
-                  <Button
-                    key={kind}
-                    type="button"
-                    variant="secondary"
-                    disabled={full}
-                    onClick={() => update([...questions, blankQuestion(kind)])}
-                  >
-                    {kinds[kind]}
-                  </Button>
-                ))}
               </div>
               <p
                 {...form.errorProps("questions")}
@@ -598,21 +638,44 @@ export function QuestionsStep({
               >
                 {form.fieldError("questions")}
               </p>
-              <div className="flex flex-col gap-2 border-t border-border pt-3 lg:flex-row lg:items-center">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={inUse + QUESTION_PRESETS.studentForum.questions.length > Q.maxQuestions}
-                  onClick={() => {
-                    const preset = QUESTION_PRESETS.studentForum;
-                    setProfile(new Set([...profile, ...preset.profileFields]));
-                    update([...questions, ...presetQuestions(preset, newId, hasRegistrations)]);
-                  }}
-                >
-                  <LayoutTemplateIcon aria-hidden />
-                  {t("presets.studentForum")}
-                </Button>
-                <p className="text-small text-muted-foreground">{t("presets.studentForumHint")}</p>
+              <div className="flex flex-col gap-2 border-t border-border pt-3">
+                <p className="flex items-center gap-2 text-small font-semibold">
+                  <LayoutTemplateIcon aria-hidden className="size-4.5" />
+                  {t("presets.title")}
+                </p>
+                <ul className="grid gap-2 lg:grid-cols-2">
+                  {templates.map((name, position) => {
+                    const preset = QUESTION_PRESETS[name];
+                    return (
+                      <li key={name}>
+                        <button
+                          type="button"
+                          disabled={inUse + preset.questions.length > Q.maxQuestions}
+                          onClick={() => {
+                            setProfile(new Set([...profile, ...preset.profileFields]));
+                            update([
+                              ...questions,
+                              ...presetQuestions(preset, newId, hasRegistrations),
+                            ]);
+                          }}
+                          className="flex min-h-11 w-full flex-col items-start gap-0.5 rounded-md bg-muted p-3 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                        >
+                          <span className="flex flex-wrap items-center gap-2 text-small font-semibold">
+                            {templateLabels[name].name}
+                            {position === 0 ? (
+                              <span className="rounded-full bg-brand-lime px-2 py-0.5 text-xs font-bold">
+                                {t("presets.suggested")}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {templateLabels[name].hint}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             </div>
 
