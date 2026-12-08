@@ -131,10 +131,15 @@ export async function seedDocument(email: string) {
 }
 
 /**
- * A complete event of the fixture account's organizer, sent for review (synthetic data
- * only). It starts in two hours, so it leads the public calendar once published.
+ * A complete event of the fixture account's organizer, sent for review or, with
+ * `status: "draft"`, ready to send (synthetic data only). It starts in two hours, so it
+ * leads the public calendar once published.
  */
-export async function seedSubmittedEvent(email: string, title: string) {
+export async function seedSubmittedEvent(
+  email: string,
+  title: string,
+  status: "submitted" | "draft" = "submitted",
+) {
   const pool = connect();
   try {
     const db = drizzle(pool);
@@ -156,8 +161,8 @@ export async function seedSubmittedEvent(email: string, title: string) {
           slug,
           organizerId: row.organizerId,
           createdBy: row.ownerId,
-          status: "submitted",
-          submittedAt: new Date(),
+          status,
+          submittedAt: status === "submitted" ? new Date() : null,
           cityId: row.cityId,
           domainId: domain.id,
           eventTypeId: type.id,

@@ -2381,7 +2381,7 @@
   "registrants": {
     "metaTitle": "Inscrits",
     "title": "Inscrits",
-    "back": "Retour au tableau de bord de l’événement",
+    "back": "Retour à la vue d’ensemble",
     "summary": {
       "confirmed": "Inscrits",
       "cancelled": "Annulés",
@@ -2548,7 +2548,7 @@
   "checkIn": {
     "notEventDayAgent": "Vous pouvez valider les présences uniquement pour le jour en cours.",
     "metaTitle": "Présences",
-    "back": "Retour au tableau de bord",
+    "back": "Retour à la vue d’ensemble",
     "title": "Présences",
     "subtitle": "Validation manuelle et inscriptions sur place",
     "days": "Journées",
@@ -2615,8 +2615,8 @@
   "options": {
     "metaTitle": "Options payantes",
     "title": "Options payantes",
-    "back": "Retour au tableau de bord",
-    "paidTitle": "Options de l’événement",
+    "back": "Retour à la vue d’ensemble",
+    "paidTitle": "Options payantes de l’événement",
     "notRequested": "Non demandée",
     "previous": "Dernière demande : {status}.",
     "unavailable": "Cet événement est annulé ou archivé : aucune option ne peut être demandée.",
@@ -2712,6 +2712,17 @@
       "paid": "Paiement reçu. L’agence active l’option.",
       "activeQr": "Active : les cartes de vos inscrits portent un code QR et le scan est disponible.",
       "activeCard": "Active : l’agence prépare votre carte avec vous. Elle remplacera la carte standard dès qu’un modèle validé sera attribué."
+    },
+    "steps": {
+      "title": "Comment ça marche",
+      "request": "Vous demandez l’option",
+      "requestHint": "Gratuit et sans engagement.",
+      "quote": "L’agence vous envoie un devis",
+      "quoteHint": "Par email, avec le montant et les modalités.",
+      "pay": "Vous réglez l’agence",
+      "payHint": "Virement ou espèces, selon le devis. Aucun paiement en ligne.",
+      "active": "L’option est activée",
+      "activeHint": "Dès que l’agence confirme le paiement."
     }
   },
   "adminOptions": {
@@ -2926,7 +2937,7 @@
   "report": {
     "metaTitle": "Rapport de participation",
     "title": "Rapport de participation",
-    "back": "Retour au tableau de bord",
+    "back": "Retour à la vue d’ensemble",
     "exportExcel": "Exporter (Excel)",
     "savePdf": "Enregistrer en PDF",
     "printFailed": "Le rapport n’a pas pu être préparé pour l’impression. Réessayez.",

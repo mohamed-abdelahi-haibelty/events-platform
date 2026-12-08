@@ -1,5 +1,18 @@
 # Decisions
 
+## 2026-12-08: Opening an event shows its overview, led by one next step
+
+Organizers landed in the editor when they opened an event, and its dashboard offered
+four figures, four action tiles and four shortcuts beside a long sidebar. Opening an
+event now shows its overview: before publication, a checklist of what is left and the
+button that sends it; afterwards, one next step chosen by the date (share, check in,
+read the report) and the key figures. The sidebar lists only the pages that apply to the
+event's stage, so drafts no longer offer registrants or check-in. "Confirmé" became
+"Inscrit" beside "Présent", My events became three tabs (upcoming, drafts, past) with
+a search, and the paid options page explains its offline request, quote, payment and
+activation steps before anything is requested. These knowingly depart from the
+design export's event dashboard.
+
 ## 2026-12-07: Production moves to a second Vercel Hobby team
 
 The first Vercel team was paused after the project used most of the Hobby plan's

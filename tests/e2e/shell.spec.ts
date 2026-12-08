@@ -269,13 +269,12 @@ test.describe("on a desktop screen", () => {
     await page.goto(`/fr/organizer/events/${event.id}`);
     await expect(page.getByRole("link", { name: /^Sidebar Night/ })).toBeVisible();
     const eventNav = page.getByRole("navigation", { name: "Gérer Sidebar Night" });
-    // No paid option on this event: no scan agents, no custom card.
-    await expect(eventNav.getByRole("link")).toHaveText([
-      "Vue d’ensemble",
-      "Inscrits",
-      "Présences",
-      "Options payantes",
-    ]);
+    // In review, not yet published: only its overview and its editor (the current page).
+    await expect(eventNav.getByRole("link")).toHaveText(["Vue d’ensemble", "Modifier l’événement"]);
+    await expect(eventNav.getByRole("link", { name: "Modifier l’événement" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await eventNav.getByRole("link", { name: "Vue d’ensemble" }).click();
     await expect(page).toHaveURL(new RegExp(`/fr/organizer/events/${event.id}/overview$`));
     await expect(eventNav.getByRole("link", { name: "Vue d’ensemble" })).toHaveAttribute(

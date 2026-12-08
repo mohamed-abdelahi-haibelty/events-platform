@@ -2381,7 +2381,7 @@
   "registrants": {
     "metaTitle": "Registrants",
     "title": "Registrants",
-    "back": "Back to the event dashboard",
+    "back": "Back to the overview",
     "summary": {
       "confirmed": "Registered",
       "cancelled": "Cancelled",
@@ -2548,7 +2548,7 @@
   "checkIn": {
     "notEventDayAgent": "You can validate attendance for today only.",
     "metaTitle": "Attendance",
-    "back": "Back to the dashboard",
+    "back": "Back to the overview",
     "title": "Attendance",
     "subtitle": "Manual check-in and on-site registration",
     "days": "Days",
@@ -2615,8 +2615,8 @@
   "options": {
     "metaTitle": "Paid options",
     "title": "Paid options",
-    "back": "Back to the dashboard",
-    "paidTitle": "Event options",
+    "back": "Back to the overview",
+    "paidTitle": "The event’s paid options",
     "notRequested": "Not requested",
     "previous": "Last request: {status}.",
     "unavailable": "This event is cancelled or archived: no option can be requested.",
@@ -2712,6 +2712,17 @@
       "paid": "Payment received. The agency is activating the option.",
       "activeQr": "Active: your registrants’ cards carry a QR code and scanning is available.",
       "activeCard": "Active: the agency is preparing your card with you. It replaces the standard card once an approved design is assigned."
+    },
+    "steps": {
+      "title": "How it works",
+      "request": "You request the option",
+      "requestHint": "Free, with no commitment.",
+      "quote": "The agency sends you a quote",
+      "quoteHint": "By email, with the amount and terms.",
+      "pay": "You pay the agency",
+      "payHint": "Bank transfer or cash, as the quote says. Nothing is paid online.",
+      "active": "The option is turned on",
+      "activeHint": "As soon as the agency confirms the payment."
     }
   },
   "adminOptions": {
@@ -2926,7 +2937,7 @@
   "report": {
     "metaTitle": "Participation report",
     "title": "Participation report",
-    "back": "Back to the dashboard",
+    "back": "Back to the overview",
     "exportExcel": "Export (Excel)",
     "savePdf": "Save as PDF",
     "printFailed": "The report could not be prepared for printing. Try again.",

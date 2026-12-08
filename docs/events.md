@@ -257,14 +257,15 @@ A signed-in participant becomes an organizer by applying; an administrator decid
 An approved organizer creates an event on a phone, saves it as a draft, previews it and
 submits it for moderation.
 
-| Piece                                                              | Where                                                                                                                             |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| List `/organizer/events` (status filter chips, keyset "Show more") | `components/authoring/own-event-list.tsx`, `owner-queries.ts`                                                                     |
-| New event `/organizer/events/new`                                  | `components/authoring/create-event-form.tsx`                                                                                      |
-| Editor `/organizer/events/[id]?step=…`                             | `components/authoring/event-editor.tsx` and one `*-step.tsx` per step                                                             |
-| Save (create + each step)                                          | `saveEventDraftAction` in `features/events/actions.ts`                                                                            |
-| Submit, withdraw, cancel, duplicate                                | `features/events/lifecycle-actions.ts`                                                                                            |
-| Rules                                                              | `lib/submission.ts`, `lib/published-edit.ts`, `buildEventDays` (`lib/days.ts`), `lib/local-time.ts`, step schemas in `schemas.ts` |
+| Piece                                                                                                      | Where                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| List `/organizer/events` (upcoming, drafts and past tabs, title search, status filter, keyset "Show more") | `components/authoring/own-event-list.tsx`, `owner-queries.ts`, `lib/own-event-views.ts`                                           |
+| Overview `/organizer/events/[id]/overview` before publication (checklist, send for review)                 | `components/authoring/draft-overview.tsx`, `components/authoring/submission-issues.ts`                                            |
+| New event `/organizer/events/new`                                                                          | `components/authoring/create-event-form.tsx`                                                                                      |
+| Editor `/organizer/events/[id]?step=…`                                                                     | `components/authoring/event-editor.tsx` and one `*-step.tsx` per step                                                             |
+| Save (create + each step)                                                                                  | `saveEventDraftAction` in `features/events/actions.ts`                                                                            |
+| Submit, withdraw, cancel, duplicate                                                                        | `features/events/lifecycle-actions.ts`                                                                                            |
+| Rules                                                                                                      | `lib/submission.ts`, `lib/published-edit.ts`, `buildEventDays` (`lib/days.ts`), `lib/local-time.ts`, step schemas in `schemas.ts` |
 
 - **Creating**: the first save needs what every event row needs (content language,
   title, start and end): it creates the draft (one translation, one `event_days` row per
