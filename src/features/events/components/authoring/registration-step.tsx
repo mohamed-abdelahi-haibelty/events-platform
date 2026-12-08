@@ -14,18 +14,16 @@ import { DateTimeField, SwitchField } from "./editor-fields";
 import { StepForm } from "./step-form";
 
 /**
- * Step 4 (O5): when registration opens and closes (closing defaults to the start),
- * free or paid entry, and capacity: optional and off by default for free entry,
- * mandatory for paid entry.
+ * O5 (step 3): free or paid entry, capacity (optional and off by default for free
+ * entry, mandatory for paid entry), and when registration opens and closes (closing
+ * defaults to the start).
  */
-export function RegistrationStep({
+export function RegistrationSection({
   eventId,
-  autosave,
   action,
   initial,
 }: {
   eventId: string;
-  autosave: boolean;
   action: SafeAction<{ eventId: string; savedAt: string }>;
   initial: {
     opensDate: string;
@@ -47,34 +45,12 @@ export function RegistrationStep({
     <StepForm
       step="registration"
       eventId={eventId}
-      autosave={autosave}
       schema={registrationStepSchema}
       action={action}
+      title={t("sectionTitle")}
     >
       {(form) => (
         <>
-          <h2 className="font-display text-h3">{t("period")}</h2>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <DateTimeField
-              form={form}
-              dateName="opensDate"
-              timeName="opensTime"
-              label={t("opens")}
-              hint={t("opensHint")}
-              date={initial.opensDate}
-              time={initial.opensTime}
-            />
-            <DateTimeField
-              form={form}
-              dateName="closesDate"
-              timeName="closesTime"
-              label={t("closes")}
-              hint={t("closesHint")}
-              date={initial.closesDate}
-              time={initial.closesTime}
-            />
-          </div>
-
           <fieldset>
             <legend className="mb-1.5 text-small font-semibold">{t("entry")}</legend>
             <div className="flex gap-2">
@@ -104,6 +80,7 @@ export function RegistrationStep({
               <Input
                 {...form.controlProps("priceText")}
                 defaultValue={initial.priceText}
+                placeholder={t("priceExample")}
                 maxLength={EVENT_AUTHORING.priceTextMaxLength}
               />
             </FormField>
@@ -129,6 +106,7 @@ export function RegistrationStep({
                 min={1}
                 max={EVENT_AUTHORING.maxCapacity}
                 dir="ltr"
+                placeholder={t("capacityExample")}
                 defaultValue={initial.capacity}
               />
             </FormField>
@@ -150,6 +128,30 @@ export function RegistrationStep({
               form.changed();
             }}
           />
+          <h3 className="text-small font-bold">{t("period")}</h3>
+          <p className="-mt-3 text-small text-muted-foreground">{t("periodHint")}</p>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <DateTimeField
+              form={form}
+              dateName="opensDate"
+              timeName="opensTime"
+              label={t("opens")}
+              hint={t("opensHint")}
+              date={initial.opensDate}
+              time={initial.opensTime}
+              optionalTime
+            />
+            <DateTimeField
+              form={form}
+              dateName="closesDate"
+              timeName="closesTime"
+              label={t("closes")}
+              hint={t("closesHint")}
+              date={initial.closesDate}
+              time={initial.closesTime}
+              optionalTime
+            />
+          </div>
         </>
       )}
     </StepForm>

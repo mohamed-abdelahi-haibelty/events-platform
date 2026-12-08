@@ -7,23 +7,18 @@ import { formatDateLabel } from "@/components/date-field";
 import { FormField } from "@/components/forms/form-field";
 import { FormSelect } from "@/components/form-select";
 import { Input } from "@/components/ui/input";
-import { EVENT_AUTHORING, type Locale } from "@/lib/config";
+import { DEFAULT_TIME_ZONE, EVENT_AUTHORING, type Locale } from "@/lib/config";
 import type { SafeAction } from "@/lib/safe-action";
 
 import { buildEventDays } from "../../lib/days";
 import { localParts } from "../../lib/local-time";
 import { eventRange, scheduleStepSchema } from "../../schemas";
 import type { Option } from "./basics-step";
-import { DateTimeField, SwitchField } from "./editor-fields";
+import { SwitchField, TimeField } from "./editor-fields";
+import { EventDateFields, type DatesValue } from "./event-dates";
 import { StepForm } from "./step-form";
 
-type Range = {
-  startDate: string;
-  startTime: string;
-  endDate: string;
-  endTime: string;
-  timezone: string;
-};
+type Range = DatesValue & { timezone: string };
 /** A day as edited: empty hours mean the event's daily hours. */
 export type DayValue = { date: string; label: string; start: string; end: string };
 
@@ -46,17 +41,18 @@ function daysFor(range: Range) {
   }));
 }
 
-/** Step 2: start and end in the event's time zone, one entry per day (O11), and the place. */
-export function ScheduleStep({
+/**
+ * Step 2: when (one day, or several with an optional entry per day, O11) and where.
+ * Times are the event's time zone (Nouakchott unless saved otherwise); the position on
+ * a map is optional, pasted as a link or coordinates.
+ */
+export function ScheduleSection({
   eventId,
-  autosave,
   action,
   initial,
   cities,
-  timezones,
 }: {
   eventId: string;
-  autosave: boolean;
   action: SafeAction<{ eventId: string; savedAt: string }>;
   initial: Range & {
     days: DayValue[];
@@ -64,142 +60,117 @@ export function ScheduleStep({
     cityId: string | null;
     venueName: string;
     venueAddress: string;
-    latitude: string;
-    longitude: string;
+    mapLocation: string;
   };
   cities: Option[];
-  timezones: string[];
 }) {
   const t = useTranslations("eventEditor.schedule");
   const locale = useLocale() as Locale;
   const [range, setRange] = useState<Range>(initial);
+  const [multiDay, setMultiDay] = useState(initial.startDate !== initial.endDate);
   const [online, setOnline] = useState(initial.isOnline);
   const anchor = useRef<HTMLDivElement>(null);
   const edited = new Map(initial.days.map((day) => [day.date, day]));
-  const days = daysFor(range);
+  const days = multiDay ? daysFor(range) : [];
 
   function readRange() {
     const form = anchor.current?.closest("form");
     if (!form) return;
     const data = new FormData(form);
-    const text = (name: keyof Range) => String(data.get(name) ?? "");
+    const text = (name: keyof DatesValue) => String(data.get(name) ?? "");
     setRange({
       startDate: text("startDate"),
       startTime: text("startTime"),
       endDate: text("endDate"),
       endTime: text("endTime"),
-      timezone: text("timezone"),
+      timezone: initial.timezone,
     });
   }
 
   return (
-    <StepForm
-      step="schedule"
-      eventId={eventId}
-      autosave={autosave}
-      schema={scheduleStepSchema}
-      action={action}
-    >
+    <StepForm step="schedule" eventId={eventId} schema={scheduleStepSchema} action={action}>
       {(form) => (
         <>
-          <div ref={anchor} onChange={readRange} className="grid gap-4 lg:grid-cols-2">
-            <DateTimeField
+          <input type="hidden" name="timezone" value={initial.timezone} />
+          <div ref={anchor} onChange={() => setTimeout(readRange)}>
+            <EventDateFields
               form={form}
-              dateName="startDate"
-              timeName="startTime"
-              label={t("start")}
-              date={initial.startDate}
-              time={initial.startTime}
+              initial={initial}
+              onMultiDayChange={(value) => {
+                setMultiDay(value);
+                setTimeout(readRange);
+              }}
             />
-            <DateTimeField
-              form={form}
-              dateName="endDate"
-              timeName="endTime"
-              label={t("end")}
-              date={initial.endDate}
-              time={initial.endTime}
-            />
-            <FormField
-              form={form}
-              name="timezone"
-              label={t("timezone")}
-              hint={t("timezoneHint")}
-              className="lg:col-span-2"
-            >
-              <FormSelect
-                control={form.controlProps("timezone")}
-                options={timezones.map((zone) => ({
-                  value: zone,
-                  label: zone.replaceAll("_", " "),
-                }))}
-                defaultValue={initial.timezone}
-                onValueChange={() => {
-                  form.changed();
-                  // The hidden input holds the new zone once the select has rendered.
-                  setTimeout(readRange);
-                }}
-                required
-              />
-            </FormField>
           </div>
+          <p className="text-small text-muted-foreground">
+            {initial.timezone === DEFAULT_TIME_ZONE
+              ? t("timesLocal")
+              : t("timesZone", { zone: initial.timezone.replaceAll("_", " ") })}
+          </p>
 
-          <section aria-labelledby={`${eventId}-days`} className="flex flex-col gap-2">
-            <h2 id={`${eventId}-days`} className="font-display text-h3">
-              {t("days", { count: days.length })}
-            </h2>
-            <p className="text-small text-muted-foreground">{t("daysHint")}</p>
-            <ol className="flex flex-col divide-y divide-border rounded-md bg-muted px-3">
-              {days.map((day, index) => {
-                const saved = edited.get(day.date);
-                const field = (part: string) => `days.${index}.${part}`;
-                return (
-                  <li key={day.date} className="flex flex-col gap-2 py-3">
-                    <input type="hidden" name={field("date")} value={day.date} />
-                    <p className="flex flex-wrap items-baseline gap-x-2 text-small font-semibold">
-                      {t("day", {
-                        index: index + 1,
-                        date: formatDateLabel(day.date, locale) ?? day.date,
-                      })}
-                      <span className="font-normal text-muted-foreground" dir="ltr">
-                        {t("defaultHours", { start: day.start, end: day.end })}
-                      </span>
-                    </p>
-                    <div className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-                      <FormField
-                        form={form}
-                        name={field("label")}
-                        label={t("dayLabel")}
-                        className="col-span-2 min-w-0 lg:col-span-1"
-                      >
-                        <Input
-                          {...form.controlProps(field("label"))}
-                          defaultValue={saved?.label ?? ""}
-                          maxLength={EVENT_AUTHORING.dayLabelMaxLength}
-                        />
-                      </FormField>
-                      <FormField form={form} name={field("start")} label={t("dayStart")}>
-                        <Input
-                          {...form.controlProps(field("start"))}
-                          type="time"
-                          dir="ltr"
-                          defaultValue={saved?.start ?? ""}
-                        />
-                      </FormField>
-                      <FormField form={form} name={field("end")} label={t("dayEnd")}>
-                        <Input
-                          {...form.controlProps(field("end"))}
-                          type="time"
-                          dir="ltr"
-                          defaultValue={saved?.end ?? ""}
-                        />
-                      </FormField>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
+          {days.length > 1 ? (
+            <section aria-labelledby={`${eventId}-days`} className="flex flex-col gap-2">
+              <h2 id={`${eventId}-days`} className="font-display text-h3">
+                {t("days", { count: days.length })}
+              </h2>
+              <p className="text-small text-muted-foreground">{t("daysHint")}</p>
+              <ol className="flex flex-col divide-y divide-border rounded-md border border-border px-3">
+                {days.map((day, index) => {
+                  const saved = edited.get(day.date);
+                  const field = (part: string) => `days.${index}.${part}`;
+                  return (
+                    <li key={day.date} className="flex flex-col gap-2 py-3">
+                      <input type="hidden" name={field("date")} value={day.date} />
+                      <p className="flex flex-wrap items-baseline gap-x-2 text-small font-semibold">
+                        {t("day", {
+                          index: index + 1,
+                          date: formatDateLabel(day.date, locale) ?? day.date,
+                        })}
+                        <span className="font-normal text-muted-foreground" dir="ltr">
+                          {t("defaultHours", { start: day.start, end: day.end })}
+                        </span>
+                      </p>
+                      <div className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                        <FormField
+                          form={form}
+                          name={field("label")}
+                          label={t("dayLabel")}
+                          className="col-span-2 min-w-0 lg:col-span-1"
+                        >
+                          <Input
+                            {...form.controlProps(field("label"))}
+                            defaultValue={saved?.label ?? ""}
+                            placeholder={t("dayLabelExample", { index: index + 1 })}
+                            maxLength={EVENT_AUTHORING.dayLabelMaxLength}
+                          />
+                        </FormField>
+                        {(["start", "end"] as const).map((part) => (
+                          <div key={part} className="min-w-0">
+                            <TimeField
+                              form={form}
+                              name={field(part)}
+                              label={part === "start" ? t("dayStart") : t("dayEnd")}
+                              defaultValue={saved?.[part] ?? ""}
+                              optional
+                              showLabel
+                            />
+                            <p
+                              {...form.errorProps(field(part))}
+                              className="mt-1 text-small text-destructive empty:hidden"
+                            >
+                              {form.fieldError(field(part))}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ) : null}
 
+          <h2 className="font-display text-h3">{t("place")}</h2>
           <SwitchField
             name="isOnline"
             label={t("online")}
@@ -228,6 +199,7 @@ export function ScheduleStep({
               <Input
                 {...form.controlProps("venueName")}
                 defaultValue={initial.venueName}
+                placeholder={t("venueExample")}
                 maxLength={EVENT_AUTHORING.venueMaxLength}
               />
             </FormField>
@@ -235,34 +207,30 @@ export function ScheduleStep({
               form={form}
               name="venueAddress"
               label={t("address")}
+              hint={t("addressHint")}
               className="min-w-0 lg:col-span-2"
             >
               <Input
                 {...form.controlProps("venueAddress")}
                 defaultValue={initial.venueAddress}
+                placeholder={t("addressExample")}
                 autoComplete="street-address"
                 maxLength={EVENT_AUTHORING.addressMaxLength}
               />
             </FormField>
             <FormField
               form={form}
-              name="latitude"
-              label={t("latitude")}
-              hint={t("coordinatesHint")}
+              name="mapLocation"
+              label={t("mapLocation")}
+              hint={t("mapLocationHint")}
+              className="min-w-0 lg:col-span-2"
             >
               <Input
-                {...form.controlProps("latitude")}
-                inputMode="decimal"
+                {...form.controlProps("mapLocation")}
                 dir="ltr"
-                defaultValue={initial.latitude}
-              />
-            </FormField>
-            <FormField form={form} name="longitude" label={t("longitude")}>
-              <Input
-                {...form.controlProps("longitude")}
-                inputMode="decimal"
-                dir="ltr"
-                defaultValue={initial.longitude}
+                inputMode="url"
+                defaultValue={initial.mapLocation}
+                placeholder={t("mapLocationExample")}
               />
             </FormField>
           </div>

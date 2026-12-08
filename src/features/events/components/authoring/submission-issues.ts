@@ -27,7 +27,7 @@ export const ISSUE_STEP: Record<SubmissionIssue, EditorStep> = {
   registration_date_order: "registration",
   external_url_required: "registration",
   invalid_cta_url: "registration",
-  missing_sponsor_contact: "sponsors",
+  missing_sponsor_contact: "details",
 };
 
 export async function issueLabels(): Promise<Record<SubmissionIssue, string>> {

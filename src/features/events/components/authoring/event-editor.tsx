@@ -34,18 +34,21 @@ import { getQuestionsForOwner, type getEventForOwner } from "../../queries";
 import type { EditorStep } from "../../schemas";
 import { EventDetail } from "../event-page/event-detail";
 import { PublishSeededButton } from "../seeded/publish-seeded-button";
-import { BasicsStep } from "./basics-step";
+import { formatMapLocation } from "../../lib/map-location";
+import { BasicsSection } from "./basics-step";
 import { EditorAreaProvider } from "./editor-area";
 import { editorHref, type EditorArea } from "./editor-paths";
 import { EventActions } from "./event-actions";
-import { MediaStep, SponsorsStep } from "./media-sponsors-steps";
+import { MediaSection, SponsorsSection } from "./media-sponsors-steps";
 import { EVENT_BADGE, eventStatusLabels } from "./own-event-list";
-import { ProgrammeStep } from "./programme-step";
-import { QuestionsStep } from "./questions-step";
-import { RegistrationStep } from "./registration-step";
-import { ScheduleStep, type DayValue } from "./schedule-step";
+import { ProgrammeSection } from "./programme-step";
+import { QuestionsSection } from "./questions-step";
+import { RegistrationSection } from "./registration-step";
+import { ScheduleSection, type DayValue } from "./schedule-step";
 import { SharePanel } from "./share-panel";
 import { StepNav } from "./step-nav";
+import { StepPage } from "./step-page";
+import { TranslationsSection } from "./translations-section";
 import { ISSUE_STEP, issueLabels } from "./submission-issues";
 
 type EditorEvent = NonNullable<Awaited<ReturnType<typeof getEventForOwner>>>;
@@ -112,152 +115,161 @@ export async function EventEditor({
     event.status === "draft" || event.status === "rejected" || event.status === "published";
   const autosave = event.status !== "published";
   const shown: EditorStep = editable ? step : "review";
-  const main = event.translations.find((entry) => entry.locale === event.contentLocale);
-  const title = main?.title ?? event.translations[0]?.title ?? "";
-  const common = { eventId: event.id, autosave, action: saveEventDraftAction };
+  const title =
+    event.translations.find((entry) => entry.locale === event.contentLocale)?.title ??
+    event.translations[0]?.title ??
+    "";
   const option = (entry: Parameters<typeof localizedName>[0] & { id: string }) => ({
     id: entry.id,
     label: localizedName(entry, locale),
   });
   const translationOf = (code: Locale) => event.translations.find((entry) => entry.locale === code);
-  const timezones = Intl.supportedValuesOf("timeZone");
-  if (!timezones.includes(event.timezone)) timezones.unshift(event.timezone);
   const start = local(event.startsAt, event.timezone);
   const end = local(event.endsAt, event.timezone);
   const opens = local(event.registrationOpensAt, event.timezone);
   const closes = local(event.registrationClosesAt, event.timezone);
 
+  const common = { eventId: event.id, action: saveEventDraftAction };
+  const main = translationOf(event.contentLocale);
+  const typeSlug = types.find((entry) => entry.id === event.eventTypeId)?.slug ?? null;
+
   let content;
   switch (shown) {
     case "basics":
       content = (
-        <BasicsStep
-          {...common}
-          languages={languages}
-          domains={domains.map(option)}
-          types={types.map(option)}
-          initial={{
-            contentLocale: event.contentLocale,
-            domainId: event.domainId,
-            eventTypeId: event.eventTypeId,
-            translations: Object.fromEntries(
-              LOCALES.map((code) => {
-                const text = translationOf(code);
-                return [
-                  code,
-                  {
-                    title: text?.title ?? "",
-                    summary: text?.summary ?? "",
-                    description: text?.description ?? "",
-                  },
-                ];
-              }),
-            ) as Record<Locale, { title: string; summary: string; description: string }>,
-          }}
-        />
+        <StepPage step="basics" eventId={event.id} autosave={autosave}>
+          <BasicsSection
+            {...common}
+            languages={languages}
+            domains={domains.map(option)}
+            types={types.map(option)}
+            initial={{
+              contentLocale: event.contentLocale,
+              domainId: event.domainId,
+              eventTypeId: event.eventTypeId,
+              text: {
+                title: main?.title ?? "",
+                summary: main?.summary ?? "",
+                description: main?.description ?? "",
+              },
+            }}
+          />
+          <MediaSection
+            {...common}
+            initial={{ coverPublicId: event.coverPublicId, websiteUrl: event.websiteUrl ?? "" }}
+          />
+        </StepPage>
       );
       break;
     case "schedule":
       content = (
-        <ScheduleStep
-          {...common}
-          cities={cities.map(option)}
-          timezones={timezones}
-          initial={{
-            startDate: start.date,
-            startTime: start.time,
-            endDate: end.date,
-            endTime: end.time,
-            timezone: event.timezone,
-            days: dayValues(event),
-            isOnline: event.isOnline,
-            cityId: event.cityId,
-            venueName: event.venueName ?? "",
-            venueAddress: event.venueAddress ?? "",
-            latitude: event.latitude === null ? "" : String(event.latitude),
-            longitude: event.longitude === null ? "" : String(event.longitude),
-          }}
-        />
+        <StepPage step="schedule" eventId={event.id} autosave={autosave}>
+          <ScheduleSection
+            {...common}
+            cities={cities.map(option)}
+            initial={{
+              startDate: start.date,
+              startTime: start.time,
+              endDate: end.date,
+              endTime: end.time,
+              timezone: event.timezone,
+              days: dayValues(event),
+              isOnline: event.isOnline,
+              cityId: event.cityId,
+              venueName: event.venueName ?? "",
+              venueAddress: event.venueAddress ?? "",
+              mapLocation: formatMapLocation(event.latitude, event.longitude),
+            }}
+          />
+        </StepPage>
       );
       break;
-    case "programme":
-      content = (
-        <ProgrammeStep
-          {...common}
-          languages={languages}
-          translations={[...event.translations]
-            .sort(
-              (a, b) =>
-                Number(b.locale === event.contentLocale) - Number(a.locale === event.contentLocale),
-            )
-            .map((entry) => ({
-              locale: entry.locale,
-              targetAudience: entry.targetAudience ?? "",
-              program: entry.program.map((item) => ({
-                time: item.time,
-                title: item.title,
-                speaker: item.speaker ?? "",
-                description: item.description ?? "",
-              })),
-            }))}
-        />
-      );
-      break;
-    case "registration":
-      content = (
-        <RegistrationStep
-          {...common}
-          initial={{
-            opensDate: opens.date,
-            opensTime: opens.time,
-            closesDate: closes.date,
-            closesTime: closes.time,
-            entryType: event.entryType,
-            priceText: event.priceText ?? "",
-            capacity: event.capacity === null ? "" : String(event.capacity),
-            showRegisteredCount: event.showRegisteredCount,
-          }}
-        />
-      );
-      break;
-    case "media":
-      content = (
-        <MediaStep
-          {...common}
-          initial={{ coverPublicId: event.coverPublicId, websiteUrl: event.websiteUrl ?? "" }}
-        />
-      );
-      break;
-    case "sponsors":
-      content = (
-        <SponsorsStep
-          {...common}
-          initial={{
-            seekingSponsors: event.seekingSponsors,
-            sponsorContactName: event.sponsorContactName ?? "",
-            sponsorContactEmail: event.sponsorContactEmail ?? "",
-          }}
-        />
-      );
-      break;
-    case "questions": {
+    case "registration": {
       const questions = await getQuestionsForOwner(event.id);
       content = (
-        <QuestionsStep
-          {...common}
-          contentLocale={event.contentLocale}
-          otherLocales={LOCALES.filter(
-            (code) => code !== event.contentLocale && translationOf(code),
-          )}
-          languages={languages}
-          hasRegistrations={event.hasRegistrations}
-          initial={{
-            profileFields: questions.flatMap((question) =>
-              question.kind === "profile" ? [question.profileField] : [],
-            ),
-            questions: questions.filter(isCustomQuestion),
-          }}
-        />
+        <StepPage step="registration" eventId={event.id} autosave={autosave}>
+          <RegistrationSection
+            {...common}
+            initial={{
+              opensDate: opens.date,
+              opensTime: opens.time,
+              closesDate: closes.date,
+              closesTime: closes.time,
+              entryType: event.entryType,
+              priceText: event.priceText ?? "",
+              capacity: event.capacity === null ? "" : String(event.capacity),
+              showRegisteredCount: event.showRegisteredCount,
+            }}
+          />
+          <QuestionsSection
+            {...common}
+            eventTypeSlug={typeSlug}
+            contentLocale={event.contentLocale}
+            otherLocales={LOCALES.filter(
+              (code) => code !== event.contentLocale && translationOf(code),
+            )}
+            languages={languages}
+            hasRegistrations={event.hasRegistrations}
+            initial={{
+              profileFields: questions.flatMap((question) =>
+                question.kind === "profile" ? [question.profileField] : [],
+              ),
+              questions: questions.filter(isCustomQuestion),
+            }}
+          />
+        </StepPage>
+      );
+      break;
+    }
+    case "details": {
+      const programOf = (text: (typeof event.translations)[number] | undefined) =>
+        (text?.program ?? []).map((item) => ({
+          time: item.time,
+          title: item.title,
+          speaker: item.speaker ?? "",
+          description: item.description ?? "",
+        }));
+      const others = LOCALES.filter((code) => code !== event.contentLocale);
+      content = (
+        <StepPage step="details" eventId={event.id} autosave={autosave}>
+          <ProgrammeSection
+            {...common}
+            locale={event.contentLocale}
+            initial={{ program: programOf(main), targetAudience: main?.targetAudience ?? "" }}
+          />
+          <SponsorsSection
+            {...common}
+            initial={{
+              seekingSponsors: event.seekingSponsors,
+              sponsorContactName: event.sponsorContactName ?? "",
+              sponsorContactEmail: event.sponsorContactEmail ?? "",
+            }}
+          />
+          <TranslationsSection
+            {...common}
+            locales={others}
+            languages={languages}
+            initial={Object.fromEntries(
+              others.flatMap((code) => {
+                const text = translationOf(code);
+                return text
+                  ? [
+                      [
+                        code,
+                        {
+                          title: text.title,
+                          summary: text.summary ?? "",
+                          description: text.description ?? "",
+                          targetAudience: text.targetAudience ?? "",
+                          program: programOf(text),
+                        },
+                      ],
+                    ]
+                  : [];
+              }),
+            )}
+          />
+        </StepPage>
       );
       break;
     }
@@ -300,7 +312,7 @@ export async function EventEditor({
             ) : null}
             {editable ? (
               <Link
-                href={editorHref(area, event.id, "questions")}
+                href={editorHref(area, event.id, "details")}
                 className={cn(buttonVariants({ variant: "secondary" }), "lg:self-start")}
               >
                 <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import type { Transaction } from "@/db";
 import { events, eventTranslations } from "@/db/schema/events";
+import { eventQuestions } from "@/db/schema/questions";
 import { trackServer } from "@/lib/analytics/server";
 import { writeAudit } from "@/lib/audit";
 import { requireAdmin, requireEventAccess, requireOrganizerAccess } from "@/lib/authz";
@@ -27,9 +28,11 @@ import {
   type LockedEvent,
 } from "./authoring";
 import { buildEventDays } from "./lib/days";
+import { parseMapLocation } from "./lib/map-location";
 import { zonedInstant } from "./lib/local-time";
 import { publishedChanges } from "./lib/published-edit";
 import { saveQuestions } from "./questions";
+import { PROFILE_FIELDS_BY_DEFAULT } from "./lib/default-questions";
 import { generateEventSlug } from "./lib/slug";
 import { submissionIssues } from "./lib/submission";
 import { eventRange, saveEventDraftSchema, type SaveEventDraftInput } from "./schemas";
@@ -69,6 +72,16 @@ async function createDraft(
       .insert(eventTranslations)
       .values({ eventId: created.id, locale: input.contentLocale, title: input.title });
     await replaceDays(tx, created.id, built.days);
+    // Organizers reach their participants by phone: it is shared unless they untick it.
+    await tx.insert(eventQuestions).values(
+      PROFILE_FIELDS_BY_DEFAULT.map((profileField, position) => ({
+        eventId: created.id,
+        position,
+        kind: "profile" as const,
+        profileField,
+        isRequired: true,
+      })),
+    );
     return created.id;
   });
   trackServer((await headers()).get("dnt"), "event_draft_created", { duplicate: false });
@@ -130,6 +143,30 @@ async function saveBasics(
 ) {
   const domainId = await eventTaxonomyChoice(tx, "domain", input.domainId, event.domainId);
   const eventTypeId = await eventTaxonomyChoice(tx, "type", input.eventTypeId, event.eventTypeId);
+  if (input.contentLocale !== event.contentLocale && !input.translations[event.contentLocale]) {
+    // The text was written in another language than recorded: its saved row (with its
+    // programme) moves to that language, unless a translation already holds it.
+    const [taken] = await tx
+      .select({ locale: eventTranslations.locale })
+      .from(eventTranslations)
+      .where(
+        and(
+          eq(eventTranslations.eventId, event.id),
+          eq(eventTranslations.locale, input.contentLocale),
+        ),
+      )
+      .limit(1);
+    if (taken) throw new AppError("TRANSLATION_EXISTS");
+    await tx
+      .update(eventTranslations)
+      .set({ locale: input.contentLocale })
+      .where(
+        and(
+          eq(eventTranslations.eventId, event.id),
+          eq(eventTranslations.locale, event.contentLocale),
+        ),
+      );
+  }
   await tx
     .update(events)
     .set({
@@ -140,6 +177,8 @@ async function saveBasics(
     .where(eq(events.id, event.id));
   for (const locale of LOCALES) {
     const text = input.translations[locale];
+    // A language left out keeps its saved text (translations have their own step).
+    if (!text) continue;
     if (text.title) {
       await tx
         .insert(eventTranslations)
@@ -194,8 +233,7 @@ async function saveSchedule(
     cityId,
     venueName: input.venueName,
     venueAddress: input.venueAddress,
-    latitude: input.latitude,
-    longitude: input.longitude,
+    ...mapPoint(input.mapLocation),
     isOnline: input.isOnline,
   };
   let recheck = false;
@@ -265,6 +303,49 @@ async function saveProgramme(
       })
       .where(and(eq(eventTranslations.eventId, event.id), eq(eventTranslations.locale, locale)));
   }
+}
+
+/** The position typed or pasted in the schedule step (validated by the schema). */
+function mapPoint(text: string) {
+  const parsed = parseMapLocation(text);
+  const point = parsed.ok ? parsed.point : null;
+  return { latitude: point?.latitude ?? null, longitude: point?.longitude ?? null };
+}
+
+/** One translation: its text, audience and programme; removed once emptied. */
+async function saveTranslation(
+  tx: Transaction,
+  event: LockedEvent,
+  input: StepInput & { step: "translation" },
+) {
+  if (input.locale === event.contentLocale) throw new AppError("VALIDATION_FAILED");
+  const where = and(
+    eq(eventTranslations.eventId, event.id),
+    eq(eventTranslations.locale, input.locale),
+  );
+  if (!input.title) {
+    await tx.delete(eventTranslations).where(where);
+    return;
+  }
+  const text = {
+    title: input.title,
+    summary: input.summary,
+    description: input.description,
+    targetAudience: input.targetAudience,
+    program: input.program.map(({ time, title, speaker, description }) => ({
+      time,
+      title,
+      ...(speaker ? { speaker } : {}),
+      ...(description ? { description } : {}),
+    })),
+  };
+  await tx
+    .insert(eventTranslations)
+    .values({ eventId: event.id, locale: input.locale, ...text })
+    .onConflictDoUpdate({
+      target: [eventTranslations.eventId, eventTranslations.locale],
+      set: text,
+    });
 }
 
 async function saveRegistration(
@@ -346,6 +427,9 @@ async function saveStep(input: StepInput, userId: string) {
         break;
       case "questions":
         await saveQuestions(tx, event, input);
+        break;
+      case "translation":
+        await saveTranslation(tx, event, input);
         break;
       default: {
         const unknown: never = input;

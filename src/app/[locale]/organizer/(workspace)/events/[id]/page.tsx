@@ -8,7 +8,7 @@ import { z } from "zod";
 import { EditorMessagesProvider } from "@/features/events/components/authoring/editor-messages-provider";
 import { EventEditor } from "@/features/events/components/authoring/event-editor";
 import { getEventForOwner, getFirstPublishedEventId } from "@/features/events/queries";
-import { EDITOR_STEPS } from "@/features/events/schemas";
+import { editorStepOf } from "@/features/events/lib/editor-steps";
 import { AutomaticPushOffer } from "@/features/notifications/components/automatic-push-offer";
 import { getPushPublicKey } from "@/features/notifications/queries";
 import { getOrganizerForUser } from "@/features/organizers/queries";
@@ -20,7 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle") };
 }
 
-const searchSchema = z.object({ step: z.enum(EDITOR_STEPS).catch("basics").default("basics") });
+// Addresses of the former eight steps open the step that now holds them.
+const searchSchema = z.object({
+  step: z.string().optional().catch(undefined).transform(editorStepOf),
+});
 
 /** Another organizer's event, or an unknown one, is simply not found. */
 async function ownEvent(id: string) {

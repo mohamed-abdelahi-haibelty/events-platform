@@ -165,6 +165,8 @@ export const EVENT_AUTHORING = {
   cancelReasonMaxLength: 1000,
   maxCapacity: 1_000_000,
   maxDays: 100,
+  /** Minutes each editor step usually takes, for the "time left" estimate. */
+  stepMinutes: { basics: 4, schedule: 2, registration: 3, details: 3 },
   /** Pause after the last change before a step is saved automatically. */
   autosaveDelayMs: 1500,
   /** New drafts (created or duplicated) per organizer per hour. */
