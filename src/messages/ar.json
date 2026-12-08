@@ -98,7 +98,10 @@
       "archived": "مؤرشفة"
     },
     "overview": "نظرة عامة",
-    "eventNav": "إدارة {title}"
+    "eventNav": "إدارة {title}",
+    "edit": "تعديل الفعالية",
+    "report": "التقرير",
+    "sponsors": "طلبات الرعاية"
   },
   "accountSidebar": {
     "label": "حسابي",

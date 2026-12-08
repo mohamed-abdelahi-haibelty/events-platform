@@ -2,6 +2,7 @@ import "server-only";
 import { and, count, desc, eq, ne, sql } from "drizzle-orm";
 
 import { events, eventTranslations } from "@/db/schema/events";
+import { sponsorInquiries } from "@/db/schema/sponsor-inquiries";
 import { requireOrganizerAccess } from "@/lib/authz";
 import { EVENT_AUTHORING, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
@@ -130,6 +131,7 @@ export async function listOwnEventSummaries(organizerId: string, locale: Locale)
       coverPublicId: events.coverPublicId,
       qrEnabled: events.qrEnabled,
       customCardEnabled: events.customCardEnabled,
+      sponsorInbox: sql<boolean>`(${events.seekingSponsors} or exists (select 1 from ${sponsorInquiries} where ${sponsorInquiries.eventId} = ${events.id}))`,
     })
     .from(events)
     .innerJoinLateral(translation, sql`true`)

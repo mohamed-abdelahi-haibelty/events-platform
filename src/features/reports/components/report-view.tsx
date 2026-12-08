@@ -153,7 +153,7 @@ export async function ReportView({ view, locale }: Props) {
       <div className="flex flex-col gap-4" data-rp-screen-only>
         <Link
           href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
-          className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+          className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
           aria-label={t("back")}
         >
           <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />

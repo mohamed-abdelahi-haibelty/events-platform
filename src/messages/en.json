@@ -98,7 +98,10 @@
       "archived": "archived"
     },
     "overview": "Overview",
-    "eventNav": "Manage {title}"
+    "eventNav": "Manage {title}",
+    "edit": "Edit event",
+    "report": "Report",
+    "sponsors": "Sponsor inquiries"
   },
   "accountSidebar": {
     "label": "My account",

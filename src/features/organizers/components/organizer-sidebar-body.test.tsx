@@ -35,17 +35,22 @@ const EVENT = {
   title: "English Night",
   coverUrl: null,
   detail: "20 nov. · publié",
+  stage: "live",
   qrEnabled: true,
   customCardEnabled: true,
-};
+  sponsorInbox: true,
+} satisfies SidebarEvent;
 
 const LABELS = {
   events: "Mes événements",
   create: "Créer un événement",
   overview: "Vue d’ensemble",
+  edit: "Modifier l’événement",
   registrants: "Inscrits",
   attendance: "Présences",
   scanAgents: "Agents de scan",
+  report: "Rapport",
+  sponsors: "Demandes de sponsoring",
   options: "Options payantes",
   card: "Carte personnalisée",
   support: "Aide de l’agence",
@@ -121,6 +126,8 @@ describe("OrganizerSidebarBody", () => {
       "Inscrits",
       "Présences",
       "Agents de scan",
+      "Rapport",
+      "Demandes de sponsoring",
       "Options payantes",
       "Carte personnalisée",
     ]);
@@ -132,16 +139,31 @@ describe("OrganizerSidebarBody", () => {
     expect(current.map((link) => link.textContent)).toEqual(["Inscrits"]);
   });
 
-  it("lists scan agents and the custom card only when their option is active", () => {
+  it("lists scan agents, the custom card and sponsoring only when they apply", () => {
     params = { id: EVENT.id };
     pathname = "/organizer/events/[id]/overview";
-    renderBody({ ...EVENT, qrEnabled: false, customCardEnabled: false });
+    renderBody({ ...EVENT, qrEnabled: false, customCardEnabled: false, sponsorInbox: false });
     expect(eventLinks().map((link) => link.textContent)).toEqual([
       "Vue d’ensemble",
       "Inscrits",
       "Présences",
+      "Rapport",
       "Options payantes",
     ]);
+  });
+
+  it("before publication, offers only the overview and the editor", () => {
+    params = { id: EVENT.id };
+    pathname = "/organizer/events/[id]";
+    renderBody({ ...EVENT, stage: "draft" });
+    expect(eventLinks().map((link) => link.textContent)).toEqual([
+      "Vue d’ensemble",
+      "Modifier l’événement",
+    ]);
+    expect(screen.getByRole("link", { name: "Modifier l’événement" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it("ignores an address id that is not one of the organizer's events", () => {

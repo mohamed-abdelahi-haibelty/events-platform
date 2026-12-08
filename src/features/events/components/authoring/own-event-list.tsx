@@ -125,7 +125,7 @@ export async function OwnEventList({ items, counts, filter, next, locale }: Prop
               return (
                 <li key={item.id} className="lg:border-b lg:border-muted">
                   <Link
-                    href={{ pathname: "/organizer/events/[id]", params: { id: item.id } }}
+                    href={{ pathname: "/organizer/events/[id]/overview", params: { id: item.id } }}
                     className={cn(
                       "flex items-center gap-3 rounded-lg bg-card p-2 pe-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                       ROW_GRID,

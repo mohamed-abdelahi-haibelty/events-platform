@@ -46,6 +46,7 @@ const { listEventInquiries, getEventInquiry, getInquirySummary } =
   await import("@/features/sponsors/queries");
 const { purgeExpiredSponsorInquiries } = await import("@/features/sponsors/retention");
 const { getPublishedEventBySlug } = await import("@/features/events/queries");
+const { listOwnEventSummaries } = await import("@/features/events/owner-queries");
 
 const db = database.db;
 afterAll(() => database.close());
@@ -256,6 +257,18 @@ describe("the organizer's inbox", () => {
     if (!row) throw new Error("not inserted");
     return row.id;
   }
+
+  test("the workspace sidebar offers the inbox while seeking sponsors or once one arrived", async () => {
+    const seeking = await seekingEvent();
+    const received = await seekingEvent({ seekingSponsors: false });
+    const none = await seekingEvent({ seekingSponsors: false });
+    await seedInquiry(received.id);
+
+    state.userId = ownerId;
+    const summaries = await listOwnEventSummaries(organizerId, "fr");
+    const inbox = Object.fromEntries(summaries.map((event) => [event.id, event.sponsorInbox]));
+    expect(inbox).toEqual({ [seeking.id]: true, [received.id]: true, [none.id]: false });
+  });
 
   test("an organizer sees only inquiries for their own events", async () => {
     const own = await seekingEvent();
