@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 
-import { attendanceRate, attendanceSummary, hourlyByDay, methodTotals } from "./attendance";
+import {
+  attendanceRate,
+  attendanceSummary,
+  displayedRate,
+  hourlyByDay,
+  methodTotals,
+} from "./attendance";
 
 const days = [
   { id: "d1", date: "2026-11-20" },
@@ -78,5 +84,18 @@ describe("hourlyByDay", () => {
 describe("methodTotals", () => {
   test("has every method, zero when unused", () => {
     expect(methodTotals([{ method: "qr", count: 4 }])).toEqual({ qr: 4, manual: 0, walk_in: 0 });
+  });
+});
+
+describe("displayedRate", () => {
+  test("never shows a few people present as 0 % or almost everyone as 100 %", () => {
+    expect(displayedRate(1 / 262)).toEqual({ bound: "below", value: 0.01 });
+    expect(displayedRate(261 / 262)).toEqual({ bound: "above", value: 0.99 });
+  });
+
+  test("keeps exact and ordinary rates as they are", () => {
+    expect(displayedRate(0)).toEqual({ bound: null, value: 0 });
+    expect(displayedRate(1)).toEqual({ bound: null, value: 1 });
+    expect(displayedRate(0.42)).toEqual({ bound: null, value: 0.42 });
   });
 });

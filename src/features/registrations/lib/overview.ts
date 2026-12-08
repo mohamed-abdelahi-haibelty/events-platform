@@ -1,3 +1,6 @@
+import { TZDate } from "@date-fns/tz";
+import { startOfDay } from "date-fns";
+
 import type { DayCount } from "@/features/reports/lib/registrations";
 
 const DAY_MS = 86_400_000;
@@ -38,4 +41,22 @@ export function chartDays(
   count: number = OVERVIEW_CHART_DAYS,
 ): DayCount[] {
   return days.slice(-count);
+}
+
+/**
+ * The one thing the dashboard of a published event puts first: share it before its day,
+ * check people in from the start of its first local day until it ends, then read the
+ * report. A cancelled event has no next step.
+ */
+export function overviewNextStep(event: {
+  status: "published" | "cancelled" | "archived";
+  startsAt: Date;
+  endsAt: Date;
+  timeZone: string;
+  now: Date;
+}): "share" | "check-in" | "report" | null {
+  if (event.status !== "published") return null;
+  if (event.now > event.endsAt) return "report";
+  const eventDay = startOfDay(new TZDate(event.startsAt, event.timeZone));
+  return event.now >= eventDay ? "check-in" : "share";
 }

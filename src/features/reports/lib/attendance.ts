@@ -5,6 +5,16 @@ export function attendanceRate(present: number, confirmed: number): number | nul
   return confirmed > 0 ? present / confirmed : null;
 }
 
+/**
+ * A rate as shown with whole percents: a few people out of many is "under 1 %", not
+ * "0 %", and all but a few is "over 99 %", not "100 %". Exact 0 and 1 stay as they are.
+ */
+export function displayedRate(rate: number): { bound: "below" | "above" | null; value: number } {
+  if (rate > 0 && rate < 0.01) return { bound: "below", value: 0.01 };
+  if (rate > 0.99 && rate < 1) return { bound: "above", value: 0.99 };
+  return { bound: null, value: rate };
+}
+
 export type ReportDay = { id: string; date: string };
 
 export type AttendanceSummary = {

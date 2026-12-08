@@ -1,11 +1,4 @@
-import {
-  CameraIcon,
-  CheckIcon,
-  DownloadIcon,
-  LifeBuoyIcon,
-  QrCodeIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { QrCodeIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -21,13 +14,12 @@ import { cn } from "@/lib/utils";
 import { chartDays } from "../../lib/overview";
 
 /*
- * The event dashboard's desktop sections (organizer mockup at 1440): the day chart and
- * the age bars, four action tiles, the latest registrations and the QR option offer.
- * Phones keep the shortcut list; these sections render only from `lg` up.
+ * The overview's desktop sections (organizer mockup at 1440): the day chart and the age
+ * bars, the latest registrations and the QR option offer. The sidebar leads to the
+ * event's pages; these sections render only from `lg` up.
  */
 
 type Format = ReturnType<typeof getAppFormatter>;
-type Href = React.ComponentProps<typeof Link>["href"];
 
 const TILE = "rounded-lg bg-card";
 /** The chart's tallest column, as a share of its area (the rest holds the two labels). */
@@ -99,15 +91,6 @@ async function AgeBars({
   );
 }
 
-type Action = {
-  key: string;
-  icon: LucideIcon;
-  title: string;
-  hint: string;
-  href: Href;
-  tone: "sky" | "peach" | "default";
-};
-
 const AVATAR_TONES = ["bg-brand-lime", "bg-brand-peach", "bg-brand-sky"] as const;
 
 type Props = {
@@ -142,44 +125,6 @@ export async function OverviewDesktop({
   const params = { id: eventId };
   const shownDays = chartDays(days);
   const showAges = ages !== null && ages.bands.some((band) => band.count > 0);
-  const actions: Action[] = [
-    {
-      key: "export",
-      icon: DownloadIcon,
-      title: t("actions.export"),
-      hint: t("actions.exportHint"),
-      href: { pathname: "/organizer/events/[id]/registrants", params },
-      tone: "sky",
-    },
-    {
-      key: "check-in",
-      icon: CheckIcon,
-      title: t("actions.checkIn"),
-      hint: t("actions.checkInHint"),
-      href: { pathname: "/organizer/events/[id]/check-in", params },
-      tone: "peach",
-    },
-    {
-      key: "scan-agents",
-      icon: CameraIcon,
-      title: t("actions.scanAgents"),
-      hint: qrEnabled ? t("actions.scanAgentsActiveHint") : t("actions.scanAgentsHint"),
-      // Scan agents need the QR option: until it is active the tile leads to the options.
-      href: qrEnabled
-        ? { pathname: "/organizer/events/[id]/scan-agents", params }
-        : { pathname: "/organizer/events/[id]/options", params },
-      tone: "default",
-    },
-    {
-      key: "support",
-      icon: LifeBuoyIcon,
-      title: t("actions.support"),
-      hint: t("actions.supportHint"),
-      href: { pathname: "/organizer/support/new", query: { event: eventId } },
-      tone: "default",
-    },
-  ];
-
   return (
     <div className="hidden flex-col gap-3 lg:flex" data-testid="overview-desktop">
       <div className={cn("grid gap-3", showAges && "grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
@@ -202,24 +147,6 @@ export async function OverviewDesktop({
           </section>
         ) : null}
       </div>
-
-      <ul className="grid grid-cols-4 gap-3">
-        {actions.map(({ key, icon: Icon, title, hint, href, tone }) => (
-          <li key={key}>
-            <Link
-              href={href}
-              className={cn(
-                "flex h-full flex-col gap-1.5 rounded-lg p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                tone === "sky" ? "bg-brand-sky" : tone === "peach" ? "bg-brand-peach" : "bg-card",
-              )}
-            >
-              <Icon aria-hidden strokeWidth={2.2} className="size-5.5" />
-              <span className="font-display text-body font-bold">{title}</span>
-              <span className="text-xs">{hint}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
 
       <div className={cn("grid gap-3", !qrEnabled && "grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
         <section aria-labelledby="recent" className={cn(TILE, "px-5 py-4")}>
