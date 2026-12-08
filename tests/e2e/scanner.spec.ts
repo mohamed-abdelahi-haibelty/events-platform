@@ -145,6 +145,10 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
   browserName,
   baseURL,
 }, info) => {
+  // Quarantined on WebKit (owner decision, 2026-12-08): the fake camera feed
+  // intermittently fails to show the held frame on CI runners. Chromium still runs
+  // the full journey. Remove this line with the proper fix.
+  test.fixme(browserName === "webkit", "WebKit fake camera feed is unreliable on CI");
   const locale = browserName === "webkit" ? "ar" : "fr";
   const messages = locale === "ar" ? ar : fr;
   const t = messages.scanner;

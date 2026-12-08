@@ -1547,3 +1547,13 @@ sign-out, and the account settings are one Paramètres page with tabs. On a phon
 approved organizer keeps the same bottom bar in every area. Names follow the place a
 link leads to: "Profil public" for the organizer's settings, "Aide de l'agence" for
 support, "Options payantes" for the options page.
+
+## 2026-12-08: The WebKit scanner journey is quarantined until its camera feed is fixed
+
+The scanner journey (`tests/e2e/scanner.spec.ts`, "an invited agent scans a valid, used
+and invalid card…") failed intermittently on mobile WebKit in CI: the fake camera feed
+sometimes never showed the held frame, so the quality gate failed on unrelated pull
+requests and needed reruns. The test is marked `test.fixme` on WebKit only; Chromium
+still runs the whole journey, in French. Until the fix lands, the Arabic run of this
+journey is not covered. The proper fix makes the test wait for the camera to deliver a
+frame instead of failing on the first check, then removes the `fixme` line.
