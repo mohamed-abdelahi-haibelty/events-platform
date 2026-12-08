@@ -130,7 +130,8 @@ export async function CheckInView({
         <section
           aria-label={t("title")}
           className={cn(
-            "grid grid-cols-2 gap-2.5 lg:gap-3",
+            // Phones: the name search first, the counts below it (event-day use).
+            "grid grid-cols-2 gap-2.5 max-lg:order-1 lg:gap-3",
             !embedded && days.length > 1 ? "lg:grid-cols-4" : "lg:grid-cols-3",
           )}
           data-testid="check-in-counts"

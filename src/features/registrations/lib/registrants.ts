@@ -339,3 +339,43 @@ export function isListLive(
     now.getTime() <= event.endsAt.getTime()
   );
 }
+
+/** The columns a list shows before the organizer picks others (in the event's order). */
+const FIRST_COLUMNS: ReadonlySet<string> = new Set([
+  "name",
+  "registered_at",
+  "status",
+  "check_in",
+  "profile:phone",
+]);
+
+/**
+ * The list's columns shown at first: who, when, the status, attendance and the phone.
+ * The others (source, email, city, answers…) stay one click away in the column chooser
+ * and are always in the exports.
+ */
+export function initiallyShownColumns(keys: readonly string[]): string[] {
+  return keys.filter((key) => FIRST_COLUMNS.has(key));
+}
+
+/**
+ * The rows a page shows among all matching registrants ("51–100 of 132"). The page
+ * number only labels the keyset page: a stale one never counts past the total.
+ */
+export function pageRange({
+  page,
+  pageSize,
+  shown,
+  total,
+}: {
+  page: number;
+  pageSize: number;
+  shown: number;
+  total: number;
+}): { start: number; end: number } {
+  if (shown === 0) return { start: 0, end: 0 };
+  const start = (page - 1) * pageSize + 1;
+  const end = start + shown - 1;
+  if (end <= total) return { start, end };
+  return { start: Math.max(1, total - shown + 1), end: total };
+}

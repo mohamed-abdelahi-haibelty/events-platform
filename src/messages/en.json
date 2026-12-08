@@ -2375,12 +2375,13 @@
       "confirmed": "Registered",
       "cancelled": "Cancelled",
       "remaining": "Places left",
-      "unlimited": "Unlimited"
+      "unlimited": "Unlimited",
+      "line": "{registered, plural, =0 {No registrants} one {# registered} other {# registered}} · {cancelled, plural, =0 {no cancellations} one {# cancellation} other {# cancellations}}",
+      "remainingLine": "{count, plural, =0 {full} one {# place left} other {# places left}}",
+      "unlimitedLine": "unlimited places"
     },
     "live": {
       "refresh": "Refresh",
-      "auto": "Updates automatically every 30 seconds",
-      "manual": "Updates when you come back to the tab",
       "newRows": "{count, plural, one {# new registration} other {# new registrations}}"
     },
     "filters": {
@@ -2466,7 +2467,8 @@
     },
     "anonymised": "Anonymised participant",
     "legend": "Registered: a place is booked. Present: welcomed at the entrance (QR scanned or checked in by hand).",
-    "present": "Present"
+    "present": "Present",
+    "range": "{start}–{end} of {total}"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {# duplicate scan detected} other {# duplicate scans detected}}",

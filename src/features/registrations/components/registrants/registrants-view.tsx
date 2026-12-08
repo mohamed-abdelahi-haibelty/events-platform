@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Stat } from "@/components/stat";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button-variants";
-import type { Locale } from "@/lib/config";
+import { REGISTRANTS, type Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { encodeKeysetCursor, type KeysetCursor } from "@/lib/keyset-cursor";
@@ -16,6 +16,8 @@ import {
   choiceFilterOptions,
   columnLabel,
   filtersToQuery,
+  initiallyShownColumns,
+  pageRange,
   registrantName,
   type RegistrantFilters,
 } from "../../lib/registrants";
@@ -34,6 +36,8 @@ type Props = {
   view: NonNullable<Awaited<ReturnType<typeof getRegistrantsView>>>;
   filters: RegistrantFilters;
   cursor: KeysetCursor | null;
+  /** The page's number, carried with its cursor: it only labels the rows' range. */
+  page: number;
   locale: Locale;
 };
 
@@ -42,7 +46,7 @@ type Props = {
  * exports and the privacy notice. Cell texts are built here, once, with the same
  * function as the exported files.
  */
-export async function RegistrantsView({ view, filters, cursor, locale }: Props) {
+export async function RegistrantsView({ view, filters, cursor, page: pageNumber, locale }: Props) {
   const t = await getTranslations("registrants");
   const labels = await getRegistrantLabels(locale);
   const { event, summary, columns, page, matching, live } = view;
@@ -67,6 +71,7 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
       name: registrantName(row.sharedProfile),
     }),
     status: row.status,
+    present: row.checkIns.length > 0,
     cells: columns.map((column) => cellText(row, column, context)),
     consentedAt: row.consentedAt ? format.dateTime(row.consentedAt, "emailDateTime") : null,
     policyVersion: row.consentPolicyVersion,
@@ -74,6 +79,12 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
   const query = filtersToQuery(filters);
   const pathname = "/organizer/events/[id]/registrants" as const;
   const filtered = Object.keys(query).length > 0;
+  const range = pageRange({
+    page: cursor ? pageNumber : 1,
+    pageSize: REGISTRANTS.pageSize,
+    shown: rows.length,
+    total: matching,
+  });
 
   return (
     <RegistrantsMessagesProvider>
@@ -95,7 +106,18 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
           </div>
           <ExportDialog eventId={event.id} query={query} matching={matching} />
         </div>
-        <section aria-label={t("title")} className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
+        {/* Phones: one line, so the list starts on the first screen. */}
+        <p className="text-small font-semibold md:hidden" data-testid="registrants-summary">
+          {t("summary.line", {
+            registered: summary.confirmed,
+            cancelled: summary.cancelled,
+          })}
+          {" · "}
+          {summary.remaining === null
+            ? t("summary.unlimitedLine")
+            : t("summary.remainingLine", { count: summary.remaining })}
+        </p>
+        <section aria-label={t("title")} className="hidden gap-2.5 md:grid md:grid-cols-3">
           <Stat workspace label={t("summary.confirmed")} value={format.number(summary.confirmed)} />
           <Stat
             workspace
@@ -122,15 +144,23 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-small font-semibold" aria-live="polite">
-              {t("results", { count: matching })}
+              {rows.length
+                ? t("range", {
+                    start: format.number(range.start),
+                    end: format.number(range.end),
+                    total: format.number(matching),
+                  })
+                : t("results", { count: matching })}
             </p>
             <LiveRefresh live={live} />
           </div>
+          <p className="text-small text-muted-foreground">{t("legend")}</p>
           {rows.length ? (
             <RegistrantList
               key={`${JSON.stringify(query)}:${cursor ? encodeKeysetCursor(cursor) : ""}`}
               columns={listColumns}
               rows={rows}
+              initiallyShown={initiallyShownColumns(columns.map((column) => column.key))}
             />
           ) : (
             <EmptyState message={filtered ? t("emptyFiltered") : t("empty")} />
@@ -151,7 +181,11 @@ export async function RegistrantsView({ view, filters, cursor, locale }: Props) 
                   href={{
                     pathname,
                     params: { id: event.id },
-                    query: { ...query, cursor: encodeKeysetCursor(page.nextCursor) },
+                    query: {
+                      ...query,
+                      cursor: encodeKeysetCursor(page.nextCursor),
+                      page: String((cursor ? pageNumber : 1) + 1),
+                    },
                   }}
                   className={buttonVariants({ variant: "ghost", className: "bg-muted" })}
                 >

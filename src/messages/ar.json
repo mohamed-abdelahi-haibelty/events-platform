@@ -2375,12 +2375,13 @@
       "confirmed": "المسجَّلون",
       "cancelled": "الملغون",
       "remaining": "المقاعد المتبقية",
-      "unlimited": "غير محدودة"
+      "unlimited": "غير محدودة",
+      "line": "{registered, plural, zero {لا يوجد مسجَّلون} one {مسجَّل واحد} two {مسجَّلان} few {# مسجَّلين} many {# مسجَّلًا} other {# مسجَّل}} · {cancelled, plural, zero {لا إلغاءات} one {إلغاء واحد} two {إلغاءان} few {# إلغاءات} many {# إلغاءً} other {# إلغاء}}",
+      "remainingLine": "{count, plural, zero {مكتمل} one {مقعد واحد متبقٍّ} two {مقعدان متبقيان} few {# مقاعد متبقية} many {# مقعدًا متبقيًا} other {# مقعد متبقٍّ}}",
+      "unlimitedLine": "مقاعد غير محدودة"
     },
     "live": {
       "refresh": "تحديث",
-      "auto": "تحديث تلقائي كل 30 ثانية",
-      "manual": "يُحدَّث عند العودة إلى التبويب",
       "newRows": "{count, plural, zero {لا تسجيلات جديدة} one {تسجيل جديد واحد} two {تسجيلان جديدان} few {# تسجيلات جديدة} many {# تسجيلًا جديدًا} other {# تسجيل جديد}}"
     },
     "filters": {
@@ -2466,7 +2467,8 @@
     },
     "anonymised": "مشارك مجهول الهوية",
     "legend": "مسجَّل: مقعد محجوز. حاضر: تم استقباله عند المدخل (مسح رمز QR أو تسجيل يدوي).",
-    "present": "حاضر"
+    "present": "حاضر",
+    "range": "{start}–{end} من {total}"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {تم رصد عملية مسح مكررة واحدة} two {تم رصد عمليتي مسح مكررتين} few {تم رصد # عمليات مسح مكررة} other {تم رصد # عملية مسح مكررة}}",

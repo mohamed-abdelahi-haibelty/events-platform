@@ -6,7 +6,9 @@ import {
   cellText,
   choiceFilterOptions,
   filtersToQuery,
+  initiallyShownColumns,
   isListLive,
+  pageRange,
   parseRegistrantFilters,
   rowCountBucket,
   type CellContext,
@@ -285,5 +287,46 @@ describe("live window", () => {
     const open = { ...event, registrationOpensAt: null };
     expect(isListLive(open, new Date("2026-10-21T00:00Z"))).toBe(true);
     expect(isListLive({ ...open, status: "cancelled" }, new Date("2026-10-21T00:00Z"))).toBe(false);
+  });
+});
+
+describe("initiallyShownColumns", () => {
+  test("shows the name, phone, registration date, status and attendance at first", () => {
+    const keys = [
+      "name",
+      "registered_at",
+      "status",
+      "source",
+      "check_in",
+      "profile:email",
+      "profile:phone",
+      "profile:city",
+      `question:${Q1}`,
+    ];
+    expect(initiallyShownColumns(keys)).toEqual([
+      "name",
+      "registered_at",
+      "status",
+      "check_in",
+      "profile:phone",
+    ]);
+  });
+});
+
+describe("pageRange", () => {
+  test("numbers the rows of a page among all matching registrants", () => {
+    expect(pageRange({ page: 1, pageSize: 50, shown: 50, total: 132 })).toEqual({
+      start: 1,
+      end: 50,
+    });
+    expect(pageRange({ page: 3, pageSize: 50, shown: 32, total: 132 })).toEqual({
+      start: 101,
+      end: 132,
+    });
+  });
+
+  test("never counts past the total, even from a stale page number", () => {
+    expect(pageRange({ page: 9, pageSize: 50, shown: 2, total: 2 })).toEqual({ start: 1, end: 2 });
+    expect(pageRange({ page: 1, pageSize: 50, shown: 0, total: 0 })).toEqual({ start: 0, end: 0 });
   });
 });

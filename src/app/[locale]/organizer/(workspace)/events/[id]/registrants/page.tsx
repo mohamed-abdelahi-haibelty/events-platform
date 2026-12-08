@@ -24,7 +24,16 @@ export default async function RegistrantsPage({
   const locale = (await getLocale()) as Locale;
   const filters = parseRegistrantFilters(raw);
   const cursor = parseKeysetCursor(typeof raw.cursor === "string" ? raw.cursor : null);
+  const page = z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(100_000)
+    .catch(1)
+    .parse(raw.page ?? 1);
   const view = await getRegistrantsView({ eventId: id, filters, cursor, locale });
   if (!view) notFound();
-  return <RegistrantsView view={view} filters={filters} cursor={cursor} locale={locale} />;
+  return (
+    <RegistrantsView view={view} filters={filters} cursor={cursor} page={page} locale={locale} />
+  );
 }
