@@ -96,8 +96,13 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
           {t("steps.title")}
         </h2>
         <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {(["request", "quote", "pay", "active"] as const).map((step, index) => (
-            <li key={step} className="flex items-start gap-3 rounded-lg bg-card p-3.5">
+          {[
+            { title: t("steps.request"), hint: t("steps.requestHint") },
+            { title: t("steps.quote"), hint: t("steps.quoteHint") },
+            { title: t("steps.pay"), hint: t("steps.payHint") },
+            { title: t("steps.active"), hint: t("steps.activeHint") },
+          ].map((step, index) => (
+            <li key={step.title} className="flex items-start gap-3 rounded-lg bg-card p-3.5">
               <span
                 aria-hidden
                 className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-lime text-small font-extrabold"
@@ -105,8 +110,8 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
                 {index + 1}
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-small font-bold">{t(`steps.${step}`)}</span>
-                <span className="text-xs text-muted-foreground">{t(`steps.${step}Hint`)}</span>
+                <span className="text-small font-bold">{step.title}</span>
+                <span className="text-xs text-muted-foreground">{step.hint}</span>
               </span>
             </li>
           ))}

@@ -46,6 +46,16 @@ export async function DraftOverview({ event, now }: { event: DraftEvent; now: Da
     "";
   const editable = event.status === "draft" || event.status === "rejected";
   const steps = EDITOR_STEPS.filter((step) => step !== "review");
+  const stepLabels: Record<EditorStep, string> = {
+    basics: te("steps.basics"),
+    schedule: te("steps.schedule"),
+    programme: te("steps.programme"),
+    registration: te("steps.registration"),
+    media: te("steps.media"),
+    sponsors: te("steps.sponsors"),
+    questions: te("steps.questions"),
+    review: te("steps.review"),
+  };
   const done = steps.filter((step) => REQUIRED_STEPS.has(step) && !byStep.has(step)).length;
 
   return (
@@ -126,7 +136,7 @@ export async function DraftOverview({ event, now }: { event: DraftEvent; now: Da
                       )}
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="font-bold">{te(`steps.${step}`)}</span>
+                      <span className="font-bold">{stepLabels[step]}</span>
                       <span className="text-small text-muted-foreground">
                         {missing
                           ? missing.join(" · ")

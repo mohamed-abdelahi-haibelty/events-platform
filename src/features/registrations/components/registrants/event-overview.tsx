@@ -57,10 +57,8 @@ const HEADER_BUTTON = "h-11 shrink-0 px-4";
  * have no sidebar, the list of the event's pages.
  */
 export async function EventOverview({ overview, locale, sponsorInquiries, sharePanel }: Props) {
-  const [t, ts] = await Promise.all([
-    getTranslations("eventOverview"),
-    getTranslations("organizerSidebar"),
-  ]);
+  const t = await getTranslations("eventOverview");
+  const ts = await getTranslations("organizerSidebar");
   const { event, summary, duplicateScans, now, report, recent } = overview;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
   const params = { id: event.id };

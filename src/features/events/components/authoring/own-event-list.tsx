@@ -185,7 +185,11 @@ export async function OwnEventList({ items, counts, query, next, locale }: Props
                 ? t("empty")
                 : query.status
                   ? t("emptyFilter")
-                  : t(`emptyViews.${view}`)
+                  : {
+                      upcoming: t("emptyViews.upcoming"),
+                      drafts: t("emptyViews.drafts"),
+                      past: t("emptyViews.past"),
+                    }[view]
           }
           action={
             <Link href="/organizer/events/new" className={buttonVariants({ variant: "secondary" })}>
