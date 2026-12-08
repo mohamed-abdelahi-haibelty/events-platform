@@ -1,6 +1,5 @@
 "use client";
 
-import { ClockIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
@@ -85,10 +84,9 @@ export function TimeField({
             id={id}
             data-time-part="hour"
             aria-label={t("hours", { label })}
-            className="w-full min-w-0"
+            className="w-full min-w-0 gap-1 px-3"
             {...wiring}
           >
-            <ClockIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <SelectValue placeholder={t("noTime")} />
           </SelectTrigger>
           <SelectContent>
@@ -114,7 +112,7 @@ export function TimeField({
           <SelectTrigger
             data-time-part="minute"
             aria-label={t("minutes", { label })}
-            className="w-full min-w-0"
+            className="w-full min-w-0 gap-1 px-3"
           >
             <SelectValue placeholder={t("noTime")} />
           </SelectTrigger>
@@ -161,7 +159,7 @@ export function DateTimeField({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1.5 text-small font-semibold">{label}</legend>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <label htmlFor={dateControl.id} className="sr-only">
             {t("date")}

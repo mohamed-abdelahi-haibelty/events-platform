@@ -130,12 +130,12 @@ export function ScheduleSection({
                           {t("defaultHours", { start: day.start, end: day.end })}
                         </span>
                       </p>
-                      <div className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                         <FormField
                           form={form}
                           name={field("label")}
                           label={t("dayLabel")}
-                          className="col-span-2 min-w-0 lg:col-span-1"
+                          className="min-w-0 sm:col-span-2 lg:col-span-1"
                         >
                           <Input
                             {...form.controlProps(field("label"))}

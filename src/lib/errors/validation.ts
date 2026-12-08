@@ -17,6 +17,7 @@ export const VALIDATION_KEYS = [
   "dateOrder",
   "tooManyDays",
   "dayHours",
+  "mapLocation",
   "paidCapacity",
   "contactRequired",
   "optionCount",

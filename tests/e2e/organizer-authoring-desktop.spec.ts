@@ -51,7 +51,7 @@ test("on a desktop screen the event form and the card design follow the design",
 
   // A step of the form beside the column with the status banner and the share panel;
   // the sidebar leads back, so the back button is gone.
-  await page.goto(`/fr/organizer/events/${event.id}?step=questions`);
+  await page.goto(`/fr/organizer/events/${event.id}?step=registration`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Atelier d’écriture");
   await expect(page.getByRole("link", { name: e.backToList })).toBeHidden();
   await expectSideBySide(
@@ -72,7 +72,7 @@ test("on a desktop screen the event form and the card design follow the design",
   // A new event: the form beside the free-publication note.
   await page.goto("/fr/organizer/events/new");
   await expectSideBySide(
-    page.getByText(e.basics.contentLocale, { exact: true }),
+    page.getByText(e.basics.title, { exact: true }),
     page.getByText(e.freeNote),
   );
   await expectNoAccessibilityViolations(page);

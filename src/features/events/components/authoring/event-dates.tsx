@@ -56,7 +56,7 @@ export function EventDateFields({
           <legend className="mb-1.5 text-small font-semibold">
             {multiDay ? t("end") : t("endTime")}
           </legend>
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             {multiDay ? (
               <div className="min-w-0">
                 <label htmlFor={endDate.id} className="sr-only">

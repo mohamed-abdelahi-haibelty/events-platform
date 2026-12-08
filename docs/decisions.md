@@ -1557,3 +1557,21 @@ requests and needed reruns. The test is marked `test.fixme` on WebKit only; Chro
 still runs the whole journey, in French. Until the fix lands, the Arabic run of this
 journey is not covered. The proper fix makes the test wait for the camera to deliver a
 frame instead of failing on the first check, then removes the `fixme` line.
+
+## 2026-12-08: Creating an event takes four steps, with examples in every field
+
+Organizers found the event form long and unclear: a first screen asking for a language
+and a time zone out of about 400, eight steps with no sense of progress, latitude and
+longitude fields, translations in tabs on several steps. The form now has four steps
+(L'essentiel, Date et lieu, Inscription, Programme et plus), the last one marked
+optional, with the share done and the minutes left. The first screen asks only the name
+and the dates: the language is guessed from the name and can be corrected later, and
+times are Nouakchott's (events elsewhere keep a saved zone). The place takes a map link
+or coordinates in one optional field instead of two coordinate fields, read in the
+browser and on the server by one rule; shortened links are refused because they hide the
+position. Translations, with their audience and programme, are edited together in the
+last step and saved per language. Times use a picker built from the shadcn select (hours,
+five-minute steps) to match the date picker. Question templates follow the event's type,
+and new events share the phone number by default because organizers reach participants
+by phone. Each step can hold several sections that save on their own, so the stored
+steps and their rules did not change; old step addresses still open the right step.

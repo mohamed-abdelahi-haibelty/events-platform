@@ -7,7 +7,7 @@ import fr from "../../src/messages/fr.json";
 import { authenticate } from "./helpers/auth";
 import { expectNoAccessibilityViolations } from "./helpers/axe";
 import { completeAddedEvent, readSlug, seedAddedEvent, seedClaim } from "./helpers/claims";
-import { chooseDate } from "./helpers/fields";
+import { chooseDate, chooseTime } from "./helpers/fields";
 import { completeProfile, seedOrganizer } from "./helpers/organizer";
 
 // The fixtures are written to the local browser-test database.
@@ -28,10 +28,10 @@ async function shot(page: Page, name: string) {
   if (test.info().project.name === "mobile-chromium")
     await page.screenshot({ path: `${SCREENS}/${name}.png`, fullPage: true });
 }
-async function setDateTime(page: Page, legend: string, date: string, time: string) {
+async function setDateTime(page: Page, legend: string, date: string | null, time: string) {
   const group = page.getByRole("group", { name: legend, exact: true });
-  await chooseDate(page, group.getByRole("button"), date);
-  await group.getByLabel(e.time).fill(time);
+  if (date) await chooseDate(page, group.getByRole("button"), date);
+  await chooseTime(page, group, time);
 }
 async function check(page: Page, name: string) {
   await expectNoAccessibilityViolations(page);
@@ -60,15 +60,15 @@ test("journey: an administrator adds an event that links to its website; its org
   await page.getByRole("link", { name: s.list.add }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(s.new.title);
   await page.getByLabel(e.basics.title).fill(title);
-  await setDateTime(page, e.schedule.start, isoDay(20), "20:00");
-  await setDateTime(page, e.schedule.end, isoDay(20), "23:00");
+  await setDateTime(page, e.schedule.when, isoDay(20), "20:00");
+  await setDateTime(page, e.schedule.endTime, null, "23:00");
   await page
     .getByLabel(s.source.sourceLabel, { exact: true })
     .fill("Affiche officielle (Instagram)");
   await page.getByLabel(s.source.sourceUrl).fill("https://poster.example.org");
   await page.getByLabel(s.source.organizerName).fill("Riyadh Season");
   await check(page, "fr-admin-new");
-  await page.getByRole("button", { name: e.createDraft }).click();
+  await page.getByRole("button", { name: e.start }).click();
   await expect(page).toHaveURL(/\/fr\/admin\/events\/[0-9a-f-]{36}\?step=basics/);
   const eventId = /events\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
   await expect(page.getByText(s.editor.draftBanner)).toBeVisible();

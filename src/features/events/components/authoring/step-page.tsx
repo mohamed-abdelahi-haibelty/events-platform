@@ -96,7 +96,8 @@ export function StepPage({
   async function saveAll() {
     setBusy(true);
     let saved = true;
-    for (const section of sections.current.values())
+    // A snapshot: the sections present now (the map may change while saving).
+    for (const section of [...sections.current.values()])
       if (section.isDirty()) saved = (await section.save(false)) && saved;
     setBusy(false);
     return saved;

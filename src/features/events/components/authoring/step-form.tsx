@@ -116,13 +116,21 @@ export function StepForm({
     timer.current = setTimeout(() => void save(true), EVENT_AUTHORING.autosaveDelayMs);
   }, [autosave, save, report, sectionKey]);
 
+  // The page holds one stable handle per section, calling the latest `save`.
+  const saveRef = useRef(save);
   useEffect(() => {
-    const unregister = register(sectionKey, { save, isDirty: () => dirty.current });
+    saveRef.current = save;
+  }, [save]);
+  useEffect(() => {
+    const unregister = register(sectionKey, {
+      save: (quiet) => saveRef.current(quiet),
+      isDirty: () => dirty.current,
+    });
     return () => {
       unregister();
       clearTimeout(timer.current);
     };
-  }, [register, sectionKey, save]);
+  }, [register, sectionKey]);
 
   const { controlProps, labelProps, errorProps, fieldError } = form;
   const api = useMemo(
