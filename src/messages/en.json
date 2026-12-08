@@ -1375,16 +1375,8 @@
     }
   },
   "organizerEvents": {
-    "filters": "Filter by status",
+    "filters": "Filters",
     "filter": "{label} · {count, number}",
-    "filterLabels": {
-      "all": "All",
-      "published": "Published",
-      "submitted": "In review",
-      "draft": "Drafts",
-      "rejected": "Rejected",
-      "cancelled": "Cancelled"
-    },
     "status": {
       "draft": "Draft",
       "submitted": "In review",
@@ -1413,6 +1405,25 @@
       "date": "Date",
       "status": "Status",
       "follow": "Follow-up"
+    },
+    "tabs": "My events by period",
+    "views": {
+      "upcoming": "Upcoming",
+      "drafts": "Drafts",
+      "past": "Past"
+    },
+    "search": {
+      "label": "Search an event by title",
+      "placeholder": "Search a title",
+      "submit": "Search"
+    },
+    "filtersActive": "Filter: {label}",
+    "allStatuses": "All statuses",
+    "emptySearch": "No event matches “{q}”.",
+    "emptyViews": {
+      "upcoming": "No upcoming events.",
+      "drafts": "No drafts.",
+      "past": "No past events."
     }
   },
   "eventEditor": {

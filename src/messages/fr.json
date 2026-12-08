@@ -1375,16 +1375,8 @@
     }
   },
   "organizerEvents": {
-    "filters": "Filtrer par statut",
+    "filters": "Filtres",
     "filter": "{label} · {count, number}",
-    "filterLabels": {
-      "all": "Tous",
-      "published": "Publiés",
-      "submitted": "À modérer",
-      "draft": "Brouillons",
-      "rejected": "Refusés",
-      "cancelled": "Annulés"
-    },
     "status": {
       "draft": "Brouillon",
       "submitted": "À modérer",
@@ -1413,6 +1405,25 @@
       "date": "Date",
       "status": "Statut",
       "follow": "Suivi"
+    },
+    "tabs": "Mes événements par période",
+    "views": {
+      "upcoming": "À venir",
+      "drafts": "Brouillons",
+      "past": "Passés"
+    },
+    "search": {
+      "label": "Rechercher un événement par titre",
+      "placeholder": "Rechercher un titre",
+      "submit": "Rechercher"
+    },
+    "filtersActive": "Filtre : {label}",
+    "allStatuses": "Tous les statuts",
+    "emptySearch": "Aucun événement ne correspond à « {q} ».",
+    "emptyViews": {
+      "upcoming": "Aucun événement à venir.",
+      "drafts": "Aucun brouillon.",
+      "past": "Aucun événement passé."
     }
   },
   "eventEditor": {

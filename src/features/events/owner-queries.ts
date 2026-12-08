@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lt, ne, not, or, sql } from "drizzle-orm";
 
 import { events, eventTranslations } from "@/db/schema/events";
 import { sponsorInquiries } from "@/db/schema/sponsor-inquiries";
@@ -8,18 +8,21 @@ import { EVENT_AUTHORING, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import type { KeysetCursor } from "@/lib/keyset-cursor";
 
+import { DRAFT_STATUSES, ownEventView, type OwnEventView } from "./lib/own-event-views";
 import type { eventStatusSchema } from "./schemas";
 
 /** Filter chips of the organizer's list; archived events appear under "all" only. */
-export const OWN_EVENT_FILTERS = [
-  "all",
+/** Statuses an organizer can narrow a tab to (behind "Filters"). */
+export const OWN_EVENT_STATUSES = [
   "published",
   "submitted",
   "draft",
   "rejected",
   "cancelled",
+  "archived",
 ] as const;
-export type OwnEventFilter = (typeof OWN_EVENT_FILTERS)[number];
+export type OwnEventStatus = (typeof OWN_EVENT_STATUSES)[number];
+export type OwnEventQuery = { view: OwnEventView; status: OwnEventStatus | null; q: string | null };
 type EventStatus = ReturnType<typeof eventStatusSchema.parse>;
 
 const startsAtText = sql<string>`to_char(${events.startsAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
@@ -31,15 +34,40 @@ async function authorized(organizerId: string) {
   return db;
 }
 
+/** The SQL side of `ownEventView`: the events listed under a tab at `now`. */
+function viewCondition(view: OwnEventView, now: Date) {
+  const drafts = inArray(events.status, [...DRAFT_STATUSES]);
+  switch (view) {
+    case "drafts":
+      return drafts;
+    case "upcoming":
+      return and(inArray(events.status, ["published", "cancelled"]), gte(events.endsAt, now));
+    case "past":
+      return and(not(drafts), or(eq(events.status, "archived"), lt(events.endsAt, now)));
+    default: {
+      const unknown: never = view;
+      throw new Error(`Unknown view ${String(unknown)}`);
+    }
+  }
+}
+
+/** A title search: any of the event's translations, wildcards in the text taken literally. */
+function titleMatches(q: string) {
+  const pattern = `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+  return sql`exists (select 1 from ${eventTranslations} where ${eventTranslations.eventId} = ${events.id} and ${eventTranslations.title} ilike ${pattern})`;
+}
+
 /**
- * One page of the organizer's own events, latest start first (keyset on start, id).
- * Private and uncached: authorized for each call.
+ * One page of the organizer's own events under a tab: upcoming ones soonest first,
+ * drafts and past ones latest first (keyset on start, id). Private and uncached:
+ * authorized for each call.
  */
 export async function listOwnEvents(
   organizerId: string,
-  filter: OwnEventFilter,
+  { view, status, q }: OwnEventQuery,
   cursor: KeysetCursor | null,
   locale: Locale,
+  now: Date,
 ) {
   const db = await authorized(organizerId);
   // The reader's language, else the content language: never an empty title.
@@ -52,6 +80,7 @@ export async function listOwnEvents(
     )
     .limit(1)
     .as("translation");
+  const ascending = view === "upcoming";
   const rows = await db
     .select({
       id: events.id,
@@ -72,13 +101,21 @@ export async function listOwnEvents(
     .where(
       and(
         eq(events.organizerId, organizerId),
-        filter === "all" ? undefined : eq(events.status, filter),
+        viewCondition(view, now),
+        status ? eq(events.status, status) : undefined,
+        q ? titleMatches(q) : undefined,
         cursor
-          ? sql`(${events.startsAt}, ${events.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
+          ? ascending
+            ? sql`(${events.startsAt}, ${events.id}) > (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
+            : sql`(${events.startsAt}, ${events.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
           : undefined,
       ),
     )
-    .orderBy(desc(events.startsAt), desc(events.id))
+    .orderBy(
+      ...(ascending
+        ? [asc(events.startsAt), asc(events.id)]
+        : [desc(events.startsAt), desc(events.id)]),
+    )
     .limit(EVENT_AUTHORING.listPageSize + 1);
   const page = rows.slice(0, EVENT_AUTHORING.listPageSize);
   const last = page.at(-1);
@@ -92,18 +129,35 @@ export async function listOwnEvents(
 }
 export type OwnEvent = Awaited<ReturnType<typeof listOwnEvents>>["items"][number];
 
-/** Events per status, for the filter chips (one grouped query). */
-export async function countOwnEvents(organizerId: string) {
+/**
+ * The organizer's events per tab and, within each tab, per status (one grouped query);
+ * `all` counts every event.
+ */
+export async function countOwnEvents(organizerId: string, now: Date = new Date()) {
   const db = await authorized(organizerId);
   const rows = await db
-    .select({ status: events.status, total: count() })
+    .select({
+      status: events.status,
+      ended: sql<boolean>`${events.endsAt} < ${now}`,
+      total: count(),
+    })
     .from(events)
     .where(eq(events.organizerId, organizerId))
-    .groupBy(events.status);
-  const counts = Object.fromEntries(rows.map((row) => [row.status, row.total])) as Partial<
-    Record<EventStatus, number>
-  >;
-  return { ...counts, all: rows.reduce((total, row) => total + row.total, 0) };
+    // By position: the two `now` parameters would not count as the same expression.
+    .groupBy(sql`1`, sql`2`);
+  const views = { upcoming: 0, drafts: 0, past: 0 } satisfies Record<OwnEventView, number>;
+  const statuses: Record<OwnEventView, Partial<Record<EventStatus, number>>> = {
+    upcoming: {},
+    drafts: {},
+    past: {},
+  };
+  for (const row of rows) {
+    // Any date on the right side of `now` stands for the row's group.
+    const view = ownEventView(row.status, row.ended ? new Date(0) : now, now);
+    views[view] += row.total;
+    statuses[view][row.status] = (statuses[view][row.status] ?? 0) + row.total;
+  }
+  return { ...views, statuses, all: rows.reduce((total, row) => total + row.total, 0) };
 }
 
 /**

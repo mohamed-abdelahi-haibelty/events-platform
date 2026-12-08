@@ -1375,16 +1375,8 @@
     }
   },
   "organizerEvents": {
-    "filters": "التصفية حسب الحالة",
+    "filters": "عوامل التصفية",
     "filter": "{label} · {count, number}",
-    "filterLabels": {
-      "all": "الكل",
-      "published": "منشورة",
-      "submitted": "قيد المراجعة",
-      "draft": "مسودات",
-      "rejected": "مرفوضة",
-      "cancelled": "ملغاة"
-    },
     "status": {
       "draft": "مسودة",
       "submitted": "قيد المراجعة",
@@ -1413,6 +1405,25 @@
       "date": "التاريخ",
       "status": "الحالة",
       "follow": "المتابعة"
+    },
+    "tabs": "فعالياتي حسب الفترة",
+    "views": {
+      "upcoming": "القادمة",
+      "drafts": "المسودات",
+      "past": "السابقة"
+    },
+    "search": {
+      "label": "البحث عن فعالية بالعنوان",
+      "placeholder": "ابحث عن عنوان",
+      "submit": "بحث"
+    },
+    "filtersActive": "التصفية: {label}",
+    "allStatuses": "كل الحالات",
+    "emptySearch": "لا توجد فعالية تطابق «{q}».",
+    "emptyViews": {
+      "upcoming": "لا توجد فعاليات قادمة.",
+      "drafts": "لا توجد مسودات.",
+      "past": "لا توجد فعاليات سابقة."
     }
   },
   "eventEditor": {

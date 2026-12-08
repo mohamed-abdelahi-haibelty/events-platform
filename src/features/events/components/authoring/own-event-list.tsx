@@ -11,7 +11,13 @@ import { Link } from "@/lib/i18n/navigation";
 import { encodeKeysetCursor, type KeysetCursor } from "@/lib/keyset-cursor";
 import { cn } from "@/lib/utils";
 
-import { OWN_EVENT_FILTERS, type OwnEvent, type OwnEventFilter } from "../../owner-queries";
+import { OWN_EVENT_VIEWS, type OwnEventView } from "../../lib/own-event-views";
+import {
+  OWN_EVENT_STATUSES,
+  type OwnEvent,
+  type OwnEventQuery,
+  type countOwnEvents,
+} from "../../owner-queries";
 
 export const EVENT_BADGE: Record<OwnEvent["status"], Status> = {
   draft: "draft",
@@ -37,8 +43,8 @@ export async function eventStatusLabels(): Promise<Record<OwnEvent["status"], st
 
 type Props = {
   items: OwnEvent[];
-  counts: Partial<Record<OwnEventFilter, number>>;
-  filter: OwnEventFilter;
+  counts: Awaited<ReturnType<typeof countOwnEvents>>;
+  query: OwnEventQuery;
   next: KeysetCursor | null;
   locale: Locale;
 };
@@ -46,18 +52,34 @@ type Props = {
 /** Desktop table columns (mockup: 38/16/16/18/12 %, the cover inside the first). */
 const ROW_GRID = "lg:grid lg:grid-cols-[--spacing(21)_28fr_16fr_16fr_18fr_12fr] lg:items-center";
 
-/** The organizer's events: status, date, registrations or the next thing to do. */
-export async function OwnEventList({ items, counts, filter, next, locale }: Props) {
+/** The longest title search the list accepts. */
+export const OWN_EVENT_SEARCH_MAX = 100;
+
+/**
+ * The organizer's events in three tabs (upcoming, drafts, past) with a title search and,
+ * behind "Filters", the statuses of the tab: status, date, registrations or the next
+ * thing to do.
+ */
+export async function OwnEventList({ items, counts, query, next, locale }: Props) {
   const t = await getTranslations("organizerEvents");
   const status = await eventStatusLabels();
-  const filters: Record<OwnEventFilter, string> = {
-    all: t("filterLabels.all"),
-    published: t("filterLabels.published"),
-    submitted: t("filterLabels.submitted"),
-    draft: t("filterLabels.draft"),
-    rejected: t("filterLabels.rejected"),
-    cancelled: t("filterLabels.cancelled"),
+  const views: Record<OwnEventView, string> = {
+    upcoming: t("views.upcoming"),
+    drafts: t("views.drafts"),
+    past: t("views.past"),
   };
+  const { view, q } = query;
+  // Tabs without events are left out (the current one always stays).
+  const shownViews = OWN_EVENT_VIEWS.filter((entry) => entry === view || counts[entry] > 0);
+  // Statuses present in this tab; the filter is offered only when there is a choice.
+  const viewStatuses = OWN_EVENT_STATUSES.filter(
+    (entry) => (counts.statuses[view][entry] ?? 0) > 0,
+  );
+  const keep = (extra: Record<string, string> = {}) => ({
+    view,
+    ...(q ? { q } : {}),
+    ...extra,
+  });
   const nextAction: Partial<Record<OwnEvent["status"], string>> = {
     draft: t("next.draft"),
     rejected: t("next.rejected"),
@@ -68,31 +90,103 @@ export async function OwnEventList({ items, counts, filter, next, locale }: Prop
     "inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
   return (
     <div className="flex flex-col gap-2.5 lg:gap-3.5">
-      <nav aria-label={t("filters")} className="-mx-3 [scrollbar-width:none] overflow-x-auto px-3">
+      <nav aria-label={t("tabs")} className="-mx-3 [scrollbar-width:none] overflow-x-auto px-3">
         <ul className="flex gap-2">
-          {OWN_EVENT_FILTERS.map((entry) => (
+          {shownViews.map((entry) => (
             <li key={entry}>
               <Link
                 href={{
                   pathname: "/organizer/events",
-                  query: entry === "all" ? {} : { status: entry },
+                  query: { view: entry, ...(q ? { q } : {}) },
                 }}
-                aria-current={entry === filter ? "page" : undefined}
+                aria-current={entry === view ? "page" : undefined}
                 className={cn(
                   chip,
-                  entry === filter ? "bg-primary text-primary-foreground" : "bg-card",
+                  entry === view ? "bg-primary text-primary-foreground" : "bg-card",
                 )}
               >
-                {t("filter", { label: filters[entry], count: counts[entry] ?? 0 })}
+                {t("filter", { label: views[entry], count: counts[entry] })}
               </Link>
             </li>
           ))}
         </ul>
       </nav>
+      <div className="flex flex-wrap items-start gap-2">
+        <form
+          role="search"
+          action=""
+          method="get"
+          className="flex min-w-0 flex-1 gap-2 sm:max-w-md"
+        >
+          <input type="hidden" name="view" value={view} />
+          <label htmlFor="event-search" className="sr-only">
+            {t("search.label")}
+          </label>
+          <input
+            id="event-search"
+            name="q"
+            type="search"
+            defaultValue={q ?? ""}
+            maxLength={OWN_EVENT_SEARCH_MAX}
+            placeholder={t("search.placeholder")}
+            className="h-11 min-w-0 flex-1 rounded-full bg-card px-4 text-small focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          />
+          <button
+            type="submit"
+            className={cn(buttonVariants({ variant: "ghost" }), "h-11 bg-card")}
+          >
+            {t("search.submit")}
+          </button>
+        </form>
+        {viewStatuses.length > 1 ? (
+          <details className="group relative" open={query.status !== null}>
+            <summary
+              className={cn(
+                chip,
+                "h-11 cursor-pointer list-none bg-card [&::-webkit-details-marker]:hidden",
+              )}
+            >
+              {query.status ? t("filtersActive", { label: status[query.status] }) : t("filters")}
+            </summary>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {[null, ...viewStatuses].map((entry) => (
+                <li key={entry ?? "all"}>
+                  <Link
+                    href={{
+                      pathname: "/organizer/events",
+                      query: keep(entry ? { status: entry } : {}),
+                    }}
+                    aria-current={entry === query.status ? "page" : undefined}
+                    className={cn(
+                      chip,
+                      entry === query.status ? "bg-primary text-primary-foreground" : "bg-card",
+                    )}
+                  >
+                    {entry
+                      ? t("filter", {
+                          label: status[entry],
+                          count: counts.statuses[view][entry] ?? 0,
+                        })
+                      : t("allStatuses")}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </div>
 
       {items.length === 0 ? (
         <EmptyState
-          message={filter === "all" ? t("empty") : t("emptyFilter")}
+          message={
+            q
+              ? t("emptySearch", { q })
+              : counts.all === 0
+                ? t("empty")
+                : query.status
+                  ? t("emptyFilter")
+                  : t(`emptyViews.${view}`)
+          }
           action={
             <Link href="/organizer/events/new" className={buttonVariants({ variant: "secondary" })}>
               {t("create")}
@@ -197,10 +291,10 @@ export async function OwnEventList({ items, counts, filter, next, locale }: Prop
         <Link
           href={{
             pathname: "/organizer/events",
-            query: {
-              ...(filter === "all" ? {} : { status: filter }),
+            query: keep({
+              ...(query.status ? { status: query.status } : {}),
               cursor: encodeKeysetCursor(next),
-            },
+            }),
           }}
           className={cn(buttonVariants({ variant: "secondary" }), "self-center")}
         >

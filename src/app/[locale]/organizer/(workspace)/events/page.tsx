@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { connection } from "next/server";
 import { z } from "zod";
 
 import { LifeBuoyIcon, PlusIcon, SettingsIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { OwnEventList } from "@/features/events/components/authoring/own-event-list";
-import { countOwnEvents, listOwnEvents, OWN_EVENT_FILTERS } from "@/features/events/owner-queries";
+import {
+  OWN_EVENT_SEARCH_MAX,
+  OwnEventList,
+} from "@/features/events/components/authoring/own-event-list";
+import { defaultOwnEventView, OWN_EVENT_VIEWS } from "@/features/events/lib/own-event-views";
+import { countOwnEvents, listOwnEvents, OWN_EVENT_STATUSES } from "@/features/events/owner-queries";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 import type { Locale } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
@@ -23,7 +28,15 @@ const PAGE_LINK =
   "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-4";
 
 const searchSchema = z.object({
-  status: z.enum(OWN_EVENT_FILTERS).catch("all").default("all"),
+  view: z.enum(OWN_EVENT_VIEWS).optional().catch(undefined),
+  status: z.enum(OWN_EVENT_STATUSES).optional().catch(undefined),
+  q: z
+    .string()
+    .trim()
+    .max(OWN_EVENT_SEARCH_MAX)
+    .optional()
+    .catch(undefined)
+    .transform((value) => value || undefined),
   cursor: z.string().max(200).optional().catch(undefined),
 });
 
@@ -33,14 +46,21 @@ export default async function OrganizerEventsPage({
 }: PageProps<"/[locale]/organizer/events">) {
   const organizer = await getOrganizerForUser();
   if (organizer?.status !== "approved") return null;
-  const { status, cursor } = searchSchema.parse(await searchParams);
+  const search = searchSchema.parse(await searchParams);
   const locale = (await getLocale()) as Locale;
+  await connection();
+  const now = new Date();
+  const counts = await countOwnEvents(organizer.id, now);
+  const query = {
+    view: search.view ?? defaultOwnEventView(counts),
+    status: search.status ?? null,
+    q: search.q ?? null,
+  };
   const te = await getTranslations("organizerEvents");
   const ts = await getTranslations("organizerSidebar");
-  const [t, page, counts] = await Promise.all([
+  const [t, page] = await Promise.all([
     getTranslations("navigation"),
-    listOwnEvents(organizer.id, status, parseKeysetCursor(cursor), locale),
-    countOwnEvents(organizer.id),
+    listOwnEvents(organizer.id, query, parseKeysetCursor(search.cursor ?? null), locale, now),
   ]);
   return (
     <>
@@ -80,7 +100,7 @@ export default async function OrganizerEventsPage({
         items={page.items}
         next={page.next}
         counts={counts}
-        filter={status}
+        query={query}
         locale={locale}
       />
     </>
