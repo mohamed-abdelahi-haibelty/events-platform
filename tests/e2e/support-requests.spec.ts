@@ -11,6 +11,7 @@ import { chooseOption } from "./helpers/fields";
 import { giveEventTo } from "./helpers/registrants";
 import { completeProfile, seedRegistrationEvent } from "./helpers/registrations";
 import ar from "../../src/messages/ar.json";
+import fr from "../../src/messages/fr.json";
 
 // These journeys write fixtures straight into the local test database.
 test.skip(Boolean(process.env.BASE_URL), "Local fixture journeys");
@@ -49,7 +50,10 @@ test("an organizer asks for communication help; the agency takes it on and repli
 
   // From the event's dashboard: the prompt opens the form with this event chosen.
   await organizer.goto(`/fr/organizer/events/${event.id}/overview`);
-  await organizer.getByRole("link", { name: /Besoin d’un coup de main/ }).click();
+  await organizer
+    .getByRole("navigation", { name: fr.eventOverview.shortcuts.title })
+    .getByRole("link", { name: new RegExp(fr.organizerSidebar.support) })
+    .click();
   await expect(
     organizer.getByRole("heading", { level: 1, name: "Demander de l’aide" }),
   ).toBeVisible();

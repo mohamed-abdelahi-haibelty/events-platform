@@ -9,6 +9,7 @@ import { toShownQuestions } from "@/features/registrations/lib/questions";
 import { attendanceRate } from "@/features/reports/lib/attendance";
 import { registrantName } from "@/features/registrations/lib/registrants";
 import { CHECKIN, type Locale } from "@/lib/config";
+import { getRateFormatter } from "@/features/reports/format-rate";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ export async function CheckInView({
   const t = await getTranslations("checkIn");
   const { event, days, selectedDay, todayDayId, override, counts, q, candidates } = screen;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
+  const formatRate = await getRateFormatter(format);
   const time = (at: Date) => format.dateTime(at, "eventTime");
   const methods = {
     qr: t("method.qr"),
@@ -128,7 +130,8 @@ export async function CheckInView({
         <section
           aria-label={t("title")}
           className={cn(
-            "grid grid-cols-2 gap-2.5 lg:gap-3",
+            // Phones: the name search first, the counts below it (event-day use).
+            "grid grid-cols-2 gap-2.5 max-lg:order-1 lg:gap-3",
             !embedded && days.length > 1 ? "lg:grid-cols-4" : "lg:grid-cols-3",
           )}
           data-testid="check-in-counts"
@@ -147,11 +150,7 @@ export async function CheckInView({
               tone="lime"
               className="hidden lg:flex"
               label={t("stats.rate")}
-              value={
-                rate === null
-                  ? "—"
-                  : format.number(rate, { style: "percent", maximumFractionDigits: 0 })
-              }
+              value={formatRate(rate, "—")}
             />
           )}
           {!embedded && (

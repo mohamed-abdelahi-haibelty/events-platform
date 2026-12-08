@@ -25,7 +25,8 @@ test("the organizer validates by phone, undoes, and registers a walk-in marked p
   await giveEventTo(event.id, email);
 
   await page.goto(`/fr/organizer/events/${event.id}/overview`);
-  await page.getByRole("link", { name: /Contrôle des présences/ }).click();
+  // On the event's day, the overview leads with check-in.
+  await page.getByRole("link", { name: /Valider une présence/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Présences" })).toBeVisible();
   const counts = page.getByTestId("check-in-counts");
   await expect(counts).toContainText(/Présents\s*0\s*sur 2 inscrits/);

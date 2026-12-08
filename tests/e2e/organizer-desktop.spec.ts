@@ -78,24 +78,18 @@ test("on a desktop screen the event dashboard and event pages follow the design"
   // French percentages use a narrow no-break space.
   await expect(figures).toContainText(/25\s%\sdes inscrits/);
 
-  // The day chart beside nothing (the event does not ask the birth date), then the four
-  // action tiles on one row.
+  // Three header buttons on one row; before its day, the next step is sharing it.
+  await expectOneRow(
+    page.getByRole("link", { name: o.publicPage }),
+    page.getByRole("button", { name: fr.registrants.export.button }),
+    page.getByRole("link", { name: o.edit, exact: true }),
+  );
+  await expect(page.getByRole("region", { name: fr.eventEditor.share.title })).toBeVisible();
+
+  // The day chart beside nothing (the event does not ask the birth date).
   const chart = page.getByRole("region", { name: o.byDay });
   await expect(chart.getByRole("listitem")).toHaveCount(1);
   await expect(page.getByRole("region", { name: o.byAge })).toHaveCount(0);
-  const main = page.getByRole("main");
-  const actions = [o.actions.export, o.actions.checkIn, o.actions.scanAgents, o.actions.support];
-  await expectOneRow(
-    ...actions.map((name) => main.getByRole("link", { name: new RegExp(`^${name}`) })),
-  );
-  await expect(main.getByRole("link", { name: new RegExp(`^${o.actions.scanAgents}`) })).toHaveText(
-    new RegExp(o.actions.scanAgentsHint),
-  );
-
-  // Scan agents need the QR option: the tile leads to the options until it is active.
-  await expect(
-    main.getByRole("link", { name: new RegExp(`^${o.actions.scanAgents}`) }),
-  ).toHaveAttribute("href", `/fr/organizer/events/${event.id}/options`);
 
   // The latest registrations, newest first, confirmed only, beside the QR offer.
   const recent = page.getByRole("region", { name: o.recent.title });
@@ -109,12 +103,8 @@ test("on a desktop screen the event dashboard and event pages follow the design"
     "href",
     `/fr/organizer/events/${event.id}/options`,
   );
-  // Shortcuts that neither the tiles nor the sidebar offer stay below.
-  const shortcuts = page.getByRole("region", { name: o.shortcuts.title });
-  await expect(shortcuts.getByRole("link", { name: new RegExp(o.shortcuts.report) })).toBeVisible();
-  await expect(
-    shortcuts.getByRole("link", { name: new RegExp(o.shortcuts.registrants) }),
-  ).toBeHidden();
+  // The sidebar leads to the event's pages: their phone list stays hidden.
+  await expect(page.getByRole("navigation", { name: o.shortcuts.title })).toBeHidden();
   await expectNoAccessibilityViolations(page);
 
   // Registrants: sentence-case column headers and an initials avatar beside each name.

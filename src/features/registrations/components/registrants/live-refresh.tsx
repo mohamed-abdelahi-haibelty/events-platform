@@ -39,18 +39,15 @@ export function LiveRefresh({ live }: { live: boolean }) {
   }, [live, router]);
 
   return (
-    <div className="flex items-center gap-2">
-      <Button
-        type="button"
-        variant="ghost"
-        className="bg-card"
-        onClick={() => startTransition(() => router.refresh())}
-        aria-busy={pending}
-      >
-        <RefreshCwIcon aria-hidden className={cn(pending && "motion-safe:animate-spin")} />
-        {t("refresh")}
-      </Button>
-      <p className="text-small text-muted-foreground">{live ? t("auto") : t("manual")}</p>
-    </div>
+    <Button
+      type="button"
+      variant="ghost"
+      className="bg-card"
+      onClick={() => startTransition(() => router.refresh())}
+      aria-busy={pending}
+    >
+      <RefreshCwIcon aria-hidden className={cn(pending && "motion-safe:animate-spin")} />
+      {t("refresh")}
+    </Button>
   );
 }

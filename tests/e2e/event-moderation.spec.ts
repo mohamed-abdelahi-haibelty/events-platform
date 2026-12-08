@@ -106,7 +106,9 @@ test("journey: an administrator publishes a submitted event; it is public at onc
   await expect(organizer.getByRole("link", { name: new RegExp(title) })).toContainText(
     fr.organizerEvents.status.published,
   );
+  // The event opens on its overview; the editor holds the share panel with its QR code.
   await organizer.getByRole("link", { name: new RegExp(title) }).click();
+  await organizer.getByRole("link", { name: fr.eventOverview.edit, exact: true }).click();
   await closePushOffer(organizer);
   const share = organizer.getByRole("region", { name: fr.eventEditor.share.title });
   await expect(share.getByRole("img", { name: fr.eventEditor.share.qrLabel })).toBeVisible();

@@ -3,15 +3,14 @@ import { differenceInCalendarDays, format as formatDate } from "date-fns";
 import {
   ArrowLeftIcon,
   ChartColumnIcon,
+  CheckIcon,
   ChevronRightIcon,
+  ClipboardCheckIcon,
   GlobeIcon,
   HandshakeIcon,
   LifeBuoyIcon,
-  ListChecksIcon,
   PencilIcon,
-  ScanLineIcon,
-  Share2Icon,
-  SparklesIcon,
+  ReceiptIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -25,15 +24,19 @@ import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-import { cancelledShare, registeredInLastDays } from "../../lib/overview";
+import { cancelledShare, overviewNextStep, registeredInLastDays } from "../../lib/overview";
 import type { getEventOverview } from "../../registrants";
+import { ExportDialog } from "./export-dialog";
 import { OverviewDesktop } from "./overview-desktop";
+import { RegistrantsMessagesProvider } from "./registrants-messages-provider";
 
 type Props = {
   overview: NonNullable<Awaited<ReturnType<typeof getEventOverview>>>;
   locale: Locale;
   /** The event's sponsor inbox (organizer events): shown when seeking sponsors or not empty. */
   sponsorInquiries?: { seekingSponsors: boolean; total: number; unread: number } | null;
+  /** The share panel (link, WhatsApp, poster QR), shown as the next step before the event. */
+  sharePanel?: React.ReactNode;
 };
 
 type Shortcut = {
@@ -42,19 +45,28 @@ type Shortcut = {
   title: string;
   hint: string;
   href: React.ComponentProps<typeof Link>["href"];
-  tone: "sky" | "peach" | "default";
   /** A count badge ("2 new"). */
   badge?: string;
-  /** On desktop the action tiles or the sidebar already lead there. */
-  desktopHidden?: boolean;
 };
 
-/** The event's dashboard: key numbers, then shortcuts to what an organizer does next. */
-export async function EventOverview({ overview, locale, sponsorInquiries }: Props) {
+const HEADER_BUTTON = "h-11 shrink-0 px-4";
+
+/**
+ * A published (or cancelled) event's overview: the next step first (share it, check
+ * people in on its day, then read the report), its key numbers and, on phones, which
+ * have no sidebar, the list of the event's pages.
+ */
+export async function EventOverview({ overview, locale, sponsorInquiries, sharePanel }: Props) {
   const t = await getTranslations("eventOverview");
+  const ts = await getTranslations("organizerSidebar");
   const { event, summary, duplicateScans, now, report, recent } = overview;
   const format = getAppFormatter({ locale, timeZone: event.timeZone });
-  const editor = { pathname: "/organizer/events/[id]" as const, params: { id: event.id } };
+  const params = { id: event.id };
+  const nextStep =
+    event.status === "draft" || event.status === "submitted" || event.status === "rejected"
+      ? null
+      : overviewNextStep({ ...event, status: event.status, now });
+  const ended = now > event.endsAt;
   const daysLeft = differenceInCalendarDays(
     new TZDate(event.startsAt, event.timeZone),
     new TZDate(now, event.timeZone),
@@ -62,99 +74,65 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
   const dDay =
     now < event.startsAt
       ? t("stats.daysLeft", { count: Math.max(daysLeft, 0) })
-      : now <= event.endsAt
-        ? t("stats.ongoing")
-        : t("stats.ended");
+      : ended
+        ? t("stats.ended")
+        : t("stats.ongoing");
   const today = formatDate(new TZDate(now, event.timeZone), "yyyy-MM-dd");
   const thisWeek = registeredInLastDays(report?.byDay ?? [], today);
   const share = cancelledShare(summary.confirmed, summary.cancelled);
+  const registrations = summary.confirmed + summary.cancelled;
+  const hasSponsorInbox =
+    !!sponsorInquiries && (sponsorInquiries.seekingSponsors || sponsorInquiries.total > 0);
 
   const shortcuts: Shortcut[] = [
     {
       key: "registrants",
       icon: UsersIcon,
-      title: t("shortcuts.registrants"),
+      title: ts("registrants"),
       hint: t("shortcuts.registrantsHint"),
-      href: { pathname: "/organizer/events/[id]/registrants", params: { id: event.id } },
-      tone: "sky",
-      desktopHidden: true,
+      href: { pathname: "/organizer/events/[id]/registrants", params },
+    },
+    {
+      key: "check-in",
+      icon: ClipboardCheckIcon,
+      title: ts("attendance"),
+      hint: t("shortcuts.checkInHint"),
+      href: { pathname: "/organizer/events/[id]/check-in", params },
     },
     {
       key: "report",
       icon: ChartColumnIcon,
-      title: t("shortcuts.report"),
+      title: ts("report"),
       hint: t("shortcuts.reportHint"),
-      href: { pathname: "/organizer/events/[id]/report", params: { id: event.id } },
-      tone: "default",
+      href: { pathname: "/organizer/events/[id]/report", params },
     },
-    {
-      key: "questions",
-      icon: ListChecksIcon,
-      title: t("shortcuts.questions"),
-      hint: t("shortcuts.questionsHint"),
-      href: { ...editor, query: { step: "questions" } },
-      tone: "peach",
-    },
-    ...(event.status === "published"
-      ? [
-          {
-            key: "share",
-            icon: Share2Icon,
-            title: t("shortcuts.share"),
-            hint: t("shortcuts.shareHint"),
-            href: editor,
-            tone: "default" as const,
-          },
-        ]
-      : []),
-    ...(sponsorInquiries && (sponsorInquiries.seekingSponsors || sponsorInquiries.total > 0)
+    ...(hasSponsorInbox
       ? [
           {
             key: "sponsors",
             icon: HandshakeIcon,
-            title: t("shortcuts.sponsors"),
+            title: ts("sponsors"),
             hint: t("shortcuts.sponsorsHint"),
-            href: {
-              pathname: "/organizer/events/[id]/sponsors" as const,
-              params: { id: event.id },
-            },
-            tone: "default" as const,
+            href: { pathname: "/organizer/events/[id]/sponsors" as const, params },
             ...(sponsorInquiries.unread > 0
-              ? {
-                  badge: t("shortcuts.sponsorsNew", {
-                    count: sponsorInquiries.unread,
-                  }),
-                }
+              ? { badge: t("shortcuts.sponsorsNew", { count: sponsorInquiries.unread }) }
               : {}),
           },
         ]
       : []),
     {
       key: "options",
-      icon: SparklesIcon,
-      title: t("shortcuts.options"),
+      icon: ReceiptIcon,
+      title: ts("options"),
       hint: t("shortcuts.optionsHint"),
-      href: { pathname: "/organizer/events/[id]/options", params: { id: event.id } },
-      tone: "default",
-      desktopHidden: true,
-    },
-    {
-      key: "check-in",
-      icon: ScanLineIcon,
-      title: t("shortcuts.checkIn"),
-      hint: t("shortcuts.checkInHint"),
-      href: { pathname: "/organizer/events/[id]/check-in", params: { id: event.id } },
-      tone: "default",
-      desktopHidden: true,
+      href: { pathname: "/organizer/events/[id]/options", params },
     },
     {
       key: "support",
       icon: LifeBuoyIcon,
-      title: t("shortcuts.support"),
+      title: ts("support"),
       hint: t("shortcuts.supportHint"),
       href: { pathname: "/organizer/support/new", query: { event: event.id } },
-      tone: "default",
-      desktopHidden: true,
     },
   ];
 
@@ -169,32 +147,41 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
       </Link>
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-display text-h1 wrap-break-word">
+          <h1 className="line-clamp-2 font-display text-h1 wrap-break-word">
             <bdi>{event.title}</bdi>
           </h1>
           <p className="text-small text-muted-foreground">
             {t("subtitle")} · {format.dateTime(event.startsAt, "eventCardDate")}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 md:shrink-0 md:flex-nowrap">
           {event.status === "published" ? (
             <Link
               href={{ pathname: "/events/[slug]", params: { slug: event.slug } }}
               className={buttonVariants({
                 variant: "ghost",
-                className: "bg-card lg:bg-card lg:font-bold",
+                className: cn("bg-card", HEADER_BUTTON),
               })}
             >
               <GlobeIcon aria-hidden />
               {t("publicPage")}
             </Link>
           ) : null}
+          {registrations > 0 ? (
+            <RegistrantsMessagesProvider>
+              <ExportDialog
+                eventId={event.id}
+                query={{}}
+                matching={registrations}
+                triggerClassName={HEADER_BUTTON}
+              />
+            </RegistrantsMessagesProvider>
+          ) : null}
           <Link
-            href={editor}
+            href={{ pathname: "/organizer/events/[id]", params }}
             className={buttonVariants({
               variant: "secondary",
-              className:
-                "bg-primary text-primary-foreground lg:h-11 lg:bg-primary lg:px-4 lg:text-primary-foreground",
+              className: cn("bg-primary text-primary-foreground", HEADER_BUTTON),
             })}
           >
             <PencilIcon aria-hidden />
@@ -202,13 +189,51 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
           </Link>
         </div>
       </div>
-      <section aria-label={t("subtitle")} className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+
+      {nextStep === "check-in" ? (
+        <Link
+          href={{ pathname: "/organizer/events/[id]/check-in", params }}
+          data-next-step="check-in"
+          className="flex min-h-20 items-center gap-3 rounded-lg bg-brand-peach p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:p-5"
+        >
+          <CheckIcon aria-hidden strokeWidth={2.4} className="size-6 shrink-0" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-display text-h3 font-extrabold">{t("next.checkIn")}</span>
+            <span className="text-small">{t("next.checkInHint")}</span>
+          </span>
+          <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
+        </Link>
+      ) : nextStep === "report" ? (
+        <Link
+          href={{ pathname: "/organizer/events/[id]/report", params }}
+          data-next-step="report"
+          className="flex min-h-20 items-center gap-3 rounded-lg bg-brand-sky p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:p-5"
+        >
+          <ChartColumnIcon aria-hidden className="size-6 shrink-0" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-display text-h3 font-extrabold">{t("next.report")}</span>
+            <span className="text-small">{t("next.reportHint")}</span>
+          </span>
+          <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
+        </Link>
+      ) : nextStep === "share" && sharePanel ? (
+        <div data-next-step="share">{sharePanel}</div>
+      ) : null}
+
+      <section
+        aria-label={t("subtitle")}
+        className={cn("grid grid-cols-2 gap-2.5", ended ? "lg:grid-cols-3" : "lg:grid-cols-4")}
+      >
         <Stat
           workspace
           label={t("stats.registered")}
           value={format.number(summary.confirmed)}
-          delta={t("stats.thisWeek", { count: thisWeek })}
-          deltaClassName="hidden lg:block"
+          {...(ended
+            ? {}
+            : {
+                delta: t("stats.thisWeek", { count: thisWeek }),
+                deltaClassName: "hidden lg:block",
+              })}
         />
         <Stat
           workspace
@@ -220,6 +245,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
         <Stat
           workspace
           tone="default"
+          className={cn(ended && "col-span-2 lg:col-span-1")}
           label={t("stats.cancelled")}
           value={format.number(summary.cancelled)}
           {...(share === null
@@ -231,23 +257,26 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
                 deltaClassName: "hidden text-success lg:block",
               })}
         />
-        <Stat
-          workspace
-          tone="default"
-          label={t("stats.places")}
-          value={
-            summary.remaining === null ? t("stats.unlimited") : format.number(summary.remaining)
-          }
-          {...(event.capacity === null
-            ? {
-                delta: t("stats.noCapacity"),
-                deltaClassName: "hidden text-muted-foreground lg:block",
-              }
-            : {
-                delta: t("stats.remaining", { capacity: format.number(event.capacity) }),
-                deltaClassName: "text-muted-foreground",
-              })}
-        />
+        {/* Seats left mean nothing once the event is over. */}
+        {ended ? null : (
+          <Stat
+            workspace
+            tone="default"
+            label={t("stats.places")}
+            value={
+              summary.remaining === null ? t("stats.unlimited") : format.number(summary.remaining)
+            }
+            {...(event.capacity === null
+              ? {
+                  delta: t("stats.noCapacity"),
+                  deltaClassName: "hidden text-muted-foreground lg:block",
+                }
+              : {
+                  delta: t("stats.remaining", { capacity: format.number(event.capacity) }),
+                  deltaClassName: "text-muted-foreground",
+                })}
+          />
+        )}
       </section>
       {duplicateScans > 0 && (
         <p className="rounded-md bg-warning px-4 py-3 text-small text-warning-foreground">
@@ -264,47 +293,34 @@ export async function EventOverview({ overview, locale, sponsorInquiries }: Prop
         qrEnabled={event.qrEnabled}
         recent={recent}
       />
-      <section aria-labelledby="shortcuts" className="flex flex-col gap-2.5">
-        <h2 id="shortcuts" className="font-display text-h2">
+      {/* Phones have no sidebar: the event's pages, as a list. */}
+      <nav aria-labelledby="event-pages" className="flex flex-col gap-2.5 lg:hidden">
+        <h2 id="event-pages" className="font-display text-h2">
           {t("shortcuts.title")}
         </h2>
-        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {shortcuts.map(({ key, icon: Icon, title, hint, href, tone, badge, desktopHidden }) => {
-            const body = (
-              <>
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {shortcuts.map(({ key, icon: Icon, title, hint, href, badge }) => (
+            <li key={key}>
+              <Link
+                href={href}
+                className="flex min-h-16 items-center gap-3 rounded-lg bg-card p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
                 <Icon aria-hidden className="size-5 shrink-0" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-display text-h3 font-extrabold">{title}</span>
-                  <span className="text-small">{hint}</span>
+                  <span className="font-display text-body font-bold">{title}</span>
+                  <span className="text-small text-muted-foreground">{hint}</span>
                 </span>
                 {badge ? (
                   <Badge data-testid={`${key}-badge`} className="shrink-0">
                     {badge}
                   </Badge>
                 ) : null}
-              </>
-            );
-            const tile = cn(
-              "flex min-h-20 items-center gap-3 rounded-lg p-4",
-              tone === "sky" ? "bg-brand-sky" : tone === "peach" ? "bg-brand-peach" : "bg-card",
-            );
-            return (
-              <li key={key} className={cn(desktopHidden && "lg:hidden")}>
-                <Link
-                  href={href}
-                  className={cn(
-                    tile,
-                    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  )}
-                >
-                  {body}
-                  <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
-                </Link>
-              </li>
-            );
-          })}
+                <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
+              </Link>
+            </li>
+          ))}
         </ul>
-      </section>
+      </nav>
     </div>
   );
 }

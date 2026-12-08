@@ -1,6 +1,8 @@
 {
   "common": {
-    "appName": "Events.mr"
+    "appName": "Events.mr",
+    "below": "under {value}",
+    "above": "over {value}"
   },
   "languageSwitcher": {
     "label": "Language",
@@ -98,7 +100,10 @@
       "archived": "archived"
     },
     "overview": "Overview",
-    "eventNav": "Manage {title}"
+    "eventNav": "Manage {title}",
+    "edit": "Edit event",
+    "report": "Report",
+    "sponsors": "Sponsor inquiries"
   },
   "accountSidebar": {
     "label": "My account",
@@ -1370,16 +1375,8 @@
     }
   },
   "organizerEvents": {
-    "filters": "Filter by status",
+    "filters": "Filters",
     "filter": "{label} · {count, number}",
-    "filterLabels": {
-      "all": "All",
-      "published": "Published",
-      "submitted": "In review",
-      "draft": "Drafts",
-      "rejected": "Rejected",
-      "cancelled": "Cancelled"
-    },
     "status": {
       "draft": "Draft",
       "submitted": "In review",
@@ -1408,6 +1405,25 @@
       "date": "Date",
       "status": "Status",
       "follow": "Follow-up"
+    },
+    "tabs": "My events by period",
+    "views": {
+      "upcoming": "Upcoming",
+      "drafts": "Drafts",
+      "past": "Past"
+    },
+    "search": {
+      "label": "Search an event by title",
+      "placeholder": "Search a title",
+      "submit": "Search"
+    },
+    "filtersActive": "Filter: {label}",
+    "allStatuses": "All statuses",
+    "emptySearch": "No event matches “{q}”.",
+    "emptyViews": {
+      "upcoming": "No upcoming events.",
+      "drafts": "No drafts.",
+      "past": "No past events."
     }
   },
   "eventEditor": {
@@ -2365,17 +2381,18 @@
   "registrants": {
     "metaTitle": "Registrants",
     "title": "Registrants",
-    "back": "Back to the event dashboard",
+    "back": "Back to the overview",
     "summary": {
-      "confirmed": "Confirmed",
+      "confirmed": "Registered",
       "cancelled": "Cancelled",
       "remaining": "Places left",
-      "unlimited": "Unlimited"
+      "unlimited": "Unlimited",
+      "line": "{registered, plural, =0 {No registrants} one {# registered} other {# registered}} · {cancelled, plural, =0 {no cancellations} one {# cancellation} other {# cancellations}}",
+      "remainingLine": "{count, plural, =0 {full} one {# place left} other {# places left}}",
+      "unlimitedLine": "unlimited places"
     },
     "live": {
       "refresh": "Refresh",
-      "auto": "Updates automatically every 30 seconds",
-      "manual": "Updates when you come back to the tab",
       "newRows": "{count, plural, one {# new registration} other {# new registrations}}"
     },
     "filters": {
@@ -2383,7 +2400,7 @@
       "searchPlaceholder": "Name or phone",
       "statusGroup": "Status",
       "all": "All",
-      "confirmed": "Confirmed",
+      "confirmed": "Registered",
       "cancelled": "Cancelled",
       "more": "Filters",
       "title": "Filter registrants",
@@ -2420,14 +2437,14 @@
     },
     "chooser": "Columns",
     "status": {
-      "confirmed": "Confirmed",
+      "confirmed": "Registered",
       "cancelled": "Cancelled"
     },
     "source": {
       "online": "Online",
       "walkIn": "On site"
     },
-    "checkInPending": "Not checked in",
+    "checkInPending": "Not here yet",
     "detail": {
       "open": "View details",
       "consent": "Consent",
@@ -2442,13 +2459,15 @@
     "export": {
       "duplicateScans": "Duplicate scans",
       "excel": "Export (Excel)",
-      "csv": "CSV",
+      "csv": "Export (CSV)",
       "title": "Export the list",
       "rows": "{count, plural, =0 {No registrants to export} one {# registrant will be exported} other {# registrants will be exported}} with the current filters.",
       "notice": "You are responsible for the exported data. It contains only what participants agreed to share. Every export is recorded in the sensitive-actions log.",
       "tooLarge": "More than {max} registrants: narrow the filters to export.",
       "close": "Close",
-      "sheetName": "Registrants"
+      "sheetName": "Registrants",
+      "button": "Export",
+      "rowsAll": "{count, plural, =0 {No registrants to export} one {# registrant will be exported} other {# registrants will be exported}}."
     },
     "checkInPresent": "Present · {time} · {method}",
     "checkInDays": "{count}/{total} days: {dates}",
@@ -2457,12 +2476,15 @@
       "manual": "manual",
       "walk_in": "on site"
     },
-    "anonymised": "Anonymised participant"
+    "anonymised": "Anonymised participant",
+    "legend": "Registered: a place is booked. Present: welcomed at the entrance (QR scanned or checked in by hand).",
+    "present": "Present",
+    "range": "{start}–{end} of {total}"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {# duplicate scan detected} other {# duplicate scans detected}}",
-    "metaTitle": "Event dashboard",
-    "subtitle": "Event dashboard",
+    "metaTitle": "Event overview",
+    "subtitle": "Overview",
     "back": "Back to my events",
     "publicPage": "View the public page",
     "edit": "Edit",
@@ -2481,39 +2503,18 @@
       "noCapacity": "No capacity limit"
     },
     "shortcuts": {
-      "title": "Shortcuts",
-      "registrants": "Registrants and export",
-      "registrantsHint": "List, filters, Excel or CSV",
-      "questions": "Questions",
-      "questionsHint": "What you ask registrants",
-      "share": "Share",
-      "shareHint": "Link, QR code and networks",
-      "options": "Options",
-      "checkIn": "Attendance check",
+      "title": "Event pages",
+      "registrantsHint": "List, filters and export",
       "checkInHint": "Manual check-in and on-site registration",
       "optionsHint": "QR code, custom card, quotes",
-      "report": "Report",
       "reportHint": "Registrations, answers, attendance; Excel or PDF",
-      "sponsors": "Sponsor inquiries",
       "sponsorsHint": "Messages from interested sponsors",
       "sponsorsNew": "{count, plural, one {# new} other {# new}}",
-      "support": "Need a hand?",
       "supportHint": "The agency can help with this event"
     },
     "byDay": "Registrations per day",
     "byAge": "Registrants by age",
     "noRegistrations": "No registrations yet.",
-    "actions": {
-      "export": "Export the list",
-      "exportHint": "Excel or CSV",
-      "checkIn": "Check someone in",
-      "checkInHint": "By name or phone",
-      "scanAgents": "Scan agents",
-      "scanAgentsHint": "QR option required",
-      "scanAgentsActiveHint": "Invite or remove an agent",
-      "support": "Agency help",
-      "supportHint": "Communication, sponsorship…"
-    },
     "recent": {
       "title": "Latest registrations",
       "all": "See all",
@@ -2525,12 +2526,29 @@
       "title": "Turn on the QR card and scanning",
       "body": "Phone scanning even offline, attendance and arrivals per hour. A quote comes before activation.",
       "cta": "Request a quote"
+    },
+    "next": {
+      "checkIn": "Check someone in",
+      "checkInHint": "It is the big day: look up a name or a phone number, or register someone at the door.",
+      "report": "See the report",
+      "reportHint": "Attendance, registrations per day and answers; Excel or PDF."
+    },
+    "draft": {
+      "edit": "Edit",
+      "intro": "Complete the required steps, then send the listing: it is checked before it goes live.",
+      "checklist": "What is left to do",
+      "progress": "{done} of {total} required steps",
+      "ready": "Everything is ready: you can send it.",
+      "state": {
+        "done": "Done",
+        "optional": "Optional"
+      }
     }
   },
   "checkIn": {
     "notEventDayAgent": "You can validate attendance for today only.",
     "metaTitle": "Attendance",
-    "back": "Back to the dashboard",
+    "back": "Back to the overview",
     "title": "Attendance",
     "subtitle": "Manual check-in and on-site registration",
     "days": "Days",
@@ -2597,8 +2615,8 @@
   "options": {
     "metaTitle": "Paid options",
     "title": "Paid options",
-    "back": "Back to the dashboard",
-    "paidTitle": "Event options",
+    "back": "Back to the overview",
+    "paidTitle": "The event’s paid options",
     "notRequested": "Not requested",
     "previous": "Last request: {status}.",
     "unavailable": "This event is cancelled or archived: no option can be requested.",
@@ -2694,6 +2712,17 @@
       "paid": "Payment received. The agency is activating the option.",
       "activeQr": "Active: your registrants’ cards carry a QR code and scanning is available.",
       "activeCard": "Active: the agency is preparing your card with you. It replaces the standard card once an approved design is assigned."
+    },
+    "steps": {
+      "title": "How it works",
+      "request": "You request the option",
+      "requestHint": "Free, with no commitment.",
+      "quote": "The agency sends you a quote",
+      "quoteHint": "By email, with the amount and terms.",
+      "pay": "You pay the agency",
+      "payHint": "Bank transfer or cash, as the quote says. Nothing is paid online.",
+      "active": "The option is turned on",
+      "activeHint": "As soon as the agency confirms the payment."
     }
   },
   "adminOptions": {
@@ -2908,7 +2937,7 @@
   "report": {
     "metaTitle": "Participation report",
     "title": "Participation report",
-    "back": "Back to the dashboard",
+    "back": "Back to the overview",
     "exportExcel": "Export (Excel)",
     "savePdf": "Save as PDF",
     "printFailed": "The report could not be prepared for printing. Try again.",
@@ -2957,7 +2986,7 @@
       "present": "Attendees",
       "presentHint": "People who came on at least one day",
       "rate": "Attendance rate",
-      "rateHint": "Attendees out of confirmed registrations",
+      "rateHint": "Attendees out of registered people",
       "noRate": "—",
       "duplicates": "Duplicate scans",
       "duplicatesHint": "Reported, never counted as attendance",

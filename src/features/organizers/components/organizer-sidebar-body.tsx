@@ -16,9 +16,16 @@ export type SidebarEvent = {
   coverUrl: string | null;
   /** Already formatted: "20 nov. · publié". */
   detail: string;
+  /**
+   * "draft" until it is published (draft, in review, to correct): there is nothing to
+   * manage yet, so only the overview and the editor. "live" once published or cancelled.
+   */
+  stage: "draft" | "live";
   /** The paid options active on it: their pages exist only then. */
   qrEnabled: boolean;
   customCardEnabled: boolean;
+  /** It seeks sponsors or has received sponsor inquiries. */
+  sponsorInbox: boolean;
 };
 
 /** The destinations' icons, rendered on the server so no icon code ships to the browser. */
@@ -31,9 +38,12 @@ export type OrganizerSidebarLabels = {
   events: string;
   create: string;
   overview: string;
+  edit: string;
   registrants: string;
   attendance: string;
   scanAgents: string;
+  report: string;
+  sponsors: string;
   options: string;
   card: string;
   support: string;
@@ -45,8 +55,10 @@ export type OrganizerSidebarLabels = {
 /**
  * The organizer sidebar under the logo tile: "Créer un événement" as the primary action,
  * the organizer's destinations, then, while an event is managed (from the address), the
- * event and its pages. Scan agents and the custom card are listed only when their paid
- * option is active on the event: without it their pages do not exist.
+ * event and its pages. Before publication that is the overview and the editor; after it,
+ * the registrants, attendance, report and options. Scan agents and the custom card are
+ * listed only when their paid option is active (without it their pages do not exist),
+ * sponsoring only when the event seeks sponsors or has inquiries.
  */
 export function OrganizerSidebarBody({
   label,
@@ -71,48 +83,7 @@ export function OrganizerSidebarBody({
   ];
   const params = current ? { id: current.id } : null;
   const eventItems: NavItem[] =
-    current && params
-      ? [
-          {
-            href: { pathname: "/organizer/events/[id]/overview", params },
-            label: labels.overview,
-            icon: icons.overview,
-          },
-          {
-            href: { pathname: "/organizer/events/[id]/registrants", params },
-            label: labels.registrants,
-            icon: icons.registrants,
-          },
-          {
-            href: { pathname: "/organizer/events/[id]/check-in", params },
-            label: labels.attendance,
-            icon: icons.attendance,
-          },
-          ...(current.qrEnabled
-            ? [
-                {
-                  href: { pathname: "/organizer/events/[id]/scan-agents" as const, params },
-                  label: labels.scanAgents,
-                  icon: icons.scanAgents,
-                },
-              ]
-            : []),
-          {
-            href: { pathname: "/organizer/events/[id]/options", params },
-            label: labels.options,
-            icon: icons.options,
-          },
-          ...(current.customCardEnabled
-            ? [
-                {
-                  href: { pathname: "/organizer/events/[id]/card-template" as const, params },
-                  label: labels.card,
-                  icon: icons.card,
-                },
-              ]
-            : []),
-        ]
-      : [];
+    current && params ? eventDestinations(current, params, labels, icons) : [];
 
   return (
     <>
@@ -166,4 +137,66 @@ export function OrganizerSidebarBody({
       ) : null}
     </>
   );
+}
+
+function eventDestinations(
+  event: SidebarEvent,
+  params: { id: string },
+  labels: OrganizerSidebarLabels,
+  icons: OrganizerSidebarIcons,
+): NavItem[] {
+  const overview: NavItem = {
+    href: { pathname: "/organizer/events/[id]/overview", params },
+    label: labels.overview,
+    icon: icons.overview,
+  };
+  if (event.stage === "draft")
+    return [
+      overview,
+      {
+        href: { pathname: "/organizer/events/[id]", params },
+        label: labels.edit,
+        icon: icons.edit,
+      },
+    ];
+  const when = (condition: boolean, item: NavItem) => (condition ? [item] : []);
+  return [
+    overview,
+    {
+      href: { pathname: "/organizer/events/[id]/registrants", params },
+      label: labels.registrants,
+      icon: icons.registrants,
+    },
+    {
+      href: { pathname: "/organizer/events/[id]/check-in", params },
+      label: labels.attendance,
+      icon: icons.attendance,
+    },
+    ...when(event.qrEnabled, {
+      href: { pathname: "/organizer/events/[id]/scan-agents", params },
+      label: labels.scanAgents,
+      icon: icons.scanAgents,
+    }),
+    {
+      href: { pathname: "/organizer/events/[id]/report", params },
+      label: labels.report,
+      icon: icons.report,
+    },
+    ...when(event.sponsorInbox, {
+      href: { pathname: "/organizer/events/[id]/sponsors", params },
+      label: labels.sponsors,
+      icon: icons.sponsors,
+      section: true,
+    }),
+    {
+      href: { pathname: "/organizer/events/[id]/options", params },
+      label: labels.options,
+      icon: icons.options,
+    },
+    ...when(event.customCardEnabled, {
+      href: { pathname: "/organizer/events/[id]/card-template", params },
+      label: labels.card,
+      icon: icons.card,
+    }),
+  ];
 }

@@ -1,6 +1,8 @@
 {
   "common": {
-    "appName": "Events.mr"
+    "appName": "Events.mr",
+    "below": "moins de {value}",
+    "above": "plus de {value}"
   },
   "languageSwitcher": {
     "label": "Langue",
@@ -98,7 +100,10 @@
       "archived": "archivé"
     },
     "overview": "Vue d’ensemble",
-    "eventNav": "Gérer {title}"
+    "eventNav": "Gérer {title}",
+    "edit": "Modifier l’événement",
+    "report": "Rapport",
+    "sponsors": "Demandes de sponsoring"
   },
   "accountSidebar": {
     "label": "Mon compte",
@@ -1370,16 +1375,8 @@
     }
   },
   "organizerEvents": {
-    "filters": "Filtrer par statut",
+    "filters": "Filtres",
     "filter": "{label} · {count, number}",
-    "filterLabels": {
-      "all": "Tous",
-      "published": "Publiés",
-      "submitted": "À modérer",
-      "draft": "Brouillons",
-      "rejected": "Refusés",
-      "cancelled": "Annulés"
-    },
     "status": {
       "draft": "Brouillon",
       "submitted": "À modérer",
@@ -1408,6 +1405,25 @@
       "date": "Date",
       "status": "Statut",
       "follow": "Suivi"
+    },
+    "tabs": "Mes événements par période",
+    "views": {
+      "upcoming": "À venir",
+      "drafts": "Brouillons",
+      "past": "Passés"
+    },
+    "search": {
+      "label": "Rechercher un événement par titre",
+      "placeholder": "Rechercher un titre",
+      "submit": "Rechercher"
+    },
+    "filtersActive": "Filtre : {label}",
+    "allStatuses": "Tous les statuts",
+    "emptySearch": "Aucun événement ne correspond à « {q} ».",
+    "emptyViews": {
+      "upcoming": "Aucun événement à venir.",
+      "drafts": "Aucun brouillon.",
+      "past": "Aucun événement passé."
     }
   },
   "eventEditor": {
@@ -2365,17 +2381,18 @@
   "registrants": {
     "metaTitle": "Inscrits",
     "title": "Inscrits",
-    "back": "Retour au tableau de bord de l’événement",
+    "back": "Retour à la vue d’ensemble",
     "summary": {
-      "confirmed": "Confirmés",
+      "confirmed": "Inscrits",
       "cancelled": "Annulés",
       "remaining": "Places restantes",
-      "unlimited": "Illimitées"
+      "unlimited": "Illimitées",
+      "line": "{registered, plural, =0 {Aucun inscrit} one {# inscrit} other {# inscrits}} · {cancelled, plural, =0 {aucune annulation} one {# annulation} other {# annulations}}",
+      "remainingLine": "{count, plural, =0 {complet} one {# place restante} other {# places restantes}}",
+      "unlimitedLine": "places illimitées"
     },
     "live": {
       "refresh": "Actualiser",
-      "auto": "Mise à jour automatique toutes les 30 secondes",
-      "manual": "Actualisée à chaque retour sur l’onglet",
       "newRows": "{count, plural, one {# nouvelle inscription} other {# nouvelles inscriptions}}"
     },
     "filters": {
@@ -2383,7 +2400,7 @@
       "searchPlaceholder": "Nom ou téléphone",
       "statusGroup": "Statut",
       "all": "Tous",
-      "confirmed": "Confirmés",
+      "confirmed": "Inscrits",
       "cancelled": "Annulés",
       "more": "Filtres",
       "title": "Filtrer les inscrits",
@@ -2420,14 +2437,14 @@
     },
     "chooser": "Colonnes",
     "status": {
-      "confirmed": "Confirmé",
+      "confirmed": "Inscrit",
       "cancelled": "Annulé"
     },
     "source": {
       "online": "En ligne",
       "walkIn": "Sur place"
     },
-    "checkInPending": "Non pointé",
+    "checkInPending": "Pas encore présent",
     "detail": {
       "open": "Voir les détails",
       "consent": "Consentement",
@@ -2442,13 +2459,15 @@
     "export": {
       "duplicateScans": "Scans en double",
       "excel": "Exporter (Excel)",
-      "csv": "CSV",
+      "csv": "Exporter (CSV)",
       "title": "Exporter la liste",
       "rows": "{count, plural, =0 {Aucun inscrit à exporter} one {# inscrit sera exporté} other {# inscrits seront exportés}} avec les filtres actuels.",
       "notice": "Vous êtes responsable des données exportées. Elles ne contiennent que ce que les participants ont accepté de partager. Chaque export est enregistré dans le journal des actions sensibles.",
       "tooLarge": "Plus de {max} inscrits : affinez les filtres pour exporter.",
       "close": "Fermer",
-      "sheetName": "Inscrits"
+      "sheetName": "Inscrits",
+      "button": "Exporter",
+      "rowsAll": "{count, plural, =0 {Aucun inscrit à exporter} one {# inscrit sera exporté} other {# inscrits seront exportés}}."
     },
     "checkInPresent": "Présent · {time} · {method}",
     "checkInDays": "{count}/{total} jours : {dates}",
@@ -2457,12 +2476,15 @@
       "manual": "manuel",
       "walk_in": "sur place"
     },
-    "anonymised": "Participant anonymisé"
+    "anonymised": "Participant anonymisé",
+    "legend": "Inscrit : place réservée. Présent : accueilli à l’entrée (QR scanné ou pointage manuel).",
+    "present": "Présent",
+    "range": "{start}–{end} sur {total}"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {# scan en double détecté} other {# scans en double détectés}}",
-    "metaTitle": "Tableau de bord de l’événement",
-    "subtitle": "Tableau de bord de l’événement",
+    "metaTitle": "Vue d’ensemble de l’événement",
+    "subtitle": "Vue d’ensemble",
     "back": "Retour à mes événements",
     "publicPage": "Voir la fiche publique",
     "edit": "Modifier",
@@ -2481,39 +2503,18 @@
       "noCapacity": "Capacité désactivée"
     },
     "shortcuts": {
-      "title": "Raccourcis",
-      "registrants": "Inscrits et export",
-      "registrantsHint": "Liste, filtres, Excel ou CSV",
-      "questions": "Questions",
-      "questionsHint": "Ce que vous demandez aux inscrits",
-      "share": "Partager",
-      "shareHint": "Lien, QR code et réseaux",
-      "options": "Options",
-      "checkIn": "Contrôle des présences",
+      "title": "Pages de l’événement",
+      "registrantsHint": "Liste, filtres et export",
       "checkInHint": "Validation manuelle et inscriptions sur place",
       "optionsHint": "QR code, carte personnalisée, devis",
-      "report": "Rapport",
       "reportHint": "Inscriptions, réponses, présence ; Excel ou PDF",
-      "sponsors": "Demandes de sponsoring",
       "sponsorsHint": "Messages des sponsors intéressés",
       "sponsorsNew": "{count, plural, one {# nouvelle} other {# nouvelles}}",
-      "support": "Besoin d’un coup de main ?",
       "supportHint": "L’agence peut aider pour cet événement"
     },
     "byDay": "Inscriptions par jour",
     "byAge": "Inscrits par âge",
     "noRegistrations": "Aucune inscription pour l’instant.",
-    "actions": {
-      "export": "Exporter la liste",
-      "exportHint": "Excel ou CSV",
-      "checkIn": "Valider une présence",
-      "checkInHint": "Par nom ou téléphone",
-      "scanAgents": "Agents de scan",
-      "scanAgentsHint": "Option QR requise",
-      "scanAgentsActiveHint": "Inviter ou retirer un agent",
-      "support": "Aide de l’agence",
-      "supportHint": "Communication, sponsoring…"
-    },
     "recent": {
       "title": "Dernières inscriptions",
       "all": "Tout voir",
@@ -2525,12 +2526,29 @@
       "title": "Activer la carte QR et le scan",
       "body": "Scan au téléphone même hors connexion, présents et affluence par heure. Devis avant activation.",
       "cta": "Demander un devis"
+    },
+    "next": {
+      "checkIn": "Valider une présence",
+      "checkInHint": "C’est le jour J : cherchez un nom ou un téléphone, ou inscrivez quelqu’un sur place.",
+      "report": "Voir le rapport",
+      "reportHint": "Présence, inscriptions par jour et réponses ; Excel ou PDF."
+    },
+    "draft": {
+      "edit": "Modifier",
+      "intro": "Complétez les étapes obligatoires, puis envoyez la fiche : elle est vérifiée avant sa mise en ligne.",
+      "checklist": "Ce qu’il reste à faire",
+      "progress": "{done} sur {total} étapes obligatoires",
+      "ready": "Tout est prêt : vous pouvez l’envoyer.",
+      "state": {
+        "done": "Fait",
+        "optional": "Facultatif"
+      }
     }
   },
   "checkIn": {
     "notEventDayAgent": "Vous pouvez valider les présences uniquement pour le jour en cours.",
     "metaTitle": "Présences",
-    "back": "Retour au tableau de bord",
+    "back": "Retour à la vue d’ensemble",
     "title": "Présences",
     "subtitle": "Validation manuelle et inscriptions sur place",
     "days": "Journées",
@@ -2597,8 +2615,8 @@
   "options": {
     "metaTitle": "Options payantes",
     "title": "Options payantes",
-    "back": "Retour au tableau de bord",
-    "paidTitle": "Options de l’événement",
+    "back": "Retour à la vue d’ensemble",
+    "paidTitle": "Options payantes de l’événement",
     "notRequested": "Non demandée",
     "previous": "Dernière demande : {status}.",
     "unavailable": "Cet événement est annulé ou archivé : aucune option ne peut être demandée.",
@@ -2694,6 +2712,17 @@
       "paid": "Paiement reçu. L’agence active l’option.",
       "activeQr": "Active : les cartes de vos inscrits portent un code QR et le scan est disponible.",
       "activeCard": "Active : l’agence prépare votre carte avec vous. Elle remplacera la carte standard dès qu’un modèle validé sera attribué."
+    },
+    "steps": {
+      "title": "Comment ça marche",
+      "request": "Vous demandez l’option",
+      "requestHint": "Gratuit et sans engagement.",
+      "quote": "L’agence vous envoie un devis",
+      "quoteHint": "Par email, avec le montant et les modalités.",
+      "pay": "Vous réglez l’agence",
+      "payHint": "Virement ou espèces, selon le devis. Aucun paiement en ligne.",
+      "active": "L’option est activée",
+      "activeHint": "Dès que l’agence confirme le paiement."
     }
   },
   "adminOptions": {
@@ -2908,7 +2937,7 @@
   "report": {
     "metaTitle": "Rapport de participation",
     "title": "Rapport de participation",
-    "back": "Retour au tableau de bord",
+    "back": "Retour à la vue d’ensemble",
     "exportExcel": "Exporter (Excel)",
     "savePdf": "Enregistrer en PDF",
     "printFailed": "Le rapport n’a pas pu être préparé pour l’impression. Réessayez.",
@@ -2957,7 +2986,7 @@
       "present": "Présents",
       "presentHint": "Personnes venues au moins une journée",
       "rate": "Taux de présence",
-      "rateHint": "Présents sur inscrits confirmés",
+      "rateHint": "Présents sur inscrits",
       "noRate": "—",
       "duplicates": "Scans en double",
       "duplicatesHint": "Signalés, jamais comptés comme présence",

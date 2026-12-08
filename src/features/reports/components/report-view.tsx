@@ -6,6 +6,8 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
+
+import { getRateFormatter } from "../format-rate";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -129,8 +131,8 @@ export async function ReportView({ view, locale }: Props) {
       .join(" · ");
   const first = report.byDay[0];
   const last = report.byDay.at(-1);
-  const percent = (value: number | null) =>
-    value === null ? t("attendance.noRate") : format.number(value, "percent");
+  const formatRate = await getRateFormatter(format);
+  const percent = (value: number | null) => formatRate(value, t("attendance.noRate"));
 
   return (
     <div className="flex flex-col gap-6">
@@ -153,7 +155,7 @@ export async function ReportView({ view, locale }: Props) {
       <div className="flex flex-col gap-4" data-rp-screen-only>
         <Link
           href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
-          className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+          className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
           aria-label={t("back")}
         >
           <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Columns3Icon } from "lucide-react";
+import { CheckIcon, Columns3Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -38,6 +38,8 @@ export type ListRow = {
   /** Avatar initials (desktop table); empty for an erased account. */
   initials: string;
   status: "confirmed" | "cancelled";
+  /** Checked in on at least one day. */
+  present: boolean;
   /** One text per column, in column order (the export's cell texts). */
   cells: string[];
   /** Consent time, formatted in the event's time zone; null for a walk-in. */
@@ -45,7 +47,12 @@ export type ListRow = {
   policyVersion: string | null;
 };
 
-type Props = { columns: ListColumn[]; rows: ListRow[] };
+type Props = {
+  columns: ListColumn[];
+  rows: ListRow[];
+  /** The column keys shown before the organizer picks others. */
+  initiallyShown: readonly string[];
+};
 
 /** Desktop column headers: 12/700 sentence case (mockup), not the small caps of phones. */
 const DESKTOP_HEAD = "lg:h-auto lg:px-3 lg:py-2.5 lg:text-xs lg:tracking-normal lg:normal-case";
@@ -66,14 +73,18 @@ function useFreshRows(rows: ListRow[]) {
 }
 
 /**
- * The registrants: cards on phones, a table from `md` up with a column chooser. A row
+ * The registrants: cards on phones (with a "present" mark), a table from `md` up with a
+ * column chooser that starts on the essential columns. A row
  * opens its detail sheet (the snapshot, the answers, the consent). Rows that arrive
  * with a refresh are highlighted and announced.
  */
-export function RegistrantList({ columns, rows }: Props) {
+export function RegistrantList({ columns, rows, initiallyShown }: Props) {
   const t = useTranslations("registrants");
   const fresh = useFreshRows(rows);
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(columns.map((column) => column.key).filter((key) => !initiallyShown.includes(key))),
+  );
   const [openId, setOpenId] = useState<string | null>(null);
   const open = rows.find((row) => row.id === openId) ?? null;
   const visible = columns.map((column, index) => ({ ...column, index }));
@@ -121,7 +132,15 @@ export function RegistrantList({ columns, rows }: Props) {
                 {row.cells[dateIndex]} · {row.cells[sourceIndex]}
               </p>
             </div>
-            <StatusBadge status={row.status} label={row.cells[statusIndex] ?? ""} />
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <StatusBadge status={row.status} label={row.cells[statusIndex] ?? ""} />
+              {row.present ? (
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-success">
+                  <CheckIcon aria-hidden className="size-3.5" />
+                  {t("present")}
+                </span>
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>

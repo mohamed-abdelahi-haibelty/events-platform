@@ -18,42 +18,41 @@ type Props = {
   query: Record<string, string>;
   /** How many registrants the filters match. */
   matching: number;
+  /** Server-built classes for the trigger (the overview shows it as a header button). */
+  triggerClassName?: string;
 };
 
 /**
- * Excel and CSV exports. The dialog states the organizer's responsibility before the
- * download; the file is generated on demand by the export route and never stored.
+ * One "Export" button. Its dialog states the organizer's responsibility, then offers
+ * the Excel and CSV files; they are generated on demand by the export route and never
+ * stored.
  */
-export function ExportDialog({ eventId, query, matching }: Props) {
+export function ExportDialog({ eventId, query, matching, triggerClassName }: Props) {
   const t = useTranslations("registrants.export");
   const locale = useLocale();
-  const [format, setFormat] = useState<Format | null>(null);
+  const [open, setOpen] = useState(false);
   const tooLarge = matching > REGISTRANTS.exportMaxRows;
+  const filtered = Object.keys(query).length > 0;
   const href = (chosen: Format) =>
     `/api/organizer/events/${eventId}/registrants/export?${new URLSearchParams({
       ...query,
       format: chosen,
       locale,
     })}`;
+  const close = () => window.setTimeout(() => setOpen(false), 0);
 
   return (
     <>
-      <div className="flex gap-2">
-        <Button type="button" variant="ghost" className="bg-card" onClick={() => setFormat("csv")}>
-          <DownloadIcon aria-hidden />
-          {t("csv")}
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          className="bg-primary text-primary-foreground"
-          onClick={() => setFormat("xlsx")}
-        >
-          <DownloadIcon aria-hidden />
-          {t("excel")}
-        </Button>
-      </div>
-      <Dialog open={format !== null} onOpenChange={(next) => !next && setFormat(null)}>
+      <Button
+        type="button"
+        variant="ghost"
+        className={cn("bg-card", triggerClassName)}
+        onClick={() => setOpen(true)}
+      >
+        <DownloadIcon aria-hidden />
+        {t("button")}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={t("close")}>
           <DialogTitle className="pe-12 font-display text-h3 font-extrabold">
             {t("title")}
@@ -65,18 +64,35 @@ export function ExportDialog({ eventId, query, matching }: Props) {
           <p className="text-small">
             {tooLarge
               ? t("tooLarge", { max: String(REGISTRANTS.exportMaxRows) })
-              : t("rows", { count: matching })}
+              : filtered
+                ? t("rows", { count: matching })
+                : t("rowsAll", { count: matching })}
           </p>
-          {format && !tooLarge && matching > 0 ? (
-            <a
-              href={href(format)}
-              download
-              onClick={() => window.setTimeout(() => setFormat(null), 0)}
-              className={cn(buttonVariants({ width: "full" }))}
-            >
-              <DownloadIcon aria-hidden />
-              {format === "xlsx" ? t("excel") : t("csv")}
-            </a>
+          {!tooLarge && matching > 0 ? (
+            <div className="flex flex-col gap-2">
+              <a
+                href={href("xlsx")}
+                download
+                onClick={close}
+                className={buttonVariants({ width: "full" })}
+              >
+                <DownloadIcon aria-hidden />
+                {t("excel")}
+              </a>
+              <a
+                href={href("csv")}
+                download
+                onClick={close}
+                className={buttonVariants({
+                  variant: "ghost",
+                  width: "full",
+                  className: "bg-muted",
+                })}
+              >
+                <DownloadIcon aria-hidden />
+                {t("csv")}
+              </a>
+            </div>
           ) : null}
         </DialogContent>
       </Dialog>

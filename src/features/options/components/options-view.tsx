@@ -90,6 +90,34 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
         </p>
       </div>
 
+      {/* The offline flow, before anything is requested: nothing is paid online. */}
+      <section aria-labelledby="how-it-works" className="flex flex-col gap-2.5">
+        <h2 id="how-it-works" className="font-display text-h3">
+          {t("steps.title")}
+        </h2>
+        <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { title: t("steps.request"), hint: t("steps.requestHint") },
+            { title: t("steps.quote"), hint: t("steps.quoteHint") },
+            { title: t("steps.pay"), hint: t("steps.payHint") },
+            { title: t("steps.active"), hint: t("steps.activeHint") },
+          ].map((step, index) => (
+            <li key={step.title} className="flex items-start gap-3 rounded-lg bg-card p-3.5">
+              <span
+                aria-hidden
+                className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-lime text-small font-extrabold"
+              >
+                {index + 1}
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-small font-bold">{step.title}</span>
+                <span className="text-xs text-muted-foreground">{step.hint}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* Desktop (mockup): the plan tile, the two option tiles, then the comparison. */}
       <section aria-labelledby="plan" className="flex flex-col gap-2.5 lg:contents">
         <div className="flex flex-col gap-0.5 lg:sr-only">

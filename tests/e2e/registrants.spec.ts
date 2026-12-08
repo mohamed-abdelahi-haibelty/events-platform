@@ -34,14 +34,17 @@ test("the organizer follows, filters and exports the registrants; the export is 
 
   await page.goto(`/fr/organizer/events/${event.id}/overview`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Salon des écoles");
-  await page.getByRole("link", { name: /Inscrits et export/ }).click();
+  await page
+    .getByRole("navigation", { name: "Pages de l’événement" })
+    .getByRole("link", { name: /^Inscrits/ })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "Inscrits" })).toBeVisible();
-  await expect(page.getByText("3 inscrits", { exact: true })).toBeVisible();
+  await expect(page.getByText("1–3 sur 3", { exact: true })).toBeVisible();
 
   // A new registration appears on refresh without a page reload, highlighted.
   await insertRegistration(event.id, { first: "Nora", last: "Dosari" });
   await page.getByRole("button", { name: "Actualiser" }).click();
-  await expect(page.getByText("4 inscrits", { exact: true })).toBeVisible();
+  await expect(page.getByText("1–4 sur 4", { exact: true })).toBeVisible();
   await expect(page.locator("li[data-fresh]")).toContainText("Nora Dosari");
 
   // Detail sheet: the snapshot and the consent.
@@ -54,15 +57,15 @@ test("the organizer follows, filters and exports the registrants; the export is 
   // Filters.
   await page.getByRole("link", { name: "Annulés" }).click();
   await expect(page).toHaveURL(/status=cancelled/);
-  await expect(page.getByText("1 inscrit", { exact: true })).toBeVisible();
+  await expect(page.getByText("1–1 sur 1", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Sara Harbi/ })).toBeVisible();
   await page.getByRole("link", { name: "Tous" }).click();
-  await expect(page.getByText("4 inscrits", { exact: true })).toBeVisible();
+  await expect(page.getByText("1–4 sur 4", { exact: true })).toBeVisible();
   const search = page.getByRole("searchbox", { name: "Rechercher par nom ou téléphone" });
   await search.fill("omar");
   await search.press("Enter");
   await expect(page).toHaveURL(/q=omar/);
-  await expect(page.getByText("1 inscrit", { exact: true })).toBeVisible();
+  await expect(page.getByText("1–1 sur 1", { exact: true })).toBeVisible();
 
   if (testInfo.project.name === "mobile-chromium") {
     await mkdir(SCREENS, { recursive: true });
@@ -73,7 +76,7 @@ test("the organizer follows, filters and exports the registrants; the export is 
   }
 
   // Export the filtered list: the notice, the file, and one audit row.
-  await page.getByRole("button", { name: "Exporter (Excel)" }).click();
+  await page.getByRole("button", { name: "Exporter", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Exporter la liste" });
   await expect(dialog).toContainText("Vous êtes responsable des données exportées.");
   await expect(dialog).toContainText("1 inscrit sera exporté");
@@ -135,7 +138,9 @@ test("the organizer follows, filters and exports the registrants; the export is 
   if (testInfo.project.name === "mobile-chromium") {
     await page.screenshot({ path: `${SCREENS}/ar-list-360.png`, fullPage: true });
     await page.goto(`/ar/organizer/events/${event.id}/overview`);
-    await expect(page.getByRole("heading", { level: 2, name: "اختصارات" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: ar.eventOverview.shortcuts.title }),
+    ).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       360,
     );
@@ -145,7 +150,11 @@ test("the organizer follows, filters and exports the registrants; the export is 
     await expect(page.getByRole("table")).toBeVisible();
     await page.screenshot({ path: `${SCREENS}/fr-list-1280.png`, fullPage: true });
     await page.goto(`/fr/organizer/events/${event.id}/overview`);
-    await expect(page.getByRole("heading", { level: 2, name: "Raccourcis" })).toBeVisible();
+    // From lg the sidebar leads to the event's pages: their phone list is hidden.
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Salon des écoles");
+    await expect(
+      page.getByRole("navigation", { name: fr.eventOverview.shortcuts.title }),
+    ).toBeHidden();
     await page.screenshot({ path: `${SCREENS}/fr-overview-1280.png`, fullPage: true });
   }
 });

@@ -118,9 +118,12 @@ sidebar of white tiles:
   événements (with the number of events), Profil public (the organizer's settings and a
   link to their public page) and Aide de l'agence. Whenever the address names one of the
   organizer's events, a card follows with the **current event** tile (cover, title,
-  "20 nov. · publié") and that event's pages, labelled "Gérer {title}": Vue d'ensemble,
-  Inscrits, Présences, Agents de scan (only with the QR option), Options payantes and
-  Carte personnalisée (only with the custom card option). The last tile is the person
+  "20 nov. · publié") and that event's pages, labelled "Gérer {title}". Before
+  publication (draft, in review, to correct) there are two: Vue d'ensemble and Modifier
+  l'événement. Once published or cancelled: Vue d'ensemble, Inscrits, Présences, Agents
+  de scan (only with the QR option), Rapport, Demandes de sponsoring (only when the event
+  seeks sponsors or has inquiries), Options payantes and Carte personnalisée (only with
+  the custom card option). The last tile is the person
   with the same account menu as the top bar, opening upwards. The current event is read
   on the client from the address (`useParams`) among the organizer's latest 50 events
   (`listOwnEventSummaries`, `EVENT_AUTHORING.sidebarEvents`), so the layout needs no
@@ -149,26 +152,43 @@ classes only (phones and tablets keep their markup). Titles are 30 px (`text-dis
 set once on the workspace's main column) and the back buttons are hidden from `lg`,
 since the sidebar's event tile and entries lead back:
 
-- **Event dashboard** (`EventOverview` + `OverviewDesktop`): four key figures with their
-  desktop lines (registrations this week, the cancelled share, "Capacité désactivée");
-  registrations per day (the last ten days, server-rendered columns, no client code) and,
-  when the event asks the birth date, the age bands, both read from the report's cached
-  aggregates; four action tiles (export, check-in, scan agents, support; the scan agents
-  tile leads to the options while the QR option is off); the three latest
-  confirmed registrations (name and, only if shared, phone) beside the QR option offer
-  while the option is off. The shortcuts that neither the tiles nor the sidebar reach
-  stay below. `Stat` has a `workspace` density (13 px label, 32 px figure) and a white
-  `default` tone for these figures.
-- **Mes événements**: the count beside the organizer's name, the create button in the
-  header, and the list as a five-column table (event, date, status, follow-up, "Ouvrir")
-  in one white tile; the row is still one link.
-- **Inscrits**: sentence-case column headers and an initials avatar beside each name.
+- **Vue d'ensemble** (`/organizer/events/[id]/overview`): what opening an event shows,
+  from "Mes événements" and the sidebar's event tile; the editor stays one "Modifier"
+  away. Before publication (`DraftOverview`) it lists the editor's steps with what each
+  one still misses (the editor's submission rules), how many of the three required steps
+  are done, and the actions to send the event for review or take it back. Once
+  published (`EventOverview` + `OverviewDesktop`) the header holds at most three buttons
+  on one row (public page, **Exporter**, Modifier) under a title kept to two lines; then
+  one next step chosen by `overviewNextStep`: the share panel (link, WhatsApp, poster QR)
+  before the event's local day, **Valider une présence** from the start of that day until
+  the event ends, **Voir le rapport** afterwards. Four key figures follow (seats left
+  disappear once the event is over); from `lg`, registrations per day, the age bands when
+  the event asks the birth date, the latest registrations and the QR option offer. On
+  phones, which have no sidebar, the event's pages follow as a list.
+- **Mes événements**: three tabs, À venir (soonest first, cancelled ones included until
+  they end), Brouillons (draft, in review, to correct) and Passés (latest first,
+  archived ones included); a tab without events is hidden and the list opens on the
+  first one that has events (`ownEventView`, `defaultOwnEventView`). A title search
+  covers every translation; the statuses of the current tab sit behind **Filtres** when
+  there is more than one. From `lg` the list is a five-column table in one white tile;
+  each row opens the event's overview.
+- **Inscrits**: "1–50 sur 132" above the list (`pageRange`; the next page's link carries
+  its number), a legend for Inscrit and Présent, one **Exporter** button whose dialog
+  offers Excel and CSV after the responsibility notice, and the name, phone, registration
+  date, status and attendance columns at first (`initiallyShownColumns`; the column
+  chooser adds the others, the exports always hold them all). Phones show one summary
+  line instead of the three tiles and mark who is present. Sentence-case column headers
+  and an initials avatar beside each name.
 - **Présences**: present (ink), attendance rate (lime, desktop only) and walk-ins; the
-  search in a white tile beside the walk-in form (3 : 2 columns).
+  search in a white tile beside the walk-in form (3 : 2 columns). On phones the search
+  comes before the counts. Rates use whole percents but never show a few people as 0 %
+  or nearly everyone as 100 % ("moins de 1 %", `displayedRate`), here and in the report.
 - **Agents de scan**: the agent list beside the invitation tile; the scanner link in the
   header.
-- **Options**: the current plan on one line, the two options as sky and peach tiles side
-  by side, the comparison table below them.
+- **Options payantes** (one name everywhere): "Comment ça marche" first, the four steps of
+  the offline flow (request, quote from the agency, payment to the agency, activation),
+  then the current plan on one line, the two options as sky and peach tiles side by
+  side and the comparison table below them.
 - **Aide de l'agence** (request form): the form beside the agency tile and the latest three
   requests (`SUPPORT.recentOnForm`) with a link to all of them.
 - **Event form** (`EventEditor`, from 1280 px): the step (step list and form) beside a

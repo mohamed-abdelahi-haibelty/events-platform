@@ -43,7 +43,7 @@ export default async function SponsorInboxPage({
     <div className="flex flex-col gap-4">
       <Link
         href={{ pathname: "/organizer/events/[id]/overview", params: { id } }}
-        className={cn(buttonVariants({ variant: "icon" }), "bg-card")}
+        className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
         aria-label={t("back")}
       >
         <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />

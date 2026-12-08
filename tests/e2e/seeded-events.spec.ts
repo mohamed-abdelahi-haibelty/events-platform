@@ -147,6 +147,7 @@ test("journey: an administrator adds an event that links to its website; its org
   await organizer.goto("/fr/organizer/events");
   await organizer.getByRole("link", { name: new RegExp(title) }).click();
   await expect(organizer.getByRole("heading", { level: 1 })).toHaveText(title);
+  await organizer.getByRole("link", { name: fr.eventOverview.edit, exact: true }).click();
   await expect(organizer.getByText(e.banner.published)).toBeVisible();
   await check(organizer, "fr-organizer-claimed");
 
