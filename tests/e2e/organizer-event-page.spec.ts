@@ -69,6 +69,8 @@ test("on its day a published event leads with check-in; registrants show their r
 
   await next.click();
   await expect(page).toHaveURL(/\/check-in$/);
+  // Wait for the check-in page itself, so the next navigation does not race its load.
+  await expect(page.getByRole("heading", { level: 1, name: fr.checkIn.title })).toBeVisible();
 
   await page.goto(`/fr/organizer/events/${event.id}/registrants`);
   await expect(page.getByText("1–2 sur 2")).toBeVisible();
