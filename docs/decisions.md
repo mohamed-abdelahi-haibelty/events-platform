@@ -1586,3 +1586,15 @@ two hours later (`EVENT_AUTHORING.proposedLengthMinutes`, capped at 23:55 so the
 falls before the start) with a line saying so; the proposal follows the start until the
 organizer picks an end. Both apply to the create screen only: the schedule step edits
 saved dates, where a past date can be legitimate for an event that already took place.
+
+## 2026-12-09: The test camera hands its painted frame to pixel reads
+
+The WebKit scanner tests kept failing on CI with the camera feed playing (live track,
+time advancing) but still showing a blank frame: WebKit's canvas capture stopped
+delivering new frames on a busy runner, so waiting longer would not help. The fake
+camera in `tests/e2e/scanner.spec.ts` still plays a canvas stream in the `<video>`, but
+any `drawImage` of that video (the scanner's own pixel decoder and the test's check)
+now receives the painted canvas, which is what the camera holds. The app's decoding
+code runs unchanged; only the browser's capture pipeline is bypassed. The WebKit
+quarantine of the agent scanner journey (entry of 2026-12-08) is lifted, so the
+Arabic run is covered again.
