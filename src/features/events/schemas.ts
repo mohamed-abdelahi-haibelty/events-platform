@@ -86,9 +86,9 @@ export const httpsUrl = z
   .transform((value) => value || null);
 
 const range = {
-  startDate: z.iso.date(),
+  startDate: z.iso.date({ error: "chooseDate" }),
   startTime: timeSchema,
-  endDate: z.iso.date(),
+  endDate: z.iso.date({ error: "chooseDate" }),
   endTime: timeSchema,
   timezone: z.string().refine(isTimeZone, { error: "invalid" }),
 };

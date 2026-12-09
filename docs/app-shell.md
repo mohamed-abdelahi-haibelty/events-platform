@@ -195,7 +195,7 @@ since the sidebar's event tile and entries lead back:
   column with the status banner and, once published, the share panel (stacked there);
   the event dashboard link sits at the end of the title row. The review keeps one column
   for the full-width public page preview. A new event (`/organizer/events/new`) puts the
-  title, the "what happens next" line and the step list across the top, then the form
+  title, the "what happens next" line and (from lg) the step list across the top, then the form
   beside the free-publication note (peach, xl only; below xl it is a quiet line after the
   form). The form ends with "Créer le brouillon" and an "Annuler" link back to the
   workspace's event list (`useEditorListHref`).

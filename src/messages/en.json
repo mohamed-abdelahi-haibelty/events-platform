@@ -137,6 +137,7 @@
     "invalidUrl": "Enter a valid web address starting with https://.",
     "invalidDate": "Enter a valid date.",
     "chooseTime": "Choose a time.",
+    "chooseDate": "Choose a date.",
     "mustAccept": "You must accept to continue.",
     "mustCheck": "Tick this point once you have checked it.",
     "tooShort": "{min, plural, one {At least # character.} other {At least # characters.}}",
@@ -1432,7 +1433,7 @@
   "eventEditor": {
     "metaTitle": "Edit event",
     "newTitle": "New event",
-    "newIntro": "The name and date create a draft, saved straight away. You then complete it in {steps, number} steps (about {minutes, number} min) and send it for review.",
+    "newIntro": "The name and date create a draft. Then: {steps, number} steps (about {minutes, number} min), and sending it for review.",
     "freeNote": "Publishing is free. The HEC team checks the page before it goes live.",
     "creating": "Creating the draft…",
     "cancelNew": "Cancel",

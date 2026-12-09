@@ -45,9 +45,10 @@ export default async function CreateEventPage() {
         <p className="max-w-prose text-muted-foreground">
           {t("newIntro", { steps: FILL_STEPS.length, minutes })}
         </p>
+        {/* The step names from lg; on phones the line above gives the count. */}
         <ol
           aria-label={t("stepsLabel")}
-          className="flex flex-wrap gap-x-4 gap-y-1 text-small text-muted-foreground"
+          className="hidden flex-wrap gap-x-4 gap-y-1 text-small text-muted-foreground lg:flex"
         >
           {EDITOR_STEPS.map((step, index) => (
             <li key={step}>

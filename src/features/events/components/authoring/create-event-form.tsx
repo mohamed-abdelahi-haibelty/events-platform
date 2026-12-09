@@ -100,7 +100,6 @@ export function CreateEventForm({
         initial={{ startDate: "", startTime: "", endDate: "", endTime: "" }}
         guide={{ timezone: DEFAULT_TIME_ZONE }}
       />
-      <p className="text-small text-muted-foreground">{t("timesNote")}</p>
       {sourceLabels ? (
         <SourceFields
           form={form}
@@ -117,6 +116,10 @@ export function CreateEventForm({
         </Button>
         <Link
           href={listHref}
+          // While the draft is being created, leaving could still leave it behind.
+          aria-disabled={form.pending || undefined}
+          data-disabled={form.pending || undefined}
+          tabIndex={form.pending ? -1 : undefined}
           className={cn(buttonVariants({ variant: "ghost" }), "w-full lg:w-auto")}
         >
           {t("cancelNew")}
