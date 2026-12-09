@@ -28,10 +28,6 @@ async function fakeCamera(page: Page) {
     const context = canvas.getContext("2d");
     if (!context) return;
     let frame: HTMLImageElement | null = null;
-    // Set once the stream exists: hands each painted canvas to the video track explicitly.
-    // WebKit's automatic canvas capture can stop delivering frames on a busy machine,
-    // which left the camera feed on its first blank frame.
-    let requestFrame = () => {};
     const paint = () => {
       context.fillStyle = "white";
       context.fillRect(0, 0, 512, 512);
@@ -39,8 +35,27 @@ async function fakeCamera(page: Page) {
         context.imageSmoothingEnabled = false;
         context.drawImage(frame, 32, 32, 448, 448);
       }
-      requestFrame();
     };
+    // Frames are read from the painted canvas, not through the video pipeline. On a busy
+    // CI runner WebKit's canvas capture stops delivering new frames while the video keeps
+    // playing, so the feed stayed on a blank frame. The stream still drives the <video>
+    // (playing, size, readyState); every pixel read of that video (the scanner's decoder
+    // and the test's own check) gets the canvas, which is what the camera "sees".
+    const streams = new WeakSet<MediaStream>();
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (
+      this: CanvasRenderingContext2D,
+      image: CanvasImageSource,
+      ...rest: number[]
+    ) {
+      const source =
+        image instanceof HTMLVideoElement &&
+        image.srcObject instanceof MediaStream &&
+        streams.has(image.srcObject)
+          ? canvas
+          : image;
+      return Reflect.apply(drawImage, this, [source, ...rest]);
+    } as typeof drawImage;
     window.addEventListener("scanner-test-frame", (event) => {
       const url = (event as CustomEvent<string | null>).detail;
       if (!url) {
@@ -68,8 +83,7 @@ async function fakeCamera(page: Page) {
       value: {
         getUserMedia: async () => {
           const stream = canvas.captureStream(12);
-          const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[];
-          requestFrame = () => track?.requestFrame();
+          streams.add(stream);
           paint();
           const timer = setInterval(paint, 80);
           window.addEventListener("pagehide", () => clearInterval(timer), { once: true });
@@ -145,10 +159,6 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
   browserName,
   baseURL,
 }, info) => {
-  // Quarantined on WebKit (owner decision, 2026-12-08): the fake camera feed
-  // intermittently fails to show the held frame on CI runners. Chromium still runs
-  // the full journey. Remove this line with the proper fix.
-  test.fixme(browserName === "webkit", "WebKit fake camera feed is unreliable on CI");
   const locale = browserName === "webkit" ? "ar" : "fr";
   const messages = locale === "ar" ? ar : fr;
   const t = messages.scanner;
