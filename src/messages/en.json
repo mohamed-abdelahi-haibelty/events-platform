@@ -1431,8 +1431,9 @@
   "eventEditor": {
     "metaTitle": "Edit event",
     "newTitle": "New event",
+    "newIntro": "The name and date create a draft, saved straight away. You then complete it in {steps, number} steps (about {minutes, number} min) and send it for review.",
     "freeNote": "Publishing is free. The HEC team checks the page before it goes live.",
-    "creating": "Creating…",
+    "creating": "Creating the draft…",
     "backToList": "Back to my events",
     "stepsLabel": "Steps",
     "stepOf": "Step {index, number} of {total, number} · {label}",
@@ -1706,8 +1707,9 @@
       "hideArchived": "Hide archived questions"
     },
     "overview": "Event dashboard",
-    "start": "Start",
+    "start": "Create the draft",
     "timesNote": "Nouakchott times. You can change everything afterwards.",
+    "languageGuess": "Language of the text: {language}. You can change it in step 1.",
     "toReview": "Review the listing",
     "optional": "(optional)",
     "chooseStep": "{current}: choose a step",

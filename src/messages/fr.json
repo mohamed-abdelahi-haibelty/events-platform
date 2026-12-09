@@ -1431,8 +1431,9 @@
   "eventEditor": {
     "metaTitle": "Modifier l'événement",
     "newTitle": "Nouvel événement",
+    "newIntro": "Le nom et la date créent un brouillon, enregistré tout de suite. Vous le complétez ensuite en {steps, number} étapes (environ {minutes, number} min), puis vous l'envoyez pour vérification.",
     "freeNote": "Publier est gratuit. L'équipe HEC vérifie la fiche avant sa mise en ligne.",
-    "creating": "Création…",
+    "creating": "Création du brouillon…",
     "backToList": "Retour à mes événements",
     "stepsLabel": "Étapes",
     "stepOf": "Étape {index, number} sur {total, number} · {label}",
@@ -1706,8 +1707,9 @@
       "hideArchived": "Masquer les questions archivées"
     },
     "overview": "Tableau de bord de l’événement",
-    "start": "Commencer",
+    "start": "Créer le brouillon",
     "timesNote": "Heures de Nouakchott. Tout reste modifiable ensuite.",
+    "languageGuess": "Langue du texte : {language}. Vous pourrez la changer à l'étape 1.",
     "toReview": "Vérifier la fiche",
     "optional": "(facultatif)",
     "chooseStep": "{current} : choisir une étape",
