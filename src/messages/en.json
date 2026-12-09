@@ -1434,6 +1434,7 @@
     "newIntro": "The name and date create a draft, saved straight away. You then complete it in {steps, number} steps (about {minutes, number} min) and send it for review.",
     "freeNote": "Publishing is free. The HEC team checks the page before it goes live.",
     "creating": "Creating the draft…",
+    "cancelNew": "Cancel",
     "backToList": "Back to my events",
     "stepsLabel": "Steps",
     "stepOf": "Step {index, number} of {total, number} · {label}",

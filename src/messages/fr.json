@@ -1434,6 +1434,7 @@
     "newIntro": "Le nom et la date créent un brouillon, enregistré tout de suite. Vous le complétez ensuite en {steps, number} étapes (environ {minutes, number} min), puis vous l'envoyez pour vérification.",
     "freeNote": "Publier est gratuit. L'équipe HEC vérifie la fiche avant sa mise en ligne.",
     "creating": "Création du brouillon…",
+    "cancelNew": "Annuler",
     "backToList": "Retour à mes événements",
     "stepsLabel": "Étapes",
     "stepOf": "Étape {index, number} sur {total, number} · {label}",

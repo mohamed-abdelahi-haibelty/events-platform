@@ -1434,6 +1434,7 @@
     "newIntro": "يُنشئ الاسم والتاريخ مسودة تُحفظ فوراً. ثم تُكملها في {steps, number} خطوات (حوالي {minutes, number} دقيقة)، وبعدها ترسلها للمراجعة.",
     "freeNote": "النشر مجاني. يتحقق فريق HEC من الصفحة قبل نشرها.",
     "creating": "جارٍ إنشاء المسودة…",
+    "cancelNew": "إلغاء",
     "backToList": "العودة إلى فعالياتي",
     "stepsLabel": "الخطوات",
     "stepOf": "الخطوة {index, number} من {total, number} · {label}",

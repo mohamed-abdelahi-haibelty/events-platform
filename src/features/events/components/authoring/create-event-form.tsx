@@ -8,15 +8,17 @@ import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
 import { DEFAULT_TIME_ZONE, EVENT_AUTHORING, type Locale } from "@/lib/config";
-import { useRouter } from "@/lib/i18n/navigation";
+import { Link, useRouter } from "@/lib/i18n/navigation";
 import type { SafeAction } from "@/lib/safe-action";
+import { cn } from "@/lib/utils";
 
 import { guessContentLocale } from "../../lib/content-locale";
 import { createEventSchema, createSeededEventSchema } from "../../schemas";
 import { SourceFields, type SourceLabels } from "../seeded/source-fields";
-import { useEditorHref } from "./editor-area";
+import { useEditorHref, useEditorListHref } from "./editor-area";
 import { EventDateFields } from "./event-dates";
 import type { StepFormApi } from "./step-form";
 
@@ -42,6 +44,7 @@ export function CreateEventForm({
   const locale = useLocale() as Locale;
   const router = useRouter();
   const href = useEditorHref();
+  const listHref = useEditorListHref();
   const [title, setTitle] = useState("");
   const contentLocale = guessContentLocale(title, locale);
   // A name typed before hydration (slow connection) still sets the guess.
@@ -104,10 +107,19 @@ export function CreateEventForm({
         />
       ) : null}
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} width="full" className="lg:w-auto lg:self-end">
-        {form.pending ? t("creating") : t("start")}
-        <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
-      </Button>
+      {/* Phones: the main button first, full width; wider: "Annuler" before it, at the end. */}
+      <div className="flex flex-col gap-2 lg:flex-row-reverse lg:items-center lg:self-end">
+        <Button {...form.submitProps} width="full" className="lg:w-auto">
+          {form.pending ? t("creating") : t("start")}
+          <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
+        </Button>
+        <Link
+          href={listHref}
+          className={cn(buttonVariants({ variant: "ghost" }), "w-full lg:w-auto")}
+        >
+          {t("cancelNew")}
+        </Link>
+      </div>
     </form>
   );
 }

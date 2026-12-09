@@ -58,9 +58,6 @@ export default async function CreateEventPage() {
           ))}
         </ol>
       </div>
-      <p className="rounded-md bg-brand-peach p-4 text-small font-medium xl:col-start-2 xl:row-start-2 xl:rounded-lg xl:p-4.5">
-        {t("freeNote")}
-      </p>
       <EditorMessagesProvider>
         <CreateEventForm
           organizerId={organizer.id}
@@ -68,6 +65,10 @@ export default async function CreateEventPage() {
           action={saveEventDraftAction}
         />
       </EditorMessagesProvider>
+      {/* Below xl a quiet line after the form; at xl the peach note beside it (design). */}
+      <p className="text-small text-muted-foreground xl:col-start-2 xl:row-start-2 xl:rounded-lg xl:bg-brand-peach xl:p-4.5 xl:font-medium xl:text-foreground">
+        {t("freeNote")}
+      </p>
     </div>
   );
 }
