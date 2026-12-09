@@ -1505,6 +1505,8 @@
       "endTime": "Fin",
       "multiDay": "Sur plusieurs jours",
       "multiDayHint": "Ajoute une date de fin, et des horaires par jour si besoin.",
+      "pastStart": "Cette date est passée : l'événement ne pourra pas être envoyé avec cette date.",
+      "proposedEnd": "Fin proposée {hours, plural, one {# heure} other {# heures}} après le début. Modifiable.",
       "timesLocal": "Heures de Nouakchott.",
       "timesZone": "Heures du fuseau {zone}.",
       "place": "Lieu",

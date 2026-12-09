@@ -1575,3 +1575,14 @@ five-minute steps) to match the date picker. Question templates follow the event
 and new events share the phone number by default because organizers reach participants
 by phone. Each step can hold several sections that save on their own, so the stored
 steps and their rules did not change; old step addresses still open the right step.
+
+## 2026-12-09: A new event warns on a past date and proposes an end time
+
+The create screen warns, under the start, when the date has passed in the event's time
+zone: such an event cannot be sent for review, and the organizer used to find out only at
+the review step. It is a warning, not a validation error, so a draft can still be created
+and corrected later. Once a one-day event has a start time, the end time is proposed
+two hours later (`EVENT_AUTHORING.proposedLengthMinutes`, capped at 23:55 so the end never
+falls before the start) with a line saying so; the proposal follows the start until the
+organizer picks an end. Both apply to the create screen only: the schedule step edits
+saved dates, where a past date can be legitimate for an event that already took place.

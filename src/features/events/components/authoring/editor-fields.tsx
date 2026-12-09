@@ -34,12 +34,15 @@ export function TimeField({
   defaultValue,
   optional = false,
   showLabel = false,
+  onValueChange,
 }: {
   form: StepFormApi;
   name: string;
   label: string;
   defaultValue: string;
   optional?: boolean;
+  /** Runs with the new `HH:MM` (or "") after the organizer picks an hour or minutes. */
+  onValueChange?: ((value: string) => void) | undefined;
   /** Shows the label above (alone); beside a date the legend names both. */
   showLabel?: boolean;
 }) {
@@ -77,6 +80,7 @@ export function TimeField({
             const chosen = next === NONE || next === null ? "" : String(next);
             setHour(chosen);
             if (!chosen) setMinute("");
+            onValueChange?.(chosen ? `${chosen}:${minute || "00"}` : "");
             form.changed();
           }}
         >
@@ -105,7 +109,9 @@ export function TimeField({
           value={hour ? minute || "00" : null}
           disabled={!hour}
           onValueChange={(next) => {
-            setMinute(next === null ? "" : String(next));
+            const chosen = next === null ? "" : String(next);
+            setMinute(chosen);
+            onValueChange?.(`${hour}:${chosen || "00"}`);
             form.changed();
           }}
         >
@@ -139,6 +145,7 @@ export function DateTimeField({
   date,
   time,
   optionalTime = false,
+  onTimeChange,
 }: {
   form: StepFormApi;
   dateName: string;
@@ -149,6 +156,7 @@ export function DateTimeField({
   time: string;
   /** The date and time may both stay empty (registration opening and closing). */
   optionalTime?: boolean;
+  onTimeChange?: (value: string) => void;
 }) {
   const t = useTranslations("eventEditor");
   const locale = useLocale() as Locale;
@@ -180,6 +188,7 @@ export function DateTimeField({
           label={t("timeOf", { label })}
           defaultValue={time}
           optional={optionalTime}
+          onValueChange={onTimeChange}
         />
       </div>
       {hint ? <p className="mt-1 text-small text-muted-foreground">{hint}</p> : null}

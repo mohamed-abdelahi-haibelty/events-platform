@@ -225,9 +225,19 @@ test("Arabic editor steps render right to left at 360 px", async ({ page }) => {
     page.getByText(a.languageGuess.replace("{language}", ar.languageSwitcher.ar.name)),
   ).toBeVisible();
   const group = (legend: string) => page.getByRole("group", { name: legend, exact: true });
+  // A past date is flagged before anything is saved; a later one clears the warning.
+  await chooseDate(page, group(a.schedule.when).getByRole("button"), isoDay(-3));
+  await expect(page.getByText(a.schedule.pastStart)).toBeVisible();
   await chooseDate(page, group(a.schedule.when).getByRole("button"), isoDay(40));
+  await expect(page.getByText(a.schedule.pastStart)).toHaveCount(0);
+  // The start proposes an end two hours later, until the organizer picks one.
   await chooseTime(page, group(a.schedule.when), "10:00");
+  const endHour = group(a.schedule.endTime).locator('[data-time-part="hour"]');
+  await expect(endHour).toContainText("12");
+  const proposed = page.getByText(/نهاية مقترحة/);
+  await expect(proposed).toBeVisible();
   await chooseTime(page, group(a.schedule.endTime), "18:00");
+  await expect(proposed).toHaveCount(0);
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
   await shot(page, "ar-new");

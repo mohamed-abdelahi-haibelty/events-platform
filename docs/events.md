@@ -275,7 +275,10 @@ submits it for moderation.
   texte : Français", changed in step 1). Above the form, the organizer page says that
   the button ("Créer le brouillon") saves a draft, then lists the four steps and the
   review by the editor's own step names, with the time they take (the sum of
-  `EVENT_AUTHORING.stepMinutes`). The save creates the draft (one translation, one `event_days`
+  `EVENT_AUTHORING.stepMinutes`). A start date already past in Nouakchott shows a
+  warning (`isPastDay`; such an event cannot be sent), and a one-day start proposes an end
+  two hours later (`endTimeAfter`, capped at 23:55) until the organizer picks one; both
+  come from the `guide` option of `EventDateFields`, set on the create screen only. The save creates the draft (one translation, one `event_days`
   row per local date) and shares the phone number by default
   (`PROFILE_FIELDS_BY_DEFAULT`). Drafts per organizer are rate limited
   (`EVENT_AUTHORING.draftsPerHour`).

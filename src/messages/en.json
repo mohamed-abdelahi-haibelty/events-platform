@@ -1505,6 +1505,8 @@
       "endTime": "End",
       "multiDay": "Over several days",
       "multiDayHint": "Adds an end date, and hours for each day if needed.",
+      "pastStart": "This date has passed: the event can't be sent for review with it.",
+      "proposedEnd": "End proposed {hours, plural, one {# hour} other {# hours}} after the start. You can change it.",
       "timesLocal": "Nouakchott times.",
       "timesZone": "Times in the {zone} time zone.",
       "place": "Place",

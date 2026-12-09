@@ -40,3 +40,22 @@ export function localParts(instant: Date, timezone: string) {
   const zoned = new TZDate(instant, timezone);
   return { date: format(zoned, "yyyy-MM-dd"), time: format(zoned, "HH:mm") };
 }
+
+/** Whether `date` (`YYYY-MM-DD`) is a day before today in `timezone`. */
+export function isPastDay(date: string, timezone: string, now = new Date()): boolean {
+  return date !== "" && date < localParts(now, timezone).date;
+}
+
+/**
+ * A suggested end (`HH:MM`): `minutes` after `start`, kept on the same day (23:55 at the
+ * latest, the last five-minute step). Empty without a start, or when the start leaves no
+ * later time that day.
+ */
+export function endTimeAfter(start: string, minutes: number): string {
+  const match = /^(\d{2}):(\d{2})$/.exec(start);
+  if (!match) return "";
+  const from = Number(match[1]) * 60 + Number(match[2]);
+  const end = Math.min(from + minutes, 23 * 60 + 55);
+  if (end <= from) return "";
+  return `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
+}
