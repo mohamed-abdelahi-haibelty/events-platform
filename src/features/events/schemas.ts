@@ -65,7 +65,7 @@ const optionalDate = z
   .union([z.literal(""), z.iso.date()])
   .optional()
   .transform((value) => value || null);
-const timeSchema = z.string().regex(TIME, { error: "invalid" });
+const timeSchema = z.string().regex(TIME, { error: "chooseTime" });
 const optionalTime = z
   .union([z.literal(""), timeSchema])
   .optional()

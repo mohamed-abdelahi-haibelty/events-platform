@@ -122,6 +122,25 @@ export function useActionForm<Output>({
   }
 
   /**
+   * After a change: drops the errors of fields that are now valid, never adds one (new
+   * errors wait for the next submit, so typing is not interrupted).
+   */
+  function clearFixedErrors() {
+    const form = formRef.current;
+    if (!form) return;
+    setFieldErrors((current) => {
+      const shown = Object.keys(current);
+      if (!shown.length) return current;
+      const parsed = schema.safeParse((readValues ?? readForm)(form));
+      const now = parsed.success ? {} : translateErrors(parsed.error);
+      const kept = shown.filter((field) => field in now);
+      if (kept.length === shown.length && kept.every((field) => now[field] === current[field]))
+        return current;
+      return Object.fromEntries(kept.map((field) => [field, now[field] ?? ""]));
+    });
+  }
+
+  /**
    * Validates and sends the form; resolves with whether the action succeeded. `quiet`
    * (autosave) shows errors without moving focus, so typing is never interrupted.
    */
@@ -178,6 +197,7 @@ export function useActionForm<Output>({
     formError,
     fieldError: (name: string): string | undefined => fieldErrors[name],
     validateFields,
+    clearFixedErrors,
     submit,
     formProps: { ref: formRef, onSubmit, noValidate: true },
     /** Spread on the control of field `name`. */

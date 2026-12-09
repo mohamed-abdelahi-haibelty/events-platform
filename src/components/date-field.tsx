@@ -7,7 +7,7 @@ import { RTL_LOCALES, type Locale } from "@/lib/config";
 
 /** Same look for the native input, the trigger and the picker, so swaps do not shift. */
 export const DATE_FIELD_CLASS =
-  "flex h-11 w-full items-center gap-2 rounded-sm bg-input px-3 text-start text-small font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "flex h-11 w-full items-center gap-2 rounded-sm bg-input px-3 text-start text-small font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-invalid:ring-2 aria-invalid:ring-destructive";
 
 // The picker (popover, calendar grid, class helpers) is fetched on the first tap only,
 // so it never weighs on a public page's load.

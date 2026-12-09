@@ -30,7 +30,7 @@ function TestForm({ action }: { action: SafeAction<string> }) {
     </div>
   );
   return (
-    <form {...form.formProps}>
+    <form {...form.formProps} onChange={() => form.clearFixedErrors()}>
       {field("name", "Nom")}
       {field("email", "E-mail")}
       {field("consent", "J'accepte", "checkbox")}
@@ -90,6 +90,25 @@ describe("useActionForm", () => {
     );
     // Client-side validation stops the request.
     expect(action).not.toHaveBeenCalled();
+  });
+
+  it("drops an error once its field is fixed, without adding new ones while typing", () => {
+    renderForm(vi.fn<SafeAction<string>>());
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "sara@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: SUBMIT }));
+    expect(screen.getByLabelText("Nom")).toHaveAttribute("aria-invalid", "true");
+
+    fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Sara" } });
+
+    expect(screen.getByLabelText("Nom")).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByText("Ce champ est obligatoire.")).toBeNull();
+    // Still wrong: still said.
+    expect(screen.getByLabelText("J'accepte")).toHaveAccessibleDescription(
+      "Vous devez accepter pour continuer.",
+    );
+    // A field that had no error gets none until the next submit.
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "nope" } });
+    expect(screen.getByLabelText("E-mail")).not.toHaveAttribute("aria-invalid");
   });
 
   it("sends the values with the page's locale and disables submit while pending", async () => {

@@ -124,15 +124,18 @@ export function EventDateFields({
               ? t("proposedEnd", { hours: EVENT_AUTHORING.proposedLengthMinutes / 60 })
               : null}
           </p>
-          {["endDate", "endTime"].map((name) => (
-            <p
-              key={name}
-              {...form.errorProps(name)}
-              className="mt-1 text-small text-destructive empty:hidden"
-            >
-              {form.fieldError(name)}
-            </p>
-          ))}
+          {/* One day: the end date is the start date, whose own error already says it. */}
+          {(multiDay || !form.fieldError("startDate") ? ["endDate", "endTime"] : ["endTime"]).map(
+            (name) => (
+              <p
+                key={name}
+                {...form.errorProps(name)}
+                className="mt-1 text-small text-destructive empty:hidden"
+              >
+                {form.fieldError(name)}
+              </p>
+            ),
+          )}
         </fieldset>
       </div>
       <SwitchField
