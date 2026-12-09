@@ -93,6 +93,7 @@ export function CreateEventForm({
       <EventDateFields
         form={fields}
         initial={{ startDate: "", startTime: "", endDate: "", endTime: "" }}
+        guide={{ timezone: DEFAULT_TIME_ZONE }}
       />
       <p className="text-small text-muted-foreground">{t("timesNote")}</p>
       {sourceLabels ? (

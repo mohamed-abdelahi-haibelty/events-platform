@@ -1,11 +1,14 @@
 "use client";
 
+import { TriangleAlertIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { DateField } from "@/components/date-field";
 
-import type { Locale } from "@/lib/config";
+import { EVENT_AUTHORING, type Locale } from "@/lib/config";
+
+import { endTimeAfter, isPastDay } from "../../lib/local-time";
 
 import { DateTimeField, SwitchField, TimeField } from "./editor-fields";
 import type { StepFormApi } from "./step-form";
@@ -16,15 +19,22 @@ export type DatesValue = { startDate: string; startTime: string; endDate: string
  * When the event takes place: a one-day event is a date with a start and an end time;
  * "Sur plusieurs jours" adds the end date. The end date of a one-day event is posted as
  * its start date. `onChange` runs after any of the four values changed.
+ *
+ * A new event (`guide`) also warns when the start date has passed in its time zone
+ * (such an event cannot be sent), and proposes an end time once a one-day event has a
+ * start, until the organizer picks one.
  */
 export function EventDateFields({
   form,
   initial,
   onMultiDayChange,
+  guide,
 }: {
   form: StepFormApi;
   initial: DatesValue;
   onMultiDayChange?: (multiDay: boolean) => void;
+  /** The new-event guidance, in the event's time zone. */
+  guide?: { timezone: string };
 }) {
   const t = useTranslations("eventEditor.schedule");
   const tEditor = useTranslations("eventEditor");
@@ -33,6 +43,14 @@ export function EventDateFields({
     Boolean(initial.endDate) && initial.endDate !== initial.startDate,
   );
   const [startDate, setStartDate] = useState(initial.startDate);
+  // The proposed end, until the organizer picks one (the field remounts with it).
+  const [endTouched, setEndTouched] = useState(Boolean(initial.endTime));
+  const [proposedEnd, setProposedEnd] = useState("");
+  const past = guide ? isPastDay(startDate, guide.timezone) : false;
+  const proposeEnd = (start: string) => {
+    if (!guide || endTouched || multiDay) return;
+    setProposedEnd(endTimeAfter(start, EVENT_AUTHORING.proposedLengthMinutes));
+  };
   const endDate = form.controlProps("endDate");
   const year = new Date().getFullYear();
   return (
@@ -44,14 +62,28 @@ export function EventDateFields({
       }}
     >
       <div className="grid gap-4 lg:grid-cols-2">
-        <DateTimeField
-          form={form}
-          dateName="startDate"
-          timeName="startTime"
-          label={multiDay ? t("start") : t("when")}
-          date={initial.startDate}
-          time={initial.startTime}
-        />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <DateTimeField
+            form={form}
+            dateName="startDate"
+            timeName="startTime"
+            label={multiDay ? t("start") : t("when")}
+            date={initial.startDate}
+            time={initial.startTime}
+            onTimeChange={proposeEnd}
+          />
+          <p
+            aria-live="polite"
+            className="flex items-start gap-1.5 text-small font-medium text-warning empty:hidden"
+          >
+            {past ? (
+              <>
+                <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+                {t("pastStart")}
+              </>
+            ) : null}
+          </p>
+        </div>
         <fieldset className="min-w-0">
           <legend className="mb-1.5 text-small font-semibold">
             {multiDay ? t("end") : t("endTime")}
@@ -76,12 +108,19 @@ export function EventDateFields({
               <input type="hidden" name="endDate" value={startDate} />
             )}
             <TimeField
+              key={proposedEnd}
               form={form}
               name="endTime"
               label={tEditor("timeOf", { label: t("end") })}
-              defaultValue={initial.endTime}
+              defaultValue={proposedEnd || initial.endTime}
+              onValueChange={() => setEndTouched(true)}
             />
           </div>
+          <p aria-live="polite" className="mt-1 text-small text-muted-foreground empty:hidden">
+            {proposedEnd && !endTouched
+              ? t("proposedEnd", { hours: EVENT_AUTHORING.proposedLengthMinutes / 60 })
+              : null}
+          </p>
           {["endDate", "endTime"].map((name) => (
             <p
               key={name}
