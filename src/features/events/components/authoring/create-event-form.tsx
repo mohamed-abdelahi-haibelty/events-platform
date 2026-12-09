@@ -2,7 +2,7 @@
 
 import { ArrowRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
@@ -22,16 +22,19 @@ import type { StepFormApi } from "./step-form";
 
 /**
  * A new event starts with its name and when it takes place; everything else comes in
- * the four steps that follow. The language of the text is guessed from the name and
- * the times are Nouakchott's (both can be changed later). An administrator's event
+ * the four steps that follow. The language of the text is guessed from the name (and
+ * said under it) and the times are Nouakchott's (both can be changed later). An administrator's event
  * without organizer (`organizerId` null) also needs its source.
  */
 export function CreateEventForm({
   organizerId,
+  languages,
   sourceLabels,
   action,
 }: {
   organizerId: string | null;
+  /** Language names, to say which language the name was taken to be in. */
+  languages: Record<Locale, string>;
   sourceLabels?: SourceLabels;
   action: SafeAction<{ eventId: string; savedAt: string }>;
 }) {
@@ -40,6 +43,11 @@ export function CreateEventForm({
   const router = useRouter();
   const href = useEditorHref();
   const [title, setTitle] = useState("");
+  const contentLocale = guessContentLocale(title, locale);
+  // A name typed before hydration (slow connection) still sets the guess.
+  const readTyped = useCallback((input: HTMLInputElement | null) => {
+    if (input?.value) setTitle(input.value);
+  }, []);
   const form = useActionForm({
     schema: organizerId ? createEventSchema : createSeededEventSchema,
     action,
@@ -65,11 +73,12 @@ export function CreateEventForm({
       ) : (
         <input type="hidden" name="step" value="create_seeded" />
       )}
-      <input type="hidden" name="contentLocale" value={guessContentLocale(title, locale)} />
+      <input type="hidden" name="contentLocale" value={contentLocale} />
       <input type="hidden" name="timezone" value={DEFAULT_TIME_ZONE} />
       <FormField form={form} name="title" label={t("basics.title")} hint={t("basics.titleHint")}>
         <Input
           {...form.controlProps("title")}
+          ref={readTyped}
           dir="auto"
           placeholder={t("basics.titleExample")}
           maxLength={EVENT_AUTHORING.titleMaxLength}
@@ -77,6 +86,10 @@ export function CreateEventForm({
           required
         />
       </FormField>
+      {/* The guess is said once there is a name to guess from; step 1 can change it. */}
+      <p aria-live="polite" className="-mt-2 text-small text-muted-foreground empty:hidden">
+        {title.trim() ? t("languageGuess", { language: languages[contentLocale] }) : null}
+      </p>
       <EventDateFields
         form={fields}
         initial={{ startDate: "", startTime: "", endDate: "", endTime: "" }}

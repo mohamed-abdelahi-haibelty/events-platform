@@ -271,7 +271,11 @@ submits it for moderation.
   times, or "Sur plusieurs jours" for an end date). The content language is guessed from
   the name (`guessContentLocale`: Arabic script → Arabic, otherwise the interface
   language, French on the Arabic interface) and the time zone is `Africa/Nouakchott`;
-  both are hidden fields. The save creates the draft (one translation, one `event_days`
+  both are hidden fields, and the guessed language is said under the name ("Langue du
+  texte : Français", changed in step 1). Above the form, the organizer page says that
+  the button ("Créer le brouillon") saves a draft, then lists the four steps and the
+  review by the editor's own step names, with the time they take (the sum of
+  `EVENT_AUTHORING.stepMinutes`). The save creates the draft (one translation, one `event_days`
   row per local date) and shares the phone number by default
   (`PROFILE_FIELDS_BY_DEFAULT`). Drafts per organizer are rate limited
   (`EVENT_AUTHORING.draftsPerHour`).

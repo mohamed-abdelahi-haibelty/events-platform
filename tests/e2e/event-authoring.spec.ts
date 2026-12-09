@@ -219,6 +219,11 @@ test("Arabic editor steps render right to left at 360 px", async ({ page }) => {
   const a = ar.eventEditor;
   await page.goto("/ar/organizer/events/new");
   await page.getByLabel(a.basics.title).fill("ملتقى التوظيف");
+  // The page says what the button does next, and which language it guessed.
+  await expect(page.getByRole("list", { name: a.stepsLabel }).getByRole("listitem")).toHaveCount(5);
+  await expect(
+    page.getByText(a.languageGuess.replace("{language}", ar.languageSwitcher.ar.name)),
+  ).toBeVisible();
   const group = (legend: string) => page.getByRole("group", { name: legend, exact: true });
   await chooseDate(page, group(a.schedule.when).getByRole("button"), isoDay(40));
   await chooseTime(page, group(a.schedule.when), "10:00");

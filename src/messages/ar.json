@@ -1431,8 +1431,9 @@
   "eventEditor": {
     "metaTitle": "تعديل الفعالية",
     "newTitle": "فعالية جديدة",
+    "newIntro": "يُنشئ الاسم والتاريخ مسودة تُحفظ فوراً. ثم تُكملها في {steps, number} خطوات (حوالي {minutes, number} دقيقة)، وبعدها ترسلها للمراجعة.",
     "freeNote": "النشر مجاني. يتحقق فريق HEC من الصفحة قبل نشرها.",
-    "creating": "جارٍ الإنشاء…",
+    "creating": "جارٍ إنشاء المسودة…",
     "backToList": "العودة إلى فعالياتي",
     "stepsLabel": "الخطوات",
     "stepOf": "الخطوة {index, number} من {total, number} · {label}",
@@ -1706,8 +1707,9 @@
       "hideArchived": "إخفاء الأسئلة المؤرشفة"
     },
     "overview": "لوحة متابعة الفعالية",
-    "start": "ابدأ",
+    "start": "إنشاء المسودة",
     "timesNote": "بتوقيت نواكشوط. يمكنك تعديل كل شيء لاحقاً.",
+    "languageGuess": "لغة النص: {language}. يمكنك تغييرها في الخطوة 1.",
     "toReview": "راجع الصفحة",
     "optional": "(اختياري)",
     "chooseStep": "{current}: اختر خطوة",

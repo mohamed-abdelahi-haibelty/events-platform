@@ -195,7 +195,8 @@ since the sidebar's event tile and entries lead back:
   column with the status banner and, once published, the share panel (stacked there);
   the event dashboard link sits at the end of the title row. The review keeps one column
   for the full-width public page preview. A new event (`/organizer/events/new`) puts the
-  form beside the free-publication note.
+  title, the "what happens next" line and the step list across the top, then the form
+  beside the free-publication note.
 - **Custom card** (`/card` and `/card-template`): the event title under the page title,
   the five steps as one white row of numbered (ticked when done) circles, the visual
   beside a wider preview (5 : 7 from 1280 px), and a design to approve beside the
