@@ -137,6 +137,7 @@
     "invalidUrl": "Saisissez une adresse web valide, commençant par https://.",
     "invalidDate": "Saisissez une date valide.",
     "chooseTime": "Choisissez une heure.",
+    "chooseDate": "Choisissez une date.",
     "mustAccept": "Vous devez accepter pour continuer.",
     "mustCheck": "Cochez ce point après l'avoir vérifié.",
     "tooShort": "{min, plural, one {Au moins # caractère.} other {Au moins # caractères.}}",
@@ -1432,7 +1433,7 @@
   "eventEditor": {
     "metaTitle": "Modifier l'événement",
     "newTitle": "Nouvel événement",
-    "newIntro": "Le nom et la date créent un brouillon, enregistré tout de suite. Vous le complétez ensuite en {steps, number} étapes (environ {minutes, number} min), puis vous l'envoyez pour vérification.",
+    "newIntro": "Le nom et la date créent un brouillon. Ensuite : {steps, number} étapes (environ {minutes, number} min), puis l'envoi pour vérification.",
     "freeNote": "Publier est gratuit. L'équipe HEC vérifie la fiche avant sa mise en ligne.",
     "creating": "Création du brouillon…",
     "cancelNew": "Annuler",

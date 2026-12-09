@@ -75,6 +75,7 @@ test("on a desktop screen the event form and the card design follow the design",
     page.getByText(e.basics.title, { exact: true }),
     page.getByText(e.freeNote),
   );
+  await expect(page.getByRole("list", { name: e.stepsLabel }).getByRole("listitem")).toHaveCount(5);
   await expectNoAccessibilityViolations(page);
 
   // The custom card: the five steps on one row, the visual beside the preview.

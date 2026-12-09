@@ -220,7 +220,8 @@ test("Arabic editor steps render right to left at 360 px", async ({ page }) => {
   await page.goto("/ar/organizer/events/new");
   await page.getByLabel(a.basics.title).fill("ملتقى التوظيف");
   // The page says what the button does next, and which language it guessed.
-  await expect(page.getByRole("list", { name: a.stepsLabel }).getByRole("listitem")).toHaveCount(5);
+  // On phones the step names stay for the editor; the intro gives the count.
+  await expect(page.getByRole("list", { name: a.stepsLabel })).toBeHidden();
   await expect(
     page.getByText(a.languageGuess.replace("{language}", ar.languageSwitcher.ar.name)),
   ).toBeVisible();

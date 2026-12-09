@@ -275,7 +275,8 @@ submits it for moderation.
   both are hidden fields, and the guessed language is said under the name ("Langue du
   texte : Français", changed in step 1). Above the form, the organizer page says that
   the button ("Créer le brouillon") saves a draft, then lists the four steps and the
-  review by the editor's own step names, with the time they take (the sum of
+  review by the editor's own step names (from lg; phones get the count), with the time
+  they take (the sum of
   `EVENT_AUTHORING.stepMinutes`). A start date already past in Nouakchott shows a
   warning (`isPastDay`; such an event cannot be sent), and a one-day start proposes an end
   two hours later (`endTimeAfter`, capped at 23:55) until the organizer picks one; both

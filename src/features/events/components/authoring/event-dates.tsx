@@ -76,7 +76,7 @@ export function EventDateFields({
           />
           <p
             aria-live="polite"
-            className="flex items-start gap-1.5 text-small font-medium text-warning empty:hidden"
+            className="flex items-start gap-1.5 text-small font-medium text-pretty text-warning empty:hidden"
           >
             {past ? (
               <>
@@ -119,7 +119,10 @@ export function EventDateFields({
               onValueChange={() => setEndTouched(true)}
             />
           </div>
-          <p aria-live="polite" className="mt-1 text-small text-muted-foreground empty:hidden">
+          <p
+            aria-live="polite"
+            className="mt-1 text-small text-pretty text-muted-foreground empty:hidden"
+          >
             {proposedEnd && !endTouched
               ? t("proposedEnd", { hours: EVENT_AUTHORING.proposedLengthMinutes / 60 })
               : null}
@@ -138,6 +141,7 @@ export function EventDateFields({
           )}
         </fieldset>
       </div>
+      {guide ? <p className="text-small text-muted-foreground">{tEditor("timesNote")}</p> : null}
       <SwitchField
         name="multiDay"
         label={t("multiDay")}
