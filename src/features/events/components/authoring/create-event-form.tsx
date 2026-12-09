@@ -2,7 +2,7 @@
 
 import { ArrowRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
@@ -44,6 +44,10 @@ export function CreateEventForm({
   const href = useEditorHref();
   const [title, setTitle] = useState("");
   const contentLocale = guessContentLocale(title, locale);
+  // A name typed before hydration (slow connection) still sets the guess.
+  const readTyped = useCallback((input: HTMLInputElement | null) => {
+    if (input?.value) setTitle(input.value);
+  }, []);
   const form = useActionForm({
     schema: organizerId ? createEventSchema : createSeededEventSchema,
     action,
@@ -74,6 +78,7 @@ export function CreateEventForm({
       <FormField form={form} name="title" label={t("basics.title")} hint={t("basics.titleHint")}>
         <Input
           {...form.controlProps("title")}
+          ref={readTyped}
           dir="auto"
           placeholder={t("basics.titleExample")}
           maxLength={EVENT_AUTHORING.titleMaxLength}

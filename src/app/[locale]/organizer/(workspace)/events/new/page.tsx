@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { saveEventDraftAction } from "@/features/events/actions";
 import { CreateEventForm } from "@/features/events/components/authoring/create-event-form";
 import { EditorMessagesProvider } from "@/features/events/components/authoring/editor-messages-provider";
-import { EDITOR_STEPS, FILL_STEPS } from "@/features/events/lib/editor-steps";
+import { EDITOR_STEPS, type EditorStep, FILL_STEPS } from "@/features/events/lib/editor-steps";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 import { EVENT_AUTHORING, type Locale } from "@/lib/config";
 
@@ -29,6 +29,13 @@ export default async function CreateEventPage() {
     ar: tLanguages("ar.name"),
     en: tLanguages("en.name"),
   };
+  const stepLabels: Record<EditorStep, string> = {
+    basics: t("steps.basics"),
+    schedule: t("steps.schedule"),
+    registration: t("steps.registration"),
+    details: t("steps.details"),
+    review: t("steps.review"),
+  };
   const minutes = FILL_STEPS.reduce((sum, step) => sum + EVENT_AUTHORING.stepMinutes[step], 0);
   return (
     // Wide screens (design): the form beside a column with the free-publication note.
@@ -45,8 +52,8 @@ export default async function CreateEventPage() {
           {EDITOR_STEPS.map((step, index) => (
             <li key={step}>
               {step === "review"
-                ? t("steps.review")
-                : `${t("stepNumber", { index: index + 1 })} ${t(`steps.${step}`)}`}
+                ? stepLabels.review
+                : `${t("stepNumber", { index: index + 1 })} ${stepLabels[step]}`}
             </li>
           ))}
         </ol>
