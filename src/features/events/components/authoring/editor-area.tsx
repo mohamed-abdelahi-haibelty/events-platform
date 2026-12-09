@@ -16,3 +16,8 @@ export function useEditorHref() {
   const area = use(EditorAreaContext);
   return (id: string, step: EditorStep) => editorHref(area, id, step);
 }
+
+/** The event list of the workspace the editor was opened from (where "Annuler" leads). */
+export function useEditorListHref() {
+  return use(EditorAreaContext) === "admin" ? "/admin/events" : "/organizer/events";
+}

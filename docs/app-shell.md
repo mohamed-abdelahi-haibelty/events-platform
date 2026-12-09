@@ -196,7 +196,9 @@ since the sidebar's event tile and entries lead back:
   the event dashboard link sits at the end of the title row. The review keeps one column
   for the full-width public page preview. A new event (`/organizer/events/new`) puts the
   title, the "what happens next" line and the step list across the top, then the form
-  beside the free-publication note.
+  beside the free-publication note (peach, xl only; below xl it is a quiet line after the
+  form). The form ends with "Créer le brouillon" and an "Annuler" link back to the
+  workspace's event list (`useEditorListHref`).
 - **Custom card** (`/card` and `/card-template`): the event title under the page title,
   the five steps as one white row of numbered (ticked when done) circles, the visual
   beside a wider preview (5 : 7 from 1280 px), and a design to approve beside the

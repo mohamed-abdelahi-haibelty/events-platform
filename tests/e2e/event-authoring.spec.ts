@@ -225,6 +225,11 @@ test("Arabic editor steps render right to left at 360 px", async ({ page }) => {
     page.getByText(a.languageGuess.replace("{language}", ar.languageSwitcher.ar.name)),
   ).toBeVisible();
   const group = (legend: string) => page.getByRole("group", { name: legend, exact: true });
+  // A way back to the list without creating anything.
+  await expect(page.getByRole("link", { name: a.cancelNew })).toHaveAttribute(
+    "href",
+    "/ar/organizer/events",
+  );
   // A past date is flagged before anything is saved; a later one clears the warning.
   await chooseDate(page, group(a.schedule.when).getByRole("button"), isoDay(-3));
   await expect(page.getByText(a.schedule.pastStart)).toBeVisible();
