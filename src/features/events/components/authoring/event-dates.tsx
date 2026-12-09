@@ -16,7 +16,8 @@ import type { StepFormApi } from "./step-form";
 export type DatesValue = { startDate: string; startTime: string; endDate: string; endTime: string };
 
 /**
- * When the event takes place: a one-day event is a date with a start and an end time;
+ * When the event takes place: a one-day event is "Date et début" (a date and its start
+ * time) and "Heure de fin";
  * "Sur plusieurs jours" adds the end date. The end date of a one-day event is posted as
  * its start date. `onChange` runs after any of the four values changed.
  *
@@ -68,6 +69,7 @@ export function EventDateFields({
             dateName="startDate"
             timeName="startTime"
             label={multiDay ? t("start") : t("when")}
+            timeLabel={t("start")}
             date={initial.startDate}
             time={initial.startTime}
             onTimeChange={proposeEnd}
@@ -112,6 +114,7 @@ export function EventDateFields({
               form={form}
               name="endTime"
               label={tEditor("timeOf", { label: t("end") })}
+              partLabel={t("end")}
               defaultValue={proposedEnd || initial.endTime}
               onValueChange={() => setEndTouched(true)}
             />

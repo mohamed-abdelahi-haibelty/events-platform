@@ -35,10 +35,13 @@ export function TimeField({
   optional = false,
   showLabel = false,
   onValueChange,
+  partLabel = label,
 }: {
   form: StepFormApi;
   name: string;
   label: string;
+  /** Names the hour and minute selects ("Fin : heures"); the group label by default. */
+  partLabel?: string;
   defaultValue: string;
   optional?: boolean;
   /** Runs with the new `HH:MM` (or "") after the organizer picks an hour or minutes. */
@@ -87,7 +90,7 @@ export function TimeField({
           <SelectTrigger
             id={id}
             data-time-part="hour"
-            aria-label={t("hours", { label })}
+            aria-label={t("hours", { label: partLabel })}
             className="w-full min-w-0 gap-1 px-3"
             {...wiring}
           >
@@ -117,7 +120,7 @@ export function TimeField({
         >
           <SelectTrigger
             data-time-part="minute"
-            aria-label={t("minutes", { label })}
+            aria-label={t("minutes", { label: partLabel })}
             className="w-full min-w-0 gap-1 px-3"
           >
             <SelectValue placeholder={t("noTime")} />
@@ -146,11 +149,14 @@ export function DateTimeField({
   time,
   optionalTime = false,
   onTimeChange,
+  timeLabel = label,
 }: {
   form: StepFormApi;
   dateName: string;
   timeName: string;
   label: string;
+  /** What the time is, when the legend says more ("Date et début" → "Début"). */
+  timeLabel?: string;
   hint?: string;
   date: string;
   time: string;
@@ -185,7 +191,8 @@ export function DateTimeField({
         <TimeField
           form={form}
           name={timeName}
-          label={t("timeOf", { label })}
+          label={t("timeOf", { label: timeLabel })}
+          partLabel={timeLabel}
           defaultValue={time}
           optional={optionalTime}
           onValueChange={onTimeChange}

@@ -268,7 +268,8 @@ submits it for moderation.
 | Rules                                                                                                      | `lib/submission.ts`, `lib/published-edit.ts`, `buildEventDays` (`lib/days.ts`), `lib/local-time.ts`, `lib/editor-steps.ts`, `lib/map-location.ts`, `lib/content-locale.ts`, `lib/audience.ts`, step schemas in `schemas.ts` |
 
 - **Creating**: the first screen asks only the name and when (a date with start and end
-  times, or "Sur plusieurs jours" for an end date). The content language is guessed from
+  times, labelled "Date et début" and "Heure de fin", or "Sur plusieurs jours" for an
+  end date; the time selects are named by what they set, "Début : heures"). The content language is guessed from
   the name (`guessContentLocale`: Arabic script → Arabic, otherwise the interface
   language, French on the Arabic interface) and the time zone is `Africa/Nouakchott`;
   both are hidden fields, and the guessed language is said under the name ("Langue du
