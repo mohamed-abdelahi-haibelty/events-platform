@@ -103,6 +103,10 @@ const form = useActionForm({ schema, action: registerAction, onSuccess });
 - Field errors appear under the field, linked by `aria-describedby`, and focus moves to
   the first invalid field in page order. Form-level errors go to `FormAlert`, above the
   submit button.
+- `clearFixedErrors()`, called from the form's `onChange`, drops the errors of fields
+  that are now valid without adding any (new errors wait for the next submit). The
+  create-event form uses it; time and date pickers call it after their hidden input
+  updates.
 - The submit button is disabled while pending; inputs are uncontrolled, so entered data
   is never lost.
 - If the request itself fails: offline → "You are offline, your answers are kept";

@@ -136,6 +136,7 @@
     "invalidPhone": "Enter a valid phone number.",
     "invalidUrl": "Enter a valid web address starting with https://.",
     "invalidDate": "Enter a valid date.",
+    "chooseTime": "Choose a time.",
     "mustAccept": "You must accept to continue.",
     "mustCheck": "Tick this point once you have checked it.",
     "tooShort": "{min, plural, one {At least # character.} other {At least # characters.}}",

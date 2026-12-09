@@ -61,11 +61,13 @@ export function CreateEventForm({
     labelProps: form.labelProps,
     errorProps: form.errorProps,
     fieldError: form.fieldError,
-    changed: () => undefined,
+    // A time or switch updates its hidden input on render: check once it has.
+    changed: () => setTimeout(form.clearFixedErrors),
   };
   return (
     <form
       {...form.formProps}
+      onChange={() => setTimeout(form.clearFixedErrors)}
       className="flex flex-col gap-4 rounded-lg bg-card p-4 lg:p-6 xl:col-start-1 xl:row-start-2"
     >
       {organizerId ? (
