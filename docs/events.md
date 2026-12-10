@@ -190,16 +190,34 @@ time in Google, Apple and Outlook calendars), RFC 5545 escaping and 75-octet fol
 
 `/[locale]/organizers/[slug]` (`/fr/organisateurs/…`), in the catalogue group.
 `getPublicOrganizerBySlug` (`organizer-slug:<slug>`, `organizer:<id>`) returns approved
-organizers only. `listOrganizerEvents(id, past, locale)` (`organizer:<id>` and
-`events:list`) lists up to 12 upcoming (soonest first; cancelled ones are tagged) and 12
-past events (latest first). The page shows the profile, website and contact buttons.
+organizers only, with their organization type and city. `listOrganizerEvents(id, past,
+locale)` (`organizer:<id>` and `events:list`) returns up to `EVENTS.organizerListMax`
+(120) upcoming (soonest first) or past (latest first) events, and
+`countOrganizerEvents(id)` the true totals: upcoming, past, and held (past and not
+cancelled).
 
-From `lg` the profile is one ink tile, as in the desktop design: a 112 px avatar, the
-name in `text-title` with the "verified" line and the description, and the website
-(white) and contact (lime) buttons on the end side. Phones keep the ink name tile and a
-white tile below it. The two tiles become `display: contents` of a desktop-only grid,
-so nothing is rendered twice. Upcoming events use the compact desktop card. The
-avatar's initials come from `initialsOf`.
+- **Profile.** Name, a verified mark (lime check), then one line of facts: organization
+  type · city · "N événements organisés" (held events only, so a cancelled event never
+  inflates the record). A no-break space keeps each "·" after the fact before it.
+- **Contacts.** `publicContacts` (`features/organizers/lib/public-contacts.ts`) lists
+  every channel the organizer gave, in a fixed order: call (`tel:`), email (`mailto:`),
+  website (https only, through `OrganizerWebsiteLink` for `organizer_website_clicked`).
+  The first button is lime on every screen; the others are secondary. The settings
+  preview (`public-card-preview.tsx`) uses the same function, so it shows the same
+  buttons.
+- **Lists.** Each heading shows its total. The first `EVENTS.organizerPageSize` (12)
+  events are shown; the rest open from "Voir les N événements …" (a `<details>`, no
+  request, works without JavaScript). Upcoming events use the full listing card (date
+  line and price tag on every screen; a single event gets a flatter 21:9 cover).
+  Past events are a compact list; a cancelled one is greyed and tagged "Annulé". With no
+  upcoming event, the empty state links to the calendar.
+- **Layout.** From `lg` the profile is one ink tile (avatar | name, facts and
+  description | stacked buttons); phones keep the ink name tile and a white tile below
+  it. The two tiles become `display: contents` of a desktop-only grid, so nothing is
+  rendered twice. Below it, past events sit in a column beside the upcoming ones.
+  Sections are separated by more space than their contents.
+- **SEO.** The page carries Organization structured data (name, page URL, description,
+  website as `sameAs`).
 
 ## Organizer applications (Built)
 
