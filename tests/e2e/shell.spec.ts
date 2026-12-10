@@ -226,11 +226,12 @@ test.describe("on a desktop screen", () => {
     await sidebar.getByRole("link", { name: "Paramètres" }).click();
     await expect(page).toHaveURL(/\/fr\/profil$/);
     const tabs = page.getByRole("navigation", { name: "Paramètres du compte" });
+    // The organizer request is a page of its own, never a settings tab.
+    await expect(tabs.getByRole("link", { name: "Organisateur" })).toHaveCount(0);
     for (const [name, url] of [
       ["Centres d’intérêt", /\/fr\/profil\/interets$/],
       ["Notifications", /\/fr\/profil\/notifications$/],
       ["Préférences", /\/fr\/profil\/preferences$/],
-      ["Organisateur", /\/fr\/profil\/organisateur$/],
       ["Mes données", /\/fr\/profil\/donnees$/],
     ] as const) {
       await tabs.getByRole("link", { name, exact: true }).click();

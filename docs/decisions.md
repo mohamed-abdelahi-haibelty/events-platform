@@ -1598,3 +1598,28 @@ now receives the painted canvas, which is what the camera holds. The app's decod
 code runs unchanged; only the browser's capture pipeline is bypassed. The WebKit
 quarantine of the agent scanner journey (entry of 2026-12-08) is lifted, so the
 Arabic run is covered again.
+
+## 2026-12-10: The organizer request is a page of its own, and verified names are locked
+
+Applying to become an organizer is a one-time request, not a setting, so its page left
+the account's settings tabs: the state is the title, it says the team usually answers
+within 48 hours (owner decision), shows what was sent, and says that answers and
+documents are kept when a request must be corrected. One idea had seven names; there are
+now two: "Devenir organisateur" (the act) and "Ma demande organisateur" (the request), and
+"Espace organisateur" names only the workspace. The workspace sends anyone not approved to
+that page, and an approved organizer opening it goes to their events.
+
+A verified organization could rename itself instantly and keep its "Organisateur vérifié"
+badge. The owner chose to lock the name: a new name is a request with a reason that an
+administrator accepts or refuses, and the page keeps the current name meanwhile. The
+organizer support requests were not reused for it: they are the agency's sales pipeline
+(won, lost), not a verification.
+
+Organizer settings now preview the public card while editing, group the fields, flag and
+can discard unsaved changes, and open the public page in a new tab. A secondary button
+inside a white tile takes the canvas tone (`globals.css`), so it no longer disappears on
+the tile. A logo is picked from files only (no "take a photo"). The public phone stays
+required: the original specification asks for a public contact email and phone.
+
+Design mockups are no longer followed as they are (owner decision of the same day): a
+screen is improved when that serves people better, with the same tokens and components.

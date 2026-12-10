@@ -23,7 +23,7 @@ export type ProfileFieldLabels = {
   chooseCity: string;
   description: string;
   descriptionHint: string;
-  /** "{count} / {max} caractères", filled in the browser. */
+  /** "{count} / 2 000 caractères": `{count}` is filled in the browser. */
   descriptionCount: string;
   website: string;
   websiteHint: string;
@@ -145,9 +145,7 @@ export function DescriptionField({
           short ? "text-warning" : "text-muted-foreground",
         )}
       >
-        {labels.descriptionCount
-          .replace("{count}", String(length))
-          .replace("{max}", String(ORGANIZER.descriptionMaxLength))}
+        {labels.descriptionCount.replace("{count}", String(length))}
       </p>
     </FormField>
   );

@@ -201,7 +201,9 @@ and their claims are built: `src/features/claims` holds the claim rules, the cla
 action and the review; approving a claim transfers the event in one audited
 transaction. Organizer applications are built: one organizer per user,
 supporting documents in `organizer_documents` (authenticated Cloudinary assets), a
-status page in the account, and a workspace whose pages render only for an approved owner.
+request page of its own ("Ma demande organisateur"), a workspace whose pages render only
+for an approved owner, and verified names changed only through an administrator's
+decision (`organizer_name_requests`).
 The registration engine is built (no screens yet): `src/features/registrations` holds the
 `registrations` table rules, the register and cancel services (one transaction each,
 event row locked first) and their Server Actions; see [registrations](registrations.md). My events

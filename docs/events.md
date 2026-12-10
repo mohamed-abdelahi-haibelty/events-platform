@@ -205,13 +205,13 @@ avatar's initials come from `initialsOf`.
 
 A signed-in participant becomes an organizer by applying; an administrator decides.
 
-| Piece                                                   | Where                                                                                                |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Form `/become-organizer` (fr `/devenir-organisateur`)   | `src/app/[locale]/(account)/become-organizer`, `features/organizers/components/application-form.tsx` |
-| Status `/profile/organizer` (fr `/profil/organisateur`) | `OrganizerStatusPanel` in `features/organizers/components/organizer-status.tsx`                      |
-| Entry points                                            | home organizers tile, header menu ("Publish your event"), account navigation                         |
-| Action                                                  | `submitOrganizerApplicationAction` in `features/organizers/actions.ts`                               |
-| Rules                                                   | `organizerApplicationSchema` (`schemas.ts`), `submissionKind` and `generateOrganizerSlug` (`lib/`)   |
+| Piece                                                    | Where                                                                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Form `/become-organizer` (fr `/devenir-organisateur`)    | `src/app/[locale]/(account)/become-organizer`, `features/organizers/components/application-form.tsx`                                                               |
+| Request `/profile/organizer` (fr `/profil/organisateur`) | `OrganizerRequestPanel` in `features/organizers/components/organizer-status.tsx`                                                                                   |
+| Entry points                                             | home organizers tile and header menu ("Become an organizer"); for an applicant, the account sidebar, the account menu and a link under the settings tabs on phones |
+| Action                                                   | `submitOrganizerApplicationAction` in `features/organizers/actions.ts`                                                                                             |
+| Rules                                                    | `organizerApplicationSchema` (`schemas.ts`), `submissionKind` and `generateOrganizerSlug` (`lib/`)                                                                 |
 
 - **Who**: `requireUser()` and a completed profile (the page redirects to onboarding; the
   action refuses with `FORBIDDEN`). One organizer per user: a second application answers
@@ -236,21 +236,46 @@ A signed-in participant becomes an organizer by applying; an administrator decid
 - **Decision**: administrators approve or refuse (with a reason) from the console; see
   [administrator console](admin.md#organizer-verification). A pending organizer row is
   the queue entry counted by the daily admin summary.
-- **Workspace** `/organizer`: `OrganizerGate` renders the pages only for an approved owner;
-  anyone else (no application, pending, rejected, suspended) sees the status panel and no
-  navigation. Navigation shows built destinations only: dashboard, my events, create,
-  settings, account. Registrants, options and support are added by their features.
+- **Names**: "Become an organizer" (fr "Devenir organisateur") is the act; "My organizer
+  application" (fr "Ma demande organisateur") is the request's page, in the three languages
+  and the emails. "Organizer workspace" (fr "Espace organisateur") names only `/organizer`.
+- **Request page** `/profile/organizer`: a page of its own (no settings tabs, back to the
+  account on phones). The state is the `h1`: "sent" for `ORGANIZER.sentHeadlineMinutes`
+  after a (re)submission, then "under review" (`pendingHeadline`, `lib/request-stage.ts`),
+  with the three steps (spoken done/current/to come), the usual answer time
+  (`ORGANIZER.reviewHours`, 48 h, owner decision) and a fold with the answers as sent;
+  "to correct" with the reason and "your answers and documents are kept"; "suspended" with
+  the reason and the event-day check-in links. With `AGENCY_CONTACT_EMAIL` set, a help line
+  links to it and the confirmation email replies to it. Without a request the page sends
+  to `/become-organizer`; an approved organizer goes to `/organizer/events`.
+- **Workspace** `/organizer`: `OrganizerGate` renders the pages only for an approved owner
+  and redirects anyone else to the request page. Navigation shows built destinations only.
+  On phones the organizer's bar reads Accueil, Mes événements (current on every workspace
+  page through `sectionAlso`), Créer, Compte.
 - **Settings** `/organizer/settings`: `updateOrganizerProfileAction` (guard
-  `requireOrganizerAccess`) edits the public profile and logo; the slug never changes; a
-  rename writes an `organizer.renamed` audit row; tags `organizer:<id>`,
-  `organizer-slug:<slug>` and `organizers:list` are expired with `updateTag`.
+  `requireOrganizerAccess`) edits the public profile and logo, never the name; the slug
+  never changes; tags `organizer:<id>`, `organizer-slug:<slug>` and `organizers:list` are
+  expired with `updateTag`. The page groups the fields (identity, presentation, public
+  contact), shows a live preview of the public card (`PublicCardPreview`), flags unsaved
+  changes, can discard them and asks before the tab closes with them.
+- **Verified name** (migration `0036`, table `organizer_name_requests`): an approved
+  organizer's name is locked. `requestOrganizerNameChangeAction` records a new name and a
+  reason (one pending request per organizer, partial unique index; same name refused with
+  `ORGANIZER_NAME_UNCHANGED`, a second request with `ORGANIZER_NAME_PENDING`; audit
+  `organizer.name_change_requested`). Administrators see pending name changes at the top
+  of the organizer queue and decide on the review page (`decideOrganizerNameAction`):
+  accepting renames the organizer (audit `organizer.renamed`, public tags expired);
+  refusing needs a reason, shown in the organizer's settings (audit
+  `organizer.name_change_refused`). No email is sent for a name decision yet.
 - **Analytics**: `organizer_application_started` (first focus), `organizer_application_submitted`
   (`resubmission` flag only).
 - **Tests**: unit (schema, slug, submission rule, status transitions, uploader, email),
   integration `tests/integration/organizer-application.test.ts` (atomicity, one per user,
-  concurrency, authenticated documents only, resubmission, cross-owner edits, rate limit),
-  browser `tests/e2e/organizer-application.spec.ts` (real logo and PDF upload from a phone,
-  pending status, unsigned document URLs refused, Arabic resubmission, settings).
+  concurrency, authenticated documents only, resubmission, cross-owner edits, rate limit,
+  name requests), `tests/integration/admin-organizers.test.ts` (name decisions), browser
+  `tests/e2e/organizer-application.spec.ts` (real logo and PDF upload from a phone,
+  pending status, unsigned document URLs refused, Arabic resubmission, settings preview
+  and a name request).
 
 ## Event authoring (Built)
 

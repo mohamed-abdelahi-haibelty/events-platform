@@ -1139,7 +1139,7 @@
     "publicPageNewTab": "(علامة تبويب جديدة)",
     "groups": {
       "identity": "الهوية",
-      "presentation": "التعريف",
+      "presentation": "ما تقدّمونه",
       "contact": "التواصل العام"
     },
     "contactHint": "يظهران في صفحة المنظّم وفي فعالياتك ليتمكن المشاركون من التواصل معك.",
@@ -1155,7 +1155,7 @@
     "namePending": "طُلب التغيير إلى «{name}». تحتفظ صفحتك بالاسم الحالي حتى يرد الفريق.",
     "nameRequestSent": "أُرسل الطلب. يرد الفريق عادةً خلال {hours, number} ساعة.",
     "nameRefused": "لم يُقبل تغيير الاسم إلى «{name}». السبب: {reason}",
-    "descriptionCount": "{count} / {max} حرفًا",
+    "descriptionCount": "{count} / {max, number} حرفًا",
     "unsaved": "تغييرات غير محفوظة",
     "reset": "تجاهل التغييرات",
     "preview": "معاينة صفحتك",

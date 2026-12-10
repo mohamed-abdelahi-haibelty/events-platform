@@ -116,9 +116,9 @@ export default async function OrganizerSettingsPage() {
                 send: t("sendNameRequest"),
                 sending: t("sendingNameRequest"),
                 cancel: t("cancelNameRequest"),
-                pending: t.raw("namePending") as string,
+                pending: t("namePending", { name: "{name}" }),
                 sent: t("nameRequestSent", { hours: ORGANIZER.reviewHours }),
-                refused: t.raw("nameRefused") as string,
+                refused: t("nameRefused", { name: "{name}", reason: "{reason}" }),
               }}
             />
           }

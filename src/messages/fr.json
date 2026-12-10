@@ -1139,7 +1139,7 @@
     "publicPageNewTab": "(nouvel onglet)",
     "groups": {
       "identity": "Identité",
-      "presentation": "Présentation",
+      "presentation": "Ce que vous proposez",
       "contact": "Contact public"
     },
     "contactHint": "Affichés sur votre page organisateur et sur vos événements, pour que les participants vous joignent.",
@@ -1155,7 +1155,7 @@
     "namePending": "Changement demandé : « {name} ». Votre page garde le nom actuel jusqu'à la réponse de l'équipe.",
     "nameRequestSent": "Demande envoyée. L'équipe répond en général sous {hours, number} h.",
     "nameRefused": "Le changement de nom « {name} » n'a pas été accepté. Motif : {reason}",
-    "descriptionCount": "{count} / {max} caractères",
+    "descriptionCount": "{count} / {max, number} caractères",
     "unsaved": "Modifications non enregistrées",
     "reset": "Annuler les modifications",
     "preview": "Aperçu de votre page",

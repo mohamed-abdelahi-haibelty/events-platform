@@ -23,7 +23,10 @@ export async function getProfileFieldLabels(): Promise<ProfileFieldLabels> {
     chooseCity: t("chooseCity"),
     description: t("description"),
     descriptionHint: t("descriptionHint", { min: ORGANIZER.descriptionMinLength }),
-    descriptionCount: settings.raw("descriptionCount") as string,
+    descriptionCount: settings("descriptionCount", {
+      count: "{count}",
+      max: ORGANIZER.descriptionMaxLength,
+    }),
     website: t("website"),
     websiteHint: t("websiteHint"),
     contactEmail: t("contactEmail"),
