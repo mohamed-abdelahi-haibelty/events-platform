@@ -9,6 +9,8 @@ type NavLinkProps = Omit<ComponentProps<typeof Link>, "aria-current"> & {
   section?: boolean;
   /** Pages below it that have their own link (internal pathnames), left unmarked. */
   sectionExcept?: readonly string[] | undefined;
+  /** Other pages (and the pages below them) the link stands for, marked like its section. */
+  sectionAlso?: readonly string[] | undefined;
 };
 
 /**
@@ -20,14 +22,21 @@ type NavLinkProps = Omit<ComponentProps<typeof Link>, "aria-current"> & {
  * would show in the static HTML of every page until revealed, so the shell instead
  * keeps URL-reading navigation out of the catch-all not-found route.
  */
-export function NavLink({ href, section = false, sectionExcept, ...props }: NavLinkProps) {
+export function NavLink({
+  href,
+  section = false,
+  sectionExcept,
+  sectionAlso,
+  ...props
+}: NavLinkProps) {
   // The internal pathname (`/registrations`), whatever the locale shows in the address bar.
   const pathname = usePathname();
   const target = typeof href === "string" ? href : href.pathname;
   const current =
     pathname === target
       ? "page"
-      : section && pathname.startsWith(`${target}/`) && !sectionExcept?.includes(pathname)
+      : (section && pathname.startsWith(`${target}/`) && !sectionExcept?.includes(pathname)) ||
+          sectionAlso?.some((root) => pathname === root || pathname.startsWith(`${root}/`))
         ? "true"
         : undefined;
   return <Link href={href} aria-current={current} {...props} />;

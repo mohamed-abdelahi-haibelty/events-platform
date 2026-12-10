@@ -31,8 +31,8 @@ const claimSchema = z.object({
 
 /**
  * Apply to become an organizer, or edit and resubmit a rejected application. Anyone
- * with an application in another state is sent to its status page (or back to the
- * claim they started from).
+ * with an application in another state is sent to its request page, an approved
+ * organizer to their events (or either back to the claim they started from).
  */
 export default async function BecomeOrganizerPage({
   searchParams,
@@ -51,10 +51,15 @@ export default async function BecomeOrganizerPage({
     locale,
   );
   const organizer = await getOrganizerForUser();
+  // An approved organizer goes straight to their events, anyone else to their request.
   if (organizer && organizer.status !== "rejected")
     redirect({
       locale,
-      href: claim ? { pathname: "/claim", query: { event: claim } } : "/profile/organizer",
+      href: claim
+        ? { pathname: "/claim", query: { event: claim } }
+        : organizer.status === "approved"
+          ? "/organizer/events"
+          : "/profile/organizer",
     });
   const t = await getTranslations("organizerApplication");
   const [labels, cities, attached] = await Promise.all([

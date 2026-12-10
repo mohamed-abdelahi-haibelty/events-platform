@@ -4,6 +4,8 @@ import { fieldMessages } from "@/lib/errors/validation";
 import {
   organizerApplicationSchema,
   organizerDecisionSchema,
+  organizerNameDecisionSchema,
+  organizerNameRequestSchema,
   organizerProfileSchema,
 } from "./schemas";
 
@@ -100,6 +102,61 @@ test("settings take the public profile fields only, for one organizer", () => {
   });
   expect(parsed).not.toHaveProperty("documents");
   expect(organizerProfileSchema.safeParse(profile).success).toBe(false);
+});
+
+test("settings never carry the verified name: a new name is a request", () => {
+  const { documents, declaration, turnstileToken, ...profile } = valid;
+  expect(documents && declaration && turnstileToken).toBeTruthy();
+  const parsed = organizerProfileSchema.parse({
+    ...profile,
+    organizerId: "019a0000-0000-7000-8000-000000000002",
+    name: "Nouveau nom",
+  });
+  expect(parsed).not.toHaveProperty("name");
+});
+
+describe("organizerNameRequestSchema", () => {
+  const organizerId = "019a77bc-0800-7000-8000-000000000001";
+
+  test("a new name needs a reason, and both are trimmed", () => {
+    expect(
+      organizerNameRequestSchema.parse({
+        organizerId,
+        name: "  Comedy Pod Nouakchott ",
+        reason: " Nouveau nom officiel ",
+      }),
+    ).toEqual({ organizerId, name: "Comedy Pod Nouakchott", reason: "Nouveau nom officiel" });
+    const missing = organizerNameRequestSchema.safeParse({ organizerId, name: "Pod", reason: " " });
+    expect(missing.error?.issues[0]?.path).toEqual(["reason"]);
+  });
+
+  test("refuses a blank name", () => {
+    const blank = organizerNameRequestSchema.safeParse({ organizerId, name: " ", reason: "Typo" });
+    expect(blank.error?.issues[0]?.path).toEqual(["name"]);
+  });
+});
+
+describe("organizerNameDecisionSchema", () => {
+  const requestId = "019a77bc-0800-7000-8000-000000000003";
+
+  test("accepting needs no reason; refusing needs one", () => {
+    expect(organizerNameDecisionSchema.safeParse({ requestId, decision: "approve" }).success).toBe(
+      true,
+    );
+    const missing = organizerNameDecisionSchema.safeParse({
+      requestId,
+      decision: "refuse",
+      reason: "  ",
+    });
+    expect(missing.error?.issues[0]?.path).toEqual(["reason"]);
+    expect(
+      organizerNameDecisionSchema.safeParse({
+        requestId,
+        decision: "refuse",
+        reason: "Le nouveau nom ne correspond pas aux statuts.",
+      }).success,
+    ).toBe(true);
+  });
 });
 
 describe("organizerDecisionSchema", () => {

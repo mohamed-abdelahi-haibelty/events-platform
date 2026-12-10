@@ -1,8 +1,8 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
-import { organizerDocuments, organizers } from "@/db/schema/organizers";
+import { organizerDocuments, organizerNameRequests, organizers } from "@/db/schema/organizers";
 import { requireUser } from "@/lib/authz";
 import { organizerSlugTag, organizerTag } from "@/lib/cache/tags";
 import { ORGANIZER } from "@/lib/config";
@@ -85,4 +85,26 @@ export async function getPublicOrganizerBySlug(slug: string) {
   if (!organizer) return null;
   cacheTag(organizerTag(organizer.id));
   return organizer;
+}
+
+/**
+ * The caller's latest name change request, when it still matters: waiting, or refused
+ * (with the reason) until the next one. Null otherwise. Uncached: private.
+ */
+export async function getOwnNameRequest() {
+  const actor = await requireUser();
+  if (!actor.ok) throw new AppError(actor.code);
+  const { db } = await import("@/db");
+  const [request] = await db
+    .select({
+      name: organizerNameRequests.name,
+      status: organizerNameRequests.status,
+      decisionReason: organizerNameRequests.decisionReason,
+    })
+    .from(organizerNameRequests)
+    .innerJoin(organizers, eq(organizers.id, organizerNameRequests.organizerId))
+    .where(eq(organizers.ownerUserId, actor.value.userId))
+    .orderBy(desc(organizerNameRequests.createdAt), desc(organizerNameRequests.id))
+    .limit(1);
+  return request && request.status !== "approved" ? request : null;
 }

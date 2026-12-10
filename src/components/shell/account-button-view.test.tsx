@@ -51,6 +51,21 @@ describe("AccountButtonView", () => {
     expect(screen.queryByText("Se connecter")).not.toBeInTheDocument();
   });
 
+  it("offers an applicant the page of their organizer request", () => {
+    render(
+      <AccountButtonView
+        person={{ firstName: "Sara", initials: "SA", organizer: false, organizerRequest: true }}
+        labels={{ signIn: "Se connecter", menu: { ...MENU, organizerRequest: "Ma demande" } }}
+      />,
+    );
+    const links = screen.getAllByRole("link", { hidden: true });
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Mes inscriptions", "/registrations"],
+      ["Ma demande", "/profile/organizer"],
+      ["Paramètres", "/profile"],
+    ]);
+  });
+
   it("starts with the events and creation for an approved organizer", () => {
     render(
       <AccountButtonView

@@ -74,7 +74,7 @@ test("the bottom bar marks the current page and navigates by keyboard, in Arabic
   await expect(bar.getByRole("link", { name: "تسجيلاتي" })).not.toHaveAttribute("aria-current");
 });
 
-test("an approved organizer has the same bar on every page: Accueil, Mes événements, Créer, Profil", async ({
+test("an approved organizer has the same bar on every page: Accueil, Mes événements, Créer, Compte", async ({
   page,
 }) => {
   // Only an approved organizer gets the workspace (anyone else sees their application status).
@@ -83,15 +83,17 @@ test("an approved organizer has the same bar on every page: Accueil, Mes événe
   // The organizer's home is their events.
   await expect(page).toHaveURL(/\/fr\/organizer\/events$/);
   const bar = page.getByRole("navigation", { name: "Navigation principale" });
-  const items = ["Accueil", "Mes événements", "Créer", "Profil"];
+  const items = ["Accueil", "Mes événements", "Créer", "Compte"];
   await expect(bar.getByRole("link")).toHaveText(items);
   await expect(bar.getByRole("link", { name: "Mes événements" })).toHaveAttribute(
     "aria-current",
     "page",
   );
   for (const [path, current] of [
-    ["/fr/profil/interets", "Profil"],
+    ["/fr/profil/interets", "Compte"],
     ["/fr", "Accueil"],
+    // The workspace's own pages stay under "Mes événements".
+    ["/fr/organizer/settings", "Mes événements"],
   ] as const) {
     await page.goto(path);
     await expect(bar.getByRole("link")).toHaveText(items);

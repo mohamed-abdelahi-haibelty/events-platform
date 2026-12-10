@@ -46,7 +46,7 @@
     "scan": "Scanner",
     "informationLabel": "Informations",
     "menuLabel": "Menu",
-    "publishEvent": "Publier votre événement",
+    "publishEvent": "Devenir organisateur",
     "settings": "Paramètres",
     "myEvents": "Mes événements",
     "adminEvents": "Événements ajoutés",
@@ -62,7 +62,8 @@
     "adminAuditLog": "Journal",
     "myRegistrations": "Mes inscriptions",
     "createEvent": "Créer un événement",
-    "accountMenu": "Mon compte"
+    "accountMenu": "Mon compte",
+    "myOrganizerRequest": "Ma demande organisateur"
   },
   "adminSidebar": {
     "label": "Administration",
@@ -111,7 +112,8 @@
     "detail": "Mon compte",
     "detailWithCity": "Mon compte · {city}",
     "settings": "Paramètres",
-    "myEvents": "Mes événements"
+    "myEvents": "Mes événements",
+    "organizerRequest": "Ma demande organisateur"
   },
   "actions": {
     "continue": "Continuer",
@@ -187,7 +189,7 @@
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
     "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté.",
     "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez.",
-    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur. Suivez son statut depuis votre compte.",
+    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur : retrouvez-la dans « Ma demande organisateur ».",
     "EVENT_NOT_EDITABLE": "Cet événement ne peut pas être modifié dans son état actuel.",
     "EVENT_INCOMPLETE": "Il manque des informations : complétez les étapes indiquées avant d'envoyer.",
     "CONFIRMATION_REQUIRED": "Confirmez le changement de date ou de lieu pour l'enregistrer.",
@@ -201,7 +203,9 @@
     "EXPORT_TOO_LARGE": "Cet export est trop volumineux : affinez les filtres.",
     "QUOTE_EXPIRED": "Ce devis a expiré. L'agence peut vous en envoyer un nouveau.",
     "SPONSOR_INQUIRY_UNAVAILABLE": "Cet événement ne reçoit pas de demandes de sponsoring pour le moment.",
-    "SUPPORT_STATUS_INVALID": "Cette demande ne peut pas passer à ce statut."
+    "SUPPORT_STATUS_INVALID": "Cette demande ne peut pas passer à ce statut.",
+    "ORGANIZER_NAME_PENDING": "Une demande de changement de nom attend déjà la réponse de l'équipe.",
+    "ORGANIZER_NAME_UNCHANGED": "Saisissez un nom différent du nom actuel."
   },
   "pages": {
     "about": {
@@ -424,8 +428,8 @@
       "preview": "L'équipe {appName} vérifie votre demande.",
       "title": "Demande reçue",
       "intro": "Merci ! L'équipe vérifie {name} et ses justificatifs.",
-      "next": "Vous recevrez un email dès que votre compte organisateur est validé. Vous pouvez suivre le statut de votre demande à tout moment.",
-      "action": "Suivre ma demande",
+      "next": "L'équipe répond en général sous {hours, number} h. Vous recevrez un email dès que votre compte organisateur est validé.",
+      "action": "Voir ma demande organisateur",
       "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
     },
     "organizerApproved": {
@@ -514,7 +518,7 @@
       "intro": "Merci ! L'équipe vérifie la revendication de « {title} » par {name}.",
       "next": "Vous recevrez un email dès qu'elle est examinée. Une fois acceptée, vous gérez la fiche depuis votre espace organisateur.",
       "nextPendingOrganizer": "Votre compte organisateur doit d'abord être vérifié : la revendication sera examinée ensuite, et vous recevrez un email.",
-      "action": "Suivre mon compte organisateur",
+      "action": "Voir ma revendication",
       "reason": "Vous recevez cet email car vous avez revendiqué un événement sur {appName}."
     },
     "claimApproved": {
@@ -794,7 +798,6 @@
     "continue": "Continuer",
     "accountNavigation": "Paramètres du compte",
     "changeAddress": "Utiliser une autre adresse",
-    "organizerLink": "Organisateur",
     "notificationsLink": "Notifications",
     "subtitle": "Utilisé pour pré-remplir vos inscriptions.",
     "information": "Informations",
@@ -887,7 +890,7 @@
     "becomeOrganizer": "Devenir organisateur",
     "organizersTitle": "Vous organisez un événement ?",
     "organizersBody": "Publiez-le gratuitement et recevez les inscriptions en ligne.",
-    "organizersAction": "Publier votre événement",
+    "organizersAction": "Devenir organisateur",
     "agencyTitle": "Besoin d’un accompagnement ?",
     "agencyBody": "{agency} accompagne les organisateurs : communication, organisation, sponsoring.",
     "agencyAction": "Découvrir l’agence"
@@ -1082,11 +1085,6 @@
   },
   "organizerStatus": {
     "reason": "Motif",
-    "none": {
-      "title": "Publiez vos événements",
-      "body": "Publier vos événements est gratuit. Présentez votre organisation et ajoutez un justificatif : notre équipe vérifie votre demande, puis votre espace organisateur s'ouvre.",
-      "action": "Publier votre événement"
-    },
     "pending": {
       "title": "Demande envoyée",
       "body": "Notre équipe vérifie {name}. Vous recevrez un email dès que votre compte est actif.",
@@ -1094,32 +1092,74 @@
       "review": "Vérification en cours",
       "reviewBody": "Justificatifs examinés par notre équipe",
       "active": "Compte actif",
-      "activeBody": "Vous pourrez publier vos événements"
-    },
-    "approved": {
-      "title": "Votre compte organisateur est actif",
-      "body": "{name} est validé. Gérez vos événements depuis votre espace organisateur.",
-      "action": "Voir mes événements"
+      "activeBody": "Vous pourrez publier vos événements",
+      "titleReviewing": "Demande en cours d'examen"
     },
     "rejected": {
-      "title": "Demande refusée",
+      "title": "Demande à corriger",
       "body": "La demande pour {name} n'a pas été acceptée. Corrigez-la puis renvoyez-la : elle sera vérifiée à nouveau.",
-      "action": "Modifier et renvoyer"
+      "action": "Modifier et renvoyer",
+      "kept": "Vos réponses et vos documents sont conservés : corrigez ce qui est indiqué, puis renvoyez la demande."
     },
     "suspended": {
       "title": "Compte organisateur suspendu",
       "body": "Votre espace organisateur est suspendu. Contactez-nous pour en savoir plus.",
-      "action": "Nous contacter"
+      "action": "Nous contacter",
+      "checkIn": "Le jour de vos événements, le contrôle des entrées reste ouvert :"
+    },
+    "pageTitle": "Ma demande organisateur",
+    "back": "Retour à mon compte",
+    "stepsLabel": "Étapes de votre demande",
+    "stepState": {
+      "done": "Terminé",
+      "current": "En cours",
+      "upcoming": "À venir"
+    },
+    "wait": "Réponse en général sous {hours, number} h",
+    "waitBody": "Vous recevrez un email dès que l'équipe a vérifié votre demande, même si elle doit être corrigée.",
+    "help": "Une question ? Écrivez-nous à <link>{email}</link>.",
+    "summary": "Voir ma demande",
+    "summaryDocuments": "{count, plural, one {# justificatif} other {# justificatifs}}",
+    "summaryDocumentsLabel": "Justificatifs",
+    "summaryNote": "Vous pourrez la modifier si l'équipe vous demande une correction.",
+    "chip": {
+      "pending": "En cours d'examen",
+      "rejected": "À corriger",
+      "suspended": "Suspendu"
     }
   },
   "organizerSettings": {
     "intro": "Ces informations apparaissent sur votre page organisateur et vos événements.",
-    "logo": "Logo de l'organisation",
+    "logo": "Logo (facultatif)",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "saved": "Modifications enregistrées.",
     "publicPage": "Voir ma page publique",
-    "title": "Profil public"
+    "title": "Profil public",
+    "publicPageNewTab": "(nouvel onglet)",
+    "groups": {
+      "identity": "Identité",
+      "presentation": "Présentation",
+      "contact": "Contact public"
+    },
+    "contactHint": "Affichés sur votre page organisateur et sur vos événements, pour que les participants vous joignent.",
+    "verifiedName": "Nom vérifié",
+    "verifiedNameHint": "L'équipe a vérifié ce nom : il porte le badge « Organisateur vérifié ». Un nouveau nom est vérifié avant d'être affiché.",
+    "requestNameChange": "Demander un changement de nom",
+    "newName": "Nouveau nom",
+    "nameReason": "Pourquoi ce changement ?",
+    "nameReasonHint": "Par exemple : nouveau nom officiel, faute de frappe. Lu par l'équipe uniquement.",
+    "sendNameRequest": "Envoyer la demande",
+    "sendingNameRequest": "Envoi…",
+    "cancelNameRequest": "Annuler",
+    "namePending": "Changement demandé : « {name} ». Votre page garde le nom actuel jusqu'à la réponse de l'équipe.",
+    "nameRequestSent": "Demande envoyée. L'équipe répond en général sous {hours, number} h.",
+    "nameRefused": "Le changement de nom « {name} » n'a pas été accepté. Motif : {reason}",
+    "descriptionCount": "{count} / {max} caractères",
+    "unsaved": "Modifications non enregistrées",
+    "reset": "Annuler les modifications",
+    "preview": "Aperçu de votre page",
+    "previewHint": "Mis à jour pendant la saisie. Rien n'est publié avant « Enregistrer »."
   },
   "admin": {
     "overview": {
@@ -1167,7 +1207,9 @@
       },
       "empty": "Aucune demande ici.",
       "first": "Première page",
-      "next": "Page suivante"
+      "next": "Page suivante",
+      "nameRequests": "Changements de nom à vérifier",
+      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>"
     },
     "review": {
       "back": "Retour à la file",
@@ -1202,7 +1244,17 @@
       "historyEmpty": "Aucune action enregistrée.",
       "system": "Système",
       "unknownActor": "Compte supprimé",
-      "administrator": "Administrateur"
+      "administrator": "Administrateur",
+      "nameChange": {
+        "title": "Changement de nom demandé",
+        "current": "Nom actuel",
+        "requested": "Nom demandé",
+        "reason": "Raison donnée",
+        "approve": "Accepter le nouveau nom",
+        "refuse": "Refuser",
+        "refuseReason": "Motif du refus (lu par l'organisateur)",
+        "done": "Décision enregistrée."
+      }
     },
     "audit": {
       "applicationSubmitted": "Demande envoyée",
@@ -1212,7 +1264,9 @@
       "suspended": "Organisateur suspendu",
       "reinstated": "Organisateur réactivé",
       "renamed": "Nom modifié",
-      "other": "Action enregistrée"
+      "other": "Action enregistrée",
+      "nameChangeRequested": "Changement de nom demandé",
+      "nameChangeRefused": "Changement de nom refusé"
     },
     "moderation": {
       "title": "Modération des événements",
@@ -3711,7 +3765,9 @@
         "reinstated": "Organisateur rétabli",
         "application_submitted": "Demande d'organisateur envoyée",
         "application_resubmitted": "Demande d'organisateur renvoyée",
-        "renamed": "Nom de l'organisateur modifié"
+        "renamed": "Nom de l'organisateur modifié",
+        "name_change_requested": "Changement de nom demandé",
+        "name_change_refused": "Changement de nom refusé"
       },
       "event": {
         "published": "Événement publié",

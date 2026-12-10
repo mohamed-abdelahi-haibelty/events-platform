@@ -64,6 +64,7 @@ export const submitClaimAction = createSafeAction({
       const [event] = await tx
         .select({
           status: events.status,
+          slug: events.slug,
           organizerId: events.organizerId,
           contentLocale: events.contentLocale,
         })
@@ -126,6 +127,7 @@ export const submitClaimAction = createSafeAction({
         claimant.email,
         {
           eventTitle,
+          eventSlug: event.slug,
           organizationName: organizer.name,
           organizerApproved: organizer.status === "approved",
         },

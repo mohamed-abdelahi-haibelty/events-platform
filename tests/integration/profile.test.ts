@@ -293,17 +293,27 @@ test("the registration guard returns completed profiles and routes incomplete us
 });
 
 test("the shell's account summary says whether the person is an approved organizer", async () => {
-  expect(await queries.getAccountSummary("fr")).toMatchObject({ organizer: false });
+  expect(await queries.getAccountSummary("fr")).toMatchObject({
+    organizer: false,
+    organizerRequest: null,
+  });
   const organizer = await createOrganizer(database.db, {
     ownerUserId: actor.userId,
     status: "pending",
   });
-  expect(await queries.getAccountSummary("fr")).toMatchObject({ organizer: false });
+  // A request that is not approved: its page is offered, not the workspace.
+  expect(await queries.getAccountSummary("fr")).toMatchObject({
+    organizer: false,
+    organizerRequest: "pending",
+  });
   await database.db
     .update(organizers)
     .set({ status: "approved" })
     .where(eq(organizers.id, organizer.id));
-  expect(await queries.getAccountSummary("ar")).toMatchObject({ organizer: true });
+  expect(await queries.getAccountSummary("ar")).toMatchObject({
+    organizer: true,
+    organizerRequest: null,
+  });
   actor.allowed = false;
   expect(await queries.getAccountSummary("fr")).toBeNull();
 });

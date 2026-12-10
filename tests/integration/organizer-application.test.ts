@@ -7,7 +7,7 @@ import { createTestDatabase } from "../helpers/db";
 import { createOrganizer, createUser } from "../helpers/factories";
 import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
-import { organizerDocuments, organizers } from "@/db/schema/organizers";
+import { organizerDocuments, organizerNameRequests, organizers } from "@/db/schema/organizers";
 import { cities } from "@/db/schema/taxonomy";
 
 const state = vi.hoisted(() => {
@@ -49,8 +49,11 @@ vi.mock("@/db", () => ({
     return database.db;
   },
 }));
-const { submitOrganizerApplicationAction, updateOrganizerProfileAction } =
-  await import("@/features/organizers/actions");
+const {
+  submitOrganizerApplicationAction,
+  updateOrganizerProfileAction,
+  requestOrganizerNameChangeAction,
+} = await import("@/features/organizers/actions");
 const { updateTag } = await import("next/cache");
 
 function privateDocument(format = "pdf", ownerId = state.actor.userId) {
@@ -278,15 +281,25 @@ const profile = (organizerId: string, overrides: Record<string, unknown> = {}) =
   return { ...fields, organizerId };
 };
 
-test("an approved owner edits the public profile; a rename is audited and tags expire", async () => {
-  const own = await createOrganizer(database.db, { ownerUserId: applicant.id, slug: "pod" });
-  const result = await updateOrganizerProfileAction(profile(own.id, { name: "Pod Renamed" }), "fr");
+test("an approved owner edits the public profile, never the verified name; tags expire", async () => {
+  const own = await createOrganizer(database.db, {
+    ownerUserId: applicant.id,
+    name: "Pod",
+    slug: "pod",
+  });
+  const result = await updateOrganizerProfileAction(
+    profile(own.id, { name: "Pod Renamed", websiteUrl: "https://pod.example" }),
+    "fr",
+  );
   expect(result).toMatchObject({ ok: true });
   const [saved] = await database.db.select().from(organizers).where(eq(organizers.id, own.id));
-  expect(saved).toMatchObject({ name: "Pod Renamed", slug: "pod", cityId });
-  expect(await database.db.select().from(auditLog)).toEqual([
-    expect.objectContaining({ action: "organizer.renamed", entityId: own.id }),
-  ]);
+  expect(saved).toMatchObject({
+    name: "Pod",
+    slug: "pod",
+    cityId,
+    websiteUrl: "https://pod.example",
+  });
+  expect(await database.db.select().from(auditLog)).toEqual([]);
   expect(vi.mocked(updateTag).mock.calls.flat()).toEqual(
     expect.arrayContaining([`organizer:${own.id}`, "organizer-slug:pod", "organizers:list"]),
   );
@@ -316,4 +329,60 @@ test("an authenticated private upload issued to another user cannot be attached"
   const result = await submit(application({ documents: [privateDocument("pdf", other.id)] }));
   expect(result).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
   expect(await database.db.select().from(organizerDocuments)).toEqual([]);
+});
+
+test("a verified owner asks for a new name: it waits, audited, and the name stays", async () => {
+  const own = await createOrganizer(database.db, { ownerUserId: applicant.id, name: "Pod" });
+  const request = (name: string) =>
+    requestOrganizerNameChangeAction(
+      { organizerId: own.id, name, reason: "Nouveau nom officiel." },
+      "fr",
+    );
+
+  expect(await request("  pod ")).toMatchObject({
+    ok: false,
+    error: { code: "ORGANIZER_NAME_UNCHANGED" },
+  });
+  const sent = await request("Pod Nouakchott");
+  expect(sent).toMatchObject({ ok: true });
+  expect(await request("Pod Mauritanie")).toMatchObject({
+    ok: false,
+    error: { code: "ORGANIZER_NAME_PENDING" },
+  });
+
+  const [kept] = await database.db.select().from(organizers).where(eq(organizers.id, own.id));
+  expect(kept?.name).toBe("Pod");
+  expect(await database.db.select().from(organizerNameRequests)).toEqual([
+    expect.objectContaining({
+      organizerId: own.id,
+      name: "Pod Nouakchott",
+      reason: "Nouveau nom officiel.",
+      status: "pending",
+      requestedBy: applicant.id,
+      decidedAt: null,
+    }),
+  ]);
+  expect(await database.db.select().from(auditLog)).toEqual([
+    expect.objectContaining({
+      action: "organizer.name_change_requested",
+      entityId: own.id,
+      metadata: { relatedId: sent.ok ? sent.data.requestId : "" },
+    }),
+  ]);
+});
+
+test("only the owner of an approved organizer can ask for a new name", async () => {
+  const other = await createOrganizer(database.db, { name: "Autre" });
+  const pending = await createOrganizer(database.db, {
+    ownerUserId: applicant.id,
+    status: "pending",
+  });
+  for (const organizerId of [other.id, pending.id])
+    expect(
+      await requestOrganizerNameChangeAction(
+        { organizerId, name: "Nouveau", reason: "Raison." },
+        "fr",
+      ),
+    ).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+  expect(await database.db.select().from(organizerNameRequests)).toEqual([]);
 });

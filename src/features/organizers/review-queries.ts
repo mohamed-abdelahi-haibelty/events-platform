@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { auditLog } from "@/db/schema/audit";
 import { user } from "@/db/schema/auth";
-import { organizerDocuments, organizers } from "@/db/schema/organizers";
+import { organizerDocuments, organizerNameRequests, organizers } from "@/db/schema/organizers";
 import { requireAdmin } from "@/lib/authz";
 import { ADMIN, ORGANIZER } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
@@ -125,12 +125,29 @@ export async function getOrganizerReview(organizerId: string) {
     .where(eq(organizers.id, organizerId))
     .limit(1);
   if (!row) return null;
-  const documents = await db
-    .select({ id: organizerDocuments.id, format: organizerDocuments.format })
-    .from(organizerDocuments)
-    .where(eq(organizerDocuments.organizerId, organizerId))
-    .orderBy(asc(organizerDocuments.createdAt), asc(organizerDocuments.id))
-    .limit(ORGANIZER.maxDocuments);
+  const [documents, [nameRequest]] = await Promise.all([
+    db
+      .select({ id: organizerDocuments.id, format: organizerDocuments.format })
+      .from(organizerDocuments)
+      .where(eq(organizerDocuments.organizerId, organizerId))
+      .orderBy(asc(organizerDocuments.createdAt), asc(organizerDocuments.id))
+      .limit(ORGANIZER.maxDocuments),
+    db
+      .select({
+        id: organizerNameRequests.id,
+        name: organizerNameRequests.name,
+        reason: organizerNameRequests.reason,
+        createdAt: organizerNameRequests.createdAt,
+      })
+      .from(organizerNameRequests)
+      .where(
+        and(
+          eq(organizerNameRequests.organizerId, organizerId),
+          eq(organizerNameRequests.status, "pending"),
+        ),
+      )
+      .limit(1),
+  ]);
   const {
     applicantName,
     applicantFirstName,
@@ -144,6 +161,7 @@ export async function getOrganizerReview(organizerId: string) {
     ...organizer,
     applicant: { name: profileName || applicantName, email: applicantEmail, phone: applicantPhone },
     documents,
+    nameRequest: nameRequest ?? null,
   };
 }
 
@@ -178,4 +196,21 @@ export async function listOrganizerTimeline(organizerId: string) {
       reason: parsed.success ? (parsed.data.reason ?? null) : null,
     };
   });
+}
+
+/** Verified organizers waiting for a decision on a new name, oldest first. */
+export async function listPendingNameRequests() {
+  const db = await adminDb();
+  return db
+    .select({
+      organizerId: organizerNameRequests.organizerId,
+      currentName: organizers.name,
+      name: organizerNameRequests.name,
+      createdAt: organizerNameRequests.createdAt,
+    })
+    .from(organizerNameRequests)
+    .innerJoin(organizers, eq(organizers.id, organizerNameRequests.organizerId))
+    .where(eq(organizerNameRequests.status, "pending"))
+    .orderBy(asc(organizerNameRequests.createdAt), asc(organizerNameRequests.id))
+    .limit(ADMIN.pageSize);
 }

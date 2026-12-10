@@ -6,6 +6,7 @@ import type { ProfileFieldLabels } from "./profile-fields";
 
 export async function getProfileFieldLabels(): Promise<ProfileFieldLabels> {
   const t = await getTranslations("organizerApplication");
+  const settings = await getTranslations("organizerSettings");
   return {
     name: t("name"),
     organizationType: t("organizationType"),
@@ -22,6 +23,7 @@ export async function getProfileFieldLabels(): Promise<ProfileFieldLabels> {
     chooseCity: t("chooseCity"),
     description: t("description"),
     descriptionHint: t("descriptionHint", { min: ORGANIZER.descriptionMinLength }),
+    descriptionCount: settings.raw("descriptionCount") as string,
     website: t("website"),
     websiteHint: t("websiteHint"),
     contactEmail: t("contactEmail"),

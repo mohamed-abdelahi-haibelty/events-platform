@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import { ORGANIZER } from "@/lib/config";
+
 import { renderEmail } from ".";
 
 const payload = { code: "482913", expiresInMinutes: 10 };
@@ -97,6 +99,8 @@ describe("organizer-application-received email", () => {
       expect(email.html).toContain(link);
       expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
       expect(email.text).toContain("Comedy Pod");
+      // The usual answer time promised on the request page.
+      expect(email.text).toContain(String(ORGANIZER.reviewHours));
     },
   );
 
@@ -208,7 +212,11 @@ describe("event claim emails", () => {
   test.each(["fr", "ar", "en"] as const)(
     "receipt renders in %s and says when the organizer account is verified first",
     async (locale) => {
-      const payload = { eventTitle: "Soirée au théâtre", organizationName: "Riyadh Stage Co." };
+      const payload = {
+        eventTitle: "Soirée au théâtre",
+        eventSlug: "soiree-au-theatre",
+        organizationName: "Riyadh Stage Co.",
+      };
       const ready = await renderEmail(
         "claim-received",
         { ...payload, organizerApproved: true },
@@ -221,6 +229,10 @@ describe("event claim emails", () => {
       );
       expect(ready.subject).toContain("Soirée au théâtre");
       expect(ready.text).not.toEqual(waiting.text);
+      // The button opens the claim itself, not the organizer request.
+      const claim = locale === "fr" ? "/fr/revendiquer" : `/${locale}/claim`;
+      expect(ready.html).toContain(`http://localhost:3000${claim}?event=soiree-au-theatre`);
+      expect(ready.html).not.toMatch(/profile\/organizer|profil\/organisateur/);
       expect(ready.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
     },
   );

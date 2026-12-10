@@ -15,4 +15,6 @@ export type NavItem = {
    */
   section?: boolean;
   sectionExcept?: readonly string[];
+  /** Other pages it stands for (the workspace's settings under "Mes événements"). */
+  sectionAlso?: readonly string[];
 };

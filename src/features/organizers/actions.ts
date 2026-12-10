@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 
 import type { Transaction } from "@/db";
 import { user } from "@/db/schema/auth";
-import { organizerDocuments, organizers } from "@/db/schema/organizers";
+import { organizerDocuments, organizerNameRequests, organizers } from "@/db/schema/organizers";
 import { cities } from "@/db/schema/taxonomy";
 import { trackServer } from "@/lib/analytics/server";
 import { writeAudit } from "@/lib/audit";
@@ -24,7 +24,11 @@ import { createSafeAction } from "@/lib/safe-action";
 
 import { generateOrganizerSlug } from "./lib/slug";
 import { submissionKind } from "./lib/submission";
-import { organizerApplicationSchema, organizerProfileSchema } from "./schemas";
+import {
+  organizerApplicationSchema,
+  organizerNameRequestSchema,
+  organizerProfileSchema,
+} from "./schemas";
 
 async function consume(scope: string, subject: string, limit: number) {
   const secret = serverEnv.BETTER_AUTH_SECRET;
@@ -236,22 +240,15 @@ export const updateOrganizerProfileAction = createSafeAction({
     }
     const slug = await db.transaction(async (tx) => {
       const [locked] = await tx
-        .select({ name: organizers.name, slug: organizers.slug })
+        .select({ slug: organizers.slug })
         .from(organizers)
         .where(and(eq(organizers.id, organizerId), eq(organizers.status, "approved")))
         .limit(1)
         .for("update");
       if (!locked) throw new AppError("ORGANIZER_NOT_APPROVED");
       await assertActiveCity(tx, profile.cityId);
+      // The verified name is not part of the settings (see requestOrganizerNameChangeAction).
       await tx.update(organizers).set(profile).where(eq(organizers.id, organizerId));
-      if (locked.name !== profile.name)
-        await writeAudit(tx, {
-          actorId: userId,
-          actorRole: "user",
-          action: "organizer.renamed",
-          entityType: "organizer",
-          entityId: organizerId,
-        });
       return locked.slug;
     });
     // Public pages: the organizer page, its events (by organizer tag) and the index.
@@ -259,5 +256,58 @@ export const updateOrganizerProfileAction = createSafeAction({
     updateTag(organizerSlugTag(slug));
     updateTag(organizersListTag());
     return ok({ organizerId });
+  },
+});
+
+/**
+ * A verified organizer asks for a new name. The current name stays on every page until
+ * an administrator accepts the new one (`decideOrganizerNameAction`); one request waits
+ * at a time.
+ */
+export const requestOrganizerNameChangeAction = createSafeAction({
+  name: "organizers.requestNameChange",
+  schema: organizerNameRequestSchema,
+  guard: ({ organizerId }) => requireOrganizerAccess(organizerId),
+  async handler({ organizerId, name, reason }, { userId }) {
+    if (!userId) return fail("UNAUTHENTICATED");
+    if (!(await consume("organizer-name", organizerId, ORGANIZER.nameRequestsPerHour)))
+      return fail("RATE_LIMITED");
+    const { db } = await import("@/db");
+    return db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ name: organizers.name })
+        .from(organizers)
+        .where(and(eq(organizers.id, organizerId), eq(organizers.status, "approved")))
+        .limit(1)
+        .for("update");
+      if (!current) return fail("ORGANIZER_NOT_APPROVED");
+      if (current.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())
+        return fail("ORGANIZER_NAME_UNCHANGED");
+      const [waiting] = await tx
+        .select({ id: organizerNameRequests.id })
+        .from(organizerNameRequests)
+        .where(
+          and(
+            eq(organizerNameRequests.organizerId, organizerId),
+            eq(organizerNameRequests.status, "pending"),
+          ),
+        )
+        .limit(1);
+      if (waiting) return fail("ORGANIZER_NAME_PENDING");
+      const [created] = await tx
+        .insert(organizerNameRequests)
+        .values({ organizerId, name, reason, requestedBy: userId })
+        .returning({ id: organizerNameRequests.id });
+      if (!created) throw new Error("Name request not created");
+      await writeAudit(tx, {
+        actorId: userId,
+        actorRole: "user",
+        action: "organizer.name_change_requested",
+        entityType: "organizer",
+        entityId: organizerId,
+        metadata: { relatedId: created.id },
+      });
+      return ok({ requestId: created.id });
+    });
   },
 });

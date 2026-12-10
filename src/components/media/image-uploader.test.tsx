@@ -97,6 +97,25 @@ describe("ImageUploader", () => {
     );
   });
 
+  test("a logo is picked from files only, and shows the host's placeholder while empty", () => {
+    const view = render(
+      <NextIntlClientProvider locale="fr" messages={fr}>
+        <ImageUploader
+          kind="organizer_logo"
+          label={LABEL}
+          value={null}
+          onChange={vi.fn()}
+          placeholder={<span data-testid="initials" />}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole("button", { name: fr.media.uploader.choose })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: fr.media.uploader.camera })).toBeNull();
+    expect(view.container.querySelector("input[capture]")).toBeNull();
+    expect(screen.getByTestId("initials")).toBeInTheDocument();
+    expect(screen.queryByText(fr.media.uploader.empty)).toBeNull();
+  });
+
   test("an existing image can be replaced or removed", () => {
     const { onChange, view } = renderUploader(fr, "fr", "dev/event_cover/abc");
     expect(view.container.querySelector<HTMLInputElement>('input[name="cover"]')?.value).toBe(

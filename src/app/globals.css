@@ -255,6 +255,11 @@
   * {
     @apply border-border outline-ring;
   }
+  /* A secondary button is white on the canvas; inside a white tile it takes the canvas
+     tone, so it keeps a visible shape (an explicit background class still wins). */
+  .bg-card {
+    --secondary: var(--background);
+  }
   html {
     /* Keep the browser's root size for rem-based control and spacing dimensions. */
     @apply bg-background font-sans text-foreground;

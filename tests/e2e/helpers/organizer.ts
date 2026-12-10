@@ -4,7 +4,11 @@ import { Pool } from "pg";
 import { v7 } from "uuid";
 import { user } from "../../../src/db/schema/auth";
 import { eventDays, events, eventTranslations } from "../../../src/db/schema/events";
-import { organizerDocuments, organizers } from "../../../src/db/schema/organizers";
+import {
+  organizerDocuments,
+  organizerNameRequests,
+  organizers,
+} from "../../../src/db/schema/organizers";
 import { deriveEventDays } from "../../../src/features/events/lib/days";
 import { cities, domains, eventTypes } from "../../../src/db/schema/taxonomy";
 import { getTestDatabaseUrl } from "../../helpers/db";
@@ -88,7 +92,12 @@ export async function readOrganizer(email: string) {
   try {
     const db = drizzle(pool);
     const [row] = await db
-      .select({ id: organizers.id, status: organizers.status, name: organizers.name })
+      .select({
+        id: organizers.id,
+        status: organizers.status,
+        name: organizers.name,
+        description: organizers.description,
+      })
       .from(organizers)
       .innerJoin(user, eq(user.id, organizers.ownerUserId))
       .where(eq(user.email, email));
@@ -97,7 +106,11 @@ export async function readOrganizer(email: string) {
       .select({ publicId: organizerDocuments.assetPublicId })
       .from(organizerDocuments)
       .where(eq(organizerDocuments.organizerId, row.id));
-    return { ...row, documents: documents.map((document) => document.publicId) };
+    const nameRequests = await db
+      .select({ name: organizerNameRequests.name, status: organizerNameRequests.status })
+      .from(organizerNameRequests)
+      .where(eq(organizerNameRequests.organizerId, row.id));
+    return { ...row, documents: documents.map((document) => document.publicId), nameRequests };
   } finally {
     await pool.end();
   }

@@ -35,8 +35,9 @@ async function participantItems(): Promise<NavItem[]> {
 
 /**
  * The approved organizer's bar, the same in every area (public, account, workspace):
- * Accueil, Mes événements, Créer, Profil. Their own registrations stay in the account
- * menu and on the profile pages.
+ * Accueil, Mes événements (current on every workspace page), Créer, Compte (the
+ * personal account, not the organizer's public page). Their own registrations stay in
+ * the account menu and on the account pages.
  */
 export async function organizerBarItems(): Promise<NavItem[]> {
   const t = await getTranslations("navigation");
@@ -48,9 +49,10 @@ export async function organizerBarItems(): Promise<NavItem[]> {
       icon: <CalendarDaysIcon aria-hidden />,
       section: true,
       sectionExcept: ["/organizer/events/new"],
+      sectionAlso: ["/organizer/settings", "/organizer/support"],
     },
     { href: "/organizer/events/new", label: t("create"), icon: <PlusIcon aria-hidden /> },
-    { href: "/profile", label: t("profile"), icon: <UserIcon aria-hidden />, section: true },
+    { href: "/profile", label: t("account"), icon: <UserIcon aria-hidden />, section: true },
   ];
 }
 
