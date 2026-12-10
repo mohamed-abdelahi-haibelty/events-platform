@@ -84,8 +84,17 @@ export async function OrganizerProfile({
     return city ? localizedName(city, locale) : undefined;
   };
   const contacts = publicContacts(organizer);
+  const typeLabels = {
+    company: tTypes("company"),
+    association: tTypes("association"),
+    public_body: tTypes("public_body"),
+    school: tTypes("school"),
+    individual: tTypes("individual"),
+    other: tTypes("other"),
+  };
+  const contactLabels = { phone: t("call"), email: t("email"), website: t("website") };
   const facts = [
-    organizer.organizationType ? tTypes(organizer.organizationType) : null,
+    organizer.organizationType ? typeLabels[organizer.organizationType] : null,
     cityName(organizer.cityId),
     counts.held ? t("eventsHeld", { count: counts.held }) : null,
   ].filter((fact) => fact !== null && fact !== undefined);
@@ -104,7 +113,7 @@ export async function OrganizerProfile({
       // The first channel is the page's main action, lime everywhere.
       index === 0 ? "bg-brand-lime hover:bg-brand-lime/85" : "bg-muted lg:bg-card",
     );
-    const label = t(contact.kind === "phone" ? "call" : contact.kind);
+    const label = contactLabels[contact.kind];
     const icon = (
       <Icon aria-hidden className={contact.kind === "website" ? "rtl:-scale-x-100" : undefined} />
     );
