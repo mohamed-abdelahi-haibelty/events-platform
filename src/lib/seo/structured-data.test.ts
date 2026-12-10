@@ -83,6 +83,27 @@ it("builds organization, website and ordered breadcrumb/list markup", () => {
     "@type": "Organization",
     name: "Home",
   });
+  expect(
+    buildOrganization({
+      name: "Org",
+      url: "https://example.com/fr/organisateurs/org",
+      description: "About",
+      sameAs: ["https://org.example"],
+    }),
+  ).toEqual({
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Org",
+    url: "https://example.com/fr/organisateurs/org",
+    description: "About",
+    sameAs: ["https://org.example"],
+  });
+  expect(buildOrganization({ name: "Bare", url: "https://example.com/", sameAs: [] })).toEqual({
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Bare",
+    url: "https://example.com/",
+  });
   expect(buildWebSite({ name: "Home", url: "https://example.com/" })).toMatchObject({
     "@type": "WebSite",
   });

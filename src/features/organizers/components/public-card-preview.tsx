@@ -6,6 +6,8 @@ import { CloudImage } from "@/components/media/cloud-image";
 import { initialsOf } from "@/features/profile/lib/initials";
 import { cn } from "@/lib/utils";
 
+import { publicContacts } from "../lib/public-contacts";
+
 export type PreviewValues = {
   name: string;
   logoPublicId: string | null;
@@ -20,9 +22,11 @@ export type PreviewLabels = {
   hint: string;
   verified: string;
   website: string;
-  contact: string;
+  email: string;
   call: string;
 };
+
+const ICONS = { phone: PhoneIcon, email: MailIcon, website: ExternalLinkIcon };
 
 const BUTTON =
   "inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-caption font-bold [&_svg]:size-4";
@@ -40,9 +44,7 @@ export function PublicCardPreview({
   labels: PreviewLabels;
 }) {
   const description = values.description.trim();
-  const website = /^https:\/\/\S+$/.test(values.websiteUrl.trim());
-  const email = values.contactEmail.trim();
-  const phone = values.contactPhone.trim();
+  const contacts = publicContacts(values);
   return (
     <aside aria-labelledby="settings-preview" className="flex flex-col gap-2 lg:sticky lg:top-4">
       <div className="flex items-center gap-2 px-1">
@@ -74,13 +76,13 @@ export function PublicCardPreview({
             <p className="font-display text-lg leading-tight font-extrabold break-words" dir="auto">
               {values.name}
             </p>
-            <p className="flex items-center gap-1 text-caption font-semibold text-on-primary-muted">
-              <BadgeCheckIcon aria-hidden className="size-3.5 shrink-0" />
+            <p className="flex items-center gap-1 text-caption font-bold">
+              <BadgeCheckIcon aria-hidden className="size-3.5 shrink-0 text-brand-lime" />
               {labels.verified}
             </p>
           </div>
         </div>
-        {description || website || email || phone ? (
+        {description || contacts.length ? (
           <div className="flex flex-col gap-3 rounded-lg bg-card p-4">
             {description ? (
               <p className="line-clamp-5 text-small whitespace-pre-line" dir="auto">
@@ -88,23 +90,18 @@ export function PublicCardPreview({
               </p>
             ) : null}
             <div aria-hidden className="flex flex-wrap gap-2">
-              {website ? (
-                <span className={cn(BUTTON, "bg-muted")}>
-                  <ExternalLinkIcon className="rtl:-scale-x-100" />
-                  {labels.website}
-                </span>
-              ) : null}
-              {email ? (
-                <span className={cn(BUTTON, "bg-brand-lime")}>
-                  <MailIcon />
-                  {labels.contact}
-                </span>
-              ) : phone ? (
-                <span className={cn(BUTTON, "bg-brand-lime")}>
-                  <PhoneIcon />
-                  {labels.call}
-                </span>
-              ) : null}
+              {contacts.map((contact, index) => {
+                const Icon = ICONS[contact.kind];
+                return (
+                  <span
+                    key={contact.kind}
+                    className={cn(BUTTON, index === 0 ? "bg-brand-lime" : "bg-muted")}
+                  >
+                    <Icon className={contact.kind === "website" ? "rtl:-scale-x-100" : undefined} />
+                    {labels[contact.kind === "phone" ? "call" : contact.kind]}
+                  </span>
+                );
+              })}
             </div>
           </div>
         ) : null}

@@ -44,7 +44,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > sponsors) that work without JavaScript, a cached keyset list with "Load more", past
 > events and a "For you" view from the reader's interests. Event pages are built
 > (content, call to action by registration state, sharing with WhatsApp fallback, `.ics`
-> and Google/Outlook calendar links, cancelled/past states) with public organizer pages.
+> and Google/Outlook calendar links, cancelled/past states) with public organizer pages
+> (every contact channel, type, city, events held, and the full event history).
 > Search metadata, structured data, localized search landings, sitemaps, indexing controls
 > and brand icons are built. Preview Lighthouse checks enforce public performance budgets.
 > The performance and cost audit is built: public request-time reads share the Vercel

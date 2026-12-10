@@ -990,12 +990,16 @@
   },
   "organizerPage": {
     "verified": "منظِّم موثَّق",
+    "eventsHeld": "{count, plural, one {نظّم فعالية واحدة} two {نظّم فعاليتين} few {نظّم {count, number, integer} فعاليات} many {نظّم {count, number, integer} فعالية} other {نظّم {count, number, integer} فعالية}}",
     "website": "الموقع",
-    "contact": "مراسلة",
+    "email": "البريد",
     "call": "اتصال",
     "upcoming": "القادمة",
     "past": "السابقة",
+    "showAllUpcoming": "عرض الفعاليات القادمة ({count, number, integer})",
+    "showAllPast": "عرض الفعاليات السابقة ({count, number, integer})",
     "noUpcoming": "لا توجد فعاليات قادمة حاليًا.",
+    "browseEvents": "تصفّح كل الفعاليات",
     "cancelled": "ملغاة"
   },
   "seo": {

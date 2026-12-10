@@ -78,7 +78,7 @@ export default async function OrganizerSettingsPage() {
               hint: t("previewHint"),
               verified: tPage("verified"),
               website: tPage("website"),
-              contact: tPage("contact"),
+              email: tPage("email"),
               call: tPage("call"),
             },
           }}

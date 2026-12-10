@@ -513,5 +513,28 @@ export async function listOrganizerEvents(organizerId: string, past: boolean, lo
     .orderBy(
       ...(past ? [desc(events.startsAt), desc(events.id)] : [asc(events.startsAt), asc(events.id)]),
     )
-    .limit(EVENTS.organizerPageSize);
+    .limit(EVENTS.organizerListMax);
+}
+
+/**
+ * How many public events an organizer has: upcoming, past, and held (past and not
+ * cancelled, the page's track record). Same cache tags as the lists.
+ */
+export async function countOrganizerEvents(organizerId: string) {
+  "use cache: remote";
+  cacheTag(organizerTag(organizerId), eventsListTag());
+  cacheLife("hours");
+  const { db } = await import("@/db");
+  const ended = sql`${events.endsAt} < now()`;
+  const [row] = await db
+    .select({
+      upcoming: sql<number>`count(*) filter (where not (${ended}))`.mapWith(Number),
+      past: sql<number>`count(*) filter (where ${ended})`.mapWith(Number),
+      held: sql<number>`count(*) filter (where ${ended} and ${events.status} = 'published')`.mapWith(
+        Number,
+      ),
+    })
+    .from(events)
+    .where(and(eq(events.organizerId, organizerId), inArray(events.status, [...PUBLIC_STATUSES])));
+  return { upcoming: row?.upcoming ?? 0, past: row?.past ?? 0, held: row?.held ?? 0 };
 }

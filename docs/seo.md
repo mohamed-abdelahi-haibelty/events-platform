@@ -16,7 +16,8 @@ Events.mr brand card at `/og-default.jpg` (generated from
 ## Structured data
 
 `src/lib/seo/structured-data.ts` builds Event, Organization, WebSite, BreadcrumbList and
-ItemList objects. `JsonLd` serializes them with HTML/script terminators escaped. Never
+ItemList objects (the home page's Organization is the agency; an organizer's page has its
+own, with its description and website as `sameAs`). `JsonLd` serializes them with HTML/script terminators escaped. Never
 interpolate JSON into HTML by hand. Event times contain explicit numeric offsets in the
 event time zone; multi-day events retain their complete start/end span. Cancelled events
 keep their dates and use `EventCancelled`. Past events stay online and link to the

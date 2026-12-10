@@ -108,8 +108,10 @@ export const EVENTS = {
   daysPageSize: 100,
   listPageSize: 12,
   maxLoadedPages: 10,
-  /** Upcoming and past events listed on an organizer's public page (each). */
+  /** Upcoming and past events shown at first on an organizer's public page (each). */
   organizerPageSize: 12,
+  /** The most events each list of that page loads; the rest open from "Voir les N". */
+  organizerListMax: 120,
 } as const;
 
 /**

@@ -1623,3 +1623,18 @@ required: the original specification asks for a public contact email and phone.
 
 Design mockups are no longer followed as they are (owner decision of the same day): a
 screen is improved when that serves people better, with the same tokens and components.
+
+## 2026-12-10: The public organizer page shows every contact, its facts and its history
+
+A review of the public organizer page found that an email hid the phone number, that
+cancelled past events looked held, and that both lists stopped at 12 without saying so.
+The page now offers every contact the organizer gave, calling first: people here reach an
+organizer by phone more readily than by email, and on many phones an email link opens a
+mail app with no account. The owner chose to make the organization type and city public;
+both are collected with the application. The "events held" count leaves out cancelled
+events so the record is not overstated.
+
+Lists show 12 events, then the rest from a disclosure in the same page, up to 120 per
+list. A cursor-paged list was not needed: an organizer's history grows slowly, the rows
+are light, and the heading always shows the true total. If an organizer ever passes 120
+past events, the list gains a "load more" like the calendar.

@@ -70,6 +70,8 @@ type ListingEventCard = EventCardBase & {
   featuredLabel?: string;
   /** "Venue · city", the featured card's location line from `lg`. */
   venueLine?: string;
+  /** Overrides the cover's 16:9 box, e.g. a flatter cover for a card alone in a wide row. */
+  coverClassName?: string;
 };
 
 type EventCardProps = FeaturedEventCard | TileEventCard | RowEventCard | ListingEventCard;
@@ -197,6 +199,7 @@ export function EventCard(props: EventCardProps) {
               featured && "lg:aspect-auto lg:h-95 lg:rounded-lg",
               props.desktopLayout === "side" && "lg:aspect-auto lg:h-37.5",
               props.desktopLayout === "bottom" && "lg:aspect-auto lg:h-42.5",
+              props.coverClassName,
             )}
           >
             {props.cover}
