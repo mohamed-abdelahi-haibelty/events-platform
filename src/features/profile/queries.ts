@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { user } from "@/db/schema/auth";
 import { organizers } from "@/db/schema/organizers";
 import { cities } from "@/db/schema/taxonomy";
@@ -37,7 +37,8 @@ export async function getOwnProfile() {
 /**
  * The signed-in person as the shell shows them (top bar, account menu, sidebars and the
  * phone bar), or null when signed out. `organizer` is true for an approved organizer:
- * the shell then offers their events. An anonymous request returns before importing the
+ * the shell then offers their events. `organizerRequest` is the state of an application
+ * that is not approved (pending, rejected, suspended): the shell links to its page. An anonymous request returns before importing the
  * database. Memoised for one request (several shell parts read it).
  */
 export const getAccountSummary = cache(async (locale: Locale) => {
@@ -53,14 +54,11 @@ export const getAccountSummary = cache(async (locale: Locale) => {
       cityFr: cities.nameFr,
       cityAr: cities.nameAr,
       cityEn: cities.nameEn,
-      organizerId: organizers.id,
+      organizerStatus: organizers.status,
     })
     .from(user)
     .leftJoin(cities, sql`${cities.id}::text = ${user.cityId}`)
-    .leftJoin(
-      organizers,
-      and(eq(organizers.ownerUserId, user.id), eq(organizers.status, "approved")),
-    )
+    .leftJoin(organizers, eq(organizers.ownerUserId, user.id))
     .where(eq(user.id, actor.value.userId))
     .limit(1);
   if (!row) return null;
@@ -79,7 +77,11 @@ export const getAccountSummary = cache(async (locale: Locale) => {
             },
             locale,
           ),
-    organizer: row.organizerId !== null,
+    organizer: row.organizerStatus === "approved",
+    organizerRequest:
+      row.organizerStatus === null || row.organizerStatus === "approved"
+        ? null
+        : row.organizerStatus,
   };
 });
 export type AccountSummary = NonNullable<Awaited<ReturnType<typeof getAccountSummary>>>;

@@ -1,6 +1,7 @@
 import {
   CalendarDaysIcon,
   ChevronDownIcon,
+  FileCheckIcon,
   LogOutIcon,
   PlusIcon,
   SettingsIcon,
@@ -18,6 +19,8 @@ export type AccountMenuPerson = {
   initials: string;
   /** An approved organizer: the menu starts with their events. */
   organizer: boolean;
+  /** An organizer request that is not approved: the menu links to its page. */
+  organizerRequest?: boolean;
 };
 
 export type AccountMenuLabels = {
@@ -26,6 +29,8 @@ export type AccountMenuLabels = {
   myEvents: string;
   createEvent: string;
   myRegistrations: string;
+  /** "Ma demande organisateur", shown with `person.organizerRequest`. */
+  organizerRequest?: string;
   settings: string;
   signOut: string;
   /** Shown when the sign-out code cannot load (offline). */
@@ -69,6 +74,15 @@ export function AccountMenu({
   const items: Item[] = [
     ...organizerItems,
     { href: "/registrations", label: labels.myRegistrations, icon: <TicketIcon aria-hidden /> },
+    ...(person.organizerRequest && labels.organizerRequest
+      ? [
+          {
+            href: "/profile/organizer" as const,
+            label: labels.organizerRequest,
+            icon: <FileCheckIcon aria-hidden />,
+          },
+        ]
+      : []),
     { href: "/profile", label: labels.settings, icon: <SettingsIcon aria-hidden /> },
   ];
   const hint = labels.accountHint && ` ${labels.accountHint}`;

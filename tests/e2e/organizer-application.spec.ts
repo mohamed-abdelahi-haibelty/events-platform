@@ -160,8 +160,9 @@ test("a participant applies from a phone with a logo and a document, then sees p
       ).status,
     ).toBeGreaterThanOrEqual(400);
 
-  // A pending applicant has no organizer capability: the workspace shows the status only.
+  // A pending applicant has no organizer capability: the workspace leads to the request.
   await page.goto("/fr/organizer/settings");
+  await expect(page).toHaveURL(/\/fr\/profil\/organisateur$/);
   await expect(page.getByRole("heading", { name: fr.organizerStatus.pending.title })).toBeVisible();
   await expect(page.getByRole("navigation", { name: fr.navigation.organizerLabel })).toHaveCount(0);
   await expect(page.locator("form")).toHaveCount(0);
@@ -221,8 +222,8 @@ test("an approved organizer gets the workspace and edits the public profile", as
   const email = await authenticate(page, "user", "fr");
   await seedOrganizer(email, "approved");
 
+  // The request page has nothing left to say to an approved organizer: their events.
   await page.goto("/fr/profil/organisateur");
-  await page.getByRole("link", { name: fr.organizerStatus.approved.action }).click();
   await expect(page).toHaveURL(/\/fr\/organizer\/events$/);
   await expect(page.getByRole("navigation", { name: fr.navigation.organizerLabel })).toBeVisible();
   await page
@@ -235,15 +236,30 @@ test("an approved organizer gets the workspace and edits the public profile", as
   await expect(page).toHaveTitle(new RegExp(fr.organizerSettings.title));
   await expectNoAccessibilityViolations(page);
 
-  const name = page.getByLabel(fr.organizerApplication.name);
+  // The public card follows the form before anything is saved.
+  const settings = fr.organizerSettings;
+  const description = "Concerts et ateliers à Nouakchott, chaque mois, en famille.";
+  const preview = page.getByRole("complementary", { name: settings.preview });
   await expect(async () => {
-    await name.fill("Collectif Renommé");
-    await page.getByRole("button", { name: fr.organizerSettings.save }).click();
-    await expect(page.getByText(fr.organizerSettings.saved)).toBeVisible({ timeout: 2_000 });
+    await page.getByLabel(fr.organizerApplication.description).fill(description);
+    await expect(preview.getByText(description)).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 20_000 });
+  await expect(page.getByText(settings.unsaved)).toBeVisible();
+  await page.getByRole("button", { name: settings.save }).click();
+  await expect(page.getByText(settings.saved)).toBeVisible();
+  expect(await readOrganizer(email)).toMatchObject({ status: "approved", description });
+
+  // The verified name is not a field: a new name is a request the team decides on.
+  await expect(page.getByLabel(fr.organizerApplication.name)).toHaveCount(0);
+  await page.getByRole("button", { name: settings.requestNameChange }).click();
+  await page.getByLabel(settings.newName).fill("Collectif Renommé");
+  await page.getByLabel(settings.nameReason).fill("Nouveau nom officiel depuis novembre.");
+  await page.getByRole("button", { name: settings.sendNameRequest }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Collectif Renommé" })).toBeVisible();
   expect(await readOrganizer(email)).toMatchObject({
     status: "approved",
-    name: "Collectif Renommé",
+    name: "Collectif Exemple",
+    nameRequests: [{ name: "Collectif Renommé", status: "pending" }],
   });
   await noOverflow(page);
 });

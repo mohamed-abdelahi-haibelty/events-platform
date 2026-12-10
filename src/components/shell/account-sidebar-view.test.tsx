@@ -22,6 +22,7 @@ const LABELS = {
   registrations: "Mes inscriptions",
   settings: "Paramètres",
   myEvents: "Mes événements",
+  organizerRequest: "Ma demande organisateur",
 };
 let items = accountDestinations(LABELS, false);
 
@@ -60,6 +61,23 @@ describe("AccountSidebarView", () => {
       "Paramètres",
     ]);
     expect(links[0]).toHaveAttribute("href", "/organizer/events");
+  });
+
+  it("offers the organizer request's own page to an applicant, outside the settings", () => {
+    items = accountDestinations(LABELS, false, true);
+    pathname = "/profile/organizer";
+    renderSidebar();
+    const links = within(screen.getByRole("navigation", { name: "Mon compte" })).getAllByRole(
+      "link",
+    );
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Mes inscriptions", "/registrations"],
+      ["Ma demande organisateur", "/profile/organizer"],
+      ["Paramètres", "/profile"],
+    ]);
+    const current = links.filter((link) => link.getAttribute("aria-current"));
+    expect(current.map((link) => link.textContent)).toEqual(["Ma demande organisateur"]);
+    pathname = "/registrations";
   });
 
   it("marks Paramètres on every settings page, and only it", () => {

@@ -1,10 +1,10 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 
 import { user } from "@/db/schema/auth";
-import { organizers } from "@/db/schema/organizers";
+import { organizerNameRequests, organizers } from "@/db/schema/organizers";
 import { writeAudit } from "@/lib/audit";
 import { requireAdmin } from "@/lib/authz";
 import { organizerSlugTag, organizerTag, organizersListTag } from "@/lib/cache/tags";
@@ -12,7 +12,7 @@ import { fail, ok } from "@/lib/errors/result";
 import { createSafeAction } from "@/lib/safe-action";
 
 import { canDecide, planOrganizerDecision } from "./lib/decision";
-import { organizerDecisionSchema } from "./schemas";
+import { organizerDecisionSchema, organizerNameDecisionSchema } from "./schemas";
 
 /**
  * An administrator approves, refuses, suspends or reinstates an organizer. The status,
@@ -108,5 +108,74 @@ export const decideOrganizerAction = createSafeAction({
     updateTag(organizerSlugTag(decided.value));
     updateTag(organizersListTag());
     return ok({ organizerId: input.organizerId, status: plan.to });
+  },
+});
+
+/**
+ * An administrator accepts or refuses a verified organizer's new name. Accepting renames
+ * the organizer (its address stays the same); a refusal keeps the name and shows the
+ * reason in the organizer's settings. The request, the name and the audit row commit
+ * together.
+ */
+export const decideOrganizerNameAction = createSafeAction({
+  name: "organizers.decideName",
+  schema: organizerNameDecisionSchema,
+  guard: requireAdmin,
+  async handler(input, { userId }) {
+    if (!userId) return fail("UNAUTHENTICATED");
+    const { db } = await import("@/db");
+    const reason = input.decision === "refuse" ? input.reason : null;
+    const decided = await db.transaction(async (tx) => {
+      const [request] = await tx
+        .select({
+          organizerId: organizerNameRequests.organizerId,
+          name: organizerNameRequests.name,
+          slug: organizers.slug,
+        })
+        .from(organizerNameRequests)
+        .innerJoin(organizers, eq(organizers.id, organizerNameRequests.organizerId))
+        .where(
+          and(
+            eq(organizerNameRequests.id, input.requestId),
+            eq(organizerNameRequests.status, "pending"),
+          ),
+        )
+        .limit(1)
+        .for("update");
+      if (!request) return fail("INVALID_TRANSITION");
+      const now = new Date();
+      await tx
+        .update(organizerNameRequests)
+        .set({
+          status: input.decision === "approve" ? "approved" : "refused",
+          decisionReason: reason,
+          decidedBy: userId,
+          decidedAt: now,
+        })
+        .where(eq(organizerNameRequests.id, input.requestId));
+      if (input.decision === "approve")
+        await tx
+          .update(organizers)
+          .set({ name: request.name })
+          .where(eq(organizers.id, request.organizerId));
+      await writeAudit(tx, {
+        actorId: userId,
+        actorRole: "admin",
+        action:
+          input.decision === "approve" ? "organizer.renamed" : "organizer.name_change_refused",
+        entityType: "organizer",
+        entityId: request.organizerId,
+        metadata: { relatedId: input.requestId, ...(reason ? { reason } : {}) },
+      });
+      return ok(request);
+    });
+    if (!decided.ok) return decided;
+    if (input.decision === "approve") {
+      // Public pages: the organizer's page, its events (by organizer tag) and the index.
+      updateTag(organizerTag(decided.value.organizerId));
+      updateTag(organizerSlugTag(decided.value.slug));
+      updateTag(organizersListTag());
+    }
+    return ok({ requestId: input.requestId });
   },
 });

@@ -46,7 +46,7 @@
     "scan": "Scanner",
     "informationLabel": "Information",
     "menuLabel": "Menu",
-    "publishEvent": "Publish your event",
+    "publishEvent": "Become an organizer",
     "settings": "Settings",
     "myEvents": "My events",
     "adminEvents": "Added events",
@@ -62,7 +62,8 @@
     "adminAuditLog": "Audit log",
     "myRegistrations": "My registrations",
     "createEvent": "Create an event",
-    "accountMenu": "My account"
+    "accountMenu": "My account",
+    "myOrganizerRequest": "My organizer application"
   },
   "adminSidebar": {
     "label": "Administration",
@@ -111,7 +112,8 @@
     "detail": "My account",
     "detailWithCity": "My account · {city}",
     "settings": "Settings",
-    "myEvents": "My events"
+    "myEvents": "My events",
+    "organizerRequest": "My organizer application"
   },
   "actions": {
     "continue": "Continue",
@@ -187,7 +189,7 @@
     "FILE_TOO_LARGE": "This file is too large.",
     "FILE_TYPE_NOT_ALLOWED": "This type of file is not accepted.",
     "BOT_CHECK_FAILED": "Verification failed. Please try again.",
-    "ORGANIZER_EXISTS": "You already have an organizer application. Follow its status from your account.",
+    "ORGANIZER_EXISTS": "You already have an organizer application: find it under “My organizer application”.",
     "EVENT_NOT_EDITABLE": "This event cannot be changed in its current state.",
     "EVENT_INCOMPLETE": "Some information is missing: complete the steps shown before sending.",
     "CONFIRMATION_REQUIRED": "Confirm the change of date or venue to save it.",
@@ -201,7 +203,9 @@
     "EXPORT_TOO_LARGE": "This export is too large: narrow the filters.",
     "QUOTE_EXPIRED": "This quote has expired. The agency can send you a new one.",
     "SPONSOR_INQUIRY_UNAVAILABLE": "This event is not taking sponsorship inquiries at the moment.",
-    "SUPPORT_STATUS_INVALID": "This request cannot move to that status."
+    "SUPPORT_STATUS_INVALID": "This request cannot move to that status.",
+    "ORGANIZER_NAME_PENDING": "A name change request is already waiting for the team's answer.",
+    "ORGANIZER_NAME_UNCHANGED": "Enter a name different from the current one."
   },
   "pages": {
     "about": {
@@ -424,8 +428,8 @@
       "preview": "The {appName} team is reviewing your application.",
       "title": "Application received",
       "intro": "Thank you! The team is reviewing {name} and its supporting documents.",
-      "next": "You will get an email as soon as your organizer account is approved. You can follow the status of your application at any time.",
-      "action": "Follow my application",
+      "next": "The team usually answers within {hours, number} hours. You will get an email as soon as your organizer account is approved.",
+      "action": "See my organizer application",
       "reason": "You are receiving this email because you asked to publish events with {appName}."
     },
     "organizerApproved": {
@@ -514,7 +518,7 @@
       "intro": "Thank you! The team is checking {name}'s claim of \"{title}\".",
       "next": "You will get an email as soon as it is reviewed. Once accepted, you manage the event from your organizer workspace.",
       "nextPendingOrganizer": "Your organizer account must be verified first: the claim is reviewed next, and you will get an email.",
-      "action": "Follow my organizer account",
+      "action": "See my claim",
       "reason": "You are receiving this email because you claimed an event on {appName}."
     },
     "claimApproved": {
@@ -794,7 +798,6 @@
     "continue": "Continue",
     "accountNavigation": "Account settings",
     "changeAddress": "Use another address",
-    "organizerLink": "Organizer",
     "notificationsLink": "Notifications",
     "subtitle": "Used to pre-fill your registrations.",
     "information": "Details",
@@ -887,7 +890,7 @@
     "becomeOrganizer": "Become an organizer",
     "organizersTitle": "Organising an event?",
     "organizersBody": "Publish it for free and receive registrations online.",
-    "organizersAction": "Publish your event",
+    "organizersAction": "Become an organizer",
     "agencyTitle": "Need support?",
     "agencyBody": "{agency} supports organisers: communication, organisation, sponsorship.",
     "agencyAction": "Discover the agency"
@@ -1082,11 +1085,6 @@
   },
   "organizerStatus": {
     "reason": "Reason",
-    "none": {
-      "title": "Publish your events",
-      "body": "Publishing your events is free. Describe your organization and add a supporting document: our team reviews your application, then your organizer workspace opens.",
-      "action": "Publish your event"
-    },
     "pending": {
       "title": "Application sent",
       "body": "Our team is reviewing {name}. You will get an email as soon as your account is active.",
@@ -1094,32 +1092,74 @@
       "review": "Review in progress",
       "reviewBody": "Supporting documents checked by our team",
       "active": "Account active",
-      "activeBody": "You will be able to publish your events"
-    },
-    "approved": {
-      "title": "Your organizer account is active",
-      "body": "{name} is approved. Manage your events from your organizer workspace.",
-      "action": "See my events"
+      "activeBody": "You will be able to publish your events",
+      "titleReviewing": "Application under review"
     },
     "rejected": {
-      "title": "Application declined",
+      "title": "Application to correct",
       "body": "The application for {name} was not accepted. Correct it and send it again: it will be reviewed again.",
-      "action": "Edit and resubmit"
+      "action": "Edit and resubmit",
+      "kept": "Your answers and documents are kept: fix what is pointed out, then send the application again."
     },
     "suspended": {
       "title": "Organizer account suspended",
       "body": "Your organizer workspace is suspended. Contact us to find out more.",
-      "action": "Contact us"
+      "action": "Contact us",
+      "checkIn": "On the day of your events, check-in stays open:"
+    },
+    "pageTitle": "My organizer application",
+    "back": "Back to my account",
+    "stepsLabel": "Steps of your application",
+    "stepState": {
+      "done": "Done",
+      "current": "In progress",
+      "upcoming": "Coming next"
+    },
+    "wait": "Answer usually within {hours, number} hours",
+    "waitBody": "You will get an email as soon as the team has reviewed your application, even if it needs a correction.",
+    "help": "A question? Write to us at <link>{email}</link>.",
+    "summary": "See my application",
+    "summaryDocuments": "{count, plural, one {# supporting document} other {# supporting documents}}",
+    "summaryDocumentsLabel": "Supporting documents",
+    "summaryNote": "You can edit it if the team asks for a correction.",
+    "chip": {
+      "pending": "Under review",
+      "rejected": "To correct",
+      "suspended": "Suspended"
     }
   },
   "organizerSettings": {
     "intro": "This information appears on your organizer page and your events.",
-    "logo": "Organization logo",
+    "logo": "Logo (optional)",
     "save": "Save",
     "saving": "Saving…",
     "saved": "Changes saved.",
     "publicPage": "View my public page",
-    "title": "Public profile"
+    "title": "Public profile",
+    "publicPageNewTab": "(new tab)",
+    "groups": {
+      "identity": "Identity",
+      "presentation": "What you offer",
+      "contact": "Public contact"
+    },
+    "contactHint": "Shown on your organizer page and your events, so participants can reach you.",
+    "verifiedName": "Verified name",
+    "verifiedNameHint": "The team verified this name: it carries the “Verified organizer” badge. A new name is checked before it is shown.",
+    "requestNameChange": "Request a name change",
+    "newName": "New name",
+    "nameReason": "Why this change?",
+    "nameReasonHint": "For example: a new official name, a typo. Read by the team only.",
+    "sendNameRequest": "Send the request",
+    "sendingNameRequest": "Sending…",
+    "cancelNameRequest": "Cancel",
+    "namePending": "Change requested: “{name}”. Your page keeps the current name until the team answers.",
+    "nameRequestSent": "Request sent. The team usually answers within {hours, number} hours.",
+    "nameRefused": "The name change to “{name}” was not accepted. Reason: {reason}",
+    "descriptionCount": "{count} / {max, number} characters",
+    "unsaved": "Unsaved changes",
+    "reset": "Discard changes",
+    "preview": "Preview of your page",
+    "previewHint": "Updated as you type. Nothing is published before “Save”."
   },
   "admin": {
     "overview": {
@@ -1167,7 +1207,9 @@
       },
       "empty": "No applications here.",
       "first": "First page",
-      "next": "Next page"
+      "next": "Next page",
+      "nameRequests": "Name changes to review",
+      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>"
     },
     "review": {
       "back": "Back to the queue",
@@ -1202,7 +1244,17 @@
       "historyEmpty": "No actions recorded.",
       "system": "System",
       "unknownActor": "Deleted account",
-      "administrator": "Administrator"
+      "administrator": "Administrator",
+      "nameChange": {
+        "title": "Name change requested",
+        "current": "Current name",
+        "requested": "Requested name",
+        "reason": "Reason given",
+        "approve": "Accept the new name",
+        "refuse": "Refuse",
+        "refuseReason": "Reason for refusing (read by the organizer)",
+        "done": "Decision saved."
+      }
     },
     "audit": {
       "applicationSubmitted": "Application sent",
@@ -1212,7 +1264,9 @@
       "suspended": "Organizer suspended",
       "reinstated": "Organizer reinstated",
       "renamed": "Name changed",
-      "other": "Action recorded"
+      "other": "Action recorded",
+      "nameChangeRequested": "Name change requested",
+      "nameChangeRefused": "Name change refused"
     },
     "moderation": {
       "title": "Event moderation",
@@ -3711,7 +3765,9 @@
         "reinstated": "Organizer reinstated",
         "application_submitted": "Organizer application submitted",
         "application_resubmitted": "Organizer application resubmitted",
-        "renamed": "Organizer renamed"
+        "renamed": "Organizer renamed",
+        "name_change_requested": "Name change requested",
+        "name_change_refused": "Name change refused"
       },
       "event": {
         "published": "Event published",

@@ -18,7 +18,7 @@ else. The repository and deployment keep the technical name `events-platform`.
 > the design's navigation and an account menu (an organizer's events, registrations,
 > settings, sign-out), the account pages have a short sidebar, settings tabs and their
 > desktop tile layouts (registrations, profile, data, notification settings), approved
-> organizers get one phone bar everywhere (home, events, create, profile), and the
+> organizers get one phone bar everywhere (home, events, create, account), and the
 > full-width organizer and admin workspaces have sidebars (create first, the current
 > event's pages, queue counters) and the event pages, event form,
 > custom card and organizer application in their desktop columns, and the admin queues and
@@ -64,9 +64,11 @@ else. The repository and deployment keep the technical name `events-platform`.
 > standard cards are rendered as HTML/CSS, with Arabic shaping and print styles.
 > Organizer applications are built: a signed-in participant with a completed profile
 > applies from a two-step phone form (organisation, contact, logo, 1–3 private supporting
-> documents, declaration, bot check), follows the status in the account (pending,
-> approved, rejected with the reason and "edit and resubmit"), and only an approved
-> organizer gets the workspace and its settings (see [events and organizers](docs/events.md)).
+> documents, declaration, bot check), follows it on its own page "Ma demande organisateur"
+> (under review with the usual answer time, to correct with the reason and "edit and
+> resubmit", suspended), and only an approved organizer gets the workspace and its
+> settings, where the verified name changes only through an administrator's decision
+> (see [events and organizers](docs/events.md)).
 > The administrator console is built for organizer verification: queue with status tabs,
 > search and paging, a review page with the applicant's details, admin-only audited
 > document links, approve/refuse (reason required)/suspend/reinstate with the decision in

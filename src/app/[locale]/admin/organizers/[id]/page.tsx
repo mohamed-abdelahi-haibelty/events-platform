@@ -7,7 +7,10 @@ import { Timeline } from "@/components/admin/timeline";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { StatusBadge } from "@/components/status-badge";
 import { Card } from "@/components/ui/card";
-import { OrganizerDecisionForm } from "@/features/organizers/components/organizer-decision-form";
+import {
+  OrganizerDecisionForm,
+  OrganizerNameDecisionForm,
+} from "@/features/organizers/components/organizer-decision-form";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
 import { decisionsFor, type OrganizerDecision } from "@/features/organizers/lib/decision";
 import { getOrganizerReview, listOrganizerTimeline } from "@/features/organizers/review-queries";
@@ -41,6 +44,8 @@ const AUDIT_KEYS = {
   "organizer.suspended": "suspended",
   "organizer.reinstated": "reinstated",
   "organizer.renamed": "renamed",
+  "organizer.name_change_requested": "nameChangeRequested",
+  "organizer.name_change_refused": "nameChangeRefused",
 } as const;
 
 export default async function AdminOrganizerReviewPage({
@@ -64,6 +69,8 @@ export default async function AdminOrganizerReviewPage({
     suspended: tAudit("suspended"),
     reinstated: tAudit("reinstated"),
     renamed: tAudit("renamed"),
+    nameChangeRequested: tAudit("nameChangeRequested"),
+    nameChangeRefused: tAudit("nameChangeRefused"),
   };
   const decisionLabels: Record<OrganizerDecision, string> = {
     approve: t("approve"),
@@ -155,6 +162,37 @@ export default async function AdminOrganizerReviewPage({
             )}
             <p className="text-xs text-muted-foreground">{t("documentHint")}</p>
           </section>
+
+          {review.nameRequest ? (
+            <section className="flex flex-col gap-2 rounded-md bg-brand-peach p-3 lg:p-4">
+              <h2 className="text-body font-bold">{t("nameChange.title")}</h2>
+              <dl className="grid gap-2 sm:grid-cols-2">
+                <Detail label={t("nameChange.current")} value={review.name} />
+                <Detail label={t("nameChange.requested")} value={review.nameRequest.name} />
+              </dl>
+              <div className="flex flex-col gap-0.5">
+                <h3 className="text-xs text-muted-foreground">{t("nameChange.reason")}</h3>
+                <p className="text-sm whitespace-pre-line" dir="auto">
+                  {review.nameRequest.reason}
+                </p>
+              </div>
+              <FormMessagesProvider>
+                <OrganizerNameDecisionForm
+                  requestId={review.nameRequest.id}
+                  choices={[
+                    { value: "approve", label: t("nameChange.approve"), tone: "approve" },
+                    { value: "refuse", label: t("nameChange.refuse"), tone: "reject" },
+                  ]}
+                  labels={{
+                    reason: t("nameChange.refuseReason"),
+                    reasonPlaceholder: t("reasonPlaceholder"),
+                    pending: t("pending"),
+                    done: t("nameChange.done"),
+                  }}
+                />
+              </FormMessagesProvider>
+            </section>
+          ) : null}
 
           <section className="flex flex-col gap-2">
             <h2 className="text-body font-bold">{t("decision")}</h2>

@@ -206,8 +206,11 @@ hand them over when the real organizer claims them.
   `organizer-slug:<slug>` and `organizers:list` are expired, so public pages follow.
   Suspension and reinstatement send no email (not specified yet).
 - **Activation**: new submissions, management and paid option requests require
-  approval. A suspended organizer has a status page with links to check-in for their
-  published events. Existing registrations and active scan grants continue to work.
+  approval. A suspended organizer has a request page with links to check-in for their
+  published events.
+- **Name changes**: a verified organizer cannot rename itself; its requests are listed
+  above the organizer queue and decided on the review page (accept, or refuse with a
+  reason the organizer reads in its settings). Both are audited. Existing registrations and active scan grants continue to work.
 
 ## Private documents
 

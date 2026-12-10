@@ -134,6 +134,8 @@ async function cardPush(userId: string, key: string, sentAt: Date | null) {
     expiresAt: STARTS,
     status: sentAt ? "sent" : "queued",
     sentAt,
+    // Due from the test's morning, whatever today's real clock says.
+    sendAfter: sentAt ?? MORNING,
   });
 }
 

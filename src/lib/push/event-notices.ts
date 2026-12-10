@@ -180,7 +180,7 @@ export async function notifyEventChanged(
       expiresAt: event.endsAt,
     });
   }
-  return { queued: (await enqueueNotifications(tx, drafts)).created };
+  return { queued: (await enqueueNotifications(tx, drafts, now)).created };
 }
 
 /**
@@ -214,5 +214,5 @@ export async function notifyEventCancelledPush(
       bypassQuietHours: sameDay,
     });
   }
-  return { queued: (await enqueueNotifications(tx, drafts)).created };
+  return { queued: (await enqueueNotifications(tx, drafts, now)).created };
 }

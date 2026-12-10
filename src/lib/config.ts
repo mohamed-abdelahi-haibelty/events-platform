@@ -412,6 +412,13 @@ export const ORGANIZER = {
   submissionsPerHour: 5,
   /** Settings saves per organizer per hour. */
   profileSavesPerHour: 30,
+  /** Name change requests per organizer per hour, and the length of their reason. */
+  nameRequestsPerHour: 3,
+  nameReasonMaxLength: 500,
+  /** The usual answer time promised on the request page (owner decision, 2026-12-10). */
+  reviewHours: 48,
+  /** A pending request reads "sent" for this long, then "under review". */
+  sentHeadlineMinutes: 60,
 } as const;
 
 /** Claims of events added by the platform. */

@@ -2,7 +2,7 @@
 
 import { CameraIcon, ImageUpIcon, RotateCcwIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/forms/form-alert";
@@ -29,15 +29,19 @@ type Props = {
   onChange: (publicId: string | null) => void;
   /** Hidden input name, so a plain form submits the public ID. */
   name?: string;
+  /** Shown instead of "no image" while empty (an organization's initials). */
+  placeholder?: ReactNode;
 };
 
 /**
- * Picks (or photographs) an image, resizes it in the browser, and uploads it straight
+ * Picks (or photographs, except a logo) an image, resizes it in the browser, and uploads it straight
  * to Cloudinary with a server signature. Progress, cancel, replace, remove, retry on
  * weak networks. The saving action must still verify the public ID (`verifyUpload`).
  * Wrap in `MediaMessagesProvider`.
  */
-export function ImageUploader({ kind, label, value, onChange, name }: Props) {
+export function ImageUploader({ kind, label, value, onChange, name, placeholder }: Props) {
+  // A logo is a file the organization already has, not a photo to take on the spot.
+  const camera = kind !== "organizer_logo";
   const t = useTranslations("media.uploader");
   const tError = useTranslations("errors");
   const id = useId();
@@ -127,7 +131,7 @@ export function ImageUploader({ kind, label, value, onChange, name }: Props) {
           className={family === "logo" ? "size-24 rounded-md" : "w-full max-w-100 rounded-md"}
         />
       ) : !value ? (
-        <p className="text-small text-muted-foreground">{t("empty")}</p>
+        (placeholder ?? <p className="text-small text-muted-foreground">{t("empty")}</p>)
       ) : null}
 
       <p id={`${id}-hint`} className="text-small text-muted-foreground">
@@ -164,10 +168,12 @@ export function ImageUploader({ kind, label, value, onChange, name }: Props) {
               <ImageUpIcon aria-hidden />
               {value ? t("replace") : t("choose")}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => cameraRef.current?.click()}>
-              <CameraIcon aria-hidden />
-              {t("camera")}
-            </Button>
+            {camera ? (
+              <Button type="button" variant="ghost" onClick={() => cameraRef.current?.click()}>
+                <CameraIcon aria-hidden />
+                {t("camera")}
+              </Button>
+            ) : null}
             {state.status === "error" && state.file && state.code === "NETWORK" ? (
               <Button
                 type="button"
@@ -196,14 +202,16 @@ export function ImageUploader({ kind, label, value, onChange, name }: Props) {
         onChange={onPicked}
         data-testid={`${id}-pick`}
       />
-      <input
-        ref={cameraRef}
-        type="file"
-        accept={accept}
-        capture="environment"
-        hidden
-        onChange={onPicked}
-      />
+      {camera ? (
+        <input
+          ref={cameraRef}
+          type="file"
+          accept={accept}
+          capture="environment"
+          hidden
+          onChange={onPicked}
+        />
+      ) : null}
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>

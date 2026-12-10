@@ -18,6 +18,7 @@ export async function getAccountMenuLabels(withHint: boolean): Promise<AccountMe
     myEvents: t("myEvents"),
     createEvent: t("createEvent"),
     myRegistrations: t("myRegistrations"),
+    organizerRequest: t("myOrganizerRequest"),
     settings: t("settings"),
     signOut: tAuth("signOut"),
     signOutFailed: tErrors("UNEXPECTED"),
@@ -37,6 +38,7 @@ export async function AccountButton() {
           firstName: name || t("account"),
           initials: summary.initials,
           organizer: summary.organizer,
+          organizerRequest: summary.organizerRequest !== null,
         }
       }
       labels={{

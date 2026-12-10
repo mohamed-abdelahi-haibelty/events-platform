@@ -19,8 +19,10 @@ export async function AccountSidebar() {
           registrations: t("registrations"),
           settings: t("settings"),
           myEvents: t("myEvents"),
+          organizerRequest: t("organizerRequest"),
         },
         person?.organizer ?? false,
+        Boolean(person?.organizerRequest),
       )}
       person={
         person && {

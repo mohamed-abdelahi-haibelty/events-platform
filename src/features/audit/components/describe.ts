@@ -106,6 +106,8 @@ export async function getAuditWording(locale: Locale) {
     "organizer.application_submitted": t("actions.organizer.application_submitted"),
     "organizer.application_resubmitted": t("actions.organizer.application_resubmitted"),
     "organizer.renamed": t("actions.organizer.renamed"),
+    "organizer.name_change_requested": t("actions.organizer.name_change_requested"),
+    "organizer.name_change_refused": t("actions.organizer.name_change_refused"),
     "event.published": t("actions.event.published"),
     "event.returned": t("actions.event.returned"),
     "event.unpublished": t("actions.event.unpublished"),

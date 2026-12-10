@@ -41,6 +41,7 @@ export function AccountSidebarView({
               <NavLink
                 href={item.href}
                 section={item.section ?? false}
+                sectionExcept={item.sectionExcept}
                 className="flex min-h-11 items-center gap-2.5 rounded-sm px-3 text-sm font-semibold transition-colors duration-180 ease-out-soft hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground motion-reduce:transition-none [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:stroke-[2.2]"
               >
                 {item.icon as ReactNode}

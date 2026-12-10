@@ -111,7 +111,7 @@ async function enqueueForYou(db: Database, now: Date, cache: TextCache): Promise
       expiresAt: weekend.to,
     });
   }
-  return (await enqueueNotifications(db, drafts)).created;
+  return (await enqueueNotifications(db, drafts, now)).created;
 }
 
 /**
@@ -215,7 +215,8 @@ export async function enqueueDayNotifications(
           expiresAt: event.startsAt,
         });
       }
-      if (drafts.length > 0) summary.created += (await enqueueNotifications(db, drafts)).created;
+      if (drafts.length > 0)
+        summary.created += (await enqueueNotifications(db, drafts, now)).created;
       const last = rows.at(-1);
       if (rows.length < limit || !last) break;
       cursor = last.id;

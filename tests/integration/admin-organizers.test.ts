@@ -7,7 +7,7 @@ import { createOrganizer, createUser } from "../helpers/factories";
 import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
 import { notifications } from "@/db/schema/notifications";
-import { organizerDocuments, organizers } from "@/db/schema/organizers";
+import { organizerDocuments, organizerNameRequests, organizers } from "@/db/schema/organizers";
 import { ADMIN } from "@/lib/config";
 
 type Caller = { kind: "anonymous" } | { kind: "user" | "admin"; userId: string };
@@ -51,7 +51,8 @@ vi.mock("@/db", () => ({
   },
 }));
 
-const { decideOrganizerAction } = await import("@/features/organizers/review-actions");
+const { decideOrganizerAction, decideOrganizerNameAction } =
+  await import("@/features/organizers/review-actions");
 const { listOrganizerQueue, countOrganizersByStatus, getOrganizerReview, listOrganizerTimeline } =
   await import("@/features/organizers/review-queries");
 const { GET: openDocument } = await import("@/app/api/private-documents/[id]/route");
@@ -378,5 +379,93 @@ describe("queue and review", () => {
         reason: "Registre manquant.",
       }),
     ]);
+  });
+});
+
+describe("name changes", () => {
+  async function nameRequest() {
+    await database.db
+      .update(organizers)
+      .set({ status: "approved" })
+      .where(eq(organizers.id, application.id));
+    const [request] = await database.db
+      .insert(organizerNameRequests)
+      .values({
+        organizerId: application.id,
+        name: "Comedy Pod Nouakchott",
+        reason: "Nouveau nom officiel.",
+        requestedBy: applicant.id,
+      })
+      .returning({ id: organizerNameRequests.id });
+    if (!request) throw new Error("Name request fixture was not inserted");
+    return request.id;
+  }
+  const decideName = (input: Record<string, unknown>) => decideOrganizerNameAction(input, "fr");
+
+  test("accepting renames the organizer (same address), audits it and refreshes its pages", async () => {
+    const requestId = await nameRequest();
+    expect(await getOrganizerReview(application.id)).toMatchObject({
+      nameRequest: { id: requestId, name: "Comedy Pod Nouakchott" },
+    });
+    expect(await decideName({ requestId, decision: "approve" })).toMatchObject({ ok: true });
+    const [renamed] = await database.db
+      .select()
+      .from(organizers)
+      .where(eq(organizers.id, application.id));
+    expect(renamed).toMatchObject({ name: "Comedy Pod Nouakchott", slug: "comedy-pod" });
+    const [request] = await database.db.select().from(organizerNameRequests);
+    expect(request).toMatchObject({ status: "approved", decidedBy: admin.id });
+    expect(await database.db.select().from(auditLog)).toEqual([
+      expect.objectContaining({
+        action: "organizer.renamed",
+        actorRole: "admin",
+        entityId: application.id,
+        metadata: { relatedId: requestId },
+      }),
+    ]);
+    expect(vi.mocked(updateTag).mock.calls.flat()).toEqual(
+      expect.arrayContaining([`organizer:${application.id}`, "organizer-slug:comedy-pod"]),
+    );
+    expect(await getOrganizerReview(application.id)).toMatchObject({ nameRequest: null });
+    // A decided request cannot be decided again.
+    expect(await decideName({ requestId, decision: "refuse", reason: "Trop tard." })).toMatchObject(
+      { ok: false, error: { code: "INVALID_TRANSITION" } },
+    );
+  });
+
+  test("refusing needs a reason, keeps the name and records the reason", async () => {
+    const requestId = await nameRequest();
+    expect(await decideName({ requestId, decision: "refuse", reason: " " })).toMatchObject({
+      ok: false,
+      error: { code: "VALIDATION_FAILED" },
+    });
+    const reason = "Le nouveau nom ne figure pas dans les statuts.";
+    expect(await decideName({ requestId, decision: "refuse", reason })).toMatchObject({
+      ok: true,
+    });
+    const [kept] = await database.db
+      .select()
+      .from(organizers)
+      .where(eq(organizers.id, application.id));
+    expect(kept?.name).toBe("Comedy Pod");
+    const [request] = await database.db.select().from(organizerNameRequests);
+    expect(request).toMatchObject({ status: "refused", decisionReason: reason });
+    expect(await database.db.select().from(auditLog)).toEqual([
+      expect.objectContaining({
+        action: "organizer.name_change_refused",
+        metadata: { relatedId: requestId, reason },
+      }),
+    ]);
+  });
+
+  test("only administrators decide on a name", async () => {
+    const requestId = await nameRequest();
+    state.caller = { kind: "user", userId: applicant.id };
+    expect(await decideName({ requestId, decision: "approve" })).toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+    const [request] = await database.db.select().from(organizerNameRequests);
+    expect(request?.status).toBe("pending");
   });
 });

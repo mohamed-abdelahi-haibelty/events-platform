@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
+import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
 import {
@@ -10,7 +11,11 @@ import {
   parseReviewQueueParams,
   reviewQueueQuery,
 } from "@/features/organizers/lib/review-queue";
-import { countOrganizersByStatus, listOrganizerQueue } from "@/features/organizers/review-queries";
+import {
+  countOrganizersByStatus,
+  listOrganizerQueue,
+  listPendingNameRequests,
+} from "@/features/organizers/review-queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import { listCities } from "@/features/taxonomy/queries";
 import { DEFAULT_TIME_ZONE, type Locale } from "@/lib/config";
@@ -30,7 +35,11 @@ export default async function AdminOrganizersPage({
   const params = parseReviewQueueParams(await searchParams);
   const locale = (await getLocale()) as Locale;
   // Authorized reads first: reference data is read only inside an admin request.
-  const [page, counts] = await Promise.all([listOrganizerQueue(params), countOrganizersByStatus()]);
+  const [page, counts, nameRequests] = await Promise.all([
+    listOrganizerQueue(params),
+    countOrganizersByStatus(),
+    listPendingNameRequests(),
+  ]);
   const [labels, cities] = await Promise.all([getReviewLabels(), listCities()]);
   const t = await getTranslations("admin.organizers");
   const format = getAppFormatter({ locale, timeZone: DEFAULT_TIME_ZONE });
@@ -88,6 +97,35 @@ export default async function AdminOrganizersPage({
         <PageHeader title={t("title")} />
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
+      {nameRequests.length ? (
+        <Card className="gap-2 p-3 lg:p-4">
+          <h2 className="text-body font-bold">{t("nameRequests")}</h2>
+          <ul className="flex flex-col">
+            {nameRequests.map((request) => (
+              <li key={request.organizerId}>
+                <Link
+                  href={{
+                    pathname: "/admin/organizers/[id]",
+                    params: { id: request.organizerId },
+                  }}
+                  className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-0.5 rounded-sm text-sm font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <span>
+                    {t.rich("nameRequestRow", {
+                      current: request.currentName,
+                      requested: request.name,
+                      name: (chunks) => <bdi>{chunks}</bdi>,
+                    })}
+                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {format.dateTime(request.createdAt, "adminDateTime")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       <DataTable
         caption={t("caption")}
         columns={columns}

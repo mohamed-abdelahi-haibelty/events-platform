@@ -61,8 +61,11 @@ It depends on the person (`ShellBottomBar`): the participant bar renders with th
 streams in beside it and hides it with CSS (`:has([data-organizer-bar])`):
 participants get Accueil · Inscriptions · Profil; an approved organizer gets the same
 bar in every area, public, account and organizer: Accueil · Mes événements · Créer ·
-Profil (`organizerBarItems`). Mes événements and Profil stay current on every page of
-their section (`NavItem.section`, with `sectionExcept` so the create page marks Créer).
+Compte (`organizerBarItems`; "Compte" is the personal account, not the organizer's public
+page). Mes événements and Compte stay current on every page of their section
+(`NavItem.section`, with `sectionExcept` so the create page marks Créer); Mes événements
+also stands for the workspace's settings and support (`sectionAlso`). Labels never wrap:
+items size to their label.
 
 The account pages (`/registrations`, `/profile/*`, `/notifications`) live in the
 `(account)/(my-account)` route group, whose layout adds the **account sidebar** from `lg`:
@@ -242,9 +245,11 @@ All in `src/components/shell/`:
 - `WorkspaceSidebar`, `WorkspaceNav`, `WorkspacePersonTile`: the organizer and admin
   sidebar tiles (see [workspace sidebars](#workspace-sidebars-built)).
 - `NavLink`: marks itself `aria-current="page"` on its own page, and `aria-current="true"`
-  on the pages of its section (`section`, minus `sectionExcept`); style the current item
-  with `aria-[current=page]:` and `aria-[current=true]:` classes. Items are `NavItem`s
-  (`href`, `label`, `icon`, `section`, `sectionExcept`).
+  on the pages of its section (`section`, minus `sectionExcept`) and of `sectionAlso`;
+  style the current item with `aria-[current=page]:` and `aria-[current=true]:` classes.
+  Items are `NavItem`s (`href`, `label`, `icon`, `section`, `sectionExcept`,
+  `sectionAlso`). The account destinations add "Ma demande organisateur" for someone
+  whose organizer request is not approved (`AccountSummary.organizerRequest`).
 - `SkipLink` and `MainContent`: the first focusable element of every page jumps to the
   single `<main id="main">` landmark. Every page renders inside `MainContent` (or a
   `<main id={MAIN_CONTENT_ID}>`), and has exactly one `h1`.

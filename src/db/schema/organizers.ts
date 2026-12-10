@@ -1,5 +1,14 @@
 import { sql } from "drizzle-orm";
-import { check, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
 import { user } from "./auth";
 import { cities } from "./taxonomy";
@@ -51,6 +60,53 @@ export const organizers = pgTable(
     index("organizers_status_created_idx").on(t.status, t.createdAt, t.id),
     check("organizers_name_check", sql`btrim(${t.name}) <> ''`),
     check("organizers_slug_check", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+  ],
+);
+
+export const organizerNameRequestStatus = pgEnum("organizer_name_request_status", [
+  "pending",
+  "approved",
+  "refused",
+]);
+/**
+ * A verified organizer's request to change its name: the name is locked once the team
+ * has verified it, so a new name waits for an administrator's decision. One pending
+ * request per organizer; decided requests stay as history.
+ */
+export const organizerNameRequests = pgTable(
+  "organizer_name_requests",
+  {
+    id: id(),
+    organizerId: uuid("organizer_id")
+      .notNull()
+      .references(() => organizers.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Why the organizer asks for it; read by administrators only. */
+    reason: text("reason").notNull(),
+    status: organizerNameRequestStatus("status").notNull().default("pending"),
+    /** A refusal's reason, shown to the organizer. */
+    decisionReason: text("decision_reason"),
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    decidedBy: text("decided_by").references(() => user.id, { onDelete: "restrict" }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("organizer_name_requests_one_pending_idx")
+      .on(t.organizerId)
+      .where(sql`${t.status} = 'pending'`),
+    index("organizer_name_requests_organizer_idx").on(t.organizerId, t.createdAt),
+    index("organizer_name_requests_status_idx").on(t.status, t.createdAt),
+    index("organizer_name_requests_requested_by_idx").on(t.requestedBy),
+    index("organizer_name_requests_decided_by_idx").on(t.decidedBy),
+    check("organizer_name_requests_name_check", sql`btrim(${t.name}) <> ''`),
+    check("organizer_name_requests_reason_check", sql`btrim(${t.reason}) <> ''`),
+    check(
+      "organizer_name_requests_decision_check",
+      sql`(${t.status} = 'pending') = (${t.decidedAt} is null) and (${t.status} <> 'refused' or ${t.decisionReason} is not null)`,
+    ),
   ],
 );
 

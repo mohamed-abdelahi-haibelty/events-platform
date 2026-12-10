@@ -48,8 +48,19 @@ export const organizerApplicationSchema = z.object({
 });
 export type OrganizerApplication = z.infer<typeof organizerApplicationSchema>;
 
-/** Settings of an approved organizer: the public profile fields of that organizer. */
-export const organizerProfileSchema = z.object({ organizerId: z.uuid(), ...profileFields });
+/**
+ * Settings of an approved organizer: its public profile fields, except the name, which
+ * the team verified (a new name goes through `organizerNameRequestSchema`).
+ */
+const { name: verifiedName, ...settingsFields } = profileFields;
+export const organizerProfileSchema = z.object({ organizerId: z.uuid(), ...settingsFields });
+
+/** A verified organizer asks for a new name; it is shown once an administrator accepts it. */
+export const organizerNameRequestSchema = z.object({
+  organizerId: z.uuid(),
+  name: verifiedName,
+  reason: z.string().trim().min(1, { error: "required" }).max(ORGANIZER.nameReasonMaxLength),
+});
 
 /** An administrator's decision on an organizer; whether it applies is `canDecide` (lib/decision). */
 // Shown to the applicant (refusal) and kept in the audit log.
@@ -74,3 +85,13 @@ export const organizerDecisionSchema = z.discriminatedUnion("decision", [
   }),
 ]);
 export type OrganizerDecisionInput = z.infer<typeof organizerDecisionSchema>;
+
+/** An administrator's decision on a name change; a refusal needs its reason. */
+export const organizerNameDecisionSchema = z.discriminatedUnion("decision", [
+  z.object({
+    requestId: z.uuid(),
+    decision: z.literal("approve"),
+    reason: z.string().max(ADMIN.reasonMaxLength).optional(),
+  }),
+  z.object({ requestId: z.uuid(), decision: z.literal("refuse"), reason: decisionReasonSchema }),
+]);

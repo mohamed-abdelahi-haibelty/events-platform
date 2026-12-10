@@ -216,16 +216,21 @@ export function matrixActions(ids: {
       }),
       updateOrganizerProfileAction: tenant({
         organizerId,
-        name: "Fixture",
         organizationType: "company",
         description: reason,
         contactEmail: contact,
         contactPhone: "+22236998877",
         cityId: otherId,
       }),
+      requestOrganizerNameChangeAction: tenant({
+        organizerId,
+        name: "Fixture Renamed",
+        reason,
+      }),
     }),
     ...actionCases("features/organizers/review-actions", organizerReview, {
       decideOrganizerAction: adminOnly({ organizerId, decision: "approve" }),
+      decideOrganizerNameAction: adminOnly({ requestId: otherId, decision: "approve" }),
     }),
     ...actionCases("features/privacy/actions", privacy, {
       requestPrivacyCodeAction: account(),

@@ -10,30 +10,27 @@ import {
   PlusIcon,
   ReceiptIcon,
   ScanLineIcon,
-  SettingsIcon,
+  Building2Icon,
   UsersIcon,
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { PageHeader } from "@/components/page-header";
 import { getAccountMenuLabels } from "@/components/shell/account-button";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { BottomBar } from "@/components/shell/bottom-bar";
 import { organizerBarItems } from "@/components/shell/participant-bottom-bar";
 import { WorkspaceSidebar } from "@/components/shell/workspace-sidebar";
-import { listSuspendedOrganizerCheckInEvents } from "@/features/checkin/queries";
 import { countOwnEvents, listOwnEventSummaries } from "@/features/events/owner-queries";
 import type { Locale } from "@/lib/config";
 import { deliveryUrl } from "@/lib/cloudinary/url";
 import { getAppFormatter } from "@/lib/i18n/format";
-import { Link } from "@/lib/i18n/navigation";
+import { redirect } from "@/lib/i18n/navigation";
 import { requireUser } from "@/lib/authz";
 import { getAccountSummary } from "@/features/profile/queries";
 
 import { getOrganizerForUser } from "../queries";
 import { OrganizerSidebarBody, type SidebarEvent } from "./organizer-sidebar-body";
-import { OrganizerStatusPanel } from "./organizer-status";
 
 /** The approved owner's organizer, or `null` (signed out, no application, not approved). */
 async function approvedOrganizer() {
@@ -127,7 +124,7 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
             options: <ReceiptIcon aria-hidden />,
             card: <IdCardIcon aria-hidden />,
             support: <LifeBuoyIcon aria-hidden />,
-            settings: <SettingsIcon aria-hidden />,
+            settings: <Building2Icon aria-hidden />,
           }}
         />
       }
@@ -149,41 +146,12 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
 }
 
 /**
- * Every organizer page renders only for an approved owner. Anyone else sees the status
- * of their application (or an invitation to apply) and no organizer capability.
+ * Every organizer page renders only for an approved owner. Anyone else goes to their
+ * request's page ("Ma demande organisateur"), which also lists a suspended organizer's
+ * event-day check-in; without a request, that page leads to the application.
  */
 export async function OrganizerGate({ children }: { children: ReactNode }) {
   const organizer = await getOrganizerForUser();
   if (organizer?.status === "approved") return children;
-  const t = await getTranslations("navigation");
-  const events =
-    organizer?.status === "suspended"
-      ? await listSuspendedOrganizerCheckInEvents(await getLocale())
-      : [];
-  return (
-    <>
-      <PageHeader title={t("organizerLabel")} />
-      <div className="mt-4 max-w-2xl">
-        <OrganizerStatusPanel organizer={organizer} />
-      </div>
-      {events.length ? (
-        <section className="mt-4 grid gap-2">
-          <h2 className="font-bold">{t("eventDayAccess")}</h2>
-          <ul>
-            {events.map((event) => (
-              <li key={event.id}>
-                <Link
-                  className="inline-flex min-h-11 items-center underline"
-                  href={{ pathname: "/organizer/events/[id]/check-in", params: { id: event.id } }}
-                  dir="auto"
-                >
-                  {event.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-    </>
-  );
+  return redirect({ locale: await getLocale(), href: "/profile/organizer" });
 }

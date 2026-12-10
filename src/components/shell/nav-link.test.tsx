@@ -43,6 +43,27 @@ describe("NavLink", () => {
     expect(screen.getByRole("link", { name: LABEL })).not.toHaveAttribute("aria-current");
   });
 
+  it("marks a link on the other pages it stands for, and their pages below", () => {
+    const also = ["/organizer/settings", "/organizer/support"];
+    for (const path of ["/organizer/settings", "/organizer/support/new"]) {
+      pathname = path;
+      const { unmount } = render(
+        <NavLink href="/organizer/events" section sectionAlso={also}>
+          {LABEL}
+        </NavLink>,
+      );
+      expect(screen.getByRole("link", { name: LABEL })).toHaveAttribute("aria-current", "true");
+      unmount();
+    }
+    pathname = "/organizer/settings-archive";
+    render(
+      <NavLink href="/organizer/events" section sectionAlso={also}>
+        {LABEL}
+      </NavLink>,
+    );
+    expect(screen.getByRole("link", { name: LABEL })).not.toHaveAttribute("aria-current");
+  });
+
   it("does not mark a plain link on the pages below it, nor a section on a lookalike path", () => {
     pathname = "/events/[slug]";
     const { unmount } = render(<NavLink href="/events">{LABEL}</NavLink>);
