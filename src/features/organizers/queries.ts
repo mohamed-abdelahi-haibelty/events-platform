@@ -75,6 +75,8 @@ export async function getPublicOrganizerBySlug(slug: string) {
       slug: organizers.slug,
       logoPublicId: organizers.logoPublicId,
       description: organizers.description,
+      organizationType: organizers.organizationType,
+      cityId: organizers.cityId,
       websiteUrl: organizers.websiteUrl,
       contactEmail: organizers.contactEmail,
       contactPhone: organizers.contactPhone,

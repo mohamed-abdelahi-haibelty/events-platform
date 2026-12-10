@@ -990,12 +990,16 @@
   },
   "organizerPage": {
     "verified": "Verified organizer",
+    "eventsHeld": "{count, plural, one {{count, number, integer} event held} other {{count, number, integer} events held}}",
     "website": "Website",
-    "contact": "Contact",
+    "email": "Email",
     "call": "Call",
     "upcoming": "Upcoming",
     "past": "Past",
+    "showAllUpcoming": "See all {count, number, integer} upcoming events",
+    "showAllPast": "See all {count, number, integer} past events",
     "noUpcoming": "No upcoming events for now.",
+    "browseEvents": "Browse all events",
     "cancelled": "Cancelled"
   },
   "seo": {

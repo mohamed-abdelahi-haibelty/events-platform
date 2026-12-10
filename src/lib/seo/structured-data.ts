@@ -69,8 +69,19 @@ export function buildEvent(event: EventInput) {
       : {}),
   };
 }
-export function buildOrganization(value: NamedUrl) {
-  return { "@context": CONTEXT, "@type": "Organization", ...value };
+/** An organization; an empty description or `sameAs` list is left out. */
+export function buildOrganization({
+  description,
+  sameAs,
+  ...value
+}: NamedUrl & { description?: string | null; sameAs?: readonly string[] }) {
+  return {
+    "@context": CONTEXT,
+    "@type": "Organization",
+    ...value,
+    ...(description ? { description } : {}),
+    ...(sameAs?.length ? { sameAs } : {}),
+  };
 }
 export function buildWebSite(value: NamedUrl) {
   return { "@context": CONTEXT, "@type": "WebSite", ...value };

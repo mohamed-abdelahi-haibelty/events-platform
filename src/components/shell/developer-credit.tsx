@@ -20,19 +20,23 @@ export async function DeveloperCredit() {
     <div
       className={`mx-auto flex w-full max-w-content flex-col items-center px-3 pt-6 [content-visibility:auto] ${url ? "[contain-intrinsic-size:auto_88px]" : "[contain-intrinsic-size:auto_44px]"}`}
     >
-      <p className="flex min-h-11 flex-wrap items-center justify-center gap-x-1 text-center text-small text-muted-foreground">
-        <span dir="ltr">{c("prefix")}</span>{" "}
-        <a
-          href={COMPANY_URL}
-          target="_blank"
-          rel="noopener"
-          aria-label={c("label", { name: c("name") })}
-          className="inline-flex items-center gap-0.5 rounded-sm text-foreground underline underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <span dir="ltr">{c("name")}</span>
-          <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0 rtl:-scale-x-100" />
-        </a>
-        <span>{c("suffix")}</span>
+      {/* One inline sentence (not flex items): the suffix's period stays against the name
+          and the sentence wraps between words, within the same 44px row. */}
+      <p className="flex min-h-11 items-center justify-center text-center text-small text-muted-foreground">
+        <span>
+          <span dir="ltr">{c("prefix")}</span>{" "}
+          <a
+            href={COMPANY_URL}
+            target="_blank"
+            rel="noopener"
+            aria-label={c("label", { name: c("name") })}
+            className="inline-flex items-center gap-0.5 rounded-sm text-foreground underline underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <span dir="ltr">{c("name")}</span>
+            <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0 rtl:-scale-x-100" />
+          </a>
+          <span>{c("suffix")}</span>
+        </span>
       </p>
       {url ? (
         <a

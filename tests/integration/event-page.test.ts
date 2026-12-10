@@ -12,8 +12,9 @@ const testUrl = new URL(getTestDatabaseUrl());
 testUrl.pathname = `/${inject("databaseName")}`;
 vi.stubEnv("DATABASE_URL", testUrl.toString());
 vi.stubEnv("APP_ENV", "test");
-const { getPublishedEventBySlug, getRegisteredCount, listOrganizerEvents } =
+const { countOrganizerEvents, getPublishedEventBySlug, getRegisteredCount, listOrganizerEvents } =
   await import("@/features/events/queries");
+const { EVENTS } = await import("@/lib/config");
 const { getPublicOrganizerBySlug } = await import("@/features/organizers/queries");
 const { db: applicationDb } = await import("@/db");
 
@@ -151,5 +152,50 @@ describe("public organizer page reads", () => {
       (await listOrganizerEvents(organizer.id, past, "fr")).map((event) => event.title);
     expect(await titles(false)).toEqual(["Bientôt", "Plus tard"]);
     expect(await titles(true)).toEqual(["Hier", "Il y a longtemps"]);
+  });
+
+  test("the public read includes the organization type and city", async () => {
+    await createOrganizer(database.db, { slug: "typed-org", organizationType: "association" });
+    expect(await getPublicOrganizerBySlug("typed-org")).toMatchObject({
+      organizationType: "association",
+      cityId: null,
+    });
+  });
+
+  test("counts: upcoming, past, and held (past and not cancelled); drafts never count", async () => {
+    const organizer = await createOrganizer(database.db);
+    const make = (days: number, status: "published" | "cancelled" | "draft") =>
+      createEvent(database.db, {
+        status,
+        organizerId: organizer.id,
+        startsAt: inDays(days),
+        endsAt: new Date(inDays(days).getTime() + 3_600_000),
+      });
+    await make(5, "published");
+    await make(6, "cancelled");
+    await make(-2, "published");
+    await make(-3, "published");
+    await make(-4, "cancelled");
+    await make(-5, "draft");
+    expect(await countOrganizerEvents(organizer.id)).toEqual({ upcoming: 2, past: 3, held: 2 });
+    expect(await countOrganizerEvents((await createOrganizer(database.db)).id)).toEqual({
+      upcoming: 0,
+      past: 0,
+      held: 0,
+    });
+  });
+
+  test("the lists go past the first page, up to the page's maximum", async () => {
+    const organizer = await createOrganizer(database.db);
+    for (let index = 1; index <= EVENTS.organizerPageSize + 2; index += 1)
+      await createEvent(database.db, {
+        status: "published",
+        organizerId: organizer.id,
+        startsAt: inDays(-index),
+        endsAt: new Date(inDays(-index).getTime() + 3_600_000),
+      });
+    expect(await listOrganizerEvents(organizer.id, true, "fr")).toHaveLength(
+      EVENTS.organizerPageSize + 2,
+    );
   });
 });
