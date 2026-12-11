@@ -119,6 +119,23 @@ test("a tab narrows to one status and searches titles, wildcards taken literally
   ).toEqual(["Remise 100% jeunes"]);
 });
 
+test("a search without a tab finds titles in every tab, latest first, and counts them", async () => {
+  await event("Atelier de décembre", "published", "2026-12-15T18:00Z");
+  await event("Atelier d'octobre", "published", "2026-10-01T18:00Z");
+  await event("Atelier à finir", "draft", "2027-02-01T18:00Z");
+  await event("Concert", "published", "2026-12-20T18:00Z");
+
+  const everywhere = { view: null, status: null, q: "atelier" };
+  expect(titles(await listOwnEvents(organizerId, everywhere, null, "fr", NOW))).toEqual([
+    "Atelier à finir",
+    "Atelier de décembre",
+    "Atelier d'octobre",
+  ]);
+  const counts = await countOwnEvents(organizerId, NOW, "atelier");
+  expect(counts).toMatchObject({ upcoming: 1, drafts: 1, past: 1, all: 3 });
+  expect((await countOwnEvents(organizerId, NOW)).all).toBe(4);
+});
+
 test("an upcoming page continues after the previous one, in date order", async () => {
   const { EVENT_AUTHORING } = await import("@/lib/config");
   const size = EVENT_AUTHORING.listPageSize;

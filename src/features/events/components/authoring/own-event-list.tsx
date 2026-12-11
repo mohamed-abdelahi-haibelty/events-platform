@@ -1,4 +1,12 @@
-import { ChevronRightIcon, ClockIcon, ImageIcon, PlusIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  ClockIcon,
+  ImageIcon,
+  PlusIcon,
+  SearchIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/empty-state";
@@ -16,6 +24,7 @@ import {
   OWN_EVENT_STATUSES,
   type OwnEvent,
   type OwnEventQuery,
+  type OwnEventStatus,
   type countOwnEvents,
 } from "../../owner-queries";
 
@@ -41,26 +50,40 @@ export async function eventStatusLabels(): Promise<Record<OwnEvent["status"], st
   };
 }
 
+type Counts = Awaited<ReturnType<typeof countOwnEvents>>;
+
 type Props = {
   items: OwnEvent[];
-  counts: Awaited<ReturnType<typeof countOwnEvents>>;
+  /** Every event of the organizer, per tab and status. */
+  counts: Counts;
+  /** While searching: the events whose title matches, per tab and status. */
+  found: Counts | null;
   query: OwnEventQuery;
   next: KeysetCursor | null;
   locale: Locale;
 };
 
-/** Desktop table columns (mockup: 38/16/16/18/12 %, the cover inside the first). */
+/** Desktop table columns (38/16/16/18/12 %, the cover inside the first). */
 const ROW_GRID = "lg:grid lg:grid-cols-[--spacing(21)_28fr_16fr_16fr_18fr_12fr] lg:items-center";
 
 /** The longest title search the list accepts. */
 export const OWN_EVENT_SEARCH_MAX = 100;
 
+const PATHNAME = "/organizer/events" as const;
+
+const FOCUS = "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+const CHIP = cn(
+  "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-small font-semibold tabular-nums transition-colors duration-180 ease-out-soft motion-reduce:transition-none",
+  FOCUS,
+);
+
 /**
- * The organizer's events in three tabs (upcoming, drafts, past) with a title search and,
- * behind "Filters", the statuses of the tab: status, date, registrations or the next
- * thing to do.
+ * The organizer's events in three tabs (upcoming, drafts, past) under the events that
+ * need them (returned by the team, waiting for its check). A search looks through every
+ * tab, and the tabs then count its results; behind "Filters", the statuses of the tab.
  */
-export async function OwnEventList({ items, counts, query, next, locale }: Props) {
+export async function OwnEventList({ items, counts, found, query, next, locale }: Props) {
   const t = await getTranslations("organizerEvents");
   const status = await eventStatusLabels();
   const views: Record<OwnEventView, string> = {
@@ -69,59 +92,70 @@ export async function OwnEventList({ items, counts, query, next, locale }: Props
     past: t("views.past"),
   };
   const { view, q } = query;
-  // Tabs without events are left out (the current one always stays).
-  const shownViews = OWN_EVENT_VIEWS.filter((entry) => entry === view || counts[entry] > 0);
+  const tabCounts = found ?? counts;
+  // While searching, "All" comes first. Tabs without events are left out (the current one stays).
+  const tabs: (OwnEventView | null)[] = [
+    ...(q ? [null] : []),
+    ...OWN_EVENT_VIEWS.filter((entry) => entry === view || tabCounts[entry] > 0),
+  ];
   // Statuses present in this tab; the filter is offered only when there is a choice.
-  const viewStatuses = OWN_EVENT_STATUSES.filter(
-    (entry) => (counts.statuses[view][entry] ?? 0) > 0,
-  );
+  const viewStatuses = view
+    ? OWN_EVENT_STATUSES.filter((entry) => (tabCounts.statuses[view][entry] ?? 0) > 0)
+    : [];
   const keep = (extra: Record<string, string> = {}) => ({
-    view,
+    ...(view ? { view } : {}),
     ...(q ? { q } : {}),
     ...extra,
   });
-  const nextAction: Partial<Record<OwnEvent["status"], string>> = {
-    draft: t("next.draft"),
-    rejected: t("next.rejected"),
-    archived: t("next.archived"),
-  };
-  const waiting = items.find((item) => item.status === "submitted");
-  const chip =
-    "inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  const resultCount = !found
+    ? 0
+    : !view
+      ? found.all
+      : query.status
+        ? (found.statuses[view][query.status] ?? 0)
+        : found[view];
+  const clearSearch = { pathname: PATHNAME, query: view ? { view } : {} };
+
   return (
-    <div className="flex flex-col gap-2.5 lg:gap-3.5">
-      <nav aria-label={t("tabs")} className="-mx-3 [scrollbar-width:none] overflow-x-auto px-3">
-        <ul className="flex gap-2">
-          {shownViews.map((entry) => (
-            <li key={entry}>
-              <Link
-                href={{
-                  pathname: "/organizer/events",
-                  query: { view: entry, ...(q ? { q } : {}) },
-                }}
-                aria-current={entry === view ? "page" : undefined}
-                className={cn(
-                  chip,
-                  entry === view ? "bg-primary text-primary-foreground" : "bg-card",
-                )}
-              >
-                {t("filter", { label: views[entry], count: counts[entry] })}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="flex flex-wrap items-start gap-2">
-        <form
-          role="search"
-          action=""
-          method="get"
-          className="flex min-w-0 flex-1 gap-2 sm:max-w-md"
-        >
-          <input type="hidden" name="view" value={view} />
+    <div className="flex flex-col gap-3 lg:gap-4">
+      <Attention counts={counts} query={query} />
+
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+        <nav aria-label={t("tabs")} className="-mx-3 [scrollbar-width:none] overflow-x-auto px-3">
+          <ul className="flex gap-2">
+            {tabs.map((entry) => {
+              const current = entry === view;
+              return (
+                <li key={entry ?? "all"}>
+                  <Link
+                    href={{
+                      pathname: PATHNAME,
+                      query: { ...(entry ? { view: entry } : {}), ...(q ? { q } : {}) },
+                    }}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      CHIP,
+                      current ? "bg-primary text-primary-foreground" : "bg-card hover:bg-primary/8",
+                    )}
+                  >
+                    {t("filter", {
+                      label: entry ? views[entry] : t("views.all"),
+                      count: entry ? tabCounts[entry] : tabCounts.all,
+                    })}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <form role="search" action="" method="get" className="relative flex min-w-0 lg:w-80">
           <label htmlFor="event-search" className="sr-only">
             {t("search.label")}
           </label>
+          <SearchIcon
+            aria-hidden
+            className="pointer-events-none absolute start-4 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground"
+          />
           <input
             id="event-search"
             name="q"
@@ -129,81 +163,65 @@ export async function OwnEventList({ items, counts, query, next, locale }: Props
             defaultValue={q ?? ""}
             maxLength={OWN_EVENT_SEARCH_MAX}
             placeholder={t("search.placeholder")}
-            className="h-11 min-w-0 flex-1 rounded-full bg-card px-4 text-small focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={cn(
+              "h-11 w-full min-w-0 rounded-full bg-card ps-11 text-small placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none",
+              q ? "pe-12" : "pe-4",
+              FOCUS,
+            )}
           />
-          <button
-            type="submit"
-            className={cn(buttonVariants({ variant: "ghost" }), "h-11 bg-card")}
-          >
+          {q ? (
+            <Link
+              href={clearSearch}
+              aria-label={t("search.clear")}
+              className={cn(
+                "absolute end-0 top-0 flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground",
+                FOCUS,
+              )}
+            >
+              <XIcon aria-hidden className="size-4.5" />
+            </Link>
+          ) : null}
+          <button type="submit" className="sr-only">
             {t("search.submit")}
           </button>
         </form>
-        {viewStatuses.length > 1 ? (
-          <details className="group relative" open={query.status !== null}>
-            <summary
-              className={cn(
-                chip,
-                "h-11 cursor-pointer list-none bg-card [&::-webkit-details-marker]:hidden",
-              )}
-            >
-              {query.status ? t("filtersActive", { label: status[query.status] }) : t("filters")}
-            </summary>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {[null, ...viewStatuses].map((entry) => (
-                <li key={entry ?? "all"}>
-                  <Link
-                    href={{
-                      pathname: "/organizer/events",
-                      query: keep(entry ? { status: entry } : {}),
-                    }}
-                    aria-current={entry === query.status ? "page" : undefined}
-                    className={cn(
-                      chip,
-                      entry === query.status ? "bg-primary text-primary-foreground" : "bg-card",
-                    )}
-                  >
-                    {entry
-                      ? t("filter", {
-                          label: status[entry],
-                          count: counts.statuses[view][entry] ?? 0,
-                        })
-                      : t("allStatuses")}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
       </div>
 
-      {items.length === 0 ? (
-        <EmptyState
-          message={
-            q
-              ? t("emptySearch", { q })
-              : counts.all === 0
-                ? t("empty")
-                : query.status
-                  ? t("emptyFilter")
-                  : {
-                      upcoming: t("emptyViews.upcoming"),
-                      drafts: t("emptyViews.drafts"),
-                      past: t("emptyViews.past"),
-                    }[view]
-          }
-          action={
-            <Link href="/organizer/events/new" className={buttonVariants({ variant: "secondary" })}>
-              {t("create")}
-            </Link>
-          }
+      {view && viewStatuses.length > 1 ? (
+        <StatusFilter
+          view={view}
+          current={query.status}
+          statuses={viewStatuses}
+          counts={tabCounts}
+          labels={status}
+          keep={keep}
         />
+      ) : null}
+
+      {q && items.length > 0 ? (
+        <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-small text-muted-foreground">
+          <span>{t("results", { count: resultCount, q })}</span>
+          <Link
+            href={clearSearch}
+            className={cn(
+              "font-semibold text-foreground underline decoration-1 underline-offset-4 hover:decoration-2",
+              FOCUS,
+            )}
+          >
+            {t("search.clear")}
+          </Link>
+        </p>
+      ) : null}
+
+      {items.length === 0 ? (
+        <Empty counts={counts} found={found} query={query} />
       ) : (
-        <div className="lg:rounded-lg lg:bg-card lg:px-4.5 lg:py-2">
+        <div className="lg:rounded-lg lg:bg-card lg:p-2">
           <div
             aria-hidden
             className={cn(
               ROW_GRID,
-              "hidden border-b text-xs font-bold text-muted-foreground lg:grid [&>span]:px-3 [&>span]:py-2.5",
+              "hidden border-b text-xs font-bold text-muted-foreground lg:mx-2 lg:grid [&>span]:px-3 [&>span]:py-2.5",
             )}
           >
             <span className="col-span-2">{t("columns.event")}</span>
@@ -211,82 +229,10 @@ export async function OwnEventList({ items, counts, query, next, locale }: Props
             <span>{t("columns.status")}</span>
             <span>{t("columns.follow")}</span>
           </div>
-          <ul className="flex flex-col gap-2.5 lg:gap-0">
-            {items.map((item) => {
-              const format = getAppFormatter({ locale, timeZone: item.timezone });
-              const detail =
-                item.status === "published" || item.status === "cancelled"
-                  ? t("registered", { count: item.registeredCount })
-                  : item.status === "submitted" && item.submittedAt
-                    ? t("sentOn", { date: format.dateTime(item.submittedAt, "eventDayMonth") })
-                    : (nextAction[item.status] ?? "");
-              return (
-                <li key={item.id} className="lg:border-b lg:border-muted">
-                  <Link
-                    href={{ pathname: "/organizer/events/[id]/overview", params: { id: item.id } }}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg bg-card p-2 pe-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      ROW_GRID,
-                      "lg:gap-0 lg:rounded-sm lg:px-0 lg:py-3 lg:text-sm",
-                    )}
-                  >
-                    {item.coverPublicId ? (
-                      <CloudImage
-                        family="cover"
-                        publicId={item.coverPublicId}
-                        alt=""
-                        sizes="92px"
-                        className="h-16 w-23 shrink-0 overflow-hidden rounded-sm lg:order-1 lg:ms-3 lg:h-12 lg:w-18 lg:rounded-[8px]"
-                      />
-                    ) : (
-                      <span
-                        aria-hidden
-                        className="flex h-16 w-23 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground lg:order-1 lg:ms-3 lg:h-12 lg:w-18 lg:rounded-[8px]"
-                      >
-                        <ImageIcon className="size-5" />
-                      </span>
-                    )}
-                    {/* From `lg` its parts are the row's cells (title, date, status, follow-up). */}
-                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1 lg:contents">
-                      <span className="flex lg:order-4 lg:px-3">
-                        <StatusBadge
-                          status={EVENT_BADGE[item.status]}
-                          label={status[item.status]}
-                        />
-                      </span>
-                      <span className="flex w-full min-w-0 flex-col gap-1 lg:order-2 lg:ps-2.5 lg:pe-3">
-                        <span className="w-full truncate font-display font-extrabold lg:font-sans lg:font-bold">
-                          {item.title}
-                        </span>
-                        {/* The team's reason: what to fix (returned) or why it went offline. */}
-                        {item.moderationReason && item.status !== "published" ? (
-                          <span className="line-clamp-2 text-xs font-semibold" dir="auto">
-                            {/* Isolated: the reason may be in another script than the page. */}
-                            {t("reason", { reason: `\u2068${item.moderationReason}\u2069` })}
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="text-xs text-muted-foreground lg:contents lg:text-sm lg:text-foreground">
-                        <span className="lg:order-3 lg:px-3">
-                          {format.dateTime(item.startsAt, "eventCardDate")}
-                        </span>
-                        <span className="lg:hidden"> · </span>
-                        <span className="lg:order-5 lg:px-3">{detail}</span>
-                      </span>
-                    </span>
-                    <ChevronRightIcon
-                      aria-hidden
-                      className="size-5 shrink-0 lg:hidden rtl:-scale-x-100"
-                    />
-                    <span aria-hidden className="hidden lg:order-6 lg:block lg:px-3">
-                      <span className="inline-flex h-11 items-center rounded-full bg-muted px-4 font-bold">
-                        {t("open")}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+          <ul className="flex flex-col gap-2.5 lg:gap-0.5 lg:pt-1">
+            {items.map((item) => (
+              <EventRow key={item.id} item={item} locale={locale} labels={status} />
+            ))}
           </ul>
         </div>
       )}
@@ -294,7 +240,7 @@ export async function OwnEventList({ items, counts, query, next, locale }: Props
       {next ? (
         <Link
           href={{
-            pathname: "/organizer/events",
+            pathname: PATHNAME,
             query: keep({
               ...(query.status ? { status: query.status } : {}),
               cursor: encodeKeysetCursor(next),
@@ -306,13 +252,6 @@ export async function OwnEventList({ items, counts, query, next, locale }: Props
         </Link>
       ) : null}
 
-      {waiting ? (
-        <p className="flex items-start gap-3 rounded-md bg-brand-peach p-4 text-small font-medium lg:items-center lg:gap-2.5 lg:rounded-[18px] lg:px-4.5 lg:py-3.5 lg:text-sm lg:font-normal">
-          <ClockIcon aria-hidden className="mt-0.5 size-4.5 shrink-0 lg:mt-0" />
-          {t("waiting", { title: waiting.title })}
-        </p>
-      ) : null}
-
       <Link
         href="/organizer/events/new"
         className={cn(buttonVariants({ width: "full" }), "lg:hidden")}
@@ -321,5 +260,294 @@ export async function OwnEventList({ items, counts, query, next, locale }: Props
         {t("create")}
       </Link>
     </div>
+  );
+}
+
+/**
+ * The events that need the organizer, whatever the tab: returned by the team (to fix and
+ * send again) and waiting for its check. Each leads to its drafts filter.
+ */
+async function Attention({ counts, query }: { counts: Counts; query: OwnEventQuery }) {
+  const t = await getTranslations("organizerEvents.attention");
+  const notices = (["rejected", "submitted"] as const)
+    .map((entry) => ({ status: entry, count: counts.statuses.drafts[entry] ?? 0 }))
+    .filter(
+      ({ status, count }) => count > 0 && !(query.view === "drafts" && query.status === status),
+    );
+  if (notices.length === 0) return null;
+  return (
+    <ul className="flex flex-col gap-2">
+      {notices.map(({ status, count }) => {
+        const returned = status === "rejected";
+        const Icon = returned ? TriangleAlertIcon : ClockIcon;
+        return (
+          <li key={status}>
+            <Link
+              href={{ pathname: PATHNAME, query: { view: "drafts", status } }}
+              className={cn(
+                "group flex items-center gap-3 rounded-lg p-3 pe-4 transition-transform duration-180 ease-out-soft hover:-translate-y-0.5 motion-reduce:transition-none lg:px-4",
+                returned ? "bg-card" : "bg-brand-peach",
+                FOCUS,
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-9 shrink-0 items-center justify-center rounded-full",
+                  returned ? "bg-destructive text-destructive-foreground" : "bg-card",
+                )}
+              >
+                <Icon className="size-4.5" />
+              </span>
+              <span className="min-w-0 flex-1 text-small font-semibold text-pretty lg:text-sm">
+                {t(status, { count })}
+              </span>
+              <span className="flex shrink-0 items-center gap-0.5 text-small font-bold">
+                {t("see")}
+                <ChevronRightIcon
+                  aria-hidden
+                  className="size-4 transition-transform duration-180 ease-out-soft group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                />
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The statuses of the current tab, behind "Filters" (open while one is chosen). */
+async function StatusFilter({
+  view,
+  current,
+  statuses,
+  counts,
+  labels,
+  keep,
+}: {
+  view: OwnEventView;
+  current: OwnEventStatus | null;
+  statuses: OwnEventStatus[];
+  counts: Counts;
+  labels: Record<OwnEvent["status"], string>;
+  keep: (extra?: Record<string, string>) => Record<string, string>;
+}) {
+  const t = await getTranslations("organizerEvents");
+  return (
+    <details className="group" open={current !== null}>
+      <summary
+        className={cn(
+          CHIP,
+          "w-fit cursor-pointer list-none bg-card hover:bg-primary/8 [&::-webkit-details-marker]:hidden",
+        )}
+      >
+        {current ? t("filtersActive", { label: labels[current] }) : t("filters")}
+      </summary>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {[null, ...statuses].map((entry) => (
+          <li key={entry ?? "all"}>
+            <Link
+              href={{ pathname: PATHNAME, query: keep(entry ? { status: entry } : {}) }}
+              aria-current={entry === current ? "page" : undefined}
+              className={cn(
+                CHIP,
+                entry === current
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card hover:bg-primary/8",
+              )}
+            >
+              {entry
+                ? t("filter", { label: labels[entry], count: counts.statuses[view][entry] ?? 0 })
+                : t("allStatuses")}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/**
+ * Why the list is empty, and the way on: search the other tabs (when they have matches)
+ * or clear the search, drop the filter, or create.
+ */
+async function Empty({
+  counts,
+  found,
+  query,
+}: {
+  counts: Counts;
+  found: Counts | null;
+  query: OwnEventQuery;
+}) {
+  const t = await getTranslations("organizerEvents");
+  const { view, q } = query;
+  const secondary = buttonVariants({ variant: "secondary" });
+  if (q)
+    return (
+      <EmptyState
+        message={t("emptySearch", { q })}
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            {view && found && found.all > 0 ? (
+              <Link
+                href={{ pathname: PATHNAME, query: { q } }}
+                className={cn(secondary, "bg-primary text-primary-foreground")}
+              >
+                {t("searchEverywhere")}
+              </Link>
+            ) : null}
+            <Link href={{ pathname: PATHNAME, query: view ? { view } : {} }} className={secondary}>
+              {t("search.clear")}
+            </Link>
+          </div>
+        }
+      />
+    );
+  if (query.status && view)
+    return (
+      <EmptyState
+        message={t("emptyFilter")}
+        action={
+          <Link href={{ pathname: PATHNAME, query: { view } }} className={secondary}>
+            {t("allStatuses")}
+          </Link>
+        }
+      />
+    );
+  const views: Record<OwnEventView, string> = {
+    upcoming: t("emptyViews.upcoming"),
+    drafts: t("emptyViews.drafts"),
+    past: t("emptyViews.past"),
+  };
+  return (
+    <EmptyState
+      message={counts.all === 0 || !view ? t("empty") : views[view]}
+      action={
+        <Link href="/organizer/events/new" className={secondary}>
+          {t("create")}
+        </Link>
+      }
+    />
+  );
+}
+
+/**
+ * One event: a card on phones, a table row from `lg`. Reading order is title, date,
+ * status, follow-up; the desktop cells are placed with `order`.
+ */
+async function EventRow({
+  item,
+  locale,
+  labels,
+}: {
+  item: OwnEvent;
+  locale: Locale;
+  labels: Record<OwnEvent["status"], string>;
+}) {
+  const t = await getTranslations("organizerEvents");
+  const format = getAppFormatter({ locale, timeZone: item.timezone });
+  const live = item.status === "published" || item.status === "cancelled";
+  const nextAction: Partial<Record<OwnEvent["status"], string>> = {
+    draft: t("next.draft"),
+    rejected: t("next.rejected"),
+    archived: t("next.archived"),
+  };
+  const detail = live
+    ? item.capacity
+      ? t("capacity", { count: item.registeredCount, capacity: item.capacity })
+      : t("registered", { count: item.registeredCount })
+    : item.status === "submitted" && item.submittedAt
+      ? t("sentOn", { date: format.dateTime(item.submittedAt, "eventDayMonth") })
+      : (nextAction[item.status] ?? "");
+  const fill =
+    live && item.capacity
+      ? Math.min(100, Math.round((item.registeredCount / item.capacity) * 100))
+      : null;
+  const thumb =
+    "h-16 w-23 shrink-0 overflow-hidden rounded-sm lg:order-1 lg:ms-3 lg:h-12 lg:w-18 lg:rounded-xs";
+
+  return (
+    <li>
+      <Link
+        href={{ pathname: "/organizer/events/[id]/overview", params: { id: item.id } }}
+        className={cn(
+          "group flex items-center gap-3 rounded-lg bg-card p-2 pe-3 transition-colors duration-180 ease-out-soft motion-reduce:transition-none",
+          FOCUS,
+          ROW_GRID,
+          "lg:gap-0 lg:rounded-md lg:px-0 lg:py-2.5 lg:text-sm lg:hover:bg-muted",
+        )}
+      >
+        {item.coverPublicId ? (
+          <CloudImage
+            family="cover"
+            publicId={item.coverPublicId}
+            alt=""
+            sizes="92px"
+            className={thumb}
+          />
+        ) : (
+          <span
+            aria-hidden
+            className={cn(thumb, "flex items-center justify-center bg-muted text-muted-foreground")}
+          >
+            <ImageIcon className="size-5" />
+          </span>
+        )}
+        {/* From `lg` its parts are the row's cells. */}
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5 lg:contents">
+          <span className="flex w-full min-w-0 flex-col gap-1 lg:order-2 lg:ps-3 lg:pe-3">
+            <span
+              dir="auto"
+              className="line-clamp-2 font-display font-extrabold text-balance lg:line-clamp-1 lg:font-sans lg:font-bold"
+            >
+              {item.title}
+            </span>
+            {/* The team's reason: what to fix (returned) or why it went offline. */}
+            {item.moderationReason && item.status !== "published" ? (
+              <span className="line-clamp-2 text-xs font-semibold text-destructive" dir="auto">
+                {/* Isolated: the reason may be in another script than the page. */}
+                {t("reason", { reason: `⁨${item.moderationReason}⁩` })}
+              </span>
+            ) : null}
+          </span>
+          <span className="flex flex-col items-start gap-0.5 text-xs text-muted-foreground lg:contents lg:text-sm lg:text-foreground">
+            <span className="tabular-nums lg:order-3 lg:flex lg:flex-col lg:px-3">
+              {format.dateTime(item.startsAt, "eventCardDate")}
+              <span className="hidden text-xs text-muted-foreground lg:inline">
+                {format.dateTime(item.startsAt, "eventTime")}
+              </span>
+            </span>
+            <span className="order-first mb-1 lg:order-4 lg:mb-0 lg:px-3">
+              <StatusBadge status={EVENT_BADGE[item.status]} label={labels[item.status]} />
+            </span>
+            <span className="tabular-nums lg:order-5 lg:flex lg:flex-col lg:gap-1.5 lg:px-3">
+              {detail}
+              {fill !== null ? (
+                <span
+                  aria-hidden
+                  className="hidden h-1 w-full max-w-28 overflow-hidden rounded-full bg-border lg:block"
+                >
+                  <span
+                    className="block h-full rounded-full bg-success"
+                    style={{ width: `${fill}%` }}
+                  />
+                </span>
+              ) : null}
+            </span>
+          </span>
+        </span>
+        <ChevronRightIcon
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground lg:hidden rtl:-scale-x-100"
+        />
+        <span aria-hidden className="hidden lg:order-6 lg:flex lg:justify-end lg:px-3">
+          <span className="inline-flex h-10 items-center gap-1 rounded-full bg-muted px-4 font-bold transition-colors duration-180 ease-out-soft group-hover:bg-primary group-hover:text-primary-foreground motion-reduce:transition-none">
+            {t("open")}
+          </span>
+        </span>
+      </Link>
+    </li>
   );
 }

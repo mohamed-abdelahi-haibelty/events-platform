@@ -169,12 +169,20 @@ since the sidebar's event tile and entries lead back:
   the event asks the birth date, the latest registrations and the QR option offer. On
   phones, which have no sidebar, the event's pages follow as a list.
 - **Mes événements**: three tabs, À venir (soonest first, cancelled ones included until
-  they end), Brouillons (draft, in review, to correct) and Passés (latest first,
+  they end), Brouillons (draft, en vérification, à corriger) and Passés (latest first,
   archived ones included); a tab without events is hidden and the list opens on the
-  first one that has events (`ownEventView`, `defaultOwnEventView`). A title search
-  covers every translation; the statuses of the current tab sit behind **Filtres** when
-  there is more than one. From `lg` the list is a five-column table in one white tile;
-  each row opens the event's overview.
+  first one that has events (`ownEventView`, `defaultOwnEventView`). Above the tabs, on
+  every tab, a notice for events returned by the team (white, red icon) and one for
+  events waiting for its check (peach) each lead to that Brouillons filter. A title
+  search covers every translation and every tab (`ownEventListView`: no tab chosen
+  while searching); the tabs then count its results behind a first **Tous** tab, and an
+  empty result offers **Effacer la recherche** (plus **Chercher dans tous les
+  événements** when other tabs match), never "create". The statuses of the current tab
+  sit behind **Filtres** when there is more than one. From `lg` the list is a
+  five-column table in one white tile (date with its start time, registrations against
+  capacity with a thin bar); rows lighten on hover and each opens the event's overview.
+  The page has no create button of its own: the sidebar's on desktop, the list's last
+  button on phones.
 - **Inscrits**: "1–50 sur 132" above the list (`pageRange`; the next page's link carries
   its number), a legend for Inscrit and Présent, one **Exporter** button whose dialog
   offers Excel and CSV after the responsibility notice, and the name, phone, registration

@@ -155,7 +155,7 @@ test("on a desktop screen the event dashboard and event pages follow the design"
   await expectNoAccessibilityViolations(page);
 });
 
-test("on a desktop screen my events are a table with the create button in the header", async ({
+test("on a desktop screen my events are a table, created from the sidebar's one button", async ({
   page,
 }) => {
   const event = await seedRegistrationEvent({ title: "Concert de rentrée" });
@@ -166,9 +166,11 @@ test("on a desktop screen my events are a table with the create button in the he
 
   await page.goto("/fr/organizer/events");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.navigation.myEvents);
-  const create = page.getByRole("main").getByRole("link", { name: fr.organizerEvents.create });
-  await expect(create).toHaveCount(1);
-  await expectSideBySide(page.getByRole("heading", { level: 1 }), create);
+  // One create button on the screen: the sidebar's, none repeated in the page header.
+  await expect(
+    page.getByRole("main").getByRole("link", { name: fr.organizerEvents.create }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: fr.organizerEvents.create })).toHaveCount(1);
   await expect(page.getByRole("main")).toContainText("1 événement");
 
   // One row: cover, title, date, status, follow-up and "Ouvrir", under the column titles.

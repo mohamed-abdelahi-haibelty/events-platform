@@ -1443,7 +1443,7 @@
       "draft": "Draft",
       "submitted": "In review",
       "published": "Published",
-      "rejected": "Rejected",
+      "rejected": "To fix",
       "cancelled": "Cancelled",
       "archived": "Archived"
     },
@@ -1459,7 +1459,6 @@
       "archived": "Archived"
     },
     "more": "Show more",
-    "waiting": "“{title}” is waiting for the HEC team to check it (organizer, date, venue).",
     "count": "{count, plural, one {# event} other {# events}}",
     "open": "Open",
     "columns": {
@@ -1472,12 +1471,14 @@
     "views": {
       "upcoming": "Upcoming",
       "drafts": "Drafts",
-      "past": "Past"
+      "past": "Past",
+      "all": "All"
     },
     "search": {
       "label": "Search an event by title",
-      "placeholder": "Search a title",
-      "submit": "Search"
+      "placeholder": "Search your events",
+      "submit": "Search",
+      "clear": "Clear search"
     },
     "filtersActive": "Filter: {label}",
     "allStatuses": "All statuses",
@@ -1486,7 +1487,15 @@
       "upcoming": "No upcoming events.",
       "drafts": "No drafts.",
       "past": "No past events."
-    }
+    },
+    "searchEverywhere": "Search all events",
+    "results": "{count, plural, one {# result} other {# results}} for “{q}”",
+    "attention": {
+      "rejected": "{count, plural, one {An event came back from review: fix it and send it again.} other {# events came back from review: fix them and send them again.}}",
+      "submitted": "{count, plural, one {An event is} other {# events are}} waiting for the HEC team to check it (organizer, date, venue).",
+      "see": "View"
+    },
+    "capacity": "{count, plural, =0 {no registrants} one {# registrant} other {# registrants}} of {capacity, number}"
   },
   "eventEditor": {
     "metaTitle": "Edit event",

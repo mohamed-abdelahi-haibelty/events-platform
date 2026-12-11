@@ -3,21 +3,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { z } from "zod";
 
-import { Building2Icon, LifeBuoyIcon, PlusIcon } from "lucide-react";
+import { Building2Icon, LifeBuoyIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
-import { buttonVariants } from "@/components/ui/button-variants";
 import {
   OWN_EVENT_SEARCH_MAX,
   OwnEventList,
 } from "@/features/events/components/authoring/own-event-list";
-import { defaultOwnEventView, OWN_EVENT_VIEWS } from "@/features/events/lib/own-event-views";
+import { OWN_EVENT_VIEWS, ownEventListView } from "@/features/events/lib/own-event-views";
 import { countOwnEvents, listOwnEvents, OWN_EVENT_STATUSES } from "@/features/events/owner-queries";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 import type { Locale } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
 import { parseKeysetCursor } from "@/lib/keyset-cursor";
-import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("navigation");
@@ -50,11 +48,16 @@ export default async function OrganizerEventsPage({
   const locale = (await getLocale()) as Locale;
   await connection();
   const now = new Date();
-  const counts = await countOwnEvents(organizer.id, now);
+  const q = search.q ?? null;
+  const [counts, found] = await Promise.all([
+    countOwnEvents(organizer.id, now),
+    // While searching, the tabs count the matching events.
+    q ? countOwnEvents(organizer.id, now, q) : null,
+  ]);
   const query = {
-    view: search.view ?? defaultOwnEventView(counts),
+    view: ownEventListView({ view: search.view ?? null, q }, counts),
     status: search.status ?? null,
-    q: search.q ?? null,
+    q,
   };
   const te = await getTranslations("organizerEvents");
   const ts = await getTranslations("organizerSidebar");
@@ -64,26 +67,16 @@ export default async function OrganizerEventsPage({
   ]);
   return (
     <>
+      {/* No create button here: the sidebar has it on desktop, the list ends with it on phones. */}
       {/* Phones keep the title and the line as two items of the page column. */}
-      <div className="contents lg:flex lg:items-center lg:justify-between lg:gap-3">
-        <div className="contents lg:flex lg:min-w-0 lg:flex-col">
-          <PageHeader title={t("myEvents")} />
-          <p className="mt-1 mb-3 text-small text-muted-foreground lg:mb-0 lg:text-sm lg:font-medium">
-            {organizer.name}
-            {/* The count is a desktop line (mockup); phones show the filter counts. */}
-            <span className="hidden lg:inline"> · {te("count", { count: counts.all })}</span>
-          </p>
-        </div>
-        <Link
-          href="/organizer/events/new"
-          className={cn(
-            buttonVariants({ variant: "secondary" }),
-            "hidden h-11 bg-primary px-4 text-primary-foreground lg:inline-flex",
-          )}
-        >
-          <PlusIcon aria-hidden />
-          {te("create")}
-        </Link>
+      <div className="contents lg:mb-2 lg:block">
+        <PageHeader title={t("myEvents")} />
+        <p className="mt-1 mb-3 text-small text-muted-foreground lg:mb-0 lg:text-sm lg:font-medium">
+          {/* Isolated: the name may be in another script than the page. */}
+          <bdi>{organizer.name}</bdi>
+          {/* The count is a desktop line; phones show the tab counts. */}
+          <span className="hidden lg:inline"> · {te("count", { count: counts.all })}</span>
+        </p>
       </div>
       {/* Phones have no sidebar: the organizer's other pages, under the title. */}
       <nav aria-label={t("organizerLabel")} className="mb-3 flex flex-wrap gap-2 lg:hidden">
@@ -100,6 +93,7 @@ export default async function OrganizerEventsPage({
         items={page.items}
         next={page.next}
         counts={counts}
+        found={found}
         query={query}
         locale={locale}
       />
