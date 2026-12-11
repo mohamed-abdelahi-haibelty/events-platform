@@ -81,7 +81,7 @@
     "auditLog": "Journal"
   },
   "organizerSidebar": {
-    "badge": "Organisateur · {name}",
+    "badge": "Organisateur · <bdi>{name}</bdi>",
     "eventDetail": "{date} · {status}",
     "events": "Mes événements",
     "create": "Créer un événement",

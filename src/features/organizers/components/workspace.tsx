@@ -87,7 +87,10 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
     <WorkspaceSidebar
       label={t("organizerLabel")}
       // Isolated: the name may be in another script than the page.
-      badge={ts("badge", { name: `\u2068${organizer.name}\u2069` })}
+      badge={ts.rich("badge", {
+        name: organizer.name,
+        bdi: (chunks) => <bdi>{chunks}</bdi>,
+      })}
       badgeTone="accent"
       className="hidden w-65 shrink-0 lg:flex"
       body={

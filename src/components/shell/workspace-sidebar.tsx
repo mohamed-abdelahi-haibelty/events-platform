@@ -13,7 +13,7 @@ type WorkspaceSidebarProps = {
   label: string;
   items?: readonly NavItem[];
   /** A badge under the logo naming the workspace ("Administration"). */
-  badge?: string;
+  badge?: ReactNode;
   /** Peach for the administration, lime for an organizer. */
   badgeTone?: "peach" | "accent";
   /** Replaces the navigation tile (the organizer's event tile and event links). */

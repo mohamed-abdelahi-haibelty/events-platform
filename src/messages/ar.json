@@ -81,7 +81,7 @@
     "auditLog": "السجل"
   },
   "organizerSidebar": {
-    "badge": "منظِّم · {name}",
+    "badge": "منظِّم · <bdi>{name}</bdi>",
     "eventDetail": "{date} · {status}",
     "events": "فعالياتي",
     "create": "إنشاء فعالية",

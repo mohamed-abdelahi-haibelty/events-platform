@@ -81,7 +81,7 @@
     "auditLog": "Audit log"
   },
   "organizerSidebar": {
-    "badge": "Organizer · {name}",
+    "badge": "Organizer · <bdi>{name}</bdi>",
     "eventDetail": "{date} · {status}",
     "events": "My events",
     "create": "Create an event",

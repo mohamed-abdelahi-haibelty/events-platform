@@ -300,7 +300,7 @@ async function Attention({ counts, query }: { counts: Counts; query: OwnEventQue
                 <Icon className="size-4.5" />
               </span>
               <span className="min-w-0 flex-1 text-small font-semibold text-pretty lg:text-sm">
-                {t(status, { count })}
+                {returned ? t("rejected", { count }) : t("submitted", { count })}
               </span>
               <span className="flex shrink-0 items-center gap-0.5 text-small font-bold">
                 {t("see")}
