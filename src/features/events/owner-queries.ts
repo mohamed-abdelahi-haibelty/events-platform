@@ -22,7 +22,12 @@ export const OWN_EVENT_STATUSES = [
   "archived",
 ] as const;
 export type OwnEventStatus = (typeof OWN_EVENT_STATUSES)[number];
-export type OwnEventQuery = { view: OwnEventView; status: OwnEventStatus | null; q: string | null };
+/** `view` null: every tab, used by a search without a chosen tab. */
+export type OwnEventQuery = {
+  view: OwnEventView | null;
+  status: OwnEventStatus | null;
+  q: string | null;
+};
 type EventStatus = ReturnType<typeof eventStatusSchema.parse>;
 
 const startsAtText = sql<string>`to_char(${events.startsAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
@@ -58,8 +63,8 @@ function titleMatches(q: string) {
 }
 
 /**
- * One page of the organizer's own events under a tab: upcoming ones soonest first,
- * drafts and past ones latest first (keyset on start, id). Private and uncached:
+ * One page of the organizer's own events under a tab (or every tab): upcoming ones
+ * soonest first, the others latest first (keyset on start, id). Private and uncached:
  * authorized for each call.
  */
 export async function listOwnEvents(
@@ -101,7 +106,7 @@ export async function listOwnEvents(
     .where(
       and(
         eq(events.organizerId, organizerId),
-        viewCondition(view, now),
+        view ? viewCondition(view, now) : undefined,
         status ? eq(events.status, status) : undefined,
         q ? titleMatches(q) : undefined,
         cursor
@@ -131,9 +136,13 @@ export type OwnEvent = Awaited<ReturnType<typeof listOwnEvents>>["items"][number
 
 /**
  * The organizer's events per tab and, within each tab, per status (one grouped query);
- * `all` counts every event.
+ * `all` counts every event. With `q`, only the events whose title matches it.
  */
-export async function countOwnEvents(organizerId: string, now: Date = new Date()) {
+export async function countOwnEvents(
+  organizerId: string,
+  now: Date = new Date(),
+  q: string | null = null,
+) {
   const db = await authorized(organizerId);
   const rows = await db
     .select({
@@ -142,7 +151,7 @@ export async function countOwnEvents(organizerId: string, now: Date = new Date()
       total: count(),
     })
     .from(events)
-    .where(eq(events.organizerId, organizerId))
+    .where(and(eq(events.organizerId, organizerId), q ? titleMatches(q) : undefined))
     // By position: the two `now` parameters would not count as the same expression.
     .groupBy(sql`1`, sql`2`);
   const views = { upcoming: 0, drafts: 0, past: 0 } satisfies Record<OwnEventView, number>;

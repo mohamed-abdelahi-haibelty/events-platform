@@ -1638,3 +1638,16 @@ Lists show 12 events, then the rest from a disclosure in the same page, up to 12
 list. A cursor-paged list was not needed: an organizer's history grows slowly, the rows
 are light, and the heading always shows the true total. If an organizer ever passes 120
 past events, the list gains a "load more" like the calendar.
+
+## 2026-12-11: My events searches every tab and puts returned events first
+
+A review of the organizer's event list found that a search only looked in the open tab
+(a past event "did not exist" when searched from Upcoming), that an empty search offered
+to create an event (inviting duplicates), and that an event returned by the team was
+only visible inside Drafts. A search with no tab chosen now looks through every tab, and
+the tabs count its results; returned and waiting events get a notice above the tabs on
+every tab. The page header lost its create button, which repeated the sidebar's.
+
+Each status now has one name written from the organizer's side: "En vérification"
+(was "À modérer", the administrator's task) and "À corriger" (was "Refusé", though the
+event can be fixed and sent again), in the list, the editor and the sidebar alike.

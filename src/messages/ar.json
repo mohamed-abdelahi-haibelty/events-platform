@@ -81,7 +81,7 @@
     "auditLog": "السجل"
   },
   "organizerSidebar": {
-    "badge": "منظِّم · {name}",
+    "badge": "منظِّم · <bdi>{name}</bdi>",
     "eventDetail": "{date} · {status}",
     "events": "فعالياتي",
     "create": "إنشاء فعالية",
@@ -1443,7 +1443,7 @@
       "draft": "مسودة",
       "submitted": "قيد المراجعة",
       "published": "منشورة",
-      "rejected": "مرفوضة",
+      "rejected": "تحتاج تعديلًا",
       "cancelled": "ملغاة",
       "archived": "مؤرشفة"
     },
@@ -1459,7 +1459,6 @@
       "archived": "مؤرشفة"
     },
     "more": "عرض المزيد",
-    "waiting": "«{title}» بانتظار تحقق فريق HEC (المنظِّم، التاريخ، المكان).",
     "count": "{count, plural, zero {لا فعاليات} one {فعالية واحدة} two {فعاليتان} few {# فعاليات} many {# فعالية} other {# فعالية}}",
     "open": "فتح",
     "columns": {
@@ -1472,12 +1471,14 @@
     "views": {
       "upcoming": "القادمة",
       "drafts": "المسودات",
-      "past": "السابقة"
+      "past": "السابقة",
+      "all": "الكل"
     },
     "search": {
       "label": "البحث عن فعالية بالعنوان",
-      "placeholder": "ابحث عن عنوان",
-      "submit": "بحث"
+      "placeholder": "ابحث عن فعالية",
+      "submit": "بحث",
+      "clear": "مسح البحث"
     },
     "filtersActive": "التصفية: {label}",
     "allStatuses": "كل الحالات",
@@ -1486,7 +1487,15 @@
       "upcoming": "لا توجد فعاليات قادمة.",
       "drafts": "لا توجد مسودات.",
       "past": "لا توجد فعاليات سابقة."
-    }
+    },
+    "searchEverywhere": "البحث في كل الفعاليات",
+    "results": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}} لـ«{q}»",
+    "attention": {
+      "rejected": "{count, plural, one {عادت فعالية من المراجعة: عدّلها وأعد إرسالها.} two {عادت فعاليتان من المراجعة: عدّلهما وأعد إرسالهما.} few {عادت # فعاليات من المراجعة: عدّلها وأعد إرسالها.} many {عادت # فعالية من المراجعة: عدّلها وأعد إرسالها.} other {عادت # فعالية من المراجعة: عدّلها وأعد إرسالها.}}",
+      "submitted": "{count, plural, one {فعالية واحدة بانتظار} two {فعاليتان بانتظار} few {# فعاليات بانتظار} many {# فعالية بانتظار} other {# فعالية بانتظار}} تحقق فريق HEC (المنظِّم، التاريخ، المكان).",
+      "see": "عرض"
+    },
+    "capacity": "{count, number} من {capacity, number} مسجلين"
   },
   "eventEditor": {
     "metaTitle": "تعديل الفعالية",

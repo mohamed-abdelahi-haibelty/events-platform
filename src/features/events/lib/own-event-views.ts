@@ -22,3 +22,15 @@ export function ownEventView(status: Status, endsAt: Date, now: Date): OwnEventV
 export function defaultOwnEventView(counts: Record<OwnEventView, number>): OwnEventView {
   return OWN_EVENT_VIEWS.find((view) => counts[view] > 0) ?? "upcoming";
 }
+
+/**
+ * The tab a list request shows: the chosen one; every tab (null) while searching without
+ * one, so a title is found whichever tab its event is in; else the default tab.
+ */
+export function ownEventListView(
+  { view, q }: { view: OwnEventView | null; q: string | null },
+  counts: Record<OwnEventView, number>,
+): OwnEventView | null {
+  if (view) return view;
+  return q ? null : defaultOwnEventView(counts);
+}

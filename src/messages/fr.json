@@ -81,7 +81,7 @@
     "auditLog": "Journal"
   },
   "organizerSidebar": {
-    "badge": "Organisateur · {name}",
+    "badge": "Organisateur · <bdi>{name}</bdi>",
     "eventDetail": "{date} · {status}",
     "events": "Mes événements",
     "create": "Créer un événement",
@@ -1441,9 +1441,9 @@
     "filter": "{label} · {count, number}",
     "status": {
       "draft": "Brouillon",
-      "submitted": "À modérer",
+      "submitted": "En vérification",
       "published": "Publié",
-      "rejected": "Refusé",
+      "rejected": "À corriger",
       "cancelled": "Annulé",
       "archived": "Archivé"
     },
@@ -1459,7 +1459,6 @@
       "archived": "Archivé"
     },
     "more": "Voir plus",
-    "waiting": "« {title} » attend la vérification de l'équipe HEC (organisateur, date, lieu).",
     "count": "{count, plural, one {# événement} other {# événements}}",
     "open": "Ouvrir",
     "columns": {
@@ -1472,21 +1471,31 @@
     "views": {
       "upcoming": "À venir",
       "drafts": "Brouillons",
-      "past": "Passés"
+      "past": "Passés",
+      "all": "Tous"
     },
     "search": {
       "label": "Rechercher un événement par titre",
-      "placeholder": "Rechercher un titre",
-      "submit": "Rechercher"
+      "placeholder": "Rechercher un événement",
+      "submit": "Rechercher",
+      "clear": "Effacer la recherche"
     },
     "filtersActive": "Filtre : {label}",
     "allStatuses": "Tous les statuts",
-    "emptySearch": "Aucun événement ne correspond à « {q} ».",
+    "emptySearch": "Aucun événement ne correspond à « {q} ».",
     "emptyViews": {
       "upcoming": "Aucun événement à venir.",
       "drafts": "Aucun brouillon.",
       "past": "Aucun événement passé."
-    }
+    },
+    "searchEverywhere": "Chercher dans tous les événements",
+    "results": "{count, plural, one {# résultat} other {# résultats}} pour « {q} »",
+    "attention": {
+      "rejected": "{count, plural, one {Un événement est revenu de la vérification : corrigez-le et renvoyez-le.} other {# événements sont revenus de la vérification : corrigez-les et renvoyez-les.}}",
+      "submitted": "{count, plural, one {Un événement attend} other {# événements attendent}} la vérification de l'équipe HEC (organisateur, date, lieu).",
+      "see": "Voir"
+    },
+    "capacity": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}} sur {capacity, number}"
   },
   "eventEditor": {
     "metaTitle": "Modifier l'événement",
