@@ -2520,16 +2520,21 @@
     "back": "Retour à la vue d’ensemble",
     "summary": {
       "confirmed": "Inscrits",
-      "cancelled": "Annulés",
       "remaining": "Places restantes",
       "unlimited": "Illimitées",
       "line": "{registered, plural, =0 {Aucun inscrit} one {# inscrit} other {# inscrits}} · {cancelled, plural, =0 {aucune annulation} one {# annulation} other {# annulations}}",
       "remainingLine": "{count, plural, =0 {complet} one {# place restante} other {# places restantes}}",
-      "unlimitedLine": "places illimitées"
+      "unlimitedLine": "places illimitées",
+      "present": "Présents",
+      "presentOf": "{count, plural, one {sur # inscrit} other {sur # inscrits}}",
+      "cancelledDelta": "{count, plural, =0 {Aucune annulation} one {# annulation} other {# annulations}}",
+      "attendanceLine": "{present, plural, =0 {Personne n’est encore arrivé} one {# présent} other {# présents}} · {registered, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}"
     },
     "live": {
       "refresh": "Actualiser",
-      "newRows": "{count, plural, one {# nouvelle inscription} other {# nouvelles inscriptions}}"
+      "newRows": "{count, plural, one {# nouvelle inscription} other {# nouvelles inscriptions}}",
+      "updated": "Mis à jour à {time}",
+      "on": "En direct"
     },
     "filters": {
       "searchLabel": "Rechercher par nom ou téléphone",
@@ -2546,7 +2551,7 @@
       "to": "Inscrits jusqu’au",
       "pickDate": "Choisir une date",
       "question": "Question à choix",
-      "anyQuestion": "Aucune",
+      "anyQuestion": "Sans filtre de réponse",
       "option": "Réponse",
       "anyOption": "Choisir une réponse",
       "apply": "Appliquer",
@@ -2589,7 +2594,12 @@
       "noConsent": "Inscrit sur place, sans compte",
       "shared": "Informations partagées et réponses",
       "none": "Non renseigné",
-      "close": "Fermer"
+      "close": "Fermer",
+      "contact": "Contacter",
+      "call": "Appeler",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "checkIn": "Pointer à l’entrée"
     },
     "privacy": "Seules les données acceptées par les participants sont affichées. Chaque export est enregistré dans le journal.",
     "export": {
@@ -2603,7 +2613,8 @@
       "close": "Fermer",
       "sheetName": "Inscrits",
       "button": "Exporter",
-      "rowsAll": "{count, plural, =0 {Aucun inscrit à exporter} one {# inscrit sera exporté} other {# inscrits seront exportés}}."
+      "rowsAll": "{count, plural, =0 {Aucun inscrit à exporter} one {# inscrit sera exporté} other {# inscrits seront exportés}}.",
+      "started": "Votre fichier est en préparation et va se télécharger dans un instant. Vous pouvez fermer cette fenêtre."
     },
     "checkInPresent": "Présent · {time} · {method}",
     "checkInDays": "{count}/{total} jours : {dates}",
@@ -2615,7 +2626,26 @@
     "anonymised": "Participant anonymisé",
     "legend": "Inscrit : place réservée. Présent : accueilli à l’entrée (QR scanné ou pointage manuel).",
     "present": "Présent",
-    "range": "{start}–{end} sur {total}"
+    "range": "{start}–{end} sur {total}",
+    "openCheckIn": "Ouvrir le pointage",
+    "previousPage": "Inscrits précédents",
+    "legendButton": "Que veulent dire les statuts ?",
+    "order": {
+      "newest": "Plus récents d’abord",
+      "oldest": "Plus anciens d’abord",
+      "showNewest": "Tri : plus anciens d’abord. Afficher les plus récents d’abord",
+      "showOldest": "Tri : plus récents d’abord. Afficher les plus anciens d’abord"
+    },
+    "chips": {
+      "label": "Filtres actifs",
+      "source": "Origine : {value}",
+      "from": "Depuis le {date}",
+      "to": "Jusqu’au {date}",
+      "answer": "{question} : {answer}",
+      "search": "« {text} »",
+      "remove": "Retirer le filtre {label}"
+    },
+    "callRow": "Appeler {name}"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {# scan en double détecté} other {# scans en double détectés}}",

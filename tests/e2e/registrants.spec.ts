@@ -66,6 +66,9 @@ test("the organizer follows, filters and exports the registrants; the export is 
   await search.press("Enter");
   await expect(page).toHaveURL(/q=omar/);
   await expect(page.getByText("1–1 sur 1", { exact: true })).toBeVisible();
+  // The search shows as a chip that removes it.
+  const chips = page.getByRole("list", { name: fr.registrants.chips.label });
+  await expect(chips).toContainText("« omar »");
 
   if (testInfo.project.name === "mobile-chromium") {
     await mkdir(SCREENS, { recursive: true });
@@ -85,9 +88,27 @@ test("the organizer follows, filters and exports the registrants; the export is 
     dialog.getByRole("link", { name: "Exporter (Excel)" }).click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^salon-des-[\w-]+-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  await expect(dialog.getByRole("status")).toHaveText(fr.registrants.export.started);
   await expect
     .poll(async () => (await readExportAudits(event.id)).map((row) => row.metadata))
     .toEqual([{ count: 1, format: "xlsx", filters: { search: true } }]);
+  await dialog.getByRole("button", { name: fr.registrants.export.close }).click();
+
+  // Removing the chip brings everyone back; a search with no match offers a way out.
+  await chips.getByRole("link").click();
+  await expect(page.getByText("1–4 sur 4", { exact: true })).toBeVisible();
+  await search.fill("personne");
+  await search.press("Enter");
+  await expect(page.getByText(fr.registrants.emptyFiltered)).toBeVisible();
+  await page.getByRole("link", { name: fr.registrants.filters.reset }).click();
+  await expect(page.getByText("1–4 sur 4", { exact: true })).toBeVisible();
+
+  // Oldest first puts the first registrant on top.
+  await page.getByRole("link", { name: fr.registrants.order.showOldest }).click();
+  await expect(page).toHaveURL(/order=oldest/);
+  await expect(page.getByRole("button", { name: /^(Aïcha|Omar|Sara|Nora)/ }).first()).toHaveText(
+    "Aïcha Mint Ahmed",
+  );
 
   // A separate administrator can find the organizer's export in the audit log.
   const adminContext = await browser.newContext({

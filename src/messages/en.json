@@ -2520,16 +2520,21 @@
     "back": "Back to the overview",
     "summary": {
       "confirmed": "Registered",
-      "cancelled": "Cancelled",
       "remaining": "Places left",
       "unlimited": "Unlimited",
       "line": "{registered, plural, =0 {No registrants} one {# registered} other {# registered}} · {cancelled, plural, =0 {no cancellations} one {# cancellation} other {# cancellations}}",
       "remainingLine": "{count, plural, =0 {full} one {# place left} other {# places left}}",
-      "unlimitedLine": "unlimited places"
+      "unlimitedLine": "unlimited places",
+      "present": "Present",
+      "presentOf": "{count, plural, one {of # registered} other {of # registered}}",
+      "cancelledDelta": "{count, plural, =0 {No cancellations} one {# cancelled} other {# cancelled}}",
+      "attendanceLine": "{present, plural, =0 {Nobody present yet} one {# present} other {# present}} · {registered, plural, =0 {no registrants} one {# registered} other {# registered}}"
     },
     "live": {
       "refresh": "Refresh",
-      "newRows": "{count, plural, one {# new registration} other {# new registrations}}"
+      "newRows": "{count, plural, one {# new registration} other {# new registrations}}",
+      "updated": "Updated {time}",
+      "on": "Live"
     },
     "filters": {
       "searchLabel": "Search by name or phone",
@@ -2546,7 +2551,7 @@
       "to": "Registered until",
       "pickDate": "Pick a date",
       "question": "Choice question",
-      "anyQuestion": "None",
+      "anyQuestion": "No answer filter",
       "option": "Answer",
       "anyOption": "Pick an answer",
       "apply": "Apply",
@@ -2589,7 +2594,12 @@
       "noConsent": "Registered on site, without an account",
       "shared": "Shared details and answers",
       "none": "Not provided",
-      "close": "Close"
+      "close": "Close",
+      "contact": "Contact",
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "checkIn": "Check in at the entrance"
     },
     "privacy": "Only the data participants agreed to share is shown. Every export is recorded in the log.",
     "export": {
@@ -2603,7 +2613,8 @@
       "close": "Close",
       "sheetName": "Registrants",
       "button": "Export",
-      "rowsAll": "{count, plural, =0 {No registrants to export} one {# registrant will be exported} other {# registrants will be exported}}."
+      "rowsAll": "{count, plural, =0 {No registrants to export} one {# registrant will be exported} other {# registrants will be exported}}.",
+      "started": "Your file is being prepared and will download in a moment. You can close this window."
     },
     "checkInPresent": "Present · {time} · {method}",
     "checkInDays": "{count}/{total} days: {dates}",
@@ -2615,7 +2626,26 @@
     "anonymised": "Anonymised participant",
     "legend": "Registered: a place is booked. Present: welcomed at the entrance (QR scanned or checked in by hand).",
     "present": "Present",
-    "range": "{start}–{end} of {total}"
+    "range": "{start}–{end} of {total}",
+    "openCheckIn": "Open check-in",
+    "previousPage": "Previous registrants",
+    "legendButton": "What do the statuses mean?",
+    "order": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "showNewest": "Sort: oldest first. Show the newest first",
+      "showOldest": "Sort: newest first. Show the oldest first"
+    },
+    "chips": {
+      "label": "Active filters",
+      "source": "Source: {value}",
+      "from": "From {date}",
+      "to": "Until {date}",
+      "answer": "{question}: {answer}",
+      "search": "“{text}”",
+      "remove": "Remove the filter {label}"
+    },
+    "callRow": "Call {name}"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {# duplicate scan detected} other {# duplicate scans detected}}",

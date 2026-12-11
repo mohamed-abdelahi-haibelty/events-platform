@@ -2520,16 +2520,21 @@
     "back": "العودة إلى النظرة العامة",
     "summary": {
       "confirmed": "المسجَّلون",
-      "cancelled": "الملغون",
       "remaining": "المقاعد المتبقية",
       "unlimited": "غير محدودة",
       "line": "{registered, plural, zero {لا يوجد مسجَّلون} one {مسجَّل واحد} two {مسجَّلان} few {# مسجَّلين} many {# مسجَّلًا} other {# مسجَّل}} · {cancelled, plural, zero {لا إلغاءات} one {إلغاء واحد} two {إلغاءان} few {# إلغاءات} many {# إلغاءً} other {# إلغاء}}",
       "remainingLine": "{count, plural, zero {مكتمل} one {مقعد واحد متبقٍّ} two {مقعدان متبقيان} few {# مقاعد متبقية} many {# مقعدًا متبقيًا} other {# مقعد متبقٍّ}}",
-      "unlimitedLine": "مقاعد غير محدودة"
+      "unlimitedLine": "مقاعد غير محدودة",
+      "present": "الحاضرون",
+      "presentOf": "{count, plural, zero {من أصل لا أحد} one {من أصل مسجَّل واحد} two {من أصل مسجَّلَين} few {من أصل # مسجَّلين} many {من أصل # مسجَّلًا} other {من أصل # مسجَّل}}",
+      "cancelledDelta": "{count, plural, zero {لا إلغاءات} one {إلغاء واحد} two {إلغاءان} few {# إلغاءات} many {# إلغاءً} other {# إلغاء}}",
+      "attendanceLine": "{present, plural, zero {لم يصل أحد بعد} one {حاضر واحد} two {حاضران} few {# حاضرين} many {# حاضرًا} other {# حاضر}} · {registered, plural, zero {لا يوجد مسجَّلون} one {مسجَّل واحد} two {مسجَّلان} few {# مسجَّلين} many {# مسجَّلًا} other {# مسجَّل}}"
     },
     "live": {
       "refresh": "تحديث",
-      "newRows": "{count, plural, zero {لا تسجيلات جديدة} one {تسجيل جديد واحد} two {تسجيلان جديدان} few {# تسجيلات جديدة} many {# تسجيلًا جديدًا} other {# تسجيل جديد}}"
+      "newRows": "{count, plural, zero {لا تسجيلات جديدة} one {تسجيل جديد واحد} two {تسجيلان جديدان} few {# تسجيلات جديدة} many {# تسجيلًا جديدًا} other {# تسجيل جديد}}",
+      "updated": "آخر تحديث {time}",
+      "on": "مباشر"
     },
     "filters": {
       "searchLabel": "البحث بالاسم أو رقم الهاتف",
@@ -2546,7 +2551,7 @@
       "to": "المسجّلون حتى",
       "pickDate": "اختر تاريخًا",
       "question": "سؤال اختيار",
-      "anyQuestion": "لا شيء",
+      "anyQuestion": "بدون تصفية حسب الإجابة",
       "option": "الإجابة",
       "anyOption": "اختر إجابة",
       "apply": "تطبيق",
@@ -2589,7 +2594,12 @@
       "noConsent": "مسجّل في عين المكان، دون حساب",
       "shared": "المعلومات المشارَكة والإجابات",
       "none": "غير مُدخَل",
-      "close": "إغلاق"
+      "close": "إغلاق",
+      "contact": "التواصل",
+      "call": "اتصال",
+      "whatsapp": "واتساب",
+      "email": "بريد إلكتروني",
+      "checkIn": "تسجيل الحضور عند المدخل"
     },
     "privacy": "لا تُعرض إلا البيانات التي وافق المشاركون على مشاركتها. يُسجَّل كل تصدير في السجل.",
     "export": {
@@ -2603,7 +2613,8 @@
       "close": "إغلاق",
       "sheetName": "المسجّلون",
       "button": "تصدير",
-      "rowsAll": "{count, plural, zero {لا يوجد مسجّلون للتصدير} one {سيُصدَّر مسجّل واحد} two {سيُصدَّر مسجّلان} few {سيُصدَّر # مسجّلين} many {سيُصدَّر # مسجّلًا} other {سيُصدَّر # مسجّل}}."
+      "rowsAll": "{count, plural, zero {لا يوجد مسجّلون للتصدير} one {سيُصدَّر مسجّل واحد} two {سيُصدَّر مسجّلان} few {سيُصدَّر # مسجّلين} many {سيُصدَّر # مسجّلًا} other {سيُصدَّر # مسجّل}}.",
+      "started": "يجري تجهيز ملفك وسيبدأ تنزيله بعد لحظات. يمكنك إغلاق هذه النافذة."
     },
     "checkInPresent": "حاضر · {time} · {method}",
     "checkInDays": "{count}/{total} أيام: {dates}",
@@ -2615,7 +2626,26 @@
     "anonymised": "مشارك مجهول الهوية",
     "legend": "مسجَّل: مقعد محجوز. حاضر: تم استقباله عند المدخل (مسح رمز QR أو تسجيل يدوي).",
     "present": "حاضر",
-    "range": "{start} إلى {end} من {total}"
+    "range": "{start} إلى {end} من {total}",
+    "openCheckIn": "فتح تسجيل الحضور",
+    "previousPage": "المسجّلون السابقون",
+    "legendButton": "ماذا تعني الحالات؟",
+    "order": {
+      "newest": "الأحدث أولًا",
+      "oldest": "الأقدم أولًا",
+      "showNewest": "الترتيب: الأقدم أولًا. عرض الأحدث أولًا",
+      "showOldest": "الترتيب: الأحدث أولًا. عرض الأقدم أولًا"
+    },
+    "chips": {
+      "label": "عوامل التصفية النشطة",
+      "source": "المصدر: {value}",
+      "from": "من {date}",
+      "to": "حتى {date}",
+      "answer": "{question}: {answer}",
+      "search": "«{text}»",
+      "remove": "إزالة عامل التصفية {label}"
+    },
+    "callRow": "الاتصال بـ{name}"
   },
   "eventOverview": {
     "duplicateScans": "{count, plural, one {تم رصد عملية مسح مكررة واحدة} two {تم رصد عمليتي مسح مكررتين} few {تم رصد # عمليات مسح مكررة} other {تم رصد # عملية مسح مكررة}}",

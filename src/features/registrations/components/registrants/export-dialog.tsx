@@ -20,6 +20,8 @@ type Props = {
   matching: number;
   /** Server-built classes for the trigger (the overview shows it as a header button). */
   triggerClassName?: string;
+  /** The page's lead action: an ink button instead of a quiet one. */
+  prominent?: boolean;
 };
 
 /**
@@ -27,10 +29,11 @@ type Props = {
  * the Excel and CSV files; they are generated on demand by the export route and never
  * stored.
  */
-export function ExportDialog({ eventId, query, matching, triggerClassName }: Props) {
+export function ExportDialog({ eventId, query, matching, triggerClassName, prominent }: Props) {
   const t = useTranslations("registrants.export");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
+  const [started, setStarted] = useState(false);
   const tooLarge = matching > REGISTRANTS.exportMaxRows;
   const filtered = Object.keys(query).length > 0;
   const href = (chosen: Format) =>
@@ -39,15 +42,19 @@ export function ExportDialog({ eventId, query, matching, triggerClassName }: Pro
       format: chosen,
       locale,
     })}`;
-  const close = () => window.setTimeout(() => setOpen(false), 0);
+  // The file comes from a plain download link: say it is on its way, keep the dialog.
+  const start = () => setStarted(true);
 
   return (
     <>
       <Button
         type="button"
-        variant="ghost"
-        className={cn("bg-card", triggerClassName)}
-        onClick={() => setOpen(true)}
+        {...(prominent ? { size: "md" as const } : { variant: "ghost" as const })}
+        className={cn(!prominent && "bg-card", triggerClassName)}
+        onClick={() => {
+          setStarted(false);
+          setOpen(true);
+        }}
       >
         <DownloadIcon aria-hidden />
         {t("button")}
@@ -73,7 +80,7 @@ export function ExportDialog({ eventId, query, matching, triggerClassName }: Pro
               <a
                 href={href("xlsx")}
                 download
-                onClick={close}
+                onClick={start}
                 className={buttonVariants({ width: "full" })}
               >
                 <DownloadIcon aria-hidden />
@@ -82,7 +89,7 @@ export function ExportDialog({ eventId, query, matching, triggerClassName }: Pro
               <a
                 href={href("csv")}
                 download
-                onClick={close}
+                onClick={start}
                 className={buttonVariants({
                   variant: "ghost",
                   width: "full",
@@ -94,6 +101,9 @@ export function ExportDialog({ eventId, query, matching, triggerClassName }: Pro
               </a>
             </div>
           ) : null}
+          <p role="status" className="text-small font-semibold empty:hidden">
+            {started ? t("started") : ""}
+          </p>
         </DialogContent>
       </Dialog>
     </>

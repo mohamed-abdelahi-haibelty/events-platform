@@ -5,6 +5,8 @@ import type * as SessionModule from "@/lib/authz/session";
 import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { auditLog } from "@/db/schema/audit";
+import { checkIns } from "@/db/schema/checkins";
+import { eventDays } from "@/db/schema/events";
 import { user } from "@/db/schema/auth";
 import { eventQuestions } from "@/db/schema/questions";
 import { registrations } from "@/db/schema/registrations";
@@ -438,7 +440,12 @@ describe("filters, search and pagination", () => {
     expect(await names({ q: "36 00 12" })).toEqual(["Sara"]);
     expect(await names({ q: "100%" })).toEqual([]);
     expect((await view({ status: "confirmed" }))?.matching).toBe(2);
-    expect((await view())?.summary).toEqual({ confirmed: 2, cancelled: 1, remaining: 98 });
+    expect((await view())?.summary).toEqual({
+      confirmed: 2,
+      cancelled: 1,
+      present: 0,
+      remaining: 98,
+    });
   });
 
   test("keyset pages never repeat or skip rows, even within one millisecond", async () => {
@@ -463,5 +470,82 @@ describe("filters, search and pagination", () => {
     }
     expect(seen).toHaveLength(7);
     expect(new Set(seen).size).toBe(7);
+  });
+
+  test("a previous page returns the same rows, in the same order, as on the way forward", async () => {
+    const at = new Date("2026-11-02T10:00:00.123Z");
+    for (let index = 0; index < 7; index += 1) {
+      await register({ sharedProfile: { first_name: `P${index}`, last_name: "X" }, createdAt: at });
+    }
+    const list = (position: { cursor?: KeysetCursor | null; before?: KeysetCursor | null }) =>
+      listRegistrants(db, {
+        eventId,
+        filters: {},
+        timeZone: "UTC",
+        locale: "fr",
+        cursor: position.cursor ?? null,
+        before: position.before ?? null,
+        limit: 3,
+      });
+    const first = await list({});
+    expect(first.previousCursor).toBeNull();
+    const second = await list({ cursor: first.nextCursor });
+    const third = await list({ cursor: second.nextCursor });
+    expect(third.nextCursor).toBeNull();
+    const back = await list({ before: third.previousCursor });
+    expect(back.rows.map((row) => row.id)).toEqual(second.rows.map((row) => row.id));
+    expect(back.nextCursor).toEqual(second.nextCursor);
+    const start = await list({ before: back.previousCursor });
+    expect(start.rows.map((row) => row.id)).toEqual(first.rows.map((row) => row.id));
+    expect(start.previousCursor).toBeNull();
+  });
+
+  test("oldest first reverses the list and pages the same way", async () => {
+    for (let index = 0; index < 4; index += 1) {
+      await register({
+        sharedProfile: { first_name: `P${index}`, last_name: "X" },
+        createdAt: new Date(`2026-11-0${index + 1}T10:00Z`),
+      });
+    }
+    const list = (cursor: KeysetCursor | null) =>
+      listRegistrants(db, {
+        eventId,
+        filters: {},
+        timeZone: "UTC",
+        locale: "fr",
+        cursor,
+        order: "oldest",
+        limit: 3,
+      });
+    const first = await list(null);
+    const second = await list(first.nextCursor);
+    expect([...first.rows, ...second.rows].map((row) => row.sharedProfile.first_name)).toEqual([
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+    ]);
+  });
+
+  test("present counts confirmed registrants with a live check-in, once each", async () => {
+    const [day] = await db.select().from(eventDays).where(eq(eventDays.eventId, eventId));
+    if (!day) throw new Error("event day missing");
+    const here = await register();
+    const removed = await register();
+    await register();
+    const checkIn = (registrationId: string, removedAt: Date | null) =>
+      db.insert(checkIns).values({
+        registrationId,
+        eventDayId: day.id,
+        method: "manual",
+        checkedInBy: ownerId,
+        checkedInAt: new Date("2026-11-20T10:00Z"),
+        clientUuid: crypto.randomUUID(),
+        removedAt,
+        removedBy: removedAt ? ownerId : null,
+      });
+    await checkIn(here.id, null);
+    await checkIn(removed.id, new Date("2026-11-20T10:05Z"));
+    expect((await view())?.summary).toMatchObject({ confirmed: 3, present: 1 });
   });
 });

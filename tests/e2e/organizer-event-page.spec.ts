@@ -49,7 +49,7 @@ test("on its day a published event leads with check-in; registrants show their r
   page,
 }) => {
   const event = await seedRegistrationEvent({ title: "Tournoi d'échecs", startsInDays: 0 });
-  await insertRegistration(event.id, { first: "Sara", last: "Harbi" });
+  await insertRegistration(event.id, { first: "Sara", last: "Harbi", phone: "+22236001234" });
   await insertRegistration(event.id, { first: "Omar", last: "Ba" });
   const email = await authenticate(page);
   await completeProfile(email);
@@ -74,7 +74,34 @@ test("on its day a published event leads with check-in; registrants show their r
 
   await page.goto(`/fr/organizer/events/${event.id}/registrants`);
   await expect(page.getByText("1–2 sur 2")).toBeVisible();
+  // On its day the list leads with attendance and check-in.
+  await expect(page.getByRole("link", { name: fr.registrants.openCheckIn })).toBeVisible();
+  await expect(
+    page.getByText(fr.registrants.summary.present, { exact: true }).first(),
+  ).toBeVisible();
+  // The statuses are explained one tap away.
+  await page.getByRole("button", { name: fr.registrants.legendButton }).click();
   await expect(page.getByText(fr.registrants.legend)).toBeVisible();
+  await page.keyboard.press("Escape");
+  // A registrant's sheet: reach them, or check them in at the entrance.
+  await page
+    .getByRole("button", { name: /^Sara Harbi/ })
+    .first()
+    .click();
+  const sheet = page.getByRole("dialog", { name: "Sara Harbi" });
+  await expect(sheet.getByRole("link", { name: fr.registrants.detail.call })).toHaveAttribute(
+    "href",
+    "tel:+22236001234",
+  );
+  await expect(sheet.getByRole("link", { name: fr.registrants.detail.whatsapp })).toHaveAttribute(
+    "href",
+    "https://wa.me/22236001234",
+  );
+  await expect(sheet.getByRole("link", { name: fr.registrants.detail.checkIn })).toHaveAttribute(
+    "href",
+    /\/check-in\?q=%2B22236001234$/,
+  );
+  await sheet.getByRole("button", { name: fr.registrants.detail.close }).click();
   // The essential columns only, the others one click away.
   await expect(
     page.getByRole("columnheader", { name: fr.registrants.columns.checkIn }),

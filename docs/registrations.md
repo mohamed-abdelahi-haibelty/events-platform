@@ -276,19 +276,36 @@ has been published.
 "manage")` on an event that belongs to an organizer (`authorizeRegistrants`): another
   organizer, a participant, an administrator or an anonymous caller gets nothing, and
   the platform's own added events have no registrant owner.
-- **List**: newest first, keyset on `(created_at, id)` (index
+- **List**: newest first (`order=oldest` reverses it), keyset on `(created_at, id)` (index
   `registrations_event_created_idx`), 50 per page (`REGISTRANTS` in `src/lib/config.ts`).
+  `cursor` reads the page after a position and `before` the page ending just before one
+  (scanned the other way, then reversed), so the list has Previous and Next links plus
+  "Back to the start" from the third page (`pageNavigation` in
+  `lib/registrant-display.ts`).
   Filters live in the address (`status`, `source`, `from`/`to` as calendar days in the
   event's time zone, `question` + `option` for a choice answer, `q` for name or phone
   through the trigram index `registrations_search_idx`). Columns: name, date, status,
   source, attendance (placeholder until check-in), one per shared profile field and one
   per question; an archived question keeps its column while someone answered it
-  (`lib/registrants.ts`). Phones: cards; from `md` up: a table with a column chooser. A
-  row opens a sheet with the answers, the consent time and the policy version.
+  (`lib/registrants.ts`). Phones: cards with a call button; from `md` up: a table with a
+  column chooser whose choice survives paging, sorting and filtering. Active filters
+  other than the status show as removable chips, and an empty filtered list offers
+  "Clear filters". A row opens a sheet with call, WhatsApp and email links (only from the
+  consented snapshot, `contactLinks`), the answers, the consent time and the policy
+  version.
+- **Event day**: from the event's first day (`overviewNextStep` returns `check-in` or
+  `report`), the summary leads with Present (confirmed registrants with a live check-in,
+  counted in `getRegistrantSummary`), and while the event runs the header leads with
+  "Open check-in" and a not-yet-present registrant's sheet links to the check-in screen
+  searched by their phone, else their name. Before that day the summary leads with
+  Registered and Export is the header's ink button.
 - **Live**: the list refreshes when the tab regains focus, and polls every 30 s while
   the tab is visible and the event is in its active window (registration opening, else
-  publication, to the end of the event). New rows are highlighted and announced. No
-  websockets.
+  publication, to the end of the event). A line beside Refresh shows the time of the last
+  update and "Live" while polling. New rows are highlighted and announced. No
+  websockets. The meaning of Registered and Present sits in a help popover beside the
+  count. The export dialog stays open after a download starts and says the file is on
+  its way.
 - **Export**: `GET /api/organizer/events/[id]/registrants/export?format=xlsx|csv&locale=…`
   plus the list's filters. Order: authorize, count (more than 20,000 rows is refused with
   `EXPORT_TOO_LARGE`), commit the `registrants.exported` audit row (actor, event, format,
