@@ -131,9 +131,8 @@ export async function RegistrantsView({ view, filters, order, page: pageNumber, 
     const label =
       chip.kind === "source"
         ? t("chips.source", {
-            value: t(
-              filters.source === "walk_in" ? "filters.sourceWalkIn" : "filters.sourceOnline",
-            ),
+            value:
+              filters.source === "walk_in" ? t("filters.sourceWalkIn") : t("filters.sourceOnline"),
           })
         : chip.kind === "from"
           ? t("chips.from", { date: day(filters.from ?? "") })
@@ -154,7 +153,7 @@ export async function RegistrantsView({ view, filters, order, page: pageNumber, 
     params,
     query: { ...listQuery, ...extra },
   });
-  const quiet = buttonVariants({ variant: "ghost", className: "bg-muted" });
+  const quiet = cn(buttonVariants({ variant: "ghost" }), "bg-muted");
 
   return (
     <RegistrantsMessagesProvider>
@@ -270,28 +269,28 @@ export async function RegistrantsView({ view, filters, order, page: pageNumber, 
                 : t("results", { count: matching })}
             </p>
             <StatusLegend />
-            <div className="ms-auto flex flex-wrap items-center gap-2">
-              {matching > 1 ? (
-                <Link
-                  href={{
-                    pathname: PATHNAME,
-                    params,
-                    query: order === "oldest" ? query : { ...query, order: "oldest" },
-                  }}
-                  aria-label={t(order === "oldest" ? "order.showNewest" : "order.showOldest")}
-                  className={quiet}
-                >
-                  <ArrowDownUpIcon aria-hidden />
-                  {t(order === "oldest" ? "order.oldest" : "order.newest")}
-                </Link>
-              ) : null}
-              <LiveRefresh live={live} updatedAt={format.dateTime(now, "eventTime")} />
-            </div>
+            {matching > 1 ? (
+              <Link
+                href={{
+                  pathname: PATHNAME,
+                  params,
+                  query: order === "oldest" ? query : { ...query, order: "oldest" },
+                }}
+                aria-label={order === "oldest" ? t("order.showNewest") : t("order.showOldest")}
+                className={cn(quiet, "ms-auto")}
+              >
+                <ArrowDownUpIcon aria-hidden />
+                <span className="hidden sm:inline">
+                  {order === "oldest" ? t("order.oldest") : t("order.newest")}
+                </span>
+              </Link>
+            ) : null}
+            <LiveRefresh live={live} updatedAt={format.dateTime(now, "eventTime")} />
           </div>
           {rows.length ? (
             <RegistrantList
               eventId={event.id}
-              listKey={`${JSON.stringify(listQuery)}:${pageNumber}:${rows[0]?.id ?? ""}`}
+              listKey={`${JSON.stringify(listQuery)}:${pageNumber}:${page.previousCursor ? encodeKeysetCursor(page.previousCursor) : ""}`}
               columns={listColumns}
               rows={rows}
               initiallyShown={initiallyShownColumns(columns.map((column) => column.key))}

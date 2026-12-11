@@ -40,8 +40,8 @@ export function LiveRefresh({ live, updatedAt }: { live: boolean; updatedAt: str
   }, [live, router]);
 
   return (
-    <div className="flex items-center gap-2">
-      <p className="flex items-center gap-1.5 text-small text-muted-foreground">
+    <div className="flex w-full items-center justify-between gap-2 md:w-auto">
+      <p className="flex items-center gap-1.5 text-small whitespace-nowrap text-muted-foreground">
         {live ? (
           <>
             <span aria-hidden className="size-2 rounded-full bg-success" />
@@ -59,7 +59,7 @@ export function LiveRefresh({ live, updatedAt }: { live: boolean; updatedAt: str
         aria-busy={pending}
       >
         <RefreshCwIcon aria-hidden className={cn(pending && "motion-safe:animate-spin")} />
-        {t("refresh")}
+        <span className="sr-only sm:not-sr-only">{t("refresh")}</span>
       </Button>
     </div>
   );

@@ -132,7 +132,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > [registrations](docs/registrations.md#reminders-built)).
 > Organizers have an event dashboard and a registrant list that refreshes while the
 > event is active, filters by status, source, date and choice answer, searches by name
-> or phone, and exports to Excel or CSV (only what participants agreed to share; every
+> or phone, sorts newest or oldest first, leads with attendance and check-in on the
+> event's days, lets the organizer call or message a registrant, and exports to Excel or CSV (only what participants agreed to share; every
 > export is recorded in the audit log before the file is sent; see
 > [registrations](docs/registrations.md#registrant-list-and-export-built)).
 > On-site check-in is built (free): from the event dashboard, "Attendance" picks the

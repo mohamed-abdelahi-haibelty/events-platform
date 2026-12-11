@@ -70,7 +70,7 @@ type Props = {
 /** Desktop column headers: 12/700 sentence case (mockup), not the small caps of phones. */
 const DESKTOP_HEAD = "lg:h-auto lg:px-3 lg:py-2.5 lg:text-xs lg:tracking-normal lg:normal-case";
 const AVATAR_TONES = ["bg-brand-lime", "bg-brand-peach", "bg-brand-sky"] as const;
-const CONTACT = buttonVariants({ variant: "ghost", className: "bg-muted" });
+const CONTACT = cn(buttonVariants({ variant: "ghost" }), "bg-muted");
 
 /**
  * Rows of a refreshed list that were not on screen before: they are highlighted. Another

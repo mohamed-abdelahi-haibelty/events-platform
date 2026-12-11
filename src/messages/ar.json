@@ -2520,7 +2520,6 @@
     "back": "العودة إلى النظرة العامة",
     "summary": {
       "confirmed": "المسجَّلون",
-      "cancelled": "الملغون",
       "remaining": "المقاعد المتبقية",
       "unlimited": "غير محدودة",
       "line": "{registered, plural, zero {لا يوجد مسجَّلون} one {مسجَّل واحد} two {مسجَّلان} few {# مسجَّلين} many {# مسجَّلًا} other {# مسجَّل}} · {cancelled, plural, zero {لا إلغاءات} one {إلغاء واحد} two {إلغاءان} few {# إلغاءات} many {# إلغاءً} other {# إلغاء}}",

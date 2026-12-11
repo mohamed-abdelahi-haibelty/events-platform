@@ -2520,7 +2520,6 @@
     "back": "Back to the overview",
     "summary": {
       "confirmed": "Registered",
-      "cancelled": "Cancelled",
       "remaining": "Places left",
       "unlimited": "Unlimited",
       "line": "{registered, plural, =0 {No registrants} one {# registered} other {# registered}} · {cancelled, plural, =0 {no cancellations} one {# cancellation} other {# cancellations}}",

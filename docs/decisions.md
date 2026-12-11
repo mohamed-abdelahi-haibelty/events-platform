@@ -1651,3 +1651,19 @@ every tab. The page header lost its create button, which repeated the sidebar's.
 Each status now has one name written from the organizer's side: "En vérification"
 (was "À modérer", the administrator's task) and "À corriger" (was "Refusé", though the
 event can be fixed and sent again), in the list, the editor and the sidebar alike.
+
+## 2026-12-11: The registrant list serves event day as well as the weeks before
+
+A review of the registrant list found it was built for following registrations, not for
+the day of the event: phone numbers were plain text, a registrant's sheet offered no
+action, and the summary gave cancellations a tile while the number of people present
+appeared nowhere. From the event's first day the list now leads with attendance and with
+check-in, and a sheet offers call, WhatsApp and email links and, while the event runs, a
+link to check that person in. The switch reuses the dashboard's rule (`overviewNextStep`)
+so both screens change emphasis on the same day. Check-in itself stays on its own screen:
+the sheet links to it instead of duplicating its rules.
+
+Sorting is limited to newest or oldest first: the list is keyset-paged on registration
+time, and sorting on other columns would need other indexes and cursors. A previous page
+reuses the same keyset read in the other direction instead of keeping a stack of cursors
+in the address.
