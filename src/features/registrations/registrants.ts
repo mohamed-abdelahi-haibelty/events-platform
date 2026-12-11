@@ -126,23 +126,51 @@ async function selectRows(
   }));
 }
 
-export type RegistrantPage = { rows: RegistrantRow[]; nextCursor: KeysetCursor | null };
+export type RegistrantOrder = "newest" | "oldest";
 
-/** One page of an event's registrants, newest first (keyset on registration time, id). */
+export type RegistrantPage = {
+  rows: RegistrantRow[];
+  /** The position after the page's last row, when more rows follow. */
+  nextCursor: KeysetCursor | null;
+  /** The position of the page's first row, when rows come before it. */
+  previousCursor: KeysetCursor | null;
+};
+
+/**
+ * One page of an event's registrants, newest first unless `order` says otherwise
+ * (keyset on registration time, id). `cursor` reads the page after a position; `before`
+ * reads the page ending just before one, by scanning the other way and reversing.
+ */
 export async function listRegistrants(
   db: Database,
-  query: Query & { cursor: KeysetCursor | null; limit?: number },
+  query: Query & {
+    cursor: KeysetCursor | null;
+    before?: KeysetCursor | null;
+    order?: RegistrantOrder;
+    limit?: number;
+  },
 ): Promise<RegistrantPage> {
   const limit = query.limit ?? REGISTRANTS.pageSize;
-  const found = await selectRows(db, query, {
-    cursor: query.cursor,
-    limit: limit + 1,
-    order: "newest",
-  });
+  const order = query.order ?? "newest";
+  if (query.before) {
+    const found = await selectRows(db, query, {
+      cursor: query.before,
+      limit: limit + 1,
+      order: order === "newest" ? "oldest" : "newest",
+    });
+    const page = found.slice(0, limit).reverse();
+    return {
+      rows: page.map((entry) => entry.row),
+      nextCursor: page.at(-1)?.cursor ?? null,
+      previousCursor: found.length > limit ? (page[0]?.cursor ?? null) : null,
+    };
+  }
+  const found = await selectRows(db, query, { cursor: query.cursor, limit: limit + 1, order });
   const page = found.slice(0, limit);
   return {
     rows: page.map((entry) => entry.row),
     nextCursor: found.length > limit ? (page.at(-1)?.cursor ?? null) : null,
+    previousCursor: query.cursor ? (page[0]?.cursor ?? null) : null,
   };
 }
 
@@ -183,11 +211,13 @@ export async function* registrantChunks(
 export type RegistrantSummary = {
   confirmed: number;
   cancelled: number;
+  /** Confirmed registrants checked in on at least one day (removed check-ins aside). */
+  present: number;
   /** Places left, or null when the event has no capacity. */
   remaining: number | null;
 };
 
-/** The list's summary: confirmed, cancelled and places left, in one aggregate. */
+/** The list's summary: confirmed, cancelled, present and places left, in one aggregate. */
 export async function getRegistrantSummary(
   db: Database,
   eventId: string,
@@ -197,6 +227,9 @@ export async function getRegistrantSummary(
     .select({
       confirmed: sql<number>`(count(*) filter (where ${registrations.status} = 'confirmed'))::int`,
       cancelled: sql<number>`(count(*) filter (where ${registrations.status} = 'cancelled'))::int`,
+      present: sql<number>`(count(*) filter (where ${registrations.status} = 'confirmed' and exists (
+        select 1 from "check_ins" c
+        where c."registration_id" = "registrations"."id" and c."removed_at" is null)))::int`,
     })
     .from(registrations)
     .where(eq(registrations.eventId, eventId));
@@ -204,6 +237,7 @@ export async function getRegistrantSummary(
   return {
     confirmed,
     cancelled: row?.cancelled ?? 0,
+    present: row?.present ?? 0,
     remaining: capacity === null ? null : Math.max(capacity - confirmed, 0),
   };
 }
@@ -281,11 +315,15 @@ export async function getRegistrantsView({
   eventId,
   filters,
   cursor,
+  before = null,
+  order = "newest",
   locale,
 }: {
   eventId: string;
   filters: RegistrantFilters;
   cursor: KeysetCursor | null;
+  before?: KeysetCursor | null;
+  order?: RegistrantOrder;
   locale: Locale;
 }) {
   const access = await authorizeRegistrants(eventId);
@@ -298,7 +336,7 @@ export async function getRegistrantsView({
   const [summary, columns, page, matching] = await Promise.all([
     getRegistrantSummary(db, eventId, event.capacity),
     getRegistrantColumns(db, eventId),
-    listRegistrants(db, { ...query, cursor }),
+    listRegistrants(db, { ...query, cursor, before, order }),
     countRegistrants(db, query),
   ]);
   return { event, summary, columns, page, matching, now, live: isListLive(event, now) };

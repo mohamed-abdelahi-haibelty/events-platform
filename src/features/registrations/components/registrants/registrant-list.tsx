@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckIcon, Columns3Icon } from "lucide-react";
+import { CheckIcon, Columns3Icon, MailIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -29,7 +30,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+import { avatarToneIndex, type ContactLinks } from "../../lib/registrant-display";
 
 export type ListColumn = { key: string; label: string };
 export type ListRow = {
@@ -45,25 +49,44 @@ export type ListRow = {
   /** Consent time, formatted in the event's time zone; null for a walk-in. */
   consentedAt: string | null;
   policyVersion: string | null;
+  /** Call, WhatsApp and email links from the consented snapshot. */
+  contact: ContactLinks;
+  /** What the check-in screen searches to find this person. */
+  checkInQuery: string;
 };
 
 type Props = {
+  eventId: string;
+  /** Changes with the page or the filters: the rows shown then are not "new". */
+  listKey: string;
   columns: ListColumn[];
   rows: ListRow[];
   /** The column keys shown before the organizer picks others. */
   initiallyShown: readonly string[];
+  /** On an event day, a confirmed registrant not yet present links to the check-in screen. */
+  canCheckIn: boolean;
 };
 
 /** Desktop column headers: 12/700 sentence case (mockup), not the small caps of phones. */
 const DESKTOP_HEAD = "lg:h-auto lg:px-3 lg:py-2.5 lg:text-xs lg:tracking-normal lg:normal-case";
 const AVATAR_TONES = ["bg-brand-lime", "bg-brand-peach", "bg-brand-sky"] as const;
+const CONTACT = buttonVariants({ variant: "ghost", className: "bg-muted" });
 
-/** Rows of a refreshed list that were not on screen before: they are highlighted. */
-function useFreshRows(rows: ListRow[]) {
+/**
+ * Rows of a refreshed list that were not on screen before: they are highlighted. Another
+ * page or other filters start over, so the rows they bring are not taken for new ones.
+ */
+function useFreshRows(rows: ListRow[], listKey: string) {
   const [shown, setShown] = useState(rows);
+  const [shownKey, setShownKey] = useState(listKey);
   const [known, setKnown] = useState(() => new Set(rows.map((row) => row.id)));
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set());
-  if (rows !== shown) {
+  if (listKey !== shownKey) {
+    setShownKey(listKey);
+    setShown(rows);
+    setKnown(new Set(rows.map((row) => row.id)));
+    setFresh(new Set());
+  } else if (rows !== shown) {
     const added = rows.filter((row) => !known.has(row.id)).map((row) => row.id);
     setShown(rows);
     setFresh(new Set(added));
@@ -73,14 +96,22 @@ function useFreshRows(rows: ListRow[]) {
 }
 
 /**
- * The registrants: cards on phones (with a "present" mark), a table from `md` up with a
- * column chooser that starts on the essential columns. A row
- * opens its detail sheet (the snapshot, the answers, the consent). Rows that arrive
- * with a refresh are highlighted and announced.
+ * The registrants: cards on phones (with a "present" mark and a call button), a table
+ * from `md` up with a column chooser that starts on the essential columns and keeps the
+ * organizer's choice across pages and filters. A row opens its detail sheet (contact
+ * links, check-in on an event day, the snapshot, the answers, the consent). Rows that
+ * arrive with a refresh are highlighted and announced.
  */
-export function RegistrantList({ columns, rows, initiallyShown }: Props) {
+export function RegistrantList({
+  eventId,
+  listKey,
+  columns,
+  rows,
+  initiallyShown,
+  canCheckIn,
+}: Props) {
   const t = useTranslations("registrants");
-  const fresh = useFreshRows(rows);
+  const fresh = useFreshRows(rows, listKey);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(
     () =>
       new Set(columns.map((column) => column.key).filter((key) => !initiallyShown.includes(key))),
@@ -107,7 +138,7 @@ export function RegistrantList({ columns, rows, initiallyShown }: Props) {
       aria-label={`${row.name} — ${t("detail.open")}`}
       className={cn(
         "rounded-sm text-start font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-        row.status === "cancelled" && "text-muted-foreground line-through",
+        row.status === "cancelled" && "text-muted-foreground",
       )}
     >
       <bdi>{row.name}</bdi>
@@ -132,6 +163,15 @@ export function RegistrantList({ columns, rows, initiallyShown }: Props) {
                 {row.cells[dateIndex]} · {row.cells[sourceIndex]}
               </p>
             </div>
+            {row.contact.tel ? (
+              <a
+                href={row.contact.tel}
+                aria-label={t("callRow", { name: row.name })}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <PhoneIcon aria-hidden className="size-4.5" />
+              </a>
+            ) : null}
             <div className="flex shrink-0 flex-col items-end gap-1">
               <StatusBadge status={row.status} label={row.cells[statusIndex] ?? ""} />
               {row.present ? (
@@ -179,7 +219,7 @@ export function RegistrantList({ columns, rows, initiallyShown }: Props) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row, rowIndex) => (
+              {rows.map((row) => (
                 <TableRow
                   key={row.id}
                   data-fresh={fresh.has(row.id) ? "" : undefined}
@@ -200,7 +240,7 @@ export function RegistrantList({ columns, rows, initiallyShown }: Props) {
                                 "hidden size-8 shrink-0 items-center justify-center rounded-full text-caption font-extrabold lg:flex",
                                 row.status === "cancelled"
                                   ? "bg-muted"
-                                  : AVATAR_TONES[rowIndex % AVATAR_TONES.length],
+                                  : AVATAR_TONES[avatarToneIndex(row.id, AVATAR_TONES.length)],
                               )}
                             >
                               {row.initials}
@@ -231,6 +271,46 @@ export function RegistrantList({ columns, rows, initiallyShown }: Props) {
                 </SheetTitle>
                 <SheetDescription>{t("detail.shared")}</SheetDescription>
               </SheetHeader>
+              {canCheckIn && open.status === "confirmed" && !open.present ? (
+                <Link
+                  href={{
+                    pathname: "/organizer/events/[id]/check-in",
+                    params: { id: eventId },
+                    query: { q: open.checkInQuery },
+                  }}
+                  className={buttonVariants({ size: "md", width: "full" })}
+                >
+                  <CheckIcon aria-hidden />
+                  {t("detail.checkIn")}
+                </Link>
+              ) : null}
+              {open.contact.tel || open.contact.mailto ? (
+                <div role="group" aria-label={t("detail.contact")} className="flex flex-wrap gap-2">
+                  {open.contact.tel ? (
+                    <a href={open.contact.tel} className={CONTACT}>
+                      <PhoneIcon aria-hidden />
+                      {t("detail.call")}
+                    </a>
+                  ) : null}
+                  {open.contact.whatsapp ? (
+                    <a
+                      href={open.contact.whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={CONTACT}
+                    >
+                      <MessageCircleIcon aria-hidden />
+                      {t("detail.whatsapp")}
+                    </a>
+                  ) : null}
+                  {open.contact.mailto ? (
+                    <a href={open.contact.mailto} className={CONTACT}>
+                      <MailIcon aria-hidden />
+                      {t("detail.email")}
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
               <dl className="flex flex-col gap-3">
                 {visible
                   .filter((column) => column.key !== "name")

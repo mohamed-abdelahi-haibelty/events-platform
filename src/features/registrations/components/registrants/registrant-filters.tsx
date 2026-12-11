@@ -20,7 +20,7 @@ export type ChoiceFilter = { id: string; label: string; options: { id: string; l
 
 type Props = {
   eventId: string;
-  /** The current filters as query-string entries. */
+  /** The current filters (and the list's order) as query-string entries. */
   query: Record<string, string>;
   filters: RegistrantFilters;
   choices: ChoiceFilter[];
@@ -190,7 +190,11 @@ export function RegistrantFiltersBar({ eventId, query, filters, choices }: Props
             ) : null}
             <Button type="submit">{t("apply")}</Button>
             <Link
-              href={{ pathname, params: { id: eventId } }}
+              href={{
+                pathname,
+                params: { id: eventId },
+                query: query.order ? { order: query.order } : {},
+              }}
               onClick={() => setOpen(false)}
               className="inline-flex min-h-11 items-center justify-center text-small font-bold underline underline-offset-4"
             >

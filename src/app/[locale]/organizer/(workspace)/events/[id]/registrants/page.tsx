@@ -24,6 +24,11 @@ export default async function RegistrantsPage({
   const locale = (await getLocale()) as Locale;
   const filters = parseRegistrantFilters(raw);
   const cursor = parseKeysetCursor(typeof raw.cursor === "string" ? raw.cursor : null);
+  // A page reached with "Previous" carries `before`; `cursor` wins if both are present.
+  const before = cursor
+    ? null
+    : parseKeysetCursor(typeof raw.before === "string" ? raw.before : null);
+  const order = raw.order === "oldest" ? "oldest" : "newest";
   const page = z.coerce
     .number()
     .int()
@@ -31,9 +36,9 @@ export default async function RegistrantsPage({
     .max(100_000)
     .catch(1)
     .parse(raw.page ?? 1);
-  const view = await getRegistrantsView({ eventId: id, filters, cursor, locale });
+  const view = await getRegistrantsView({ eventId: id, filters, cursor, before, order, locale });
   if (!view) notFound();
   return (
-    <RegistrantsView view={view} filters={filters} cursor={cursor} page={page} locale={locale} />
+    <RegistrantsView view={view} filters={filters} order={order} page={page} locale={locale} />
   );
 }
