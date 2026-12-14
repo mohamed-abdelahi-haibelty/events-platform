@@ -84,15 +84,15 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
     },
   },
   {
-    // Paid options waiting for an administrator: to quote, to record payment, to activate
-    // (the options queue's "to do" tab). New requests reach the daily summary this way.
+    // Organizers waiting for a call about a paid option (the options queue's "to call
+    // back" tab). Each new request is also emailed and pushed at once.
     key: "options",
     path: "/admin/options",
     count: async (db) => {
       const [row] = await db
         .select({ value: count() })
         .from(optionRequests)
-        .where(inArray(optionRequests.status, ["requested", "accepted", "paid"]));
+        .where(inArray(optionRequests.status, ["requested", "quoted", "accepted", "paid"]));
       return row?.value ?? 0;
     },
   },

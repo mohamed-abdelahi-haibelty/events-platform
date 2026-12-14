@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 import type { Database, Transaction } from "@/db";
 import { user } from "@/db/schema/auth";
@@ -8,11 +8,11 @@ import { events, eventTranslations } from "@/db/schema/events";
 import { optionRequestEvents, optionRequests } from "@/db/schema/options";
 import { organizers } from "@/db/schema/organizers";
 import { writeAudit } from "@/lib/audit";
-import type { Locale } from "@/lib/config";
+import { PUSH, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import { fail, ok, type Result } from "@/lib/errors/result";
 
-import { isQuoteValid } from "./lib/quote";
+import { hasOption } from "./lib/has-option";
 import {
   OPEN_OPTION_STATUSES,
   nextStatus,
@@ -67,10 +67,6 @@ async function lockRequest(tx: Transaction, requestId: string, eventId?: string)
       eventId: optionRequests.eventId,
       option: optionRequests.option,
       status: optionRequests.status,
-      quoteAmount: optionRequests.quoteAmount,
-      quoteCurrency: optionRequests.quoteCurrency,
-      quoteValidUntil: optionRequests.quoteValidUntil,
-      quoteNote: optionRequests.quoteNote,
     })
     .from(optionRequests)
     .where(eq(optionRequests.id, requestId))
@@ -134,19 +130,112 @@ async function ownerOf(tx: Transaction, eventId: string) {
   return { userId: owner.userId, email: owner.email, locale, eventTitle: title.title };
 }
 
+/** One option's outcome after a one-tap request. */
+export type RequestedOption = {
+  option: PaidOption;
+  /** Null when the option was already active on the event (nothing to ask). */
+  requestId: string | null;
+  status: OptionStatus;
+  created: boolean;
+};
+
 /**
- * An organizer asks for an option on their event. Idempotent: an open request for the
- * same option is returned as it is. Cancelled or archived events take no new request.
+ * Tells every administrator at once, by email and push, that an organizer is waiting
+ * for a call: revenue depends on calling back quickly, so this does not wait for the
+ * daily summary (owner decision, 2026-12-14).
  */
-export async function requestOption(
+async function notifyAdmins(
+  tx: Transaction,
+  input: {
+    eventId: string;
+    requestId: string;
+    options: readonly PaidOption[];
+    organizerName: string;
+    phone: string | null;
+    now: Date;
+  },
+) {
+  const { enqueue } = await import("@/lib/email/outbox");
+  const { enqueueNotifications } = await import("@/lib/push/enqueue");
+  const { createTranslator } = await import("next-intl");
+  const { loadMessages } = await import("@/lib/i18n/messages");
+  const admins = await tx
+    .select({ id: user.id, email: user.email, locale: user.locale })
+    .from(user)
+    .where(and(eq(user.role, "admin"), or(isNull(user.banned), eq(user.banned, false))))
+    .limit(20);
+  for (const admin of admins) {
+    const locale = (admin.locale ?? "fr") as Locale;
+    const [content] = await tx
+      .select({ title: eventTranslations.title })
+      .from(eventTranslations)
+      .where(eq(eventTranslations.eventId, input.eventId))
+      .orderBy(
+        sql`case when ${eventTranslations.locale} = ${locale} then 0 else 1 end, ${eventTranslations.locale}`,
+      )
+      .limit(1);
+    if (!content) continue;
+    const key = `option-requested:${input.requestId}:${admin.id}`;
+    await enqueue(
+      tx,
+      "option-requested",
+      admin.email,
+      {
+        requestId: input.requestId,
+        eventTitle: content.title,
+        organizerName: input.organizerName,
+        options: [...input.options],
+        phone: input.phone,
+      },
+      { locale, priority: "notice", dedupeKey: key },
+    );
+    const t = createTranslator({
+      locale,
+      messages: await loadMessages(locale),
+      namespace: "push.optionRequested",
+    });
+    await enqueueNotifications(tx, [
+      {
+        userId: admin.id,
+        category: "admin_queue",
+        title: t("title", { organizer: input.organizerName }),
+        body: t("body", { title: content.title }),
+        url: `/${locale}/admin/options/${input.requestId}`,
+        tag: `option-request-${input.requestId}`,
+        dedupeKey: key,
+        expiresAt: new Date(input.now.getTime() + PUSH.ttlSeconds * 1000),
+      },
+    ]);
+  }
+  return admins.length > 0;
+}
+
+/**
+ * An organizer's one-tap request for one or both options on their event: no form, no
+ * quote. The agency calls back on `phone` (else the organizer's contact or account
+ * number), agrees the price and is paid offline. Idempotent: an option already active
+ * or already requested is returned as it is. Cancelled or archived events take none.
+ */
+export async function requestOptions(
   db: Database,
-  input: { eventId: string; option: PaidOption; note: string | null; actor: OptionActorRef },
-): Promise<Result<{ requestId: string; status: OptionStatus; created: boolean }>> {
+  input: {
+    eventId: string;
+    options: readonly PaidOption[];
+    note: string | null;
+    phone: string | null;
+    actor: OptionActorRef;
+    now: Date;
+  },
+): Promise<Result<{ options: RequestedOption[]; emailed: boolean }>> {
   return run(db, async (tx) => {
     const [event] = await tx
       .select({
         status: events.status,
+        qrEnabled: events.qrEnabled,
+        customCardEnabled: events.customCardEnabled,
         organizerStatus: organizers.status,
+        organizerName: organizers.name,
+        contactPhone: organizers.contactPhone,
         ownerUserId: organizers.ownerUserId,
       })
       .from(events)
@@ -159,154 +248,69 @@ export async function requestOption(
       throw new AppError("FORBIDDEN");
     if (event.status === "cancelled") throw new AppError("EVENT_CANCELLED");
     if (event.status === "archived") throw new AppError("INVALID_TRANSITION");
-    const to = stepTo(null, "request", input.actor);
-    const [created] = await tx
-      .insert(optionRequests)
-      .values({
-        eventId: input.eventId,
-        option: input.option,
-        status: to,
-        requestNote: input.note,
-        requestedBy: input.actor.userId,
-      })
-      .onConflictDoNothing()
-      .returning({ id: optionRequests.id, status: optionRequests.status });
-    if (!created) {
-      const [open] = await tx
-        .select({ id: optionRequests.id, status: optionRequests.status })
-        .from(optionRequests)
-        .where(
-          and(
-            eq(optionRequests.eventId, input.eventId),
-            eq(optionRequests.option, input.option),
-            inArray(optionRequests.status, [...OPEN_OPTION_STATUSES]),
-          ),
-        )
-        .limit(1);
-      if (!open) throw new AppError("CONFLICT");
-      return { requestId: open.id, status: open.status, created: false };
-    }
-    await recordHistory(tx, {
-      requestId: created.id,
-      from: null,
-      to,
-      actor: input.actor,
-      note: input.note,
-    });
-    return { requestId: created.id, status: to, created: true };
-  });
-}
-
-/**
- * An administrator sends (or replaces) the quote. Audited; the organizer's owner gets
- * the quote by email.
- */
-export async function sendQuote(
-  db: Database,
-  input: {
-    requestId: string;
-    amount: number;
-    currency: string;
-    validUntil: string | null;
-    note: string | null;
-    actor: OptionActorRef;
-    now: Date;
-  },
-): Promise<Result<Step>> {
-  const { enqueue } = await import("@/lib/email/outbox");
-  return run(db, async (tx) => {
-    const { request } = await lockRequest(tx, input.requestId);
-    const to = stepTo(request.status, "quote", input.actor);
-    await tx
-      .update(optionRequests)
-      .set({
-        status: to,
-        quoteAmount: input.amount,
-        quoteCurrency: input.currency,
-        quoteValidUntil: input.validUntil,
-        quoteNote: input.note,
-        quotedAt: input.now,
-        handledBy: input.actor.userId,
-      })
-      .where(eq(optionRequests.id, request.id));
-    await recordHistory(tx, {
-      requestId: request.id,
-      from: request.status,
-      to,
-      actor: input.actor,
-    });
-    await writeAudit(tx, {
-      actorId: input.actor.userId,
-      actorRole: auditRole(input.actor),
-      action: "option_request.quoted",
-      entityType: "option_request",
-      entityId: request.id,
-      metadata: { relatedId: request.eventId, from: request.status, to },
-    });
-    const owner = await ownerOf(tx, request.eventId);
-    if (owner) {
-      const key = `option-quote-sent:${request.id}:${input.now.getTime()}`;
-      await enqueue(
-        tx,
-        "option-quote-sent",
-        owner.email,
-        {
-          eventId: request.eventId,
-          eventTitle: owner.eventTitle,
-          option: request.option,
-          amount: input.amount,
-          currency: input.currency,
-          validUntil: input.validUntil,
-          note: input.note,
-        },
-        {
-          locale: owner.locale,
-          priority: "notice",
-          dedupeKey: key,
-        },
-      );
-      const { enqueueDecisionNotice } = await import("@/lib/push/decision-notices");
-      await enqueueDecisionNotice(tx, {
-        userId: owner.userId,
-        locale: owner.locale,
-        kind: "optionQuote",
-        key,
-        eventId: request.eventId,
-        title: owner.eventTitle,
-        now: input.now,
+    const [owner] = await tx
+      .select({ phone: user.phone })
+      .from(user)
+      .where(eq(user.id, input.actor.userId))
+      .limit(1);
+    const phone = input.phone ?? event.contactPhone ?? owner?.phone ?? null;
+    const results: RequestedOption[] = [];
+    for (const option of new Set(input.options)) {
+      if (hasOption(event, option)) {
+        results.push({ option, requestId: null, status: "active", created: false });
+        continue;
+      }
+      const to = stepTo(null, "request", input.actor);
+      const [created] = await tx
+        .insert(optionRequests)
+        .values({
+          eventId: input.eventId,
+          option,
+          status: to,
+          requestNote: input.note,
+          callbackPhone: phone,
+          requestedBy: input.actor.userId,
+        })
+        .onConflictDoNothing()
+        .returning({ id: optionRequests.id });
+      if (!created) {
+        const [open] = await tx
+          .select({ id: optionRequests.id, status: optionRequests.status })
+          .from(optionRequests)
+          .where(
+            and(
+              eq(optionRequests.eventId, input.eventId),
+              eq(optionRequests.option, option),
+              inArray(optionRequests.status, [...OPEN_OPTION_STATUSES]),
+            ),
+          )
+          .limit(1);
+        if (!open) throw new AppError("CONFLICT");
+        results.push({ option, requestId: open.id, status: open.status, created: false });
+        continue;
+      }
+      await recordHistory(tx, {
+        requestId: created.id,
+        from: null,
+        to,
+        actor: input.actor,
+        note: input.note,
       });
+      results.push({ option, requestId: created.id, status: to, created: true });
     }
-    return { requestId: request.id, status: to, emailed: owner !== null };
-  });
-}
-
-/** The organizer accepts (while the quote is valid) or declines the quote. */
-export async function respondToQuote(
-  db: Database,
-  input: {
-    requestId: string;
-    eventId: string;
-    decision: "accept" | "decline";
-    actor: OptionActorRef;
-    now: Date;
-  },
-): Promise<Result<Step & { option: PaidOption }>> {
-  return run(db, async (tx) => {
-    const { request } = await lockRequest(tx, input.requestId, input.eventId);
-    const to = stepTo(request.status, input.decision, input.actor);
-    if (input.decision === "accept" && !isQuoteValid(request.quoteValidUntil, input.now))
-      throw new AppError("QUOTE_EXPIRED");
-    await tx
-      .update(optionRequests)
-      .set({ status: to, ...(to === "declined" ? { closedAt: input.now } : {}) })
-      .where(eq(optionRequests.id, request.id));
-    await recordHistory(tx, {
-      requestId: request.id,
-      from: request.status,
-      to,
-      actor: input.actor,
-    });
-    return { requestId: request.id, status: to, emailed: false, option: request.option };
+    const fresh = results.filter((result) => result.created);
+    const first = fresh[0]?.requestId;
+    const emailed = first
+      ? await notifyAdmins(tx, {
+          eventId: input.eventId,
+          requestId: first,
+          options: fresh.map((result) => result.option),
+          organizerName: event.organizerName,
+          phone,
+          now: input.now,
+        })
+      : false;
+    return { options: results, emailed };
   });
 }
 
@@ -376,27 +380,50 @@ async function setOptionFlag(tx: Transaction, eventId: string, option: PaidOptio
     .where(eq(events.id, eventId));
 }
 
+/** The deal agreed offline, recorded with the activation when there is one. */
+export type OptionDeal = {
+  amount: number | null;
+  currency: string | null;
+  paymentDate: string | null;
+  method: string | null;
+  invoiceNumber: string | null;
+  invoice: { publicId: string; format: string } | null;
+};
+
 async function activateLocked(
   tx: Transaction,
-  request: { id: string; eventId: string; option: PaidOption },
+  request: { id: string; eventId: string; option: PaidOption; status: OptionStatus },
+  deal: OptionDeal | null,
   actor: OptionActorRef,
   now: Date,
 ) {
   const { enqueue } = await import("@/lib/email/outbox");
-  const to = stepTo("paid", "activate", actor);
+  const to = stepTo(request.status, "activate", actor);
+  const amount = deal?.amount && deal.currency ? deal.amount : null;
   await tx
     .update(optionRequests)
-    .set({ status: to, activatedAt: now, handledBy: actor.userId })
+    .set({
+      status: to,
+      activatedAt: now,
+      handledBy: actor.userId,
+      ...(amount !== null ? { quoteAmount: amount, quoteCurrency: deal?.currency } : {}),
+      ...(deal?.paymentDate ? { paymentDate: deal.paymentDate, paidAt: now } : {}),
+      ...(deal?.method ? { paymentMethod: deal.method } : {}),
+      ...(deal?.invoiceNumber?.trim() ? { invoiceNumber: deal.invoiceNumber.trim() } : {}),
+      ...(deal?.invoice
+        ? { invoicePublicId: deal.invoice.publicId, invoiceFormat: deal.invoice.format }
+        : {}),
+    })
     .where(eq(optionRequests.id, request.id));
   await setOptionFlag(tx, request.eventId, request.option, true);
-  await recordHistory(tx, { requestId: request.id, from: "paid", to, actor });
+  await recordHistory(tx, { requestId: request.id, from: request.status, to, actor });
   await writeAudit(tx, {
     actorId: actor.userId,
     actorRole: auditRole(actor),
     action: "option_request.activated",
     entityType: "option_request",
     entityId: request.id,
-    metadata: { relatedId: request.eventId, from: "paid", to },
+    metadata: { relatedId: request.eventId, from: request.status, to },
   });
   const owner = await ownerOf(tx, request.eventId);
   if (owner) {
@@ -423,83 +450,17 @@ async function activateLocked(
 }
 
 /**
- * The administrator records the offline payment: date, method and the agency's invoice
- * number (required), with the invoice file if there is one. `activate` also activates
- * the option in the same transaction.
+ * Activation once the deal is agreed offline: the flag, the history, the audit row and
+ * the organizer's email together. The deal (amount, payment, invoice) is recorded when
+ * the administrator has it; none of it is required.
  */
-export async function recordPayment(
-  db: Database,
-  input: {
-    requestId: string;
-    paymentDate: string;
-    method: string;
-    invoiceNumber: string;
-    invoice: { publicId: string; format: string } | null;
-    activate: boolean;
-    actor: OptionActorRef;
-    now: Date;
-  },
-): Promise<Result<Step & { event: ChangedEvent | null; option: PaidOption }>> {
-  return run(db, async (tx) => {
-    const { event, request } = await lockRequest(tx, input.requestId);
-    const to = stepTo(request.status, "record_payment", input.actor);
-    const invoiceNumber = input.invoiceNumber.trim();
-    if (!invoiceNumber) throw new AppError("VALIDATION_FAILED");
-    await tx
-      .update(optionRequests)
-      .set({
-        status: to,
-        paymentDate: input.paymentDate,
-        paymentMethod: input.method,
-        invoiceNumber,
-        invoicePublicId: input.invoice?.publicId ?? null,
-        invoiceFormat: input.invoice?.format ?? null,
-        paidAt: input.now,
-        handledBy: input.actor.userId,
-      })
-      .where(eq(optionRequests.id, request.id));
-    await recordHistory(tx, {
-      requestId: request.id,
-      from: request.status,
-      to,
-      actor: input.actor,
-    });
-    await writeAudit(tx, {
-      actorId: input.actor.userId,
-      actorRole: auditRole(input.actor),
-      action: "option_request.paid",
-      entityType: "option_request",
-      entityId: request.id,
-      metadata: { relatedId: request.eventId, from: request.status, to },
-    });
-    if (!input.activate)
-      return {
-        requestId: request.id,
-        status: to,
-        emailed: false,
-        event: null,
-        option: request.option,
-      };
-    const emailed = await activateLocked(tx, request, input.actor, input.now);
-    return {
-      requestId: request.id,
-      status: "active" as const,
-      emailed,
-      event,
-      option: request.option,
-    };
-  });
-}
-
-/** Activation after payment: the flag, the history, the audit row and the email together. */
 export async function activateOption(
   db: Database,
-  input: { requestId: string; actor: OptionActorRef; now: Date },
+  input: { requestId: string; deal: OptionDeal | null; actor: OptionActorRef; now: Date },
 ): Promise<Result<Step & { event: ChangedEvent; option: PaidOption }>> {
   return run(db, async (tx) => {
     const { event, request } = await lockRequest(tx, input.requestId);
-    stepTo(request.status, "activate", input.actor);
-    const emailed = await activateLocked(tx, request, input.actor, input.now);
+    const emailed = await activateLocked(tx, request, input.deal, input.actor, input.now);
     return {
       requestId: request.id,
       status: "active" as const,

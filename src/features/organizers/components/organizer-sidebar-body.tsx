@@ -24,6 +24,8 @@ export type SidebarEvent = {
   /** The paid options active on it: their pages exist only then. */
   qrEnabled: boolean;
   customCardEnabled: boolean;
+  /** A paid option request the agency has not activated yet. */
+  optionsPending: boolean;
   /** It seeks sponsors or has received sponsor inquiries. */
   sponsorInbox: boolean;
 };
@@ -45,6 +47,7 @@ export type OrganizerSidebarLabels = {
   report: string;
   sponsors: string;
   options: string;
+  myOptions: string;
   card: string;
   support: string;
   settings: string;
@@ -66,24 +69,28 @@ export function OrganizerSidebarBody({
   eventCount,
   labels,
   icons,
+  optionPills,
 }: {
   label: string;
   events: readonly SidebarEvent[];
   eventCount: number;
   labels: OrganizerSidebarLabels;
   icons: OrganizerSidebarIcons;
+  /** The event's "Options" pill: the QR option to add, or a request in progress. */
+  optionPills: { available: string; pending: string };
 }) {
   const { id } = useParams<{ id?: string }>();
   const current = id ? events.find((event) => event.id === id) : undefined;
 
   const items: NavItem[] = [
     { href: "/organizer/events", label: labels.events, icon: icons.events, count: eventCount },
+    { href: "/organizer/options", label: labels.myOptions, icon: icons.myOptions },
     { href: "/organizer/settings", label: labels.settings, icon: icons.settings },
     { href: "/organizer/support", label: labels.support, icon: icons.support },
   ];
   const params = current ? { id: current.id } : null;
   const eventItems: NavItem[] =
-    current && params ? eventDestinations(current, params, labels, icons) : [];
+    current && params ? eventDestinations(current, params, labels, icons, optionPills) : [];
 
   return (
     <>
@@ -144,12 +151,25 @@ function eventDestinations(
   params: { id: string },
   labels: OrganizerSidebarLabels,
   icons: OrganizerSidebarIcons,
+  optionPills: { available: string; pending: string },
 ): NavItem[] {
   const overview: NavItem = {
     href: { pathname: "/organizer/events/[id]/overview", params },
     label: labels.overview,
     icon: icons.overview,
   };
+  const options: NavItem = {
+    href: { pathname: "/organizer/events/[id]/options", params },
+    label: labels.options,
+    icon: icons.options,
+    // Always a nudge until the QR option works: add it, or the agency is on it.
+    pill: event.optionsPending
+      ? { label: optionPills.pending, tone: "warning" }
+      : event.qrEnabled
+        ? undefined
+        : { label: optionPills.available, tone: "accent" },
+  };
+  // Options can be arranged before publication: the card is ready when people register.
   if (event.stage === "draft")
     return [
       overview,
@@ -158,6 +178,7 @@ function eventDestinations(
         label: labels.edit,
         icon: icons.edit,
       },
+      options,
     ];
   const when = (condition: boolean, item: NavItem) => (condition ? [item] : []);
   return [
@@ -188,11 +209,7 @@ function eventDestinations(
       icon: icons.sponsors,
       section: true,
     }),
-    {
-      href: { pathname: "/organizer/events/[id]/options", params },
-      label: labels.options,
-      icon: icons.options,
-    },
+    options,
     ...when(event.customCardEnabled, {
       href: { pathname: "/organizer/events/[id]/card-template", params },
       label: labels.card,

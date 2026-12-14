@@ -32,10 +32,11 @@ export const optionActorRole = pgEnum("option_actor_role", ["organizer", "admin"
 
 /**
  * An organizer's request for one paid option on one event, from the request to the
- * activation. Payment happens offline: an administrator records the quote, then the
- * payment with the invoice number issued by the agency, then activates. At most one
- * open request per event and option; a closed one (declined, cancelled, deactivated)
- * stays as history and a new request can follow it.
+ * activation. The organizer asks in one tap; the agency calls back, agrees the price and
+ * is paid offline, then an administrator activates, recording the deal (amount, invoice)
+ * when there is one. At most one open request per event and option; a closed one
+ * (declined, cancelled, deactivated) stays as history and a new request can follow it.
+ * `quoted`, `accepted` and `paid` remain for requests made while quotes were sent here.
  */
 export const optionRequests = pgTable(
   "option_requests",
@@ -48,6 +49,8 @@ export const optionRequests = pgTable(
     status: optionRequestStatus("status").notNull().default("requested"),
     /** The organizer's note: expected attendance, dates. */
     requestNote: text("request_note"),
+    /** The number the agency calls back, as given with the request (snapshot). */
+    callbackPhone: text("callback_phone"),
     /** Minor units (two decimals), with an ISO 4217 code. */
     quoteAmount: integer("quote_amount"),
     quoteCurrency: text("quote_currency"),
@@ -86,14 +89,10 @@ export const optionRequests = pgTable(
       "option_requests_quote_check",
       sql`(${t.quoteAmount} is null) = (${t.quoteCurrency} is null) and (${t.quoteAmount} is null or ${t.quoteAmount} > 0) and (${t.quoteCurrency} is null or ${t.quoteCurrency} ~ '^[A-Z]{3}$')`,
     ),
+    // A recorded invoice number is never blank; the deal itself is optional.
     check(
-      "option_requests_quoted_check",
-      sql`${t.status} not in ('quoted', 'accepted', 'paid', 'active') or ${t.quoteAmount} is not null`,
-    ),
-    // No payment without the agency's invoice number.
-    check(
-      "option_requests_payment_check",
-      sql`${t.status} not in ('paid', 'active', 'deactivated') or (${t.invoiceNumber} is not null and btrim(${t.invoiceNumber}) <> '' and ${t.paymentDate} is not null)`,
+      "option_requests_invoice_number_check",
+      sql`${t.invoiceNumber} is null or btrim(${t.invoiceNumber}) <> ''`,
     ),
     check(
       "option_requests_invoice_file_check",

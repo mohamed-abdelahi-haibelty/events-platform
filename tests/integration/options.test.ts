@@ -11,6 +11,7 @@ import { emailOutbox } from "@/db/schema/email";
 import { notifications } from "@/db/schema/notifications";
 import { events } from "@/db/schema/events";
 import { optionRequestEvents, optionRequests } from "@/db/schema/options";
+import { organizers } from "@/db/schema/organizers";
 import { hasOption } from "@/features/options/lib/has-option";
 
 import { createTestDatabase } from "../helpers/db";
@@ -59,10 +60,9 @@ vi.mock("@/db", () => ({
 
 const service = await import("@/features/options/service");
 const {
-  requestOptionAction,
+  requestOptionsAction,
   organizerOptionDecisionAction,
-  sendQuoteAction,
-  recordPaymentAction,
+  activateOptionAction,
   adminOptionDecisionAction,
 } = await import("@/features/options/actions");
 
@@ -70,6 +70,7 @@ const db = database.db;
 const NOW = new Date("2026-11-19T10:00:00Z");
 let ownerId: string;
 let adminId: string;
+let organizerId: string;
 let eventId: string;
 const asOrganizer = () => Object.assign(state, { userId: ownerId, role: "user" as const });
 const asAdmin = () => Object.assign(state, { userId: adminId, role: "admin" as const });
@@ -79,12 +80,12 @@ const admin = () => ({ userId: adminId, role: "admin" as const });
 beforeEach(async () => {
   await database.reset();
   Object.assign(state, { userId: "", role: "user", failAudit: false });
-  ownerId = (await createUser(db, { locale: "fr" })).id;
-  adminId = (await createUser(db, { role: "admin" })).id;
-  const org = await createOrganizer(db, { ownerUserId: ownerId });
+  ownerId = (await createUser(db, { locale: "fr", phone: "+22236000001" })).id;
+  adminId = (await createUser(db, { role: "admin", locale: "fr" })).id;
+  organizerId = (await createOrganizer(db, { ownerUserId: ownerId, name: "Comedy Pod" })).id;
   eventId = (
     await createEvent(db, {
-      organizerId: org.id,
+      organizerId,
       createdBy: ownerId,
       status: "published",
       sourceLabel: null,
@@ -101,52 +102,45 @@ async function flags() {
   return row;
 }
 
-async function requestAt(status: "requested" | "quoted" | "accepted" | "paid" | "active") {
-  const requested = await service.requestOption(db, {
+/** A pending request through the service (one tap, no phone typed). */
+async function requested(option: "qr_scan" | "custom_card" = "qr_scan") {
+  const result = await service.requestOptions(db, {
     eventId,
-    option: "qr_scan",
-    note: "Environ 300 personnes",
+    options: [option],
+    note: null,
+    phone: null,
     actor: organizer(),
+    now: NOW,
   });
-  if (!requested.ok) throw new Error(requested.code);
-  const requestId = requested.value.requestId;
-  const steps = ["quoted", "accepted", "paid", "active"] as const;
-  for (const step of steps.slice(0, steps.indexOf(status as (typeof steps)[number]) + 1)) {
-    const result =
-      step === "quoted"
-        ? await service.sendQuote(db, {
-            requestId,
-            amount: 1_500_000,
-            currency: "MRU",
-            validUntil: "2026-12-01",
-            note: null,
-            actor: admin(),
-            now: NOW,
-          })
-        : step === "accepted"
-          ? await service.respondToQuote(db, {
-              requestId,
-              eventId,
-              decision: "accept",
-              actor: organizer(),
-              now: NOW,
-            })
-          : step === "paid"
-            ? await service.recordPayment(db, {
-                requestId,
-                paymentDate: "2026-11-19",
-                method: "Virement",
-                invoiceNumber: "HEC-2026-0012",
-                invoice: null,
-                activate: false,
-                actor: admin(),
-                now: NOW,
-              })
-            : await service.activateOption(db, { requestId, actor: admin(), now: NOW });
-    if (!result.ok) throw new Error(`${step}: ${result.code}`);
-  }
+  if (!result.ok) throw new Error(result.code);
+  const requestId = result.value.options[0]?.requestId;
+  if (!requestId) throw new Error("no request");
   return requestId;
 }
+
+/** A request left in a step of the former quote flow (made before quotes left the platform). */
+async function legacyAt(status: "quoted" | "accepted" | "paid") {
+  const [row] = await db
+    .insert(optionRequests)
+    .values({
+      eventId,
+      option: "qr_scan",
+      status,
+      quoteAmount: 1_500_000,
+      quoteCurrency: "MRU",
+      quotedAt: NOW,
+      ...(status === "paid"
+        ? { paymentDate: "2026-11-19", invoiceNumber: "HEC-2026-0001", paidAt: NOW }
+        : {}),
+      requestedBy: ownerId,
+    })
+    .returning({ id: optionRequests.id });
+  if (!row) throw new Error("no legacy request");
+  return row.id;
+}
+
+const activate = (requestId: string, actor = admin()) =>
+  service.activateOption(db, { requestId, deal: null, actor, now: NOW });
 
 async function statusOf(requestId: string) {
   const [row] = await db
@@ -157,24 +151,20 @@ async function statusOf(requestId: string) {
 }
 
 describe("authorization", () => {
-  test("an organizer cannot quote, record a payment, activate or deactivate", async () => {
-    const requestId = await requestAt("accepted");
+  test("an organizer cannot activate, close or deactivate", async () => {
+    const requestId = await requested();
     asOrganizer();
-    const quote = await sendQuoteAction({ requestId, amount: "1000", currency: "MRU" }, "fr");
-    const pay = await recordPaymentAction(
-      {
-        requestId,
-        paymentDate: "2026-11-19",
-        method: "Espèces",
-        invoiceNumber: "HEC-1",
-        activate: "true",
-      },
-      "fr",
-    );
-    const activate = await adminOptionDecisionAction({ requestId, decision: "activate" }, "fr");
-    for (const result of [quote, pay, activate])
+    const results = [
+      await activateOptionAction({ requestId }, "fr"),
+      await adminOptionDecisionAction({ requestId, decision: "cancel", reason: "Pas utile" }, "fr"),
+      await adminOptionDecisionAction(
+        { requestId, decision: "deactivate", reason: "Pas utile" },
+        "fr",
+      ),
+    ];
+    for (const result of results)
       expect(result).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
-    expect(await statusOf(requestId)).toBe("accepted");
+    expect(await statusOf(requestId)).toBe("requested");
     expect(hasOption(await flags(), "qr_scan")).toBe(false);
   });
 
@@ -184,185 +174,150 @@ describe("authorization", () => {
     const otherEvent = (
       await createEvent(db, { organizerId: otherOrg.id, createdBy: otherOwner, sourceLabel: null })
     ).id;
-    const theirs = await service.requestOption(db, {
+    const theirs = await service.requestOptions(db, {
       eventId: otherEvent,
-      option: "custom_card",
+      options: ["custom_card"],
       note: null,
+      phone: null,
       actor: { userId: otherOwner, role: "organizer" },
+      now: NOW,
     });
     if (!theirs.ok) throw new Error(theirs.code);
+    const theirId = theirs.value.options[0]?.requestId ?? "";
     asOrganizer();
     expect(
-      await requestOptionAction({ eventId: otherEvent, option: "qr_scan" }, "fr"),
+      await requestOptionsAction({ eventId: otherEvent, options: ["qr_scan"] }, "fr"),
     ).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
     // Their request, sent with my own event id: not found, untouched.
     expect(
       await organizerOptionDecisionAction(
-        { eventId, requestId: theirs.value.requestId, decision: "cancel" },
+        { eventId, requestId: theirId, decision: "cancel" },
         "fr",
       ),
     ).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
-    expect(await statusOf(theirs.value.requestId)).toBe("requested");
+    expect(await statusOf(theirId)).toBe("requested");
   });
 
-  test("an administrator cannot accept a quote for the organizer", async () => {
-    const requestId = await requestAt("quoted");
+  test("an administrator cannot request for the organizer", async () => {
     asAdmin();
-    // The organizer actions require ownership of the event; an administrator has none.
-    expect(
-      await organizerOptionDecisionAction({ eventId, requestId, decision: "accept" }, "fr"),
-    ).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
-    expect(await statusOf(requestId)).toBe("quoted");
+    expect(await requestOptionsAction({ eventId, options: ["qr_scan"] }, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await db.select().from(optionRequests)).toHaveLength(0);
   });
 });
 
-describe("the flow", () => {
-  test("request → quote → accept → payment and activation, with history, audit and emails", async () => {
+describe("the one-tap request", () => {
+  test("one tap asks for both options; administrators are emailed and pushed at once", async () => {
     asOrganizer();
-    const requested = await requestOptionAction(
-      { eventId, option: "qr_scan", note: "300 personnes, 2 jours" },
+    const result = await requestOptionsAction(
+      { eventId, options: ["qr_scan", "custom_card"] },
       "fr",
     );
-    expect(requested).toMatchObject({ ok: true, data: { status: "requested" } });
-    if (!requested.ok) return;
-    const { requestId } = requested.data;
-    // A second request while one is open returns the same request.
-    expect(await requestOptionAction({ eventId, option: "qr_scan" }, "fr")).toMatchObject({
+    expect(result).toMatchObject({
       ok: true,
-      data: { requestId },
+      data: {
+        options: [
+          { option: "qr_scan", status: "requested" },
+          { option: "custom_card", status: "requested" },
+        ],
+      },
     });
+    const rows = await db.select().from(optionRequests);
+    expect(rows).toHaveLength(2);
+    // No number typed and none on the organization: the account's number is called.
+    for (const row of rows) expect(row.callbackPhone).toBe("+22236000001");
+    const history = await db.select().from(optionRequestEvents);
+    expect(history.map((entry) => [entry.fromStatus, entry.toStatus])).toEqual([
+      [null, "requested"],
+      [null, "requested"],
+    ]);
 
-    asAdmin();
+    // One email and one push per administrator for the tap, linking the request.
+    const mails = await db.select().from(emailOutbox);
+    expect(mails).toHaveLength(1);
+    expect(mails[0]).toMatchObject({ template: "option-requested", locale: "fr" });
+    expect(mails[0]?.payload).toMatchObject({
+      organizerName: "Comedy Pod",
+      options: ["qr_scan", "custom_card"],
+      phone: "+22236000001",
+    });
+    const pushes = await db.select().from(notifications);
+    expect(pushes).toEqual([
+      expect.objectContaining({
+        userId: adminId,
+        category: "admin_queue",
+        url: expect.stringMatching(
+          new RegExp(
+            `^/fr/admin/options/${rows[0]?.id ?? "x"}|^/fr/admin/options/${rows[1]?.id ?? "x"}`,
+          ),
+        ),
+      }),
+    ]);
+
+    // A second tap changes nothing and tells nobody again.
     expect(
-      await sendQuoteAction(
-        { requestId, amount: "15 000", currency: "MRU", validUntil: "2099-01-01", note: "" },
-        "fr",
-      ),
-    ).toMatchObject({ ok: true, data: { status: "quoted" } });
-    const [quote] = await db.select().from(emailOutbox);
-    expect(quote).toMatchObject({ template: "option-quote-sent", locale: "fr" });
-    expect(quote?.payload).toMatchObject({ amount: 1_500_000, currency: "MRU", option: "qr_scan" });
+      await requestOptionsAction({ eventId, options: ["qr_scan", "custom_card"] }, "fr"),
+    ).toMatchObject({ ok: true });
+    expect(await db.select().from(optionRequests)).toHaveLength(2);
+    expect(await db.select().from(emailOutbox)).toHaveLength(1);
+    expect(await db.select().from(notifications)).toHaveLength(1);
+  });
 
+  test("the number typed wins, stored in international form; the organization's number is next", async () => {
+    await db
+      .update(organizers)
+      .set({ contactPhone: "+22222000002" })
+      .where(eq(organizers.id, organizerId));
     asOrganizer();
-    expect(
-      await organizerOptionDecisionAction({ eventId, requestId, decision: "accept" }, "fr"),
-    ).toMatchObject({ ok: true, data: { status: "accepted" } });
-    expect(hasOption(await flags(), "qr_scan")).toBe(false);
-
-    asAdmin();
-    expect(
-      await recordPaymentAction(
-        {
-          requestId,
-          paymentDate: "2026-11-19",
-          method: "Virement",
-          invoiceNumber: " HEC-2026-0012 ",
-          activate: "on",
-        },
-        "fr",
-      ),
-    ).toMatchObject({ ok: true, data: { status: "active" } });
-    expect(hasOption(await flags(), "qr_scan")).toBe(true);
-    expect(hasOption(await flags(), "custom_card")).toBe(false);
-
-    const [row] = await db.select().from(optionRequests).where(eq(optionRequests.id, requestId));
-    expect(row).toMatchObject({
-      invoiceNumber: "HEC-2026-0012",
-      paymentMethod: "Virement",
-      quoteAmount: 1_500_000,
-      handledBy: adminId,
+    expect(await requestOptionsAction({ eventId, options: ["custom_card"] }, "fr")).toMatchObject({
+      ok: true,
     });
-    const notices = await db.select().from(notifications);
-    expect(notices).toHaveLength(2);
-    expect(notices).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          category: "org_actions",
-          url: `/fr/organizer/events/${eventId}/options`,
-          dedupeKey: expect.stringMatching(/^option-quote-sent:/),
-        }),
-        expect.objectContaining({
-          category: "org_actions",
-          url: `/fr/organizer/events/${eventId}/options`,
-          dedupeKey: `option-activated:${requestId}`,
-        }),
-      ]),
+    expect(
+      await requestOptionsAction({ eventId, options: ["qr_scan"], phone: "46 11 22 33" }, "fr"),
+    ).toMatchObject({ ok: true });
+    const phones = Object.fromEntries(
+      (await db.select().from(optionRequests)).map((row) => [row.option, row.callbackPhone]),
     );
-    const history = await db
-      .select({ from: optionRequestEvents.fromStatus, to: optionRequestEvents.toStatus })
-      .from(optionRequestEvents)
-      .where(eq(optionRequestEvents.optionRequestId, requestId))
-      .orderBy(optionRequestEvents.createdAt, optionRequestEvents.id);
-    expect(history).toEqual([
-      { from: null, to: "requested" },
-      { from: "requested", to: "quoted" },
-      { from: "quoted", to: "accepted" },
-      { from: "accepted", to: "paid" },
-      { from: "paid", to: "active" },
-    ]);
-    const audits = await db
-      .select({ action: auditLog.action })
-      .from(auditLog)
-      .where(eq(auditLog.entityId, requestId));
-    expect(audits.map((entry) => entry.action).sort()).toEqual([
-      "option_request.activated",
-      "option_request.paid",
-      "option_request.quoted",
-    ]);
-    const mails = await db.select({ template: emailOutbox.template }).from(emailOutbox);
-    expect(mails.map((mail) => mail.template).sort()).toEqual([
-      "option-activated",
-      "option-quote-sent",
-    ]);
-  });
-
-  test("an expired quote cannot be accepted; a new quote can", async () => {
-    const requestId = await requestAt("quoted");
-    const late = new Date("2026-12-02T00:00:00Z");
+    expect(phones).toEqual({ custom_card: "+22222000002", qr_scan: "+22246112233" });
     expect(
-      await service.respondToQuote(db, {
-        requestId,
-        eventId,
-        decision: "accept",
-        actor: organizer(),
-        now: late,
-      }),
-    ).toEqual({ ok: false, code: "QUOTE_EXPIRED" });
-    const renewed = await service.sendQuote(db, {
-      requestId,
-      amount: 1_600_000,
-      currency: "MRU",
-      validUntil: "2026-12-31",
-      note: null,
-      actor: admin(),
-      now: late,
+      await requestOptionsAction({ eventId, options: ["qr_scan"], phone: "12" }, "fr"),
+    ).toMatchObject({
+      ok: false,
+      error: { code: "VALIDATION_FAILED", fields: { phone: expect.any(String) } },
     });
-    expect(renewed.ok).toBe(true);
-    expect(
-      await service.respondToQuote(db, {
-        requestId,
-        eventId,
-        decision: "accept",
-        actor: organizer(),
-        now: late,
-      }),
-    ).toMatchObject({ ok: true, value: { status: "accepted" } });
   });
 
-  test("a declined or cancelled request can be followed by a new one", async () => {
-    const first = await requestAt("quoted");
+  test("an option already working on the event is reported active, never requested again", async () => {
+    await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+    asOrganizer();
+    expect(await requestOptionsAction({ eventId, options: ["qr_scan"] }, "fr")).toMatchObject({
+      ok: true,
+      data: { options: [{ option: "qr_scan", status: "active" }] },
+    });
+    expect(await db.select().from(optionRequests)).toHaveLength(0);
+    expect(await db.select().from(emailOutbox)).toHaveLength(0);
+  });
+
+  test("a cancelled request can be followed by a new one; closing without a deal is audited", async () => {
+    const first = await requested();
     asOrganizer();
     expect(
-      await organizerOptionDecisionAction({ eventId, requestId: first, decision: "decline" }, "fr"),
-    ).toMatchObject({ ok: true, data: { status: "declined" } });
-    const second = await requestOptionAction({ eventId, option: "qr_scan" }, "fr");
-    expect(second).toMatchObject({ ok: true, data: { status: "requested" } });
-    if (!second.ok) return;
-    expect(second.data.requestId).not.toBe(first);
+      await organizerOptionDecisionAction({ eventId, requestId: first, decision: "cancel" }, "fr"),
+    ).toMatchObject({ ok: true, data: { status: "cancelled" } });
+    const again = await requestOptionsAction({ eventId, options: ["qr_scan"] }, "fr");
+    expect(again).toMatchObject({ ok: true, data: { options: [{ status: "requested" }] } });
+    const [second] = await db
+      .select({ id: optionRequests.id })
+      .from(optionRequests)
+      .where(eq(optionRequests.status, "requested"));
+    if (!second) throw new Error("no second request");
+    expect(second.id).not.toBe(first);
     asAdmin();
     expect(
       await adminOptionDecisionAction(
-        { requestId: second.data.requestId, decision: "cancel", reason: "Demande en double" },
+        { requestId: second.id, decision: "cancel", reason: "Pas de suite après l’appel" },
         "fr",
       ),
     ).toMatchObject({ ok: true, data: { status: "cancelled" } });
@@ -370,89 +325,115 @@ describe("the flow", () => {
       .select({ metadata: auditLog.metadata })
       .from(auditLog)
       .where(
-        and(
-          eq(auditLog.entityId, second.data.requestId),
-          eq(auditLog.action, "option_request.cancelled"),
-        ),
+        and(eq(auditLog.entityId, second.id), eq(auditLog.action, "option_request.cancelled")),
       );
-    expect(cancelled?.metadata).toMatchObject({ reason: "Demande en double" });
+    expect(cancelled?.metadata).toMatchObject({ reason: "Pas de suite après l’appel" });
   });
 
   test("a cancelled event takes no new request", async () => {
     await db.update(events).set({ status: "cancelled" }).where(eq(events.id, eventId));
     asOrganizer();
-    expect(await requestOptionAction({ eventId, option: "qr_scan" }, "fr")).toMatchObject({
+    expect(await requestOptionsAction({ eventId, options: ["qr_scan"] }, "fr")).toMatchObject({
       ok: false,
       error: { code: "EVENT_CANCELLED" },
     });
   });
 });
 
-describe("payment and activation", () => {
-  test("a payment without an invoice number is refused", async () => {
-    const requestId = await requestAt("accepted");
+describe("activation after the agreement", () => {
+  test("activation needs no recorded deal: flag, history, audit and the organizer's notices", async () => {
+    const requestId = await requested();
+    asAdmin();
+    expect(await activateOptionAction({ requestId }, "fr")).toMatchObject({
+      ok: true,
+      data: { status: "active" },
+    });
+    expect(await flags()).toEqual({ qrEnabled: true, customCardEnabled: false });
+    const history = await db
+      .select({ from: optionRequestEvents.fromStatus, to: optionRequestEvents.toStatus })
+      .from(optionRequestEvents)
+      .where(eq(optionRequestEvents.optionRequestId, requestId))
+      .orderBy(optionRequestEvents.createdAt, optionRequestEvents.id);
+    expect(history).toEqual([
+      { from: null, to: "requested" },
+      { from: "requested", to: "active" },
+    ]);
+    const audits = await db
+      .select({ action: auditLog.action })
+      .from(auditLog)
+      .where(eq(auditLog.entityId, requestId));
+    expect(audits.map((entry) => entry.action)).toEqual(["option_request.activated"]);
+    const mails = await db
+      .select({ template: emailOutbox.template, to: emailOutbox.toAddress })
+      .from(emailOutbox)
+      .where(eq(emailOutbox.template, "option-activated"));
+    expect(mails).toHaveLength(1);
+    expect(await db.select().from(notifications).where(eq(notifications.userId, ownerId))).toEqual([
+      expect.objectContaining({
+        category: "org_actions",
+        dedupeKey: `option-activated:${requestId}`,
+      }),
+    ]);
+  });
+
+  test("the deal is recorded when the administrator has it", async () => {
+    const requestId = await requested();
     asAdmin();
     expect(
-      await recordPaymentAction(
-        { requestId, paymentDate: "2026-11-19", method: "Virement", invoiceNumber: "   " },
+      await activateOptionAction(
+        {
+          requestId,
+          amount: "15 000",
+          currency: "MRU",
+          paymentDate: "2026-11-19",
+          method: "Bankily",
+          invoiceNumber: " HEC-2026-0012 ",
+        },
         "fr",
       ),
-    ).toMatchObject({
-      ok: false,
-      error: { code: "VALIDATION_FAILED", fields: { invoiceNumber: expect.any(String) } },
+    ).toMatchObject({ ok: true, data: { status: "active" } });
+    const [row] = await db.select().from(optionRequests).where(eq(optionRequests.id, requestId));
+    expect(row).toMatchObject({
+      quoteAmount: 1_500_000,
+      quoteCurrency: "MRU",
+      paymentDate: "2026-11-19",
+      paymentMethod: "Bankily",
+      invoiceNumber: "HEC-2026-0012",
+      handledBy: adminId,
     });
-    // The database refuses it too, whatever the caller.
+    // A recorded invoice number is never blank, whatever the caller.
     await expect(
       db
         .update(optionRequests)
-        .set({ status: "paid", paymentDate: "2026-11-19" })
+        .set({ invoiceNumber: "  " })
         .where(eq(optionRequests.id, requestId)),
     ).rejects.toThrow();
-    expect(await statusOf(requestId)).toBe("accepted");
+  });
+
+  test("requests left in a former quote step activate too", async () => {
+    for (const status of ["quoted", "accepted", "paid"] as const) {
+      eventId = (await createEvent(db, { organizerId, createdBy: ownerId, sourceLabel: null })).id;
+      const requestId = await legacyAt(status);
+      expect(await activate(requestId), status).toMatchObject({ ok: true });
+      expect(hasOption(await flags(), "qr_scan"), status).toBe(true);
+    }
   });
 
   test("activation sets the flag, writes history and audit atomically", async () => {
-    const requestId = await requestAt("paid");
+    const requestId = await requested();
     state.failAudit = true;
-    await expect(
-      service.activateOption(db, { requestId, actor: admin(), now: NOW }),
-    ).rejects.toThrow("audit store unavailable");
-    expect(await statusOf(requestId)).toBe("paid");
+    await expect(activate(requestId)).rejects.toThrow("audit store unavailable");
+    expect(await statusOf(requestId)).toBe("requested");
     expect(hasOption(await flags(), "qr_scan")).toBe(false);
-    const toActive = await db
-      .select()
-      .from(optionRequestEvents)
-      .where(
-        and(
-          eq(optionRequestEvents.optionRequestId, requestId),
-          eq(optionRequestEvents.toStatus, "active"),
-        ),
-      );
-    expect(toActive).toHaveLength(0);
-
     state.failAudit = false;
-    expect(await service.activateOption(db, { requestId, actor: admin(), now: NOW })).toMatchObject(
-      { ok: true, value: { status: "active" } },
-    );
+    expect(await activate(requestId)).toMatchObject({ ok: true, value: { status: "active" } });
     expect(hasOption(await flags(), "qr_scan")).toBe(true);
   });
 
-  test("hasOption is false at every state before active and after deactivation", async () => {
-    // Each state on a fresh event of the same organizer (one open request per option).
-    const [{ organizerId } = { organizerId: null }] = await db
-      .select({ organizerId: events.organizerId })
-      .from(events)
-      .where(eq(events.id, eventId));
-    const freshEvent = async () => {
-      eventId = (await createEvent(db, { organizerId, createdBy: ownerId, sourceLabel: null })).id;
-    };
-    for (const status of ["requested", "quoted", "accepted", "paid"] as const) {
-      await freshEvent();
-      await requestAt(status);
-      expect(hasOption(await flags(), "qr_scan"), status).toBe(false);
-    }
-    await freshEvent();
-    const requestId = await requestAt("active");
+  test("hasOption is false while pending and after deactivation", async () => {
+    const requestId = await requested();
+    expect(hasOption(await flags(), "qr_scan")).toBe(false);
+    await activate(requestId);
     expect(hasOption(await flags(), "qr_scan")).toBe(true);
     asAdmin();
     expect(
@@ -472,15 +453,12 @@ describe("payment and activation", () => {
   });
 
   test("two administrators activating at once produce one activation", async () => {
-    const requestId = await requestAt("paid");
+    const requestId = await requested();
     const secondAdmin = {
       userId: (await createUser(db, { role: "admin" })).id,
       role: "admin" as const,
     };
-    const results = await Promise.all([
-      service.activateOption(db, { requestId, actor: admin(), now: NOW }),
-      service.activateOption(db, { requestId, actor: secondAdmin, now: NOW }),
-    ]);
+    const results = await Promise.all([activate(requestId), activate(requestId, secondAdmin)]);
     expect(results.filter((result) => result.ok)).toHaveLength(1);
     expect(results.find((result) => !result.ok)).toEqual({ ok: false, code: "INVALID_TRANSITION" });
     const activations = await db
@@ -493,13 +471,6 @@ describe("payment and activation", () => {
         ),
       );
     expect(activations).toHaveLength(1);
-    const audits = await db
-      .select()
-      .from(auditLog)
-      .where(
-        and(eq(auditLog.entityId, requestId), eq(auditLog.action, "option_request.activated")),
-      );
-    expect(audits).toHaveLength(1);
     const mails = await db
       .select()
       .from(emailOutbox)
@@ -508,50 +479,13 @@ describe("payment and activation", () => {
   });
 
   test("the custom card toggles only its own flag and deactivation clears assignment", async () => {
-    const requested = await service.requestOption(db, {
-      eventId,
-      option: "custom_card",
-      note: null,
-      actor: organizer(),
-    });
-    if (!requested.ok) throw new Error(requested.code);
-    const requestId = requested.value.requestId;
-    await service.sendQuote(db, {
-      requestId,
-      amount: 500_000,
-      currency: "MRU",
-      validUntil: null,
-      note: null,
-      actor: admin(),
-      now: NOW,
-    });
-    await service.respondToQuote(db, {
-      requestId,
-      eventId,
-      decision: "accept",
-      actor: organizer(),
-      now: NOW,
-    });
-    await service.recordPayment(db, {
-      requestId,
-      paymentDate: "2026-11-19",
-      method: "Espèces",
-      invoiceNumber: "HEC-2026-0013",
-      invoice: null,
-      activate: true,
-      actor: admin(),
-      now: NOW,
-    });
+    const requestId = await requested("custom_card");
+    await activate(requestId);
     expect(await flags()).toEqual({ qrEnabled: false, customCardEnabled: true });
-    const [event] = await db
-      .select({ organizerId: events.organizerId })
-      .from(events)
-      .where(eq(events.id, eventId))
-      .limit(1);
     const [template] = await db
       .insert(cardTemplates)
       .values({
-        organizerId: event?.organizerId ?? null,
+        organizerId,
         name: "Approved card",
         kind: "custom",
         status: "approved",
@@ -564,7 +498,7 @@ describe("payment and activation", () => {
     // An open card request is withdrawn with the option.
     await db.insert(cardArtworkSubmissions).values({
       eventId,
-      organizerId: event?.organizerId ?? "",
+      organizerId,
       kind: "brief",
       brief: { logoPublicId: null, colors: ["18181B", "C8F169"], note: "" },
       createdBy: ownerId,

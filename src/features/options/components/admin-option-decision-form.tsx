@@ -6,7 +6,7 @@ import { ADMIN } from "@/lib/config";
 import { adminOptionDecisionAction } from "../actions";
 import { adminOptionDecisionSchema } from "../schemas";
 
-/** Activate after payment, or cancel / deactivate with a reason the organizer will read. */
+/** Close without a deal, or deactivate, with a reason the organizer will read. */
 export function AdminOptionDecisionForm({
   requestId,
   choices,

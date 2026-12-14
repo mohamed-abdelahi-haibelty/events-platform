@@ -88,7 +88,7 @@
     "registrants": "Inscrits",
     "attendance": "Présences",
     "scanAgents": "Agents de scan",
-    "options": "Options payantes",
+    "options": "Options",
     "card": "Carte personnalisée",
     "support": "Aide de l’agence",
     "settings": "Profil public",
@@ -104,7 +104,12 @@
     "eventNav": "Gérer {title}",
     "edit": "Modifier l’événement",
     "report": "Rapport",
-    "sponsors": "Demandes de sponsoring"
+    "sponsors": "Demandes de sponsoring",
+    "myOptions": "Mes options",
+    "optionsPill": {
+      "pending": "En cours",
+      "available": "Activer"
+    }
   },
   "accountSidebar": {
     "label": "Mon compte",
@@ -201,7 +206,6 @@
     "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche.",
     "QUESTION_CHANGE_REFUSED": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des questions facultatives ou des choix, et archiver une question, mais pas supprimer ni changer ce qui a déjà reçu des réponses.",
     "EXPORT_TOO_LARGE": "Cet export est trop volumineux : affinez les filtres.",
-    "QUOTE_EXPIRED": "Ce devis a expiré. L'agence peut vous en envoyer un nouveau.",
     "SPONSOR_INQUIRY_UNAVAILABLE": "Cet événement ne reçoit pas de demandes de sponsoring pour le moment.",
     "SUPPORT_STATUS_INVALID": "Cette demande ne peut pas passer à ce statut.",
     "ORGANIZER_NAME_PENDING": "Une demande de changement de nom attend déjà la réponse de l'équipe.",
@@ -594,34 +598,20 @@
       "turnOff": "Désactiver les rappels",
       "reason": "Vous recevez ce rappel car vous êtes inscrit·e à « {title} » sur {appName}."
     },
-    "optionQuoteSent": {
-      "subject": "Votre devis : {option} · {title}",
-      "label": "Devis",
-      "preview": "L’agence vous envoie le devis de l’option {option}.",
-      "title": "Votre devis est prêt",
-      "intro": "Voici le devis de l’option « {option} » pour « {title} ».",
-      "validUntil": "Valable jusqu’au {date}.",
-      "howToPay": "Le paiement se fait directement auprès de l’agence {agency}, selon les modalités du devis (virement ou espèces). L’option est activée dès que l’agence a confirmé le paiement ; aucun paiement en ligne n’est demandé.",
-      "action": "Voir et accepter le devis",
-      "reason": "Vous recevez cet e-mail car vous avez demandé une option payante sur {appName}.",
-      "names": {
-        "qrScan": "Carte QR et scan",
-        "customCard": "Carte personnalisée"
-      }
-    },
     "optionActivated": {
       "subject": "Option activée : {option} · {title}",
       "label": "Option activée",
-      "preview": "Le paiement est confirmé : l’option {option} est active.",
+      "preview": "L’option {option} est active pour « {title} ».",
       "title": "Votre option est active",
-      "introQr": "Paiement confirmé : « {title} » a maintenant des cartes avec code QR, et le scan est disponible.",
-      "introCard": "Paiement confirmé : la carte personnalisée est ouverte pour « {title} ». L’agence prépare votre carte avec vous.",
-      "action": "Voir les options de l’événement",
+      "introQr": "« {title} » a maintenant des cartes avec code QR. Invitez vos agents de scan : ils scannent au téléphone, même sans réseau.",
+      "introCard": "La carte personnalisée est ouverte pour « {title} ». Envoyez votre visuel ou demandez à l’agence de le concevoir.",
       "reason": "Vous recevez cet e-mail car vous avez demandé une option payante sur {appName}.",
       "names": {
         "qrScan": "Carte QR et scan",
         "customCard": "Carte personnalisée"
-      }
+      },
+      "actionQr": "Inviter mes agents de scan",
+      "actionCard": "Créer ma carte"
     },
     "cardArtwork": {
       "label": "Carte personnalisée",
@@ -718,6 +708,20 @@
       "exports": "Si vous avez exporté la liste des inscrits, exportez-la à nouveau pour avoir les bonnes valeurs.",
       "action": "Voir les inscrits",
       "reason": "Vous recevez cet e-mail car vous organisez « {title} » sur {appName}."
+    },
+    "optionRequested": {
+      "subject": "À rappeler : {organizer} veut {options}",
+      "label": "Option demandée",
+      "title": "{organizer} attend votre appel",
+      "intro": "{organizer} est intéressé par {options} pour « {title} ».",
+      "call": "Appelez au {phone} pour convenir du tarif, puis activez l’option.",
+      "noPhone": "Aucun numéro donné : écrivez-lui pour convenir du tarif, puis activez l’option.",
+      "action": "Voir la demande",
+      "reason": "Vous recevez cet e-mail car vous administrez les options payantes.",
+      "names": {
+        "qrScan": "la carte QR et le scan",
+        "customCard": "la carte personnalisée"
+      }
     }
   },
   "auth": {
@@ -1495,7 +1499,14 @@
       "submitted": "{count, plural, one {Un événement attend} other {# événements attendent}} la vérification de l'équipe HEC (organisateur, date, lieu).",
       "see": "Voir"
     },
-    "capacity": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}} sur {capacity, number}"
+    "capacity": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}} sur {capacity, number}",
+    "optionChips": {
+      "label": "Options de l’événement",
+      "qrActive": "QR actif",
+      "cardActive": "Carte perso active",
+      "pending": "Option : l’agence vous rappelle",
+      "qrOffer": "Sans carte QR"
+    }
   },
   "eventEditor": {
     "metaTitle": "Modifier l'événement",
@@ -2250,8 +2261,7 @@
       "comment": "Décrivez les modifications",
       "submitChanges": "Envoyer la demande de modifications",
       "cancel": "Retour à l’approbation"
-    },
-    "artworkLink": "Concevoir ma carte"
+    }
   },
   "myEvents": {
     "title": "Mes inscriptions",
@@ -2387,13 +2397,9 @@
         "title": "Votre revendication est refusée",
         "body": "Consultez le suivi de « {title} »."
       },
-      "optionQuote": {
-        "title": "Un devis est disponible",
-        "body": "Consultez le devis pour « {title} »."
-      },
       "optionActivated": {
         "title": "Votre option est activée",
-        "body": "Consultez les options de « {title} »."
+        "body": "Tout est prêt pour « {title} »."
       },
       "cardReview": {
         "title": "Votre carte est à valider",
@@ -2418,7 +2424,11 @@
     "forYouTitle": "{count, plural, one {# événement pour vous ce week-end} other {# événements pour vous ce week-end}}",
     "forYouBody": "Découvrez-les dans le calendrier.",
     "actionCard": "Ouvrir ma carte",
-    "actionDirections": "Itinéraire"
+    "actionDirections": "Itinéraire",
+    "optionRequested": {
+      "title": "À rappeler : {organizer}",
+      "body": "Intéressé par une option pour « {title} »."
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -2789,24 +2799,94 @@
     "live": "En direct"
   },
   "options": {
-    "metaTitle": "Options payantes",
-    "title": "Options payantes",
+    "metaTitle": "Options",
+    "title": "Options de l’événement",
+    "lead": "Elles s’activent pour cet événement uniquement. Un clic suffit : l’agence vous rappelle et s’occupe du reste.",
     "back": "Retour à la vue d’ensemble",
-    "paidTitle": "Options payantes de l’événement",
-    "notRequested": "Non demandée",
-    "previous": "Dernière demande : {status}.",
     "unavailable": "Cet événement est annulé ou archivé : aucune option ne peut être demandée.",
-    "howToPay": "Le paiement se fait directement auprès de l’agence {agency}, selon les modalités du devis (virement ou espèces). L’option est activée dès que l’agence a confirmé le paiement ; aucun paiement en ligne n’est demandé.",
     "invoice": "Facture {number}",
     "openInvoice": "Voir la facture",
     "newTab": "(nouvel onglet)",
+    "question": "Une question ? Écrire à l’agence",
     "names": {
       "qrScan": "Carte QR et scan",
       "customCard": "Carte personnalisée"
     },
+    "stages": {
+      "available": "Disponible",
+      "pending": "L’agence vous rappelle",
+      "active": "Active"
+    },
+    "qr": {
+      "headline": "Faites entrer chaque invité en une seconde",
+      "card": "Chaque inscrit reçoit une carte avec un code QR unique",
+      "scan": "Vos agents scannent au téléphone, même sans réseau",
+      "report": "Présents, taux de présence et heures d’affluence, à montrer à vos sponsors"
+    },
+    "custom": {
+      "headline": "Une carte à l’image de votre événement",
+      "colours": "Vos couleurs et votre logo, sans logo Events.mr",
+      "design": "Envoyez votre visuel, ou l’agence HEC le conçoit pour vous",
+      "preview": "Vous validez l’aperçu avant l’envoi aux inscrits"
+    },
+    "request": {
+      "cta": "Je suis intéressé",
+      "both": "Je veux les deux",
+      "bothLead": "Les deux options pour cet événement ?",
+      "sending": "Envoi…",
+      "reassurance": "Gratuit et sans engagement · l’agence vous rappelle sous 24 h",
+      "phone": "Votre numéro pour l’appel",
+      "phoneHint": "L’agence vous appelle sur ce numéro ou sur WhatsApp.",
+      "send": "Envoyer",
+      "done": "C’est noté ! L’agence vous rappelle sous 24 h."
+    },
+    "pending": {
+      "received": "Demande reçue",
+      "call": "L’agence vous appelle",
+      "active": "Option activée",
+      "callOn": "L’agence vous rappelle au {phone} pour convenir du tarif selon votre événement.",
+      "callByEmail": "L’agence vous contacte par e-mail pour convenir du tarif selon votre événement.",
+      "cancel": "Annuler la demande",
+      "cancelling": "Annulation…"
+    },
+    "active": {
+      "qr": "Active pour cet événement : les cartes de vos inscrits portent un code QR.",
+      "card": "Active pour cet événement : préparez votre carte, elle remplacera la carte standard une fois validée.",
+      "agents": "Inviter mes agents de scan",
+      "scanner": "Ouvrir le scanner",
+      "design": "Créer ma carte",
+      "template": "Voir le modèle de carte"
+    },
+    "how": {
+      "title": "Comment ça se passe",
+      "click": "Vous cliquez",
+      "clickHint": "Sans formulaire et sans engagement.",
+      "call": "L’agence vous appelle",
+      "callHint": "Sous 24 h, pour convenir du tarif selon votre événement. Vous réglez directement l’agence.",
+      "active": "C’est activé",
+      "activeHint": "Vous recevez un e-mail, et tout se débloque pour cet événement."
+    },
+    "free": {
+      "line": "Toujours gratuit : publication, inscriptions, liste et export, carte standard et pointage manuel.",
+      "compare": "Comparer gratuit et options",
+      "caption": "Ce que chaque option ajoute",
+      "capability": "Fonction",
+      "freeColumn": "Gratuit",
+      "yes": "Oui",
+      "no": "Non",
+      "replaced": "Remplacée",
+      "reportFree": "Inscriptions",
+      "reportPaid": "Inscriptions et présences",
+      "rows": {
+        "standardCard": "Carte standard (nom, votre logo, logo Events.mr)",
+        "qr": "Carte avec code QR et scan à l’entrée",
+        "custom": "Carte à vos couleurs, sans logo Events.mr",
+        "report": "Rapport de participation"
+      }
+    },
     "statuses": {
-      "requested": "Demandée",
-      "quoted": "Devis reçu",
+      "requested": "À rappeler",
+      "quoted": "Devis envoyé",
       "accepted": "Devis accepté",
       "paid": "Payée",
       "active": "Active",
@@ -2826,96 +2906,19 @@
       "cancelled": "Demande annulée",
       "deactivated": "Option désactivée",
       "agency": "L’agence"
-    },
-    "plan": {
-      "title": "Votre formule",
-      "intro": "Publication et inscriptions restent gratuites. Les options payantes s’ajoutent par événement, sur devis.",
-      "current": "Formule actuelle",
-      "free": "Gratuite",
-      "standardCardLine": "Carte standard",
-      "customCardLine": "Carte personnalisée, dès qu’un modèle validé est attribué",
-      "caption": "Ce que comprend chaque formule",
-      "capability": "Ce que vous pouvez faire",
-      "freeColumn": "Gratuite",
-      "paidColumn": "Avec options",
-      "yes": "Oui",
-      "no": "Non",
-      "replaced": "Remplacée par la carte personnalisée",
-      "reportFree": "Inscriptions seulement",
-      "reportPaid": "Inscriptions et présences",
-      "rows": {
-        "publish": "Publier l’événement et recevoir des inscriptions",
-        "registrants": "Liste des inscrits et export",
-        "standardCard": "Carte standard (nom, logo de l’organisateur, logo Events.mr)",
-        "manual": "Pointage manuel et inscription sur place",
-        "qr": "Carte avec code QR et scan à l’entrée",
-        "custom": "Carte à vos couleurs, sans logo Events.mr",
-        "report": "Rapport de participation"
-      },
-      "freeNote": "Publication, inscriptions, export et validation manuelle restent gratuits."
-    },
-    "qr": {
-      "description": "Une carte avec code QR signé, des agents de scan et le rapport complet de présence.",
-      "offline": "Scan au téléphone, même hors connexion",
-      "agents": "Agents de scan pour cet événement",
-      "report": "Présents, taux de présence, affluence par heure"
-    },
-    "custom": {
-      "description": "Votre carte aux couleurs de votre organisation, sans logo Events.mr, conçue avec l’agence.",
-      "colours": "Vos couleurs et votre logo",
-      "preview": "Aperçu avant l’envoi aux inscrits"
-    },
-    "actions": {
-      "accept": "Accepter le devis",
-      "decline": "Refuser le devis",
-      "cancel": "Annuler la demande",
-      "pending": "Envoi…"
-    },
-    "request": {
-      "note": "Votre message (facultatif)",
-      "noteHint": "Nombre de participants attendus, dates, questions pour l’agence.",
-      "submit": "Demander un devis",
-      "sending": "Envoi de la demande…"
-    },
-    "quote": {
-      "title": "Devis de l’agence",
-      "validUntil": "Valable jusqu’au {date}",
-      "expired": "Expiré le {date} : l’agence peut vous envoyer un nouveau devis."
-    },
-    "state": {
-      "requested": "Demande envoyée. L’agence prépare votre devis et vous l’envoie par e-mail.",
-      "accepted": "Devis accepté. Réglez l’agence : l’option sera activée dès la confirmation du paiement.",
-      "paid": "Paiement reçu. L’agence active l’option.",
-      "activeQr": "Active : les cartes de vos inscrits portent un code QR et le scan est disponible.",
-      "activeCard": "Active : l’agence prépare votre carte avec vous. Elle remplacera la carte standard dès qu’un modèle validé sera attribué."
-    },
-    "steps": {
-      "title": "Comment ça marche",
-      "request": "Vous demandez l’option",
-      "requestHint": "Gratuit et sans engagement.",
-      "quote": "L’agence vous envoie un devis",
-      "quoteHint": "Par email, avec le montant et les modalités.",
-      "pay": "Vous réglez l’agence",
-      "payHint": "Virement ou espèces, selon le devis. Aucun paiement en ligne.",
-      "active": "L’option est activée",
-      "activeHint": "Dès que l’agence confirme le paiement."
     }
   },
   "adminOptions": {
     "list": {
-      "title": "Options payantes et factures",
-      "intro": "Activation par événement, après paiement.",
+      "title": "Options payantes",
+      "intro": "Un organisateur a cliqué « intéressé » : appelez-le, convenez du tarif, puis activez l’option.",
       "caption": "Demandes d’options payantes",
       "filters": "Filtrer par étape",
       "empty": "Aucune demande ici.",
       "first": "Première page",
       "next": "Page suivante",
       "tabs": {
-        "todo": "À traiter",
-        "requested": "Demandées",
-        "quoted": "Devis envoyés",
-        "accepted": "Devis acceptés",
-        "paid": "Payées",
+        "todo": "À rappeler",
         "active": "Actives",
         "closed": "Closes"
       },
@@ -2924,69 +2927,58 @@
         "organizer": "Organisateur",
         "option": "Option",
         "status": "Étape",
-        "invoice": "Facture"
+        "phone": "À appeler"
       }
     },
     "detail": {
       "title": "Demande d’option",
-      "back": "Options et factures",
+      "back": "Options payantes",
+      "contact": "À rappeler",
+      "call": "Appeler",
+      "whatsapp": "WhatsApp",
+      "noPhone": "Aucun numéro : écrivez à l’organisateur.",
+      "email": "Écrire",
       "requestNote": "Message de l’organisateur",
       "invoiceFile": "Fichier de la facture",
       "openInvoice": "Ouvrir",
       "newTab": "(nouvel onglet)",
       "reasonGiven": "Motif",
-      "waitingOrganizer": "En attente de la réponse de l’organisateur. Un nouveau devis remplace le précédent.",
       "decision": "Décision",
       "effectQr": "Activer met un code QR sur les cartes de cet événement et ouvre le scan ; désactiver les retire.",
       "effectCard": "Activer ouvre la carte personnalisée pour cet événement ; la carte change quand un modèle validé est attribué. Désactiver revient à la carte standard.",
       "event": "Événement",
       "registered": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
+      "capacity": "{capacity, plural, one {# place} other {# places}}",
       "publicPage": "Page publique",
       "history": "Historique",
       "historyEmpty": "Aucune étape pour le moment.",
-      "reason": "Motif (obligatoire pour annuler ou désactiver)",
+      "reason": "Motif (obligatoire)",
       "reasonPlaceholder": "Ce que l’organisateur lira",
       "pending": "Enregistrement…",
       "done": "Décision enregistrée.",
-      "activate": "Activer l’option",
       "deactivate": "Désactiver",
-      "cancel": "Annuler la demande",
+      "cancel": "Clore sans suite",
       "chooseDate": "Choisir une date",
-      "quote": {
-        "title": "Envoyer le devis",
-        "titleAgain": "Nouveau devis",
-        "amount": "Montant",
+      "activate": {
+        "title": "Activer après l’accord",
+        "intro": "Le tarif est convenu avec l’organisateur et le paiement se fait avec l’agence. Notez l’accord si vous l’avez : rien n’est obligatoire.",
+        "amount": "Montant convenu (facultatif)",
         "amountHint": "Par exemple 15 000",
         "currency": "Devise",
-        "validUntil": "Valable jusqu’au (facultatif)",
-        "validUntilHint": "Après cette date, l’organisateur ne peut plus l’accepter.",
-        "note": "Note pour l’organisateur (facultatif)",
-        "submit": "Envoyer le devis",
-        "resend": "Envoyer ce nouveau devis",
-        "sending": "Envoi…",
-        "done": "Devis envoyé à l’organisateur."
-      },
-      "payment": {
-        "title": "Paiement reçu",
-        "date": "Date du paiement",
-        "method": "Moyen de paiement",
-        "methodHint": "Virement, espèces, chèque…",
-        "invoiceNumber": "Numéro de facture HEC",
-        "invoiceNumberHint": "Obligatoire. Par exemple HEC-2026-0012.",
+        "date": "Date du paiement (facultatif)",
+        "method": "Moyen de paiement (facultatif)",
+        "methodHint": "Virement, espèces, Bankily…",
+        "invoiceNumber": "Numéro de facture HEC (facultatif)",
+        "invoiceNumberHint": "Par exemple HEC-2026-0012.",
         "invoiceFile": "Facture (facultatif)",
         "invoiceFileHint": "PDF ou photo. Document privé, visible par l’organisateur et l’administration.",
-        "activate": "Activer l’option maintenant",
-        "activateQrHint": "Les cartes de cet événement affichent alors un code QR.",
-        "activateCardHint": "La carte personnalisée est alors ouverte pour cet événement.",
-        "submit": "Enregistrer le paiement",
-        "sending": "Enregistrement…",
-        "done": "Paiement enregistré."
+        "submit": "Activer l’option",
+        "sending": "Activation…",
+        "done": "Option activée."
       },
       "facts": {
-        "quote": "Montant du devis",
-        "validUntil": "Valable jusqu’au",
-        "expired": "Expiré le {date}",
-        "paid": "Paiement reçu",
+        "quote": "Montant",
+        "paid": "Paiement",
         "method": "Moyen",
         "invoice": "Facture"
       }
@@ -3961,5 +3953,20 @@
   "comingSoon": {
     "title": "Bientôt disponible",
     "lead": "La plateforme ouvre très bientôt. Revenez nous voir !"
+  },
+  "myOptions": {
+    "title": "Mes options",
+    "lead": "Chaque option s’active pour un seul événement. Voici où en est chacun de vos événements ; un clic suffit, l’agence vous rappelle.",
+    "upcoming": "Événements à venir",
+    "past": "{count, plural, one {# événement passé} other {# événements passés}}",
+    "empty": "Aucun événement pour le moment : créez-en un, puis activez ses options ici.",
+    "create": "Créer un événement",
+    "registered": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
+    "requestQr": "Je veux la carte QR",
+    "requestCard": "Je veux la carte perso",
+    "names": {
+      "qrScan": "Carte QR",
+      "customCard": "Carte perso"
+    }
   }
 }

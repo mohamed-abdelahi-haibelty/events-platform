@@ -40,10 +40,6 @@ export default async function AdminOptionsPage({
   const format = getAppFormatter({ locale });
   const tabs: Record<QueueTab, string> = {
     todo: t("tabs.todo"),
-    requested: t("tabs.requested"),
-    quoted: t("tabs.quoted"),
-    accepted: t("tabs.accepted"),
-    paid: t("tabs.paid"),
     active: t("tabs.active"),
     closed: t("tabs.closed"),
   };
@@ -85,9 +81,16 @@ export default async function AdminOptionsPage({
     { key: "option", header: t("columns.option"), cell: (row) => labels.names[row.option] },
     { key: "status", header: t("columns.status"), cell: badge },
     {
-      key: "invoice",
-      header: t("columns.invoice"),
-      cell: (row) => <span dir="ltr">{row.invoiceNumber ?? "—"}</span>,
+      key: "phone",
+      header: t("columns.phone"),
+      cell: (row) =>
+        row.callbackPhone ? (
+          <a href={`tel:${row.callbackPhone}`} dir="ltr" className="font-semibold tabular-nums">
+            {row.callbackPhone}
+          </a>
+        ) : (
+          "—"
+        ),
     },
   ];
   return (

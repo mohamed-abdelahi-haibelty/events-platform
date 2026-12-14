@@ -37,6 +37,16 @@ export function WorkspaceNav({
                 <span className="min-w-9 rounded-full bg-accent px-1.75 py-px text-center text-xs font-bold text-accent-foreground">
                   {item.count}
                 </span>
+              ) : item.pill ? (
+                <span
+                  className={
+                    item.pill.tone === "warning"
+                      ? "rounded-full bg-warning px-2 py-px text-xs font-bold text-warning-foreground"
+                      : "rounded-full bg-accent px-2 py-px text-xs font-bold text-accent-foreground"
+                  }
+                >
+                  {item.pill.label}
+                </span>
               ) : null}
             </ItemLink>
           </li>

@@ -9,6 +9,8 @@ export type NavItem = {
   icon: ReactNode;
   /** Items waiting there (a workspace sidebar shows it in a lime pill); none when 0. */
   count?: number | undefined;
+  /** A short word in a pill instead of a count ("Activer", "En cours"). */
+  pill?: { label: string; tone: "accent" | "warning" } | undefined;
   /**
    * Also current on the pages below it (an event under "Mes événements"), except those
    * listed (the create page, which has its own item).

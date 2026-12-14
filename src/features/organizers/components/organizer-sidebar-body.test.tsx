@@ -38,6 +38,7 @@ const EVENT = {
   stage: "live",
   qrEnabled: true,
   customCardEnabled: true,
+  optionsPending: false,
   sponsorInbox: true,
 } satisfies SidebarEvent;
 
@@ -51,7 +52,8 @@ const LABELS = {
   scanAgents: "Agents de scan",
   report: "Rapport",
   sponsors: "Demandes de sponsoring",
-  options: "Options payantes",
+  options: "Options",
+  myOptions: "Mes options",
   card: "Carte personnalisée",
   support: "Aide de l’agence",
   settings: "Profil public",
@@ -74,6 +76,7 @@ function renderBody(event: SidebarEvent = EVENT) {
       eventCount={3}
       labels={LABELS}
       icons={ICONS}
+      optionPills={{ available: "Activer", pending: "En cours" }}
     />,
   );
 }
@@ -103,6 +106,7 @@ describe("OrganizerSidebarBody", () => {
     );
     expect(navLinks().map((link) => link.textContent)).toEqual([
       "Mes événements3",
+      "Mes options",
       "Profil public",
       "Aide de l’agence",
     ]);
@@ -128,7 +132,7 @@ describe("OrganizerSidebarBody", () => {
       "Agents de scan",
       "Rapport",
       "Demandes de sponsoring",
-      "Options payantes",
+      "Options",
       "Carte personnalisée",
     ]);
     expect(screen.getByRole("link", { name: "Vue d’ensemble" })).toHaveAttribute(
@@ -148,8 +152,15 @@ describe("OrganizerSidebarBody", () => {
       "Inscrits",
       "Présences",
       "Rapport",
-      "Options payantes",
+      "OptionsActiver",
     ]);
+  });
+
+  it("the event's options carry a pill until the QR option works", () => {
+    params = { id: EVENT.id };
+    pathname = "/organizer/events/[id]/overview";
+    renderBody({ ...EVENT, qrEnabled: false, optionsPending: true });
+    expect(screen.getByRole("link", { name: /^Options/ })).toHaveTextContent("OptionsEn cours");
   });
 
   it("before publication, offers only the overview and the editor", () => {
@@ -159,6 +170,7 @@ describe("OrganizerSidebarBody", () => {
     expect(eventLinks().map((link) => link.textContent)).toEqual([
       "Vue d’ensemble",
       "Modifier l’événement",
+      "Options",
     ]);
     expect(screen.getByRole("link", { name: "Modifier l’événement" })).toHaveAttribute(
       "aria-current",

@@ -9,12 +9,13 @@ import { verifyUpload } from "@/lib/cloudinary/server";
 import { fail, ok } from "@/lib/errors/result";
 import { createSafeAction } from "@/lib/safe-action";
 
+import { phoneSchema } from "@/features/profile/lib/phone";
+
 import {
+  activateOptionSchema,
   adminOptionDecisionSchema,
   organizerOptionDecisionSchema,
-  recordPaymentSchema,
-  requestOptionSchema,
-  sendQuoteSchema,
+  requestOptionsSchema,
 } from "./schemas";
 import type { ChangedEvent, OptionActorRef } from "./service";
 
@@ -51,72 +52,59 @@ async function afterStep(step: { emailed: boolean; event?: ChangedEvent | null }
 
 const dnt = async () => (await headers()).get("dnt");
 
-/** The organizer asks for an option (idempotent while a request is open). */
-export const requestOptionAction = createSafeAction({
+/** The server schema: the browser one plus the full phone parser. */
+const requestOptionsServerSchema = requestOptionsSchema.extend({
+  phone: requestOptionsSchema.shape.phone.pipe(phoneSchema.nullable()),
+});
+
+/**
+ * The organizer's one-tap request, for one option or both (idempotent). Administrators
+ * are told at once by email and push; the agency calls back.
+ */
+export const requestOptionsAction = createSafeAction({
   name: "options.request",
-  schema: requestOptionSchema,
+  schema: requestOptionsServerSchema,
   guard: requireOptionOwner,
   async handler(input, { userId }) {
-    const [{ db }, { requestOption }] = await loadService();
-    const result = await requestOption(db, { ...input, actor: organizer(userId) });
+    const [{ db }, { requestOptions }] = await loadService();
+    const result = await requestOptions(db, {
+      ...input,
+      actor: organizer(userId),
+      now: new Date(),
+    });
     if (!result.ok) return result;
-    if (result.value.created)
-      trackServer(await dnt(), "option_requested", { option: input.option });
-    return ok({ requestId: result.value.requestId, status: result.value.status });
+    await afterStep(result.value);
+    const consent = await dnt();
+    for (const created of result.value.options.filter((option) => option.created))
+      trackServer(consent, "option_requested", { option: created.option });
+    return ok({
+      options: result.value.options.map(({ option, status }) => ({ option, status })),
+    });
   },
 });
 
-/** The organizer accepts or declines the quote, or withdraws the request before activation. */
+/** The organizer withdraws a request the agency has not activated yet. */
 export const organizerOptionDecisionAction = createSafeAction({
   name: "options.organizer-decision",
   schema: organizerOptionDecisionSchema,
   guard: requireOptionOwner,
   async handler(input, { userId }) {
     const [{ db }, service] = await loadService();
-    const actor = organizer(userId);
-    const now = new Date();
-    if (input.decision === "cancel") {
-      const result = await service.cancelRequest(db, {
-        requestId: input.requestId,
-        eventId: input.eventId,
-        reason: null,
-        actor,
-        now,
-      });
-      return result.ok ? ok({ status: result.value.status }) : result;
-    }
-    const result = await service.respondToQuote(db, {
+    const result = await service.cancelRequest(db, {
       requestId: input.requestId,
       eventId: input.eventId,
-      decision: input.decision,
-      actor,
-      now,
+      reason: null,
+      actor: organizer(userId),
+      now: new Date(),
     });
-    if (!result.ok) return result;
-    if (result.value.status === "accepted")
-      trackServer(await dnt(), "option_quote_accepted", { option: result.value.option });
-    return ok({ status: result.value.status });
+    return result.ok ? ok({ status: result.value.status }) : result;
   },
 });
 
-/** An administrator sends (or replaces) a quote; the organizer is emailed. */
-export const sendQuoteAction = createSafeAction({
-  name: "options.quote",
-  schema: sendQuoteSchema,
-  guard: requireAdmin,
-  async handler(input, { userId }) {
-    const [{ db }, { sendQuote }] = await loadService();
-    const result = await sendQuote(db, { ...input, actor: admin(userId), now: new Date() });
-    if (!result.ok) return result;
-    await afterStep(result.value);
-    return ok({ status: result.value.status });
-  },
-});
-
-/** An administrator records the offline payment, and may activate in the same step. */
-export const recordPaymentAction = createSafeAction({
-  name: "options.payment",
-  schema: recordPaymentSchema,
+/** An administrator activates once the deal is agreed, recording it when there is one. */
+export const activateOptionAction = createSafeAction({
+  name: "options.activate",
+  schema: activateOptionSchema,
   guard: requireAdmin,
   async handler(input, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
@@ -126,26 +114,28 @@ export const recordPaymentAction = createSafeAction({
       if (!verified.ok) return verified;
       invoice = verified.value;
     }
-    const [{ db }, { recordPayment }] = await loadService();
-    const result = await recordPayment(db, {
+    const [{ db }, { activateOption }] = await loadService();
+    const result = await activateOption(db, {
       requestId: input.requestId,
-      paymentDate: input.paymentDate,
-      method: input.method,
-      invoiceNumber: input.invoiceNumber,
-      invoice,
-      activate: input.activate,
+      deal: {
+        amount: input.amount,
+        currency: input.amount === null ? null : input.currency,
+        paymentDate: input.paymentDate,
+        method: input.method,
+        invoiceNumber: input.invoiceNumber,
+        invoice,
+      },
       actor: admin(userId),
       now: new Date(),
     });
     if (!result.ok) return result;
     await afterStep(result.value);
-    if (result.value.status === "active")
-      trackServer(await dnt(), "option_activated", { option: result.value.option });
+    trackServer(await dnt(), "option_activated", { option: result.value.option });
     return ok({ status: result.value.status });
   },
 });
 
-/** Activation after payment, cancellation with a reason, or deactivation with a reason. */
+/** Closing a request without a deal, or deactivation: both with a reason. */
 export const adminOptionDecisionAction = createSafeAction({
   name: "options.admin-decision",
   schema: adminOptionDecisionSchema,
@@ -154,42 +144,23 @@ export const adminOptionDecisionAction = createSafeAction({
     const [{ db }, service] = await loadService();
     const actor = admin(userId);
     const now = new Date();
-    switch (input.decision) {
-      case "activate": {
-        const result = await service.activateOption(db, {
-          requestId: input.requestId,
-          actor,
-          now,
-        });
-        if (!result.ok) return result;
-        await afterStep(result.value);
-        trackServer(await dnt(), "option_activated", { option: result.value.option });
-        return ok({ status: result.value.status });
-      }
-      case "cancel": {
-        const result = await service.cancelRequest(db, {
-          requestId: input.requestId,
-          reason: input.reason,
-          actor,
-          now,
-        });
-        return result.ok ? ok({ status: result.value.status }) : result;
-      }
-      case "deactivate": {
-        const result = await service.deactivateOption(db, {
-          requestId: input.requestId,
-          reason: input.reason,
-          actor,
-          now,
-        });
-        if (!result.ok) return result;
-        await afterStep(result.value);
-        return ok({ status: result.value.status });
-      }
-      default: {
-        const unknown: never = input;
-        throw new Error(`Unknown decision ${JSON.stringify(unknown)}`);
-      }
+    if (input.decision === "cancel") {
+      const result = await service.cancelRequest(db, {
+        requestId: input.requestId,
+        reason: input.reason,
+        actor,
+        now,
+      });
+      return result.ok ? ok({ status: result.value.status }) : result;
     }
+    const result = await service.deactivateOption(db, {
+      requestId: input.requestId,
+      reason: input.reason,
+      actor,
+      now,
+    });
+    if (!result.ok) return result;
+    await afterStep(result.value);
+    return ok({ status: result.value.status });
   },
 });

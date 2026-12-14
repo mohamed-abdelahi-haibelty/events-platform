@@ -465,6 +465,30 @@ async function EventRow({
     live && item.capacity
       ? Math.min(100, Math.round((item.registeredCount / item.capacity) * 100))
       : null;
+  // Which events have a paid option, which wait for the agency's call, and which
+  // upcoming published events still check people in without a QR card.
+  // The page read the session and called connection() first: the clock is safe here.
+  const upcomingLive = item.status === "published" && item.startsAt > new Date();
+  const chips = [
+    ...(item.qrEnabled
+      ? [{ key: "qr", label: t("optionChips.qrActive"), tone: "bg-brand-green text-white" }]
+      : []),
+    ...(item.customCardEnabled
+      ? [{ key: "card", label: t("optionChips.cardActive"), tone: "bg-brand-green text-white" }]
+      : []),
+    ...(item.optionsPending
+      ? [
+          {
+            key: "pending",
+            label: t("optionChips.pending"),
+            tone: "bg-warning text-warning-foreground",
+          },
+        ]
+      : []),
+    ...(!item.qrEnabled && !item.optionsPending && upcomingLive
+      ? [{ key: "offer", label: t("optionChips.qrOffer"), tone: "bg-brand-lime text-foreground" }]
+      : []),
+  ];
   const thumb =
     "h-16 w-23 shrink-0 overflow-hidden rounded-sm lg:order-1 lg:ms-3 lg:h-12 lg:w-18 lg:rounded-xs";
 
@@ -504,6 +528,22 @@ async function EventRow({
             >
               {item.title}
             </span>
+            {chips.length > 0 ? (
+              <span className="flex flex-wrap gap-1" aria-label={t("optionChips.label")}>
+                {chips.map((chip) => (
+                  <span
+                    key={chip.key}
+                    data-option-chip={chip.key}
+                    className={cn(
+                      "inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-bold",
+                      chip.tone,
+                    )}
+                  >
+                    {chip.label}
+                  </span>
+                ))}
+              </span>
+            ) : null}
             {/* The team's reason: what to fix (returned) or why it went offline. */}
             {item.moderationReason && item.status !== "published" ? (
               <span className="line-clamp-2 text-xs font-semibold text-destructive" dir="auto">

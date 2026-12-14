@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { z } from "zod";
 
-import { Building2Icon, LifeBuoyIcon } from "lucide-react";
+import { Building2Icon, LifeBuoyIcon, SparklesIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import {
@@ -80,6 +80,10 @@ export default async function OrganizerEventsPage({
       </div>
       {/* Phones have no sidebar: the organizer's other pages, under the title. */}
       <nav aria-label={t("organizerLabel")} className="mb-3 flex flex-wrap gap-2 lg:hidden">
+        <Link href="/organizer/options" className={PAGE_LINK}>
+          <SparklesIcon aria-hidden />
+          {ts("myOptions")}
+        </Link>
         <Link href="/organizer/settings" className={PAGE_LINK}>
           <Building2Icon aria-hidden />
           {ts("settings")}

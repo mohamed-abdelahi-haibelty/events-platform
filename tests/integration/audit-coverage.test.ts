@@ -258,77 +258,29 @@ const CASES: { action: string; run: () => Promise<unknown> }[] = [
     },
   },
   {
-    action: "option_request.quoted",
+    action: "option_request.activated",
     run: async () => {
       const service = await import("@/features/options/service");
-      const requested = await service.requestOption(db, {
-        eventId,
-        option: "custom_card",
+      const other = await createEvent(db, { organizerId, createdBy: ownerId, status: "published" });
+      const requested = await service.requestOptions(db, {
+        eventId: other.id,
+        options: ["qr_scan"],
         note: null,
+        phone: null,
         actor: { userId: ownerId, role: "organizer" },
+        now: NOW,
       });
       if (!requested.ok) throw new Error(requested.code);
+      const requestId = requested.value.options[0]?.requestId;
+      if (!requestId) throw new Error("no request");
       expectOk(
-        await service.sendQuote(db, {
-          requestId: requested.value.requestId,
-          amount: 1_500_000,
-          currency: "MRU",
-          validUntil: "2026-12-01",
-          note: null,
+        await service.activateOption(db, {
+          requestId,
+          deal: null,
           actor: { userId: adminId, role: "admin" },
           now: NOW,
         }),
       );
-    },
-  },
-  {
-    action: "option_request.activated",
-    run: async () => {
-      const service = await import("@/features/options/service");
-      const admin = { userId: adminId, role: "admin" as const };
-      const organizer = { userId: ownerId, role: "organizer" as const };
-      const other = await createEvent(db, { organizerId, createdBy: ownerId, status: "published" });
-      const requested = await service.requestOption(db, {
-        eventId: other.id,
-        option: "qr_scan",
-        note: null,
-        actor: organizer,
-      });
-      if (!requested.ok) throw new Error(requested.code);
-      const { requestId } = requested.value;
-      const steps = [
-        () =>
-          service.sendQuote(db, {
-            requestId,
-            amount: 1_500_000,
-            currency: "MRU",
-            validUntil: "2026-12-01",
-            note: null,
-            actor: admin,
-            now: NOW,
-          }),
-        () =>
-          service.respondToQuote(db, {
-            requestId,
-            eventId: other.id,
-            decision: "accept",
-            actor: organizer,
-            now: NOW,
-          }),
-        () =>
-          service.recordPayment(db, {
-            requestId,
-            paymentDate: "2026-11-19",
-            method: "Virement",
-            invoiceNumber: "HEC-2026-0012",
-            invoice: null,
-            activate: false,
-            actor: admin,
-            now: NOW,
-          }),
-        () => service.activateOption(db, { requestId, actor: admin, now: NOW }),
-      ];
-      for (const step of steps) expectOk(await step());
     },
   },
   {

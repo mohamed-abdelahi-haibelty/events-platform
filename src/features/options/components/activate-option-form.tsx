@@ -4,6 +4,7 @@ import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 
 import { DateField } from "@/components/date-field";
+import { FormSelect } from "@/components/form-select";
 import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
 import { useActionForm } from "@/components/forms/use-action-form";
@@ -13,11 +14,14 @@ import { Input } from "@/components/ui/input";
 import { OPTIONS, type Locale } from "@/lib/config";
 import { useRouter } from "@/lib/i18n/navigation";
 
-import { recordPaymentAction } from "../actions";
-import { recordPaymentSchema } from "../schemas";
+import { activateOptionAction } from "../actions";
+import { activateOptionSchema } from "../schemas";
 
 type Labels = {
-  paymentDate: string;
+  amount: string;
+  amountHint: string;
+  currency: string;
+  date: string;
   chooseDate: string;
   method: string;
   methodHint: string;
@@ -25,26 +29,22 @@ type Labels = {
   invoiceNumberHint: string;
   invoiceFile: string;
   invoiceFileHint: string;
-  activate: string;
-  activateHint: string;
   submit: string;
   sending: string;
   done: string;
 };
 
 /**
- * Records the offline payment: date, method, the agency's invoice number (required) and
- * the invoice file if there is one (a private document). Activation can follow at once.
+ * Activates the option once the price is agreed with the organizer (by phone, offline).
+ * The deal is recorded when the administrator has it: amount, payment date and method,
+ * the agency's invoice number and file. None of it is required.
  */
-export function PaymentForm({
+export function ActivateOptionForm({
   requestId,
-  today,
   locale,
   labels,
 }: {
   requestId: string;
-  /** Default payment date (ISO), read on the server. */
-  today: string;
   locale: Locale;
   labels: Labels;
 }) {
@@ -52,32 +52,39 @@ export function PaymentForm({
   const [done, setDone] = useState(false);
   const [invoice, setInvoice] = useState<AttachedDocument[]>([]);
   const form = useActionForm({
-    schema: recordPaymentSchema,
-    action: recordPaymentAction,
+    schema: activateOptionSchema,
+    action: activateOptionAction,
     onSuccess: () => {
       setDone(true);
       router.refresh();
     },
   });
   return (
-    <form {...form.formProps} className="flex flex-col gap-3" data-testid="payment-form">
+    <form {...form.formProps} className="flex flex-col gap-3" data-testid="activate-form">
       <input type="hidden" name="requestId" value={requestId} />
-      <FormField form={form} name="paymentDate" label={labels.paymentDate}>
+      <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
+        <FormField form={form} name="amount" label={labels.amount} hint={labels.amountHint}>
+          <Input {...form.controlProps("amount")} inputMode="decimal" dir="ltr" />
+        </FormField>
+        <FormField form={form} name="currency" label={labels.currency}>
+          <FormSelect
+            control={form.controlProps("currency")}
+            options={OPTIONS.currencies.map((code) => ({ value: code, label: code }))}
+            defaultValue={OPTIONS.currencies[0]}
+          />
+        </FormField>
+      </div>
+      <FormField form={form} name="paymentDate" label={labels.date}>
         <DateField
           id={form.controlProps("paymentDate").id}
           name="paymentDate"
           controlProps={form.controlProps("paymentDate")}
-          defaultValue={today}
           locale={locale}
           placeholder={labels.chooseDate}
         />
       </FormField>
       <FormField form={form} name="method" label={labels.method} hint={labels.methodHint}>
-        <Input
-          {...form.controlProps("method")}
-          maxLength={OPTIONS.paymentMethodMaxLength}
-          required
-        />
+        <Input {...form.controlProps("method")} maxLength={OPTIONS.paymentMethodMaxLength} />
       </FormField>
       <FormField
         form={form}
@@ -89,7 +96,6 @@ export function PaymentForm({
           {...form.controlProps("invoiceNumber")}
           maxLength={OPTIONS.invoiceNumberMaxLength}
           dir="ltr"
-          required
         />
       </FormField>
       <DocumentUploader
@@ -100,18 +106,6 @@ export function PaymentForm({
         max={1}
         name="invoicePublicId"
       />
-      <label className="flex min-h-11 items-start gap-3 rounded-md bg-muted px-3 py-2 text-sm">
-        <input
-          {...form.controlProps("activate")}
-          type="checkbox"
-          defaultChecked
-          className="mt-0.5 size-6 shrink-0 accent-success"
-        />
-        <span className="flex flex-col gap-0.5">
-          <span className="font-semibold">{labels.activate}</span>
-          <span className="text-muted-foreground">{labels.activateHint}</span>
-        </span>
-      </label>
       <FormAlert message={form.formError} />
       <p role="status" className="text-sm font-semibold text-success empty:hidden">
         {done && !form.pending ? labels.done : null}

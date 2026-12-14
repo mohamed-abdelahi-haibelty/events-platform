@@ -39,6 +39,7 @@ export const AUDIT_FAMILIES = {
     "claim.superseded",
   ],
   options: [
+    // `quoted` and `paid`: rows written before quotes left the platform (2026-12).
     "option_request.quoted",
     "option_request.paid",
     "option_request.activated",
