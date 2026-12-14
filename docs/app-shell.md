@@ -191,8 +191,9 @@ since the sidebar's event tile and entries lead back:
   line instead of the three tiles and mark who is present. Sentence-case column headers
   and an initials avatar beside each name.
 - **Présences**: present (ink), attendance rate (lime, desktop only) and walk-ins; the
-  search in a white tile beside the walk-in form (3 : 2 columns). On phones the search
-  comes before the counts. Rates use whole percents but never show a few people as 0 %
+  search in a white tile beside the walk-in form (3 : 2 columns). Phones show one line of
+  counts above the search instead of the tiles. A "Live" mark beside the subtitle says
+  the counts refresh on their own. Rates use whole percents but never show a few people as 0 %
   or nearly everyone as 100 % ("moins de 1 %", `displayedRate`), here and in the report.
 - **Agents de scan**: the agent list beside the invitation tile; the scanner link in the
   header.

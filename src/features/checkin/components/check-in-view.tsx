@@ -282,23 +282,16 @@ export async function CheckInView({
                           )}
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="flex min-w-0 items-center gap-2">
-                            <span
-                              className={cn(
-                                "min-w-0 font-bold",
-                                embedded ? "wrap-anywhere" : "truncate",
-                              )}
-                            >
-                              <bdi>{nameOf(candidate)}</bdi>
-                            </span>
-                            {namesakes.has(candidate.id) ? (
-                              <span className="shrink-0 rounded-full bg-warning px-2 py-0.5 text-[0.6875rem] font-semibold text-warning-foreground">
-                                {t("row.sameName")}
-                              </span>
-                            ) : null}
+                          <span className="font-bold wrap-anywhere">
+                            <bdi>{nameOf(candidate)}</bdi>
                           </span>
                           {/* A second detail tells namesakes apart, phone or not. */}
                           <span className="text-xs text-muted-foreground">
+                            {namesakes.has(candidate.id) ? (
+                              <span className="me-1.5 inline-block rounded-full bg-warning px-2 py-0.5 text-[0.6875rem] font-semibold text-warning-foreground">
+                                {t("row.sameName")}
+                              </span>
+                            ) : null}
                             {candidate.phone ? (
                               <>
                                 <bdi dir="ltr">{candidate.phone}</bdi>
