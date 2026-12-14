@@ -14,7 +14,7 @@ export const optionActivatedPayloadSchema = z.object({
   option: z.enum(["qr_scan", "custom_card"]),
 });
 
-/** Sent through the outbox when an administrator activates a paid option. */
+/** Sent through the outbox when an administrator activates a paid option: what to do next. */
 export const optionActivatedTemplate = defineTemplate({
   payloadSchema: optionActivatedPayloadSchema,
   build(payload, { locale, messages, chrome }) {
@@ -37,8 +37,13 @@ export const optionActivatedTemplate = defineTemplate({
       preview: t("preview", values),
       reason: t("reason", values),
     };
-    const optionsUrl = new URL(
-      `/${locale}/organizer/events/${payload.eventId}/options`,
+    // The next task, not the options page: invite scan agents, or design the card.
+    const next = {
+      qr_scan: { path: "scan-agents", label: t("actionQr") },
+      custom_card: { path: "card", label: t("actionCard") },
+    }[payload.option];
+    const nextUrl = new URL(
+      `/${locale}/organizer/events/${payload.eventId}/${next.path}`,
       publicEnv.NEXT_PUBLIC_APP_URL,
     ).href;
     const intro = { qr_scan: t("introQr", values), custom_card: t("introCard", values) };
@@ -47,7 +52,7 @@ export const optionActivatedTemplate = defineTemplate({
       element: (
         <EmailLayout chrome={shared}>
           <GoodNewsContent chrome={shared} title={t("title")} intro={intro[payload.option]}>
-            <EmailAction href={optionsUrl}>{t("action")}</EmailAction>
+            <EmailAction href={nextUrl}>{next.label}</EmailAction>
           </GoodNewsContent>
         </EmailLayout>
       ),

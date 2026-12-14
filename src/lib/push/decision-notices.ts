@@ -23,7 +23,6 @@ type DecisionNotice = {
         | "eventPublished"
         | "eventReturned"
         | "claimApproved"
-        | "optionQuote"
         | "optionActivated"
         | "cardReview"
         | "cardApproved";
@@ -76,12 +75,6 @@ async function details(input: DecisionNotice) {
         body: t("claimApproved.body", { title: input.title }),
         path: `/organizer/events/${input.eventId}`,
       };
-    case "optionQuote":
-      return {
-        title: t("optionQuote.title"),
-        body: t("optionQuote.body", { title: input.title }),
-        path: `/organizer/events/${input.eventId}/options`,
-      };
     case "optionActivated":
       return {
         title: t("optionActivated.title"),
@@ -107,11 +100,7 @@ async function details(input: DecisionNotice) {
 export async function enqueueDecisionNotice(tx: Transaction, input: DecisionNotice) {
   const { kind, locale, key, userId, now = new Date() } = input;
   const { title, body, path } = await details(input);
-  const isAction =
-    kind === "optionQuote" ||
-    kind === "optionActivated" ||
-    kind === "cardReview" ||
-    kind === "cardApproved";
+  const isAction = kind === "optionActivated" || kind === "cardReview" || kind === "cardApproved";
   return enqueueNotifications(tx, [
     {
       userId,

@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, desc, eq, gte, inArray, lt, ne, not, or, sql } from "drizzle-orm";
 
 import { events, eventTranslations } from "@/db/schema/events";
+import { optionRequests } from "@/db/schema/options";
 import { sponsorInquiries } from "@/db/schema/sponsor-inquiries";
 import { requireOrganizerAccess } from "@/lib/authz";
 import { EVENT_AUTHORING, type Locale } from "@/lib/config";
@@ -31,6 +32,10 @@ export type OwnEventQuery = {
 type EventStatus = ReturnType<typeof eventStatusSchema.parse>;
 
 const startsAtText = sql<string>`to_char(${events.startsAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+/** A paid option request the agency has not activated yet (it calls back). */
+const optionsPending = () =>
+  sql<boolean>`exists (select 1 from ${optionRequests} where ${optionRequests.eventId} = ${events.id} and ${optionRequests.status} in ('requested', 'quoted', 'accepted', 'paid'))`;
 
 async function authorized(organizerId: string) {
   const access = await requireOrganizerAccess(organizerId);
@@ -96,6 +101,9 @@ export async function listOwnEvents(
       timezone: events.timezone,
       registeredCount: events.registeredCount,
       capacity: events.capacity,
+      qrEnabled: events.qrEnabled,
+      customCardEnabled: events.customCardEnabled,
+      optionsPending: optionsPending(),
       submittedAt: events.submittedAt,
       moderationReason: events.moderationReason,
       coverPublicId: events.coverPublicId,
@@ -194,6 +202,7 @@ export async function listOwnEventSummaries(organizerId: string, locale: Locale)
       coverPublicId: events.coverPublicId,
       qrEnabled: events.qrEnabled,
       customCardEnabled: events.customCardEnabled,
+      optionsPending: optionsPending(),
       sponsorInbox: sql<boolean>`(${events.seekingSponsors} or exists (select 1 from ${sponsorInquiries} where ${sponsorInquiries.eventId} = ${events.id}))`,
     })
     .from(events)

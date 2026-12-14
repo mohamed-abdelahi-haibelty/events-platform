@@ -465,6 +465,30 @@ async function EventRow({
     live && item.capacity
       ? Math.min(100, Math.round((item.registeredCount / item.capacity) * 100))
       : null;
+  // Which events have a paid option, which wait for the agency's call, and which
+  // upcoming published events still check people in without a QR card.
+  // The page read the session and called connection() first: the clock is safe here.
+  const upcomingLive = item.status === "published" && item.startsAt > new Date();
+  const chips = [
+    ...(item.qrEnabled
+      ? [{ key: "qr", label: t("optionChips.qrActive"), tone: "bg-brand-green text-white" }]
+      : []),
+    ...(item.customCardEnabled
+      ? [{ key: "card", label: t("optionChips.cardActive"), tone: "bg-brand-green text-white" }]
+      : []),
+    ...(item.optionsPending
+      ? [
+          {
+            key: "pending",
+            label: t("optionChips.pending"),
+            tone: "bg-warning text-warning-foreground",
+          },
+        ]
+      : []),
+    ...(!item.qrEnabled && !item.optionsPending && upcomingLive
+      ? [{ key: "offer", label: t("optionChips.qrOffer"), tone: "bg-brand-lime text-foreground" }]
+      : []),
+  ];
   const thumb =
     "h-16 w-23 shrink-0 overflow-hidden rounded-sm lg:order-1 lg:ms-3 lg:h-12 lg:w-18 lg:rounded-xs";
 
@@ -498,11 +522,34 @@ async function EventRow({
         {/* From `lg` its parts are the row's cells. */}
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5 lg:contents">
           <span className="flex w-full min-w-0 flex-col gap-1 lg:order-2 lg:ps-3 lg:pe-3">
-            <span
-              dir="auto"
-              className="line-clamp-2 font-display font-extrabold text-balance lg:line-clamp-1 lg:font-sans lg:font-bold"
-            >
-              {item.title}
+            {/* On a desktop row the chips sit beside the title, which stays centred. */}
+            <span className="flex min-w-0 flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
+              <span
+                dir="auto"
+                className="line-clamp-2 font-display font-extrabold text-balance lg:line-clamp-1 lg:min-w-0 lg:font-sans lg:font-bold"
+              >
+                {item.title}
+              </span>
+              {chips.length > 0 ? (
+                <span
+                  role="group"
+                  className="flex flex-wrap gap-1 lg:shrink-0 lg:flex-nowrap"
+                  aria-label={t("optionChips.label")}
+                >
+                  {chips.map((chip) => (
+                    <span
+                      key={chip.key}
+                      data-option-chip={chip.key}
+                      className={cn(
+                        "inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-bold",
+                        chip.tone,
+                      )}
+                    >
+                      {chip.label}
+                    </span>
+                  ))}
+                </span>
+              ) : null}
             </span>
             {/* The team's reason: what to fix (returned) or why it went offline. */}
             {item.moderationReason && item.status !== "published" ? (

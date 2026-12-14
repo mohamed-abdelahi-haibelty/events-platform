@@ -17,16 +17,14 @@ export type OptionStatus = (typeof OPTION_STATUSES)[number];
 /** A request in one of these states blocks a second request for the same option. */
 export const OPEN_OPTION_STATUSES = ["requested", "quoted", "accepted", "paid", "active"] as const;
 
-export const OPTION_ACTIONS = [
-  "request",
-  "quote",
-  "accept",
-  "decline",
-  "record_payment",
-  "activate",
-  "deactivate",
-  "cancel",
-] as const;
+/**
+ * Waiting for the agency: the organizer asked and the agency calls back, agrees the price
+ * and is paid offline. `quoted`, `accepted` and `paid` remain only for requests made
+ * before quotes left the platform; an administrator activates from any of them.
+ */
+export const PENDING_OPTION_STATUSES = ["requested", "quoted", "accepted", "paid"] as const;
+
+export const OPTION_ACTIONS = ["request", "activate", "deactivate", "cancel"] as const;
 export type OptionAction = (typeof OPTION_ACTIONS)[number];
 export type OptionActor = "organizer" | "admin";
 
@@ -38,24 +36,16 @@ type Rule = {
 };
 
 /**
- * Who may take each step, from which state. Payment is offline: only an administrator
- * quotes, records the payment and activates; the organizer requests, accepts or
- * declines the quote. Either side cancels before activation; an active option can only
- * be deactivated, by an administrator.
+ * Who may take each step, from which state. The organizer asks in one tap; the agency
+ * calls back, agrees the price and is paid outside the platform, then an administrator
+ * activates. Either side cancels before activation; an active option can only be
+ * deactivated, by an administrator.
  */
 const RULES: Record<OptionAction, Rule> = {
   request: { from: [null], to: "requested", actors: ["organizer"] },
-  quote: { from: ["requested", "quoted"], to: "quoted", actors: ["admin"] },
-  accept: { from: ["quoted"], to: "accepted", actors: ["organizer"] },
-  decline: { from: ["quoted"], to: "declined", actors: ["organizer"] },
-  cancel: {
-    from: ["requested", "quoted", "accepted", "paid"],
-    to: "cancelled",
-    actors: ["organizer", "admin"],
-  },
-  record_payment: { from: ["accepted"], to: "paid", actors: ["admin"] },
-  activate: { from: ["paid"], to: "active", actors: ["admin"] },
+  activate: { from: PENDING_OPTION_STATUSES, to: "active", actors: ["admin"] },
   deactivate: { from: ["active"], to: "deactivated", actors: ["admin"] },
+  cancel: { from: PENDING_OPTION_STATUSES, to: "cancelled", actors: ["organizer", "admin"] },
 };
 
 /** The state after `action`, or `null` when this actor may not take it from `from`. */
@@ -75,4 +65,20 @@ export function availableActions(from: OptionStatus | null, actor: OptionActor):
 
 export function isOpenStatus(status: OptionStatus): boolean {
   return (OPEN_OPTION_STATUSES as readonly OptionStatus[]).includes(status);
+}
+
+export function isPendingStatus(status: OptionStatus): boolean {
+  return (PENDING_OPTION_STATUSES as readonly OptionStatus[]).includes(status);
+}
+
+/**
+ * What the organizer sees for one option of one event: `active` when the event's flag is
+ * on (the flag is what makes it work, whatever the request history), `pending` while the
+ * agency is on a request, otherwise `available` to ask for.
+ */
+export type OptionStage = "available" | "pending" | "active";
+export function optionStage(flagOn: boolean, latest: OptionStatus | null): OptionStage {
+  if (flagOn) return "active";
+  if (latest === "active" || (latest !== null && isPendingStatus(latest))) return "pending";
+  return "available";
 }

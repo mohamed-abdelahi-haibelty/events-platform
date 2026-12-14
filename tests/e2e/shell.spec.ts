@@ -262,6 +262,7 @@ test.describe("on a desktop screen", () => {
     await expect(page.getByRole("link", { name: "Créer un événement" }).first()).toBeVisible();
     await expect(sidebar.getByRole("link")).toHaveText([
       /^Mes événements/,
+      "Mes options",
       "Profil public",
       "Aide de l’agence",
     ]);
@@ -272,8 +273,13 @@ test.describe("on a desktop screen", () => {
     await page.goto(`/fr/organizer/events/${event.id}`);
     await expect(page.getByRole("link", { name: /^Sidebar Night/ })).toBeVisible();
     const eventNav = page.getByRole("navigation", { name: "Gérer Sidebar Night" });
-    // In review, not yet published: only its overview and its editor (the current page).
-    await expect(eventNav.getByRole("link")).toHaveText(["Vue d’ensemble", "Modifier l’événement"]);
+    // In review, not yet published: its overview, its editor (the current page) and its
+    // paid options, which can be asked for before publication.
+    await expect(eventNav.getByRole("link")).toHaveText([
+      "Vue d’ensemble",
+      "Modifier l’événement",
+      /^Options/,
+    ]);
     await expect(eventNav.getByRole("link", { name: "Modifier l’événement" })).toHaveAttribute(
       "aria-current",
       "page",

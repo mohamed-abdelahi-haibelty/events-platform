@@ -252,46 +252,37 @@ describe("event claim emails", () => {
   );
 
   test.each(["fr", "ar", "en"] as const)(
-    "an option quote renders in %s with the amount, validity, note and options link",
+    "an option request tells administrators in %s who to call, on which number",
     async (locale) => {
-      const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
+      const requestId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
       const email = await renderEmail(
-        "option-quote-sent",
+        "option-requested",
         {
-          eventId,
+          requestId,
           eventTitle: "Soirée au théâtre",
-          option: "qr_scan",
-          amount: 1_500_050,
-          currency: "MRU",
-          validUntil: "2026-12-01",
-          note: "Deux jours <inclus>.",
+          organizerName: "Comedy <Pod>",
+          options: ["qr_scan", "custom_card"],
+          phone: "+22236000001",
         },
         locale,
       );
-      expect(email.subject).toContain("Soirée au théâtre");
-      expect(email.text).toMatch(/15[\s\u00a0\u202f,.]?000[.,]50/);
-      expect(email.text).toContain("2026");
-      expect(email.html).toContain("Deux jours &lt;inclus&gt;.");
-      expect(email.html).toContain(
-        `http://localhost:3000/${locale}/organizer/events/${eventId}/options`,
-      );
+      expect(email.subject).toContain("Comedy <Pod>");
+      expect(email.html).toContain("Comedy &lt;Pod&gt;");
+      expect(email.text).toContain("+22236000001");
+      expect(email.html).toContain(`http://localhost:3000/${locale}/admin/options/${requestId}`);
       expect(email.html).toMatch(new RegExp(`<html[^>]*dir="${locale === "ar" ? "rtl" : "ltr"}"`));
-      // Arabic keeps Western digits.
-      expect(email.text).not.toMatch(/[\u0660-\u0669]/);
-      const open = await renderEmail(
-        "option-quote-sent",
+      const noPhone = await renderEmail(
+        "option-requested",
         {
-          eventId,
+          requestId,
           eventTitle: "Soirée",
-          option: "custom_card",
-          amount: 100,
-          currency: "EUR",
-          validUntil: null,
-          note: null,
+          organizerName: "Comedy Pod",
+          options: ["qr_scan"],
+          phone: null,
         },
         locale,
       );
-      expect(open.text).not.toContain("2026");
+      expect(noPhone.text).not.toContain("+222");
     },
   );
 
@@ -311,8 +302,12 @@ describe("event claim emails", () => {
       );
       expect(qr.subject).toContain("Soirée au théâtre");
       expect(qr.text).not.toEqual(card.text);
+      // The next task, not the options page.
       expect(qr.html).toContain(
-        `http://localhost:3000/${locale}/organizer/events/${eventId}/options`,
+        `http://localhost:3000/${locale}/organizer/events/${eventId}/scan-agents`,
+      );
+      expect(card.html).toContain(
+        `http://localhost:3000/${locale}/organizer/events/${eventId}/card`,
       );
     },
   );

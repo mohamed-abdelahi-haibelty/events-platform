@@ -1,81 +1,64 @@
-import {
-  ArrowLeftIcon,
-  CheckIcon,
-  FileTextIcon,
-  MinusIcon,
-  PaletteIcon,
-  QrCodeIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, FileTextIcon, LifeBuoyIcon, MinusIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Timeline } from "@/components/admin/timeline";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
-import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Card } from "@/components/ui/card";
-import { AGENCY_NAME, type Locale } from "@/lib/config";
+import type { Locale } from "@/lib/config";
+import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-import { hasOption } from "../lib/has-option";
-import { isQuoteValid } from "../lib/quote";
-import { availableActions, isOpenStatus, type PaidOption } from "../lib/status";
-import type { EventOptions, OptionRequestView } from "../queries";
-import { OptionDecisionButtons } from "./option-decision-buttons";
-import { getOptionLabels, OPTION_BADGE, type OptionLabels } from "./option-labels";
-import { RequestOptionForm } from "./request-option-form";
+import type { OptionStage, PaidOption } from "../lib/status";
+import type { EventOptions } from "../queries";
+import { OptionArt } from "./option-art";
+import { OptionCancelButton } from "./option-cancel-button";
+import { getOptionLabels, type OptionLabels } from "./option-labels";
+import { OptionRequestButton, type OptionRequestLabels } from "./option-request-button";
+import { OptionStagePill } from "./option-stage-pill";
 
-const PLAN_ROWS = [
-  "publish",
-  "registrants",
-  "standardCard",
-  "manual",
-  "qr",
-  "custom",
-  "report",
-] as const;
+const PANEL_TONE: Record<PaidOption, string> = {
+  qr_scan: "bg-brand-sky",
+  custom_card: "bg-brand-peach",
+};
+
+/** The label of each stage, shared by the pills of every organizer screen. */
+export async function getStageLabels(): Promise<Record<OptionStage, string>> {
+  const t = await getTranslations("options.stages");
+  return { available: t("available"), pending: t("pending"), active: t("active") };
+}
+
+/** The one-tap request's labels, for every screen that offers an option. */
+export async function getRequestLabels(both = false): Promise<OptionRequestLabels> {
+  const t = await getTranslations("options.request");
+  return {
+    cta: both ? t("both") : t("cta"),
+    sending: t("sending"),
+    phone: t("phone"),
+    phoneHint: t("phoneHint"),
+    send: t("send"),
+    done: t("done"),
+  };
+}
 
 /**
- * The organizer's plan and options for one event: Free versus paid in plain words, then
- * each paid option with its state and the next thing to do. No price is listed: every
- * option is quoted by the agency, and payment happens outside the platform.
+ * The event's paid options, sold rather than described: each option shows what it does
+ * for the organizer, its participants and sponsors, with a picture of the card, then one
+ * tap ("I'm interested") and the agency calls back. While the agency is on it, the
+ * card shows where the request stands; once active, the next thing to do. How it works
+ * and the free plan come after, the comparison folded away.
  */
 export async function OptionsView({ view, locale }: { view: EventOptions; locale: Locale }) {
   const t = await getTranslations("options");
-  const scan = await getTranslations("scanner");
   const labels = await getOptionLabels(locale);
+  const stages = await getStageLabels();
   const { event } = view;
-  const active = view.options.filter(({ option }) => hasOption(event, option));
-  const yes = (
-    <>
-      <CheckIcon aria-hidden className="size-4 shrink-0" />
-      {t("plan.yes")}
-    </>
-  );
-  const no = (
-    <>
-      <MinusIcon aria-hidden className="size-4 shrink-0" />
-      {t("plan.no")}
-    </>
-  );
-  const cell = (value: "yes" | "no" | string) =>
-    value === "yes" ? yes : value === "no" ? no : <span>{value}</span>;
-  const plan: Record<(typeof PLAN_ROWS)[number], { label: string; free: string; paid: string }> = {
-    publish: { label: t("plan.rows.publish"), free: "yes", paid: "yes" },
-    registrants: { label: t("plan.rows.registrants"), free: "yes", paid: "yes" },
-    standardCard: { label: t("plan.rows.standardCard"), free: "yes", paid: t("plan.replaced") },
-    manual: { label: t("plan.rows.manual"), free: "yes", paid: "yes" },
-    qr: { label: t("plan.rows.qr"), free: "no", paid: "yes" },
-    custom: { label: t("plan.rows.custom"), free: "no", paid: "yes" },
-    report: {
-      label: t("plan.rows.report"),
-      free: t("plan.reportFree"),
-      paid: t("plan.reportPaid"),
-    },
-  };
+  const format = getAppFormatter({ locale, timeZone: event.timezone });
+  const open = event.status !== "cancelled" && event.status !== "archived";
+  const available = view.options.filter((entry) => entry.stage === "available");
 
   return (
-    <div className="flex flex-col gap-4 lg:gap-3.5">
+    <div className="flex flex-col gap-5 lg:gap-6">
       <Link
         href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
         className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
@@ -83,362 +66,348 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
       >
         <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
       </Link>
-      <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="font-display text-h1">{t("title")}</h1>
-        <p className="text-small text-muted-foreground lg:text-sm lg:font-medium">
+      <header className="flex max-w-3xl flex-col gap-2">
+        <h1 className="font-display text-h1 text-balance">{t("title")}</h1>
+        <p className="font-display text-h3 font-extrabold">
           <bdi>{event.title}</bdi>
+          <span className="font-sans text-small font-semibold text-muted-foreground">
+            {" · "}
+            {format.dateTime(event.startsAt, "eventCardDate")}
+          </span>
         </p>
-      </div>
+        <p className="text-sm text-pretty text-muted-foreground lg:text-body">{t("lead")}</p>
+      </header>
 
-      {/* The offline flow, before anything is requested: nothing is paid online. */}
-      <section aria-labelledby="how-it-works" className="flex flex-col gap-2.5">
-        <h2 id="how-it-works" className="font-display text-h3">
-          {t("steps.title")}
+      {open ? null : (
+        <p className="rounded-md bg-muted px-4 py-3 text-small font-semibold">{t("unavailable")}</p>
+      )}
+
+      <FormMessagesProvider>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
+          {view.options.map((entry) => (
+            <OptionPanel
+              key={entry.option}
+              entry={entry}
+              eventId={event.id}
+              open={open}
+              phone={view.phone}
+              stageLabel={stages[entry.stage]}
+              labels={labels}
+            />
+          ))}
+        </div>
+        {open && available.length === 2 ? (
+          <section
+            aria-label={t("request.bothLead")}
+            className="flex flex-col gap-3 rounded-lg bg-brand-green p-4 text-white sm:flex-row sm:items-center sm:justify-between lg:px-6"
+          >
+            <p className="font-display text-h3 font-extrabold">{t("request.bothLead")}</p>
+            <OptionRequestButton
+              eventId={event.id}
+              options={["qr_scan", "custom_card"]}
+              phoneKnown={view.phone !== null}
+              labels={await getRequestLabels(true)}
+              tone="lime"
+              className="[&_label]:text-white [&_p]:text-white"
+              testId="request-both"
+            />
+          </section>
+        ) : null}
+      </FormMessagesProvider>
+
+      <section aria-labelledby="how-it-works" className="flex flex-col gap-3">
+        <h2 id="how-it-works" className="font-display text-h2">
+          {t("how.title")}
         </h2>
-        <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-3">
           {[
-            { title: t("steps.request"), hint: t("steps.requestHint") },
-            { title: t("steps.quote"), hint: t("steps.quoteHint") },
-            { title: t("steps.pay"), hint: t("steps.payHint") },
-            { title: t("steps.active"), hint: t("steps.activeHint") },
+            { title: t("how.click"), hint: t("how.clickHint") },
+            { title: t("how.call"), hint: t("how.callHint") },
+            { title: t("how.active"), hint: t("how.activeHint") },
           ].map((step, index) => (
-            <li key={step.title} className="flex items-start gap-3 rounded-lg bg-card p-3.5">
+            <li key={step.title} className="flex items-start gap-3">
               <span
                 aria-hidden
-                className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-lime text-small font-extrabold"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-lime font-display text-small font-extrabold"
               >
                 {index + 1}
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-small font-bold">{step.title}</span>
-                <span className="text-xs text-muted-foreground">{step.hint}</span>
+                <span className="text-sm font-bold">{step.title}</span>
+                <span className="text-small text-pretty text-muted-foreground">{step.hint}</span>
               </span>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* Desktop (mockup): the plan tile, the two option tiles, then the comparison. */}
-      <section aria-labelledby="plan" className="flex flex-col gap-2.5 lg:contents">
-        <div className="flex flex-col gap-0.5 lg:sr-only">
-          <h2 id="plan" className="font-display text-h2">
-            {t("plan.title")}
-          </h2>
-          <p className="text-small text-muted-foreground">{t("plan.intro")}</p>
-        </div>
-        <Card
-          className="gap-1 bg-brand-lime px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:bg-card lg:px-5 lg:py-4"
-          data-testid="current-plan"
-        >
-          <div className="flex flex-col gap-1 lg:gap-0.5">
-            <p className="text-xs font-semibold lg:text-muted-foreground">{t("plan.current")}</p>
-            <p className="font-display text-h3 font-extrabold lg:text-h2">
-              {active.length === 0
-                ? t("plan.free")
-                : active.map(({ option }) => labels.names[option]).join(" + ")}
-            </p>
-            <p className="text-small">
-              {hasOption(event, "custom_card")
-                ? t("plan.customCardLine")
-                : t("plan.standardCardLine")}
-            </p>
-          </div>
-          <p className="hidden text-small font-medium text-muted-foreground lg:block">
-            {t("plan.freeNote")}
-          </p>
-        </Card>
-        <div className="overflow-hidden rounded-lg bg-card lg:order-last">
-          <table className="w-full text-start text-small">
-            <caption className="sr-only">{t("plan.caption")}</caption>
-            <thead>
-              <tr className="border-b border-border text-xs">
-                <th scope="col" className="p-3 text-start font-semibold">
-                  {t("plan.capability")}
-                </th>
-                <th scope="col" className="p-3 text-start font-semibold">
-                  {t("plan.freeColumn")}
-                </th>
-                <th scope="col" className="p-3 text-start font-semibold">
-                  {t("plan.paidColumn")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {PLAN_ROWS.map((key) => (
-                <tr key={key} className="border-b border-border last:border-0">
-                  <th scope="row" className="p-3 text-start font-medium">
-                    {plan[key].label}
-                  </th>
-                  <td className="p-3">
-                    <span className="inline-flex items-center gap-1">{cell(plan[key].free)}</span>
-                  </td>
-                  <td className="p-3">
-                    <span className="inline-flex items-center gap-1 font-semibold">
-                      {cell(plan[key].paid)}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section aria-labelledby="free-plan" className="flex flex-col gap-2">
+        <p id="free-plan" className="text-sm font-semibold text-pretty">
+          {t("free.line")}
+        </p>
+        <details className="group rounded-lg bg-card">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            {t("free.compare")}
+          </summary>
+          <ComparisonTable />
+        </details>
       </section>
 
-      {hasOption(event, "qr_scan") && (
-        <Link
-          href={{ pathname: "/organizer/events/[id]/scan-agents", params: { id: event.id } }}
-          className={cn(buttonVariants({ variant: "secondary" }), "lg:hidden")}
-        >
-          {scan("agents")}
-        </Link>
-      )}
-
-      <section aria-labelledby="paid-options" className="flex flex-col gap-2.5">
-        <h2 id="paid-options" className="font-display text-h2 lg:sr-only">
-          {t("paidTitle")}
-        </h2>
-        <FormMessagesProvider>
-          <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 lg:gap-4">
-            {view.options.map((entry) => (
-              <li key={entry.option}>
-                <OptionCard
-                  eventId={event.id}
-                  eventOpen={event.status !== "cancelled" && event.status !== "archived"}
-                  option={entry.option}
-                  request={entry.request}
-                  history={labels.timeline(entry.history, "organizer")}
-                  labels={labels}
-                  now={view.now}
-                />
-              </li>
-            ))}
-          </ul>
-        </FormMessagesProvider>
-      </section>
+      <Link
+        href={{ pathname: "/organizer/support/new", query: { event: event.id } }}
+        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <LifeBuoyIcon aria-hidden className="size-4.5" />
+        {t("question")}
+      </Link>
     </div>
   );
 }
 
-async function OptionCard({
+async function OptionPanel({
+  entry,
   eventId,
-  eventOpen,
-  option,
-  request,
-  history,
+  open,
+  phone,
+  stageLabel,
   labels,
-  now,
 }: {
+  entry: EventOptions["options"][number];
   eventId: string;
-  eventOpen: boolean;
-  option: PaidOption;
-  request: OptionRequestView | null;
-  history: ReturnType<OptionLabels["timeline"]>;
+  open: boolean;
+  phone: string | null;
+  stageLabel: string;
   labels: OptionLabels;
-  now: Date;
 }) {
   const t = await getTranslations("options");
-  const open = request !== null && isOpenStatus(request.status);
-  const copy =
-    option === "qr_scan"
-      ? {
-          description: t("qr.description"),
-          features: [t("qr.offline"), t("qr.agents"), t("qr.report")],
-        }
-      : {
-          description: t("custom.description"),
-          features: [t("custom.colours"), t("custom.preview")],
-        };
-  const actions = request ? availableActions(request.status, "organizer") : [];
-  const decisionLabels = {
-    accept: t("actions.accept"),
-    decline: t("actions.decline"),
-    cancel: t("actions.cancel"),
-  };
-  const buttons = (choices: readonly ("accept" | "decline" | "cancel")[]) =>
-    request ? (
-      <OptionDecisionButtons
-        eventId={eventId}
-        requestId={request.id}
-        choices={choices
-          .filter((decision) => actions.includes(decision))
-          .map((decision) => ({ decision, label: decisionLabels[decision] }))}
-        pending={t("actions.pending")}
-      />
-    ) : null;
-  const howToPay = <p className="text-small">{t("howToPay", { agency: AGENCY_NAME })}</p>;
-  const invoice = request?.invoiceNumber ? (
-    <p className="flex flex-wrap items-center gap-2 text-small">
-      <FileTextIcon aria-hidden className="size-4 shrink-0" />
-      <span>{t("invoice", { number: request.invoiceNumber })}</span>
-      {request.hasInvoiceFile ? (
-        <a
-          href={`/api/option-invoices/${request.id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-        >
-          {t("openInvoice")}
-          <span className="sr-only">{t("newTab")}</span>
-        </a>
-      ) : null}
-    </p>
-  ) : null;
-
-  let state: React.ReactNode;
-  if (!open) {
-    state = (
-      <div className="flex flex-col gap-3">
-        {request ? (
-          <p className="rounded-md bg-muted px-3 py-2.5 text-small">
-            {t("previous", { status: labels.statuses[request.status] })}
-            {request.closingReason ? (
-              <span className="mt-1 block font-semibold whitespace-pre-line" dir="auto">
-                {request.closingReason}
-              </span>
-            ) : null}
-          </p>
-        ) : null}
-        {eventOpen ? (
-          <RequestOptionForm
-            eventId={eventId}
-            option={option}
-            labels={{
-              note: t("request.note"),
-              noteHint: t("request.noteHint"),
-              submit: t("request.submit"),
-              sending: t("request.sending"),
-            }}
-          />
-        ) : (
-          <p className="text-small text-muted-foreground">{t("unavailable")}</p>
-        )}
-      </div>
-    );
-  } else {
-    switch (request.status) {
-      case "requested":
-        state = (
-          <div className="flex flex-col gap-3">
-            <p className="text-small">{t("state.requested")}</p>
-            {buttons(["cancel"])}
-          </div>
-        );
-        break;
-      case "quoted": {
-        const valid = isQuoteValid(request.quoteValidUntil, now);
-        state = (
-          <div className="flex flex-col gap-3">
-            <div
-              className="flex flex-col gap-1 rounded-md bg-brand-sky px-3 py-3"
-              data-testid="quote"
-            >
-              <p className="text-xs font-semibold">{t("quote.title")}</p>
-              {request.quoteAmount !== null && request.quoteCurrency ? (
-                <p className="font-display text-stat tabular-nums">
-                  <bdi>{labels.amount(request.quoteAmount, request.quoteCurrency)}</bdi>
-                </p>
-              ) : null}
-              {request.quoteValidUntil ? (
-                <p className="text-small font-semibold">
-                  {valid
-                    ? t("quote.validUntil", { date: labels.day(request.quoteValidUntil) })
-                    : t("quote.expired", { date: labels.day(request.quoteValidUntil) })}
-                </p>
-              ) : null}
-              {request.quoteNote ? (
-                <p className="text-small whitespace-pre-line" dir="auto">
-                  {request.quoteNote}
-                </p>
-              ) : null}
-            </div>
-            {howToPay}
-            {valid ? buttons(["accept", "decline"]) : buttons(["decline"])}
-          </div>
-        );
-        break;
-      }
-      case "accepted":
-        state = (
-          <div className="flex flex-col gap-3">
-            <p className="text-small font-semibold">{t("state.accepted")}</p>
-            {howToPay}
-            {buttons(["cancel"])}
-          </div>
-        );
-        break;
-      case "paid":
-        state = (
-          <div className="flex flex-col gap-2">
-            <p className="text-small">{t("state.paid")}</p>
-            {invoice}
-          </div>
-        );
-        break;
-      case "active":
-        state = (
-          <div className="flex flex-col gap-2">
-            <p className="text-small font-semibold">
-              {option === "qr_scan" ? t("state.activeQr") : t("state.activeCard")}
-            </p>
-            {invoice}
-          </div>
-        );
-        break;
-      default:
-        state = null;
-    }
-  }
+  const { option, stage, request } = entry;
+  const qr = option === "qr_scan";
+  const points = qr
+    ? [t("qr.card"), t("qr.scan"), t("qr.report")]
+    : [t("custom.colours"), t("custom.design"), t("custom.preview")];
+  const history = labels.timeline(entry.history, "organizer");
+  const params = { id: eventId };
+  const callbackPhone = request?.callbackPhone ?? phone;
 
   return (
-    <Card
-      className={cn(
-        "h-full gap-3 p-4 lg:p-5.5 lg:[&_[data-testid=quote]]:bg-card",
-        option === "qr_scan" ? "lg:bg-brand-sky" : "lg:bg-brand-peach",
-      )}
+    <article
       data-testid={`option-${option}`}
+      data-stage={stage}
+      aria-labelledby={`option-${option}-name`}
+      className={cn("flex flex-col gap-4 rounded-lg p-4 sm:p-5 lg:p-6", PANEL_TONE[option])}
     >
-      <header className="flex flex-col gap-1.5 lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-x-3 lg:gap-y-3">
-        <span
-          aria-hidden
-          className="hidden size-12 items-center justify-center rounded-md bg-card lg:order-1 lg:flex"
-        >
-          {option === "qr_scan" ? (
-            <QrCodeIcon className="size-6" />
-          ) : (
-            <PaletteIcon className="size-6" />
-          )}
-        </span>
-        <StatusBadge
-          className="lg:order-2 lg:justify-self-end"
-          status={request && open ? OPTION_BADGE[request.status] : "draft"}
-          label={request && open ? labels.statuses[request.status] : t("notRequested")}
-        />
-        <h3 className="font-display text-h3 font-extrabold lg:order-3 lg:col-span-2 lg:text-tile">
-          {labels.names[option]}
-        </h3>
-        <p className="text-small lg:order-4 lg:col-span-2 lg:text-sm lg:font-medium">
-          {copy.description}
-        </p>
-        <ul className="flex flex-col gap-1 text-small lg:order-5 lg:col-span-2 lg:gap-2 lg:text-sm">
-          {copy.features.map((feature) => (
-            <li key={feature} className="flex items-start gap-2">
-              <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-              {feature}
-            </li>
-          ))}
-        </ul>
-      </header>
-      {state}
-      {history.length > 0 ? (
-        <details className="rounded-md bg-muted px-3 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-small font-semibold">
-            {t("history.title")}
-          </summary>
-          <div className="pt-2 pb-1">
-            <Timeline label={t("history.title")} empty="" entries={history} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <OptionStagePill stage={stage} label={stageLabel} className="w-fit" />
+          <h2 id={`option-${option}-name`} className="font-display text-h2">
+            {labels.names[option]}
+          </h2>
+          <p className="text-body font-bold text-balance">
+            {qr ? t("qr.headline") : t("custom.headline")}
+          </p>
+        </div>
+        <OptionArt option={option} className="hidden sm:block" />
+      </div>
+      <ul className="flex flex-col gap-2 text-sm">
+        {points.map((point) => (
+          <li key={point} className="flex items-start gap-2">
+            <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2.6} />
+            <span className="text-pretty">{point}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-auto flex flex-col gap-3">
+        {stage === "available" && open ? (
+          <>
+            <OptionRequestButton
+              eventId={eventId}
+              options={[option]}
+              phoneKnown={phone !== null}
+              labels={await getRequestLabels()}
+              testId={`request-${option}`}
+            />
+            <p className="text-small font-medium">{t("request.reassurance")}</p>
+          </>
+        ) : null}
+
+        {stage === "pending" ? (
+          <div className="flex flex-col gap-3 rounded-md bg-card p-3.5" data-testid="pending">
+            <ol className="flex flex-col gap-2 text-small sm:flex-row sm:gap-4">
+              {[
+                { label: t("pending.received"), state: "done" },
+                { label: t("pending.call"), state: "current" },
+                { label: t("pending.active"), state: "next" },
+              ].map((step) => (
+                <li
+                  key={step.label}
+                  aria-current={step.state === "current" ? "step" : undefined}
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    step.state === "next" ? "text-muted-foreground" : "font-bold",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex size-5 shrink-0 items-center justify-center rounded-full",
+                      step.state === "done" && "bg-brand-green text-white",
+                      step.state === "current" && "bg-warning ring-2 ring-warning/40",
+                      step.state === "next" && "border-2 border-border",
+                    )}
+                  >
+                    {step.state === "done" ? (
+                      <CheckIcon className="size-3.5" strokeWidth={3} />
+                    ) : null}
+                  </span>
+                  {step.label}
+                </li>
+              ))}
+            </ol>
+            <p className="text-sm text-pretty">
+              {callbackPhone
+                ? // Isolated: the number stays left to right inside Arabic text.
+                  t("pending.callOn", { phone: `\u2066${callbackPhone}\u2069` })
+                : t("pending.callByEmail")}
+            </p>
+            {request ? (
+              <OptionCancelButton
+                eventId={eventId}
+                requestId={request.id}
+                labels={{ cancel: t("pending.cancel"), cancelling: t("pending.cancelling") }}
+              />
+            ) : null}
           </div>
-        </details>
-      ) : null}
-    </Card>
+        ) : null}
+
+        {stage === "active" ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm font-semibold text-pretty">
+              {qr ? t("active.qr") : t("active.card")}
+            </p>
+            {open ? (
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href={
+                    qr
+                      ? { pathname: "/organizer/events/[id]/scan-agents", params }
+                      : { pathname: "/organizer/events/[id]/card", params }
+                  }
+                  className={buttonVariants({ size: "md" })}
+                >
+                  {qr ? t("active.agents") : t("active.design")}
+                </Link>
+                <Link
+                  href={
+                    qr
+                      ? { pathname: "/scan/[eventId]", params: { eventId } }
+                      : { pathname: "/organizer/events/[id]/card-template", params }
+                  }
+                  className={cn(buttonVariants({ variant: "ghost" }), "bg-card")}
+                >
+                  {qr ? t("active.scanner") : t("active.template")}
+                </Link>
+              </div>
+            ) : null}
+            {request?.invoiceNumber ? (
+              <p className="flex flex-wrap items-center gap-x-2 text-small">
+                <FileTextIcon aria-hidden className="size-4 shrink-0" />
+                <span dir="ltr">{t("invoice", { number: request.invoiceNumber })}</span>
+                {request.hasInvoiceFile ? (
+                  <a
+                    href={`/api/option-invoices/${request.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+                  >
+                    {t("openInvoice")}
+                    <span className="sr-only">{t("newTab")}</span>
+                  </a>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {history.length > 0 ? (
+          <details className="rounded-md bg-card/60 px-3">
+            <summary className="flex min-h-11 cursor-pointer items-center text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              {t("history.title")}
+            </summary>
+            <div className="pt-1 pb-3">
+              <Timeline label={t("history.title")} empty="" entries={history} />
+            </div>
+          </details>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+/** Free versus each option, only the lines that differ (the rest is "always free"). */
+async function ComparisonTable() {
+  const t = await getTranslations("options");
+  const yes = (
+    <span className="inline-flex items-center gap-1 font-bold">
+      <CheckIcon aria-hidden className="size-4 shrink-0" />
+      {t("free.yes")}
+    </span>
+  );
+  const no = (
+    <span className="inline-flex items-center gap-1 text-muted-foreground">
+      <MinusIcon aria-hidden className="size-4 shrink-0" />
+      {t("free.no")}
+    </span>
+  );
+  const rows = [
+    { label: t("free.rows.qr"), free: no, qr: yes, custom: no },
+    { label: t("free.rows.custom"), free: no, qr: no, custom: yes },
+    {
+      label: t("free.rows.standardCard"),
+      free: yes,
+      qr: yes,
+      custom: <span>{t("free.replaced")}</span>,
+    },
+    {
+      label: t("free.rows.report"),
+      free: <span>{t("free.reportFree")}</span>,
+      qr: <span className="font-bold">{t("free.reportPaid")}</span>,
+      custom: <span>{t("free.reportFree")}</span>,
+    },
+  ];
+  return (
+    <div className="overflow-x-auto px-1 pb-2">
+      <table className="w-full min-w-[34rem] border-collapse text-small">
+        <caption className="sr-only">{t("free.caption")}</caption>
+        <thead>
+          <tr className="border-b text-xs text-muted-foreground">
+            <th scope="col" className="px-3 py-2.5 text-start font-bold">
+              {t("free.capability")}
+            </th>
+            <th scope="col" className="px-3 py-2.5 text-start font-bold">
+              {t("free.freeColumn")}
+            </th>
+            <th scope="col" className="px-3 py-2.5 text-start font-bold">
+              {t("names.qrScan")}
+            </th>
+            <th scope="col" className="px-3 py-2.5 text-start font-bold">
+              {t("names.customCard")}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label} className="border-b border-muted last:border-0">
+              <th scope="row" className="px-3 py-2.5 text-start font-semibold">
+                {row.label}
+              </th>
+              <td className="px-3 py-2.5">{row.free}</td>
+              <td className="px-3 py-2.5">{row.qr}</td>
+              <td className="px-3 py-2.5">{row.custom}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

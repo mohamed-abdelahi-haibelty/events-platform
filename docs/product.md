@@ -53,7 +53,8 @@ person can be a participant, run an organizer, and scan for someone else's event
 | Participation report                                  | Registrations only | Registrations and attendance |
 
 Paid options are sold per event. There is no online payment: the organizer requests an
-option, receives a quote, pays the agency offline, and an administrator activates it.
+option in one tap, the agency calls back to agree the price and is paid offline, and an
+administrator activates it.
 
 ## Core flows
 
@@ -70,9 +71,9 @@ appoints scan agents → on the day scans codes (offline-capable), validates man
 registers walk-ins → reads and exports the participation report.
 
 **Administrator**: seeds the catalogue with events that have no registered organizer →
-verifies organizers, moderates events, handles claims on seeded events → sends quotes,
-records payments and invoices, activates paid options → follows support and
-personal-data requests to closure.
+verifies organizers, moderates events, handles claims on seeded events → calls back
+organizers who asked for an option, records the deal, activates paid options → follows
+support and personal-data requests to closure.
 
 ## Platform qualities
 
@@ -118,7 +119,7 @@ apps.
 | My events (upcoming/past), cancellation, cancelled-event notices                        | Built   |
 | Organizer event dashboard, live registrant list, audited Excel/CSV export               | Built   |
 | Manual check-in, walk-ins and per-day attendance (organizers)                           | Built   |
-| Paid options: request, quote, offline payment with invoice, activation                  | Built   |
+| Paid options: one-tap request, agency call, offline deal, activation, per-event status  | Built   |
 | Scan agent grants, offline QR and manual check-in, sync and duplicate counts            | Built   |
 | Participation report, Excel and PDF exports, report-ready email                         | Built   |
 | Home page and public calendar: URL filters, past events, "For you"                      | Built   |

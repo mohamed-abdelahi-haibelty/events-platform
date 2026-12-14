@@ -8,8 +8,9 @@ import {
   LayoutGridIcon,
   LifeBuoyIcon,
   PlusIcon,
-  ReceiptIcon,
+  QrCodeIcon,
   ScanLineIcon,
+  SparklesIcon,
   Building2Icon,
   UsersIcon,
 } from "lucide-react";
@@ -80,6 +81,7 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
     stage: event.status === "published" || event.status === "cancelled" ? "live" : "draft",
     qrEnabled: event.qrEnabled,
     customCardEnabled: event.customCardEnabled,
+    optionsPending: event.optionsPending,
     sponsorInbox: event.sponsorInbox,
   }));
   const name = person?.firstName.trim();
@@ -109,6 +111,7 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
             report: ts("report"),
             sponsors: ts("sponsors"),
             options: ts("options"),
+            myOptions: ts("myOptions"),
             card: ts("card"),
             support: ts("support"),
             settings: ts("settings"),
@@ -125,10 +128,15 @@ export async function OrganizerNavigation({ variant }: { variant: "sidebar" | "b
             scanAgents: <ScanLineIcon aria-hidden />,
             report: <ChartColumnIcon aria-hidden />,
             sponsors: <HandshakeIcon aria-hidden />,
-            options: <ReceiptIcon aria-hidden />,
+            options: <QrCodeIcon aria-hidden />,
+            myOptions: <SparklesIcon aria-hidden />,
             card: <IdCardIcon aria-hidden />,
             support: <LifeBuoyIcon aria-hidden />,
             settings: <Building2Icon aria-hidden />,
+          }}
+          optionPills={{
+            available: ts("optionsPill.available"),
+            pending: ts("optionsPill.pending"),
           }}
         />
       }

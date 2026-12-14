@@ -1700,3 +1700,25 @@ The page title stays "Participation report", as on the other event screens, and 
 event's name sits under it in the body colour. "Save as PDF" became the main button,
 because the PDF is the version organizers hand to sponsors and partners. The locked
 attendance preview is no longer printed, so a free event's PDF carries no offer.
+
+## 2026-12-14: Paid options are asked for in one tap; the price is agreed by phone
+
+Paid options are the platform's revenue, and a review of the options page found that
+organizers rarely reached it and that asking felt like paperwork: four steps (request,
+quote by email, accept in the app, pay, wait), an empty message box per option, and a
+plan table before the first button. In practice the agency agrees the price with the
+organizer by phone and is paid outside the platform, so the in-app quote and acceptance
+added steps without adding information.
+
+The organizer now taps "I'm interested" (or "I want both"); the agency calls back on the
+number we already know (the one typed, else the organization's, else the account's),
+agrees the price and is paid offline, and an administrator activates the option. The
+amount, payment and invoice are recorded with the activation when the administrator has
+them; none is required, and the database no longer requires an invoice before
+activation. Requests left in the former quote steps are handled like new ones.
+
+Because calling back quickly is what sells, each request is emailed and pushed to the
+administrators at once instead of waiting for the daily summary. This is an exception to
+the "administrators get one daily summary" rule, decided by the owner. Organizers also
+see, per event, which options are active or in progress: chips in the event list, a
+"My options" page and a pill on the event's "Options" item until the QR option works.

@@ -1,6 +1,12 @@
-import { TZDate } from "@date-fns/tz";
-import { format as formatDate } from "date-fns";
-import { ArrowLeftIcon, ExternalLinkIcon, FileTextIcon, InfoIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  InfoIcon,
+  MailIcon,
+  MessageCircleIcon,
+  PhoneIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -9,26 +15,29 @@ import { Timeline } from "@/components/admin/timeline";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { MediaMessagesProvider } from "@/components/media/media-messages-provider";
 import { StatusBadge } from "@/components/status-badge";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
+import { ActivateOptionForm } from "@/features/options/components/activate-option-form";
 import { AdminOptionDecisionForm } from "@/features/options/components/admin-option-decision-form";
 import { getOptionLabels, OPTION_BADGE } from "@/features/options/components/option-labels";
-import { PaymentForm } from "@/features/options/components/payment-form";
-import { QuoteForm } from "@/features/options/components/quote-form";
-import { isQuoteValid } from "@/features/options/lib/quote";
 import { availableActions } from "@/features/options/lib/status";
 import { getOptionRequestForAdmin } from "@/features/options/queries";
-import { DEFAULT_TIME_ZONE, type Locale } from "@/lib/config";
+import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("adminOptions.detail");
   return { title: t("title") };
 }
 
+const CONTACT_BUTTON = "h-11 bg-card px-4";
+
 /**
- * One option request: the event and organizer, the quote and payment, the history,
- * and the step that is the administrator's to take now.
+ * One option request: who to call back and on which number, the event's facts, then
+ * activation once the price is agreed (the deal recorded when there is one), or closing
+ * it without a deal. An active option can be deactivated, with a reason.
  */
 export default async function AdminOptionRequestPage({
   params,
@@ -37,21 +46,13 @@ export default async function AdminOptionRequestPage({
   const locale = (await getLocale()) as Locale;
   const data = await getOptionRequestForAdmin(id, locale);
   if (!data) notFound();
-  const { request, history, now } = data;
+  const { request, history } = data;
   const t = await getTranslations("adminOptions.detail");
   const labels = await getOptionLabels(locale);
   const actions = availableActions(request.status, "admin");
   const { event, organizer } = request;
-  const decisionLabels = {
-    reason: t("reason"),
-    reasonPlaceholder: t("reasonPlaceholder"),
-    pending: t("pending"),
-    done: t("done"),
-  };
+  const pending = actions.includes("activate");
   const choices = [
-    ...(actions.includes("activate")
-      ? [{ value: "activate", label: t("activate"), tone: "approve" as const }]
-      : []),
     ...(actions.includes("deactivate")
       ? [{ value: "deactivate", label: t("deactivate"), tone: "reject" as const }]
       : []),
@@ -59,34 +60,12 @@ export default async function AdminOptionRequestPage({
       ? [{ value: "cancel", label: t("cancel"), tone: "reject" as const }]
       : []),
   ];
-  const quoteLabels = {
-    amount: t("quote.amount"),
-    amountHint: t("quote.amountHint"),
-    currency: t("quote.currency"),
-    validUntil: t("quote.validUntil"),
-    validUntilHint: t("quote.validUntilHint"),
-    chooseDate: t("chooseDate"),
-    note: t("quote.note"),
-    submit: request.status === "quoted" ? t("quote.resend") : t("quote.submit"),
-    sending: t("quote.sending"),
-    done: t("quote.done"),
-  };
-  const today = formatDate(new TZDate(now, DEFAULT_TIME_ZONE), "yyyy-MM-dd");
   const facts = [
     request.quoteAmount !== null && request.quoteCurrency
       ? {
           label: t("facts.quote"),
           value: labels.amount(request.quoteAmount, request.quoteCurrency),
           ltr: true,
-        }
-      : null,
-    request.quoteValidUntil
-      ? {
-          label: t("facts.validUntil"),
-          value: isQuoteValid(request.quoteValidUntil, now)
-            ? labels.day(request.quoteValidUntil)
-            : t("facts.expired", { date: labels.day(request.quoteValidUntil) }),
-          ltr: false,
         }
       : null,
     request.paymentDate
@@ -99,6 +78,8 @@ export default async function AdminOptionRequestPage({
       ? { label: t("facts.invoice"), value: request.invoiceNumber, ltr: true }
       : null,
   ].filter((fact) => fact !== null);
+  const phone = request.callbackPhone;
+  const format = getAppFormatter({ locale, timeZone: event.timezone });
 
   return (
     <div className="flex flex-col gap-gutter lg:gap-4">
@@ -126,6 +107,61 @@ export default async function AdminOptionRequestPage({
               </span>
             </p>
           </header>
+
+          {pending ? (
+            <section
+              aria-labelledby="contact"
+              data-testid="callback"
+              className="flex flex-col gap-3 rounded-lg bg-brand-lime p-4"
+            >
+              <h2 id="contact" className="text-small font-bold">
+                {t("contact")}
+              </h2>
+              <p className="flex flex-col gap-0.5">
+                <bdi className="font-display text-h2">
+                  {organizer.contactName ?? organizer.name}
+                </bdi>
+                {phone ? (
+                  <span dir="ltr" className="w-fit text-h3 font-bold tabular-nums">
+                    {phone}
+                  </span>
+                ) : (
+                  <span className="text-sm">{t("noPhone")}</span>
+                )}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {phone ? (
+                  <>
+                    <a
+                      href={`tel:${phone}`}
+                      className={cn(buttonVariants({ variant: "default" }), "h-11 px-4")}
+                    >
+                      <PhoneIcon aria-hidden />
+                      {t("call")}
+                    </a>
+                    <a
+                      href={`https://wa.me/${phone.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cn(buttonVariants({ variant: "ghost" }), CONTACT_BUTTON)}
+                    >
+                      <MessageCircleIcon aria-hidden />
+                      {t("whatsapp")}
+                      <span className="sr-only">{t("newTab")}</span>
+                    </a>
+                  </>
+                ) : null}
+                <a
+                  href={`mailto:${request.requesterEmail}`}
+                  className={cn(buttonVariants({ variant: "ghost" }), CONTACT_BUTTON)}
+                >
+                  <MailIcon aria-hidden />
+                  {t("email")}
+                </a>
+              </div>
+            </section>
+          ) : null}
+
           {request.requestNote ? (
             <section className="flex flex-col gap-1 rounded-md bg-muted px-3 py-2.5">
               <h2 className="text-xs text-muted-foreground">{t("requestNote")}</h2>
@@ -172,42 +208,33 @@ export default async function AdminOptionRequestPage({
           ) : null}
 
           <FormMessagesProvider>
-            {actions.includes("quote") ? (
+            {pending ? (
               <section className="flex flex-col gap-2">
-                <h2 className="text-body font-bold">
-                  {request.status === "quoted" ? t("quote.titleAgain") : t("quote.title")}
-                </h2>
-                {request.status === "quoted" ? (
-                  <p className="text-sm text-muted-foreground">{t("waitingOrganizer")}</p>
-                ) : null}
-                <QuoteForm requestId={request.id} locale={locale} labels={quoteLabels} />
-              </section>
-            ) : null}
-            {actions.includes("record_payment") ? (
-              <section className="flex flex-col gap-2">
-                <h2 className="text-body font-bold">{t("payment.title")}</h2>
+                <h2 className="text-body font-bold">{t("activate.title")}</h2>
+                <p className="text-sm text-muted-foreground">{t("activate.intro")}</p>
+                <p className="flex items-start gap-2 rounded-md bg-brand-sky px-3 py-2.5 text-sm font-medium">
+                  <InfoIcon aria-hidden className="mt-0.5 size-4.5 shrink-0" />
+                  {request.option === "qr_scan" ? t("effectQr") : t("effectCard")}
+                </p>
                 <MediaMessagesProvider>
-                  <PaymentForm
+                  <ActivateOptionForm
                     requestId={request.id}
-                    today={today}
                     locale={locale}
                     labels={{
-                      paymentDate: t("payment.date"),
+                      amount: t("activate.amount"),
+                      amountHint: t("activate.amountHint"),
+                      currency: t("activate.currency"),
+                      date: t("activate.date"),
                       chooseDate: t("chooseDate"),
-                      method: t("payment.method"),
-                      methodHint: t("payment.methodHint"),
-                      invoiceNumber: t("payment.invoiceNumber"),
-                      invoiceNumberHint: t("payment.invoiceNumberHint"),
-                      invoiceFile: t("payment.invoiceFile"),
-                      invoiceFileHint: t("payment.invoiceFileHint"),
-                      activate: t("payment.activate"),
-                      activateHint:
-                        request.option === "qr_scan"
-                          ? t("payment.activateQrHint")
-                          : t("payment.activateCardHint"),
-                      submit: t("payment.submit"),
-                      sending: t("payment.sending"),
-                      done: t("payment.done"),
+                      method: t("activate.method"),
+                      methodHint: t("activate.methodHint"),
+                      invoiceNumber: t("activate.invoiceNumber"),
+                      invoiceNumberHint: t("activate.invoiceNumberHint"),
+                      invoiceFile: t("activate.invoiceFile"),
+                      invoiceFileHint: t("activate.invoiceFileHint"),
+                      submit: t("activate.submit"),
+                      sending: t("activate.sending"),
+                      done: t("activate.done"),
                     }}
                   />
                 </MediaMessagesProvider>
@@ -216,7 +243,7 @@ export default async function AdminOptionRequestPage({
             {choices.length > 0 ? (
               <section className="flex flex-col gap-2">
                 <h2 className="text-body font-bold">{t("decision")}</h2>
-                {actions.includes("activate") || actions.includes("deactivate") ? (
+                {actions.includes("deactivate") ? (
                   <p className="flex items-start gap-2 rounded-md bg-brand-sky px-3 py-2.5 text-sm font-medium">
                     <InfoIcon aria-hidden className="mt-0.5 size-4.5 shrink-0" />
                     {request.option === "qr_scan" ? t("effectQr") : t("effectCard")}
@@ -225,7 +252,12 @@ export default async function AdminOptionRequestPage({
                 <AdminOptionDecisionForm
                   requestId={request.id}
                   choices={choices}
-                  labels={decisionLabels}
+                  labels={{
+                    reason: t("reason"),
+                    reasonPlaceholder: t("reasonPlaceholder"),
+                    pending: t("pending"),
+                    done: t("done"),
+                  }}
                 />
               </section>
             ) : null}
@@ -239,11 +271,9 @@ export default async function AdminOptionRequestPage({
               {event.title}
             </p>
             <p className="text-xs text-muted-foreground">
-              {getAppFormatter({ locale, timeZone: event.timezone }).dateTime(
-                event.startsAt,
-                "eventCardDate",
-              )}{" "}
-              · {t("registered", { count: event.registeredCount })}
+              {format.dateTime(event.startsAt, "eventCardDate")} ·{" "}
+              {t("registered", { count: event.registeredCount })}
+              {event.capacity !== null ? ` / ${t("capacity", { capacity: event.capacity })}` : null}
             </p>
             <Link
               href={{ pathname: "/admin/organizers/[id]", params: { id: organizer.id } }}

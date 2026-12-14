@@ -20,7 +20,7 @@ import { eventCancelledTemplate } from "./event-cancelled";
 import { eventPublishedTemplate } from "./event-published";
 import { eventReturnedTemplate } from "./event-returned";
 import { optionActivatedTemplate } from "./option-activated";
-import { optionQuoteSentTemplate } from "./option-quote-sent";
+import { optionRequestedTemplate } from "./option-requested";
 import { organizerApplicationReceivedTemplate } from "./organizer-application-received";
 import { organizerApprovedTemplate } from "./organizer-approved";
 import { organizerRejectedTemplate } from "./organizer-rejected";
@@ -65,7 +65,7 @@ export const EMAIL_TEMPLATES = {
   "registration-cancelled": registrationCancelledTemplate,
   "event-cancelled": eventCancelledTemplate,
   reminder: reminderTemplate,
-  "option-quote-sent": optionQuoteSentTemplate,
+  "option-requested": optionRequestedTemplate,
   "option-activated": optionActivatedTemplate,
   "scan-agent-invited": scanAgentInvitedTemplate,
   "report-ready": reportReadyTemplate,

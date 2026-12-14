@@ -198,7 +198,7 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     await page.goto(`/${locale}/organizer/events/${event.id}/options`);
     await fitsPhone(page);
     await capture(page, "options");
-    await page.getByRole("link", { name: t.agents }).click();
+    await page.getByRole("link", { name: messages.options.active.agents }).click();
     await expect(page.getByRole("heading", { level: 1, name: t.agents })).toBeVisible();
     await fitsPhone(page);
     await capture(page, "agents");

@@ -7,19 +7,35 @@ import { user } from "@/db/schema/auth";
 import { events, eventTranslations } from "@/db/schema/events";
 import { optionRequestEvents, optionRequests } from "@/db/schema/options";
 import { organizers } from "@/db/schema/organizers";
-import { requireAdmin, requireEventAccess } from "@/lib/authz";
+import { requireAdmin, requireEventAccess, requireOrganizerAccess } from "@/lib/authz";
 import { OPTIONS, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import type { KeysetCursor } from "@/lib/keyset-cursor";
 
-import { PAID_OPTIONS, type OptionStatus } from "./lib/status";
+import {
+  PAID_OPTIONS,
+  PENDING_OPTION_STATUSES,
+  optionStage,
+  type OptionStage,
+  type OptionStatus,
+  type PaidOption,
+} from "./lib/status";
+
+/**
+ * An `events` column qualified with its table: in a select from `events` alone the
+ * query builder writes bare column names, which inside a subquery would bind to the
+ * subquery's own table.
+ */
+function outer(column: typeof events.id | typeof events.contentLocale) {
+  return sql`${events}.${sql.identifier(column.name)}`;
+}
 
 /** The event title in `locale`, else its content language, else any. */
 function titleIn(locale: Locale) {
   return sql<string>`(select ${eventTranslations.title} from ${eventTranslations}
-    where ${eventTranslations.eventId} = ${events.id}
+    where ${eventTranslations.eventId} = ${outer(events.id)}
     order by case when ${eventTranslations.locale} = ${locale} then 0
-      when ${eventTranslations.locale} = ${events.contentLocale} then 1 else 2 end
+      when ${eventTranslations.locale} = ${outer(events.contentLocale)} then 1 else 2 end
     limit 1)`;
 }
 
@@ -28,6 +44,7 @@ const requestColumns = {
   option: optionRequests.option,
   status: optionRequests.status,
   requestNote: optionRequests.requestNote,
+  callbackPhone: optionRequests.callbackPhone,
   quoteAmount: optionRequests.quoteAmount,
   quoteCurrency: optionRequests.quoteCurrency,
   quoteValidUntil: optionRequests.quoteValidUntil,
@@ -65,14 +82,31 @@ async function historyOf(requestIds: string[]) {
 export type OptionHistoryEntry = Awaited<ReturnType<typeof historyOf>>[number];
 
 /**
- * The organizer's plan and options page: the event, and for each option its latest
- * request (or none) with every earlier request's history. Authorized on every call:
+ * The number the agency would call for this organizer: the organization's contact
+ * number, else the owner's account number. Null when neither exists.
+ */
+async function knownPhone(organizerId: string, userId: string) {
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({ contact: organizers.contactPhone, account: user.phone })
+    .from(organizers)
+    .innerJoin(user, eq(user.id, userId))
+    .where(eq(organizers.id, organizerId))
+    .limit(1);
+  return row?.contact ?? row?.account ?? null;
+}
+
+/**
+ * The organizer's options page: the event, and for each option what the organizer sees
+ * (available, pending, active), its latest request (or none) with every earlier
+ * request's history, and the number the agency would call. Authorized on every call:
  * `manage` access to an event that belongs to an organizer. Uncached.
  */
 export async function getEventOptions(eventId: string, locale: Locale) {
   if (!z.uuid().safeParse(eventId).success) return null;
   const access = await requireEventAccess(eventId, "manage");
   if (!access.ok || access.value.organizerId === null) return null;
+  const { organizerId, userId } = access.value;
   const now = new Date();
   const { db } = await import("@/db");
   const [event] = await db
@@ -80,6 +114,8 @@ export async function getEventOptions(eventId: string, locale: Locale) {
       id: events.id,
       title: titleIn(locale),
       status: events.status,
+      startsAt: events.startsAt,
+      timezone: events.timezone,
       qrEnabled: events.qrEnabled,
       customCardEnabled: events.customCardEnabled,
     })
@@ -87,6 +123,7 @@ export async function getEventOptions(eventId: string, locale: Locale) {
     .where(eq(events.id, eventId))
     .limit(1);
   if (!event) return null;
+  const phone = userId ? await knownPhone(organizerId, userId) : null;
   const requests = await db
     .select(requestColumns)
     .from(optionRequests)
@@ -94,36 +131,33 @@ export async function getEventOptions(eventId: string, locale: Locale) {
     .orderBy(desc(optionRequests.createdAt), desc(optionRequests.id))
     .limit(OPTIONS.historyLimit);
   const history = await historyOf(requests.map((request) => request.id));
-  const options = PAID_OPTIONS.map((option) => ({
-    option,
-    request: requests.find((request) => request.option === option) ?? null,
-    history: history.filter((entry) =>
-      requests.some((request) => request.id === entry.requestId && request.option === option),
-    ),
-  }));
-  return { event, options, now };
+  const options = PAID_OPTIONS.map((option) => {
+    const request = requests.find((candidate) => candidate.option === option) ?? null;
+    return {
+      option,
+      stage: optionStage(
+        option === "qr_scan" ? event.qrEnabled : event.customCardEnabled,
+        request?.status ?? null,
+      ),
+      request,
+      history: history.filter((entry) =>
+        requests.some(
+          (candidate) => candidate.id === entry.requestId && candidate.option === option,
+        ),
+      ),
+    };
+  });
+  return { event, options, phone, now };
 }
 export type EventOptions = NonNullable<Awaited<ReturnType<typeof getEventOptions>>>;
 export type OptionRequestView = NonNullable<EventOptions["options"][number]["request"]>;
 
-/** The administrator's tabs: what needs an administrator now, each step, and closed. */
-export const QUEUE_TABS = [
-  "todo",
-  "requested",
-  "quoted",
-  "accepted",
-  "paid",
-  "active",
-  "closed",
-] as const;
+/** The administrator's tabs: who to call back now, what is active, and closed. */
+export const QUEUE_TABS = ["todo", "active", "closed"] as const;
 export type QueueTab = (typeof QUEUE_TABS)[number];
 
 const TAB_STATUSES: Record<QueueTab, readonly OptionStatus[]> = {
-  todo: ["requested", "accepted", "paid"],
-  requested: ["requested"],
-  quoted: ["quoted"],
-  accepted: ["accepted"],
-  paid: ["paid"],
+  todo: PENDING_OPTION_STATUSES,
   active: ["active"],
   closed: ["declined", "cancelled", "deactivated"],
 };
@@ -146,7 +180,7 @@ export async function listOptionQueue(
       id: optionRequests.id,
       option: optionRequests.option,
       status: optionRequests.status,
-      invoiceNumber: optionRequests.invoiceNumber,
+      callbackPhone: optionRequests.callbackPhone,
       createdAt: optionRequests.createdAt,
       cursorAt: sql<string>`to_char(${optionRequests.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
       eventTitle: titleIn(locale),
@@ -185,12 +219,20 @@ export async function getOptionRequestForAdmin(requestId: string, locale: Locale
         startsAt: events.startsAt,
         timezone: events.timezone,
         registeredCount: events.registeredCount,
+        capacity: events.capacity,
       },
-      organizer: { id: organizers.id, name: organizers.name, status: organizers.status },
+      organizer: {
+        id: organizers.id,
+        name: organizers.name,
+        status: organizers.status,
+        contactName: organizers.contactName,
+      },
+      requesterEmail: user.email,
     })
     .from(optionRequests)
     .innerJoin(events, eq(events.id, optionRequests.eventId))
     .innerJoin(organizers, eq(organizers.id, events.organizerId))
+    .innerJoin(user, eq(user.id, optionRequests.requestedBy))
     .where(eq(optionRequests.id, requestId))
     .limit(1);
   if (!row) return null;
@@ -198,3 +240,69 @@ export async function getOptionRequestForAdmin(requestId: string, locale: Locale
   return { request: row, history, now };
 }
 export type AdminOptionRequest = NonNullable<Awaited<ReturnType<typeof getOptionRequestForAdmin>>>;
+
+/** One event as the "Mes options" page lists it: each option's stage. */
+export type OptionOverviewEvent = {
+  id: string;
+  title: string;
+  status: string;
+  startsAt: Date;
+  timezone: string;
+  coverPublicId: string | null;
+  registeredCount: number;
+  stages: Record<PaidOption, OptionStage>;
+};
+
+/**
+ * Every event of the organizer (archived ones aside) with where each paid option stands,
+ * soonest upcoming first, then past ones, plus the number the agency would call.
+ * Authorized: the organizer's own events only. Uncached.
+ */
+export async function listOptionOverview(organizerId: string, locale: Locale) {
+  const access = await requireOrganizerAccess(organizerId);
+  if (!access.ok) throw new AppError(access.code);
+  const { db } = await import("@/db");
+  const pending = (option: PaidOption) =>
+    sql<OptionStatus | null>`(select ${optionRequests.status} from ${optionRequests}
+      where ${optionRequests.eventId} = ${outer(events.id)} and ${optionRequests.option} = ${option}
+      order by ${optionRequests.createdAt} desc limit 1)`;
+  const rows = await db
+    .select({
+      id: events.id,
+      title: titleIn(locale),
+      status: events.status,
+      startsAt: events.startsAt,
+      endsAt: events.endsAt,
+      timezone: events.timezone,
+      coverPublicId: events.coverPublicId,
+      registeredCount: events.registeredCount,
+      qrEnabled: events.qrEnabled,
+      customCardEnabled: events.customCardEnabled,
+      qrLatest: pending("qr_scan"),
+      cardLatest: pending("custom_card"),
+    })
+    .from(events)
+    .where(and(eq(events.organizerId, organizerId), sql`${events.status} <> 'archived'`))
+    .orderBy(desc(events.startsAt), desc(events.id))
+    .limit(OPTIONS.overviewEvents);
+  const now = new Date();
+  const toView = (row: (typeof rows)[number]): OptionOverviewEvent => ({
+    id: row.id,
+    title: row.title,
+    status: row.status,
+    startsAt: row.startsAt,
+    timezone: row.timezone,
+    coverPublicId: row.coverPublicId,
+    registeredCount: row.registeredCount,
+    stages: {
+      qr_scan: optionStage(row.qrEnabled, row.qrLatest),
+      custom_card: optionStage(row.customCardEnabled, row.cardLatest),
+    },
+  });
+  const upcoming = rows
+    .filter((row) => row.endsAt >= now)
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+    .map(toView);
+  const past = rows.filter((row) => row.endsAt < now).map(toView);
+  return { upcoming, past, phone: await knownPhone(organizerId, access.value.userId), now };
+}

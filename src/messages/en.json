@@ -88,7 +88,7 @@
     "registrants": "Registrants",
     "attendance": "Attendance",
     "scanAgents": "Scan agents",
-    "options": "Paid options",
+    "options": "Options",
     "card": "Custom card",
     "support": "Agency help",
     "settings": "Public profile",
@@ -104,7 +104,12 @@
     "eventNav": "Manage {title}",
     "edit": "Edit event",
     "report": "Report",
-    "sponsors": "Sponsor inquiries"
+    "sponsors": "Sponsor inquiries",
+    "myOptions": "My options",
+    "optionsPill": {
+      "pending": "In progress",
+      "available": "Add"
+    }
   },
   "accountSidebar": {
     "label": "My account",
@@ -201,7 +206,6 @@
     "ORGANIZER_REQUIRED": "Create your organizer profile first to claim an event.",
     "QUESTION_CHANGE_REFUSED": "People have already registered: you can edit texts, add optional questions or choices, and archive a question, but not remove or change what already has answers.",
     "EXPORT_TOO_LARGE": "This export is too large: narrow the filters.",
-    "QUOTE_EXPIRED": "This quote has expired. The agency can send you a new one.",
     "SPONSOR_INQUIRY_UNAVAILABLE": "This event is not taking sponsorship inquiries at the moment.",
     "SUPPORT_STATUS_INVALID": "This request cannot move to that status.",
     "ORGANIZER_NAME_PENDING": "A name change request is already waiting for the team's answer.",
@@ -594,34 +598,20 @@
       "turnOff": "Turn off reminders",
       "reason": "You are receiving this reminder because you registered for “{title}” on {appName}."
     },
-    "optionQuoteSent": {
-      "subject": "Your quote: {option} · {title}",
-      "label": "Quote",
-      "preview": "The agency sends you the quote for the {option} option.",
-      "title": "Your quote is ready",
-      "intro": "Here is the quote for the “{option}” option for “{title}”.",
-      "validUntil": "Valid until {date}.",
-      "howToPay": "Payment is made directly to the agency {agency}, as set out in the quote (bank transfer or cash). The option is activated as soon as the agency confirms the payment; no online payment is ever requested.",
-      "action": "View and accept the quote",
-      "reason": "You are receiving this email because you requested a paid option on {appName}.",
-      "names": {
-        "qrScan": "QR card and scanning",
-        "customCard": "Custom card"
-      }
-    },
     "optionActivated": {
       "subject": "Option activated: {option} · {title}",
       "label": "Option activated",
-      "preview": "The payment is confirmed: the {option} option is active.",
+      "preview": "The {option} option is active for “{title}”.",
       "title": "Your option is active",
-      "introQr": "Payment confirmed: “{title}” now has cards with a QR code, and scanning is available.",
-      "introCard": "Payment confirmed: the custom card is open for “{title}”. The agency is preparing your card with you.",
-      "action": "View the event’s options",
+      "introQr": "“{title}” now has cards with a QR code. Invite your scan agents: they scan with a phone, even without a network.",
+      "introCard": "The custom card is open for “{title}”. Send your artwork or ask the agency to design it.",
       "reason": "You are receiving this email because you requested a paid option on {appName}.",
       "names": {
         "qrScan": "QR card and scanning",
         "customCard": "Custom card"
-      }
+      },
+      "actionQr": "Invite my scan agents",
+      "actionCard": "Create my card"
     },
     "cardArtwork": {
       "label": "Custom card",
@@ -718,6 +708,20 @@
       "exports": "If you exported the registrant list, export it again to get the right values.",
       "action": "See the registrants",
       "reason": "You are receiving this email because you organize “{title}” on {appName}."
+    },
+    "optionRequested": {
+      "subject": "Call back: {organizer} wants {options}",
+      "label": "Option requested",
+      "title": "{organizer} is waiting for your call",
+      "intro": "{organizer} is interested in {options} for “{title}”.",
+      "call": "Call {phone} to agree on a price, then activate the option.",
+      "noPhone": "No number given: write to them to agree on a price, then activate the option.",
+      "action": "See the request",
+      "reason": "You receive this email because you administer paid options.",
+      "names": {
+        "qrScan": "the QR card and scanning",
+        "customCard": "the custom card"
+      }
     }
   },
   "auth": {
@@ -1495,7 +1499,14 @@
       "submitted": "{count, plural, one {An event is} other {# events are}} waiting for the HEC team to check it (organizer, date, venue).",
       "see": "View"
     },
-    "capacity": "{count, plural, =0 {no registrants} one {# registrant} other {# registrants}} of {capacity, number}"
+    "capacity": "{count, plural, =0 {no registrants} one {# registrant} other {# registrants}} of {capacity, number}",
+    "optionChips": {
+      "label": "Event options",
+      "qrActive": "QR on",
+      "cardActive": "Custom card on",
+      "pending": "Option: the agency will call you",
+      "qrOffer": "No QR card"
+    }
   },
   "eventEditor": {
     "metaTitle": "Edit event",
@@ -2250,8 +2261,7 @@
       "comment": "Describe the changes",
       "submitChanges": "Send change request",
       "cancel": "Back to approval"
-    },
-    "artworkLink": "Design my card"
+    }
   },
   "myEvents": {
     "title": "My registrations",
@@ -2387,13 +2397,9 @@
         "title": "Your event claim was declined",
         "body": "Check the status of “{title}”."
       },
-      "optionQuote": {
-        "title": "A quote is ready",
-        "body": "Review the quote for “{title}”."
-      },
       "optionActivated": {
         "title": "Your option is active",
-        "body": "See the options for “{title}”."
+        "body": "Everything is ready for “{title}”."
       },
       "cardReview": {
         "title": "Your card is ready to review",
@@ -2418,7 +2424,11 @@
     "forYouTitle": "{count, plural, one {# event for you this weekend} other {# events for you this weekend}}",
     "forYouBody": "Find them in the calendar.",
     "actionCard": "Open my card",
-    "actionDirections": "Directions"
+    "actionDirections": "Directions",
+    "optionRequested": {
+      "title": "Call back: {organizer}",
+      "body": "Interested in an option for “{title}”."
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -2789,24 +2799,94 @@
     "live": "Live"
   },
   "options": {
-    "metaTitle": "Paid options",
-    "title": "Paid options",
+    "metaTitle": "Options",
+    "title": "Event options",
+    "lead": "They are switched on for this event only. One tap is enough: the agency calls you back and handles the rest.",
     "back": "Back to the overview",
-    "paidTitle": "The event’s paid options",
-    "notRequested": "Not requested",
-    "previous": "Last request: {status}.",
     "unavailable": "This event is cancelled or archived: no option can be requested.",
-    "howToPay": "Payment is made directly to the agency {agency}, as set out in the quote (bank transfer or cash). The option is activated as soon as the agency confirms the payment; no online payment is ever requested.",
     "invoice": "Invoice {number}",
     "openInvoice": "View the invoice",
     "newTab": "(new tab)",
+    "question": "A question? Write to the agency",
     "names": {
       "qrScan": "QR card and scanning",
       "customCard": "Custom card"
     },
+    "stages": {
+      "available": "Available",
+      "pending": "The agency will call you",
+      "active": "Active"
+    },
+    "qr": {
+      "headline": "Get every guest in within a second",
+      "card": "Every registrant gets a card with a unique QR code",
+      "scan": "Your agents scan with a phone, even without a network",
+      "report": "Attendance, turnout rate and peak hours to show your sponsors"
+    },
+    "custom": {
+      "headline": "A card that looks like your event",
+      "colours": "Your colours and your logo, without the Events.mr logo",
+      "design": "Send your artwork, or the HEC agency designs it for you",
+      "preview": "You approve the preview before registrants receive it"
+    },
+    "request": {
+      "cta": "I’m interested",
+      "both": "I want both",
+      "bothLead": "Both options for this event?",
+      "sending": "Sending…",
+      "reassurance": "Free and without commitment · the agency calls you back within 24 h",
+      "phone": "Your number for the call",
+      "phoneHint": "The agency calls or messages you on WhatsApp at this number.",
+      "send": "Send",
+      "done": "Got it! The agency will call you back within 24 h."
+    },
+    "pending": {
+      "received": "Request received",
+      "call": "The agency calls you",
+      "active": "Option active",
+      "callOn": "The agency will call you on {phone} to agree on a price for your event.",
+      "callByEmail": "The agency will email you to agree on a price for your event.",
+      "cancel": "Cancel the request",
+      "cancelling": "Cancelling…"
+    },
+    "active": {
+      "qr": "Active for this event: your registrants’ cards carry a QR code.",
+      "card": "Active for this event: prepare your card; it replaces the standard card once approved.",
+      "agents": "Invite my scan agents",
+      "scanner": "Open the scanner",
+      "design": "Create my card",
+      "template": "See the card template"
+    },
+    "how": {
+      "title": "How it works",
+      "click": "You tap",
+      "clickHint": "No form and no commitment.",
+      "call": "The agency calls you",
+      "callHint": "Within 24 h, to agree on a price for your event. You pay the agency directly.",
+      "active": "It’s on",
+      "activeHint": "You get an email, and everything unlocks for this event."
+    },
+    "free": {
+      "line": "Always free: publishing, registrations, list and export, standard card and manual check-in.",
+      "compare": "Compare free and options",
+      "caption": "What each option adds",
+      "capability": "Feature",
+      "freeColumn": "Free",
+      "yes": "Yes",
+      "no": "No",
+      "replaced": "Replaced",
+      "reportFree": "Registrations",
+      "reportPaid": "Registrations and attendance",
+      "rows": {
+        "standardCard": "Standard card (name, your logo, Events.mr logo)",
+        "qr": "Card with a QR code and scanning at the door",
+        "custom": "Card in your colours, without the Events.mr logo",
+        "report": "Participation report"
+      }
+    },
     "statuses": {
-      "requested": "Requested",
-      "quoted": "Quote received",
+      "requested": "To call back",
+      "quoted": "Quote sent",
       "accepted": "Quote accepted",
       "paid": "Paid",
       "active": "Active",
@@ -2826,96 +2906,19 @@
       "cancelled": "Request cancelled",
       "deactivated": "Option deactivated",
       "agency": "The agency"
-    },
-    "plan": {
-      "title": "Your plan",
-      "intro": "Publishing and registrations stay free. Paid options are added per event, on a quote.",
-      "current": "Current plan",
-      "free": "Free",
-      "standardCardLine": "Standard card",
-      "customCardLine": "Custom card, once an approved design is assigned",
-      "caption": "What each plan includes",
-      "capability": "What you can do",
-      "freeColumn": "Free",
-      "paidColumn": "With options",
-      "yes": "Yes",
-      "no": "No",
-      "replaced": "Replaced by the custom card",
-      "reportFree": "Registrations only",
-      "reportPaid": "Registrations and attendance",
-      "rows": {
-        "publish": "Publish the event and receive registrations",
-        "registrants": "Registrant list and export",
-        "standardCard": "Standard card (name, organizer logo, Events.mr logo)",
-        "manual": "Manual check-in and on-site registration",
-        "qr": "Card with a QR code and scanning at the entrance",
-        "custom": "Card in your colours, without the Events.mr logo",
-        "report": "Participation report"
-      },
-      "freeNote": "Publishing, registrations, export and manual check-in stay free."
-    },
-    "qr": {
-      "description": "A card with a signed QR code, scan agents and the full attendance report.",
-      "offline": "Scanning by phone, even offline",
-      "agents": "Scan agents for this event",
-      "report": "Attendees, attendance rate, arrivals per hour"
-    },
-    "custom": {
-      "description": "Your card in your organization’s colours, without the Events.mr logo, designed with the agency.",
-      "colours": "Your colours and your logo",
-      "preview": "A preview before it is sent to registrants"
-    },
-    "actions": {
-      "accept": "Accept the quote",
-      "decline": "Decline the quote",
-      "cancel": "Cancel the request",
-      "pending": "Sending…"
-    },
-    "request": {
-      "note": "Your message (optional)",
-      "noteHint": "Expected number of participants, dates, questions for the agency.",
-      "submit": "Request a quote",
-      "sending": "Sending the request…"
-    },
-    "quote": {
-      "title": "The agency’s quote",
-      "validUntil": "Valid until {date}",
-      "expired": "Expired on {date}: the agency can send you a new quote."
-    },
-    "state": {
-      "requested": "Request sent. The agency is preparing your quote and will email it to you.",
-      "accepted": "Quote accepted. Pay the agency: the option is activated as soon as the payment is confirmed.",
-      "paid": "Payment received. The agency is activating the option.",
-      "activeQr": "Active: your registrants’ cards carry a QR code and scanning is available.",
-      "activeCard": "Active: the agency is preparing your card with you. It replaces the standard card once an approved design is assigned."
-    },
-    "steps": {
-      "title": "How it works",
-      "request": "You request the option",
-      "requestHint": "Free, with no commitment.",
-      "quote": "The agency sends you a quote",
-      "quoteHint": "By email, with the amount and terms.",
-      "pay": "You pay the agency",
-      "payHint": "Bank transfer or cash, as the quote says. Nothing is paid online.",
-      "active": "The option is turned on",
-      "activeHint": "As soon as the agency confirms the payment."
     }
   },
   "adminOptions": {
     "list": {
-      "title": "Paid options and invoices",
-      "intro": "Activation per event, after payment.",
+      "title": "Paid options",
+      "intro": "An organizer tapped “interested”: call them, agree on a price, then switch the option on.",
       "caption": "Paid option requests",
       "filters": "Filter by step",
       "empty": "No requests here.",
       "first": "First page",
       "next": "Next page",
       "tabs": {
-        "todo": "To do",
-        "requested": "Requested",
-        "quoted": "Quoted",
-        "accepted": "Accepted",
-        "paid": "Paid",
+        "todo": "To call back",
         "active": "Active",
         "closed": "Closed"
       },
@@ -2924,69 +2927,58 @@
         "organizer": "Organizer",
         "option": "Option",
         "status": "Step",
-        "invoice": "Invoice"
+        "phone": "To call"
       }
     },
     "detail": {
       "title": "Option request",
-      "back": "Options and invoices",
+      "back": "Paid options",
+      "contact": "To call back",
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "noPhone": "No number: write to the organizer.",
+      "email": "Write",
       "requestNote": "Organizer’s message",
       "invoiceFile": "Invoice file",
       "openInvoice": "Open",
       "newTab": "(new tab)",
       "reasonGiven": "Reason",
-      "waitingOrganizer": "Waiting for the organizer’s answer. A new quote replaces the previous one.",
       "decision": "Decision",
       "effectQr": "Activating puts a QR code on this event’s cards and opens scanning; deactivating removes them.",
-      "effectCard": "Activating opens the custom card for this event; the card changes once an approved design is assigned. Deactivating returns to the standard card.",
+      "effectCard": "Activating opens the custom card for this event; the card changes once an approved template is assigned. Deactivating returns to the standard card.",
       "event": "Event",
       "registered": "{count, plural, =0 {no registrants} one {# registrant} other {# registrants}}",
+      "capacity": "{capacity, plural, one {# place} other {# places}}",
       "publicPage": "Public page",
       "history": "History",
       "historyEmpty": "No steps yet.",
-      "reason": "Reason (required to cancel or deactivate)",
+      "reason": "Reason (required)",
       "reasonPlaceholder": "What the organizer will read",
       "pending": "Saving…",
       "done": "Decision saved.",
-      "activate": "Activate the option",
       "deactivate": "Deactivate",
-      "cancel": "Cancel the request",
+      "cancel": "Close without a deal",
       "chooseDate": "Choose a date",
-      "quote": {
-        "title": "Send the quote",
-        "titleAgain": "New quote",
-        "amount": "Amount",
-        "amountHint": "For example 15,000",
+      "activate": {
+        "title": "Activate after the agreement",
+        "intro": "The price is agreed with the organizer and payment goes to the agency. Record the deal if you have it: nothing is required.",
+        "amount": "Agreed amount (optional)",
+        "amountHint": "For example 15 000",
         "currency": "Currency",
-        "validUntil": "Valid until (optional)",
-        "validUntilHint": "After this date the organizer can no longer accept it.",
-        "note": "Note for the organizer (optional)",
-        "submit": "Send the quote",
-        "resend": "Send this new quote",
-        "sending": "Sending…",
-        "done": "Quote sent to the organizer."
-      },
-      "payment": {
-        "title": "Payment received",
-        "date": "Payment date",
-        "method": "Payment method",
-        "methodHint": "Bank transfer, cash, cheque…",
-        "invoiceNumber": "HEC invoice number",
-        "invoiceNumberHint": "Required. For example HEC-2026-0012.",
+        "date": "Payment date (optional)",
+        "method": "Payment method (optional)",
+        "methodHint": "Transfer, cash, Bankily…",
+        "invoiceNumber": "HEC invoice number (optional)",
+        "invoiceNumberHint": "For example HEC-2026-0012.",
         "invoiceFile": "Invoice (optional)",
-        "invoiceFileHint": "PDF or photo. A private document, visible to the organizer and administrators.",
-        "activate": "Activate the option now",
-        "activateQrHint": "This event’s cards then show a QR code.",
-        "activateCardHint": "The custom card is then opened for this event.",
-        "submit": "Record the payment",
-        "sending": "Saving…",
-        "done": "Payment recorded."
+        "invoiceFileHint": "PDF or photo. Private document, visible to the organizer and administrators.",
+        "submit": "Activate the option",
+        "sending": "Activating…",
+        "done": "Option activated."
       },
       "facts": {
-        "quote": "Quote amount",
-        "validUntil": "Valid until",
-        "expired": "Expired on {date}",
-        "paid": "Payment received",
+        "quote": "Amount",
+        "paid": "Payment",
         "method": "Method",
         "invoice": "Invoice"
       }
@@ -3961,5 +3953,20 @@
   "comingSoon": {
     "title": "Coming soon",
     "lead": "The platform opens very soon. Check back shortly!"
+  },
+  "myOptions": {
+    "title": "My options",
+    "lead": "Each option is switched on for one event. Here is where each of your events stands; one tap is enough, the agency calls you back.",
+    "upcoming": "Upcoming events",
+    "past": "{count, plural, one {# past event} other {# past events}}",
+    "empty": "No events yet: create one, then switch its options on here.",
+    "create": "Create an event",
+    "registered": "{count, plural, =0 {no registrants} one {# registrant} other {# registrants}}",
+    "requestQr": "I want the QR card",
+    "requestCard": "I want the custom card",
+    "names": {
+      "qrScan": "QR card",
+      "customCard": "Custom card"
+    }
   }
 }

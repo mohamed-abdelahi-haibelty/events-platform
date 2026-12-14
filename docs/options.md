@@ -1,8 +1,10 @@
 # Paid options
 
-Publishing and registrations are free. Two paid options are sold **per event**, on a
-quote, and paid **offline** to the agency; an administrator records the payment and
-activates the option. There is no online payment anywhere in the product.
+Publishing and registrations are free. Two paid options are sold **per event**. The
+organizer asks in **one tap** ("I'm interested"); the agency calls back, agrees the
+price for that event and is paid **offline**; an administrator then activates the option,
+recording the deal (amount, payment, invoice) when there is one. There is no price list,
+no quote in the app and no online payment anywhere in the product.
 
 | Option      | Code          | What activation does                                                               |
 | ----------- | ------------- | ---------------------------------------------------------------------------------- |
@@ -14,14 +16,14 @@ the event. See [template workflow](cards.md#template-workflow).
 
 ## Status
 
-| Area                                                                             | Status  |
-| -------------------------------------------------------------------------------- | ------- |
-| Request → quote → accept → payment with invoice number → activation, history     | Built   |
-| Organizer page "Plan and options", admin queue and request page, invoice file    | Built   |
-| Emails `option-quote-sent`, `option-activated`; queue in the admin daily summary | Built   |
-| Scan agents and online QR scanning                                               | Built   |
-| Offline scanning and custom-card templates                                       | Built   |
-| Attendance reports                                                               | Planned |
+| Area                                                                                  | Status  |
+| ------------------------------------------------------------------------------------- | ------- |
+| One-tap request (one option or both) → agency call → activation with optional deal    | Built   |
+| Organizer options page, "My options" page, option chips in the event list, nav pill   | Built   |
+| Instant email `option-requested` and push to administrators; `option-activated` email | Built   |
+| Admin queue (to call back, active, closed) and request page with call / WhatsApp      | Built   |
+| Scan agents, online and offline scanning, custom-card templates, attendance report    | Built   |
+| Offers at creation, publication, event day, report, and option reminders              | Planned |
 
 ## Flow and who may act
 
@@ -29,31 +31,33 @@ the event. See [template workflow](cards.md#template-workflow).
 action, state and actor):
 
 ```
-(none) ─request─▶ requested ─quote─▶ quoted ─accept─▶ accepted ─record_payment─▶ paid ─activate─▶ active
-                                 │  ▲ quote (new quote)   │                                       │
-                                 │  └──────┘              │                                       └─deactivate─▶ deactivated
-                                 └─decline─▶ declined
- requested | quoted | accepted | paid ─cancel─▶ cancelled
+(none) ─request─▶ requested ─activate─▶ active ─deactivate─▶ deactivated
+                      └─cancel─▶ cancelled
 ```
 
-- Organizer: `request`, `accept` (only while the quote is valid), `decline`, `cancel`.
-- Administrator: `quote` (also replaces a quote), `record_payment`, `activate`,
-  `cancel` (reason required), `deactivate` (reason required).
-- "Record payment" can activate in the same step (checkbox, on by default).
-- A payment needs the agency's **invoice number**; the invoice file is optional. The
-  database refuses `paid`/`active`/`deactivated` without an invoice number and date.
-- One open request per event and option (partial unique index); after `declined`,
-  `cancelled` or `deactivated` a new request can be made. Requesting again while one is
-  open returns the open one.
-- Quote validity is a calendar date in the agency's time zone (`Africa/Nouakchott`);
-  no date means no limit. Amounts are integers in minor units with a currency code
-  (`OPTIONS.currencies`, default MRU).
+- Organizer: `request`, `cancel`. Administrator: `activate`, `cancel` ("close without a
+  deal", reason required), `deactivate` (reason required).
+- `quoted`, `accepted` and `paid` remain in the enum for requests made while quotes were
+  sent in the app (before 2026-12-14). They count as pending (`PENDING_OPTION_STATUSES`):
+  an administrator activates or closes them like `requested`.
+- `optionStage(flag, latestStatus)` is what organizer screens show: `active` when the
+  event flag is on (whatever the request history), `pending` while the agency is on a
+  request, otherwise `available`.
+- One open request per event and option (partial unique index); after `cancelled`,
+  `declined` or `deactivated` a new request can be made. Requesting again while one is
+  open, or for an option already active, changes nothing.
+- The number the agency calls (`callback_phone`, E.164) is the one typed with the
+  request, else the organization's contact number, else the owner's account number. The
+  one-tap button asks for a number only when none is known.
+- An agreed amount is stored in minor units with a currency (`OPTIONS.currencies`,
+  default MRU). A recorded invoice number is never blank (database check).
 
 ## Data
 
-- `option_requests`: event, option, status, organizer note, quote (amount, currency,
-  validity, note), payment (date, method, invoice number, optional private invoice
-  file), activation and closing times, closing reason, requester, last handling admin.
+- `option_requests`: event, option, status, organizer note, callback number, the deal
+  when recorded (amount and currency, payment date and method, invoice number, optional
+  private invoice file), activation and closing times, closing reason, requester, last
+  handling admin. Quote validity and note remain for older requests.
 - `option_request_events`: every status change (from, to, actor, role, note), kept
   forever. Both screens show it as the history; organizers see administrators as "the
   agency".
@@ -67,7 +71,8 @@ action, state and actor):
   counts as off. See [online scanning](scanning.md).
 - Service functions (`src/features/options/service.ts`) lock the event row, then the
   request row, check the state machine, and write the change, the history row, the audit
-  row (`option_request.quoted|paid|activated|deactivated|cancelled`) and the outbox email
+  row (`option_request.activated|deactivated|cancelled`; older rows also have
+  `quoted|paid`) and the outbox email
   in **one transaction**. Two administrators activating at once produce one activation.
 - Actions (`actions.ts`): organizer actions require `manage` access to an event that
   belongs to an organizer, and the request must belong to that event; administrator
@@ -79,27 +84,40 @@ action, state and actor):
 
 ## Screens
 
-- Organizer → event dashboard → **Options** (`/organizer/events/[id]/options`): current
-  plan, Free vs paid in plain words, and each option's state with its next action and
-  history. No price is listed (quotes only).
-- Admin → **Options and invoices** (`/admin/options`): tabs To do (requested, accepted,
-  paid), each step, and Closed; `/admin/options/[id]` holds the quote form, the payment
-  form, activate / cancel / deactivate and the history.
+- Organizer → event → **Options** (`/organizer/events/[id]/options`): each option sold by
+  what it does (a picture of the card, outcomes for participants and sponsors), its stage
+  pill, and by stage: the one-tap request ("I'm interested", plus "I want both" while both
+  are available); where the request stands (received → the agency calls → active) with the
+  number the agency will call and "Cancel the request"; once active, the next task (invite
+  scan agents, open the scanner, create the card). Then how it works in three steps, what
+  stays free, the comparison folded away, and a link to write to the agency.
+- Organizer → **My options** (`/organizer/options`, sidebar and the phone event list):
+  every event with each option's stage; upcoming events offer the one-tap request.
+- Event list: chips "QR on", "Custom card on", "the agency will call you", or "No QR card"
+  on upcoming published events. The event's sidebar item "Options" carries a pill
+  ("Add", or "In progress") until the QR option works; drafts list it too.
+- Admin → **Paid options** (`/admin/options`): tabs To call back (every pending state),
+  Active, Closed, with the number to call. `/admin/options/[id]`: who to call (call,
+  WhatsApp, email), the event's facts, the activation form (amount, payment, invoice:
+  all optional), close without a deal, deactivate, and the history.
 
-## Emails and analytics
+## Emails, notifications and analytics
 
-- `option-quote-sent` (amount, validity, note, how to pay, link to the options page) and
-  `option-activated`, to the organizer's owner, `notice` priority.
-- New requests reach administrators through the `options` queue (overview and the
-  daily summary), not a separate email.
-- Analytics: `option_requested`, `option_quote_accepted`, `option_activated`, with the
-  option name only.
+- `option-requested` to every administrator, at once, for each tap (one email for both
+  options), with the organizer, the options and the number to call; an `admin_queue` push
+  with the same link. This replaces waiting for the daily summary (owner decision,
+  2026-12-14); the queue still counts in the summary.
+- `option-activated` to the organizer's owner, with the next task as its button (scan
+  agents, or the card), and an `org_actions` push.
+- Analytics: `option_requested`, `option_activated`, with the option name only.
 
 ## Tests
 
-- Unit: `lib/status.test.ts` (every transition per actor), `lib/quote.test.ts`,
-  `lib/has-option.test.ts`, email render tests.
-- Integration: `tests/integration/options.test.ts` (authorization, full flow, invoice
-  number required, atomic activation, `hasOption` per state, concurrent activation).
-- Browser: `tests/e2e/options.spec.ts` (request → quote → accept → payment and
-  activation → the participant's card shows a QR; Arabic at 360 px).
+- Unit: `lib/status.test.ts` (every transition per actor, `optionStage`),
+  `lib/quote.test.ts`, `lib/has-option.test.ts`, email render tests, sidebar pill.
+- Integration: `tests/integration/options.test.ts` (authorization, one tap for both with
+  admin email and push, phone fallback, already-active option, activation without and
+  with a deal, older quote states, atomic activation, `hasOption` per state, concurrent
+  activation, custom-card deactivation).
+- Browser: `tests/e2e/options.spec.ts` (one tap → My options → admin call and activation
+  → the participant's card shows a QR; Arabic at 360 px).

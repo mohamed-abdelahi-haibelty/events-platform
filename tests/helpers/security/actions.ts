@@ -191,16 +191,14 @@ export function matrixActions(ids: {
       listRecentNotificationsAction: account(),
     }),
     ...actionCases("features/options/actions", options, {
-      requestOptionAction: tenant({ eventId, option: "qr_scan" }),
-      organizerOptionDecisionAction: tenant({ eventId, ...request, decision: "accept" }),
-      sendQuoteAction: adminOnly({ ...request, amount: "15000" }),
-      recordPaymentAction: adminOnly({
+      requestOptionsAction: tenant({ eventId, options: ["qr_scan"] }),
+      organizerOptionDecisionAction: tenant({ eventId, ...request, decision: "cancel" }),
+      activateOptionAction: adminOnly({ ...request }),
+      adminOptionDecisionAction: adminOnly({
         ...request,
-        paymentDate: "2026-11-24",
-        method: "Virement",
-        invoiceNumber: "TEST-1",
+        decision: "cancel",
+        reason: "Pas de suite",
       }),
-      adminOptionDecisionAction: adminOnly({ ...request, decision: "activate" }),
     }),
     ...actionCases("features/organizers/actions", organizers, {
       submitOrganizerApplicationAction: account({

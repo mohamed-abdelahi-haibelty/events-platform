@@ -151,12 +151,13 @@ else. The repository and deployment keep the technical name `events-platform`.
 > The bell lists notices even when the device receives none. The optional sheet offers
 > push after registration, an organizer application, the first publication or a scan
 > invitation. Only its Enable button asks the browser. See [notifications](docs/notifications.md).
-> Paid options are built: from the event dashboard an organizer compares Free with the
-> paid options and requests "QR and scan" or "Custom card"; the agency sends a quote
-> (MRU by default), the organizer accepts it and pays offline, and an administrator
-> records the payment with the agency's invoice number (and optional private invoice
-> file) and activates the option. Activation turns on the event's QR cards; every step
-> is kept in the history and the audit log (see [paid options](docs/options.md)).
+> Paid options are built: an organizer taps "I'm interested" for the QR card and scanning,
+> the custom card or both; administrators are emailed and pushed at once with the number
+> to call; the agency agrees the price by phone and is paid offline, then activates the
+> option (recording the amount and invoice when it has them). Activation turns on the
+> event's QR cards. "My options", the event list and the event's sidebar show which events
+> have which option; every step is kept in the history and the audit log (see
+> [paid options](docs/options.md)).
 > With the custom-card option active, the agency sends a draft for organizer review
 > using the event’s details. Approval applies the design to issued cards, account and
 > offline views, and new card emails. The organizer can queue one update email for

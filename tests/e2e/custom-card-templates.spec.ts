@@ -124,7 +124,7 @@ test("an organizer reviews their event design before an issued QR card switches"
   await reviewScreen(organizer, "ar-organizer-preview");
 
   await organizer.goto(`/fr/organizer/events/${event.id}/options`);
-  await organizer.getByRole("link", { name: "Carte personnalisée", exact: true }).click();
+  await organizer.getByRole("link", { name: "Voir le modèle de carte", exact: true }).click();
   await expect(card(organizer)).toContainText(label);
   await expect(card(organizer)).toContainText("Palais des congrès");
   await reviewScreen(organizer, "fr-organizer-preview");

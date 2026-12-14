@@ -130,17 +130,15 @@ test("on a desktop screen the event dashboard and event pages follow the design"
   );
   await expectNoAccessibilityViolations(page);
 
-  // Options: the plan on one line, then the two option tiles side by side.
+  // Options: the two option panels side by side, each with its one-tap request.
   await page.goto(`/fr/organizer/events/${event.id}/options`);
-  await expect(page.getByTestId("current-plan")).toContainText(fr.options.plan.freeNote);
   await expectSideBySide(
     page.getByTestId("option-qr_scan"),
     page.getByTestId("option-custom_card"),
   );
-  await expect(page.getByRole("button", { name: fr.options.request.submit }).first()).toHaveCSS(
-    "height",
-    "44px",
-  );
+  await expect(
+    page.getByTestId("option-qr_scan").getByRole("button", { name: fr.options.request.cta }),
+  ).toHaveCSS("height", "48px");
   await expectNoAccessibilityViolations(page);
 
   // Support: the form beside the agency tile and the latest requests.

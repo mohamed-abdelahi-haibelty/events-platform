@@ -33,11 +33,13 @@ test("a draft opens on what is left to do, and is sent from there", async ({ pag
   await expect(
     checklist.getByRole("link", { name: new RegExp(fr.eventEditor.steps.basics) }),
   ).toContainText(o.draft.state.done);
-  // Before publication the event has nothing else to manage.
+  // Before publication the event has nothing else to manage but its paid options, which
+  // the sidebar offers with a pill so they can be asked for ahead of time.
   const eventNav = page.getByRole("navigation", { name: "Gérer Atelier de calligraphie" });
   await expect(eventNav.getByRole("link")).toHaveText([
     fr.organizerSidebar.overview,
     fr.organizerSidebar.edit,
+    `${fr.organizerSidebar.options} ${fr.organizerSidebar.optionsPill.available}`,
   ]);
   await expectNoAccessibilityViolations(page);
 

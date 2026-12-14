@@ -132,6 +132,7 @@ export const routing = defineRouting({
     "/organizer/events/[id]/options": "/organizer/events/[id]/options",
     "/organizer/events/[id]/card": "/organizer/events/[id]/card",
     "/organizer/events/[id]/card-template": "/organizer/events/[id]/card-template",
+    "/organizer/options": "/organizer/options",
     "/organizer/settings": "/organizer/settings",
     "/organizer/support": "/organizer/support",
     "/organizer/support/new": "/organizer/support/new",

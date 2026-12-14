@@ -102,7 +102,7 @@ test("an organizer's artwork becomes the participants' card after HEC and approv
 
   // 1. The template downloads.
   await organizer.goto(`/fr/organizer/events/${event.id}/options`);
-  await organizer.getByRole("link", { name: "Concevoir ma carte" }).click();
+  await organizer.getByRole("link", { name: "Créer ma carte" }).click();
   await expect(organizer.getByTestId("card-steps").locator("[aria-current=step]")).toContainText(
     "Votre design",
   );
