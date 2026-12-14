@@ -1667,3 +1667,20 @@ Sorting is limited to newest or oldest first: the list is keyset-paged on regist
 time, and sorting on other columns would need other indexes and cursors. A previous page
 reuses the same keyset read in the other direction instead of keeping a stack of cursors
 in the address.
+
+## 2026-12-14: Check-in works as a loop at the door
+
+A review of the check-in screen found it was built as a page, while the work at the door
+is a queue: after each validation the operator had to clear the search by hand; two
+registrants with the same name and no phone looked identical; a search that found nobody
+led nowhere; and the 20-result cap was silent. A validation now empties the search and
+puts the cursor back, and keeps the person, with the undo, in a line above it; Enter
+validates a single result. Rows carry a second detail (registration date) and flag
+namesakes. The registration date was chosen over a masked email because scan agents see
+this screen too and may only see names and phone numbers.
+
+The counts refresh every 30 seconds while the screen is visible and check-in is open on
+today's date, as the registrant list already does: other doors (the QR scanner) change
+them. The refresh only runs while someone has the screen open, so the cost stays within
+the Hobby plan. The scanner's manual tab keeps its previous behaviour; the loop is for
+the organizer's screen.

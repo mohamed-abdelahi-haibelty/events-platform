@@ -2730,13 +2730,17 @@
       "totalHint": "présences cumulées",
       "walkIns": "Sur place",
       "walkInsHint": "inscriptions à l’entrée",
-      "rate": "Taux de présence"
+      "rate": "Taux de présence",
+      "presentDay": "Présents · jour {number}"
     },
     "search": {
       "label": "Nom ou téléphone",
       "hint": "Tapez au moins {count} caractères pour chercher.",
       "empty": "Personne ne correspond à « {q} ».",
-      "results": "{count, plural, one {# résultat} other {# résultats}}"
+      "results": "{count, plural, one {# résultat} other {# résultats}}",
+      "more": "Seuls les {count} premiers sont affichés : ajoutez le nom de famille ou le téléphone.",
+      "walkIn": "Inscrire sur place",
+      "enter": "Entrée : valider {name}"
     },
     "manualNote": "Chaque validation manuelle est marquée comme telle dans le rapport.",
     "method": {
@@ -2757,12 +2761,17 @@
       "failed": "La validation a échoué. Réessayez.",
       "offline": "Pas de connexion : rien n’a été enregistré. Réessayez quand le réseau revient.",
       "retry": "Réessayer",
-      "correct": "Corriger",
+      "correct": "Retirer…",
       "reasonLabel": "Pourquoi retirer cette présence ?",
       "reasonPlaceholder": "Ex. : mauvaise personne validée",
       "remove": "Retirer la présence",
       "keep": "Garder",
-      "removed": "Présence retirée."
+      "removed": "Présence retirée.",
+      "registeredOn": "Inscrit le {date}",
+      "walkInOn": "Inscrit sur place le {date}",
+      "sameName": "Même nom",
+      "undoIn": "Annuler · {seconds} s",
+      "undoneFor": "Validation annulée : {name}."
     },
     "walkIn": {
       "title": "Inscription sur place",
@@ -2776,7 +2785,8 @@
       "submit": "Inscrire et valider la présence",
       "pending": "Inscription…",
       "done": "{name} est inscrit et présent."
-    }
+    },
+    "live": "En direct"
   },
   "options": {
     "metaTitle": "Options payantes",

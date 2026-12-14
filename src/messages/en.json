@@ -2730,13 +2730,17 @@
       "totalHint": "attendances in total",
       "walkIns": "On site",
       "walkInsHint": "registered at the door",
-      "rate": "Attendance rate"
+      "rate": "Attendance rate",
+      "presentDay": "Present · day {number}"
     },
     "search": {
       "label": "Name or phone",
       "hint": "Type at least {count} characters to search.",
       "empty": "Nobody matches “{q}”.",
-      "results": "{count, plural, one {# result} other {# results}}"
+      "results": "{count, plural, one {# result} other {# results}}",
+      "more": "Only the first {count} are shown: add the last name or the phone.",
+      "walkIn": "Register on site",
+      "enter": "Enter: validate {name}"
     },
     "manualNote": "Each manual validation is marked as such in the report.",
     "method": {
@@ -2757,12 +2761,17 @@
       "failed": "The validation failed. Try again.",
       "offline": "No connection: nothing was saved. Try again when the network is back.",
       "retry": "Try again",
-      "correct": "Correct",
+      "correct": "Remove…",
       "reasonLabel": "Why remove this attendance?",
       "reasonPlaceholder": "E.g. the wrong person was validated",
       "remove": "Remove attendance",
       "keep": "Keep",
-      "removed": "Attendance removed."
+      "removed": "Attendance removed.",
+      "registeredOn": "Registered {date}",
+      "walkInOn": "Registered on site {date}",
+      "sameName": "Same name",
+      "undoIn": "Undo · {seconds} s",
+      "undoneFor": "Validation undone: {name}."
     },
     "walkIn": {
       "title": "On-site registration",
@@ -2776,7 +2785,8 @@
       "submit": "Register and mark present",
       "pending": "Registering…",
       "done": "{name} is registered and present."
-    }
+    },
+    "live": "Live"
   },
   "options": {
     "metaTitle": "Paid options",

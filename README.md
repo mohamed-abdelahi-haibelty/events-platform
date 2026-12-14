@@ -139,8 +139,10 @@ else. The repository and deployment keep the technical name `events-platform`.
 > On-site check-in is built (free): from the event dashboard, "Attendance" picks the
 > event day (today by default; another day is an explicit correction), finds a
 > registrant by name or phone and validates in one tap, with a 10-second undo and later
-> corrections with a reason. Someone who walks in is registered and marked present in
-> one short form, within capacity. A person counts at most once per day; the registrant
+> corrections with a reason. Each validation empties the search for the next person
+> (Enter validates a single result), namesakes are flagged, and the counts refresh live.
+> Someone who walks in is registered and marked present in one short form, within
+> capacity; a search that found nobody fills it in. A person counts at most once per day; the registrant
 > list, exports and My events show attendance per day. Every manual validation, walk-in
 > and correction is in the audit log (see
 > [registrations](docs/registrations.md#on-site-check-in-and-walk-ins-built)).

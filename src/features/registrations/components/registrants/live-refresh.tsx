@@ -2,11 +2,10 @@
 
 import { RefreshCwIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useLiveRefresh } from "@/components/use-live-refresh";
 import { REGISTRANTS } from "@/lib/config";
-import { useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,27 +16,7 @@ import { cn } from "@/lib/utils";
  */
 export function LiveRefresh({ live, updatedAt }: { live: boolean; updatedAt: string }) {
   const t = useTranslations("registrants.live");
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-
-  useEffect(() => {
-    const refresh = () => startTransition(() => router.refresh());
-    const onVisible = () => {
-      if (document.visibilityState === "visible") refresh();
-    };
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", onVisible);
-    const timer = live
-      ? window.setInterval(() => {
-          if (document.visibilityState === "visible") refresh();
-        }, REGISTRANTS.pollIntervalMs)
-      : undefined;
-    return () => {
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.clearInterval(timer);
-    };
-  }, [live, router]);
+  const { pending, refresh } = useLiveRefresh(live, REGISTRANTS.pollIntervalMs);
 
   return (
     <div className="flex w-full items-center justify-between gap-2 md:w-auto">
@@ -55,7 +34,7 @@ export function LiveRefresh({ live, updatedAt }: { live: boolean; updatedAt: str
         type="button"
         variant="ghost"
         className="bg-muted"
-        onClick={() => startTransition(() => router.refresh())}
+        onClick={refresh}
         aria-busy={pending}
       >
         <RefreshCwIcon aria-hidden className={cn(pending && "motion-safe:animate-spin")} />

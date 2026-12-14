@@ -364,6 +364,21 @@ from the event dashboard. Free for every organizer. Appointed agents use the sam
   attempt keeps its UUID across retries), undo, correction with a reason, and the
   walk-in form. Attendance totals per day are operational counters; attendance rates
   belong to the paid report.
+- **Door loop** (organizer screen; `components/door-loop.tsx`, rules in `lib/door.ts`):
+  a validation moves the person into a line above the search, with an undo button that
+  counts `CHECKIN.undoSeconds` down, and empties the search, which takes the cursor
+  back for the next person. Enter validates when the results answer the text typed and
+  hold a single confirmed, not-yet-present person (`enterTarget`). Each row shows a
+  second detail (phone, then the registration date, "on site" for walk-ins), and rows
+  that share a full name, case and accents aside, are flagged "Same name"
+  (`sameNameIds`). The search reads one row beyond `CHECKIN.searchLimit` (20) to say
+  when only the first ones are shown. A search that found nobody offers "Register on
+  site", which fills the walk-in form (a phone-like text goes to the phone, otherwise the
+  first word is the first name; `walkInPrefill`). While check-in is open on today's
+  date, the screen refreshes every `CHECKIN.pollIntervalMs` (30 s) while visible and on
+  focus (`useLiveRefresh`, shared with the registrant list). When validation is closed,
+  rows show where the person stands instead of a disabled button. The scanner's manual
+  tab renders the same screen without the loop.
 - **Attendance elsewhere**: the registrant list and exports show "Present · time ·
   method" for a one-day event and "2/3 days: dates" for a multi-day one; My events
   shows "Present" or "Present 2/3 days".
@@ -420,8 +435,10 @@ from the event dashboard. Free for every organizer. Appointed agents use the sam
   undo and correction, cancelled and other-event refusals, cancelling a checked-in
   registration refused, walk-in at capacity creates nothing, required questions,
   another organizer refused, search by phone and name, attendance in the list and My
-  events); browser `tests/e2e/checkin.spec.ts` (phone search → validate → counter →
-  undo → walk-in present; Arabic at 360 px).
+  events, the "more results" flag); unit `lib/door.test.ts` (walk-in prefill, namesakes,
+  Enter target); browser `tests/e2e/checkin.spec.ts` (namesakes flagged → phone search →
+  validate → search emptied and focused → counted-down undo → Enter validates a single
+  result → empty search fills the walk-in form → walk-in present; Arabic at 360 px).
 
 ## For later work
 

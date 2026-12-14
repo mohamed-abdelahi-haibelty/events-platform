@@ -12,6 +12,7 @@ import { CHECKIN } from "@/lib/config";
 import { useRouter } from "@/lib/i18n/navigation";
 
 import { checkInAction, removeCheckInAction } from "../actions";
+import { useDoorLoop } from "./door-loop";
 
 const subscribe = () => () => undefined;
 
@@ -19,6 +20,10 @@ type Props = {
   eventId: string;
   eventDayId: string;
   registrationId: string;
+  /** The person's name, kept above the search once they are validated. */
+  name: string;
+  /** This is the single result Enter in the search validates. */
+  enterTarget?: boolean;
   override: boolean;
   disabled: boolean;
   allowCorrections?: boolean;
@@ -40,11 +45,16 @@ type State =
  * present with a short undo; a failure says so and offers a retry (nothing is queued).
  * A check-in seen earlier can be corrected with a reason. The attempt keeps its UUID
  * across retries, so a request that did reach the server is never counted twice.
+ * In the organizer's door loop a validation instead clears the search for the next
+ * person and moves them, with the undo, above it. When validation is closed, the row
+ * says where the person stands without a dead button.
  */
 export function CheckInButton({
   eventId,
   eventDayId,
   registrationId,
+  name,
+  enterTarget = false,
   override,
   disabled,
   timeZone,
@@ -54,6 +64,7 @@ export function CheckInButton({
   const t = useTranslations("checkIn");
   const locale = useLocale();
   const router = useRouter();
+  const loop = useDoorLoop();
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -90,6 +101,14 @@ export function CheckInButton({
     walk_in: t("method.walk_in"),
   } as const;
 
+  // Enter in the search validates the single result (never twice while pending).
+  useEffect(() => {
+    if (!loop || !enterTarget || disabled) return;
+    return loop.register("enter", () => {
+      if (state.kind !== "pending") void validate();
+    });
+  });
+
   async function validate() {
     attempt.current ??= crypto.randomUUID();
     setState({ kind: "pending" });
@@ -111,7 +130,18 @@ export function CheckInButton({
           kind: "idle",
           message: t("row.alreadyPresent", { time: time(at), method: methods[method] }),
         });
-      else
+      else if (loop) {
+        // The door loop: the person moves above the search, which empties for the next.
+        loop.setRecent({
+          kind: "present",
+          name,
+          checkInId,
+          label: t("row.present", { time: time(at), method: methods[method] }),
+          undoUntil: allowCorrections ? Date.now() + CHECKIN.undoSeconds * 1000 : null,
+        });
+        setState({ kind: "idle" });
+        loop.run("clearSearch");
+      } else
         setState({
           kind: "done",
           checkInId,
@@ -219,7 +249,7 @@ export function CheckInButton({
               </Button>
             </div>
           </form>
-        ) : allowCorrections ? (
+        ) : allowCorrections && !disabled ? (
           <Button
             type="button"
             variant="ghost"
@@ -235,6 +265,12 @@ export function CheckInButton({
     );
 
   const pending = state.kind === "pending";
+  if (disabled && state.kind === "idle")
+    return (
+      <span className="text-xs font-semibold text-muted-foreground" data-state="closed">
+        {t("row.notArrived")}
+      </span>
+    );
   return (
     <div className="flex flex-wrap items-center justify-end gap-2" data-state={state.kind}>
       {state.kind === "failed" ? null : (
