@@ -51,6 +51,7 @@ export async function SharePanel({
           href={shareTargets(title, canonicalUrl).whatsapp}
           target="_blank"
           rel="noopener noreferrer"
+          data-offer-trigger
           className={cn(
             buttonVariants({ width: "full" }),
             "lg:w-auto lg:self-start xl:w-full xl:self-stretch",
@@ -78,6 +79,7 @@ export async function SharePanel({
         <a
           href={file}
           download={`qr-${slug}.svg`}
+          data-offer-trigger
           className={cn(buttonVariants({ variant: "secondary" }), "w-full")}
         >
           <DownloadIcon aria-hidden />

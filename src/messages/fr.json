@@ -722,6 +722,24 @@
         "qrScan": "la carte QR et le scan",
         "customCard": "la carte personnalisée"
       }
+    },
+    "optionReminder": {
+      "label": "Carte QR",
+      "subject": {
+        "early": "« {title} » : accueillez vos invités en un scan",
+        "late": "« {title} » approche : il est encore temps pour la carte QR",
+        "crowd": "« {title} » : {count, number, integer} inscrits à faire entrer"
+      },
+      "preview": "Une seconde par invité à l’entrée, même sans réseau. Un clic, l’agence vous rappelle.",
+      "title": "Faites entrer chaque invité en une seconde",
+      "intro": {
+        "early": "« {title} » a lieu dans {days, plural, one {# jour} other {# jours}}. Avec la carte QR, chaque inscrit reçoit un code unique, vos agents le scannent au téléphone, même sans réseau, et le rapport compte les présents.",
+        "late": "« {title} » a lieu dans {days, plural, one {# jour} other {# jours}}. Il est encore temps d’activer la carte QR pour éviter la file à l’entrée : un clic, et l’agence vous rappelle sous 24 h.",
+        "crowd": "{count, number, integer} personnes sont inscrites à « {title} ». Pour les faire entrer sans file d’attente, la carte QR leur donne un code à scanner : une seconde par invité."
+      },
+      "how": "Sans formulaire et sans engagement : vous cliquez, l’agence vous appelle pour convenir du tarif, puis l’option s’active.",
+      "action": "Je veux la carte QR",
+      "reason": "Vous recevez cet e-mail car vous organisez « {title} » sur {appName}."
     }
   },
   "auth": {
@@ -2428,6 +2446,14 @@
     "optionRequested": {
       "title": "À rappeler : {organizer}",
       "body": "Intéressé par une option pour « {title} »."
+    },
+    "optionReminder": {
+      "title": {
+        "early": "Accueillez vos invités en un scan",
+        "late": "Encore temps pour la carte QR",
+        "crowd": "{count} inscrits à faire entrer"
+      },
+      "body": "{title} · une seconde par invité avec la carte QR. Un clic, l’agence vous rappelle."
     }
   },
   "notifications": {
@@ -2495,8 +2521,8 @@
       "orgCapacityHint": "À 80 % et lorsque la capacité est atteinte",
       "orgDailyRegistrations": "Inscriptions de la veille",
       "orgDailyRegistrationsHint": "Le matin, après de nouvelles inscriptions",
-      "orgActions": "Devis, options et cartes",
-      "orgActionsHint": "Devis reçus, options activées et cartes à valider",
+      "orgActions": "Options et cartes",
+      "orgActionsHint": "Rappels d’options, options activées et cartes à valider",
       "eventDayScanner": "Scanner le jour J",
       "eventDayScannerHint": "Un rappel le matin de l’événement",
       "scanInvite": "Invitations à scanner",
@@ -2697,11 +2723,6 @@
       "participant": "Participant",
       "phone": "Téléphone",
       "registered": "Inscrit"
-    },
-    "qr": {
-      "title": "Activer la carte QR et le scan",
-      "body": "Scan au téléphone même hors connexion, présents et affluence par heure. Devis avant activation.",
-      "cta": "Demander un devis"
     },
     "next": {
       "checkIn": "Valider une présence",
@@ -3967,6 +3988,51 @@
     "names": {
       "qrScan": "Carte QR",
       "customCard": "Carte perso"
+    }
+  },
+  "optionOffer": {
+    "qr": {
+      "overview": {
+        "title": "Accueillez vos invités en un scan",
+        "body": "{count, plural, =0 {Chaque inscrit reçoit une carte avec un code QR} one {Votre inscrit reçoit une carte avec un code QR} other {Vos # inscrits reçoivent une carte avec un code QR}} : à l’entrée, une seconde par personne et aucun nom à chercher."
+      },
+      "registrants": {
+        "title": "Vos inscrits ont leur carte : ajoutez-y un QR",
+        "body": "Le code QR s’ajoute aux cartes déjà envoyées : l’entrée se fait en un scan et vous savez qui est venu."
+      },
+      "draft": {
+        "title": "Préparez l’accueil à l’entrée",
+        "body": "Demandez la carte QR dès maintenant : l’agence vous appelle pendant la vérification et tout est prêt à la publication."
+      },
+      "checkin": {
+        "title": "Plus rapide qu’une liste : le scan",
+        "body": "Avec la carte QR, vos agents scannent la carte de chaque invité au lieu de chercher son nom, et les présences se comptent toutes seules."
+      },
+      "dashboard": {
+        "title": "Accueillez les invités de {title} en un scan",
+        "body": "{days, plural, =0 {C’est aujourd’hui} one {Dans # jour} other {Dans # jours}} · {count, plural, =0 {pas encore d’inscrit} one {# inscrit} other {# inscrits}}. Avec la carte QR, chacun entre en une seconde, même sans réseau."
+      },
+      "again": "Vous avez déjà utilisé la carte QR : reprenez-la pour cet événement en un clic."
+    },
+    "card": {
+      "title": "Une carte à l’image de votre événement",
+      "body": "Vos inscrits gardent leur carte sur leur téléphone : faites-en une vitrine à vos couleurs, avec votre logo et sans celui d’Events.mr."
+    },
+    "pending": {
+      "qr_scan": "Carte QR demandée : l’agence vous rappelle sous 24 h.",
+      "custom_card": "Carte perso demandée : l’agence vous rappelle sous 24 h."
+    },
+    "details": "Voir le détail",
+    "dialog": {
+      "title": "Votre lien circule : préparez l’accueil",
+      "body": "Les inscriptions vont arriver. Avec la carte QR, chaque invité entre en une seconde et vous savez qui est venu.",
+      "later": "Plus tard",
+      "close": "Fermer"
+    },
+    "redirect": {
+      "scanAgents": "Les agents de scan font partie de la carte QR : demandez-la en un clic ci-dessous.",
+      "cardTemplate": "Le modèle de carte fait partie de la carte perso : demandez-la en un clic ci-dessous.",
+      "reminder": "Un clic sur « Je suis intéressé » suffit : l’agence vous rappelle sous 24 h."
     }
   }
 }

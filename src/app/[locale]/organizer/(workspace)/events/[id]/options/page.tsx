@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 
-import { OptionsView } from "@/features/options/components/options-view";
+import { OPTIONS_ARRIVALS, OptionsView } from "@/features/options/components/options-view";
 import { getEventOptions } from "@/features/options/queries";
 import type { Locale } from "@/lib/config";
 
@@ -15,11 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /** An event's paid options for its organizer; anyone else finds nothing here. */
 export default async function EventOptionsPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/organizer/events/[id]/options">) {
-  const { id } = await params;
+  const [{ id }, { from }] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
   const locale = (await getLocale()) as Locale;
   const view = await getEventOptions(id, locale);
   if (!view) notFound();
-  return <OptionsView view={view} locale={locale} />;
+  const arrival = z.enum(OPTIONS_ARRIVALS).safeParse(from);
+  return <OptionsView view={view} locale={locale} from={arrival.success ? arrival.data : null} />;
 }

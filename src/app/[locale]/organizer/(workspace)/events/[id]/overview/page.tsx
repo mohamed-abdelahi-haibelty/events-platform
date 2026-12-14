@@ -8,6 +8,7 @@ import { eventCanonicalUrl } from "@/features/events/calendar-entry";
 import { DraftOverview } from "@/features/events/components/authoring/draft-overview";
 import { SharePanel } from "@/features/events/components/authoring/share-panel";
 import { getEventForOwner } from "@/features/events/queries";
+import { OptionOffer, ShareWithOffer } from "@/features/options/components/option-offer";
 import { EventOverview } from "@/features/registrations/components/registrants/event-overview";
 import { getEventOverview } from "@/features/registrations/registrants";
 import { getInquirySummary } from "@/features/sponsors/queries";
@@ -39,7 +40,13 @@ export default async function EventOverviewPage({
     const event = await getEventForOwner(id);
     if (!event) notFound();
     await connection();
-    return <DraftOverview event={event} now={new Date()} />;
+    return (
+      <DraftOverview
+        event={event}
+        now={new Date()}
+        offer={<OptionOffer eventId={id} locale={locale} context="draft" />}
+      />
+    );
   }
   const { event } = overview;
   return (
@@ -48,12 +55,15 @@ export default async function EventOverviewPage({
       locale={locale}
       sponsorInquiries={sponsorInquiries}
       sharePanel={
-        <SharePanel
-          title={event.title}
-          canonicalUrl={eventCanonicalUrl(event.slug, locale)}
-          slug={event.slug}
-        />
+        <ShareWithOffer eventId={id} locale={locale}>
+          <SharePanel
+            title={event.title}
+            canonicalUrl={eventCanonicalUrl(event.slug, locale)}
+            slug={event.slug}
+          />
+        </ShareWithOffer>
       }
+      offer={<OptionOffer eventId={id} locale={locale} context="overview" />}
     />
   );
 }

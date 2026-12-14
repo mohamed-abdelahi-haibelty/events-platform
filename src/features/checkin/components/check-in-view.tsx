@@ -37,10 +37,13 @@ export async function CheckInView({
   screen,
   locale,
   embedded = false,
+  offer,
 }: {
   screen: CheckInScreen;
   locale: Locale;
   embedded?: boolean;
+  /** The QR option offered to the organizer (`OptionOffer`), after the door's tools. */
+  offer?: React.ReactNode;
 }) {
   const t = await getTranslations("checkIn");
   const { event, days, selectedDay, todayDayId, override, counts, q, candidates } = screen;
@@ -369,6 +372,7 @@ export async function CheckInView({
               </section>
             ) : null}
           </div>
+          {embedded ? null : offer}
         </div>
       </Loop>
     </CheckInMessagesProvider>

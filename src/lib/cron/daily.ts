@@ -145,6 +145,17 @@ export const DAILY_STEPS: CronStep[] = [
       return queueReportReadyEmails(db, { now });
     },
   },
+  // Upcoming events without the QR option: their owner hears about it (same run's drain).
+  {
+    name: "option-reminders",
+    run: async (now) => {
+      const [{ db }, { enqueueOptionReminders }] = await Promise.all([
+        import("@/db"),
+        import("@/features/options/reminders"),
+      ]);
+      return enqueueOptionReminders(db, { now });
+    },
+  },
   // The sensitive-action log keeps two years; this is its only deleter.
   {
     name: "audit-log-retention",

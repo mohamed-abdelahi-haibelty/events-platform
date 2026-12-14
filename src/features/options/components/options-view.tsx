@@ -48,8 +48,27 @@ export async function getRequestLabels(both = false): Promise<OptionRequestLabel
  * card shows where the request stands; once active, the next thing to do. How it works
  * and the free plan come after, the comparison folded away.
  */
-export async function OptionsView({ view, locale }: { view: EventOptions; locale: Locale }) {
+/** Why the organizer landed here, when it was not by choice: a page of an option, or a reminder. */
+export const OPTIONS_ARRIVALS = ["scan-agents", "card-template", "reminder"] as const;
+export type OptionsArrival = (typeof OPTIONS_ARRIVALS)[number];
+
+const ARRIVAL_NOTICES = {
+  "scan-agents": { key: "scanAgents", option: "qr_scan" },
+  "card-template": { key: "cardTemplate", option: "custom_card" },
+  reminder: { key: "reminder", option: "qr_scan" },
+} as const;
+
+export async function OptionsView({
+  view,
+  locale,
+  from,
+}: {
+  view: EventOptions;
+  locale: Locale;
+  from?: OptionsArrival | null;
+}) {
   const t = await getTranslations("options");
+  const tn = await getTranslations("optionOffer.redirect");
   const labels = await getOptionLabels(locale);
   const stages = await getStageLabels();
   const { event } = view;
@@ -81,6 +100,20 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
       {open ? null : (
         <p className="rounded-md bg-muted px-4 py-3 text-small font-semibold">{t("unavailable")}</p>
       )}
+      {/* Sent here by a page of an option, or a reminder: say why, while it can be asked. */}
+      {open &&
+      from &&
+      view.options.some(
+        (entry) => entry.option === ARRIVAL_NOTICES[from].option && entry.stage === "available",
+      ) ? (
+        <p
+          role="status"
+          data-testid="arrival-notice"
+          className="max-w-3xl rounded-md bg-brand-lime px-4 py-3 text-small font-semibold"
+        >
+          {tn(ARRIVAL_NOTICES[from].key)}
+        </p>
+      ) : null}
 
       <FormMessagesProvider>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">

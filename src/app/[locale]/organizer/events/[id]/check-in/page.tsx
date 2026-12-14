@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { CheckInView } from "@/features/checkin/components/check-in-view";
 import { getCheckInScreen, normalizeCheckInQuery } from "@/features/checkin/queries";
+import { OptionOffer } from "@/features/options/components/option-offer";
 import type { Locale } from "@/lib/config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,5 +29,11 @@ export default async function CheckInPage({
     locale,
   });
   if (!screen) notFound();
-  return <CheckInView screen={screen} locale={locale} />;
+  return (
+    <CheckInView
+      screen={screen}
+      locale={locale}
+      offer={<OptionOffer eventId={id} locale={locale} context="checkin" />}
+    />
+  );
 }

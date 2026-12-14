@@ -28,7 +28,7 @@ export default async function OrganizerCardTemplatePage({
   const locale = (await getLocale()) as Locale;
   const view = await getOrganizerTemplateReview(id, locale);
   // Without the custom card option the page does not exist: its owner is offered the option.
-  if (!view) return redirectToOptions(id);
+  if (!view) return redirectToOptions(id, "card-template");
   const t = await getTranslations("cardTemplates");
   const { review, assigned, event, organizer, qrEnabled, alreadyResent } = view;
   const reviewing = review?.status === "pending";
