@@ -3131,7 +3131,10 @@
       "chart": "Courbe des inscriptions par jour, du {from} au {to}",
       "date": "Date",
       "count": "Inscriptions",
-      "empty": "Aucune inscription pour le moment."
+      "empty": "Aucune inscription pour le moment.",
+      "split": "{online} en ligne · {walkIn} sur place",
+      "cancelledCount": "{count, plural, =0 {Aucune annulation} one {{count, number, integer} annulation} other {{count, number, integer} annulations}}",
+      "peak": "Jour le plus fort : {date} · {count}"
     },
     "breakdown": {
       "title": "Répartition des réponses",
@@ -3162,10 +3165,9 @@
       "present": "Présents",
       "presentHint": "Personnes venues au moins une journée",
       "rate": "Taux de présence",
-      "rateHint": "Présents sur inscrits",
+      "rateHint": "Présents sur inscrits, inscrits sur place compris",
       "noRate": "—",
       "duplicates": "Scans en double",
-      "duplicatesHint": "Signalés, jamais comptés comme présence",
       "byDay": "Présence par jour",
       "day": "Jour",
       "dayLabel": "Jour {number} · {date}",
@@ -3178,7 +3180,10 @@
       "methods": "Mode de validation",
       "methodQr": "Code QR",
       "methodManual": "Validation manuelle",
-      "methodWalkIn": "Inscription sur place"
+      "methodWalkIn": "Inscription sur place",
+      "peak": "Heure de pointe : {hour} · {count}",
+      "upcoming": "La présence s’affichera dès le premier jour de l’événement.",
+      "duplicatesLine": "Scans en double : {count} · signalés, jamais comptés comme présence"
     },
     "locked": {
       "badge": "Option payante",
@@ -3198,6 +3203,14 @@
       "generatedAt": "Rapport du",
       "metric": "Indicateur",
       "value": "Valeur"
+    },
+    "summary": "En bref",
+    "asOf": "chiffres au {date}",
+    "phase": {
+      "upcoming": "Avant l’événement",
+      "live": "En cours",
+      "ended": "Terminé le {date}",
+      "cancelled": "Événement annulé"
     }
   },
   "sponsors": {

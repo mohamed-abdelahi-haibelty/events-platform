@@ -79,7 +79,7 @@ function Frame({
 }) {
   return (
     <div className="flex gap-2">
-      <span className="w-8 shrink-0 text-end text-xs text-muted-foreground tabular-nums">
+      <span className="w-10 shrink-0 text-end text-xs text-muted-foreground tabular-nums">
         {formatValue(max)}
       </span>
       <svg
@@ -130,7 +130,7 @@ export function LineChart(props: ChartProps) {
           vectorEffect="non-scaling-stroke"
         />
       </Frame>
-      <div className="ps-10">
+      <div className="ps-12">
         <Axis points={points} />
       </div>
       <DataTable {...props} />
@@ -162,7 +162,7 @@ export function ColumnChart(props: ChartProps) {
           );
         })}
       </Frame>
-      <div className="ps-10">
+      <div className="ps-12">
         <Axis points={points} inset={offset} />
       </div>
       <DataTable {...props} />

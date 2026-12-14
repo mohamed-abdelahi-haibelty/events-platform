@@ -48,10 +48,13 @@ test("the organizer reads the report, exports it to Excel and prints it in Arabi
   // The seeded numbers: 3 confirmed, 1 cancelled; 2 present, 67 %.
   const stat = (region: string, label: string) =>
     page.getByRole("region", { name: region }).getByText(label, { exact: true }).locator("..");
-  await expect(stat("Inscriptions", "Inscrits")).toContainText("3");
-  await expect(stat("Inscriptions", "Annulations")).toContainText("1");
-  await expect(stat("Présence", "Présents")).toContainText("2");
-  await expect(stat("Présence", "Taux de présence")).toContainText(/67\s?%/);
+  // The summary leads with the result; cancellations sit with the registrations.
+  await expect(stat("En bref", "Inscrits")).toContainText("3");
+  await expect(stat("En bref", "Inscrits")).toContainText("3 en ligne · 0 sur place");
+  await expect(stat("En bref", "Présents")).toContainText("2");
+  await expect(stat("En bref", "Taux de présence")).toContainText(/67\s?%/);
+  await expect(page.getByRole("region", { name: "Inscriptions" })).toContainText("1 annulation");
+  await expect(page.getByTestId("report-phase")).toContainText(/chiffres au/);
   await expect(page.getByRole("heading", { level: 3, name: "Affluence par heure" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Histogramme des arrivées par heure/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -122,4 +125,11 @@ test("a free event's report shows registrations and a locked attendance preview"
     `/fr/organizer/events/${event.id}/options`,
   );
   await expect(page.getByText("Taux de présence", { exact: true })).toHaveCount(0);
+
+  // The upsell stays on screen: the printed report (the PDF) never carries it.
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("report-locked")).toBeHidden();
+  await expect(
+    page.getByRole("region", { name: "En bref" }).getByText("Inscrits", { exact: true }),
+  ).toBeVisible();
 });
