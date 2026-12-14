@@ -66,23 +66,27 @@ export type CheckInCandidate = {
   phone: string | null;
   status: "confirmed" | "cancelled";
   source: "online" | "walk_in";
+  /** When the person registered: tells namesakes apart. */
+  registeredAt: Date;
   checkIn: { id: string; at: Date; method: "qr" | "manual" | "walk_in" } | null;
 };
 
 /**
  * Registrants of an event whose name or phone contains `q` (the trigram index on the
- * snapshot), confirmed first, with their check-in on `dayId`. Bounded to a short list.
+ * snapshot), confirmed first, with their check-in on `dayId`. Bounded to a short list;
+ * `more` says that further registrants match.
  */
 export async function searchCheckInCandidates(
   db: Database,
   { eventId, dayId, q }: { eventId: string; dayId: string; q: string },
-): Promise<CheckInCandidate[]> {
+): Promise<{ candidates: CheckInCandidate[]; more: boolean }> {
   const rows = await db
     .select({
       id: registrations.id,
       sharedProfile: registrations.sharedProfile,
       status: registrations.status,
       source: registrations.source,
+      registeredAt: registrations.createdAt,
       checkInId: checkIns.id,
       checkedInAt: checkIns.checkedInAt,
       method: checkIns.method,
@@ -98,19 +102,21 @@ export async function searchCheckInCandidates(
     )
     .where(and(eq(registrations.eventId, eventId), sql`${searchText} like ${searchTerm(q)}`))
     .orderBy(asc(registrations.status), desc(registrations.createdAt), desc(registrations.id))
-    .limit(CHECKIN.searchLimit);
-  return rows.map((row) => ({
+    .limit(CHECKIN.searchLimit + 1);
+  const candidates = rows.slice(0, CHECKIN.searchLimit).map((row) => ({
     id: row.id,
     firstName: row.sharedProfile.first_name,
     lastName: row.sharedProfile.last_name,
     phone: row.sharedProfile.phone ?? null,
     status: row.status,
     source: row.source,
+    registeredAt: row.registeredAt,
     checkIn:
       row.checkInId && row.checkedInAt && row.method
         ? { id: row.checkInId, at: row.checkedInAt, method: row.method }
         : null,
   }));
+  return { candidates, more: rows.length > CHECKIN.searchLimit };
 }
 
 /** A usable search: trimmed, at least `CHECKIN.searchMinLength` characters, else none. */
@@ -155,7 +161,7 @@ export async function getCheckInScreen({
     todayDay ??
     (today.kind === "not_event_day" ? today.nearest : null);
   if (!selectedDay) return null;
-  const [counts, candidates, questions] = await Promise.all([
+  const [counts, search, questions] = await Promise.all([
     getCheckInCounts(db, eventId, selectedDay.id),
     q ? searchCheckInCandidates(db, { eventId, dayId: selectedDay.id, q }) : Promise.resolve(null),
     scanner ? Promise.resolve([]) : listWalkInQuestions(db, eventId),
@@ -170,7 +176,9 @@ export async function getCheckInScreen({
     scanAgent: access.scanAgent,
     counts,
     q,
-    candidates,
+    candidates: search?.candidates ?? null,
+    /** More registrants match than the list shows. */
+    more: search?.more ?? false,
     questions,
     now,
     /** Only a published event takes check-ins and walk-ins. */

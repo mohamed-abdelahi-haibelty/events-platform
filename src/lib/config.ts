@@ -240,6 +240,8 @@ export const CHECKIN = {
   searchDebounceMs: 300,
   /** Results shown for one search. */
   searchLimit: 20,
+  /** While check-in is open today, the screen refreshes its counts this often. */
+  pollIntervalMs: 30_000,
   /** A validation can be undone without a reason for this long, by the person who made it. */
   undoSeconds: 10,
   /** Grace for a slow connection on top of `undoSeconds` (server side only). */

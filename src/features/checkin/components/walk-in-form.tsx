@@ -2,7 +2,7 @@
 
 import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
@@ -15,16 +15,26 @@ import type { CustomQuestion } from "@/features/registrations/lib/questions";
 import { useRouter } from "@/lib/i18n/navigation";
 
 import { walkInAction } from "../actions";
+import { walkInPrefill } from "../lib/door";
 import { walkInSchema } from "../schemas";
+import { useDoorLoop } from "./door-loop";
 
 const ANSWER = "answers.";
+
+/** Puts a value in an uncontrolled text field; returns the field, or null. */
+function fillField(field: unknown, value: string) {
+  if (!(field instanceof HTMLInputElement)) return null;
+  field.value = value;
+  return field;
+}
 const subscribe = () => () => undefined;
 
 /**
  * The walk-in form: names, optional phone and email, the event's required questions.
  * One submit registers the person and marks them present for the selected day. The
  * attempt keeps its UUID until it succeeds, so a retry after a lost answer never
- * registers the person twice.
+ * registers the person twice. A search that found nobody can fill the names (or the
+ * phone) in and bring the form into view.
  */
 export function WalkInForm({
   eventId,
@@ -43,6 +53,7 @@ export function WalkInForm({
   const router = useRouter();
   const attempt = useRef<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const loop = useDoorLoop();
   // Before hydration a submit would be a plain GET carrying the names in the address.
   const hydrated = useSyncExternalStore(
     subscribe,
@@ -82,6 +93,24 @@ export function WalkInForm({
       element?.querySelector<HTMLInputElement>("input")?.focus();
       router.refresh();
     },
+  });
+
+  useEffect(() => {
+    if (!loop) return;
+    const fill = (q: string) => {
+      const element = form.formProps.ref.current;
+      if (!element) return;
+      const fields = ["firstName", "lastName", "phone"] as const;
+      const values = walkInPrefill(q);
+      const inputs = fields.map((name) =>
+        fillField(element.elements.namedItem(name), values[name]),
+      );
+      setDone(null);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      element.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      inputs.find((input) => input && !input.value)?.focus({ preventScroll: true });
+    };
+    return loop.register("prefill", fill);
   });
 
   return (

@@ -478,6 +478,20 @@ describe("authorization", () => {
     });
     expect(byName?.candidates).toMatchObject([{ id: registration.id, checkIn: null }]);
   });
+
+  test("the search says when it shows only the first results", async () => {
+    const { CHECKIN } = await import("@/lib/config");
+    for (let index = 0; index <= CHECKIN.searchLimit; index += 1)
+      await register({
+        sharedProfile: { first_name: "Mohamed", last_name: `Salem ${index}` },
+      });
+    const screen = await getCheckInScreen({ eventId, dayId: null, q: "mohamed", locale: "fr" });
+    expect(screen?.candidates).toHaveLength(CHECKIN.searchLimit);
+    expect(screen?.more).toBe(true);
+    expect(screen?.candidates?.[0]?.registeredAt).toBeInstanceOf(Date);
+    const one = await getCheckInScreen({ eventId, dayId: null, q: "salem 3", locale: "fr" });
+    expect(one?.more).toBe(false);
+  });
 });
 
 describe("scan staff", () => {
