@@ -21,12 +21,21 @@ import {
   type PaidOption,
 } from "./lib/status";
 
+/**
+ * An `events` column qualified with its table: in a select from `events` alone the
+ * query builder writes bare column names, which inside a subquery would bind to the
+ * subquery's own table.
+ */
+function outer(column: typeof events.id | typeof events.contentLocale) {
+  return sql`${events}.${sql.identifier(column.name)}`;
+}
+
 /** The event title in `locale`, else its content language, else any. */
 function titleIn(locale: Locale) {
   return sql<string>`(select ${eventTranslations.title} from ${eventTranslations}
-    where ${eventTranslations.eventId} = ${events.id}
+    where ${eventTranslations.eventId} = ${outer(events.id)}
     order by case when ${eventTranslations.locale} = ${locale} then 0
-      when ${eventTranslations.locale} = ${events.contentLocale} then 1 else 2 end
+      when ${eventTranslations.locale} = ${outer(events.contentLocale)} then 1 else 2 end
     limit 1)`;
 }
 
@@ -255,7 +264,7 @@ export async function listOptionOverview(organizerId: string, locale: Locale) {
   const { db } = await import("@/db");
   const pending = (option: PaidOption) =>
     sql<OptionStatus | null>`(select ${optionRequests.status} from ${optionRequests}
-      where ${optionRequests.eventId} = ${events.id} and ${optionRequests.option} = ${option}
+      where ${optionRequests.eventId} = ${outer(events.id)} and ${optionRequests.option} = ${option}
       order by ${optionRequests.createdAt} desc limit 1)`;
   const rows = await db
     .select({

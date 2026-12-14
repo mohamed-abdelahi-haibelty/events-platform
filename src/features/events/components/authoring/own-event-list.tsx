@@ -522,28 +522,35 @@ async function EventRow({
         {/* From `lg` its parts are the row's cells. */}
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5 lg:contents">
           <span className="flex w-full min-w-0 flex-col gap-1 lg:order-2 lg:ps-3 lg:pe-3">
-            <span
-              dir="auto"
-              className="line-clamp-2 font-display font-extrabold text-balance lg:line-clamp-1 lg:font-sans lg:font-bold"
-            >
-              {item.title}
-            </span>
-            {chips.length > 0 ? (
-              <span className="flex flex-wrap gap-1" aria-label={t("optionChips.label")}>
-                {chips.map((chip) => (
-                  <span
-                    key={chip.key}
-                    data-option-chip={chip.key}
-                    className={cn(
-                      "inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-bold",
-                      chip.tone,
-                    )}
-                  >
-                    {chip.label}
-                  </span>
-                ))}
+            {/* On a desktop row the chips sit beside the title, which stays centred. */}
+            <span className="flex min-w-0 flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
+              <span
+                dir="auto"
+                className="line-clamp-2 font-display font-extrabold text-balance lg:line-clamp-1 lg:min-w-0 lg:font-sans lg:font-bold"
+              >
+                {item.title}
               </span>
-            ) : null}
+              {chips.length > 0 ? (
+                <span
+                  role="group"
+                  className="flex flex-wrap gap-1 lg:shrink-0 lg:flex-nowrap"
+                  aria-label={t("optionChips.label")}
+                >
+                  {chips.map((chip) => (
+                    <span
+                      key={chip.key}
+                      data-option-chip={chip.key}
+                      className={cn(
+                        "inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-bold",
+                        chip.tone,
+                      )}
+                    >
+                      {chip.label}
+                    </span>
+                  ))}
+                </span>
+              ) : null}
+            </span>
             {/* The team's reason: what to fix (returned) or why it went offline. */}
             {item.moderationReason && item.status !== "published" ? (
               <span className="line-clamp-2 text-xs font-semibold text-destructive" dir="auto">

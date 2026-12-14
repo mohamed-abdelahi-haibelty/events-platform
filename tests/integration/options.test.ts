@@ -522,3 +522,34 @@ describe("activation after the agreement", () => {
     ).toEqual({ status: "withdrawn" });
   });
 });
+
+describe("the organizer's overview of their options", () => {
+  test("lists each event under its title with where each option stands", async () => {
+    const queries = await import("@/features/options/queries");
+    await requested("qr_scan");
+    const other = await createEvent(db, {
+      organizerId,
+      createdBy: ownerId,
+      status: "published",
+      sourceLabel: null,
+      customCardEnabled: true,
+    });
+    asOrganizer();
+
+    const overview = await queries.listOptionOverview(organizerId, "fr");
+    const rows = [...overview.upcoming, ...overview.past];
+    expect(rows.map((row) => [row.id, row.title, row.stages])).toEqual(
+      expect.arrayContaining([
+        [eventId, "Événement exemple", { qr_scan: "pending", custom_card: "available" }],
+        [other.id, "Événement exemple", { qr_scan: "available", custom_card: "active" }],
+      ]),
+    );
+    expect(overview.phone).toBe("+22236000001");
+  });
+
+  test("refuses someone outside the organizer", async () => {
+    const queries = await import("@/features/options/queries");
+    state.userId = (await createUser(db, { locale: "fr" })).id;
+    await expect(queries.listOptionOverview(organizerId, "fr")).rejects.toThrow();
+  });
+});

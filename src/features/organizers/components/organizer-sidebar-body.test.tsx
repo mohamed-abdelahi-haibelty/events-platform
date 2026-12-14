@@ -152,7 +152,7 @@ describe("OrganizerSidebarBody", () => {
       "Inscrits",
       "Présences",
       "Rapport",
-      "OptionsActiver",
+      "Options Activer",
     ]);
   });
 
@@ -160,7 +160,7 @@ describe("OrganizerSidebarBody", () => {
     params = { id: EVENT.id };
     pathname = "/organizer/events/[id]/overview";
     renderBody({ ...EVENT, qrEnabled: false, optionsPending: true });
-    expect(screen.getByRole("link", { name: /^Options/ })).toHaveTextContent("OptionsEn cours");
+    expect(screen.getByRole("link", { name: /^Options/ })).toHaveTextContent("Options En cours");
   });
 
   it("before publication, offers only the overview and the editor", () => {
