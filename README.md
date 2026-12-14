@@ -174,7 +174,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > across reloads and syncs when the connection returns. See [QR scanning](docs/scanning.md).
 >
 > Participation reports are built: registrations and answer breakdowns for every event;
-> attendees, attendance rate, per-day and hourly attendance with the QR option. The
+> attendees, attendance rate, per-day and hourly attendance with the QR option. It
+> opens on a summary (registered, present, rate) and where the event stands. The
 > report exports to an audited Excel workbook and to a print version saved as PDF, and
 > the organizer is emailed the day after the event ends. See
 > [participation reports](docs/reports.md).

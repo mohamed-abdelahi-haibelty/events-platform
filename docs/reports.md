@@ -29,6 +29,23 @@ Rules:
   export) can contain attendance numbers. Free organizers still see each registrant's
   check-in status in the registrant list.
 
+## Page order
+
+The page opens on the result, then the details:
+
+1. A status line: where the event stands (`reportPhase`: before, in progress, ended on
+   a date, cancelled) and the time the figures were read.
+2. A summary: registered (with the online / on-site split), and with the option the
+   attendees and the attendance rate (the lime tile).
+3. With the option, attendance first (per day, arrivals per hour with the peak hour,
+   check-in methods with the duplicate scans); then registrations per day (busiest day
+   and the number of cancellations); then the answers. A free event ends on the locked
+   attendance preview instead.
+
+City and age rows show their share of everyone registered, "not shared" included;
+"not shared" and "other cities" use a quieter bar. Before the event, an event with the
+option shows that attendance appears from the first day instead of empty charts.
+
 ## Code
 
 `src/features/reports/`:
@@ -82,7 +99,8 @@ before the export exists, and tracked as `report_exported` (format only).
 - **PDF**: "Save as PDF" calls `logReportPrintAction`, then `window.print()`. The page
   loads `report-print.css`: A4, workspace navigation and buttons hidden, a header with
   the event, the organizer and the report date, blocks kept whole across pages, and
-  for a free event a footer naming the platform. The browser shapes Arabic correctly;
+  for a free event a footer naming the platform. The locked attendance preview (an offer meant for the
+  organizer) is screen-only, so it never reaches the PDF. The browser shapes Arabic correctly;
   a server-generated PDF remains a later option.
 
 ## "Report ready" email
@@ -100,11 +118,11 @@ attendees and rate, and links to the report.
 
 ## Tests
 
-- Unit: `src/features/reports/lib/*.test.ts` (zero registrations, multi-day unique vs
+- Unit: `src/features/reports/lib/*.test.ts` (event phase, peak point, zero registrations, multi-day unique vs
   per-day, hours across midnight, multiple choice, archived questions), the workbook
   writer in `spreadsheet.test.ts`, the email in `render.test.ts`.
 - Integration: `tests/integration/reports.test.ts` (seeded two-day event in a UTC+4
   zone with a cancelled registration, a removed check-in and a duplicate; free event
   without attendance; another organizer refused; audit rows; the cron email).
 - Browser: `tests/e2e/reports.spec.ts` (numbers, Excel download, Arabic print view, the
-  locked preview).
+  summary, the status line, the locked preview kept out of print).

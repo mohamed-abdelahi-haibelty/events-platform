@@ -3131,7 +3131,10 @@
       "chart": "منحنى التسجيلات حسب اليوم، من {from} إلى {to}",
       "date": "التاريخ",
       "count": "التسجيلات",
-      "empty": "لا توجد تسجيلات حتى الآن."
+      "empty": "لا توجد تسجيلات حتى الآن.",
+      "split": "{online} عبر الإنترنت · {walkIn} في عين المكان",
+      "cancelledCount": "{count, plural, =0 {لا توجد إلغاءات} one {إلغاء واحد} two {إلغاءان} few {{count, number, integer} إلغاءات} many {{count, number, integer} إلغاءً} other {{count, number, integer} إلغاء}}",
+      "peak": "اليوم الأكثر تسجيلًا: {date} · {count}"
     },
     "breakdown": {
       "title": "توزيع الإجابات",
@@ -3162,10 +3165,9 @@
       "present": "الحاضرون",
       "presentHint": "الأشخاص الذين حضروا يومًا واحدًا على الأقل",
       "rate": "نسبة الحضور",
-      "rateHint": "الحاضرون من بين المسجَّلين",
+      "rateHint": "الحاضرون من بين المسجَّلين، بمن فيهم المسجَّلون في عين المكان",
       "noRate": "—",
       "duplicates": "عمليات مسح مكررة",
-      "duplicatesHint": "مُبلَّغ عنها ولا تُحتسب حضورًا أبدًا",
       "byDay": "الحضور حسب اليوم",
       "day": "اليوم",
       "dayLabel": "اليوم {number} · {date}",
@@ -3178,7 +3180,10 @@
       "methods": "طريقة التحقق",
       "methodQr": "رمز QR",
       "methodManual": "تحقق يدوي",
-      "methodWalkIn": "تسجيل في عين المكان"
+      "methodWalkIn": "تسجيل في عين المكان",
+      "peak": "ساعة الذروة: {hour} · {count}",
+      "upcoming": "سيظهر الحضور ابتداءً من اليوم الأول للفعالية.",
+      "duplicatesLine": "عمليات مسح مكررة: {count} · مُبلَّغ عنها ولا تُحتسب حضورًا أبدًا"
     },
     "locked": {
       "badge": "خيار مدفوع",
@@ -3198,6 +3203,14 @@
       "generatedAt": "تقرير بتاريخ",
       "metric": "المؤشر",
       "value": "القيمة"
+    },
+    "summary": "باختصار",
+    "asOf": "الأرقام حتى {date}",
+    "phase": {
+      "upcoming": "قبل الفعالية",
+      "live": "جارية الآن",
+      "ended": "انتهت في {date}",
+      "cancelled": "فعالية ملغاة"
     }
   },
   "sponsors": {

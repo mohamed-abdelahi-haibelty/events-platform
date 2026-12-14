@@ -1684,3 +1684,19 @@ today's date, as the registrant list already does: other doors (the QR scanner) 
 them. The refresh only runs while someone has the screen open, so the cost stays within
 the Hobby plan. The scanner's manual tab keeps its previous behaviour; the loop is for
 the organizer's screen.
+
+## 2026-12-14: The participation report leads with the result
+
+A review of the report found it was ordered like its queries: four equal tiles
+(with the accent colour on cancellations), the registrations line, every answer, and
+the attendance last. Organizers open it to learn how many people came. The page now
+opens with where the event stands and when the figures were read, then a summary of
+registered, present and attendance rate; attendance comes before registrations and
+answers when the paid option provides it. Online and on-site registrations are shown as
+the split of the registered total, not as separate figures, and cancellations move next
+to the registrations line.
+
+The page title stays "Participation report", as on the other event screens, and the
+event's name sits under it in the body colour. "Save as PDF" became the main button,
+because the PDF is the version organizers hand to sponsors and partners. The locked
+attendance preview is no longer printed, so a free event's PDF carries no offer.

@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import { notify } from "@/components/notify";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { Locale } from "@/lib/config";
+import { cn } from "@/lib/utils";
 
 import { logReportPrintAction } from "../actions";
 
@@ -30,7 +31,7 @@ export function PrintButton({
       type="button"
       disabled={pending}
       aria-busy={pending}
-      className={buttonVariants({ variant: "ghost", className: "bg-card" })}
+      className={cn(buttonVariants({ size: "md" }))}
       onClick={() =>
         startTransition(async () => {
           const result = await logReportPrintAction({ eventId }, locale);
