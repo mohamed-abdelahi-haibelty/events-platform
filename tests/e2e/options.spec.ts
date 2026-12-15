@@ -51,6 +51,14 @@ test("the organizer taps once for the QR option, the agency calls and activates 
   await organizer.goto("/fr/organizer/options");
   const row = organizer.getByTestId("option-event").filter({ hasText: title });
   await expect(row.locator('[data-stage="pending"]')).toHaveCount(1);
+  // The other option can still be asked for here, then withdrawn.
+  await row.getByTestId("request-custom_card").getByRole("button").click();
+  await expect(row.locator('[data-stage="pending"]')).toHaveCount(2);
+  await row
+    .getByTestId("cell-custom_card")
+    .getByRole("button", { name: /^Annuler/ })
+    .click();
+  await expect(row.getByTestId("request-custom_card")).toContainText("Non ajoutée");
 
   // The administrator finds who to call in the queue and activates after the call.
   const adminContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });

@@ -10,6 +10,7 @@ export const supportRequestKind = pgEnum("support_request_kind", [
   "communication",
   "organization",
   "sponsorship",
+  "other",
 ]);
 
 export const supportRequestStatus = pgEnum("support_request_status", [
@@ -40,7 +41,8 @@ export const supportRequests = pgTable(
     /** The account that sent the request (for the emails). */
     requesterId: text("requester_id").references(() => user.id, { onDelete: "set null" }),
     kind: supportRequestKind("kind").notNull(),
-    message: text("message").notNull(),
+    /** An optional detail; the need itself is talked through on the phone. */
+    message: text("message"),
     contactMethod: supportContactMethod("contact_method").notNull(),
     contactValue: text("contact_value").notNull(),
     preferredTime: text("preferred_time"),
@@ -63,7 +65,10 @@ export const supportRequests = pgTable(
     index("support_requests_follow_up_idx")
       .on(t.followUpOn)
       .where(sql`${t.status} in ('new', 'contacted', 'proposal_sent')`),
-    check("support_requests_message_check", sql`char_length(${t.message}) between 20 and 2000`),
+    check(
+      "support_requests_message_check",
+      sql`${t.message} is null or char_length(${t.message}) between 1 and 2000`,
+    ),
     check("support_requests_contact_check", sql`char_length(${t.contactValue}) between 3 and 254`),
     check(
       "support_requests_preferred_time_check",

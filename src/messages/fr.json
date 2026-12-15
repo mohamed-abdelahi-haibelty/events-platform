@@ -659,7 +659,7 @@
       "subject": "Votre demande d’accompagnement est bien reçue",
       "title": "Demande reçue",
       "intro": "L’agence a bien reçu votre demande : {kind}.",
-      "next": "Elle vous contactera selon le moyen que vous avez indiqué. Vous pouvez suivre l’avancement dans votre espace organisateur.",
+      "next": "Elle vous appellera sous 24 h. Vous pouvez suivre votre demande dans votre espace organisateur.",
       "action": "Suivre ma demande"
     },
     "supportRequestUpdated": {
@@ -2465,6 +2465,10 @@
         "crowd": "{count} inscrits à faire entrer"
       },
       "body": "{title} · une seconde par invité avec la carte QR. Un clic, l’agence vous rappelle."
+    },
+    "supportRequested": {
+      "title": "À rappeler : {organizer}",
+      "body": "Besoin d’aide : {kind}."
     }
   },
   "notifications": {
@@ -3305,7 +3309,8 @@
     "kinds": {
       "communication": "Communication",
       "organization": "Organisation",
-      "sponsorship": "Recherche de sponsors"
+      "sponsorship": "Recherche de sponsors",
+      "other": "Autre chose"
     },
     "statuses": {
       "new": "Nouvelle",
@@ -3315,50 +3320,40 @@
       "lost": "Sans suite",
       "closed": "Clôturée"
     },
-    "cta": {
-      "title": "Besoin d’un coup de main ?",
-      "body": "L’équipe {agency} peut vous aider pour la communication, l’organisation ou la recherche de sponsors.",
-      "action": "Demander de l’aide"
-    },
-    "list": {
+    "page": {
       "title": "Aide de l’agence",
-      "intro": "Vos demandes à l’agence, leur avancement et ses réponses.",
-      "heading": "Mes demandes",
-      "empty": "Vous n’avez encore envoyé aucune demande.",
-      "sentOn": "Envoyée le {date}",
-      "reply": "Réponse de l’agence",
-      "replyOn": "le {date}",
-      "noReply": "L’agence vous contactera bientôt.",
-      "next": "Demandes plus anciennes",
-      "first": "Retour aux plus récentes",
-      "all": "Tout voir",
-      "columns": {
-        "kind": "Besoin",
-        "event": "Événement",
-        "status": "Statut"
-      }
-    },
-    "form": {
-      "title": "Demander de l’aide",
-      "intro": "Dites à l’agence ce dont vous avez besoin ; elle vous recontacte. Aucune donnée de vos inscrits n’est transmise.",
-      "back": "Aide de l’agence",
-      "kind": "Type d’aide",
-      "event": "Événement concerné (facultatif)",
-      "noEvent": "Aucun en particulier",
-      "message": "Votre message",
-      "messageHint": "Ce que vous attendez, vos délais, votre budget si vous en avez un.",
-      "contactMethod": "Contact préféré",
-      "byEmail": "E-mail",
-      "byPhone": "Téléphone",
-      "contactEmail": "Adresse e-mail",
-      "contactPhone": "Numéro de téléphone",
-      "preferredTime": "Moment préféré (facultatif)",
-      "preferredTimeHint": "Par exemple : en semaine, le matin.",
-      "submit": "Envoyer la demande",
+      "lead": "{agency} vous appelle sous 24 h et voit avec vous ce dont vous avez besoin.",
+      "question": "Pour quoi avez-vous besoin d’aide ?",
+      "forEvent": "Pour l’événement {event}",
+      "examples": {
+        "communication": "Affiches, réseaux sociaux, radio",
+        "organization": "Accueil, salle, matériel, équipe",
+        "sponsorship": "Trouver et convaincre des partenaires",
+        "other": "Une question, ou vous ne savez pas encore"
+      },
+      "dialogText": "Vérifiez votre numéro : l’agence vous appelle sous 24 h.",
+      "phone": "Votre numéro de téléphone",
+      "detail": "Ajouter un détail (facultatif)",
+      "detailHint": "Vous pourrez tout expliquer au téléphone.",
+      "submit": "Appelez-moi",
       "sending": "Envoi…",
-      "successTitle": "Demande envoyée",
-      "successBody": "L’agence a reçu votre demande et vous contactera. Un e-mail de confirmation vous a été envoyé.",
-      "toList": "Suivre mes demandes"
+      "done": "C’est noté ! L’agence vous appelle sous 24 h.",
+      "close": "Fermer",
+      "open": "En cours",
+      "finished": "{count, plural, one {# demande terminée} other {# demandes terminées}}",
+      "progress": {
+        "callOn": "L’agence vous appelle au {phone} sous 24 h.",
+        "waiting": "L’agence vous contacte sous 24 h.",
+        "inProgress": "L’agence s’en occupe avec vous.",
+        "finished": "Terminée"
+      },
+      "sentOn": "Demandé le {date}",
+      "note": "Note de l’agence",
+      "cancel": "Annuler la demande",
+      "cancelling": "Annulation…",
+      "cancelFor": "Annuler la demande : {kind}",
+      "older": "Demandes plus anciennes",
+      "first": "Retour aux plus récentes"
     }
   },
   "adminAccounts": {

@@ -91,7 +91,7 @@ export const eventSchemas = {
   sponsor_inquiry_submitted: z.strictObject({}),
   /** An organizer asks the agency for help: the kind only (no organizer, event or text). */
   support_request_created: z.strictObject({
-    kind: z.enum(["communication", "organization", "sponsorship"]),
+    kind: z.enum(["communication", "organization", "sponsorship", "other"]),
   }),
   /** On-site check-in by the organizer: no person, event or count. */
   checkin_manual: z.strictObject({}),

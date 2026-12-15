@@ -11,13 +11,10 @@ import { EmailAction, GoodNewsContent } from "./patterns";
 import { emailTheme } from "./theme";
 
 // The kinds of help, as stored on the request (kept here: lib never imports features).
-const kindSchema = z.enum(["communication", "organization", "sponsorship"]);
+const kindSchema = z.enum(["communication", "organization", "sponsorship", "other"]);
 type Kind = z.infer<typeof kindSchema>;
 
-function kindLabel(
-  t: (key: "communication" | "organization" | "sponsorship") => string,
-  kind: Kind,
-) {
+function kindLabel(t: (key: Kind) => string, kind: Kind) {
   switch (kind) {
     case "communication":
       return t("communication");
@@ -25,6 +22,8 @@ function kindLabel(
       return t("organization");
     case "sponsorship":
       return t("sponsorship");
+    case "other":
+      return t("other");
     default: {
       const unreachable: never = kind;
       return unreachable;

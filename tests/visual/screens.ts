@@ -178,7 +178,7 @@ export const SCREENS: Screen[] = [
     "A design the team prepared, waiting for the organizer's approval.",
   ),
   ws("desktop-27-org-accompagnement", "organizer", "organizer", () => ({
-    path: "/organizer/support/new",
+    path: "/organizer/support",
   })),
   pub("desktop-11-org-candidature", "organizer", "participant", () => ({
     path: "/become-organizer",

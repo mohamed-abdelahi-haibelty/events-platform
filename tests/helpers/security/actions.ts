@@ -297,6 +297,7 @@ export function matrixActions(ids: {
         contactMethod: "email",
         contactValue: contact,
       }),
+      withdrawSupportRequestAction: tenant(request, "NOT_FOUND"),
       changeSupportStatusAction: adminOnly({ ...request, status: "contacted" }),
       assignSupportRequestAction: adminOnly({ ...request, assigneeId: "" }),
       saveSupportNotesAction: adminOnly(request),

@@ -143,14 +143,20 @@ test("on a desktop screen the event dashboard and event pages follow the design"
   ).toHaveCSS("height", "48px");
   await expectNoAccessibilityViolations(page);
 
-  // Support: the form beside the agency tile and the latest requests.
+  // My options: the columns stay inside a small laptop's screen, buttons included.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/fr/organizer/options");
+  await expectOneRow(page.getByTestId("cell-qr_scan"), page.getByTestId("cell-custom_card"));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
+  await expectNoAccessibilityViolations(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // Support: a former form link leads to the needs, two by two, with the event kept.
   await page.goto(`/fr/organizer/support/new?event=${event.id}`);
+  await expect(page).toHaveURL(new RegExp(`/support\\?event=${event.id}$`));
   await expectSideBySide(
-    page.getByRole("button", { name: fr.support.form.submit }).locator("xpath=ancestor::form"),
-    page.getByRole("region", { name: fr.support.cta.title }),
-  );
-  await expect(page.getByRole("region", { name: fr.support.list.heading })).toContainText(
-    fr.support.list.empty,
+    page.getByTestId("need-communication"),
+    page.getByTestId("need-organization"),
   );
   await expectNoAccessibilityViolations(page);
 });

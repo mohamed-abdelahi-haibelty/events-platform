@@ -271,4 +271,15 @@ test("Arabic editor steps render right to left at 360 px", async ({ page }) => {
   // A one-day draft has exactly one day entry; incomplete drafts cannot be sent.
   await page.goto(page.url().replace(/step=\w+/, "step=review"));
   await expect(page.getByRole("button", { name: a.submit })).toBeDisabled();
+
+  // A draft that is not needed is deleted from the list, after a confirmation.
+  await page.goto("/ar/organizer/events?view=drafts");
+  const remove = page.getByRole("button", {
+    name: a.deleteDraft.named.replace("{title}", "ملتقى التوظيف"),
+  });
+  await remove.click();
+  await page.getByRole("button", { name: a.deleteDraft.keep }).click();
+  await remove.click();
+  await page.getByRole("dialog").getByRole("button", { name: a.deleteDraft.confirm }).click();
+  await expect(remove).toHaveCount(0);
 });

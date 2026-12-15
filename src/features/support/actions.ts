@@ -4,26 +4,28 @@ import { and, eq, isNull, or } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 
+import type { Transaction } from "@/db";
 import { user } from "@/db/schema/auth";
 import { events } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { supportRequests } from "@/db/schema/support-requests";
 import { trackServer } from "@/lib/analytics/server";
 import { writeAudit } from "@/lib/audit";
-import { requireAdmin, requireOrganizerAccess } from "@/lib/authz";
-import { DEFAULT_LOCALE, LOCALES, SUPPORT } from "@/lib/config";
+import { requireAdmin, requireOrganizerAccess, requireUser } from "@/lib/authz";
+import { ADMIN, DEFAULT_LOCALE, LOCALES, PUSH, SUPPORT } from "@/lib/config";
 import { serverEnv } from "@/lib/env";
 import { fail, ok } from "@/lib/errors/result";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { createSafeAction } from "@/lib/safe-action";
 import { phoneSchema } from "@/features/profile/lib/phone";
 
-import { canMoveTo } from "./lib/status";
+import { canMoveTo, type SupportKind } from "./lib/status";
 import {
   supportAssignSchema,
   supportNotesSchema,
   supportRequestFormSchema,
   supportStatusChangeSchema,
+  supportWithdrawSchema,
 } from "./schemas";
 
 const DAY_SECONDS = 86_400;
@@ -50,7 +52,8 @@ const actorOf = (userId: string | null) => {
 /**
  * An approved organizer asks the agency for help. The request stores only what the
  * organizer typed and, optionally, one of their own events; the organizer gets a
- * confirmation and the request joins the administrators' daily summary.
+ * confirmation; administrators are notified at once (the agency promises a call within
+ * 24 hours) and the request joins their daily summary.
  */
 export const createSupportRequestAction = createSafeAction({
   name: "support.create",
@@ -114,11 +117,99 @@ export const createSupportRequestAction = createSafeAction({
         { kind: input.kind },
         { locale, priority: "notice", dedupeKey: `support-request-received:${created.id}` },
       );
+      await notifyAdmins(tx, {
+        requestId: created.id,
+        organizerId: input.organizerId,
+        kind: input.kind,
+      });
       return created.id;
     });
     kickOutbox();
     trackServer((await headers()).get("dnt"), "support_request_created", { kind: input.kind });
     return ok({ id });
+  },
+});
+
+/** Tells every administrator, in the app and by push, that an organizer waits for a call. */
+async function notifyAdmins(
+  tx: Transaction,
+  input: { requestId: string; organizerId: string; kind: SupportKind },
+) {
+  const [{ enqueueNotifications }, { createTranslator }, { loadMessages }] = await Promise.all([
+    import("@/lib/push/enqueue"),
+    import("next-intl"),
+    import("@/lib/i18n/messages"),
+  ]);
+  const [organizer] = await tx
+    .select({ name: organizers.name })
+    .from(organizers)
+    .where(eq(organizers.id, input.organizerId))
+    .limit(1);
+  const admins = await tx
+    .select({ id: user.id, locale: user.locale })
+    .from(user)
+    .where(and(eq(user.role, "admin"), or(isNull(user.banned), eq(user.banned, false))))
+    .limit(ADMIN.summaryMaxRecipients);
+  for (const admin of admins) {
+    const locale = LOCALES.find((entry) => entry === admin.locale) ?? DEFAULT_LOCALE;
+    const messages = await loadMessages(locale);
+    const t = createTranslator({ locale, messages, namespace: "push.supportRequested" });
+    const tKinds = createTranslator({ locale, messages, namespace: "support.kinds" });
+    const kinds: Record<SupportKind, string> = {
+      communication: tKinds("communication"),
+      organization: tKinds("organization"),
+      sponsorship: tKinds("sponsorship"),
+      other: tKinds("other"),
+    };
+    await enqueueNotifications(tx, [
+      {
+        userId: admin.id,
+        category: "admin_queue",
+        title: t("title", { organizer: organizer?.name ?? "" }),
+        body: t("body", { kind: kinds[input.kind] }),
+        url: `/${locale}/admin/support/${input.requestId}`,
+        tag: `support-request-${input.requestId}`,
+        dedupeKey: `support-requested:${input.requestId}:${admin.id}`,
+        expiresAt: new Date(Date.now() + PUSH.ttlSeconds * 1000),
+      },
+    ]);
+  }
+}
+
+/** The organizer withdraws their own request, until the agency has called; logged. */
+export const withdrawSupportRequestAction = createSafeAction({
+  name: "support.withdraw",
+  schema: supportWithdrawSchema,
+  guard: requireUser,
+  async handler({ requestId }, { userId }) {
+    const actorId = actorOf(userId);
+    const { db } = await import("@/db");
+    const [request] = await db
+      .select({ organizerId: supportRequests.organizerId })
+      .from(supportRequests)
+      .where(eq(supportRequests.id, requestId))
+      .limit(1);
+    if (!request) return fail("NOT_FOUND");
+    const access = await requireOrganizerAccess(request.organizerId);
+    if (!access.ok) return fail("NOT_FOUND");
+    const withdrawn = await db.transaction(async (tx) => {
+      const rows = await tx
+        .update(supportRequests)
+        .set({ status: "closed" })
+        .where(and(eq(supportRequests.id, requestId), eq(supportRequests.status, "new")))
+        .returning({ id: supportRequests.id });
+      if (rows.length === 0) return false;
+      await writeAudit(tx, {
+        actorId,
+        actorRole: "user",
+        action: "support_request.status_changed",
+        entityType: "support_request",
+        entityId: requestId,
+        metadata: { from: "new", to: "closed" },
+      });
+      return true;
+    });
+    return withdrawn ? ok({ requestId }) : fail("SUPPORT_STATUS_INVALID");
   },
 });
 
