@@ -34,7 +34,14 @@ test("on a desktop screen the home page follows the design's grid", async ({ pag
   await expect(quick.locator('a[href*="city="]').first()).toBeVisible();
 
   const cards = main.locator("li[data-card-position]");
-  await expect(cards.first().getByText(fr.eventCard.featured, { exact: true })).toBeVisible();
+  // "Prochain événement", or, when another journey's event is under way, "En cours".
+  await expect(
+    cards
+      .first()
+      .getByText(new RegExp(`^${fr.eventCard.featured}$|^En cours`))
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
   await expect(main.getByRole("link", { name: fr.home.becomeOrganizer })).toHaveAttribute(
     "href",
     "/fr/devenir-organisateur",
