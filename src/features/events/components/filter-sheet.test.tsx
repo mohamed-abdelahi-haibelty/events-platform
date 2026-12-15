@@ -2,10 +2,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { calendarQuery, parseCalendarSearchParams } from "../lib/calendar-filters";
+import { calendarQuery, isNarrowed, parseCalendarSearchParams } from "../lib/calendar-filters";
+import { FILTERS_FORM_ID } from "../lib/calendar-form";
 import { FilterFields, type FilterFieldsLabels } from "./filter-fields";
 import { FilterSheet } from "./filter-sheet";
+import { SearchField } from "./search-field";
 
+const SEARCH = "Rechercher un événement";
 const push = vi.fn();
 const track = vi.fn();
 vi.mock("@/lib/i18n/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -40,7 +43,10 @@ const LABELS: FilterFieldsLabels = {
   pickDate: "Choisir une date",
   city: "Ville",
   domain: "Domaine",
+  domainHint: "Le sujet",
   type: "Type",
+  typeHint: "Le format",
+  more: (count) => `${count} de plus`,
   sponsors: "Cherche des sponsors",
   sponsorsHint: "Seulement les événements qui cherchent des sponsors",
 };
@@ -56,12 +62,23 @@ const OPTIONS = {
   ],
 };
 
-function renderForUrl(search: Record<string, string | string[]>) {
+function sheetForUrl(search: Record<string, string | string[]>) {
   const filters = parseCalendarSearchParams(search);
-  render(
+  return (
     <FilterSheet
       action="/fr/evenements"
-      resetHref="/fr/evenements"
+      reset={isNarrowed(filters) ? { href: "/fr/evenements", query: { past: "1" } } : undefined}
+      state={JSON.stringify(calendarQuery(filters))}
+      search={
+        <SearchField
+          id="search"
+          form={FILTERS_FORM_ID}
+          label={SEARCH}
+          placeholder={LABELS.city}
+          submitLabel="Rechercher"
+          defaultValue={filters.search ?? ""}
+        />
+      }
       closeHref="/fr/evenements#calendar-results"
       buttonClasses={{ toggle: "", close: "", apply: "" }}
       labels={{
@@ -73,9 +90,10 @@ function renderForUrl(search: Record<string, string | string[]>) {
       }}
     >
       <FilterFields filters={filters} options={OPTIONS} labels={LABELS} locale="fr" />
-    </FilterSheet>,
+    </FilterSheet>
   );
 }
+const renderForUrl = (search: Record<string, string | string[]>) => render(sheetForUrl(search));
 
 const box = (name: string | RegExp) => screen.getByRole<HTMLInputElement>("checkbox", { name });
 const radio = (name: string) => screen.getByRole<HTMLInputElement>("radio", { name });
@@ -91,7 +109,7 @@ describe("filter bar and URL", () => {
   });
 
   test("applying the form navigates to the canonical URL of the new selection", async () => {
-    renderForUrl({ city: "kiffa", view: "for-you" });
+    renderForUrl({ city: "kiffa", past: "1" });
     fireEvent.click(box("Nouakchott"));
     fireEvent.click(box("Culture"));
     fireEvent.click(radio("Aujourd’hui"));
@@ -101,7 +119,7 @@ describe("filter bar and URL", () => {
       domain: ["culture"],
       city: ["kiffa", "nouakchott"],
       date: "today",
-      view: "for-you",
+      past: "1",
     };
     expect(push).toHaveBeenCalledWith({ pathname: "/events", query: expected }, { scroll: true });
     // The new URL reads back as the same filters (round trip).
@@ -132,6 +150,64 @@ describe("filter bar and URL", () => {
     const grid = await screen.findByRole("grid");
     fireEvent.keyDown(grid, { key: "Escape" });
     expect(screen.getByRole("heading", { name: "Filtres" })).toBeTruthy();
+  });
+
+  test("the search field above the list belongs to the form", () => {
+    renderForUrl({ city: "kiffa", q: "rock" });
+    const field = screen.getByRole<HTMLInputElement>("searchbox");
+    expect(field.value).toBe("rock");
+    fireEvent.change(field, { target: { value: "jazz" } });
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Rechercher" }));
+    expect(push).toHaveBeenCalledWith(
+      { pathname: "/events", query: { q: "jazz", city: ["kiffa"] } },
+      { scroll: true },
+    );
+  });
+
+  test("a filter removed outside the form is unchecked in it, dates included", () => {
+    const { rerender } = renderForUrl({ date: "custom", from: "2026-12-01" });
+    fireEvent.click(box("Kiffa"));
+    rerender(sheetForUrl({ city: "kiffa", date: "custom", from: "2026-12-01" }));
+    expect(box("Kiffa").checked).toBe(true);
+    rerender(sheetForUrl({}));
+    expect(box("Kiffa").checked).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Voir" }));
+    expect(push).toHaveBeenLastCalledWith({ pathname: "/events", query: {} }, { scroll: true });
+  });
+
+  test("reset is offered only when something is filtered, and navigates in place", () => {
+    const { rerender } = renderForUrl({ past: "1" });
+    expect(screen.queryByRole("link", { name: "Réinitialiser" })).toBeNull();
+    rerender(sheetForUrl({ past: "1", city: "kiffa" }));
+    const [reset] = screen.getAllByRole("link", { name: "Réinitialiser" });
+    if (!reset) throw new Error("No reset link");
+    fireEvent.click(reset);
+    expect(push).toHaveBeenCalledWith(
+      { pathname: "/events", query: { past: "1" } },
+      { scroll: true },
+    );
+  });
+
+  test("a long list folds its last choices, open when one of them is selected", () => {
+    const cities = Array.from({ length: 12 }, (_, index) => ({
+      slug: `city-${index}`,
+      label: `City ${index}`,
+      count: 12 - index,
+    }));
+    const fields = (city: string) => (
+      <FilterFields
+        filters={parseCalendarSearchParams({ city })}
+        options={{ ...OPTIONS, cities }}
+        labels={LABELS}
+        locale="fr"
+      />
+    );
+    const { container, rerender } = render(fields("city-1"));
+    expect(screen.getByText("4 de plus")).toBeTruthy();
+    expect(container.querySelector("details")?.open).toBe(false);
+    rerender(fields("city-11"));
+    expect(container.querySelector("details")?.open).toBe(true);
   });
 
   test("without filters in the form, applying returns to the unfiltered calendar", () => {

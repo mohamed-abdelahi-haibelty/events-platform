@@ -43,7 +43,7 @@ Routes: `src/app/[locale]/(catalogue)/page.tsx` (home) and `(catalogue)/events/p
 `src/features/events/components/`.
 
 **URL filters.** The calendar is described entirely by its query string:
-`domain`, `type`, `city` (slugs, repeatable or comma-separated, at most 20 each),
+`q` (a search, 2 to 60 characters), `domain`, `type`, `city` (slugs, repeatable or comma-separated, at most 20 each),
 `date=today|this-week|this-month|custom` with `from`/`to` (`YYYY-MM-DD`; dates without a
 preset count as a custom range), `sponsors=1`, `past=1`, `view=for-you` and `cursor`.
 `parseCalendarSearchParams` (Zod) ignores anything malformed or unknown; `calendarQuery`
@@ -51,6 +51,12 @@ writes the canonical query back. Presets are resolved with `resolveDateRange` in
 platform time zone (`DEFAULT_TIME_ZONE`, weeks start on Monday) and compared with each
 event's own local dates; an event matches when its local start/end dates overlap the
 range, so ongoing multi-day events are included.
+
+**Search.** Every word of `q` must appear in the event's titles or summaries (any
+language), venue, organizer or city name. `lib/search-text.ts` folds both sides the same
+way (capitals, French accents, the Arabic letters people type interchangeably); Postgres
+does it with `translate()`, so no extension or extra column is needed at this size. A
+search address is `noindex`, and its words never reach analytics.
 
 **Cached list.** `listPublishedEvents(query, cursor, locale)` is a `use cache: remote` function
 tagged `events:list` (`cacheLife("hours")`). Its argument is a `ListQuery` built by
@@ -61,7 +67,11 @@ columns, keyset-paginated on `(starts_at, id)` (12 per page, microsecond cursor)
 newest first. `listPublishedEventsThrough` returns the cards before a cursor (bounded to
 10 pages) so a "Load more" address shows everything loaded so far plus the next page and
 lands on the first new card (`#next-events`). `countUpcomingEvents()` feeds the home
-heading. Indexes: status/start, domain/type/city with start, and a partial index for
+heading, `countPublishedEvents(query)` the number above the list, and
+`countEventsByTaxonomy(past)` the number beside each city, domain and type (one grouped
+read): choices are ordered by it and those without events are left out, unless selected
+(`lib/filter-options.ts`). Those numbers count the whole view, not the other filters in
+use. Indexes: status/start, domain/type/city with start, and a partial index for
 published sponsor-seeking events.
 
 **Rendering.** Home and calendar render per request (`instant = false`, no route loading
@@ -71,29 +81,35 @@ visit served by the same instance runs no query. The filter form is a GET form; 
 JavaScript too) and applies each change at once on desktop. The custom range uses
 `DateField` (shadcn date picker; a native date input without JavaScript); a picked date
 selects the custom range like a typed one. Active filters are links that
-remove themselves. Cards show cover, title, date in the event's time zone, city, type,
-price text, sponsor badge and the registration hint from `getRegistrationState` (computed
-at request time, outside the cache). Card links point to the event page.
+remove themselves. The search field above the list belongs to the same form through its
+`form` attribute. When a link changes the address, the form is reset to what the page
+shows.
 
-**Home on desktop.** From `lg` the home page follows the desktop design on a 6-column
-grid: the ink heading tile (4 columns) beside a lime install tile (`InstallLink` to
-`/install`); one shortcut row where the first city and the first three domains join
-Pour vous, Cette semaine, Cherche sponsors and Tous les filtres; then the five upcoming
-events as one large "À la une" card (4 columns, 2 rows, venue · city line, large date
-tile) with two cards stacked beside it, two more cards and the green organizer tile.
-Desktop cards show title, summary, city and the date tile; the date line and the tags
-stay for screen readers only (`EventCard` `desktopLayout`, `DateBadge` `desktopSize`). The
-"Par ville" / "Par domaine" sections, the separate organizer and agency tiles and the
-visible "Prochains événements" heading are phone and tablet only. Every change is an
-`lg:` class, so phones and tablets render as before. The heading's greeting and search
-field in the design are not built (no per-person greeting on the cached page, no
-catalogue text search yet).
+**Cards.** A card shows cover, title, summary, when, city, type and price on every screen,
+plus the sponsor badge and the registration state only when it is out of the ordinary
+("Complet", "Inscriptions bientôt", "Inscription externe"; computed at request time,
+outside the cache). `whenLabels` (`lib/when-labels.ts`) writes the date: "Vendredi · 17:00"
+beside the date tile, "14–20 déc." for several days, "En cours · jusqu’au 20 déc." while it
+takes place. `spansSeveralDays` (`lib/event-when.ts`) decides what counts as several days:
+a night ending by 06:00 is one evening. Cards are white; lime means under way. On phones,
+the calendar shows its first event as a full card and the others as short rows.
+
+**Home.** The ink tile holds the heading (the number of upcoming events), the search
+field (a plain GET form to the calendar) and links to today, this week, this month and the
+three cities with the most events. Below: Pour vous, Tous les filtres and Cherche
+sponsors; the five upcoming events; the cities and domains that have events, with their
+number; the organizer and agency tiles. From `lg` a 6-column grid puts a lime install tile
+(`InstallLink` to `/install`) beside the ink tile, and shows the first event as a large
+card (4 columns, 2 rows, marked "Prochain événement" or "En cours") with two cards stacked
+beside it, two more and the green organizer tile. With no upcoming event, the page links
+to past ones.
 
 **Calendar and landing pages on desktop.** Calendar and landing lists use the same
 compact desktop card as the home row (`desktopLayout="bottom"`: 170 px cover, title,
-summary, city and date tile; on white cards the summary is muted). The calendar keeps
-two cards per row beside its filters. Its title moves to the top of the results column,
-and the filter panel spans both rows, so it starts at the top. Filters apply on change
+summary, date line, city, tags and date tile). The calendar keeps two cards per row beside
+its filters. The title, the search field and the results are three rows beside the filter
+panel; only the last one grows, so a short list never stretches the title's row. The title
+follows the view: Événements, Événements passés or Pour vous. Filters apply on change
 once the page has hydrated, so the panel's "Voir les événements" footer only shows
 without JavaScript and on phones. City, domain, type and month pages show three cards
 per row under a tinted hero tile: the kind as an eyebrow, the title in `text-hero`, the
@@ -101,10 +117,13 @@ intro in ink (sky for a city, peach for a domain, lime for a type or the month).
 explore links sit in a white tile with a visible heading. Phones keep their layout:
 the hero uses `display: contents`, and the explore heading is visually hidden there.
 
-**For you.** `view=for-you` reads the session and `listOwnInterests()` at request time,
-then calls the same cached list with the reader's domain IDs (no user data in the key or
-the cached value). Signed out → sign-in prompt (returns to the same view); no interests →
-link to choose them.
+**For you.** `view=for-you` reads the session, `listOwnInterests()` and the reader's city at
+request time, then calls the same cached list with domain and city IDs (nothing about the
+person in the key or the cached value). The page says which domains it uses, with a link
+to change them; it lists the reader's city first, then the rest of the country, and each
+card says which domain explains it. A domain in the address is ignored here. Signed out or
+without interests, it explains what the view does, without filters, and shows upcoming
+events. An empty list offers to clear the filters first, when there are any.
 
 **Analytics.** `events_filtered` (filter names only) and `event_card_clicked` (source and
 position only); the analytics module loads on first use.

@@ -827,12 +827,13 @@
     "complete": "Profile complete"
   },
   "calendar": {
-    "title": "Calendar",
+    "title": "Events",
     "description": "Upcoming events by date, city, field and type.",
     "views": {
       "label": "View",
-      "all": "All",
-      "forYou": "For you"
+      "upcoming": "Upcoming",
+      "forYou": "For you",
+      "past": "Past"
     },
     "upcoming": "Upcoming events",
     "past": "Past events",
@@ -855,7 +856,10 @@
       "domain": "Field",
       "type": "Type",
       "sponsors": "Seeking sponsors",
-      "sponsorsHint": "Only events looking for sponsors"
+      "sponsorsHint": "Only events looking for sponsors",
+      "more": "{count, plural, other {# more}}",
+      "domainHint": "The subject: music, health, business…",
+      "typeHint": "The format: concert, conference, workshop…"
     },
     "chips": {
       "label": "Active filters",
@@ -863,40 +867,60 @@
       "clearAll": "Clear all",
       "range": "{from} – {to}",
       "rangeFrom": "From {from}",
-      "rangeTo": "Until {to}"
+      "rangeTo": "Until {to}",
+      "search": "“{text}”"
     },
     "empty": {
-      "filtered": "No event matches these filters.",
-      "clear": "Clear filters",
+      "filtered": "No event matches your search.",
+      "clear": "Clear the search and filters",
       "none": "No upcoming events yet.",
       "past": "No past events yet.",
       "showPast": "See past events"
     },
     "forYou": {
-      "signIn": "Sign in to see events in your fields.",
-      "signInAction": "Sign in",
-      "noInterests": "Choose your fields to see events picked for you.",
+      "signInTitle": "Events that suit you",
+      "signIn": "Create your free account and choose your fields and your city: matching events appear here.",
+      "signInAction": "Sign in or create an account",
+      "noInterestsTitle": "Tell us what interests you",
+      "noInterests": "Choose your fields, such as music or health: upcoming events in those fields appear here.",
       "chooseAction": "Choose my fields",
       "empty": "No upcoming events in your fields.",
-      "editAction": "Edit my fields"
-    }
+      "editAction": "Edit my fields",
+      "basis": "Based on your fields: {domains}",
+      "edit": "Edit",
+      "inCity": "In {city}",
+      "elsewhere": "Elsewhere in Mauritania",
+      "allInCity": "All events in {city}",
+      "reason": "You follow {domain}"
+    },
+    "pastTitle": "Past events",
+    "forYouTitle": "For you",
+    "count": "{count, plural, one {# event} other {# events}}",
+    "search": {
+      "label": "Search events",
+      "placeholder": "Title, venue, organizer…",
+      "action": "Search"
+    },
+    "suggestions": "Other upcoming events"
   },
   "eventCard": {
-    "featured": "Featured",
+    "featured": "Next event",
     "sponsors": "Seeking sponsors",
     "free": "Free",
     "paid": "Paid",
     "registration": {
-      "open": "Registration open",
       "notOpen": "Registration soon",
       "full": "Full",
       "closed": "Registration closed",
       "external": "External registration"
     },
-    "sponsorContact": "Become a sponsor"
+    "sponsorContact": "Become a sponsor",
+    "ongoingUntilDay": "On now · until {day}",
+    "ongoingUntilTime": "On now · until {time}",
+    "ongoingNow": "On now"
   },
   "home": {
-    "title": "{count, plural, =0 {Events near you} one {# upcoming event near you} other {# upcoming events near you}}",
+    "title": "{count, plural, =0 {Events in Mauritania} one {# upcoming event in Mauritania} other {# upcoming events in Mauritania}}",
     "shortcuts": "Shortcuts",
     "forYou": "For you",
     "thisWeek": "This week",
@@ -916,7 +940,11 @@
     "organizersAction": "Become an organizer",
     "agencyTitle": "Need support?",
     "agencyBody": "{agency} supports organisers: communication, organisation, sponsorship.",
-    "agencyAction": "Discover the agency"
+    "agencyAction": "Discover the agency",
+    "showPast": "See past events",
+    "quickSearch": "By date and city",
+    "today": "Today",
+    "thisMonth": "This month"
   },
   "eventPage": {
     "languages": {

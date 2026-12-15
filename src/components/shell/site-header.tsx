@@ -10,6 +10,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import { AccountButton, AccountButtonPlaceholder } from "./account-button";
+import { EventsNavItems, EventsNavList } from "./events-nav-items";
 import { ShellMenus } from "./shell-menus";
 import { NavLink } from "./nav-link";
 import { HeaderHomeLink } from "./header-home-link";
@@ -32,6 +33,8 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
   const install = await getTranslations("install");
   const actions = await getTranslations("actions");
 
+  const eventsLabels = { events: t("events"), forYou: t("forYou") };
+
   return (
     <header className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pt-3.5 pb-2.5 lg:px-8 lg:py-3.5">
       <HeaderHomeLink backLabel={actions("back")}>
@@ -40,19 +43,9 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
 
       <nav aria-label={t("mainLabel")} className="hidden lg:block">
         <ul className="flex gap-1 rounded-full bg-card p-1">
-          <li>
-            <NavLink href="/events" section className={NAV_PILL_CLASSES}>
-              {t("events")}
-            </NavLink>
-          </li>
-          <li>
-            <Link
-              href={{ pathname: "/events", query: { view: "for-you" } }}
-              className={NAV_PILL_CLASSES}
-            >
-              {t("forYou")}
-            </Link>
-          </li>
+          <Suspense fallback={<EventsNavList className={NAV_PILL_CLASSES} labels={eventsLabels} />}>
+            <EventsNavItems className={NAV_PILL_CLASSES} labels={eventsLabels} />
+          </Suspense>
           <li>
             <NavLink href="/become-organizer" className={NAV_PILL_CLASSES}>
               {t("organizers")}

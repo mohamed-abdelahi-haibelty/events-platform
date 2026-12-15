@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 type DateBadgeProps = {
-  /** Day of the month, already formatted ("14"). */
+  /** Day of the month, already formatted ("14"), or a range of days ("14–20"). */
   day: string;
   /** Short month, already formatted ("nov."); shown in capitals. */
   month: string;
@@ -39,6 +39,9 @@ export function DateBadge({
           "font-display text-[22px] leading-none font-extrabold tabular-nums",
           (desktopSize === "featured" || desktopSize === "panel") && "lg:text-[28px]",
           desktopSize === "compact" && "lg:text-xl",
+          // A range of days is five characters wide: one size down, on one line.
+          day.length > 2 && "text-[15px] whitespace-nowrap",
+          day.length > 2 && (desktopSize === "compact" ? "lg:text-[15px]" : "lg:text-lg"),
         )}
       >
         {day}

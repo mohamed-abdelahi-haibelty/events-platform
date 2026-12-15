@@ -37,7 +37,8 @@ for example `/fr/inscriptions`, `/fr/profil`, `/fr/a-propos`, `/fr/confidentiali
 
 From `lg` (1024 px) the header becomes the design's top bar: logo, a pill navigation
 (**Événements** → calendar, **Pour vous** → the calendar's For-you view
-`?view=for-you`, **Organisateurs** → the become-organizer page), the FR · ع · EN switcher,
+`?view=for-you`; `EventsNavItems` reads the query to mark the right one,
+**Organisateurs** → the become-organizer page), the FR · ع · EN switcher,
 the information menu and the account button. The account button (`AccountButton`) reads
 the session per request inside `<Suspense>`: signed out it is "Se connecter" (sign-in);
 signed in it shows the person's initials and first name and opens the **account menu**
@@ -59,7 +60,7 @@ The bottom bar is hidden from `lg`; phones and tablets keep it as their only nav
 It depends on the person (`ShellBottomBar`): the participant bar renders with the page (no
 `<Suspense>`, so a tap right after loading is never lost) and an approved organizer's bar
 streams in beside it and hides it with CSS (`:has([data-organizer-bar])`):
-participants get Accueil · Inscriptions · Profil; an approved organizer gets the same
+participants get Accueil · Événements · Inscriptions · Profil; an approved organizer gets the same
 bar in every area, public, account and organizer: Accueil · Mes événements · Créer ·
 Compte (`organizerBarItems`; "Compte" is the personal account, not the organizer's public
 page). Mes événements and Compte stay current on every page of their section

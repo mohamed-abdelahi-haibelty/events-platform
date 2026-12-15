@@ -7,6 +7,9 @@
 /** The calendar results region: the sheet's close target, dimmed while results load. */
 export const CALENDAR_RESULTS_ID = "calendar-results";
 
+/** Id of the filter form, for the search field that stands outside it. */
+export const FILTERS_FORM_ID = "filters-form";
+
 const MULTI = ["domain", "type", "city"] as const;
 const FILTER_NAMES = ["domain", "type", "city", "date", "sponsors"] as const;
 export type FormFilterName = (typeof FILTER_NAMES)[number];
@@ -21,6 +24,8 @@ export function formEntriesToQuery(
   }
   const single = (name: string) => fields.get(name)?.[0];
   const query: Record<string, string | string[]> = {};
+  const search = single("q")?.trim();
+  if (search) query.q = search;
   for (const name of MULTI) {
     const values = fields.get(name);
     if (values) query[name] = [...new Set(values)].sort();

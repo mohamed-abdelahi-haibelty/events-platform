@@ -74,9 +74,11 @@ const { parseModerationQueueParams } = await import("@/features/events/lib/moder
 const { updateTag } = await import("next/cache");
 
 const ALL: ListQuery = {
+  search: null,
   domainIds: [],
   typeIds: [],
   cityIds: [],
+  excludedCityIds: [],
   from: null,
   to: null,
   sponsors: false,

@@ -827,12 +827,13 @@
     "complete": "Profil complet"
   },
   "calendar": {
-    "title": "Calendrier",
+    "title": "Événements",
     "description": "Les événements à venir, par date, ville, domaine et type.",
     "views": {
       "label": "Affichage",
-      "all": "Tous",
-      "forYou": "Pour vous"
+      "upcoming": "À venir",
+      "forYou": "Pour vous",
+      "past": "Passés"
     },
     "upcoming": "Événements à venir",
     "past": "Événements passés",
@@ -855,7 +856,10 @@
       "domain": "Domaine",
       "type": "Type",
       "sponsors": "Cherche des sponsors",
-      "sponsorsHint": "Seulement les événements qui cherchent des sponsors"
+      "sponsorsHint": "Seulement les événements qui cherchent des sponsors",
+      "more": "{count, plural, other {# de plus}}",
+      "domainHint": "Le sujet : musique, santé, entreprise…",
+      "typeHint": "Le format : concert, conférence, atelier…"
     },
     "chips": {
       "label": "Filtres actifs",
@@ -863,40 +867,60 @@
       "clearAll": "Tout effacer",
       "range": "{from} – {to}",
       "rangeFrom": "À partir du {from}",
-      "rangeTo": "Jusqu’au {to}"
+      "rangeTo": "Jusqu’au {to}",
+      "search": "« {text} »"
     },
     "empty": {
-      "filtered": "Aucun événement ne correspond à ces filtres.",
-      "clear": "Effacer les filtres",
+      "filtered": "Aucun événement ne correspond à votre recherche.",
+      "clear": "Effacer la recherche et les filtres",
       "none": "Aucun événement à venir pour le moment.",
       "past": "Aucun événement passé pour le moment.",
       "showPast": "Voir les événements passés"
     },
     "forYou": {
-      "signIn": "Connectez-vous pour voir les événements de vos domaines.",
-      "signInAction": "Se connecter",
-      "noInterests": "Choisissez vos domaines pour voir les événements faits pour vous.",
+      "signInTitle": "Les événements qui vous ressemblent",
+      "signIn": "Créez votre compte gratuit et choisissez vos domaines et votre ville : les événements qui leur correspondent s’affichent ici.",
+      "signInAction": "Se connecter ou créer un compte",
+      "noInterestsTitle": "Dites-nous ce qui vous intéresse",
+      "noInterests": "Choisissez vos domaines, comme la musique ou la santé : les événements à venir dans ces domaines s’affichent ici.",
       "chooseAction": "Choisir mes domaines",
       "empty": "Aucun événement à venir dans vos domaines.",
-      "editAction": "Modifier mes domaines"
-    }
+      "editAction": "Modifier mes domaines",
+      "basis": "Selon vos domaines : {domains}",
+      "edit": "Modifier",
+      "inCity": "À {city}",
+      "elsewhere": "Ailleurs en Mauritanie",
+      "allInCity": "Tous les événements à {city}",
+      "reason": "Vous suivez {domain}"
+    },
+    "pastTitle": "Événements passés",
+    "forYouTitle": "Pour vous",
+    "count": "{count, plural, one {# événement} other {# événements}}",
+    "search": {
+      "label": "Rechercher un événement",
+      "placeholder": "Titre, lieu, organisateur…",
+      "action": "Rechercher"
+    },
+    "suggestions": "D’autres événements à venir"
   },
   "eventCard": {
-    "featured": "À la une",
+    "featured": "Prochain événement",
     "sponsors": "Cherche sponsors",
     "free": "Gratuit",
     "paid": "Payant",
     "registration": {
-      "open": "Inscriptions ouvertes",
       "notOpen": "Inscriptions bientôt",
       "full": "Complet",
       "closed": "Inscriptions closes",
       "external": "Inscription externe"
     },
-    "sponsorContact": "Devenir sponsor"
+    "sponsorContact": "Devenir sponsor",
+    "ongoingUntilDay": "En cours · jusqu’au {day}",
+    "ongoingUntilTime": "En cours · jusqu’à {time}",
+    "ongoingNow": "En cours"
   },
   "home": {
-    "title": "{count, plural, =0 {Les événements près de vous} one {# événement à venir près de vous} other {# événements à venir près de vous}}",
+    "title": "{count, plural, =0 {Les événements en Mauritanie} one {# événement à venir en Mauritanie} other {# événements à venir en Mauritanie}}",
     "shortcuts": "Raccourcis",
     "forYou": "Pour vous",
     "thisWeek": "Cette semaine",
@@ -911,12 +935,16 @@
     "installBody": "Votre carte reste disponible hors connexion, même à l’entrée.",
     "installAction": "Voir comment",
     "becomeOrganizer": "Devenir organisateur",
-    "organizersTitle": "Vous organisez un événement ?",
+    "organizersTitle": "Vous organisez un événement ?",
     "organizersBody": "Publiez-le gratuitement et recevez les inscriptions en ligne.",
     "organizersAction": "Devenir organisateur",
-    "agencyTitle": "Besoin d’un accompagnement ?",
+    "agencyTitle": "Besoin d’un accompagnement ?",
     "agencyBody": "{agency} accompagne les organisateurs : communication, organisation, sponsoring.",
-    "agencyAction": "Découvrir l’agence"
+    "agencyAction": "Découvrir l’agence",
+    "showPast": "Voir les événements passés",
+    "quickSearch": "Par date et par ville",
+    "today": "Aujourd’hui",
+    "thisMonth": "Ce mois"
   },
   "eventPage": {
     "languages": {

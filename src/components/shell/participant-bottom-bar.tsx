@@ -9,7 +9,7 @@ import { BottomBar } from "./bottom-bar";
 import type { NavItem } from "./nav-items";
 
 /**
- * The participant bar from the design: Accueil, Inscriptions, Profil. Rendered outside
+ * The participant bar from the design: Accueil, Événements, Inscriptions, Profil. Rendered outside
  * any `<Suspense>`, so it is hydrated with the page and a tap right after loading is not
  * lost; an approved organizer's bar hides it (see `ShellBottomBar`).
  */
@@ -28,6 +28,7 @@ async function participantItems(): Promise<NavItem[]> {
   const t = await getTranslations("navigation");
   return [
     { href: "/", label: t("home"), icon: <HouseIcon aria-hidden /> },
+    { href: "/events", label: t("events"), icon: <CalendarDaysIcon aria-hidden />, section: true },
     { href: "/registrations", label: t("registrations"), icon: <TicketIcon aria-hidden /> },
     { href: "/profile", label: t("profile"), icon: <UserIcon aria-hidden />, section: true },
   ];

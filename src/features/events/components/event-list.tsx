@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { lcpCoverIndex } from "../lib/lcp-cover";
 import type { EventListItem } from "../queries";
 import { CardClickTracker } from "./card-click-tracker";
-import { EventListCard, toneAt, type TaxonomyNameMaps } from "./event-list-card";
+import { EventListCard, type TaxonomyNameMaps } from "./event-list-card";
 
 /** Id of the first card added by "Load more", so its link can land on it. */
 export const NEXT_EVENTS_ANCHOR = "next-events";
@@ -25,6 +25,12 @@ type Props = {
   names: TaxonomyNameMaps;
   source: "calendar" | "for_you";
   label: string;
+  /** Show the label above the list (a page with several lists). */
+  labelVisible?: boolean;
+  /** Where this list starts when the page shows another one before it. */
+  startIndex?: number;
+  /** Why an event is suggested, under its card. */
+  reason?: (event: EventListItem) => string | undefined;
   /** The "seeking sponsors" filter is on: each card also links to its sponsor form. */
   sponsorContact?: { label: string } | undefined;
   /** Cards per row from `lg`: 2 beside the calendar's filters, 3 on full-width pages. */
@@ -65,17 +71,21 @@ export function EventList({
   names,
   source,
   label,
+  labelVisible = false,
+  startIndex = 0,
+  reason,
   sponsorContact,
   desktopColumns = 2,
 }: Props) {
-  const coverIndex = lcpCoverIndex(events);
+  // Only the page's first list can hold its largest image.
+  const coverIndex = startIndex === 0 ? lcpCoverIndex(events) : -1;
   return (
     <CardClickTracker source={source} className="flex flex-col gap-6">
-      <h2 className="sr-only">{label}</h2>
+      <h2 className={labelVisible ? "font-display text-h1" : "sr-only"}>{label}</h2>
       {groupByMonth(events, locale).map((group) => (
-        <section key={group.key} aria-labelledby={`month-${group.key}`}>
+        <section key={group.key} aria-labelledby={`month-${startIndex}-${group.key}`}>
           <h3
-            id={`month-${group.key}`}
+            id={`month-${startIndex}-${group.key}`}
             className="mb-2.5 font-display text-h2 first-letter:uppercase"
           >
             {group.heading}
@@ -89,7 +99,7 @@ export function EventList({
             {group.items.map(({ event, index }) => (
               <li
                 key={event.id}
-                data-card-position={index}
+                data-card-position={startIndex + index}
                 {...(index === firstNewIndex ? { id: NEXT_EVENTS_ANCHOR, tabIndex: -1 } : {})}
                 className="flex scroll-mt-4 flex-col gap-1.5 outline-none"
               >
@@ -98,9 +108,10 @@ export function EventList({
                   locale={locale}
                   now={now}
                   names={names}
-                  tone={toneAt(index)}
                   priority={index === coverIndex}
                   desktopLayout="bottom"
+                  phoneCompact={startIndex + index > 0}
+                  {...(reason ? { reason: reason(event) } : {})}
                   {...(sponsorContact ? { className: "flex-1" } : {})}
                 />
                 {sponsorContact && event.seekingSponsors ? (

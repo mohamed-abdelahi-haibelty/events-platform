@@ -105,7 +105,7 @@ test("on a desktop screen the calendar and the landing pages follow the design",
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/fr/evenements");
   // The title heads the results column; the filters beside it apply on change.
-  const title = page.getByRole("heading", { level: 1, name: "Calendrier" });
+  const title = page.getByRole("heading", { level: 1, name: "Événements" });
   const panel = page.locator("#filters");
   await expect(title).toBeVisible();
   await expect(cardTitles(page).first()).toBeVisible();
@@ -150,9 +150,12 @@ test("unpublished and past events stay out of the upcoming list; past events hav
   await page.goto("/fr/evenements?domain=sante");
   await expect(cardTitles(page)).toHaveText([F.match, F.noSponsors, F.otherCity]);
   await expect(results(page)).not.toContainText(F.draft);
-  await page.getByRole("link", { name: "Événements passés" }).click();
+  await page.getByRole("link", { name: "Passés", exact: true }).click();
   await expect(page).toHaveURL(/past=1/);
-  await expect(page.getByText("Aucun événement ne correspond à ces filtres.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Événements passés");
+  await expect(page.getByText("Aucun événement ne correspond à votre recherche.")).toBeVisible();
+  // An empty result still offers events.
+  await expect(page.getByRole("heading", { name: "D’autres événements à venir" })).toBeVisible();
   await page.goto("/fr/evenements?past=1");
   await expect(cardTitles(page)).toContainText([F.past]);
 });
@@ -192,12 +195,39 @@ test("a repeat visit is served from cache, without a database query", async ({ p
   }
 });
 
-test("for you: signed out asks to sign in", async ({ page }) => {
+test("a search narrows the list, stays in the address and is cleared with its chip", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/fr/evenements");
+  const field = page.getByRole("searchbox", { name: "Rechercher un événement" });
+  await field.fill(F.match.toUpperCase());
+  await field.press("Enter");
+  await expect(page).toHaveURL(/[?&]q=/);
+  await expect(cardTitles(page).first()).toHaveText(F.match);
+  await expect(results(page).getByRole("status")).toHaveText(/^\d+ événements?$/);
+  await page.getByRole("link", { name: /^Retirer le filtre/ }).click();
+  await expect(page).not.toHaveURL(/q=/);
+  await expect(field).toHaveValue("");
+
+  // Nothing found: the title keeps its place beside the filters, and other events follow.
+  await page.goto("/fr/evenements?q=introuvable");
+  await expect(page.getByText("Aucun événement ne correspond à votre recherche.")).toBeVisible();
+  const [title, search] = await Promise.all([
+    page.getByRole("heading", { level: 1 }).boundingBox(),
+    field.boundingBox(),
+  ]);
+  expect(title && search && search.y - (title.y + title.height) < 40).toBe(true);
+});
+
+test("for you: signed out explains itself, asks to sign in and shows events", async ({ page }) => {
   await page.goto("/fr/evenements?view=for-you");
   await expect(
-    page.getByText("Connectez-vous pour voir les événements de vos domaines."),
+    page.getByRole("heading", { name: "Les événements qui vous ressemblent" }),
   ).toBeVisible();
-  const signIn = page.getByRole("link", { name: "Se connecter", exact: true }).last();
+  await expect(page.locator("#filters")).toHaveCount(0);
+  await expect(page.locator("li[data-card-position]").first()).toBeVisible();
+  const signIn = page.getByRole("link", { name: "Se connecter ou créer un compte" });
   await expect(signIn).toHaveAttribute("href", /next=%2Ffr%2Fevenements%3Fview%3Dfor-you/);
 });
 
@@ -207,7 +237,7 @@ test("for you shows the reader's domains and is never publicly cacheable", async
   try {
     await page.goto("/fr/evenements?view=for-you");
     await expect(
-      page.getByText("Choisissez vos domaines pour voir les événements faits pour vous."),
+      page.getByRole("heading", { name: "Dites-nous ce qui vous intéresse" }),
     ).toBeVisible();
 
     const [account] = await db
@@ -225,6 +255,8 @@ test("for you shows the reader's domains and is never publicly cacheable", async
 
     const response = await page.goto("/fr/evenements?view=for-you");
     await expect(cardTitles(page)).toHaveText([F.otherDomain]);
+    await expect(page.getByText(/^Selon vos domaines/)).toContainText("Culture et arts");
+    await expect(results(page).getByText("Vous suivez Culture et arts")).toBeVisible();
     expect(response?.headers()["cache-control"] ?? "").not.toMatch(/public|s-maxage/);
     expect(response?.headers()["cache-control"] ?? "").toMatch(/private|no-store|no-cache/);
   } finally {

@@ -1,5 +1,22 @@
 # Decisions
 
+## 2026-12-15: Finding an event starts with a search, and cards say when and how much
+
+The home page opened with a count and no way to act on it, filters listed domains without
+a single event, and desktop cards hid the price and the registration state. The home page
+and the calendar now start with a search field. Filters show how many events each choice
+has and leave the empty ones out. Cards give the weekday and time, the range of a
+several-day event and whether it is under way; their colours no longer rotate, lime means
+"now".
+
+The search runs in Postgres with `translate()` and `LIKE` on the published events. Full
+text search or trigrams would need an extension and an index for a catalogue of a few
+hundred events; revisit past a few thousand. Each search is a cache entry of its own, as
+each combination of filters already was.
+
+"For you" now names the domains it uses, starts with the reader's city and shows events
+even to a visitor who is signed out, instead of a closed door.
+
 ## 2026-12-15: Agency help is a call, and options show one state per event
 
 The support page was a long form followed by a list of messages, although the agency

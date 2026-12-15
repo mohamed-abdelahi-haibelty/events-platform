@@ -1,4 +1,4 @@
-import { MicIcon, SparklesIcon, SlidersHorizontalIcon } from "lucide-react";
+import { CalendarIcon, MicIcon, SparklesIcon, SlidersHorizontalIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 
@@ -12,24 +12,27 @@ import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/que
 import { localizedName } from "@/features/taxonomy/lib/names";
 import type { Locale } from "@/lib/config";
 import { LinkPending } from "@/components/link-pending";
-import { Link, type Href } from "@/lib/i18n/navigation";
+import { getPathname, Link, type Href } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import type { ListQuery } from "../lib/calendar-filters";
+import { filterOptions } from "../lib/filter-options";
 import { lcpCoverIndex } from "../lib/lcp-cover";
-import { countUpcomingEvents, listPublishedEvents } from "../queries";
+import { countEventsByTaxonomy, countUpcomingEvents, listPublishedEvents } from "../queries";
 import { CardClickTracker } from "./card-click-tracker";
-import { EventListCard, toneAt } from "./event-list-card";
+import { EventListCard } from "./event-list-card";
+import { SearchField } from "./search-field";
 
 /** How many upcoming events the home page shows before "See all". */
 const HOME_EVENT_COUNT = 5;
-/** Desktop shortcut row: this many city and domain chips between the fixed shortcuts. */
-const DESKTOP_CITY_CHIPS = 1;
-const DESKTOP_DOMAIN_CHIPS = 3;
+/** The hero offers the cities with the most events; all of them are listed below. */
+const HERO_CITY_COUNT = 3;
 const UPCOMING: ListQuery = {
+  search: null,
   domainIds: [],
   typeIds: [],
   cityIds: [],
+  excludedCityIds: [],
   from: null,
   to: null,
   sponsors: false,
@@ -39,12 +42,15 @@ const UPCOMING: ListQuery = {
 const CHIP =
   "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-small font-semibold whitespace-nowrap hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
+const HERO_CHIP =
+  "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary-foreground/12 px-4 text-small font-semibold whitespace-nowrap text-primary-foreground hover:bg-primary-foreground/20 focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:outline-none";
+
 function ChipRow({
   label,
   chips,
 }: {
   label: string;
-  chips: { key: string; href: Href; label: string }[];
+  chips: { key: string; href: Href; label: string; count?: number | undefined }[];
 }) {
   return (
     <nav aria-label={label}>
@@ -53,6 +59,11 @@ function ChipRow({
           <li key={chip.key} className="shrink-0">
             <Link href={chip.href} className={CHIP}>
               {chip.label}
+              {chip.count === undefined ? null : (
+                <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                  {chip.count}
+                </span>
+              )}
               <LinkPending />
             </Link>
           </li>
@@ -96,12 +107,14 @@ export async function HomeEvents() {
   await connection();
   const now = new Date();
   const t = await getTranslations("home");
-  const [total, page, domains, types, cities] = await Promise.all([
+  const tSearch = await getTranslations("calendar.search");
+  const [total, page, domains, types, cities, counts] = await Promise.all([
     countUpcomingEvents(),
     listPublishedEvents(UPCOMING, null, locale),
     listDomains(),
     listEventTypes(true),
     listCities(true),
+    countEventsByTaxonomy(false),
   ]);
   const events = page.items.slice(0, HOME_EVENT_COUNT);
   const coverIndex = lcpCoverIndex(events);
@@ -115,16 +128,71 @@ export async function HomeEvents() {
     cities: new Map(cities.map((entry) => [entry.id, localizedName(entry, locale)])),
   };
 
+  // Only what leads somewhere, the fullest first.
+  const withEvents = (entries: typeof domains) =>
+    filterOptions(entries, {
+      label: (entry) => localizedName(entry, locale),
+      counts,
+      selected: [],
+      showCounts: true,
+    });
+  const cityOptions = withEvents(cities);
+  const domainOptions = withEvents(domains);
+  const quickLinks: { key: string; href: Href; label: string; date: boolean }[] = [
+    ...(
+      [
+        ["today", t("today")],
+        ["this-week", t("thisWeek")],
+        ["this-month", t("thisMonth")],
+      ] as const
+    ).map(([date, label]) => ({
+      key: date,
+      href: { pathname: "/events" as const, query: { date } },
+      label,
+      date: true,
+    })),
+    ...cityOptions.slice(0, HERO_CITY_COUNT).map((city) => ({
+      key: city.slug,
+      href: { pathname: "/events" as const, query: { city: city.slug } },
+      label: city.label,
+      date: false,
+    })),
+  ];
+
   return (
     <>
       <Card
         tone="primary"
         span="full"
-        className="gap-2 p-5 lg:col-span-4 lg:min-h-44 lg:justify-start lg:p-8"
+        className="gap-4 p-5 lg:col-span-4 lg:justify-between lg:gap-6 lg:p-8"
       >
-        <h1 className="max-w-xl font-display text-display lg:max-w-125 lg:text-hero">
+        <h1 className="font-display text-display text-balance lg:text-hero">
           {t("title", { count: total })}
         </h1>
+        <div className="flex min-w-0 flex-col gap-3">
+          <form method="get" action={getPathname({ locale, href: "/events" })} className="flex">
+            <SearchField
+              id="home-search"
+              label={tSearch("label")}
+              placeholder={tSearch("placeholder")}
+              submitLabel={tSearch("action")}
+              className="lg:h-13"
+            />
+          </form>
+          <nav aria-label={t("quickSearch")}>
+            <ul className="-mx-5 scrollbar-none flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:px-0">
+              {quickLinks.map((link) => (
+                <li key={link.key} className="shrink-0">
+                  <Link href={link.href} className={HERO_CHIP}>
+                    {link.date ? <CalendarIcon aria-hidden className="size-3.75" /> : null}
+                    {link.label}
+                    <LinkPending />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </Card>
       {/* Desktop only: phones reach the install guide from the information menu. */}
       <Card tone="lime" className="hidden justify-between gap-0 p-6 lg:col-span-2 lg:flex">
@@ -150,54 +218,39 @@ export async function HomeEvents() {
             </Link>
           </li>
           <li className="shrink-0">
-            <Link href={{ pathname: "/events", query: { date: "this-week" } }} className={CHIP}>
-              {t("thisWeek")}
-              <LinkPending />
-            </Link>
-          </li>
-          {/* Desktop: the first cities and domains join the row (phones list them below). */}
-          {cities.slice(0, DESKTOP_CITY_CHIPS).map((entry) => (
-            <li key={entry.id} className="hidden shrink-0 lg:block">
-              <Link href={{ pathname: "/events", query: { city: entry.slug } }} className={CHIP}>
-                {localizedName(entry, locale)}
-                <LinkPending />
-              </Link>
-            </li>
-          ))}
-          {domains.slice(0, DESKTOP_DOMAIN_CHIPS).map((entry) => (
-            <li key={entry.id} className="hidden shrink-0 lg:block">
-              <Link href={{ pathname: "/events", query: { domain: entry.slug } }} className={CHIP}>
-                {localizedName(entry, locale)}
-                <LinkPending />
-              </Link>
-            </li>
-          ))}
-          <li className="shrink-0">
-            <Link href={{ pathname: "/events", query: { sponsors: "1" } }} className={CHIP}>
-              {t("sponsors")}
-              <LinkPending />
-            </Link>
-          </li>
-          <li className="shrink-0">
             <Link href="/events" className={CHIP}>
               <SlidersHorizontalIcon aria-hidden className="size-3.75" />
               {t("allFilters")}
               <LinkPending />
             </Link>
           </li>
+          <li className="shrink-0">
+            <Link href={{ pathname: "/events", query: { sponsors: "1" } }} className={CHIP}>
+              {t("sponsors")}
+              <LinkPending />
+            </Link>
+          </li>
         </ul>
       </nav>
       <section className="col-span-full flex flex-col gap-2.5">
-        {/* The desktop grid has no visible heading: it stays for screen readers. */}
         <SectionHeading
           title={t("upcoming")}
-          link={{ href: "/events", label: t("seeAll") }}
-          className="lg:hidden"
+          {...(events.length ? { link: { href: "/events", label: t("seeAll") } } : {})}
         />
-        <h2 className="sr-only hidden lg:block">{t("upcoming")}</h2>
         {events.length === 0 ? (
           <>
-            <EmptyState message={t("empty")} />
+            <EmptyState
+              message={t("empty")}
+              action={
+                <Link
+                  href={{ pathname: "/events", query: { past: "1" } }}
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  {t("showPast")}
+                  <LinkPending />
+                </Link>
+              }
+            />
             <div className="hidden lg:grid lg:grid-cols-6">
               <div className="flex lg:col-span-2">
                 <OrganizerTile labels={organizerLabels} />
@@ -220,7 +273,6 @@ export async function HomeEvents() {
                     locale={locale}
                     now={now}
                     names={names}
-                    tone={index === 0 ? "default" : toneAt(index - 1)}
                     priority={index === coverIndex}
                     desktopLayout={index === 0 ? "featured" : index < 3 ? "side" : "bottom"}
                   />
@@ -234,28 +286,27 @@ export async function HomeEvents() {
           </CardClickTracker>
         )}
       </section>
-      <section className="col-span-full flex flex-col gap-2 lg:hidden">
-        <h2 className="font-display text-h2">{t("byCity")}</h2>
-        <ChipRow
-          label={t("byCity")}
-          chips={cities.map((entry) => ({
-            key: entry.id,
-            href: { pathname: "/events", query: { city: entry.slug } },
-            label: localizedName(entry, locale),
-          }))}
-        />
-      </section>
-      <section className="col-span-full flex flex-col gap-2 lg:hidden">
-        <h2 className="font-display text-h2">{t("byDomain")}</h2>
-        <ChipRow
-          label={t("byDomain")}
-          chips={domains.map((entry) => ({
-            key: entry.id,
-            href: { pathname: "/events", query: { domain: entry.slug } },
-            label: localizedName(entry, locale),
-          }))}
-        />
-      </section>
+      {(
+        [
+          ["city", t("byCity"), cityOptions],
+          ["domain", t("byDomain"), domainOptions],
+        ] as const
+      ).map(([filter, title, options]) =>
+        options.length ? (
+          <section key={filter} className="col-span-full flex flex-col gap-2 lg:col-span-3">
+            <h2 className="font-display text-h2">{title}</h2>
+            <ChipRow
+              label={title}
+              chips={options.map((option) => ({
+                key: option.slug,
+                href: { pathname: "/events", query: { [filter]: option.slug } },
+                label: option.label,
+                count: option.count,
+              }))}
+            />
+          </section>
+        ) : null,
+      )}
     </>
   );
 }

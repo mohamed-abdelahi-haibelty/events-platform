@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/config";
 import { contentProps } from "@/lib/i18n/content-language";
 import { type Href, Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { ChevronRightIcon, MapPinIcon } from "lucide-react";
+import { ChevronRightIcon, MapPinIcon, SparklesIcon } from "lucide-react";
 import type * as React from "react";
 
 import { DateBadge } from "@/components/date-badge";
@@ -47,26 +47,35 @@ type RowEventCard = EventCardBase & {
 
 type ListingEventCard = EventCardBase & {
   variant: "listing";
-  /** Surface; calendar grids rotate sky → lime → peach → default. */
-  tone: "default" | "peach" | "sky" | "lime";
+  /** White, or lime for an event under way: the colour says something. */
+  tone: "default" | "lime";
   day: string;
   month: string;
-  /** Full date, already formatted in the event's time zone ("20 nov. 2026"). */
+  /** Full date, already formatted in the event's time zone, for assistive technology. */
   dateLabel: string;
+  /** What the date tile does not say ("vendredi · 17:00"); see `whenLabels`. */
+  whenLabel: string;
+  /** The same without a date tile beside it ("ven. 25 déc. · 17:00"), on compact cards. */
+  whenAloneLabel: string;
   summary?: string;
   city?: string;
   /** "Cherche sponsors" pill on the image. */
   sponsorLabel?: string;
-  /** Short facts under the title: type, price, registration state. */
+  /** Registration state worth knowing before opening the event ("Complet"). */
+  stateLabel?: string;
+  /** Short facts under the title: type, price. */
   tags: readonly string[];
+  /** Why the event is suggested ("Parce que vous suivez Musique"). */
+  reason?: string;
+  /** On phones, a short row (small cover, no summary) instead of a full card. */
+  phoneCompact?: boolean;
   /**
    * The desktop presentation (from `lg`, phones unchanged). On the home grid `featured` is
-   * the large "À la une" card, `side` the two stacked beside it (150 px image) and `bottom`
-   * the row under it (170 px image); calendar and landing grids use `bottom`. All keep the
-   * date line and tags for screen readers only (the date tile shows the date).
+   * the large first card, `side` the two stacked beside it (150 px image) and `bottom`
+   * the row under it (170 px image); calendar and landing grids use `bottom`.
    */
   desktopLayout?: "featured" | "side" | "bottom";
-  /** "À la une" pill on a featured card's image, from `lg`. */
+  /** Pill on a featured card's image, from `lg` ("Prochain événement"). */
   featuredLabel?: string;
   /** "Venue · city", the featured card's location line from `lg`. */
   venueLine?: string;
@@ -180,12 +189,14 @@ export function EventCard(props: EventCardProps) {
     case "listing": {
       const featured = props.desktopLayout === "featured";
       const compact = props.desktopLayout === "side" || props.desktopLayout === "bottom";
+      const tagVariant = props.tone === "default" ? "muted" : "featured";
       return (
         <Link
           href={props.href}
           className={cn(
             cardVariants({ tone: props.tone, span: 1, padding: "image" }),
             "h-full gap-2",
+            props.phoneCompact && "max-sm:flex-row max-sm:gap-2.5",
             featured && "lg:gap-3.5 lg:rounded-xl lg:p-2.5",
             compact && "lg:gap-3 lg:p-2.5",
             linkClasses,
@@ -196,7 +207,8 @@ export function EventCard(props: EventCardProps) {
             className={cn(
               coverClasses,
               "aspect-video",
-              featured && "lg:aspect-auto lg:h-95 lg:rounded-lg",
+              props.phoneCompact && "max-sm:aspect-auto max-sm:w-26 max-sm:shrink-0",
+              featured && "lg:aspect-auto lg:min-h-95 lg:flex-1 lg:rounded-lg",
               props.desktopLayout === "side" && "lg:aspect-auto lg:h-37.5",
               props.desktopLayout === "bottom" && "lg:aspect-auto lg:h-42.5",
               props.coverClassName,
@@ -204,7 +216,10 @@ export function EventCard(props: EventCardProps) {
           >
             {props.cover}
             {props.sponsorLabel ? (
-              <Badge variant="sponsor" className="absolute start-2.5 top-2.5">
+              <Badge
+                variant="sponsor"
+                className={cn("absolute start-2.5 top-2.5", props.phoneCompact && "max-sm:hidden")}
+              >
                 {props.sponsorLabel}
               </Badge>
             ) : null}
@@ -219,8 +234,8 @@ export function EventCard(props: EventCardProps) {
           </div>
           <div
             className={cn(
-              "flex flex-1 items-start justify-between gap-3 px-1.5 pb-1.5",
-              featured && "lg:items-end lg:px-3 lg:pb-2.5",
+              "flex min-w-0 flex-1 items-start justify-between gap-3 px-1.5 pb-1.5",
+              featured && "lg:flex-none lg:items-end lg:px-3 lg:pb-2.5",
               compact && "lg:items-end lg:gap-2.5",
             )}
           >
@@ -239,19 +254,38 @@ export function EventCard(props: EventCardProps) {
               </h3>
               {props.summary ? (
                 <p
-                  className={cn(
-                    "line-clamp-2 text-xs",
-                    featured &&
-                      "lg:line-clamp-1 lg:text-body lg:font-medium lg:text-muted-foreground",
-                    compact && "lg:line-clamp-1 lg:text-small lg:leading-tight lg:font-medium",
-                    compact && props.tone === "default" && "lg:text-muted-foreground",
+                  {...contentProps(
+                    props.titleLocale,
+                    cn(
+                      "line-clamp-2 text-xs",
+                      props.phoneCompact && "max-sm:hidden",
+                      featured && "lg:line-clamp-1 lg:text-body lg:font-medium",
+                      compact && "lg:line-clamp-1 lg:text-small lg:leading-tight lg:font-medium",
+                      (featured || compact) &&
+                        props.tone === "default" &&
+                        "lg:text-muted-foreground",
+                    ),
                   )}
                 >
                   {props.summary}
                 </p>
               ) : null}
-              <p className={cn("text-xs font-medium", props.desktopLayout && "lg:sr-only")}>
-                <time>{props.dateLabel}</time>
+              <p className="text-xs font-semibold lg:text-small lg:leading-tight">
+                <time className="sr-only">{props.dateLabel}</time>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "inline-block first-letter:uppercase",
+                    props.phoneCompact && "max-sm:hidden",
+                  )}
+                >
+                  {props.whenLabel}
+                </span>
+                {props.phoneCompact ? (
+                  <span aria-hidden className="inline-block first-letter:uppercase sm:hidden">
+                    {props.whenAloneLabel}
+                  </span>
+                ) : null}
               </p>
               {props.city ? (
                 <Venue
@@ -266,16 +300,32 @@ export function EventCard(props: EventCardProps) {
               {featured && props.venueLine ? (
                 <Venue className="hidden text-sm leading-tight lg:flex">{props.venueLine}</Venue>
               ) : null}
-              {props.tags.length ? (
-                <ul
-                  className={cn("mt-1 flex flex-wrap gap-1", props.desktopLayout && "lg:sr-only")}
-                >
+              {props.tags.length || props.stateLabel ? (
+                <ul className="mt-1 flex flex-wrap gap-1">
+                  {props.stateLabel ? (
+                    <li>
+                      <Badge>{props.stateLabel}</Badge>
+                    </li>
+                  ) : null}
                   {props.tags.map((tag) => (
-                    <li key={tag}>
-                      <Badge variant={props.tone === "default" ? "muted" : "featured"}>{tag}</Badge>
+                    <li key={tag} className="max-w-full min-w-0">
+                      <Badge variant={tagVariant} className="max-w-full shrink">
+                        <span className="truncate">{tag}</span>
+                      </Badge>
                     </li>
                   ))}
                 </ul>
+              ) : null}
+              {props.reason ? (
+                <p
+                  className={cn(
+                    "mt-0.5 flex items-center gap-1 text-xs font-medium",
+                    props.tone === "default" && "text-muted-foreground",
+                  )}
+                >
+                  <SparklesIcon aria-hidden className="size-3.25 shrink-0" />
+                  {props.reason}
+                </p>
               ) : null}
             </div>
             <DateBadge
@@ -285,7 +335,10 @@ export function EventCard(props: EventCardProps) {
               {...(props.desktopLayout
                 ? { desktopSize: props.desktopLayout === "featured" ? "featured" : "compact" }
                 : {})}
-              {...(props.tone === "default" ? {} : { className: "bg-card" })}
+              className={cn(
+                props.tone !== "default" && "bg-card",
+                props.phoneCompact && "max-sm:hidden",
+              )}
             />
           </div>
         </Link>

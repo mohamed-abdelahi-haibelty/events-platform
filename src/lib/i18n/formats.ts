@@ -37,6 +37,8 @@ export const formats = {
     eventMonthShort: { month: "short", numberingSystem: "latn" },
     /** "novembre 2026" (calendar month headings) */
     eventMonthYear: { month: "long", year: "numeric", numberingSystem: "latn" },
+    /** "vendredi" (beside a date tile) */
+    weekdayLong: { weekday: "long", numberingSystem: "latn" },
     /** "jeu." (notifications of this week) */
     weekdayShort: { weekday: "short", numberingSystem: "latn" },
     /** "09:30", 24-hour in every language (the design never uses AM/PM). */

@@ -8,6 +8,7 @@ import {
   type CalendarDate,
   type CalendarDatePreset,
 } from "./date-range";
+import { parseSearchText } from "./search-text";
 
 /** Most values one filter keeps from a URL; bounds the number of distinct cache entries. */
 export const MAX_FILTER_VALUES = 20;
@@ -17,6 +18,8 @@ export type CalendarCursor = { startsAt: string; id: string };
 
 /** The calendar as described by its URL. Taxonomy filters hold slugs. */
 export type CalendarFilters = {
+  /** Words searched in the title, summary, venue, organizer and city. */
+  search: string | null;
   domains: readonly string[];
   types: readonly string[];
   cities: readonly string[];
@@ -24,7 +27,7 @@ export type CalendarFilters = {
   sponsors: boolean;
   /** Events that have ended, newest first, instead of upcoming ones. */
   past: boolean;
-  /** The reader's interests replace the domain filter (resolved per request). */
+  /** The reader's interests stand for the domain filter, which is therefore always empty. */
   forYou: boolean;
   cursor: CalendarCursor | null;
 };
@@ -37,9 +40,12 @@ export type FilterName = "domain" | "type" | "city" | "date" | "sponsors";
  * fixed order, so equal filters always make the same cache key.
  */
 export type ListQuery = {
+  search: string | null;
   domainIds: string[];
   typeIds: string[];
   cityIds: string[];
+  /** Every city but these ("elsewhere" in the for-you view). */
+  excludedCityIds: string[];
   from: string | null;
   to: string | null;
   sponsors: boolean;
@@ -48,6 +54,7 @@ export type ListQuery = {
 
 export function emptyCalendarFilters(): CalendarFilters {
   return {
+    search: null,
     domains: [],
     types: [],
     cities: [],
@@ -83,6 +90,7 @@ const localDate = first.transform((value) => {
 });
 
 const searchParamsSchema = z.object({
+  q: first.transform(parseSearchText),
   domain: slugs,
   type: slugs,
   city: slugs,
@@ -122,14 +130,17 @@ export function parseCalendarSearchParams(searchParams: unknown): CalendarFilter
   const raw = searchParamsSchema.parse(
     typeof searchParams === "object" && searchParams !== null ? searchParams : {},
   );
+  const forYou = raw.view === "for-you";
   return {
-    domains: raw.domain,
+    search: raw.q,
+    // The for-you view has its own domains: one from the URL would look active and do nothing.
+    domains: forYou ? [] : raw.domain,
     types: raw.type,
     cities: raw.city,
     date: parseDate(raw.date, raw.from, raw.to),
     sponsors: raw.sponsors,
     past: raw.past,
-    forYou: raw.view === "for-you",
+    forYou,
     cursor: parseCursor(raw.cursor),
   };
 }
@@ -137,6 +148,7 @@ export function parseCalendarSearchParams(searchParams: unknown): CalendarFilter
 /** The canonical URL query for `filters`; defaults are left out. */
 export function calendarQuery(filters: CalendarFilters): Record<string, string | string[]> {
   const query: Record<string, string | string[]> = {};
+  if (filters.search) query.q = filters.search;
   if (filters.domains.length) query.domain = [...filters.domains];
   if (filters.types.length) query.type = [...filters.types];
   if (filters.cities.length) query.city = [...filters.cities];
@@ -184,6 +196,16 @@ export function withoutFilter(
   }
 }
 
+/** The same view (upcoming, past or for you) with nothing searched or filtered. */
+export function withoutAnyFilter(filters: CalendarFilters): CalendarFilters {
+  return { ...emptyCalendarFilters(), past: filters.past, forYou: filters.forYou };
+}
+
+/** Whether something narrows the view: a search or any filter. */
+export function isNarrowed(filters: CalendarFilters): boolean {
+  return filters.search !== null || activeFilterNames(filters).length > 0;
+}
+
 /** Filter names in use, for analytics and the active-filter count. Never values. */
 export function activeFilterNames(filters: CalendarFilters): FilterName[] {
   const names: FilterName[] = [];
@@ -218,9 +240,12 @@ export function toListQuery(
       : idsFor(filters.domains, taxonomy.domains);
   const range = resolveDateRange(filters.date, context.now, context.timeZone);
   return {
+    // Lower case: the search ignores capitals, so they must not make a second cache entry.
+    search: filters.search?.toLowerCase() ?? null,
     domainIds,
     typeIds: idsFor(filters.types, taxonomy.types),
     cityIds: idsFor(filters.cities, taxonomy.cities),
+    excludedCityIds: [],
     from: range?.from ?? null,
     to: range?.to ?? null,
     sponsors: filters.sponsors,

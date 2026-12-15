@@ -20,7 +20,14 @@ export function resolveCalendarCanonical(filters: CalendarFilters): {
   noindex: boolean;
 } {
   const fallback = { path: "/events" as const, noindex: true };
-  if (filters.past || filters.forYou || filters.sponsors || filters.cursor) return fallback;
+  if (
+    filters.search !== null ||
+    filters.past ||
+    filters.forYou ||
+    filters.sponsors ||
+    filters.cursor
+  )
+    return fallback;
   const total = filters.cities.length + filters.domains.length + filters.types.length;
   if (total === 0 && filters.date.kind === "any") return { path: "/events", noindex: false };
   if (total === 0 && filters.date.kind === "preset" && filters.date.preset === "this-month")

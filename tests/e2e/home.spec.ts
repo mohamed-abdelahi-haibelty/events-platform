@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 import { test } from "./helpers/security-fixture";
 
 import { expectNoAccessibilityViolations } from "./helpers/axe";
+import { CALENDAR_FIXTURES as F } from "../helpers/calendar-fixtures";
 import fr from "../../src/messages/fr.json";
 
 // The home grid needs the synthetic calendar seeded by the local browser-test server.
@@ -22,11 +23,15 @@ test("on a desktop screen the home page follows the design's grid", async ({ pag
     "href",
     "/fr/install",
   );
-  // Pour vous, Cette semaine, one city, three domains, Cherche sponsors, Tous les filtres.
+  // Pour vous, Tous les filtres, Cherche sponsors.
   const shortcuts = page.getByRole("navigation", { name: fr.home.shortcuts });
-  await expect(shortcuts.getByRole("link")).toHaveCount(8);
+  await expect(shortcuts.getByRole("link")).toHaveCount(3);
   await expect(shortcuts.getByRole("link").first()).toHaveText(fr.home.forYou);
-  await expect(shortcuts.getByRole("link").last()).toHaveText(fr.home.allFilters);
+  await expect(shortcuts.getByRole("link").last()).toHaveText(fr.home.sponsors);
+  // Dates first, then the cities with the most events.
+  const quick = page.getByRole("navigation", { name: fr.home.quickSearch });
+  await expect(quick.getByRole("link").first()).toHaveAttribute("href", /date=today/);
+  await expect(quick.locator('a[href*="city="]').first()).toBeVisible();
 
   const cards = main.locator("li[data-card-position]");
   await expect(cards.first().getByText(fr.eventCard.featured, { exact: true })).toBeVisible();
@@ -34,9 +39,10 @@ test("on a desktop screen the home page follows the design's grid", async ({ pag
     "href",
     "/fr/devenir-organisateur",
   );
-  // Phone-only parts are not shown on a desktop.
-  await expect(main.getByRole("heading", { name: fr.home.byCity })).toBeHidden();
-  await expect(main.getByRole("link", { name: fr.home.agencyAction })).toBeHidden();
+  // Browsing by city and domain, and the agency, are offered on a desktop too.
+  await expect(main.getByRole("heading", { name: fr.home.byCity })).toBeVisible();
+  await expect(main.getByRole("heading", { name: fr.home.byDomain })).toBeVisible();
+  await expect(main.getByRole("link", { name: fr.home.agencyAction })).toBeVisible();
   await expectNoAccessibilityViolations(page);
 });
 
@@ -50,5 +56,21 @@ test("on a phone the home page keeps its own sections", async ({ page }) => {
   await expect(main.getByRole("link", { name: fr.home.installAction })).toBeHidden();
   await expect(main.getByText(fr.eventCard.featured, { exact: true })).toBeHidden();
   const shortcuts = page.getByRole("navigation", { name: fr.home.shortcuts });
-  await expect(shortcuts.getByRole("link").filter({ visible: true })).toHaveCount(4);
+  await expect(shortcuts.getByRole("link").filter({ visible: true })).toHaveCount(3);
+});
+
+test("the home page searches the calendar, with and without JavaScript", async ({ browser }) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const context = await browser.newContext({ javaScriptEnabled });
+    const page = await context.newPage();
+    await page.goto("/fr");
+    const field = page.getByRole("main").getByRole("searchbox");
+    await field.fill(F.match);
+    await field.press("Enter");
+    await expect(page).toHaveURL(/\/fr\/evenements\?q=/);
+    await expect(page.locator("#calendar-results li[data-card-position] h3").first()).toHaveText(
+      F.match,
+    );
+    await context.close();
+  }
 });

@@ -41,7 +41,7 @@ test.describe("installed app on the deployment", () => {
     await page.reload();
     await context.setOffline(true);
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("près de vous");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("en Mauritanie");
     await page.goto("/fr/a-propos");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vous êtes hors connexion");
     // Still there once hydrated: its scripts are precached, so no chunk fails offline.
