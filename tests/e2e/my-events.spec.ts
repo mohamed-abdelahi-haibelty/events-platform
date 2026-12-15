@@ -57,7 +57,16 @@ test("cancel from My events → the place is released → the card is cancelled 
     "page",
   );
   const mine = item(page, "Atelier photo");
-  await expect(mine).toContainText("Confirmée · carte QR");
+  // The title opens the event; the page's strong button is the next event's card.
+  await expect(mine.getByRole("heading").getByRole("link")).toHaveAttribute(
+    "href",
+    `/fr/evenements/${event.slug}`,
+  );
+  await expect(
+    page.getByTestId("next-event").getByRole("link", { name: "Voir ma carte" }),
+  ).toBeVisible();
+  await expect(mine.getByRole("link", { name: "Agenda" })).toBeVisible();
+  await expect(mine).toContainText("Confirmée");
   if (testInfo.project.name === "mobile-chromium") {
     await mkdir(SCREENS, { recursive: true });
     await page.screenshot({ path: `${SCREENS}/fr-list-360.png`, fullPage: true });
@@ -84,6 +93,13 @@ test("cancel from My events → the place is released → the card is cancelled 
   await done.getByRole("button", { name: "Fermer" }).click();
   await expect(mine).toHaveAttribute("data-status", "cancelled");
   await expect(mine.getByRole("button", { name: /Annuler mon inscription/ })).toHaveCount(0);
+  // No longer among the events to attend, and a way back in.
+  await expect(page.getByRole("link", { name: /À venir · 0/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Inscriptions annulées" })).toBeVisible();
+  await expect(mine.getByRole("link", { name: "S’inscrire à nouveau" })).toHaveAttribute(
+    "href",
+    `/fr/evenements/${event.slug}/inscription`,
+  );
 
   await page.goto(firstCard);
   await expect(card(page)).toHaveAttribute("data-state", "cancelled");
@@ -197,8 +213,9 @@ test("in Arabic: past events with attendance, and a cancelled event's card", asy
   await page.getByRole("link", { name: /السابقة · 1/ }).click();
   await expect(page).toHaveURL(/tab=past/);
   const shown = item(page, "ليلة مضت");
-  await expect(shown).toContainText("الحضور");
-  await expect(shown).toContainText("لم يُسجَّل الحضور بعد");
+  // Nothing was recorded at the door: the row claims neither presence nor confirmation.
+  await expect(shown).not.toContainText("الحضور");
+  await expect(shown.getByRole("link", { name: "عرض بطاقتي" })).toBeVisible();
   if (testInfo.project.name === "mobile-chromium")
     await page.screenshot({ path: `${SCREENS}/ar-past.png`, fullPage: true });
 

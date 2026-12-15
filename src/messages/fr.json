@@ -964,7 +964,7 @@
     },
     "timeRange": "{start} – {end}",
     "dayLine": "{date} · {start} – {end}",
-    "openInMaps": "Ouvrir dans Plans",
+    "openInMaps": "Voir sur Google Maps",
     "about": "À propos",
     "programme": "Programme",
     "schedule": "Jours et horaires",
@@ -996,7 +996,7 @@
       "organizerLink": "Voir les prochains événements de {organizer}",
       "calendarLink": "Voir les prochains événements"
     },
-    "registered": "{count, plural, =0 {Aucun inscrit pour l’instant} one {# inscrit} other {# inscrits}}",
+    "registered": "{count, plural, one {# inscrit} other {# inscrits}}",
     "cta": {
       "register": "S’inscrire",
       "registerNote": "Inscriptions jusqu’au {date}",
@@ -1015,13 +1015,13 @@
       "contactNote": "Écrivez ou appelez l’organisateur pour participer.",
       "viewCard": "Voir ma carte",
       "registeredNote": "Inscription confirmée le {date}.",
-      "registerPlacesLeft": "S’inscrire · {count, plural, one {# place restante} other {# places restantes}}"
+      "registerPlacesLeft": "S’inscrire · {count, plural, one {# place restante} other {# places restantes}}",
+      "similar": "Voir des événements similaires"
     },
     "dateAt": "{date} à {time}",
     "share": {
       "button": "Partager",
       "title": "Partager l’événement",
-      "whatsapp": "Partager sur WhatsApp",
       "whatsappShort": "WhatsApp",
       "telegram": "Telegram",
       "facebook": "Facebook",
@@ -1037,7 +1037,10 @@
       "google": "Google Agenda",
       "outlook": "Outlook.com"
     },
-    "online": "En ligne"
+    "online": "En ligne",
+    "similar": "Événements similaires",
+    "hoursEachDay": "{start} – {end} chaque jour",
+    "daysCount": "{count, plural, one {# jour} other {# jours}}, horaires ci-dessous"
   },
   "organizerPage": {
     "verified": "Organisateur vérifié",
@@ -1647,7 +1650,7 @@
       "mapLocationExample": "https://www.google.com/maps/@18.0861,-15.9785,17z"
     },
     "programme": {
-      "intro": "Facultatif, mais utile : qui est attendu et comment se déroule l'événement.",
+      "intro": "Facultatif, mais utile : qui est attendu et comment se déroule l'événement. Sur plusieurs jours, listez les moments jour après jour : la fiche les regroupe par date.",
       "item": "Activité {index, number}",
       "moveUp": "Monter l'activité {index, number}",
       "moveDown": "Descendre l'activité {index, number}",
@@ -2328,27 +2331,27 @@
       "past": "Passés · {count}"
     },
     "next": {
-      "label": "Prochain événement",
       "days": "{days, plural, =0 {Aujourd’hui} =1 {Demain} other {Dans # jours}}",
-      "ongoing": "En cours"
+      "ongoing": "En cours",
+      "door": "À l’entrée, montrez votre carte : elle s’ouvre même sans connexion.",
+      "contact": "Contacter {organizer}"
     },
     "status": {
       "confirmed": "Confirmée",
-      "confirmedQr": "Confirmée · carte QR",
       "cancelled": "Annulée",
       "eventCancelled": "Événement annulé"
     },
     "attendance": {
-      "label": "Présence",
-      "unknown": "Présence pas encore enregistrée",
       "present": "Présent",
       "days": "Présent {count}/{total} jours"
     },
     "actions": {
       "card": "Voir ma carte",
-      "calendar": "Ajouter au calendrier",
-      "cancel": "Annuler",
-      "cancelFor": "Annuler mon inscription à {title}"
+      "calendar": "Agenda",
+      "cancel": "Annuler mon inscription",
+      "cancelFor": "Annuler mon inscription à {title}",
+      "again": "S’inscrire à nouveau",
+      "organizerNext": "Autres événements de {organizer}"
     },
     "dateCity": "{date} · {city}",
     "empty": {
@@ -2357,7 +2360,9 @@
     },
     "browse": "Voir les événements",
     "more": "Voir la suite",
-    "first": "Revenir au début"
+    "first": "Revenir au début",
+    "online": "En ligne",
+    "cancelledTitle": "Inscriptions annulées"
   },
   "cancelRegistration": {
     "title": "Annuler votre inscription ?",

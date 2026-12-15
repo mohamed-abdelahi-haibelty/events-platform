@@ -20,6 +20,11 @@ describe("registered-count widget", () => {
     expect(JSON.stringify(element)).toContain("registered:7");
   });
 
+  test("a small number is not announced", async () => {
+    getRegisteredCount.mockResolvedValue(4);
+    await expect(RegisteredCount({ eventId: "e1" })).resolves.toBeNull();
+  });
+
   test("a failing read hides the widget and is reported, without throwing", async () => {
     const failure = new Error("database unavailable");
     getRegisteredCount.mockRejectedValue(failure);

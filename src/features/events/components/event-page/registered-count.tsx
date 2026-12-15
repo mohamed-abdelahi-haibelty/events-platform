@@ -5,8 +5,11 @@ import { reportError } from "@/lib/errors/report";
 
 import { getRegisteredCount } from "../../queries";
 
+/** Below this, a number of registrations says "nobody goes" rather than "join them". */
+const SHOWN_FROM = 5;
+
 /**
- * "N registered", shown when the organizer allows it. Its own short-lived cache entry,
+ * "N registered", shown when the organizer allows it and there are a few. Its own short-lived cache entry,
  * rendered inside its own Suspense boundary; if the read fails the widget disappears
  * (and is reported), the page does not.
  */
@@ -18,7 +21,7 @@ export async function RegisteredCount({ eventId }: { eventId: string }) {
     reportError(error, { boundary: "segment" });
     return null;
   }
-  if (count === null) return null;
+  if (count === null || count < SHOWN_FROM) return null;
   const t = await getTranslations("eventPage");
   return (
     <p className="flex items-center gap-2 text-small font-semibold">

@@ -21,10 +21,10 @@ import { cn } from "@/lib/utils";
 import {
   activeFilterNames,
   calendarQuery,
-  emptyCalendarFilters,
   isNarrowed,
   parseCalendarSearchParams,
   toListQuery,
+  UPCOMING_QUERY,
   withFilters,
   withoutAnyFilter,
   type CalendarFilters,
@@ -302,12 +302,7 @@ type ListContext = {
 
 /** The soonest upcoming events, whatever the filters: what an empty page offers. */
 async function soonestEvents(locale: Locale, count: number) {
-  const everything = toListQuery(
-    emptyCalendarFilters(),
-    { domains: [], types: [], cities: [] },
-    { now: new Date(0), timeZone: DEFAULT_TIME_ZONE },
-  );
-  return (await listPublishedEvents(everything, null, locale)).items.slice(0, count);
+  return (await listPublishedEvents(UPCOMING_QUERY, null, locale)).items.slice(0, count);
 }
 
 /** For you before it can list anything: signed out, or no field chosen yet. */

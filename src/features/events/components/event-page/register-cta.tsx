@@ -1,4 +1,4 @@
-import { CheckIcon, QrCodeIcon } from "lucide-react";
+import { QrCodeIcon, TicketIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -34,7 +34,7 @@ export async function RegisterLink({
         href={{ pathname: "/events/[slug]/register", params: { slug } }}
         className={buttonVariants({ width: "full" })}
       >
-        <CheckIcon aria-hidden />
+        <TicketIcon aria-hidden />
         {placesLeft ? t("registerPlacesLeft", { count: placesLeft }) : t("register")}
       </Link>
       <p className={CTA_NOTE}>{note}</p>

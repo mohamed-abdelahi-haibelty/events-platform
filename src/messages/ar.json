@@ -964,7 +964,7 @@
     },
     "timeRange": "{start} – {end}",
     "dayLine": "{date} · {start} – {end}",
-    "openInMaps": "فتح في الخرائط",
+    "openInMaps": "عرض على خرائط Google",
     "about": "نبذة",
     "programme": "البرنامج",
     "schedule": "الأيام والمواعيد",
@@ -996,7 +996,7 @@
       "organizerLink": "عرض الفعاليات القادمة لـ {organizer}",
       "calendarLink": "عرض الفعاليات القادمة"
     },
-    "registered": "{count, plural, =0 {لا يوجد مسجلون بعد} one {مسجل واحد} two {مسجلان} few {# مسجلين} many {# مسجلًا} other {# مسجل}}",
+    "registered": "{count, plural, one {مسجل واحد} two {مسجلان} few {# مسجلين} many {# مسجلًا} other {# مسجل}}",
     "cta": {
       "register": "سجّل الآن",
       "registerNote": "التسجيل مفتوح حتى {date}",
@@ -1015,13 +1015,13 @@
       "contactNote": "راسل المنظِّم أو اتصل به للمشاركة.",
       "viewCard": "عرض بطاقتي",
       "registeredNote": "تأكّد تسجيلك في {date}.",
-      "registerPlacesLeft": "سجّل · {count, plural, one {مكان واحد متبقٍّ} two {مكانان متبقيان} few {# أماكن متبقية} many {# مكانًا متبقيًا} other {# مكان متبقٍّ}}"
+      "registerPlacesLeft": "سجّل · {count, plural, one {مكان واحد متبقٍّ} two {مكانان متبقيان} few {# أماكن متبقية} many {# مكانًا متبقيًا} other {# مكان متبقٍّ}}",
+      "similar": "عرض فعاليات مشابهة"
     },
     "dateAt": "{date} الساعة {time}",
     "share": {
       "button": "مشاركة",
       "title": "مشاركة الفعالية",
-      "whatsapp": "المشاركة عبر واتساب",
       "whatsappShort": "واتساب",
       "telegram": "تيليغرام",
       "facebook": "فيسبوك",
@@ -1037,7 +1037,10 @@
       "google": "تقويم Google",
       "outlook": "Outlook.com"
     },
-    "online": "عبر الإنترنت"
+    "online": "عبر الإنترنت",
+    "similar": "فعاليات مشابهة",
+    "hoursEachDay": "{start} – {end} كل يوم",
+    "daysCount": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}، المواعيد أدناه"
   },
   "organizerPage": {
     "verified": "منظِّم موثَّق",
@@ -1647,7 +1650,7 @@
       "mapLocationExample": "https://www.google.com/maps/@18.0861,-15.9785,17z"
     },
     "programme": {
-      "intro": "اختياري لكنه مفيد: من هو الجمهور المنتظر وكيف تسير الفعالية.",
+      "intro": "اختياري لكنه مفيد: من هو الجمهور المنتظر وكيف تسير الفعالية. إذا امتدت الفعالية على عدة أيام، فأدرج الفقرات يومًا بعد يوم: ستجمعها الصفحة حسب التاريخ.",
       "item": "النشاط {index, number}",
       "moveUp": "رفع النشاط {index, number}",
       "moveDown": "إنزال النشاط {index, number}",
@@ -2328,27 +2331,27 @@
       "past": "السابقة · {count}"
     },
     "next": {
-      "label": "الفعالية القادمة",
       "days": "{days, plural, =0 {اليوم} =1 {غدًا} other {بعد # أيام}}",
-      "ongoing": "جارية الآن"
+      "ongoing": "جارية الآن",
+      "door": "أظهر بطاقتك عند المدخل: تُفتح حتى دون اتصال.",
+      "contact": "التواصل مع {organizer}"
     },
     "status": {
       "confirmed": "مؤكَّد",
-      "confirmedQr": "مؤكَّد · بطاقة QR",
       "cancelled": "ملغى",
       "eventCancelled": "الفعالية ملغاة"
     },
     "attendance": {
-      "label": "الحضور",
-      "unknown": "لم يُسجَّل الحضور بعد",
       "present": "حاضر",
       "days": "حاضر {count}/{total} أيام"
     },
     "actions": {
       "card": "عرض بطاقتي",
-      "calendar": "إضافة إلى التقويم",
-      "cancel": "إلغاء",
-      "cancelFor": "إلغاء تسجيلي في {title}"
+      "calendar": "التقويم",
+      "cancel": "إلغاء تسجيلي",
+      "cancelFor": "إلغاء تسجيلي في {title}",
+      "again": "التسجيل من جديد",
+      "organizerNext": "فعاليات أخرى من {organizer}"
     },
     "dateCity": "{date} · {city}",
     "empty": {
@@ -2357,7 +2360,9 @@
     },
     "browse": "عرض الفعاليات",
     "more": "عرض المزيد",
-    "first": "العودة إلى البداية"
+    "first": "العودة إلى البداية",
+    "online": "عبر الإنترنت",
+    "cancelledTitle": "تسجيلات ملغاة"
   },
   "cancelRegistration": {
     "title": "إلغاء تسجيلك؟",

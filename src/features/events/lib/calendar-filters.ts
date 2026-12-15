@@ -206,6 +206,19 @@ export function isNarrowed(filters: CalendarFilters): boolean {
   return filters.search !== null || activeFilterNames(filters).length > 0;
 }
 
+/** Every upcoming event, unfiltered. */
+export const UPCOMING_QUERY: ListQuery = {
+  search: null,
+  domainIds: [],
+  typeIds: [],
+  cityIds: [],
+  excludedCityIds: [],
+  from: null,
+  to: null,
+  sponsors: false,
+  past: false,
+};
+
 /** Filter names in use, for analytics and the active-filter count. Never values. */
 export function activeFilterNames(filters: CalendarFilters): FilterName[] {
   const names: FilterName[] = [];

@@ -9,7 +9,7 @@ import { cities, domains, eventTypes } from "@/db/schema/taxonomy";
 import { mediaFolder } from "@/lib/cloudinary/media";
 import { seedCoverId } from "@/lib/cloudinary/setup";
 import { DEFAULT_TIME_ZONE } from "@/lib/config";
-import { deriveEventDays } from "@/features/events/lib/days";
+import { buildEventDays } from "@/features/events/lib/days";
 import { generateEventSlug } from "@/features/events/lib/slug";
 import { validateEvent } from "@/features/events/lib/validate-event";
 
@@ -170,7 +170,9 @@ export async function seedCatalogue(db: Database, now = new Date()) {
         sponsorContactName: i === 4 ? "Contact démonstration" : null,
         sponsorContactEmail: i === 4 ? "sponsors@example.test" : null,
       };
-      const days = deriveEventDays(startsAt, endsAt, DEFAULT_TIME_ZONE);
+      const built = buildEventDays(startsAt, endsAt, DEFAULT_TIME_ZONE, []);
+      if (!built.ok) throw new Error("Invalid example event days");
+      const { days } = built;
       if (validateEvent({ ...values, translations, days }).length)
         throw new Error("Invalid catalogue fixture");
       const [event] = await tx

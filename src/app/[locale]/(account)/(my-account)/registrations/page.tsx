@@ -72,7 +72,16 @@ export default async function RegistrationsPage({
         >
           <div className="flex flex-col gap-gutter">
             <PageHeader title={t("title")} titleClassName="lg:text-[32px]" />
-            {next ? <NextEvent item={next} locale={locale} now={data.now} /> : null}
+            {next ? (
+              <NextEvent
+                item={next}
+                cardColors={
+                  cards.find((card) => card.cardToken === next.cardToken)?.cardColors ?? null
+                }
+                locale={locale}
+                now={data.now}
+              />
+            ) : null}
             <MyEventsTabs scope={scope} counts={data.counts} />
             {data.items.length === 0 ? (
               <EmptyState
@@ -83,27 +92,17 @@ export default async function RegistrationsPage({
                   </Link>
                 }
               />
-            ) : (
-              <MyEventsList
-                items={data.items}
-                cardDetails={
-                  new Map(
-                    cards.map((card) => [
-                      card.cardToken,
-                      {
-                        checkedInAt: card.checkedInAt,
-                        cardColors: card.cardColors,
-                      },
-                    ]),
-                  )
-                }
-                scope={scope}
-                nextCursor={data.nextCursor}
-                isFirstPage={!cursor}
-                locale={locale}
-                now={data.now}
-              />
-            )}
+            ) : null}
+            <MyEventsList
+              items={data.items}
+              cancelled={data.cancelled}
+              checkedInAt={new Map(cards.map((card) => [card.cardToken, card.checkedInAt]))}
+              scope={scope}
+              nextCursor={data.nextCursor}
+              isFirstPage={!cursor}
+              locale={locale}
+              now={data.now}
+            />
           </div>
         </MyCards>
       </CancelOutcomeProvider>

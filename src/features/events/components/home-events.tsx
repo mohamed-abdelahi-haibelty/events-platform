@@ -15,7 +15,7 @@ import { LinkPending } from "@/components/link-pending";
 import { getPathname, Link, type Href } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-import type { ListQuery } from "../lib/calendar-filters";
+import { UPCOMING_QUERY } from "../lib/calendar-filters";
 import { filterOptions } from "../lib/filter-options";
 import { lcpCoverIndex } from "../lib/lcp-cover";
 import { countEventsByTaxonomy, countUpcomingEvents, listPublishedEvents } from "../queries";
@@ -27,17 +27,6 @@ import { SearchField } from "./search-field";
 const HOME_EVENT_COUNT = 5;
 /** The hero offers the cities with the most events; all of them are listed below. */
 const HERO_CITY_COUNT = 3;
-const UPCOMING: ListQuery = {
-  search: null,
-  domainIds: [],
-  typeIds: [],
-  cityIds: [],
-  excludedCityIds: [],
-  from: null,
-  to: null,
-  sponsors: false,
-  past: false,
-};
 
 const CHIP =
   "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-small font-semibold whitespace-nowrap hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
@@ -110,7 +99,7 @@ export async function HomeEvents() {
   const tSearch = await getTranslations("calendar.search");
   const [total, page, domains, types, cities, counts] = await Promise.all([
     countUpcomingEvents(),
-    listPublishedEvents(UPCOMING, null, locale),
+    listPublishedEvents(UPCOMING_QUERY, null, locale),
     listDomains(),
     listEventTypes(true),
     listCities(true),

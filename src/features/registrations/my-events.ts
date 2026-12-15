@@ -4,6 +4,7 @@ import { and, asc, desc, eq, type SQL, sql } from "drizzle-orm";
 
 import type { Database } from "@/db";
 import { events } from "@/db/schema/events";
+import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
 import { cities } from "@/db/schema/taxonomy";
 import { nameColumns, nameOf, titleIn, titleLocaleIn } from "@/features/cards/queries";
@@ -60,6 +61,10 @@ export type MyRegistration = {
     endsAt: Date;
     timeZone: string;
     city: string | null;
+    venueName: string | null;
+    isOnline: boolean;
+    /** The organizer's public page; null for an event added by the platform. */
+    organizer: { name: string; slug: string } | null;
     coverPublicId: string | null;
     qrEnabled: boolean;
   };
@@ -77,7 +82,8 @@ export type MyRegistrationsPage = { items: MyRegistration[]; nextCursor: KeysetC
 
 /**
  * One page of the person's registrations: upcoming soonest first, past latest first,
- * keyset on (event start, registration id). One query with joins; private, never
+ * keyset on (event start, registration id). The ones they cancelled are a list of their
+ * own (`status`), so they never sit among the events to attend. One query with joins; private, never
  * cached (callers authorize first and pass the signed-in user's id).
  */
 export async function listMyRegistrations(
@@ -85,6 +91,7 @@ export async function listMyRegistrations(
   {
     userId,
     scope,
+    status = "confirmed",
     cursor,
     locale,
     now,
@@ -92,6 +99,7 @@ export async function listMyRegistrations(
   }: {
     userId: string;
     scope: MyEventsScope;
+    status?: "confirmed" | "cancelled";
     cursor: KeysetCursor | null;
     locale: Locale;
     now: Date;
@@ -118,12 +126,19 @@ export async function listMyRegistrations(
       coverPublicId: events.coverPublicId,
       qrEnabled: events.qrEnabled,
       city: nameColumns(cities),
+      venueName: events.venueName,
+      isOnline: events.isOnline,
+      organizer: { name: organizers.name, slug: organizers.slug },
       ...attendanceColumns,
     })
     .from(registrations)
     .innerJoin(events, eq(events.id, registrations.eventId))
     .leftJoin(cities, eq(cities.id, events.cityId))
-    .where(and(newestOwn(userId), inScope(scope, now), position))
+    .leftJoin(
+      organizers,
+      and(eq(organizers.id, events.organizerId), eq(organizers.status, "approved")),
+    )
+    .where(and(newestOwn(userId), eq(registrations.status, status), inScope(scope, now), position))
     .orderBy(
       ...(ascending
         ? [asc(events.startsAt), asc(registrations.id)]
@@ -149,6 +164,9 @@ export async function listMyRegistrations(
         endsAt: row.endsAt,
         timeZone: row.timeZone,
         city: nameOf(row.city, locale),
+        venueName: row.venueName,
+        isOnline: row.isOnline,
+        organizer: row.organizer,
         coverPublicId: row.coverPublicId,
         qrEnabled: row.qrEnabled,
       },
@@ -157,7 +175,7 @@ export async function listMyRegistrations(
   };
 }
 
-/** How many events each tab lists (the tab labels), in one aggregate query. */
+/** How many events each tab counts (those not cancelled by the person), in one query. */
 export async function countMyRegistrations(
   db: Database,
   { userId, now }: { userId: string; now: Date },
@@ -169,13 +187,13 @@ export async function countMyRegistrations(
     })
     .from(registrations)
     .innerJoin(events, eq(events.id, registrations.eventId))
-    .where(newestOwn(userId));
+    .where(and(newestOwn(userId), eq(registrations.status, "confirmed")));
   return { upcoming: row?.upcoming ?? 0, past: row?.past ?? 0 };
 }
 
 /**
- * The signed-in person's "My events" page data: one page of the tab and both tab
- * counts. Authorized on every call; the clock is read after the session.
+ * The signed-in person's "My events" page data: one page of the tab, both tab counts and
+ * the tab's cancelled registrations. Authorized on every call; the clock is read after the session.
  */
 export async function getMyEvents({
   scope,
@@ -191,11 +209,20 @@ export async function getMyEvents({
   const now = new Date();
   const { db } = await import("@/db");
   const { userId } = actor.value;
-  const [page, counts] = await Promise.all([
+  const [page, counts, cancelled] = await Promise.all([
     listMyRegistrations(db, { userId, scope, cursor, locale, now }),
     countMyRegistrations(db, { userId, now }),
+    listMyRegistrations(db, {
+      userId,
+      scope,
+      status: "cancelled",
+      cursor: null,
+      locale,
+      now,
+      limit: MY_EVENTS.cancelledMax,
+    }),
   ]);
-  return { ...page, counts, now };
+  return { ...page, counts, cancelled: cancelled.items, now };
 }
 
 /**
@@ -223,11 +250,18 @@ export async function getMyRegistrationByCard(cardToken: string, locale: Locale)
       coverPublicId: events.coverPublicId,
       qrEnabled: events.qrEnabled,
       city: nameColumns(cities),
+      venueName: events.venueName,
+      isOnline: events.isOnline,
+      organizer: { name: organizers.name, slug: organizers.slug },
       ...attendanceColumns,
     })
     .from(registrations)
     .innerJoin(events, eq(events.id, registrations.eventId))
     .leftJoin(cities, eq(cities.id, events.cityId))
+    .leftJoin(
+      organizers,
+      and(eq(organizers.id, events.organizerId), eq(organizers.status, "approved")),
+    )
     .where(
       and(eq(registrations.cardToken, cardToken), eq(registrations.userId, actor.value.userId)),
     )
@@ -248,6 +282,9 @@ export async function getMyRegistrationByCard(cardToken: string, locale: Locale)
       endsAt: row.endsAt,
       timeZone: row.timeZone,
       city: nameOf(row.city, locale),
+      venueName: row.venueName,
+      isOnline: row.isOnline,
+      organizer: row.organizer,
       coverPublicId: row.coverPublicId,
       qrEnabled: row.qrEnabled,
     },
