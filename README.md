@@ -118,8 +118,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > for the entrance, the card prints at real size on A4 with crop marks (with an
 > ink-saving option), downloads as an A6 300 dpi image and adds to calendars; a
 > template editor in the admin console supports the standard and custom designs. "My
-> registrations" lists upcoming and past events in two tabs with the next event
-> highlighted; participants cancel from the list, the card or the card email's link
+> registrations" lists upcoming and past events in two tabs, each with its time and
+> venue, the next event and its card first; participants cancel from the list, the card or the card email's link
 > (signed in, owner only), which releases the place at once, kills the QR and sends a
 > confirmation email. When an event is cancelled, each confirmed registrant is emailed
 > once and their card shows the event as cancelled (see

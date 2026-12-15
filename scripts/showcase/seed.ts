@@ -16,7 +16,7 @@ import { registrations } from "@/db/schema/registrations";
 import { sponsorInquiries } from "@/db/schema/sponsor-inquiries";
 import { cities, domains, eventTypes } from "@/db/schema/taxonomy";
 import { checkIn } from "@/features/checkin/service";
-import { deriveEventDays } from "@/features/events/lib/days";
+import { buildEventDays } from "@/features/events/lib/days";
 import { generateEventSlug } from "@/features/events/lib/slug";
 import { validateEvent } from "@/features/events/lib/validate-event";
 import { buildConsentFieldList } from "@/features/registrations/lib/consent-fields";
@@ -271,7 +271,9 @@ async function insertEvent(
   const translations = spec.arabicOnly
     ? [translation("ar", spec.ar)]
     : [translation("fr", spec.fr), translation("ar", spec.ar)];
-  const days = deriveEventDays(startsAt, endsAt, DEFAULT_TIME_ZONE);
+  const built = buildEventDays(startsAt, endsAt, DEFAULT_TIME_ZONE, []);
+  if (!built.ok) throw new Error("Invalid example event days");
+  const { days } = built;
   const problems = validateEvent({ ...values, translations, days });
   if (problems.length)
     throw new Error(`Invalid showcase event ${spec.key}: ${JSON.stringify(problems)}`);

@@ -25,6 +25,16 @@ export const formats = {
       year: "numeric",
       numberingSystem: "latn",
     },
+    /** "14 novembre 2026", and its ranges: "14–20 décembre 2026" */
+    eventLongDate: { day: "numeric", month: "long", year: "numeric", numberingSystem: "latn" },
+    /** "ven. 20 nov. 2026" (event page date tile) */
+    eventWeekdayDate: {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      numberingSystem: "latn",
+    },
     /** "14 nov." */
     eventDayMonth: { day: "numeric", month: "short", numberingSystem: "latn" },
     /** "20 nov. 2026" (event cards) */

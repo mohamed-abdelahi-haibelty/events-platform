@@ -408,6 +408,8 @@ export const PUSH_PRIORITY = {
 export const MY_EVENTS = {
   /** Registrations per page (keyset pagination). */
   pageSize: 20,
+  /** The most cancelled registrations listed under a tab. */
+  cancelledMax: 50,
 } as const;
 
 /** Organizer applications (one organizer per user in this version). */

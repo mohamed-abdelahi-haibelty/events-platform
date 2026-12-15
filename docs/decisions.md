@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-12-15: An event page and "My registrations" answer when, where and how much first
+
+On a phone the event page showed the date below the fold, and the registrations list gave
+neither the time nor the venue, which is what someone on their way needs. Both now put
+those facts under the title, and each page keeps one strong button.
+
+- An event that cannot be joined offers up to three others instead of ending the visit.
+- The number of registered people appears from five: "1 registered" discourages.
+- A programme is grouped by day from the order of its times, only when the result matches
+  the event's days. Storing a day on each item would be exact, but it needs a migration
+  and a longer form; revisit if organizers ask for it.
+- Cancelled registrations leave the tabs' counts and sit last under their own heading, so
+  the list is the events the person is going to.
+
 ## 2026-12-15: Finding an event starts with a search, and cards say when and how much
 
 The home page opened with a count and no way to act on it, filters listed domains without

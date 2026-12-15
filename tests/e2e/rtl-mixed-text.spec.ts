@@ -54,7 +54,8 @@ test.describe("Latin text in the Arabic interface", () => {
   test("the organizer's French description reads left to right", async ({ page }) => {
     const event = await seedRegistrationEvent({ title: "Forum page organisateur" });
     await page.goto(`/ar/events/${event.slug}`);
-    await page.getByRole("link", { name: ORGANIZER_NAME, exact: true }).click();
+    // The information tile and the organizer block both lead there.
+    await page.getByRole("link", { name: ORGANIZER_NAME, exact: true }).first().click();
     const description = page.getByText("Organisation fictive pour les tests d’inscription.");
     await expect(description).toBeVisible();
     expect(await direction(description)).toBe("ltr");
@@ -103,7 +104,8 @@ test.describe("event titles in another language than the page", () => {
     const event = await seedRegistrationEvent({ title: "Atelier photo : niveau 2" });
     await insertRegistration(event.id, { first: "سارة", last: "ولد أحمد" }, "confirmed", email);
     await page.goto("/ar/registrations");
-    const title = page.getByRole("heading", { name: /Atelier photo/ });
+    // Named by the next event's tile and by its row in the list.
+    const title = page.getByRole("heading", { level: 3, name: /Atelier photo/ });
     await expect(title).toHaveAttribute("lang", "fr");
     expect(await direction(title)).toBe("ltr");
     expect((await style(title)).align).toBe("end");

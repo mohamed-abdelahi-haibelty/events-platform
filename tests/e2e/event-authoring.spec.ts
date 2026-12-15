@@ -256,10 +256,13 @@ test("Arabic editor steps render right to left at 360 px", async ({ page }) => {
     await page.goto(page.url().replace(/step=\w+/, `step=${step}`));
     await expect(page.getByText(new RegExp(a.steps[step])).first()).toBeVisible();
     if (step === "registration") {
-      await page.getByRole("button", { name: a.questions.presets.studentForum }).click();
-      await expect(page.getByRole("region", { name: a.questions.preview })).toContainText(
-        "المستوى الدراسي",
-      );
+      // Retried until the choice shows: a tap before hydration does nothing yet.
+      const preview = page.getByRole("region", { name: a.questions.preview });
+      await expect(async () => {
+        if (!(await preview.innerText()).includes("المستوى الدراسي"))
+          await page.getByRole("button", { name: a.questions.presets.studentForum }).click();
+        await expect(preview).toContainText("المستوى الدراسي", { timeout: 2_000 });
+      }).toPass({ timeout: 20_000 });
       await expect(page.getByRole("status").filter({ hasText: a.save.saved })).toBeVisible({
         timeout: 15_000,
       });

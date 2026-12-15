@@ -189,19 +189,25 @@ Analytics funnel (client): `registration_started` (form shown),
 
 `/registrations` (fr `/inscriptions`) is the participant's account home:
 
-- The next confirmed event in a lime tile ("In 4 days", "Today", "Happening now") with
-  its card one tap away.
+- The next confirmed event in a lime tile: "In 4 days" or "Today" (nothing once it has
+  started, the date line then says until when), its title linking to the event page, the
+  date and time, "venue · city", what to do at the door, a link to the organizer and the
+  page's one strong button, the card.
 - Two tabs, each its own address (`?tab=past`, works without JavaScript): **Upcoming**
   soonest first and **Past** latest first. An event stays upcoming until the end of its
   last day in its own time zone (the instant its card turns `past`). Each tab lists the
   newest registration per event, 20 per page (`MY_EVENTS.pageSize`), keyset on (event
   start, registration id) with "Show more" / "Back to the start".
-- Each item: cover, title, date · city, the registration status (confirmed, "confirmed ·
-  QR card", cancelled, event cancelled), attendance once the event has started ("—"
-  until check-ins are recorded) and the current event day's entry stamp when present.
-  Actions include viewing the card, adding to calendar (`.ics`) and
+- Each item: cover and title (both link to the event page), date and time, venue and
+  city, the registration status (confirmed, cancelled, event cancelled) while the event is
+  ahead, attendance when someone was checked in, and the current event day's entry stamp.
+  Past items offer the organizer's next events. Actions include viewing the card, adding
+  to calendar (`.ics`) and
   cancel while allowed (`canCancelRegistration`: confirmed, event not cancelled, not
   ended).
+- Registrations the person cancelled are not counted in the tabs. They are listed last,
+  under their own heading (at most `MY_EVENTS.cancelledMax`), with "Register again" while
+  the event is ahead.
 - Reads (`features/registrations/my-events.ts`): `listMyRegistrations` (one query with
   joins), `countMyRegistrations` (one aggregate for the tab labels), `getMyEvents`
   (authorizes, then reads the clock) and `getMyRegistrationByCard` (cancel page). All

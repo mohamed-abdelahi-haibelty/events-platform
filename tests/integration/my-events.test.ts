@@ -148,6 +148,29 @@ describe("listMyRegistrations", () => {
     expect(titles(await list(me.id, "past"))).toEqual(["P2", "P1"]);
   });
 
+  test("a cancelled registration is neither counted nor listed among the events to attend", async () => {
+    const me = await createUser(db);
+    const kept = await event("Kept", "2026-11-20T10:00Z", "2026-11-20T18:00Z");
+    const left = await event("Left", "2026-11-15T10:00Z", "2026-11-15T18:00Z");
+    await register(kept.id, me.id);
+    await register(left.id, me.id, { status: "cancelled", cancelledAt: NOW });
+
+    expect(titles(await list(me.id, "upcoming"))).toEqual(["Kept"]);
+    const cancelled = await listMyRegistrations(db, {
+      userId: me.id,
+      scope: "upcoming",
+      status: "cancelled",
+      cursor: null,
+      locale: "fr",
+      now: NOW,
+    });
+    expect(titles(cancelled)).toEqual(["Left"]);
+    expect(await countMyRegistrations(db, { userId: me.id, now: NOW })).toEqual({
+      upcoming: 1,
+      past: 0,
+    });
+  });
+
   test("a re-registration lists the event once, with the current registration", async () => {
     const me = await createUser(db);
     const created = await event("Again", "2026-11-20T10:00Z", "2026-11-20T18:00Z");

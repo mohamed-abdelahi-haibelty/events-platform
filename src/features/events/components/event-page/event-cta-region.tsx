@@ -10,7 +10,6 @@ import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import type { EventCta } from "../../lib/event-cta";
@@ -22,7 +21,10 @@ type Props = {
   eventId?: string;
   capacity?: number | null;
   slug: string;
-  organizer: { name: string; slug: string } | null;
+  /** When and how much, shown above the button on phones (the panel says it on desktop). */
+  facts?: { when: string; price: string };
+  /** The similar events listed below: offered when this one cannot be joined. */
+  similarHref?: string | undefined;
   /** Formats an instant in the event's time zone as "19 nov. à 23:59". */
   formatInstant: (date: Date) => string;
 };
@@ -66,7 +68,8 @@ export async function EventCtaRegion({
   eventId,
   capacity,
   slug,
-  organizer,
+  facts,
+  similarHref,
   formatInstant,
   inline = false,
 }: Props & {
@@ -74,10 +77,14 @@ export async function EventCtaRegion({
   inline?: boolean;
 }) {
   const t = await getTranslations("eventPage.cta");
-  const tPast = await getTranslations("eventPage.past");
   const primary = buttonVariants({ width: "full" });
   let action: ReactNode;
   let note: ReactNode = null;
+  const similar = similarHref ? (
+    <a href={similarHref} className="font-bold underline underline-offset-4">
+      {t("similar")}
+    </a>
+  ) : null;
   switch (cta.kind) {
     case "register": {
       const registerNote = t("registerNote", { date: formatInstant(cta.closesAt) });
@@ -112,7 +119,11 @@ export async function EventCtaRegion({
           {t("closed")}
         </Status>
       );
-      note = t("closedNote", { date: formatInstant(cta.closedAt) });
+      note = (
+        <>
+          {t("closedNote", { date: formatInstant(cta.closedAt) })} {similar}
+        </>
+      );
       break;
     case "full":
       action = (
@@ -120,7 +131,11 @@ export async function EventCtaRegion({
           {t("full")}
         </Status>
       );
-      note = t("fullNote");
+      note = (
+        <>
+          {t("fullNote")} {similar}
+        </>
+      );
       break;
     case "external":
       action = (
@@ -146,18 +161,6 @@ export async function EventCtaRegion({
           {t("past")}
         </Status>
       );
-      note = organizer ? (
-        <Link
-          href={{ pathname: "/organizers/[slug]", params: { slug: organizer.slug } }}
-          className="underline underline-offset-4"
-        >
-          {tPast("organizerLink", { organizer: organizer.name })}
-        </Link>
-      ) : (
-        <Link href="/events" className="underline underline-offset-4">
-          {tPast("calendarLink")}
-        </Link>
-      );
       break;
     case "cancelled":
       action = (
@@ -165,7 +168,11 @@ export async function EventCtaRegion({
           {t("cancelled")}
         </Status>
       );
-      note = t("cancelledNote");
+      note = (
+        <>
+          {t("cancelledNote")} {similar}
+        </>
+      );
       break;
     case "none":
       return null;
@@ -174,15 +181,28 @@ export async function EventCtaRegion({
       return unreachable;
     }
   }
+  const joinable =
+    cta.kind === "register" ||
+    cta.kind === "not_open" ||
+    cta.kind === "external" ||
+    cta.kind === "contact";
   return (
     <div
       data-cta={cta.kind}
-      className={
-        inline
-          ? "flex flex-col gap-2"
-          : "fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-background px-4 pt-3.5 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-sticky lg:static lg:z-auto lg:bg-transparent lg:p-0 lg:shadow-none"
-      }
+      className={cn(
+        "flex flex-col gap-2",
+        !inline &&
+          "fixed inset-x-0 bottom-0 z-30 bg-background px-4 pt-3 pb-[calc(14px+env(safe-area-inset-bottom))] shadow-sticky lg:static lg:z-auto lg:bg-transparent lg:p-0 lg:shadow-none",
+        // Nothing left to do: on phones the notice at the top of the page is enough.
+        !inline && cta.kind === "past" && "hidden lg:flex",
+      )}
     >
+      {facts && joinable && !inline ? (
+        <p className="flex items-baseline justify-between gap-3 text-small font-semibold lg:hidden">
+          <span className="first-letter:uppercase">{facts.when}</span>
+          <span className="min-w-0 truncate">{facts.price}</span>
+        </p>
+      ) : null}
       {action}
       {note ? <p className={CTA_NOTE}>{note}</p> : null}
     </div>

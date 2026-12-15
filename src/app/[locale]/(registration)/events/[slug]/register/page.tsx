@@ -154,7 +154,6 @@ export default async function RegistrationPage({
           <EventCtaRegion
             cta={cta}
             slug={slug}
-            organizer={event.organizer}
             formatInstant={(date) =>
               tEvent("dateAt", { date: format.dateTime(date, "eventDayMonth"), time: time(date) })
             }

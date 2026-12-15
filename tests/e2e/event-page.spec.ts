@@ -29,7 +29,7 @@ test("a shared link opens the event directly, with everything about it, without 
   await expect(page).toHaveURL(new RegExp(`${F.main.slug}\\?utm_source=whatsapp$`));
   await expect(heading(page)).toHaveText(F.main.title);
   for (const item of F.main.programme) await expect(page.getByText(item)).toBeVisible();
-  await expect(page.getByText(F.main.venue)).toBeVisible();
+  await expect(page.getByText(F.main.venue).first()).toBeVisible();
   await expect(page.getByText(F.main.audience)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Jours et horaires" })).toBeVisible();
   await expect(page.getByText("Organisateur", { exact: true })).toBeVisible();
@@ -56,7 +56,9 @@ test("the page is complete without JavaScript", async ({ browser }) => {
   await page.goto(MAIN);
   await expect(heading(page)).toHaveText(F.main.title);
   await expect(page.getByText(F.main.programme[1])).toBeVisible();
-  await expect(page.getByRole("link", { name: "Partager sur WhatsApp" })).toHaveAttribute(
+  // Sharing is one link near the title; it opens the sheet without JavaScript too.
+  await page.getByRole("link", { name: "Partager", exact: true }).click();
+  await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
     "href",
     /^https:\/\/wa\.me\/\?text=/,
   );
@@ -162,6 +164,10 @@ test("cancelled events stay visible and say so; past events point to the organiz
     page.getByText("Cet événement n’aura pas lieu.", { exact: false }).first(),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "S’inscrire" })).toHaveCount(0);
+  // It leads to other events instead of ending the visit.
+  await expect(page.getByRole("heading", { name: "Événements similaires" })).toBeVisible();
+  await page.getByRole("link", { name: "Voir des événements similaires" }).click();
+  await expect(page).toHaveURL(/#similar-events$/);
 
   await page.goto(`/fr/evenements/${F.past.slug}`);
   await expect(page.getByText("Cet événement est terminé")).toBeVisible();

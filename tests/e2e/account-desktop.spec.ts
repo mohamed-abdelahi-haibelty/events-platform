@@ -42,18 +42,16 @@ test("on a desktop screen the account pages lay their tiles out as the design", 
   await insertRegistration(event.id, { first: "Aïcha", last: "Mint Ahmed" }, "confirmed", email);
 
   // My registrations: the next event on one line, then the cover beside the details,
-  // with the card and cancel buttons on one row and the calendar in the corner.
+  // with the card, calendar and cancel actions on one row.
   await page.goto("/fr/inscriptions");
   const next = page.getByRole("heading", { level: 2, name: /Soirée au bureau/ });
   expect((await box(next)).height).toBeLessThan(40);
   const mine = page.getByTestId("my-event").filter({ hasText: "Soirée au bureau" });
   await expectOneRow(
-    mine.getByRole("link", { name: "Voir ma carte" }),
+    mine.getByRole("link", { name: fr.myEvents.actions.card }),
+    mine.getByRole("link", { name: fr.myEvents.actions.calendar }),
     mine.getByRole("button", { name: /^Annuler mon inscription à Soirée au bureau/ }),
   );
-  const corner = await box(mine.getByRole("link", { name: "Ajouter au calendrier" }));
-  const itemBox = await box(mine);
-  expect(itemBox.x + itemBox.width - (corner.x + corner.width)).toBeLessThanOrEqual(12);
   await expectNoAccessibilityViolations(page);
 
   // Profile: the details tile, three fields per row, then email and session side by side.

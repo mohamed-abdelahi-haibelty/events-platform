@@ -17,9 +17,9 @@ export type WhenLabels = {
   /** The date tile: the day ("25"), or the days of one month ("14–20"), and the month. */
   day: string;
   month: string;
-  /** Beside a date tile, so without repeating it: "vendredi · 17:00", "14–20 déc.". */
+  /** Beside a date tile, so without repeating it: "vendredi · 17:00", "14–20 déc. · 09:00". */
   beside: string;
-  /** On its own: "ven. 25 déc. · 17:00", "14–20 déc.". */
+  /** On its own: "ven. 25 déc. · 17:00", "14–20 déc. · 09:00". */
   alone: string;
   /** In full, for assistive technology: "vendredi 25 décembre 2026, 17:00". */
   full: string;
@@ -45,7 +45,9 @@ export function whenLabels(event: EventTimes, { locale, now, ongoing: text }: Op
     const sameMonth =
       format.dateTime(event.startsAt, "eventMonthYear") === format.dateTime(last, "eventMonthYear");
     const range = format.dateTimeRange(event.startsAt, last, "eventDayMonth");
-    const line = ongoing ? text.untilDay(format.dateTime(last, "eventDayMonth")) : range;
+    const line = ongoing
+      ? text.untilDay(format.dateTime(last, "eventDayMonth"))
+      : `${range} · ${time}`;
     return {
       ...base,
       day: sameMonth ? `${firstDay}–${format.dateTime(last, "eventDayNumber")}` : firstDay,

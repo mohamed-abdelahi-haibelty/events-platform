@@ -4,6 +4,7 @@ import { Link, type Href } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/config";
 import { absoluteUrl } from "@/lib/seo/metadata";
 import { buildBreadcrumbs } from "@/lib/seo/structured-data";
+import { cn } from "@/lib/utils";
 import { JsonLd } from "./json-ld";
 import { LinkPending } from "./link-pending";
 import { getPathname } from "@/lib/i18n/navigation";
@@ -25,11 +26,18 @@ export async function Breadcrumbs({
           the trail sits as close to the top bar and the first tile as the design draws. */}
       <nav
         aria-label={t("breadcrumbs")}
-        className="mb-3 text-small text-muted-foreground lg:-mt-3.25 lg:-mb-3.5"
+        className="text-small text-muted-foreground lg:-mt-3.25 lg:-mb-3.5"
       >
-        <ol className="flex flex-wrap items-center gap-2 lg:gap-x-3">
+        <ol className="flex items-center gap-2 lg:flex-wrap lg:gap-x-3">
           {items.map((item, index) => (
-            <li key={item.url} className="flex items-center gap-2 lg:gap-3">
+            // On phones the trail is one line: the page's own name gives way first.
+            <li
+              key={item.url}
+              className={cn(
+                "flex items-center gap-2 whitespace-nowrap lg:gap-3 lg:whitespace-normal",
+                index === items.length - 1 && "min-w-0",
+              )}
+            >
               {index > 0 ? (
                 <>
                   <span aria-hidden className="lg:hidden">
@@ -42,7 +50,10 @@ export async function Breadcrumbs({
                 </>
               ) : null}
               {index === items.length - 1 ? (
-                <span aria-current="page" className="lg:font-semibold lg:text-foreground">
+                <span
+                  aria-current="page"
+                  className="max-lg:truncate lg:font-semibold lg:text-foreground"
+                >
                   {item.name}
                 </span>
               ) : (

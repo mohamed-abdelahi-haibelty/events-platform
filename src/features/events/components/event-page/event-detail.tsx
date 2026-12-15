@@ -12,7 +12,7 @@ import {
   HandshakeIcon,
   InfoIcon,
   MapPinIcon,
-  MessageCircleIcon,
+  TicketIcon,
   UsersIcon,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -26,6 +26,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { listCities, listDomains, listEventTypes } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import type { Locale } from "@/lib/config";
+import { contentProps } from "@/lib/i18n/content-language";
 import { getDirection } from "@/lib/i18n/direction";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { mapsUrl } from "@/features/events/lib/maps-url";
@@ -36,8 +37,13 @@ import { cn } from "@/lib/utils";
 import { calendarEntryFor, eventCanonicalUrl } from "../../calendar-entry";
 import { googleCalendarUrl, outlookCalendarUrl } from "../../lib/calendar-export";
 import { ctaContact, getEventCta } from "../../lib/event-cta";
+import { commonHours, placeLines, programmeByDay } from "../../lib/event-page-text";
+import { spansSeveralDays } from "../../lib/event-when";
 import { shareTargets, withShareSource } from "../../lib/share";
+import { whenLabels } from "../../lib/when-labels";
 import type { PublicEvent } from "../../queries";
+import { findSimilarEvents } from "../../similar";
+import { SuggestedEvents } from "../suggested-events";
 import { AnalyticsClicks, EventViewTracker } from "./event-analytics";
 import { EventCtaRegion } from "./event-cta-region";
 import { RegisteredCount } from "./registered-count";
@@ -57,6 +63,8 @@ type Props = {
 
 const CHIP =
   "inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-small font-semibold hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:hover:translate-y-0";
+/** Id of the similar events, for the link beside a button that cannot be used. */
+const SIMILAR_ID = "similar-events";
 const LINK = "font-semibold underline underline-offset-4";
 
 function httpsUrl(value: string | null) {
@@ -94,6 +102,38 @@ function InfoTile({
   );
 }
 
+function ProgrammeList({
+  items,
+  locale,
+}: {
+  items: PublicEvent["translation"]["program"];
+  locale: Locale;
+}) {
+  return (
+    <ol lang={locale} dir={getDirection(locale)} className="divide-y divide-border">
+      {items.map((item, index) => (
+        <li key={`${item.time}-${index}`} className="flex gap-3 py-2.5 lg:py-2.75">
+          <span
+            dir="ltr"
+            className="w-13 shrink-0 font-display text-sm font-extrabold lg:w-17 lg:text-base"
+          >
+            {item.time}
+          </span>
+          <span className="flex min-w-0 flex-col text-sm font-medium lg:text-body">
+            {item.title}
+            {item.speaker ? (
+              <span className="text-xs text-muted-foreground">{item.speaker}</span>
+            ) : null}
+            {item.description ? (
+              <span className="text-xs text-muted-foreground">{item.description}</span>
+            ) : null}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /**
  * The public event page: everything about one event, from cached reads. Only the call
  * to action and the past/cancelled marks depend on `now` (request time).
@@ -116,7 +156,38 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
   const { translation, organizer } = event;
   const cta = getEventCta({ ...event, contact: ctaContact(event, organizer) }, now);
   const isPast = event.status === "published" && now > event.endsAt;
-  const multiDay = event.days.length > 1;
+  // A concert ending after midnight touches two dates but is one evening.
+  const multiDay = event.days.length > 1 && spansSeveralDays(event);
+  const tCard = await getTranslations("eventCard");
+  const when = whenLabels(event, {
+    locale,
+    now,
+    ongoing: {
+      untilDay: (day) => tCard("ongoingUntilDay", { day }),
+      untilTime: (value) => tCard("ongoingUntilTime", { time: value }),
+    },
+  });
+  const sharedHours = multiDay ? commonHours(event.days, event.timezone) : null;
+  const hours = multiDay
+    ? sharedHours
+      ? t("hoursEachDay", sharedHours)
+      : t("daysCount", { count: event.days.length })
+    : t("timeRange", { start: time(event.startsAt), end: time(event.endsAt) });
+  const place = placeLines({
+    venueName: event.venueName,
+    venueAddress: event.venueAddress,
+    city: cityName,
+  });
+  const placeLine =
+    [event.isOnline ? t("online") : null, place.venue ?? place.address, place.city]
+      .filter(Boolean)
+      .join(" · ") || null;
+  const programmeDays = multiDay ? programmeByDay(translation.program, event.days.length) : null;
+
+  // An event that cannot be joined leads to others instead of ending the visit.
+  const closed =
+    cta.kind === "full" || cta.kind === "closed" || cta.kind === "past" || cta.kind === "cancelled";
+  const similar = closed && !preview ? await findSimilarEvents(event, locale) : [];
 
   const canonical = eventCanonicalUrl(event.slug, locale);
   const share = shareTargets(translation.title, canonical);
@@ -168,17 +239,16 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           },
         ]
       : []),
-    { key: "price", label: price },
   ];
 
   const calendarMenu = (button: string) => (
     <AnalyticsClicks className="contents">
-      <details className="group relative">
+      <details className="group relative flex-1 sm:flex-none">
         <summary className={cn(button, "list-none [&::-webkit-details-marker]:hidden")}>
           <CalendarPlusIcon aria-hidden />
           {t("calendar.button")}
         </summary>
-        <ul className="absolute end-0 bottom-full z-20 mb-2 flex w-64 flex-col rounded-md bg-popover p-1.5 shadow-popover lg:top-full lg:bottom-auto lg:mt-2 lg:mb-0">
+        <ul className="absolute end-0 top-full z-20 mt-2 flex w-64 flex-col rounded-md bg-popover p-1.5 shadow-popover">
           {(
             [
               ["ics", icsHref, t("calendar.ics")],
@@ -204,22 +274,38 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
     </AnalyticsClicks>
   );
 
-  const shareRow = (button: string) => (
-    <div className="grid grid-cols-2 gap-2">
-      <AnalyticsClicks className="contents">
-        <a
-          href={share.whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-analytics="share:whatsapp"
-          aria-label={t("share.whatsapp")}
-          className={button}
-        >
-          <MessageCircleIcon aria-hidden />
-          {t("share.whatsappShort")}
-        </a>
-      </AnalyticsClicks>
-      {calendarMenu(button)}
+  // One place for both sizes, next to the title. WhatsApp leads the other ways to share
+  // in the sheet, and in the device's own share menu.
+  const shareRow = (
+    <div className="flex gap-2">
+      <ShareSheet
+        title={translation.title}
+        nativeUrl={withShareSource(canonical, "native")}
+        copyUrl={withShareSource(canonical, "copy")}
+        targets={[
+          { channel: "whatsapp", href: share.whatsapp, label: t("share.whatsappShort") },
+          { channel: "telegram", href: share.telegram, label: t("share.telegram") },
+          { channel: "facebook", href: share.facebook, label: t("share.facebook") },
+          { channel: "x", href: share.x, label: t("share.x") },
+          { channel: "email", href: share.email, label: t("share.email") },
+        ]}
+        labels={{
+          button: t("share.button"),
+          title: t("share.title"),
+          copy: t("share.copy"),
+          copied: t("share.copied"),
+          close: t("share.close"),
+        }}
+        classes={{
+          trigger: cn(buttonVariants({ variant: "secondary" }), "flex-1 bg-muted sm:flex-none"),
+          target: secondary,
+          copy: buttonVariants({ variant: "ghost", size: "md" }),
+          close: cn(buttonVariants({ variant: "icon" }), "bg-muted"),
+        }}
+      />
+      {calendarMenu(
+        cn(buttonVariants({ variant: "secondary", width: "full" }), "cursor-pointer bg-muted"),
+      )}
     </div>
   );
 
@@ -386,6 +472,36 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         ) : null}
 
         <Card span="full" className="gap-3 lg:gap-3.5 lg:rounded-xl lg:p-7">
+          <h1
+            lang={translation.locale}
+            dir={getDirection(translation.locale)}
+            className="min-w-0 font-display text-h1 font-extrabold break-words lg:text-title"
+          >
+            {translation.title}
+          </h1>
+          {/* When, where and how much at a glance; the desktop panel says it too. */}
+          <ul className="flex flex-col gap-1.5 text-small font-semibold lg:hidden">
+            {(
+              [
+                ["when", <CalendarIcon key="icon" aria-hidden />, when.alone],
+                ["place", <MapPinIcon key="icon" aria-hidden />, placeLine],
+                ["price", <TicketIcon key="icon" aria-hidden />, price],
+              ] as const
+            ).map(([key, icon, text]) =>
+              text ? (
+                <li key={key} className="flex items-start gap-2 [&_svg]:mt-0.5 [&_svg]:size-4">
+                  <span className="shrink-0">{icon}</span>
+                  <span className="min-w-0 first-letter:uppercase">{text}</span>
+                </li>
+              ) : null,
+            )}
+          </ul>
+          {event.showRegisteredCount && event.status === "published" && !preview ? (
+            <Suspense fallback={null}>
+              <RegisteredCount eventId={event.id} />
+            </Suspense>
+          ) : null}
+          {preview ? null : shareRow}
           <ul className="flex flex-wrap gap-2">
             {chips.map((chip) => (
               <li key={chip.key}>
@@ -399,20 +515,11 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
               </li>
             ))}
           </ul>
-          <div className="flex items-start justify-between gap-3">
-            <h1
-              lang={translation.locale}
-              dir={getDirection(translation.locale)}
-              className="min-w-0 font-display text-h1 font-extrabold break-words lg:text-title"
-            >
-              {translation.title}
-            </h1>
-          </div>
           {translation.summary ? (
             <p
               lang={translation.locale}
               dir={getDirection(translation.locale)}
-              className="text-muted-foreground lg:-mt-1.5 lg:text-[17px] lg:font-medium"
+              className="max-w-[70ch] text-muted-foreground lg:text-[17px] lg:font-medium"
             >
               {translation.summary}
             </p>
@@ -427,34 +534,29 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
 
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
           <InfoTile tone="lime" icon={<CalendarIcon aria-hidden />} label={t("info.dates")}>
-            {multiDay ? (
-              <p>{format.dateTimeRange(event.startsAt, event.endsAt, "eventCardDate")}</p>
-            ) : (
-              <>
-                <p>{format.dateTime(event.startsAt, "eventCardDate")}</p>
-                <p dir="ltr" className="text-start">
-                  {t("timeRange", { start: time(event.startsAt), end: time(event.endsAt) })}
-                </p>
-              </>
-            )}
+            <p>
+              {multiDay
+                ? format.dateTimeRange(event.startsAt, event.endsAt, "eventCardDate")
+                : format.dateTime(event.startsAt, "eventWeekdayDate")}
+            </p>
+            <p>{hours}</p>
           </InfoTile>
           {location || maps || event.isOnline ? (
             <InfoTile tone="peach" icon={<MapPinIcon aria-hidden />} label={t("info.venue")}>
               {event.isOnline ? <p>{t("online")}</p> : null}
-              {event.venueName ? <p dir="auto">{event.venueName}</p> : null}
-              {event.venueAddress && event.venueAddress.trim() !== event.venueName?.trim() ? (
-                <p className="font-sans text-xs font-semibold">{event.venueAddress}</p>
+              {place.venue ? <p dir="auto">{place.venue}</p> : null}
+              {place.address ? (
+                <p dir="auto" className="content-text font-sans text-xs font-semibold">
+                  {place.address}
+                </p>
               ) : null}
-              {cityName ? <p>{cityName}</p> : null}
+              {place.city ? <p>{place.city}</p> : null}
               {maps ? (
                 <a
                   href={maps}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cn(
-                    LINK,
-                    "mt-1 inline-flex min-h-6 items-center gap-1 font-sans text-xs",
-                  )}
+                  className={cn(LINK, "inline-flex min-h-11 items-center gap-1 font-sans text-xs")}
                 >
                   {t("openInMaps")}
                   <ExternalLinkIcon aria-hidden className="size-3.5! rtl:-scale-x-100" />
@@ -464,7 +566,8 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           ) : null}
           {translation.targetAudience ? (
             <InfoTile tone="sky" icon={<UsersIcon aria-hidden />} label={t("info.audience")}>
-              <p lang={translation.locale} dir={getDirection(translation.locale)}>
+              {/* The element that has `lang` sets its own font: name the display one again. */}
+              <p {...contentProps(translation.locale, "font-display")}>
                 {translation.targetAudience}
               </p>
             </InfoTile>
@@ -474,9 +577,25 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
             icon={<HandshakeIcon aria-hidden />}
             label={organizer || event.organizerName ? t("info.organizer") : t("info.source")}
           >
-            <p>{organizer?.name ?? event.organizerName ?? event.sourceLabel}</p>
+            {organizer ? (
+              <Link
+                href={{ pathname: "/organizers/[slug]", params: { slug: organizer.slug } }}
+                className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {organizer.name}
+              </Link>
+            ) : (
+              <p>{event.organizerName ?? event.sourceLabel}</p>
+            )}
           </InfoTile>
         </div>
+
+        {cta.kind === "register" ? (
+          <Card tone="primary" span="full" className="flex-row items-center gap-3 p-4 lg:hidden">
+            <Logo decorative size={40} />
+            <p className="text-small font-medium">{t("cardNote")}</p>
+          </Card>
+        ) : null}
 
         {multiDay ? (
           <Card span="full" className="gap-2 lg:rounded-xl lg:p-7">
@@ -500,6 +619,40 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           </Card>
         ) : null}
 
+        {translation.description ? (
+          <Card span="full" className="gap-2 lg:rounded-xl lg:p-7">
+            <CardTitle className="text-h2">{t("about")}</CardTitle>
+            <p
+              lang={translation.locale}
+              dir={getDirection(translation.locale)}
+              className="max-w-[70ch] whitespace-pre-line text-muted-foreground lg:text-base lg:leading-[1.6]"
+            >
+              {translation.description}
+            </p>
+          </Card>
+        ) : null}
+
+        {translation.program.length ? (
+          <Card span="full" className="gap-1 lg:gap-1.5 lg:rounded-xl lg:p-7">
+            <CardTitle className="text-h2">{t("programme")}</CardTitle>
+            {programmeDays ? (
+              programmeDays.map((items, index) => {
+                const day = event.days[index];
+                return (
+                  <section key={index} className="not-first:mt-3">
+                    <h3 className="text-small font-bold first-letter:uppercase">
+                      {day ? format.dateTime(day.startsAt, "eventDate") : null}
+                    </h3>
+                    <ProgrammeList items={items} locale={translation.locale} />
+                  </section>
+                );
+              })
+            ) : (
+              <ProgrammeList items={translation.program} locale={translation.locale} />
+            )}
+          </Card>
+        ) : null}
+
         {event.seekingSponsors ? (
           <Card tone="green" span="full" className="gap-2 lg:rounded-xl lg:p-7">
             <CardTitle className="text-h3">{t("sponsors.title")}</CardTitle>
@@ -517,119 +670,41 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
           </Card>
         ) : null}
 
-        {translation.description ? (
-          <Card span="full" className="gap-2 lg:rounded-xl lg:p-7">
-            <CardTitle className="text-h2">{t("about")}</CardTitle>
-            <p
-              lang={translation.locale}
-              dir={getDirection(translation.locale)}
-              className="whitespace-pre-line text-muted-foreground lg:text-base lg:leading-[1.6]"
-            >
-              {translation.description}
-            </p>
-          </Card>
-        ) : null}
-
-        {translation.program.length ? (
-          <Card span="full" className="gap-1 lg:gap-1.5 lg:rounded-xl lg:p-7">
-            <CardTitle className="text-h2">{t("programme")}</CardTitle>
-            <ol
-              lang={translation.locale}
-              dir={getDirection(translation.locale)}
-              className="divide-y divide-border"
-            >
-              {translation.program.map((item, index) => (
-                <li key={`${item.time}-${index}`} className="flex gap-3 py-2.5 lg:py-2.75">
-                  <span
-                    dir="ltr"
-                    className="w-13 shrink-0 font-display text-sm font-extrabold lg:w-17 lg:text-base"
-                  >
-                    {item.time}
-                  </span>
-                  <span className="flex flex-col text-sm font-medium lg:text-body">
-                    {item.title}
-                    {item.speaker ? (
-                      <span className="text-xs text-muted-foreground">{item.speaker}</span>
-                    ) : null}
-                    {item.description ? (
-                      <span className="text-xs text-muted-foreground">{item.description}</span>
-                    ) : null}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        ) : null}
-
         {seeded ? <div className="contents lg:hidden">{seededNotes(false)}</div> : null}
-
-        <div className="lg:hidden">{shareRow(secondary)}</div>
       </div>
 
       <aside className="flex flex-col gap-2.5 lg:sticky lg:top-4 lg:gap-4">
-        <Card span="full" className="gap-3 lg:gap-3.5 lg:rounded-xl lg:p-5.5">
+        {/* On phones only its action shows, as a bar at the bottom of the screen. */}
+        <Card
+          span="full"
+          className={cn("lg:gap-3.5 lg:rounded-xl lg:p-5.5", !preview && "max-lg:contents")}
+        >
           <div className="hidden items-center gap-3 lg:flex">
-            <DateBadge
-              day={format.dateTime(event.startsAt, "eventDayNumber")}
-              month={format.dateTime(event.startsAt, "eventMonthShort")}
-              desktopSize="panel"
-              aria-hidden
-            />
-            <p className="flex flex-col">
-              <span className="font-display text-lg font-extrabold">
-                {format.dateTime(event.startsAt, "eventDate")}
+            <DateBadge day={when.day} month={when.month} desktopSize="panel" aria-hidden />
+            <p className="flex min-w-0 flex-col">
+              <span className="font-display text-lg leading-tight font-extrabold first-letter:uppercase">
+                {multiDay
+                  ? format.dateTimeRange(event.startsAt, event.endsAt, "eventLongDate")
+                  : format.dateTime(event.startsAt, "eventDate")}
               </span>
               <span className="text-small text-muted-foreground lg:text-sm lg:font-medium">
-                {[
-                  t("timeRange", { start: time(event.startsAt), end: time(event.endsAt) }),
-                  cityName,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {[hours, cityName].filter(Boolean).join(" · ")}
               </span>
             </p>
           </div>
+          <p className="hidden items-center gap-2 text-body font-bold lg:flex">
+            <TicketIcon aria-hidden className="size-4.5 shrink-0" />
+            {price}
+          </p>
           <EventCtaRegion
             cta={cta}
+            facts={{ when: when.alone, price }}
+            similarHref={similar.length ? `#${SIMILAR_ID}` : undefined}
             {...(preview ? {} : { eventId: event.id, capacity: event.capacity })}
             slug={event.slug}
-            organizer={organizer ? { name: organizer.name, slug: organizer.slug } : null}
             formatInstant={formatInstant}
             inline={preview}
           />
-          {event.showRegisteredCount && event.status === "published" && !preview ? (
-            <Suspense fallback={<span aria-hidden className="block h-5" />}>
-              <RegisteredCount eventId={event.id} />
-            </Suspense>
-          ) : null}
-          <div className="flex flex-col gap-2">
-            <ShareSheet
-              title={translation.title}
-              nativeUrl={withShareSource(canonical, "native")}
-              copyUrl={withShareSource(canonical, "copy")}
-              targets={[
-                { channel: "whatsapp", href: share.whatsapp, label: t("share.whatsappShort") },
-                { channel: "telegram", href: share.telegram, label: t("share.telegram") },
-                { channel: "facebook", href: share.facebook, label: t("share.facebook") },
-                { channel: "x", href: share.x, label: t("share.x") },
-                { channel: "email", href: share.email, label: t("share.email") },
-              ]}
-              labels={{
-                button: t("share.button"),
-                title: t("share.title"),
-                copy: t("share.copy"),
-                copied: t("share.copied"),
-                close: t("share.close"),
-              }}
-              classes={{
-                trigger: buttonVariants({ variant: "ghost", width: "full" }),
-                target: secondary,
-                copy: buttonVariants({ variant: "ghost", size: "md" }),
-                close: cn(buttonVariants({ variant: "icon" }), "bg-muted"),
-              }}
-            />
-            <div className="hidden lg:block">{shareRow(cn(secondary, "bg-muted"))}</div>
-          </div>
         </Card>
 
         {cta.kind === "register" ? (
@@ -679,7 +754,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
                       target="_blank"
                       rel="noopener noreferrer"
                       data-analytics="website:event"
-                      className={cn(LINK, "inline-flex items-center gap-1 text-xs")}
+                      className={cn(LINK, "inline-flex min-h-11 items-center gap-1 text-xs")}
                     >
                       {t("organizerWebsite")}
                       <span className="sr-only">{t("newTab")}</span>
@@ -691,13 +766,27 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
             </div>
             <Link
               href={{ pathname: "/organizers/[slug]", params: { slug: organizer.slug } }}
-              className={cn(LINK, "text-small")}
+              className={cn(LINK, "inline-flex min-h-11 items-center self-start text-small")}
             >
               {t("organizerPage")}
             </Link>
           </Card>
         ) : null}
       </aside>
+      {similar.length ? (
+        <section id={SIMILAR_ID} className="mt-4 scroll-mt-4 lg:col-span-2">
+          <SuggestedEvents
+            title={t("similar")}
+            events={similar}
+            locale={locale}
+            now={now}
+            names={{
+              types: new Map(types.map((entry) => [entry.id, localizedName(entry, locale)])),
+              cities: new Map(cities.map((entry) => [entry.id, localizedName(entry, locale)])),
+            }}
+          />
+        </section>
+      ) : null}
     </article>
   );
 }
