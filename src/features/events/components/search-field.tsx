@@ -49,7 +49,7 @@ export function SearchField({
         maxLength={SEARCH_TEXT_MAX}
         enterKeyHint="search"
         autoComplete="off"
-        className="h-full min-w-0 flex-1 bg-transparent text-body font-medium outline-none placeholder:text-muted-foreground"
+        className="h-full min-w-0 flex-1 bg-transparent text-body font-medium text-ellipsis outline-none placeholder:text-muted-foreground"
       />
       <button
         type="submit"

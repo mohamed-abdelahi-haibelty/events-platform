@@ -208,7 +208,7 @@ export function EventCard(props: EventCardProps) {
               coverClasses,
               "aspect-video",
               props.phoneCompact && "max-sm:aspect-auto max-sm:w-26 max-sm:shrink-0",
-              featured && "lg:aspect-auto lg:h-95 lg:rounded-lg",
+              featured && "lg:aspect-auto lg:min-h-95 lg:flex-1 lg:rounded-lg",
               props.desktopLayout === "side" && "lg:aspect-auto lg:h-37.5",
               props.desktopLayout === "bottom" && "lg:aspect-auto lg:h-42.5",
               props.coverClassName,
@@ -234,8 +234,8 @@ export function EventCard(props: EventCardProps) {
           </div>
           <div
             className={cn(
-              "flex flex-1 items-start justify-between gap-3 px-1.5 pb-1.5",
-              featured && "lg:items-end lg:px-3 lg:pb-2.5",
+              "flex min-w-0 flex-1 items-start justify-between gap-3 px-1.5 pb-1.5",
+              featured && "lg:flex-none lg:items-end lg:px-3 lg:pb-2.5",
               compact && "lg:items-end lg:gap-2.5",
             )}
           >
@@ -259,10 +259,11 @@ export function EventCard(props: EventCardProps) {
                     cn(
                       "line-clamp-2 text-xs",
                       props.phoneCompact && "max-sm:hidden",
-                      featured &&
-                        "lg:line-clamp-1 lg:text-body lg:font-medium lg:text-muted-foreground",
+                      featured && "lg:line-clamp-1 lg:text-body lg:font-medium",
                       compact && "lg:line-clamp-1 lg:text-small lg:leading-tight lg:font-medium",
-                      compact && props.tone === "default" && "lg:text-muted-foreground",
+                      (featured || compact) &&
+                        props.tone === "default" &&
+                        "lg:text-muted-foreground",
                     ),
                   )}
                 >
@@ -316,7 +317,12 @@ export function EventCard(props: EventCardProps) {
                 </ul>
               ) : null}
               {props.reason ? (
-                <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                <p
+                  className={cn(
+                    "mt-0.5 flex items-center gap-1 text-xs font-medium",
+                    props.tone === "default" && "text-muted-foreground",
+                  )}
+                >
                   <SparklesIcon aria-hidden className="size-3.25 shrink-0" />
                   {props.reason}
                 </p>

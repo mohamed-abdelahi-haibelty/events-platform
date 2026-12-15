@@ -96,7 +96,7 @@ function MultiChoice({
             className="sr-only"
           />
           <CheckIcon aria-hidden className="hidden size-3.75 group-has-checked:block" />
-          <span>{option.label}</span>
+          <span className="relative">{option.label}</span>
           {option.count === undefined ? null : (
             <span className="text-xs font-medium tabular-nums">{option.count}</span>
           )}

@@ -166,7 +166,7 @@ export async function HomeEvents() {
         span="full"
         className="gap-4 p-5 lg:col-span-4 lg:justify-between lg:gap-6 lg:p-8"
       >
-        <h1 className="font-display text-display text-balance lg:max-w-150 lg:text-hero">
+        <h1 className="font-display text-display text-balance lg:text-hero">
           {t("title", { count: total })}
         </h1>
         <div className="flex min-w-0 flex-col gap-3">

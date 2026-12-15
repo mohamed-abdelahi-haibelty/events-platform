@@ -920,7 +920,7 @@
     "ongoingNow": "En cours"
   },
   "home": {
-    "title": "{count, plural, =0 {Les événements en Mauritanie} one {# événement à venir en Mauritanie} other {# événements à venir en Mauritanie}}",
+    "title": "{count, plural, =0 {Les événements en Mauritanie} one {# événement à venir en Mauritanie} other {# événements à venir en Mauritanie}}",
     "shortcuts": "Raccourcis",
     "forYou": "Pour vous",
     "thisWeek": "Cette semaine",
@@ -935,10 +935,10 @@
     "installBody": "Votre carte reste disponible hors connexion, même à l’entrée.",
     "installAction": "Voir comment",
     "becomeOrganizer": "Devenir organisateur",
-    "organizersTitle": "Vous organisez un événement ?",
+    "organizersTitle": "Vous organisez un événement ?",
     "organizersBody": "Publiez-le gratuitement et recevez les inscriptions en ligne.",
     "organizersAction": "Devenir organisateur",
-    "agencyTitle": "Besoin d’un accompagnement ?",
+    "agencyTitle": "Besoin d’un accompagnement ?",
     "agencyBody": "{agency} accompagne les organisateurs : communication, organisation, sponsoring.",
     "agencyAction": "Découvrir l’agence",
     "showPast": "Voir les événements passés",

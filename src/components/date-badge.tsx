@@ -40,8 +40,8 @@ export function DateBadge({
           (desktopSize === "featured" || desktopSize === "panel") && "lg:text-[28px]",
           desktopSize === "compact" && "lg:text-xl",
           // A range of days is five characters wide: one size down, on one line.
-          day.length > 2 && "text-base whitespace-nowrap",
-          day.length > 2 && (desktopSize === "compact" ? "lg:text-base" : "lg:text-xl"),
+          day.length > 2 && "text-[15px] whitespace-nowrap",
+          day.length > 2 && (desktopSize === "compact" ? "lg:text-[15px]" : "lg:text-lg"),
         )}
       >
         {day}

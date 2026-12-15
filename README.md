@@ -40,9 +40,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > built: signed direct uploads with browser resizing, save-time verification, a fixed
 > list of delivery variants under strict transformations, `<CloudImage>`, signed private
 > document links and daily orphan cleanup; seed events have cover images. The home page
-> and the public calendar are built: combinable URL filters (domain, type, city, date,
-> sponsors) that work without JavaScript, a cached keyset list with "Load more", past
-> events and a "For you" view from the reader's interests. Event pages are built
+> and the public calendar are built: text search and combinable URL filters (domain,
+> type, city, date, sponsors) with the number of events of each, that work without JavaScript, a cached keyset list with "Load more", past
+> events and a "For you" view from the reader's interests and city. Event pages are built
 > (content, call to action by registration state, sharing with WhatsApp fallback, `.ics`
 > and Google/Outlook calendar links, cancelled/past states) with public organizer pages
 > (every contact channel, type, city, events held, and the full event history).
