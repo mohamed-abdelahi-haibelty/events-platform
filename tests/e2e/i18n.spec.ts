@@ -75,7 +75,7 @@ test("the home page switches between all three languages", async ({ page }) => {
   await page.getByRole("banner").locator("summary").click();
   await page.getByRole("link", { name: "العربية" }).click();
   await expect(page).toHaveURL(/\/ar$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("منك");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("موريتانيا");
 
   await page.getByRole("banner").locator("summary").click();
   await page.getByRole("link", { name: "Français" }).click();
