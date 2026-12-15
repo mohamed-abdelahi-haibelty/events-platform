@@ -30,7 +30,7 @@ describe("whenLabels", () => {
   test("several days of one month show the range, also on the date tile", () => {
     const labels = whenLabels(WEEK, { locale: "fr", ongoing });
     expect(labels.day).toBe("14–20");
-    expect(labels.alone.replace(/\s/g, " ")).toBe("14–20 déc.");
+    expect(labels.alone.replace(/\s/g, " ")).toBe("14–20 déc. · 09:00");
     expect(labels.severalDays).toBe(true);
   });
 

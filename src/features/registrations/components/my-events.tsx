@@ -147,11 +147,10 @@ export async function NextEvent({
       data-testid="next-event"
     >
       <div className="flex min-w-0 flex-col gap-2">
-        <p className="text-small font-bold">
-          {countdown.kind === "ongoing"
-            ? t("next.ongoing")
-            : t("next.days", { days: countdown.days })}
-        </p>
+        {/* Under way: the date line below already says so, and until when. */}
+        {countdown.kind === "days" ? (
+          <p className="text-small font-bold">{t("next.days", { days: countdown.days })}</p>
+        ) : null}
         <h2
           id="next-event"
           {...contentProps(event.titleLocale, "font-display text-h2 font-extrabold lg:text-tile")}
@@ -240,10 +239,10 @@ async function MyEventItem({
     <span aria-hidden className="block size-full rounded-md bg-brand-sky" />
   );
   const coverBox = "h-20 w-20 shrink-0 self-start lg:h-auto lg:min-h-32 lg:w-45 lg:self-stretch";
-  const secondary = buttonVariants({
-    variant: "secondary",
-    className: "flex-auto bg-muted px-4 lg:flex-none",
-  });
+  const secondary = cn(
+    buttonVariants({ variant: "secondary" }),
+    "flex-auto bg-muted px-4 lg:flex-none lg:px-3.5 lg:text-small",
+  );
   return (
     <li
       className="flex flex-col gap-3 rounded-lg bg-card p-3"
@@ -335,10 +334,10 @@ async function MyEventItem({
               trigger={{
                 label: t("actions.cancel"),
                 name: t("actions.cancelFor", { title: event.title }),
-                className: buttonVariants({
-                  variant: "ghost",
-                  className: "h-12 flex-auto px-3 underline underline-offset-4 lg:flex-none",
-                }),
+                className: cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "flex-auto px-3 underline underline-offset-4 lg:h-12 lg:flex-none lg:px-1 lg:text-small",
+                ),
               }}
             />
           </>

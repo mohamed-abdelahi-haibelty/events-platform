@@ -2332,7 +2332,6 @@
     },
     "next": {
       "days": "{days, plural, =0 {Aujourd’hui} =1 {Demain} other {Dans # jours}}",
-      "ongoing": "En cours",
       "door": "À l’entrée, montrez votre carte : elle s’ouvre même sans connexion.",
       "contact": "Contacter {organizer}"
     },
