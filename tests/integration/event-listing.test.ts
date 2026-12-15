@@ -17,17 +17,24 @@ const testUrl = new URL(getTestDatabaseUrl());
 testUrl.pathname = `/${inject("databaseName")}`;
 vi.stubEnv("DATABASE_URL", testUrl.toString());
 vi.stubEnv("APP_ENV", "test");
-const { listPublishedEvents, listPublishedEventsThrough, countUpcomingEvents } =
-  await import("@/features/events/queries");
+const {
+  listPublishedEvents,
+  listPublishedEventsThrough,
+  countUpcomingEvents,
+  countPublishedEvents,
+  countEventsByTaxonomy,
+} = await import("@/features/events/queries");
 const { db: applicationDb } = await import("@/db");
 const { EVENTS } = await import("@/lib/config");
 
 afterAll(() => Promise.all([database.close(), applicationDb.$client.end()]));
 
 const ALL: ListQuery = {
+  search: null,
   domainIds: [],
   typeIds: [],
   cityIds: [],
+  excludedCityIds: [],
   from: null,
   to: null,
   sponsors: false,
@@ -173,6 +180,49 @@ describe("listPublishedEvents", () => {
         to: localDay(5),
       }),
     ).toEqual(["Match"]);
+  });
+
+  test("a search finds every word in the title, summary, venue, organizer or city", async () => {
+    const kiffa = taxonomy.cities.find((city) => city.slug === "kiffa")?.id ?? "";
+    await published("Défilé des créateurs", { startsAt: at(1), venueName: "Salle Le Phare" });
+    await published("Rock Night", { startsAt: at(2), cityId: kiffa });
+    await published("Remise 100%", { startsAt: at(3), organizerName: "Les Créateurs réunis" });
+    await published("Poésie", { startsAt: at(4) }, [
+      { locale: "fr", title: "Poésie" },
+      { locale: "ar", title: "أمسية شعرية" },
+    ]);
+    const search = async (text: string) =>
+      titles(await listPublishedEvents({ ...ALL, search: text }, null, "fr"));
+    expect(await search("createurs")).toEqual(["Défilé des créateurs", "Remise 100%"]);
+    expect(await search("phare défilé")).toEqual(["Défilé des créateurs"]);
+    expect(await search("night kiffa")).toEqual(["Rock Night"]);
+    // Found through the Arabic title, with the letters people type interchangeably.
+    expect(await search("امسيه")).toEqual(["Poésie"]);
+    // A LIKE wildcard is an ordinary character.
+    expect(await search("0%")).toEqual(["Remise 100%"]);
+    expect(await search("rock phare")).toEqual([]);
+    expect(await countPublishedEvents({ ...ALL, search: "createurs" })).toBe(2);
+  });
+
+  test("elsewhere leaves out the given cities and keeps events without one", async () => {
+    const [c0, c1] = [pick(taxonomy.cities, 0), pick(taxonomy.cities, 1)];
+    await published("Ici", { cityId: c0, startsAt: at(1) });
+    await published("Ailleurs", { cityId: c1, startsAt: at(2) });
+    await published("Sans ville", { cityId: null, startsAt: at(3) });
+    const page = await listPublishedEvents({ ...ALL, excludedCityIds: [c0] }, null, "fr");
+    expect(titles(page)).toEqual(["Ailleurs", "Sans ville"]);
+  });
+
+  test("events are counted per domain, type and city, upcoming and past apart", async () => {
+    const [d0, d1] = [pick(taxonomy.domains, 0), pick(taxonomy.domains, 1)];
+    const [t0, c0] = [pick(taxonomy.types, 0), pick(taxonomy.cities, 0)];
+    await published("Un", { domainId: d0, eventTypeId: t0, cityId: c0 });
+    await published("Deux", { domainId: d0, eventTypeId: t0, cityId: null });
+    await published("Brouillon", { domainId: d1, status: "draft" });
+    await published("Passé", { domainId: d1, startsAt: at(-3), endsAt: at(-2) });
+    const upcoming = await countEventsByTaxonomy(false);
+    expect([upcoming[d0], upcoming[t0], upcoming[c0], upcoming[d1]]).toEqual([2, 2, 1, undefined]);
+    expect((await countEventsByTaxonomy(true))[d1]).toBe(1);
   });
 
   test("date ranges compare the event's local dates and include ongoing events", async () => {

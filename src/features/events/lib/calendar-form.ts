@@ -21,6 +21,8 @@ export function formEntriesToQuery(
   }
   const single = (name: string) => fields.get(name)?.[0];
   const query: Record<string, string | string[]> = {};
+  const search = single("q")?.trim();
+  if (search) query.q = search;
   for (const name of MULTI) {
     const values = fields.get(name);
     if (values) query[name] = [...new Set(values)].sort();

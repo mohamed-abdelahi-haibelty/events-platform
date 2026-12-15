@@ -11,6 +11,8 @@ import {
   isNull,
   isNotNull,
   lt,
+  notInArray,
+  or,
   sql,
   type SQL,
 } from "drizzle-orm";
@@ -19,6 +21,7 @@ import { events, eventDays, eventTranslations } from "@/db/schema/events";
 import { requireEventAccess, requireOrganizerAccess } from "@/lib/authz";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
+import { cities } from "@/db/schema/taxonomy";
 import {
   eventCountTag,
   eventSlugTag,
@@ -27,10 +30,11 @@ import {
   organizerTag,
   taxonomyTag,
 } from "@/lib/cache/tags";
-import { EVENTS, type Locale } from "@/lib/config";
+import { EVENTS, TAXONOMY, type Locale } from "@/lib/config";
 import { z } from "zod";
 import { AppError } from "@/lib/errors/app-error";
 import type { CalendarCursor, ListQuery } from "./lib/calendar-filters";
+import { FOLD_FROM, FOLD_TO, searchPatterns } from "./lib/search-text";
 import { listQuestions } from "./questions";
 
 const DAY_MS = 86_400_000;
@@ -40,6 +44,17 @@ const startsAtText = sql<string>`to_char(${events.startsAt} at time zone 'UTC', 
 
 /** "after": strictly past the cursor in list order; "through": up to and including it. */
 type CursorSide = "after" | "through";
+
+/** What a search looks through, folded the way `foldSearchText` folds the typed words. */
+function searchedText() {
+  const fold = (value: SQL) => sql`translate(lower(${value}), ${FOLD_FROM}, ${FOLD_TO})`;
+  const translated = sql`(select string_agg(concat_ws(' ', ${eventTranslations.title}, ${eventTranslations.summary}), ' ') from ${eventTranslations} where ${eventTranslations.eventId} = ${events.id})`;
+  const organizer = sql`(select ${organizers.name} from ${organizers} where ${organizers.id} = ${events.organizerId})`;
+  const city = sql`(select concat_ws(' ', ${cities.nameFr}, ${cities.nameAr}, ${cities.nameEn}) from ${cities} where ${cities.id} = ${events.cityId})`;
+  return fold(
+    sql`concat_ws(' ', ${translated}, ${events.venueName}, ${events.organizerName}, ${organizer}, ${city})`,
+  );
+}
 
 function listConditions(
   query: ListQuery,
@@ -52,8 +67,17 @@ function listConditions(
     query.domainIds.length ? inArray(events.domainId, query.domainIds) : undefined,
     query.typeIds.length ? inArray(events.eventTypeId, query.typeIds) : undefined,
     query.cityIds.length ? inArray(events.cityId, query.cityIds) : undefined,
+    // An event without a city is "elsewhere" too.
+    query.excludedCityIds.length
+      ? or(isNull(events.cityId), notInArray(events.cityId, query.excludedCityIds))
+      : undefined,
     query.sponsors ? eq(events.seekingSponsors, true) : undefined,
   ];
+  if (query.search !== null) {
+    const text = searchedText();
+    for (const pattern of searchPatterns(query.search))
+      conditions.push(sql`${text} like ${pattern}`);
+  }
   // Local dates are compared in each event's own time zone. The instant bounds are
   // looser by more than any UTC offset and only let the start-date index narrow rows.
   if (query.from !== null)
@@ -202,6 +226,45 @@ export async function countUpcomingEvents() {
     .from(events)
     .where(and(eq(events.status, "published"), gte(events.endsAt, sql`now()`)));
   return row?.total ?? 0;
+}
+
+/** How many events a calendar query lists in all, whatever the page. Cached with the list. */
+export async function countPublishedEvents(query: ListQuery) {
+  "use cache: remote";
+  cacheTag(eventsListTag());
+  cacheLife("hours");
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({ total: count() })
+    .from(events)
+    .where(listConditions(query, null, "after"));
+  return row?.total ?? 0;
+}
+
+/**
+ * How many upcoming (or past) events each domain, type and city has, by entry id; an
+ * entry without events is absent. One grouped read, cached with the list.
+ */
+export async function countEventsByTaxonomy(past: boolean): Promise<Record<string, number>> {
+  "use cache: remote";
+  cacheTag(eventsListTag());
+  cacheLife("hours");
+  const { db } = await import("@/db");
+  const rows = await db
+    .select({
+      id: sql<string | null>`coalesce(${events.domainId}, ${events.eventTypeId}, ${events.cityId})`,
+      total: count(),
+    })
+    .from(events)
+    .where(
+      and(
+        eq(events.status, "published"),
+        past ? lt(events.endsAt, sql`now()`) : gte(events.endsAt, sql`now()`),
+      ),
+    )
+    .groupBy(sql`grouping sets ((${events.domainId}), (${events.eventTypeId}), (${events.cityId}))`)
+    .limit(TAXONOMY.maxEntriesPerList * 3);
+  return Object.fromEntries(rows.flatMap((row) => (row.id ? [[row.id, row.total]] : [])));
 }
 
 /** Internal editor read, uncached and authorized for each call. */

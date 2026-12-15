@@ -27,9 +27,11 @@ const HOME_EVENT_COUNT = 5;
 const DESKTOP_CITY_CHIPS = 1;
 const DESKTOP_DOMAIN_CHIPS = 3;
 const UPCOMING: ListQuery = {
+  search: null,
   domainIds: [],
   typeIds: [],
   cityIds: [],
+  excludedCityIds: [],
   from: null,
   to: null,
   sponsors: false,

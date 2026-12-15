@@ -7,6 +7,8 @@ import {
   parseCalendarSearchParams,
   toListQuery,
   toggleFilterValue,
+  isNarrowed,
+  withoutAnyFilter,
   withoutFilter,
   type CalendarFilters,
 } from "./calendar-filters";
@@ -135,6 +137,28 @@ describe("calendarQuery", () => {
   });
 });
 
+describe("search", () => {
+  test("is read from q, kept in the URL and cleared with the filters", () => {
+    const filters = parseCalendarSearchParams({ q: "  Rock  Night ", city: "kiffa", past: "1" });
+    expect(filters.search).toBe("Rock Night");
+    expect(calendarQuery(filters)).toEqual({ q: "Rock Night", city: ["kiffa"], past: "1" });
+    expect(calendarQuery(withoutAnyFilter(filters))).toEqual({ past: "1" });
+  });
+
+  test("capitals make no second cache entry, and one letter is no search", () => {
+    const query = (q: string) =>
+      toListQuery(parseCalendarSearchParams({ q }), TAXONOMY, { now: NOW, timeZone: ZONE });
+    expect(query("ROCK")).toEqual(query("rock"));
+    expect(query("r").search).toBeNull();
+  });
+
+  test("a search or a filter narrows the view; the view itself does not", () => {
+    expect(isNarrowed(parseCalendarSearchParams({ q: "rock" }))).toBe(true);
+    expect(isNarrowed(parseCalendarSearchParams({ city: "kiffa" }))).toBe(true);
+    expect(isNarrowed(parseCalendarSearchParams({ past: "1", view: "for-you" }))).toBe(false);
+  });
+});
+
 describe("activeFilterNames", () => {
   test("names only, in a fixed order, never values", () => {
     const filters = parseCalendarSearchParams({
@@ -156,9 +180,11 @@ describe("toListQuery", () => {
       type: "forum",
     });
     expect(toListQuery(filters, TAXONOMY, { now: NOW, timeZone: ZONE })).toEqual({
+      search: null,
       domainIds: ["d-2"],
       typeIds: ["t-1"],
       cityIds: ["c-2"],
+      excludedCityIds: [],
       from: null,
       to: null,
       sponsors: false,
@@ -182,12 +208,14 @@ describe("toListQuery", () => {
     expect(JSON.parse(keyA)).toMatchObject({ domainIds: ["d-0", "d-2"], cityIds: ["c-0", "c-1"] });
   });
 
-  test("for-you replaces the domain filter with the reader's domains", () => {
+  test("for-you lists the reader's domains; a domain in the URL is dropped, not shown as active", () => {
     const filters = parseCalendarSearchParams({
       view: "for-you",
       domain: "culture",
       city: "kiffa",
     });
+    expect(filters.domains).toEqual([]);
+    expect(activeFilterNames(filters)).toEqual(["city"]);
     const query = toListQuery(filters, TAXONOMY, {
       now: NOW,
       timeZone: ZONE,
