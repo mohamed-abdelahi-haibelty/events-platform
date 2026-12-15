@@ -1,5 +1,5 @@
 /** Longest search kept from a URL, and the shortest worth running. */
-const MAX_LENGTH = 60;
+export const SEARCH_TEXT_MAX = 60;
 const MIN_LENGTH = 2;
 
 /**
@@ -16,7 +16,7 @@ const FOLD = new Map(
 
 /** The search typed by the reader, as shown back to them; null when there is nothing to search. */
 export function parseSearchText(value: string | null): string | null {
-  const text = (value ?? "").trim().replace(/\s+/g, " ").slice(0, MAX_LENGTH).trim();
+  const text = (value ?? "").trim().replace(/\s+/g, " ").slice(0, SEARCH_TEXT_MAX).trim();
   return text.length >= MIN_LENGTH ? text : null;
 }
 

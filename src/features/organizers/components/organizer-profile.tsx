@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { countOrganizerEvents, listOrganizerEvents } from "@/features/events/queries";
+import { whenLabels } from "@/features/events/lib/when-labels";
 import { initialsOf } from "@/features/profile/lib/initials";
 import { listCities } from "@/features/taxonomy/queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
@@ -140,7 +141,13 @@ export async function OrganizerProfile({
       )}
     >
       {events.map((event, index) => {
-        const format = getAppFormatter({ locale, timeZone: event.timezone });
+        const when = whenLabels(event, {
+          locale,
+          ongoing: {
+            untilDay: (day) => tCard("ongoingUntilDay", { day }),
+            untilTime: (time) => tCard("ongoingUntilTime", { time }),
+          },
+        });
         const city = cityName(event.cityId);
         const price =
           event.entryType === "free" ? tCard("free") : event.priceText?.trim() || tCard("paid");
@@ -152,10 +159,13 @@ export async function OrganizerProfile({
               title={event.title}
               titleLocale={event.titleLocale}
               tone="default"
-              day={format.dateTime(event.startsAt, "eventDayNumber")}
-              month={format.dateTime(event.startsAt, "eventMonthShort")}
-              dateLabel={format.dateTime(event.startsAt, "eventCardDate")}
-              tags={event.status === "cancelled" ? [t("cancelled"), price] : [price]}
+              day={when.day}
+              month={when.month}
+              dateLabel={when.full}
+              whenLabel={when.beside}
+              whenAloneLabel={when.alone}
+              {...(event.status === "cancelled" ? { stateLabel: t("cancelled") } : {})}
+              tags={[price]}
               cover={
                 event.coverPublicId ? (
                   <CloudImage

@@ -10,6 +10,7 @@ import {
   calendarQuery,
   toggleFilterValue,
   withFilters,
+  withoutAnyFilter,
   withoutFilter,
   type CalendarFilters,
   type TaxonomyFilterKey,
@@ -39,6 +40,12 @@ function formatLocalDate(value: string, locale: Locale) {
 export async function ActiveFilterChips({ filters, options, labels, locale }: Props) {
   const t = await getTranslations("calendar.chips");
   const chips: { key: string; label: string; next: CalendarFilters }[] = [];
+  if (filters.search)
+    chips.push({
+      key: "search",
+      label: t("search", { text: filters.search }),
+      next: withFilters(filters, { search: null }),
+    });
   for (const key of ["domains", "types", "cities"] as const) {
     const names = new Map(options[key].map((option) => [option.slug, option.label]));
     for (const slug of filters[key]) {
@@ -71,13 +78,7 @@ export async function ActiveFilterChips({ filters, options, labels, locale }: Pr
     });
   if (chips.length === 0) return null;
 
-  const cleared = withFilters(filters, {
-    domains: [],
-    types: [],
-    cities: [],
-    date: { kind: "any" },
-    sponsors: false,
-  });
+  const cleared = withoutAnyFilter(filters);
   return (
     <nav aria-label={t("label")}>
       <ul className="scrollbar-none flex gap-2 overflow-x-auto py-1 lg:flex-wrap">

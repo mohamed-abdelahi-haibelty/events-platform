@@ -1,4 +1,4 @@
-import { CalendarIcon, CheckIcon } from "lucide-react";
+import { CalendarIcon, CheckIcon, ChevronDownIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { DateField } from "@/components/date-field";
@@ -8,7 +8,15 @@ import { cn } from "@/lib/utils";
 import type { CalendarFilters } from "../lib/calendar-filters";
 import { CALENDAR_DATE_PRESETS, type CalendarDatePreset } from "../lib/date-range";
 
-export type FilterOption = { slug: string; label: string };
+export type FilterOption = {
+  slug: string;
+  label: string;
+  /** How many events the choice has in the current view. */
+  count?: number;
+};
+
+/** A longer list shows this many choices, then the rest on demand. */
+const VISIBLE_CHOICES = 8;
 
 export type FilterFieldsLabels = {
   date: string;
@@ -18,7 +26,11 @@ export type FilterFieldsLabels = {
   pickDate: string;
   city: string;
   domain: string;
+  domainHint: string;
   type: string;
+  typeHint: string;
+  /** "12 de plus", for the choices folded away. */
+  more: (count: number) => string;
   sponsors: string;
   sponsorsHint: string;
 };
@@ -36,10 +48,23 @@ const CHIP =
 const SINGLE = "has-checked:bg-primary has-checked:text-primary-foreground";
 const MULTI = "has-checked:bg-brand-lime";
 
-function Section({ legend, children }: { legend: string; children: ReactNode }) {
+function Section({
+  legend,
+  hint,
+  children,
+}: {
+  legend: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <fieldset className="flex flex-col gap-2 border-b border-border pb-4 last:border-b-0 last:pb-0">
-      <legend className="mb-2 text-small font-bold">{legend}</legend>
+      <legend className="mb-2 text-small font-bold">
+        {legend}
+        {hint ? (
+          <span className="block text-xs font-medium text-muted-foreground">{hint}</span>
+        ) : null}
+      </legend>
       {children}
     </fieldset>
   );
@@ -49,14 +74,19 @@ function MultiChoice({
   name,
   options,
   selected,
+  more,
 }: {
   name: "domain" | "type" | "city";
   options: FilterOption[];
   selected: readonly string[];
+  more: (count: number) => string;
 }) {
-  return (
+  // One or two leftovers are shorter to show than to fold.
+  const visible = options.length > VISIBLE_CHOICES + 2 ? VISIBLE_CHOICES : options.length;
+  const folded = options.slice(visible);
+  const choices = (entries: readonly FilterOption[]) => (
     <div className="flex flex-wrap gap-2 lg:gap-1.5">
-      {options.map((option) => (
+      {entries.map((option) => (
         <label key={option.slug} className={cn(CHIP, MULTI)}>
           <input
             type="checkbox"
@@ -66,10 +96,33 @@ function MultiChoice({
             className="sr-only"
           />
           <CheckIcon aria-hidden className="hidden size-3.75 group-has-checked:block" />
-          {option.label}
+          <span>{option.label}</span>
+          {option.count === undefined ? null : (
+            <span className="text-xs font-medium tabular-nums">{option.count}</span>
+          )}
         </label>
       ))}
     </div>
+  );
+  return (
+    <>
+      {choices(options.slice(0, visible))}
+      {folded.length ? (
+        <details
+          className="group/more"
+          open={folded.some((option) => selected.includes(option.slug))}
+        >
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-sm text-small font-bold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+            {more(folded.length)}
+            <ChevronDownIcon
+              aria-hidden
+              className="size-4 transition-transform group-open/more:rotate-180 motion-reduce:transition-none"
+            />
+          </summary>
+          {choices(folded)}
+        </details>
+      ) : null}
+    </>
   );
 }
 
@@ -125,15 +178,36 @@ export function FilterFields({ filters, options, labels, locale }: Props) {
           ))}
         </div>
       </Section>
-      <Section legend={labels.city}>
-        <MultiChoice name="city" options={options.cities} selected={filters.cities} />
-      </Section>
-      <Section legend={labels.domain}>
-        <MultiChoice name="domain" options={options.domains} selected={filters.domains} />
-      </Section>
-      <Section legend={labels.type}>
-        <MultiChoice name="type" options={options.types} selected={filters.types} />
-      </Section>
+      {options.cities.length ? (
+        <Section legend={labels.city}>
+          <MultiChoice
+            name="city"
+            options={options.cities}
+            selected={filters.cities}
+            more={labels.more}
+          />
+        </Section>
+      ) : null}
+      {options.domains.length ? (
+        <Section legend={labels.domain} hint={labels.domainHint}>
+          <MultiChoice
+            name="domain"
+            options={options.domains}
+            selected={filters.domains}
+            more={labels.more}
+          />
+        </Section>
+      ) : null}
+      {options.types.length ? (
+        <Section legend={labels.type} hint={labels.typeHint}>
+          <MultiChoice
+            name="type"
+            options={options.types}
+            selected={filters.types}
+            more={labels.more}
+          />
+        </Section>
+      ) : null}
       <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
         <span className="flex flex-col">
           <span className="text-small font-semibold">{labels.sponsors}</span>

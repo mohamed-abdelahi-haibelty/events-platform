@@ -7,6 +7,9 @@
 /** The calendar results region: the sheet's close target, dimmed while results load. */
 export const CALENDAR_RESULTS_ID = "calendar-results";
 
+/** Id of the filter form, for the search field that stands outside it. */
+export const FILTERS_FORM_ID = "filters-form";
+
 const MULTI = ["domain", "type", "city"] as const;
 const FILTER_NAMES = ["domain", "type", "city", "date", "sponsors"] as const;
 export type FormFilterName = (typeof FILTER_NAMES)[number];

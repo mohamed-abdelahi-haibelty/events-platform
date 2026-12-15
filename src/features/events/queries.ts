@@ -557,6 +557,7 @@ export async function listOrganizerEvents(organizerId: string, past: boolean, lo
       title: translation.title,
       titleLocale: translation.locale,
       startsAt: events.startsAt,
+      endsAt: events.endsAt,
       timezone: events.timezone,
       cityId: events.cityId,
       coverPublicId: events.coverPublicId,

@@ -47,10 +47,19 @@ export default async function HomePage() {
           {t("organizersAction")}
         </Link>
       </Card>
-      <Card tone="peach" span="full" className="gap-2 p-5 lg:hidden">
-        <h2 className="font-display text-h2">{t("agencyTitle")}</h2>
-        <p className="text-small">{t("agencyBody", { agency: AGENCY_NAME })}</p>
-        <Link href="/about" className={cn(buttonVariants({ size: "md" }), "mt-2 self-start")}>
+      <Card
+        tone="peach"
+        span="full"
+        className="gap-2 p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:p-7"
+      >
+        <div className="flex flex-col gap-2 lg:gap-1">
+          <h2 className="font-display text-h2">{t("agencyTitle")}</h2>
+          <p className="text-small">{t("agencyBody", { agency: AGENCY_NAME })}</p>
+        </div>
+        <Link
+          href="/about"
+          className={cn(buttonVariants({ size: "md" }), "mt-2 self-start lg:mt-0 lg:self-center")}
+        >
           {t("agencyAction")}
         </Link>
       </Card>

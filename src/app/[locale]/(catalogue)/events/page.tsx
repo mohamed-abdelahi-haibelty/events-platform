@@ -6,9 +6,8 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { PageHeader } from "@/components/page-header";
 import { InstallBanner } from "@/features/install/components/install-banner";
-import { Calendar } from "@/features/events/components/calendar";
+import { Calendar, getCalendarTitle } from "@/features/events/components/calendar";
 
 export async function generateMetadata({
   searchParams,
@@ -41,7 +40,7 @@ export async function generateMetadata({
     }
   }
   return buildMetadata({
-    title: t("title"),
+    title: await getCalendarTitle(filters),
     description: t("description"),
     path: resolved.path,
     noindex: resolved.noindex,
@@ -56,15 +55,11 @@ export const instant = false;
  * The public calendar. The filtered list depends on the URL query (and, for "For
  * you", on the reader), so it renders per request from cached reads.
  */
-export default async function EventsPage({ searchParams }: PageProps<"/[locale]/events">) {
-  const t = await getTranslations("calendar");
+export default function EventsPage({ searchParams }: PageProps<"/[locale]/events">) {
   return (
     <div className="flex flex-col gap-4">
       <InstallBanner trigger="calendar" />
-      <Calendar
-        searchParams={searchParams}
-        header={<PageHeader title={t("title")} titleClassName="lg:text-[34px]" />}
-      />
+      <Calendar searchParams={searchParams} />
     </div>
   );
 }

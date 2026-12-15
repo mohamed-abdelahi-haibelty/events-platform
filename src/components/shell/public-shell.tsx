@@ -20,7 +20,7 @@ export function PublicShell({
     <>
       <SiteHeader />
       <MainContent>{children}</MainContent>
-      <div className={bottomBar ? "pb-25 lg:pb-8" : "pb-36 lg:pb-8"}>
+      <div className={bottomBar ? "pb-22 lg:pb-8" : "pb-36 lg:pb-8"}>
         <DeveloperCredit />
       </div>
       {bottomBar ? <ShellBottomBar /> : null}
