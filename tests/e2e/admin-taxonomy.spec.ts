@@ -42,12 +42,11 @@ test("add a trilingual domain to the public filter and merge cities with a perma
     ).searchParams.get("edit");
   };
   const domain = `Astronomie ${suffix}`;
-  await add("domain", domain, "علم الفلك", "Astronomy", `astronomy-${suffix}`);
-  await page.goto("/fr/evenements");
-  await page.getByRole("link", { name: /^Filtres/ }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Filtres" }).getByText(domain, { exact: true }),
-  ).toBeVisible();
+  const domainId = await add("domain", domain, "علم الفلك", "Astronomy", `astronomy-${suffix}`);
+  // The public filter offers a domain once it has an event.
+  const eventTitle = `Salon fusion ${suffix}`;
+  const event = await seedRegistrationEvent({ title: eventTitle });
+  await db.update(events).set({ domainId }).where(eq(events.id, event.id));
 
   const from = `Ville source ${suffix}`;
   const to = `Ville cible ${suffix}`;
@@ -56,9 +55,16 @@ test("add a trilingual domain to the public filter and merge cities with a perma
   const sourceId = await add("city", from, "المدينة الأصلية", "Source city", fromSlug);
   const targetId = await add("city", to, "المدينة المستهدفة", "Target city", toSlug);
   if (!sourceId || !targetId) throw new Error("City fixture is missing");
-  const eventTitle = `Salon fusion ${suffix}`;
-  const event = await seedRegistrationEvent({ title: eventTitle });
   await db.update(events).set({ cityId: sourceId }).where(eq(events.id, event.id));
+  await page.goto("/fr/evenements");
+  await page.getByRole("link", { name: /^Filtres/ }).click();
+  const filters = page.getByRole("dialog", { name: "Filtres" });
+  const choice = filters.getByText(domain, { exact: true });
+  await expect(choice).toBeAttached();
+  // A long list folds its last choices.
+  const folded = filters.locator("details", { has: choice });
+  if (await folded.count()) await folded.locator("summary").click();
+  await expect(choice).toBeVisible();
   const oldPath = `/fr/evenements/ville/${fromSlug}`;
   const newPath = `/fr/evenements/ville/${toSlug}`;
   await page.goto(oldPath);
