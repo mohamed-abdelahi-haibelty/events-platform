@@ -116,6 +116,7 @@ export async function OwnEventList({ items, counts, found, query, next, locale }
       : query.status
         ? (found.statuses[view][query.status] ?? 0)
         : found[view];
+  const deletable = items.some((entry) => entry.status === "draft");
   const clearSearch = { pathname: PATHNAME, query: view ? { view } : {} };
 
   return (
@@ -223,7 +224,9 @@ export async function OwnEventList({ items, counts, found, query, next, locale }
             aria-hidden
             className={cn(
               ROW_GRID,
-              "hidden border-b text-xs font-bold text-muted-foreground lg:mx-2 lg:grid [&>span]:px-3 [&>span]:py-2.5",
+              "hidden border-b text-xs font-bold text-muted-foreground lg:grid [&>span]:px-3 [&>span]:py-2.5",
+              // The room of the delete buttons, so titles stay above their cells.
+              deletable && "lg:me-12.5",
             )}
           >
             <span className="col-span-2">{t("columns.event")}</span>
@@ -238,7 +241,7 @@ export async function OwnEventList({ items, counts, found, query, next, locale }
                 item={item}
                 locale={locale}
                 labels={status}
-                deletable={items.some((entry) => entry.status === "draft")}
+                deletable={deletable}
               />
             ))}
           </ul>

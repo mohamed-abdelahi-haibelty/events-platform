@@ -3322,7 +3322,7 @@
     },
     "page": {
       "title": "Aide de l’agence",
-      "lead": "{agency} vous appelle sous 24 h et voit avec vous ce dont vous avez besoin.",
+      "lead": "{agency} vous appelle sous 24 h et voit avec vous ce dont vous avez besoin.",
       "question": "Pour quoi avez-vous besoin d’aide ?",
       "forEvent": "Pour l’événement {event}",
       "examples": {
@@ -3331,19 +3331,19 @@
         "sponsorship": "Trouver et convaincre des partenaires",
         "other": "Une question, ou vous ne savez pas encore"
       },
-      "dialogText": "Vérifiez votre numéro : l’agence vous appelle sous 24 h.",
+      "dialogText": "Vérifiez votre numéro : l’agence vous appelle sous 24 h.",
       "phone": "Votre numéro de téléphone",
       "detail": "Ajouter un détail (facultatif)",
       "detailHint": "Vous pourrez tout expliquer au téléphone.",
       "submit": "Appelez-moi",
       "sending": "Envoi…",
-      "done": "C’est noté ! L’agence vous appelle sous 24 h.",
+      "done": "C’est noté ! L’agence vous appelle sous 24 h.",
       "close": "Fermer",
       "open": "En cours",
       "finished": "{count, plural, one {# demande terminée} other {# demandes terminées}}",
       "progress": {
-        "callOn": "L’agence vous appelle au {phone} sous 24 h.",
-        "waiting": "L’agence vous contacte sous 24 h.",
+        "callOn": "L’agence vous appelle au {phone} sous 24 h.",
+        "waiting": "L’agence vous contacte sous 24 h.",
         "inProgress": "L’agence s’en occupe avec vous.",
         "finished": "Terminée"
       },
@@ -3984,7 +3984,7 @@
   },
   "myOptions": {
     "title": "Mes options",
-    "lead": "Ajoutez une option à un événement : l’agence vous appelle sous 24 h pour convenir du prix.",
+    "lead": "Ajoutez une option à un événement : l’agence vous appelle sous 24 h pour convenir du prix.",
     "upcoming": "Événements à venir",
     "past": "{count, plural, one {# événement passé} other {# événements passés}}",
     "empty": "Aucun événement pour le moment : créez-en un, puis activez ses options ici.",
@@ -4007,7 +4007,7 @@
       "on": "Activée",
       "off": "Non ajoutée",
       "requested": "Demandée",
-      "requestedHint": "L’agence vous appelle sous 24 h.",
+      "requestedHint": "L’agence vous appelle sous 24 h.",
       "unused": "Non utilisée",
       "unavailable": "Indisponible"
     },

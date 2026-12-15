@@ -37,6 +37,7 @@ The matrix checks malformed input as well as refusal for restricted operations.
 | `src/features/events/lifecycle-actions.ts#submitEventAction`            | `eventIdSchema`                 | Event owner                                                                |
 | `src/features/events/lifecycle-actions.ts#withdrawSubmissionAction`     | `eventIdSchema`                 | Event owner                                                                |
 | `src/features/events/lifecycle-actions.ts#cancelEventAction`            | `cancelEventSchema`             | Event owner                                                                |
+| `src/features/events/lifecycle-actions.ts#deleteDraftAction`            | `eventIdSchema`                 | Event owner, never-published draft without an active or paid option        |
 | `src/features/events/lifecycle-actions.ts#duplicateEventAction`         | `eventIdSchema`                 | Owner on organizer events, administrator on seeded events                  |
 | `src/features/events/moderation-actions.ts#decideEventAction`           | `eventDecisionSchema`           | Administrator                                                              |
 | `src/features/events/seeded-actions.ts#saveSeededDetailsAction`         | `seededDetailsSchema`           | Administrator                                                              |
@@ -78,6 +79,7 @@ The matrix checks malformed input as well as refusal for restricted operations.
 | `src/features/sponsors/actions.ts#submitSponsorInquiryAction`           | `submitSchema`                  | Public, rate limited                                                       |
 | `src/features/sponsors/actions.ts#updateSponsorInquiryStatusAction`     | `inquiryStatusChangeSchema`     | Owner of the inquiry’s event                                               |
 | `src/features/support/actions.ts#createSupportRequestAction`            | `createSchema`                  | Organizer owner, linked event must belong to organizer                     |
+| `src/features/support/actions.ts#withdrawSupportRequestAction`          | `supportWithdrawSchema`         | Organizer owner, only while the request is new                             |
 | `src/features/support/actions.ts#changeSupportStatusAction`             | `supportStatusChangeSchema`     | Administrator                                                              |
 | `src/features/support/actions.ts#assignSupportRequestAction`            | `supportAssignSchema`           | Administrator                                                              |
 | `src/features/support/actions.ts#saveSupportNotesAction`                | `supportNotesSchema`            | Administrator                                                              |

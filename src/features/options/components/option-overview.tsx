@@ -34,20 +34,20 @@ export async function OptionsExplained() {
     },
   ] as const;
   return (
-    <dl className="grid gap-2.5 sm:grid-cols-2 lg:gap-3">
+    <ul className="grid gap-2.5 sm:grid-cols-2 lg:gap-3">
       {entries.map(({ option, name, text, tone }) => (
-        <div
+        <li
           key={option}
           className={cn("flex items-center justify-between gap-4 rounded-lg p-4 xl:px-5", tone)}
         >
           <div className="flex min-w-0 flex-col gap-1">
-            <dt className="font-display text-h3 font-extrabold">{name}</dt>
-            <dd className="max-w-prose text-small text-pretty">{text}</dd>
+            <b className="font-display text-h3 font-extrabold">{name}</b>
+            <p className="max-w-prose text-small text-pretty">{text}</p>
           </div>
           <OptionArt option={option} className="hidden xl:block" />
-        </div>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }
 
@@ -213,13 +213,13 @@ async function OptionCell({
       data-testid={`cell-${option}`}
       className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-3 lg:block"
     >
-      <span className="py-2.5 text-small font-semibold lg:sr-only">{name}</span>
+      <span className="flex min-h-11 items-center text-small font-semibold lg:sr-only">{name}</span>
       <div className="flex min-h-11 min-w-0 flex-col items-start justify-center">
         {stage === "active" ? (
           <>
             <span
               data-stage="active"
-              className="inline-flex items-center gap-1.5 text-sm font-bold"
+              className="inline-flex items-center gap-1.5 text-sm font-bold max-lg:min-h-11"
             >
               <span
                 aria-hidden
@@ -249,7 +249,7 @@ async function OptionCell({
           <>
             <span
               data-stage="pending"
-              className="inline-flex items-center gap-1.5 text-sm font-bold"
+              className="inline-flex items-center gap-1.5 text-sm font-bold max-lg:min-h-11"
             >
               <ClockIcon aria-hidden className="size-5 text-warning" />
               {t("states.requested")}

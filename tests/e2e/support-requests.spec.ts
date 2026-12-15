@@ -57,7 +57,9 @@ test("an organizer asks for communication help; the agency takes it on and repli
   await expect(
     organizer.getByRole("heading", { level: 1, name: fr.support.page.title }),
   ).toBeVisible();
-  await expect(organizer.getByText(`Salon entraide ${testInfo.project.name}`)).toBeVisible();
+  await expect(organizer.getByText(/^Pour l’événement/)).toContainText(
+    `Salon entraide ${testInfo.project.name}`,
+  );
   // Two taps: the need, then the number to call (already known). A detail is optional.
   await organizer.getByTestId("need-communication").click();
   const form = organizer.getByTestId("support-request-form");

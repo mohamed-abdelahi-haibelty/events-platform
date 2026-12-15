@@ -54,6 +54,9 @@ test("the organizer taps once for the QR option, the agency calls and activates 
   // The other option can still be asked for here, then withdrawn.
   await row.getByTestId("request-custom_card").getByRole("button").click();
   await expect(row.locator('[data-stage="pending"]')).toHaveCount(2);
+  // The confirmation stays while the pointer rests on it: leave it, and let it go.
+  await organizer.mouse.move(0, 0);
+  await expect(organizer.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 15_000 });
   await row
     .getByTestId("cell-custom_card")
     .getByRole("button", { name: /^Annuler/ })

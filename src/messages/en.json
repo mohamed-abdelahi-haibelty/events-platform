@@ -3322,7 +3322,7 @@
     },
     "page": {
       "title": "Agency help",
-      "lead": "{agency} calls you within 24 h and works out with you what you need.",
+      "lead": "{agency} calls you within 24 h and works out with you what you need.",
       "question": "What do you need help with?",
       "forEvent": "For the event {event}",
       "examples": {
@@ -3331,19 +3331,19 @@
         "sponsorship": "Finding and convincing partners",
         "other": "A question, or you are not sure yet"
       },
-      "dialogText": "Check your number: the agency calls you within 24 h.",
+      "dialogText": "Check your number: the agency calls you within 24 h.",
       "phone": "Your phone number",
       "detail": "Add a detail (optional)",
       "detailHint": "You can explain everything on the phone.",
       "submit": "Call me",
       "sending": "Sending…",
-      "done": "Got it! The agency will call you within 24 h.",
+      "done": "Got it! The agency will call you within 24 h.",
       "close": "Close",
       "open": "In progress",
       "finished": "{count, plural, one {# finished request} other {# finished requests}}",
       "progress": {
-        "callOn": "The agency calls you on {phone} within 24 h.",
-        "waiting": "The agency contacts you within 24 h.",
+        "callOn": "The agency calls you on {phone} within 24 h.",
+        "waiting": "The agency contacts you within 24 h.",
         "inProgress": "The agency is working on it with you.",
         "finished": "Finished"
       },
@@ -3984,7 +3984,7 @@
   },
   "myOptions": {
     "title": "My options",
-    "lead": "Add an option to an event: the agency calls you within 24 h to agree on the price.",
+    "lead": "Add an option to an event: the agency calls you within 24 h to agree on the price.",
     "upcoming": "Upcoming events",
     "past": "{count, plural, one {# past event} other {# past events}}",
     "empty": "No events yet: create one, then switch its options on here.",
@@ -4007,7 +4007,7 @@
       "on": "On",
       "off": "Not added",
       "requested": "Requested",
-      "requestedHint": "The agency calls you within 24 h.",
+      "requestedHint": "The agency calls you within 24 h.",
       "unused": "Not used",
       "unavailable": "Unavailable"
     },
