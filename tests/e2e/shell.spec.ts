@@ -300,7 +300,9 @@ test.describe("on a desktop screen", () => {
     // An option page without its option leads to the paid options, not to a 404.
     for (const page_ of ["scan-agents", "card-template"]) {
       await page.goto(`/fr/organizer/events/${event.id}/${page_}`);
-      await expect(page).toHaveURL(new RegExp(`/fr/organizer/events/${event.id}/options$`));
+      await expect(page).toHaveURL(
+        new RegExp(`/fr/organizer/events/${event.id}/options\\?from=${page_}$`),
+      );
     }
   });
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 
+import { OptionOffer } from "@/features/options/components/option-offer";
 import { ReportView } from "@/features/reports/components/report-view";
 import { getReport } from "@/features/reports/queries";
 import type { Locale } from "@/lib/config";
@@ -21,5 +22,11 @@ export default async function EventReportPage({
   const locale = (await getLocale()) as Locale;
   const view = await getReport(id, locale);
   if (!view) notFound();
-  return <ReportView view={view} locale={locale} />;
+  return (
+    <ReportView
+      view={view}
+      locale={locale}
+      offer={<OptionOffer eventId={id} locale={locale} context="report" />}
+    />
+  );
 }

@@ -16,14 +16,14 @@ the event. See [template workflow](cards.md#template-workflow).
 
 ## Status
 
-| Area                                                                                  | Status  |
-| ------------------------------------------------------------------------------------- | ------- |
-| One-tap request (one option or both) → agency call → activation with optional deal    | Built   |
-| Organizer options page, "My options" page, option chips in the event list, nav pill   | Built   |
-| Instant email `option-requested` and push to administrators; `option-activated` email | Built   |
-| Admin queue (to call back, active, closed) and request page with call / WhatsApp      | Built   |
-| Scan agents, online and offline scanning, custom-card templates, attendance report    | Built   |
-| Offers at creation, publication, event day, report, and option reminders              | Planned |
+| Area                                                                                  | Status |
+| ------------------------------------------------------------------------------------- | ------ |
+| One-tap request (one option or both) → agency call → activation with optional deal    | Built  |
+| Organizer options page, "My options" page, option chips in the event list, nav pill   | Built  |
+| Instant email `option-requested` and push to administrators; `option-activated` email | Built  |
+| Admin queue (to call back, active, closed) and request page with call / WhatsApp      | Built  |
+| Scan agents, online and offline scanning, custom-card templates, attendance report    | Built  |
+| Offers on every event screen, after the first share, and QR option reminders          | Built  |
 
 ## Flow and who may act
 
@@ -101,6 +101,35 @@ action, state and actor):
   WhatsApp, email), the event's facts, the activation form (amount, payment, invoice:
   all optional), close without a deal, deactivate, and the history.
 
+## Offers
+
+Organizers do not have to look for the options: each screen offers the one that helps
+there, with the same one-tap request (`OptionOffer`, `components/option-offer.tsx`).
+
+| Where                                  | Offers                                         |
+| -------------------------------------- | ---------------------------------------------- |
+| Events list (soonest event without QR) | QR; not for an event starting within 24 hours  |
+| Overview, at every screen size         | QR, then custom card, then request in progress |
+| Draft, submitted or returned event     | QR, then custom card, then request in progress |
+| Registrants, after the list            | QR, then custom card                           |
+| Check-in, below the door's tools       | QR                                             |
+| Report, in the locked attendance       | QR                                             |
+
+- `lib/offer.ts` (`pickOffer`) is the pure rule; `getOptionOffer` loads the stages once
+  per request and answers only the organizer's owner (never a scan agent or an
+  administrator). A cancelled, archived or finished event offers nothing.
+- **After the first share** (WhatsApp, poster QR code or copying the link on the overview)
+  a dialog offers the QR option once per event and browser (`OfferAfterShare`,
+  `localStorage` key `option-offer:<eventId>:share`). It is the only dialog: none opens on
+  page load.
+- A page of an option the event lacks (scan agents, card template) leads to the options
+  page with `?from=…`, which says why; reminder links use `?from=reminder`.
+- **Reminders**: the daily step `option-reminders` (`reminders.ts`) writes to the owner of
+  a published event that never asked for the QR option, by email (`option-reminder`) and
+  push (`org_actions`, where allowed): 10 to 5 days before, 3 to 1 days before, and once
+  50 people registered (`OPTIONS.reminders`). One per event and day at most, each kind
+  once per event (dedupe key `option-reminder:<eventId>:<kind>`).
+
 ## Emails, notifications and analytics
 
 - `option-requested` to every administrator, at once, for each tap (one email for both
@@ -109,15 +138,19 @@ action, state and actor):
   2026-12-14); the queue still counts in the summary.
 - `option-activated` to the organizer's owner, with the next task as its button (scan
   agents, or the card), and an `org_actions` push.
+- `option-reminder`: see [offers](#offers).
 - Analytics: `option_requested`, `option_activated`, with the option name only.
 
 ## Tests
 
 - Unit: `lib/status.test.ts` (every transition per actor, `optionStage`),
+  `lib/offer.test.ts` (what each screen offers, which reminders are due),
   `lib/quote.test.ts`, `lib/has-option.test.ts`, email render tests, sidebar pill.
 - Integration: `tests/integration/options.test.ts` (authorization, one tap for both with
   admin email and push, phone fallback, already-active option, activation without and
   with a deal, older quote states, atomic activation, `hasOption` per state, concurrent
-  activation, custom-card deactivation).
+  activation, custom-card deactivation, who is offered what, reminders once per kind).
 - Browser: `tests/e2e/options.spec.ts` (one tap → My options → admin call and activation
-  → the participant's card shows a QR; Arabic at 360 px).
+  → the participant's card shows a QR; Arabic at 360 px) and
+  `tests/e2e/option-offers.spec.ts` (the offer on each screen, the dialog once, the
+  arrival notices).

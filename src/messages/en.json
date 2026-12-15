@@ -722,6 +722,24 @@
         "qrScan": "the QR card and scanning",
         "customCard": "the custom card"
       }
+    },
+    "optionReminder": {
+      "label": "QR card",
+      "subject": {
+        "early": "“{title}”: welcome your guests with one scan",
+        "late": "“{title}” is close: there is still time for the QR card",
+        "crowd": "“{title}”: {count, number, integer} registrants to get in"
+      },
+      "preview": "One second per guest at the door, even offline. One tap, the agency calls you back.",
+      "title": "Get every guest in within a second",
+      "intro": {
+        "early": "“{title}” is in {days, plural, one {# day} other {# days}}. With the QR card, every registrant gets a unique code, your agents scan it with a phone, even offline, and the report counts who came.",
+        "late": "“{title}” is in {days, plural, one {# day} other {# days}}. There is still time to turn on the QR card and avoid a queue at the door: one tap, and the agency calls you back within 24 hours.",
+        "crowd": "{count, number, integer} people registered for “{title}”. To get them in without a queue, the QR card gives each one a code to scan: one second per guest."
+      },
+      "how": "No form and no commitment: you tap, the agency calls you to agree the price, then the option is turned on.",
+      "action": "I want the QR card",
+      "reason": "You are receiving this email because you organize “{title}” on {appName}."
     }
   },
   "auth": {
@@ -2428,6 +2446,14 @@
     "optionRequested": {
       "title": "Call back: {organizer}",
       "body": "Interested in an option for “{title}”."
+    },
+    "optionReminder": {
+      "title": {
+        "early": "Welcome your guests with one scan",
+        "late": "Still time for the QR card",
+        "crowd": "{count} registrants to get in"
+      },
+      "body": "{title} · one second per guest with the QR card. One tap, the agency calls you back."
     }
   },
   "notifications": {
@@ -2495,8 +2521,8 @@
       "orgCapacityHint": "At 80% and when the event is full",
       "orgDailyRegistrations": "Yesterday’s registrations",
       "orgDailyRegistrationsHint": "In the morning after new registrations",
-      "orgActions": "Quotes, options and cards",
-      "orgActionsHint": "New quotes, activated options and cards to review",
+      "orgActions": "Options and cards",
+      "orgActionsHint": "Option reminders, activated options and cards to review",
       "eventDayScanner": "Event-day scanner",
       "eventDayScannerHint": "A reminder on the event morning",
       "scanInvite": "Scanner invitations",
@@ -2682,7 +2708,7 @@
       "title": "Event pages",
       "registrantsHint": "List, filters and export",
       "checkInHint": "Manual check-in and on-site registration",
-      "optionsHint": "QR code, custom card, quotes",
+      "optionsHint": "QR card and scanning, custom card",
       "reportHint": "Registrations, answers, attendance; Excel or PDF",
       "sponsorsHint": "Messages from interested sponsors",
       "sponsorsNew": "{count, plural, one {# new} other {# new}}",
@@ -2697,11 +2723,6 @@
       "participant": "Participant",
       "phone": "Phone",
       "registered": "Registered"
-    },
-    "qr": {
-      "title": "Turn on the QR card and scanning",
-      "body": "Phone scanning even offline, attendance and arrivals per hour. A quote comes before activation.",
-      "cta": "Request a quote"
     },
     "next": {
       "checkIn": "Check someone in",
@@ -3967,6 +3988,51 @@
     "names": {
       "qrScan": "QR card",
       "customCard": "Custom card"
+    }
+  },
+  "optionOffer": {
+    "qr": {
+      "overview": {
+        "title": "Welcome your guests with one scan",
+        "body": "{count, plural, =0 {Every registrant gets a card with a QR code} one {Your registrant gets a card with a QR code} other {Your # registrants get a card with a QR code}}: one second per person at the door, no name to look up."
+      },
+      "registrants": {
+        "title": "Your registrants have their card: add a QR code",
+        "body": "The QR code is added to the cards already sent: entry takes one scan and you know who came."
+      },
+      "draft": {
+        "title": "Get the door ready",
+        "body": "Ask for the QR card now: the agency calls you during the review and everything is ready when it goes live."
+      },
+      "checkin": {
+        "title": "Faster than a list: scanning",
+        "body": "With the QR card, your agents scan each guest’s card instead of looking up their name, and attendance counts itself."
+      },
+      "dashboard": {
+        "title": "Welcome {title}’s guests with one scan",
+        "body": "{days, plural, =0 {It’s today} one {In # day} other {In # days}} · {count, plural, =0 {no registrants yet} one {# registrant} other {# registrants}}. With the QR card, everyone gets in within a second, even offline."
+      },
+      "again": "You have used the QR card before: take it again for this event in one tap."
+    },
+    "card": {
+      "title": "A card that looks like your event",
+      "body": "Your registrants keep their card on their phone: make it a showcase in your colours, with your logo and without Events.mr’s."
+    },
+    "pending": {
+      "qr_scan": "QR card requested: the agency calls you back within 24 hours.",
+      "custom_card": "Custom card requested: the agency calls you back within 24 hours."
+    },
+    "details": "See the details",
+    "dialog": {
+      "title": "Your link is out: get the door ready",
+      "body": "Registrations are on their way. With the QR card, every guest gets in within a second and you know who came.",
+      "later": "Later",
+      "close": "Close"
+    },
+    "redirect": {
+      "scanAgents": "Scan agents come with the QR card: ask for it in one tap below.",
+      "cardTemplate": "The card design comes with the custom card: ask for it in one tap below.",
+      "reminder": "One tap on “I’m interested” is enough: the agency calls you back within 24 hours."
     }
   }
 }

@@ -1,6 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
+import { cache } from "react";
+import { TZDate } from "@date-fns/tz";
+import { differenceInCalendarDays } from "date-fns";
 import { z } from "zod";
 
 import { user } from "@/db/schema/auth";
@@ -26,8 +29,15 @@ import {
  * query builder writes bare column names, which inside a subquery would bind to the
  * subquery's own table.
  */
-function outer(column: typeof events.id | typeof events.contentLocale) {
+function outer(column: { name: string }) {
   return sql`${events}.${sql.identifier(column.name)}`;
+}
+
+/** The status of the event's latest request for `option`, or null if never asked. */
+function latestStatus(option: PaidOption) {
+  return sql<OptionStatus | null>`(select ${optionRequests.status} from ${optionRequests}
+    where ${optionRequests.eventId} = ${outer(events.id)} and ${optionRequests.option} = ${option}
+    order by ${optionRequests.createdAt} desc limit 1)`;
 }
 
 /** The event title in `locale`, else its content language, else any. */
@@ -262,10 +272,6 @@ export async function listOptionOverview(organizerId: string, locale: Locale) {
   const access = await requireOrganizerAccess(organizerId);
   if (!access.ok) throw new AppError(access.code);
   const { db } = await import("@/db");
-  const pending = (option: PaidOption) =>
-    sql<OptionStatus | null>`(select ${optionRequests.status} from ${optionRequests}
-      where ${optionRequests.eventId} = ${outer(events.id)} and ${optionRequests.option} = ${option}
-      order by ${optionRequests.createdAt} desc limit 1)`;
   const rows = await db
     .select({
       id: events.id,
@@ -278,8 +284,8 @@ export async function listOptionOverview(organizerId: string, locale: Locale) {
       registeredCount: events.registeredCount,
       qrEnabled: events.qrEnabled,
       customCardEnabled: events.customCardEnabled,
-      qrLatest: pending("qr_scan"),
-      cardLatest: pending("custom_card"),
+      qrLatest: latestStatus("qr_scan"),
+      cardLatest: latestStatus("custom_card"),
     })
     .from(events)
     .where(and(eq(events.organizerId, organizerId), sql`${events.status} <> 'archived'`))
@@ -305,4 +311,107 @@ export async function listOptionOverview(organizerId: string, locale: Locale) {
     .map(toView);
   const past = rows.filter((row) => row.endsAt < now).map(toView);
   return { upcoming, past, phone: await knownPhone(organizerId, access.value.userId), now };
+}
+
+export type OptionOfferData = {
+  eventId: string;
+  title: string;
+  /** Calendar days until it starts, in its time zone (0 once it has started). */
+  daysLeft: number;
+  registered: number;
+  /** The event can still use an option: not cancelled, not archived, not over. */
+  open: boolean;
+  stages: Record<PaidOption, OptionStage>;
+  /** The organizer already had the QR option on another event. */
+  hadQrBefore: boolean;
+  phoneKnown: boolean;
+};
+
+/**
+ * What the screens of an event need to offer its paid options: their stages, whether the
+ * event can still use them, and whether a tap can send at once (a number is known).
+ * Only for the organizer's owner (the one who can ask); anyone else, a scan agent or an
+ * administrator, gets null. Memoized per request: several parts of one page may ask.
+ */
+export const getOptionOffer = cache(
+  async (eventId: string, locale: Locale): Promise<OptionOfferData | null> => {
+    if (!z.uuid().safeParse(eventId).success) return null;
+    const access = await requireEventAccess(eventId, "manage");
+    if (!access.ok || access.value.organizerId === null) return null;
+    const { organizerId, userId } = access.value;
+    const { db } = await import("@/db");
+    const [row] = await db
+      .select({
+        title: titleIn(locale),
+        status: events.status,
+        startsAt: events.startsAt,
+        endsAt: events.endsAt,
+        timezone: events.timezone,
+        registered: events.registeredCount,
+        qrEnabled: events.qrEnabled,
+        customCardEnabled: events.customCardEnabled,
+        qrLatest: latestStatus("qr_scan"),
+        cardLatest: latestStatus("custom_card"),
+        ownerUserId: organizers.ownerUserId,
+        hadQrBefore: sql<boolean>`exists (select 1 from ${events} as other
+          where other.organizer_id = ${outer(events.organizerId)}
+            and other.id <> ${outer(events.id)} and other.qr_enabled)`,
+      })
+      .from(events)
+      .innerJoin(organizers, eq(organizers.id, events.organizerId))
+      .where(eq(events.id, eventId))
+      .limit(1);
+    if (!row || row.ownerUserId !== userId) return null;
+    const now = new Date();
+    return {
+      eventId,
+      title: row.title,
+      daysLeft: Math.max(
+        differenceInCalendarDays(
+          new TZDate(row.startsAt, row.timezone),
+          new TZDate(now, row.timezone),
+        ),
+        0,
+      ),
+      registered: row.registered,
+      open: row.status !== "cancelled" && row.status !== "archived" && row.endsAt > now,
+      stages: {
+        qr_scan: optionStage(row.qrEnabled, row.qrLatest),
+        custom_card: optionStage(row.customCardEnabled, row.cardLatest),
+      },
+      hadQrBefore: row.hadQrBefore,
+      phoneKnown: (await knownPhone(organizerId, userId)) !== null,
+    };
+  },
+);
+
+/** The agency calls back within a day (`options.request.reassurance`). */
+const CALL_BACK_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The organizer's soonest event still to come (draft to published) without the QR option
+ * and without a request for it: the one the events list offers it for. An event starting
+ * before the agency would have called back is left out. Authorized by the caller (the
+ * organizer's own list).
+ */
+export async function soonestEventWithoutQr(organizerId: string, now: Date) {
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(
+      and(
+        eq(events.organizerId, organizerId),
+        inArray(events.status, ["draft", "submitted", "published"]),
+        eq(events.qrEnabled, false),
+        gt(events.startsAt, new Date(now.getTime() + CALL_BACK_MS)),
+        sql`not exists (select 1 from ${optionRequests}
+          where ${optionRequests.eventId} = ${outer(events.id)}
+            and ${optionRequests.option} = 'qr_scan'
+            and ${inArray(optionRequests.status, [...PENDING_OPTION_STATUSES])})`,
+      ),
+    )
+    .orderBy(events.startsAt, events.id)
+    .limit(1);
+  return row?.id ?? null;
 }

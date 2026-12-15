@@ -156,7 +156,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > to call; the agency agrees the price by phone and is paid offline, then activates the
 > option (recording the amount and invoice when it has them). Activation turns on the
 > event's QR cards. "My options", the event list and the event's sidebar show which events
-> have which option; every step is kept in the history and the audit log (see
+> have which option; every step is kept in the history and the audit log. The options are
+> also offered where they help (events list, overview, draft, registrants, check-in,
+> report, after the first share) and by a few daily reminders before the event (see
 > [paid options](docs/options.md)).
 > With the custom-card option active, the agency sends a draft for organizer review
 > using the event’s details. Approval applies the design to issued cards, account and

@@ -91,15 +91,17 @@ test("on a desktop screen the event dashboard and event pages follow the design"
   await expect(chart.getByRole("listitem")).toHaveCount(1);
   await expect(page.getByRole("region", { name: o.byAge })).toHaveCount(0);
 
-  // The latest registrations, newest first, confirmed only, beside the QR offer.
+  // The latest registrations, newest first, confirmed only.
   const recent = page.getByRole("region", { name: o.recent.title });
   await expect(recent.getByRole("row")).toHaveCount(4);
   await expect(recent.getByRole("row").nth(1)).toContainText("Nora Dosari");
   await expect(recent.getByRole("row").nth(3)).toContainText("+22236001122");
   await expect(recent).not.toContainText("Khalid");
-  const offer = page.getByRole("region", { name: o.qr.title });
-  await expectSideBySide(recent, offer);
-  await expect(offer.getByRole("link", { name: o.qr.cta })).toHaveAttribute(
+  // The QR option is offered above them: its pitch beside its points and one-tap button.
+  const offer = page.getByRole("region", { name: fr.optionOffer.qr.overview.title });
+  await expectSideBySide(offer.getByRole("heading", { level: 2 }), offer.getByRole("list"));
+  await expect(offer.getByRole("button", { name: fr.myOptions.requestQr })).toBeVisible();
+  await expect(offer.getByRole("link", { name: fr.optionOffer.details })).toHaveAttribute(
     "href",
     `/fr/organizer/events/${event.id}/options`,
   );

@@ -41,6 +41,17 @@ export async function getRequestLabels(both = false): Promise<OptionRequestLabel
   };
 }
 
+/** Why the organizer landed here, when it was not by choice: a page of an option, or a reminder. */
+export const OPTIONS_ARRIVALS = ["scan-agents", "card-template", "reminder"] as const;
+export type OptionsArrival = (typeof OPTIONS_ARRIVALS)[number];
+
+/** The option each arrival is about. */
+const ARRIVAL_OPTION = {
+  "scan-agents": "qr_scan",
+  "card-template": "custom_card",
+  reminder: "qr_scan",
+} as const;
+
 /**
  * The event's paid options, sold rather than described: each option shows what it does
  * for the organizer, its participants and sponsors, with a picture of the card, then one
@@ -48,8 +59,22 @@ export async function getRequestLabels(both = false): Promise<OptionRequestLabel
  * card shows where the request stands; once active, the next thing to do. How it works
  * and the free plan come after, the comparison folded away.
  */
-export async function OptionsView({ view, locale }: { view: EventOptions; locale: Locale }) {
+export async function OptionsView({
+  view,
+  locale,
+  from,
+}: {
+  view: EventOptions;
+  locale: Locale;
+  from?: OptionsArrival | null;
+}) {
   const t = await getTranslations("options");
+  const tn = await getTranslations("optionOffer.redirect");
+  const arrivals: Record<OptionsArrival, string> = {
+    "scan-agents": tn("scanAgents"),
+    "card-template": tn("cardTemplate"),
+    reminder: tn("reminder"),
+  };
   const labels = await getOptionLabels(locale);
   const stages = await getStageLabels();
   const { event } = view;
@@ -81,6 +106,20 @@ export async function OptionsView({ view, locale }: { view: EventOptions; locale
       {open ? null : (
         <p className="rounded-md bg-muted px-4 py-3 text-small font-semibold">{t("unavailable")}</p>
       )}
+      {/* Sent here by a page of an option, or a reminder: say why, while it can be asked. */}
+      {open &&
+      from &&
+      view.options.some(
+        (entry) => entry.option === ARRIVAL_OPTION[from] && entry.stage === "available",
+      ) ? (
+        <p
+          role="status"
+          data-testid="arrival-notice"
+          className="max-w-3xl rounded-md bg-brand-lime px-4 py-3 text-small font-semibold"
+        >
+          {arrivals[from]}
+        </p>
+      ) : null}
 
       <FormMessagesProvider>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">

@@ -1,7 +1,5 @@
-import { QrCodeIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { buttonVariants } from "@/components/ui/button-variants";
 import { initialsOf } from "@/features/profile/lib/initials";
 import type { AgeBreakdown } from "@/features/reports/lib/breakdown";
 import type { DayCount } from "@/features/reports/lib/registrations";
@@ -14,9 +12,9 @@ import { cn } from "@/lib/utils";
 import { chartDays } from "../../lib/overview";
 
 /*
- * The overview's desktop sections (organizer mockup at 1440): the day chart and the age
- * bars, the latest registrations and the QR option offer. The sidebar leads to the
- * event's pages; these sections render only from `lg` up.
+ * The overview's desktop sections (organizer mockup at 1440): the day chart, the age
+ * bars and the latest registrations. The sidebar leads to the event's pages; these
+ * sections render only from `lg` up.
  */
 
 type Format = ReturnType<typeof getAppFormatter>;
@@ -100,7 +98,6 @@ type Props = {
   now: Date;
   days: readonly DayCount[];
   ages: AgeBreakdown | null;
-  qrEnabled: boolean;
   recent: {
     id: string;
     firstName: string;
@@ -117,7 +114,6 @@ export async function OverviewDesktop({
   now,
   days,
   ages,
-  qrEnabled,
   recent,
 }: Props) {
   const t = await getTranslations("eventOverview");
@@ -148,7 +144,7 @@ export async function OverviewDesktop({
         ) : null}
       </div>
 
-      <div className={cn("grid gap-3", !qrEnabled && "grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
+      <div className="grid gap-3">
         <section aria-labelledby="recent" className={cn(TILE, "px-5 py-4")}>
           <div className="flex items-center justify-between gap-3">
             <h2 id="recent" className="font-display text-h2 lg:text-[18px]">
@@ -212,27 +208,6 @@ export async function OverviewDesktop({
             <p className="mt-3 text-small text-muted-foreground">{t("noRegistrations")}</p>
           )}
         </section>
-        {qrEnabled ? null : (
-          <section
-            aria-labelledby="qr-offer"
-            className="flex flex-col gap-3 rounded-lg bg-brand-green p-5.5 text-success-foreground"
-          >
-            <QrCodeIcon aria-hidden className="size-7 text-brand-lime" />
-            <h2 id="qr-offer" className="font-display text-h2">
-              {t("qr.title")}
-            </h2>
-            <p className="text-small font-medium text-border">{t("qr.body")}</p>
-            <Link
-              href={{ pathname: "/organizer/events/[id]/options", params }}
-              className={cn(
-                buttonVariants({ variant: "secondary" }),
-                "h-11 self-start bg-brand-lime px-4 text-foreground",
-              )}
-            >
-              {t("qr.cta")}
-            </Link>
-          </section>
-        )}
       </div>
     </div>
   );

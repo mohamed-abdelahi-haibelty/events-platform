@@ -37,6 +37,8 @@ type Props = {
   sponsorInquiries?: { seekingSponsors: boolean; total: number; unread: number } | null;
   /** The share panel (link, WhatsApp, poster QR), shown as the next step before the event. */
   sharePanel?: React.ReactNode;
+  /** The paid option offered to the organizer (`OptionOffer`), at every screen size. */
+  offer?: React.ReactNode;
 };
 
 type Shortcut = {
@@ -56,7 +58,13 @@ const HEADER_BUTTON = "h-11 shrink-0 px-4";
  * people in on its day, then read the report), its key numbers and, on phones, which
  * have no sidebar, the list of the event's pages.
  */
-export async function EventOverview({ overview, locale, sponsorInquiries, sharePanel }: Props) {
+export async function EventOverview({
+  overview,
+  locale,
+  sponsorInquiries,
+  sharePanel,
+  offer,
+}: Props) {
   const t = await getTranslations("eventOverview");
   const ts = await getTranslations("organizerSidebar");
   const { event, summary, duplicateScans, now, report, recent } = overview;
@@ -283,6 +291,7 @@ export async function EventOverview({ overview, locale, sponsorInquiries, shareP
           {t("duplicateScans", { count: duplicateScans })}
         </p>
       )}
+      {offer}
       <OverviewDesktop
         eventId={event.id}
         timeZone={event.timeZone}
@@ -290,7 +299,6 @@ export async function EventOverview({ overview, locale, sponsorInquiries, shareP
         now={now}
         days={report?.byDay ?? []}
         ages={report?.ages ?? null}
-        qrEnabled={event.qrEnabled}
         recent={recent}
       />
       {/* Phones have no sidebar: the event's pages, as a list. */}

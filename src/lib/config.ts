@@ -198,6 +198,12 @@ export const OPTIONS = {
   historyLimit: 50,
   /** Events listed on the organizer's "Mes options" page (most recent first). */
   overviewEvents: 100,
+  /**
+   * Reminders of the QR option to the owner of an upcoming event without it (email and
+   * push, once per kind and event): days left (event time zone) for the first and the
+   * last one, and the confirmed registrations that make a crowd worth scanning.
+   */
+  reminders: { early: [5, 10], late: [1, 3], crowd: 50, eventsPerRun: 200 },
 } as const;
 
 /** The organizer's registrant list and its exports. */

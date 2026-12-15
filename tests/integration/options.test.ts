@@ -553,3 +553,134 @@ describe("the organizer's overview of their options", () => {
     await expect(queries.listOptionOverview(organizerId, "fr")).rejects.toThrow();
   });
 });
+
+describe("the option offered on an event's screens", () => {
+  test("gives the owner each option's stage, and whether one tap is enough", async () => {
+    const queries = await import("@/features/options/queries");
+    const inTenDays = new Date(Date.now() + 10 * 86_400_000);
+    await db
+      .update(events)
+      .set({ startsAt: inTenDays, endsAt: new Date(inTenDays.getTime() + 3_600_000) })
+      .where(eq(events.id, eventId));
+    asOrganizer();
+    expect(await queries.getOptionOffer(eventId, "fr")).toMatchObject({
+      title: "Événement exemple",
+      daysLeft: 10,
+      open: true,
+      stages: { qr_scan: "available", custom_card: "available" },
+      hadQrBefore: false,
+      phoneKnown: true,
+    });
+
+    await requested("qr_scan");
+    await createEvent(db, {
+      organizerId,
+      createdBy: ownerId,
+      status: "published",
+      sourceLabel: null,
+      qrEnabled: true,
+    });
+    expect(await queries.getOptionOffer(eventId, "fr")).toMatchObject({
+      stages: { qr_scan: "pending", custom_card: "available" },
+      hadQrBefore: true,
+    });
+  });
+
+  test("is closed for an event that is over, and absent for anyone but the owner", async () => {
+    const queries = await import("@/features/options/queries");
+    asOrganizer();
+    expect((await queries.getOptionOffer(eventId, "fr"))?.open).toBe(false);
+    asAdmin();
+    expect(await queries.getOptionOffer(eventId, "fr")).toBeNull();
+    state.userId = (await createUser(db, { locale: "fr" })).id;
+    state.role = "user";
+    expect(await queries.getOptionOffer(eventId, "fr")).toBeNull();
+  });
+
+  test("the events list offers it for the soonest event nobody asked it for", async () => {
+    const queries = await import("@/features/options/queries");
+    const before = new Date("2026-11-01T10:00:00Z");
+    const later = await createEvent(db, {
+      organizerId,
+      createdBy: ownerId,
+      status: "published",
+      sourceLabel: null,
+      startsAt: new Date("2026-12-20T10:00Z"),
+      endsAt: new Date("2026-12-20T18:00Z"),
+    });
+    expect(await queries.soonestEventWithoutQr(organizerId, before)).toBe(eventId);
+    // The day before at noon is too late for a call within 24 hours: the next one is offered.
+    const tooLate = new Date("2026-11-19T12:00:00Z");
+    expect(await queries.soonestEventWithoutQr(organizerId, tooLate)).toBe(later.id);
+    await requested("qr_scan");
+    expect(await queries.soonestEventWithoutQr(organizerId, before)).toBe(later.id);
+    await db.update(events).set({ qrEnabled: true }).where(eq(events.id, later.id));
+    expect(await queries.soonestEventWithoutQr(organizerId, before)).toBeNull();
+  });
+});
+
+describe("the daily reminders of the QR option", () => {
+  // The event starts on 2026-11-20 at 10:00 UTC.
+  const daysBefore = (days: number) =>
+    new Date(new Date("2026-11-20T08:00:00Z").getTime() - days * 86_400_000);
+  const keys = async () =>
+    (await db.select({ key: emailOutbox.dedupeKey }).from(emailOutbox))
+      .map((row) => row.key)
+      .sort();
+  const run = async (days: number) =>
+    (await import("@/features/options/reminders")).enqueueOptionReminders(db, {
+      now: daysBefore(days),
+    });
+
+  test("remind the owner once ahead and once just before, by email and push", async () => {
+    expect(await run(12)).toMatchObject({ emailed: 0 });
+    expect(await run(9)).toEqual({ events: 1, emailed: 1, pushed: 1 });
+    expect(await run(8)).toMatchObject({ emailed: 0, pushed: 0 });
+    expect(await run(2)).toMatchObject({ emailed: 1, pushed: 1 });
+    expect(await run(1)).toMatchObject({ emailed: 0 });
+    expect(await keys()).toEqual([
+      `option-reminder:${eventId}:early`,
+      `option-reminder:${eventId}:late`,
+    ]);
+    const [push] = await db.select().from(notifications);
+    expect(push).toMatchObject({
+      userId: ownerId,
+      category: "org_actions",
+      url: `/fr/organizer/events/${eventId}/options?from=reminder`,
+    });
+  });
+
+  test("send one reminder a day even when two are due", async () => {
+    await db.update(events).set({ registeredCount: 80 }).where(eq(events.id, eventId));
+    expect(await run(20)).toMatchObject({ emailed: 1 });
+    expect(await keys()).toEqual([`option-reminder:${eventId}:crowd`]);
+    expect(await run(3)).toMatchObject({ emailed: 1 });
+    expect(await run(2)).toMatchObject({ emailed: 0 });
+  });
+
+  test("leave alone whoever asked, has the option, or cannot use it", async () => {
+    const requestId = await requested("qr_scan");
+    expect(await run(9)).toMatchObject({ events: 0 });
+    // Closed after the call: the answer stands.
+    await service.cancelRequest(db, {
+      requestId,
+      reason: "Pas cette fois",
+      actor: admin(),
+      now: NOW,
+    });
+    expect(await run(9)).toMatchObject({ events: 0 });
+
+    await db.delete(optionRequestEvents);
+    await db.delete(optionRequests);
+    for (const change of [{ qrEnabled: true }, { status: "cancelled" as const }]) {
+      await db.update(events).set(change).where(eq(events.id, eventId));
+      expect(await run(9)).toMatchObject({ events: 0 });
+      await db
+        .update(events)
+        .set({ qrEnabled: false, status: "published" })
+        .where(eq(events.id, eventId));
+    }
+    await db.update(organizers).set({ status: "suspended" }).where(eq(organizers.id, organizerId));
+    expect(await run(9)).toMatchObject({ events: 0 });
+  });
+});

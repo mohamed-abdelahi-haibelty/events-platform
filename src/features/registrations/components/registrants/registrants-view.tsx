@@ -49,6 +49,8 @@ type Props = {
   /** The page's number, carried with its cursor: it only labels the rows' range. */
   page: number;
   locale: Locale;
+  /** The paid option offered to the organizer (`OptionOffer`), after the list. */
+  offer?: React.ReactNode;
 };
 
 const PATHNAME = "/organizer/events/[id]/registrants" as const;
@@ -61,7 +63,14 @@ const CHIP =
  * attendance and the header with check-in. Cell texts are built here, once, with the
  * same function as the exported files.
  */
-export async function RegistrantsView({ view, filters, order, page: pageNumber, locale }: Props) {
+export async function RegistrantsView({
+  view,
+  filters,
+  order,
+  page: pageNumber,
+  locale,
+  offer,
+}: Props) {
   const t = await getTranslations("registrants");
   const labels = await getRegistrantLabels(locale);
   const { event, summary, columns, page, matching, live, now } = view;
@@ -353,6 +362,7 @@ export async function RegistrantsView({ view, filters, order, page: pageNumber, 
             </nav>
           ) : null}
         </Card>
+        {offer}
         <p className="flex gap-3 rounded-md bg-brand-sky p-4 text-small font-medium">
           <ShieldCheckIcon aria-hidden className="size-5 shrink-0" />
           {t("privacy")}

@@ -29,7 +29,16 @@ const REQUIRED_STEPS: ReadonlySet<EditorStep> = new Set(["basics", "schedule", "
  * An event's overview before publication (draft, in review, to correct): no numbers yet,
  * only what is left to fill in, step by step, and the button that sends it for review.
  */
-export async function DraftOverview({ event, now }: { event: DraftEvent; now: Date }) {
+export async function DraftOverview({
+  event,
+  now,
+  offer,
+}: {
+  event: DraftEvent;
+  now: Date;
+  /** The paid option offered while the event is prepared (`OptionOffer`). */
+  offer?: React.ReactNode;
+}) {
   const t = await getTranslations("eventOverview.draft");
   const te = await getTranslations("eventEditor");
   const [labels, statuses] = await Promise.all([issueLabels(), eventStatusLabels()]);
@@ -165,6 +174,7 @@ export async function DraftOverview({ event, now }: { event: DraftEvent; now: Da
             }}
           />
         </section>
+        {offer}
       </div>
     </EditorMessagesProvider>
   );

@@ -1722,3 +1722,21 @@ administrators at once instead of waiting for the daily summary. This is an exce
 the "administrators get one daily summary" rule, decided by the owner. Organizers also
 see, per event, which options are active or in progress: chips in the event list, a
 "My options" page and a pill on the event's "Options" item until the QR option works.
+
+## 2026-12-15: Paid options are offered where they help, with a few reminders
+
+Organizers who never opened the options page never learned that the options exist. The
+owner asked for them to be shown in many places and at many moments, with email and push
+reminders. Each event screen now offers the one option that helps there, and the request
+is sent from that screen.
+
+Only one dialog exists, after the organizer's first share of an event. A dialog on page
+load would stand between organizers and the screen they came for, on every event; a
+dialog after sharing comes when registrations are about to arrive, and closing it is
+final for that event.
+
+The platform otherwise emails people only about something they did or asked for; the
+reminders are an exception, decided by the owner. They are bounded: one a day per event, three per event over its
+life, none once the organizer has asked for the option, even if that request was closed
+on the phone, and none on the day itself, when the agency could no longer set it up. The
+push follows the "Options and cards" notification setting.

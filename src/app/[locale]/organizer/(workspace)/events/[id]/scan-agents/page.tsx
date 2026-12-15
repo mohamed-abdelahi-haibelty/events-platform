@@ -37,7 +37,7 @@ export default async function ScanAgentsPage({
   const cursor = z.uuid().safeParse(before);
   const view = await getScanAgents(id, cursor.data, locale);
   // Without the QR option the page does not exist: its owner is offered the option.
-  if (!view) return redirectToOptions(id);
+  if (!view) return redirectToOptions(id, "scan-agents");
   return (
     <div className="flex flex-col gap-4">
       <Link

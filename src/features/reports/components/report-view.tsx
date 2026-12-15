@@ -20,7 +20,12 @@ import { PrintButton } from "./print-button";
 import { ReportTracker } from "./report-tracker";
 import "./report-print.css";
 
-type Props = { view: ReportData; locale: Locale };
+type Props = {
+  view: ReportData;
+  locale: Locale;
+  /** The one-tap request of the QR option (`OptionOffer`), in the locked attendance. */
+  offer?: React.ReactNode;
+};
 type Formatter = ReturnType<typeof getAppFormatter>;
 type BreakdownRow = {
   key: string;
@@ -147,7 +152,7 @@ function BreakdownTable({
  * where the event stands, then the details: attendance first when the paid option
  * gives it, registrations over time, the answers.
  */
-export async function ReportView({ view, locale }: Props) {
+export async function ReportView({ view, locale, offer }: Props) {
   const t = await getTranslations("report");
   const tCommon = await getTranslations("common");
   const ageBands = await getAgeBandLabels(locale);
@@ -479,12 +484,15 @@ export async function ReportView({ view, locale }: Props) {
         <h3 className="font-display text-h3">{t("locked.title")}</h3>
         <p className="text-small">{t("locked.body")}</p>
         <p className="text-small text-muted-foreground">{t("locked.manual")}</p>
-        <Link
-          href={{ pathname: "/organizer/events/[id]/options", params: { id: event.id } }}
-          className={buttonVariants({ variant: "secondary", className: "self-start" })}
-        >
-          {t("locked.action")}
-        </Link>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          {offer}
+          <Link
+            href={{ pathname: "/organizer/events/[id]/options", params: { id: event.id } }}
+            className={buttonVariants({ variant: "secondary", className: "self-start" })}
+          >
+            {t("locked.action")}
+          </Link>
+        </div>
       </Card>
     </Section>
   );

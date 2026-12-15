@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 
+import { OptionOffer } from "@/features/options/components/option-offer";
 import { RegistrantsView } from "@/features/registrations/components/registrants/registrants-view";
 import { parseRegistrantFilters } from "@/features/registrations/lib/registrants";
 import { getRegistrantsView } from "@/features/registrations/registrants";
@@ -39,6 +40,13 @@ export default async function RegistrantsPage({
   const view = await getRegistrantsView({ eventId: id, filters, cursor, before, order, locale });
   if (!view) notFound();
   return (
-    <RegistrantsView view={view} filters={filters} order={order} page={page} locale={locale} />
+    <RegistrantsView
+      view={view}
+      filters={filters}
+      order={order}
+      page={page}
+      locale={locale}
+      offer={<OptionOffer eventId={id} locale={locale} context="registrants" />}
+    />
   );
 }

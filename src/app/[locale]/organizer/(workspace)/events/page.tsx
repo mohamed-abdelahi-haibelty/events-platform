@@ -12,6 +12,8 @@ import {
 } from "@/features/events/components/authoring/own-event-list";
 import { OWN_EVENT_VIEWS, ownEventListView } from "@/features/events/lib/own-event-views";
 import { countOwnEvents, listOwnEvents, OWN_EVENT_STATUSES } from "@/features/events/owner-queries";
+import { OptionOffer } from "@/features/options/components/option-offer";
+import { soonestEventWithoutQr } from "@/features/options/queries";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 import type { Locale } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
@@ -61,9 +63,11 @@ export default async function OrganizerEventsPage({
   };
   const te = await getTranslations("organizerEvents");
   const ts = await getTranslations("organizerSidebar");
-  const [t, page] = await Promise.all([
+  const [t, page, offered] = await Promise.all([
     getTranslations("navigation"),
     listOwnEvents(organizer.id, query, parseKeysetCursor(search.cursor ?? null), locale, now),
+    // The soonest event still without the QR option is offered it above the list.
+    soonestEventWithoutQr(organizer.id, now),
   ]);
   return (
     <>
@@ -93,6 +97,9 @@ export default async function OrganizerEventsPage({
           {ts("support")}
         </Link>
       </nav>
+      {offered ? (
+        <OptionOffer eventId={offered} locale={locale} context="dashboard" className="mb-4" />
+      ) : null}
       <OwnEventList
         items={page.items}
         next={page.next}

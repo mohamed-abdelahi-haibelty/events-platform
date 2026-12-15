@@ -120,6 +120,7 @@ apps.
 | Organizer event dashboard, live registrant list, audited Excel/CSV export               | Built   |
 | Manual check-in, walk-ins and per-day attendance (organizers)                           | Built   |
 | Paid options: one-tap request, agency call, offline deal, activation, per-event status  | Built   |
+| Paid options offered on the event screens, after the first share, and by reminders      | Built   |
 | Scan agent grants, offline QR and manual check-in, sync and duplicate counts            | Built   |
 | Participation report, Excel and PDF exports, report-ready email                         | Built   |
 | Home page and public calendar: URL filters, past events, "For you"                      | Built   |
