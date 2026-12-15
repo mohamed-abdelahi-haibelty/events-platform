@@ -159,12 +159,13 @@ never read. `getRegisteredCount(id)` has its own entry (`event-count:<id>`,
 complete HTML without JavaScript, no query while the instance cache holds), because the
 call to action depends on the current time. Unknown or non-public slugs render the
 not-found page with `noindex`; with Cache Components the status stays 200 (see
-decisions). Sections: cover (LCP, `priority`), chips linking to the calendar filtered by
-domain, type and city, price, title and summary, a note when the text is in another
-language, info tiles (dates in the event time zone, venue with an "Open in Maps" link,
-audience, organizer or source), every day's hours for multi-day events, the
-sponsors banner (contact name; button to the contact page until the sponsor form),
-description, programme, the source line and claim link for events added by HEC
+decisions). Sections: cover (LCP, `priority`), title, then on phones when, where and how
+much on three lines (the desktop side column says the same), one row to share or add to a
+calendar, the summary and chips linking to the calendar filtered by
+domain, type and city, a note when the text is in another language, info tiles (dates in
+the event time zone, venue with an "Open in Maps" link, audience, organizer or source),
+every day's hours for multi-day events, description, programme, the sponsors banner
+(contact name, button to the sponsor form), the source line and claim link for events added by HEC
 (claim → contact page until the claim flow), and the organizer block (website in a new
 tab with `noopener noreferrer`, link to the organizer page).
 
@@ -172,30 +173,42 @@ tab with `noopener noreferrer`, link to the organizer page).
 (content, 392 px side column). The top bar marks Events as the current section
 (`aria-current="true"`, `NavLink section`), and breadcrumbs use chevrons. Tiles have the
 24 px radius, the title is set in `text-title`, and the side column has a 64×70 date badge.
-WhatsApp and Calendar sit as muted pills inside the registration tile. While registration
-is open, an ink note says the card arrives in the account and by email and works offline
+The price stands in the registration tile, above the button. While registration is open,
+an ink note says the card arrives in the account and by email and works offline
 (`eventPage.cardNote`). For events added by HEC, the source line and the claim offer move
 to the side column; phones keep them in the page column. Full and closed states are
 outlined, and a finished event reads in ink. Two content fixes apply on every screen:
 organizer initials come from `initialsOf` (first letters of the first two words), and the
-venue's address line is omitted when it repeats the venue name. The layout on phones and
-tablets is unchanged.
+venue, address and city never repeat one another (`placeLines`,
+`lib/event-page-text.ts`).
+
+**Several days.** When every day has the same hours the date tile gives them once ("09:00
+to 18:00 each day", `commonHours`), otherwise the number of days. Programme items have a
+time and no date, so `programmeByDay` starts a new day whenever the time goes back, and
+the headings appear only if that gives exactly the event's number of days; else the
+programme stays one list. The editor tells organizers to list the items day after day.
+
+**Nothing left to join.** A full, closed, cancelled or past event offers up to three
+upcoming ones (`findSimilarEvents`: same domain first, then same city, then the soonest),
+read from the calendar's own cached lists. The note under the state links to them. Past
+events have no bar at the bottom of a phone; the notice at the top is enough.
 
 **Call to action.** `getEventCta(event, now)` (pure, `lib/event-cta.ts`) turns
 `getRegistrationState` and `cta_mode` into one of: register (link to sign-in with
 `next` back to the page until registration exists), not open, closed, full, external
 (https only), contact (organizer's public email or phone), past, cancelled or none.
 Cancelled wins, then "ended". `EventCtaRegion` renders it as the sticky bar on phones and
-in the side column on desktop, with one explanatory note.
+in the side column on desktop, with one explanatory note. While the event can be joined
+the phone bar repeats its date and price above the button.
 
-**Registered count.** Shown when the organizer allows it, in its own Suspense boundary;
+**Registered count.** Shown when the organizer allows it and at least five people are
+registered (a smaller number works against the event), in its own Suspense boundary;
 a failing read is reported and the widget renders nothing.
 
 **Sharing.** `ShareSheet` uses the Web Share API where available, else (and without
 JavaScript, through `#share`) a sheet with WhatsApp, Telegram, Facebook, X, email and a
 copy field. Shared links are the canonical URL plus `utm_source=<channel>`
-(`lib/share.ts`); the page's own address never includes it. A plain WhatsApp link is
-also on the page.
+(`lib/share.ts`); the page's own address never includes it.
 
 **Add to calendar.** `GET /api/events/[slug]/ics?locale=fr` (public, Zod-validated, reads
 the cached event) returns a `.ics` with one VEVENT per day in UTC instants (correct local

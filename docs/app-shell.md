@@ -84,10 +84,9 @@ designs have no sidebar.
 Beside the sidebar, the account pages follow their desktop designs with `lg:` classes
 only, so phones and tablets keep their markup:
 
-- **Mes inscriptions**: the next event on one line (title · countdown, clock icon); each
-  registration puts its cover (180 × 130) on the start side with the status above the
-  title, "Voir ma carte" and "Annuler" on one row and the calendar as an icon button in
-  the card's top end corner. Upcoming and past stay two tabs.
+- **Mes inscriptions**: the next event's facts on the start side and its card button on
+  the end side; registrations two by two, each with its cover (180 px wide) on the start
+  side and its labelled actions on one row. Upcoming and past stay two tabs.
 - **Profil**: subtitle under the title; one "Informations" tile with the fields three by
   three (names and birth date, then phone, email and city), a "Profil complet" badge when
   every field is filled and the snapshot note beside the save button
