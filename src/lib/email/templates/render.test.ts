@@ -287,6 +287,28 @@ describe("event claim emails", () => {
   );
 
   test.each(["fr", "ar", "en"] as const)(
+    "an option reminder renders in %s, worded for its moment, and leads to the options",
+    async (locale) => {
+      const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";
+      const subjects = new Set<string>();
+      for (const kind of ["early", "late", "crowd"] as const) {
+        const email = await renderEmail(
+          "option-reminder",
+          { eventId, eventTitle: "Soirée <théâtre>", kind, days: 3, registered: 80 },
+          locale,
+        );
+        subjects.add(email.subject);
+        expect(email.subject).toContain("Soirée <théâtre>");
+        expect(email.html).toContain("Soirée &lt;théâtre&gt;");
+        expect(email.html).toContain(
+          `http://localhost:3000/${locale}/organizer/events/${eventId}/options?from=reminder`,
+        );
+      }
+      expect(subjects.size).toBe(3);
+    },
+  );
+
+  test.each(["fr", "ar", "en"] as const)(
     "an option activation renders in %s, worded for each option",
     async (locale) => {
       const eventId = "0196f1e4-7a7b-7c3d-8e9f-a0b1c2d3e4f5";

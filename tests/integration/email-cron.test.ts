@@ -100,6 +100,7 @@ describe("daily cron route", () => {
         { step: "registration-digests", ok: true, created: 0, queued: 0 },
         { step: "scanner-mornings", ok: true, created: 0, queued: 0 },
         { step: "report-ready", ok: true, events: 0, enqueued: 0 },
+        { step: "option-reminders", ok: true, events: 0, emailed: 0, pushed: 0 },
         { step: "audit-log-retention", ok: true, deleted: 0 },
         { step: "sponsor-inquiries-retention", ok: true, deleted: 0 },
         { step: "email-outbox", ok: true, sent: 1 },

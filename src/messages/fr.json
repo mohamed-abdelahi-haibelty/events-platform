@@ -2708,7 +2708,7 @@
       "title": "Pages de l’événement",
       "registrantsHint": "Liste, filtres et export",
       "checkInHint": "Validation manuelle et inscriptions sur place",
-      "optionsHint": "QR code, carte personnalisée, devis",
+      "optionsHint": "Carte QR et scan, carte personnalisée",
       "reportHint": "Inscriptions, réponses, présence ; Excel ou PDF",
       "sponsorsHint": "Messages des sponsors intéressés",
       "sponsorsNew": "{count, plural, one {# nouvelle} other {# nouvelles}}",

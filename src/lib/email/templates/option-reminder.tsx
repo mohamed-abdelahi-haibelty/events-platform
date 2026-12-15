@@ -33,6 +33,16 @@ export const optionReminderTemplate = defineTemplate({
       count: payload.registered,
       appName: chrome.appName,
     };
+    const subjects = {
+      early: t("subject.early", values),
+      late: t("subject.late", values),
+      crowd: t("subject.crowd", values),
+    };
+    const intros = {
+      early: t("intro.early", values),
+      late: t("intro.late", values),
+      crowd: t("intro.crowd", values),
+    };
     const shared = {
       ...chrome,
       headerLabel: t("label"),
@@ -44,13 +54,13 @@ export const optionReminderTemplate = defineTemplate({
       publicEnv.NEXT_PUBLIC_APP_URL,
     ).href;
     return {
-      subject: t(`subject.${payload.kind}`, values),
+      subject: subjects[payload.kind],
       element: (
         <EmailLayout chrome={shared}>
           <GoodNewsContent
             chrome={shared}
             title={t("title")}
-            intro={`${t(`intro.${payload.kind}`, values)} ${t("how")}`}
+            intro={`${intros[payload.kind]} ${t("how")}`}
           >
             <EmailAction href={optionsUrl}>{t("action")}</EmailAction>
           </GoodNewsContent>

@@ -2708,7 +2708,7 @@
       "title": "صفحات الفعالية",
       "registrantsHint": "القائمة وعوامل التصفية والتصدير",
       "checkInHint": "التحقق اليدوي والتسجيل في المكان",
-      "optionsHint": "رمز QR، بطاقة مخصصة، عروض الأسعار",
+      "optionsHint": "بطاقة QR والمسح، وبطاقة مخصصة",
       "reportHint": "التسجيلات والإجابات والحضور؛ Excel أو PDF",
       "sponsorsHint": "رسائل الرعاة المهتمين",
       "sponsorsNew": "{count, plural, zero {لا جديد} one {طلب جديد} two {طلبان جديدان} few {# طلبات جديدة} many {# طلبًا جديدًا} other {# طلب جديد}}",

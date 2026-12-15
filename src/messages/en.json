@@ -2708,7 +2708,7 @@
       "title": "Event pages",
       "registrantsHint": "List, filters and export",
       "checkInHint": "Manual check-in and on-site registration",
-      "optionsHint": "QR code, custom card, quotes",
+      "optionsHint": "QR card and scanning, custom card",
       "reportHint": "Registrations, answers, attendance; Excel or PDF",
       "sponsorsHint": "Messages from interested sponsors",
       "sponsorsNew": "{count, plural, one {# new} other {# new}}",

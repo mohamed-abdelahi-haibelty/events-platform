@@ -67,7 +67,9 @@ export async function OptionOffer({
         )}
       >
         <ClockIcon aria-hidden className="size-4.5 shrink-0" />
-        <span className="min-w-0 flex-1">{t(`pending.${offer.option}`)}</span>
+        <span className="min-w-0 flex-1">
+          {offer.option === "qr_scan" ? t("pending.qr_scan") : t("pending.custom_card")}
+        </span>
         <Link href={details} className="underline underline-offset-4">
           {t("details")}
         </Link>
@@ -78,7 +80,7 @@ export async function OptionOffer({
   if (VARIANTS[context] === "inline") return <div {...marks}>{button}</div>;
 
   const qr = offer.option === "qr_scan";
-  const { title, body } = copy(t, data, context, offer.option);
+  const { title, body } = await offerCopy(data, context, offer.option);
   const Icon = qr ? QrCodeIcon : PaletteIcon;
 
   if (VARIANTS[context] === "compact")
@@ -137,7 +139,13 @@ export async function OptionOffer({
         ) : null}
       </div>
       <div className="flex flex-col gap-4">
-        <ul className="flex flex-col gap-2 text-small font-medium">
+        <ul
+          className={cn(
+            "flex flex-col gap-2 text-small font-medium",
+            // On phones the events list itself stays within reach of the first screen.
+            context === "dashboard" && "max-lg:hidden",
+          )}
+        >
           {points.map((point) => (
             <li key={point} className="flex items-start gap-2">
               <CheckIcon
@@ -173,6 +181,8 @@ async function requestButton(
   const labels = await getRequestLabels();
   return (
     <OptionRequestButton
+      // Another option offered in the same place starts afresh.
+      key={option}
       eventId={data.eventId}
       options={[option]}
       phoneKnown={data.phoneKnown}
@@ -183,12 +193,8 @@ async function requestButton(
   );
 }
 
-function copy(
-  t: Awaited<ReturnType<typeof getTranslations<"optionOffer">>>,
-  data: OptionOfferData,
-  context: OfferContext,
-  option: PaidOption,
-) {
+async function offerCopy(data: OptionOfferData, context: OfferContext, option: PaidOption) {
+  const t = await getTranslations("optionOffer");
   if (option === "custom_card") return { title: t("card.title"), body: t("card.body") };
   switch (context) {
     case "dashboard":
@@ -226,10 +232,8 @@ export async function ShareWithOffer({
 }) {
   const data = await getOptionOffer(eventId, locale);
   if (!data?.open || data.stages.qr_scan !== "available") return children;
-  const [t, to] = await Promise.all([
-    getTranslations("optionOffer.dialog"),
-    getTranslations("options.qr"),
-  ]);
+  const t = await getTranslations("optionOffer.dialog");
+  const to = await getTranslations("options.qr");
   return (
     <OfferAfterShare
       eventId={eventId}

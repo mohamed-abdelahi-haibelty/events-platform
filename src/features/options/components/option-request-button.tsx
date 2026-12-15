@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
 import { readForm, useActionForm } from "@/components/forms/use-action-form";
+import { notify } from "@/components/notify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "@/lib/i18n/navigation";
@@ -57,6 +58,8 @@ export function OptionRequestButton({
     readValues: (element) => ({ ...readForm(element), eventId, options: [...options] }),
     onSuccess: () => {
       setDone(true);
+      // The refresh may replace this button (another offer, or none): the toast stays.
+      notify.success(labels.done);
       router.refresh();
     },
   });

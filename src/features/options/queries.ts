@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { TZDate } from "@date-fns/tz";
 import { differenceInCalendarDays } from "date-fns";
@@ -385,10 +385,14 @@ export const getOptionOffer = cache(
   },
 );
 
+/** The agency calls back within a day (`options.request.reassurance`). */
+const CALL_BACK_MS = 24 * 60 * 60 * 1000;
+
 /**
  * The organizer's soonest event still to come (draft to published) without the QR option
- * and without a request for it: the one the events list offers it for. Authorized by the
- * caller (the organizer's own list).
+ * and without a request for it: the one the events list offers it for. An event starting
+ * before the agency would have called back is left out. Authorized by the caller (the
+ * organizer's own list).
  */
 export async function soonestEventWithoutQr(organizerId: string, now: Date) {
   const { db } = await import("@/db");
@@ -400,7 +404,7 @@ export async function soonestEventWithoutQr(organizerId: string, now: Date) {
         eq(events.organizerId, organizerId),
         inArray(events.status, ["draft", "submitted", "published"]),
         eq(events.qrEnabled, false),
-        sql`${events.endsAt} > ${now}`,
+        gt(events.startsAt, new Date(now.getTime() + CALL_BACK_MS)),
         sql`not exists (select 1 from ${optionRequests}
           where ${optionRequests.eventId} = ${outer(events.id)}
             and ${optionRequests.option} = 'qr_scan'

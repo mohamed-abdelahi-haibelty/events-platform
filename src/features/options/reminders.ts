@@ -12,14 +12,13 @@ import { enqueueNotifications, type NotificationDraft } from "@/lib/push/enqueue
 import { eventTag } from "@/lib/push/policy";
 
 import { dueReminders, type ReminderKind } from "./lib/offer";
-import { PENDING_OPTION_STATUSES } from "./lib/status";
 
 export const optionReminderKey = (eventId: string, kind: ReminderKind) =>
   `option-reminder:${eventId}:${kind}`;
 
 /**
  * Daily step: the owner of each published, upcoming event without the QR option and
- * without a request for it hears about the option (email, and push where they allow
+ * that never asked for it (an answer given on the phone stands) hears about the option (email, and push where they allow
  * "options and cards"): some days ahead, just before, and once many people registered.
  * At most one reminder per event and run (the first due kind not yet sent), and each
  * kind once per event: the email outbox keeps the dedupe keys for `EMAIL.retentionDays`,
@@ -63,10 +62,6 @@ export async function enqueueOptionReminders(
         and not exists (
           select 1 from option_requests r
           where r.event_id = e.id and r.option = 'qr_scan'
-            and r.status in (${sql.join(
-              PENDING_OPTION_STATUSES.map((status) => sql`${status}`),
-              sql`, `,
-            )})
         )
     ) candidates
     where days_left between 1 and ${EMAIL.retentionDays}::int
@@ -104,12 +99,16 @@ export async function enqueueOptionReminders(
       messages: await loadMessages(row.locale),
       namespace: "push.optionReminder",
     });
+    const count = getAppFormatter({ locale: row.locale }).number(row.registered);
+    const titles = {
+      early: t("title.early"),
+      late: t("title.late"),
+      crowd: t("title.crowd", { count }),
+    };
     drafts.push({
       userId: row.user_id,
       category: "org_actions",
-      title: t(`title.${kind}`, {
-        count: getAppFormatter({ locale: row.locale }).number(row.registered),
-      }),
+      title: titles[kind],
       body: t("body", { title: row.title }),
       url: `/${row.locale}/organizer/events/${row.event_id}/options?from=reminder`,
       tag: eventTag(row.event_id),
