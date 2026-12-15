@@ -1,12 +1,15 @@
-import { CheckIcon, ClockIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, ClockIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 import type { OptionStage } from "../lib/status";
 
-const STAGE_STYLE: Record<OptionStage, { className: string; icon: typeof CheckIcon }> = {
-  available: { className: "bg-card text-foreground", icon: PlusIcon },
-  pending: { className: "bg-warning text-warning-foreground", icon: ClockIcon },
+const STAGE_STYLE: Record<OptionStage, { className: string; icon: typeof CheckIcon | null }> = {
+  available: { className: "bg-card text-foreground", icon: null },
+  pending: {
+    className: "bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--warning)]",
+    icon: ClockIcon,
+  },
   active: { className: "bg-brand-green text-white", icon: CheckIcon },
 };
 
@@ -30,7 +33,7 @@ export function OptionStagePill({
         className,
       )}
     >
-      <Icon aria-hidden className="size-3.5 stroke-[2.6]" />
+      {Icon ? <Icon aria-hidden className="size-3.5 stroke-[2.6]" /> : null}
       {label}
     </span>
   );

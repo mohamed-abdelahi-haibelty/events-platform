@@ -22,6 +22,7 @@ import { saveEventDraftAction } from "../../actions";
 import { eventCanonicalUrl } from "../../calendar-entry";
 import {
   cancelEventAction,
+  deleteDraftAction,
   duplicateEventAction,
   submitEventAction,
   withdrawSubmissionAction,
@@ -343,6 +344,7 @@ export async function EventEditor({
                   withdraw: withdrawSubmissionAction,
                   cancel: cancelEventAction,
                   duplicate: duplicateEventAction,
+                  deleteDraft: deleteDraftAction,
                 }}
               />
             )}

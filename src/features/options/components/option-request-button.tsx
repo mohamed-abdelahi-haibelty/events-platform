@@ -37,6 +37,9 @@ export function OptionRequestButton({
   phoneKnown,
   labels,
   tone = "primary",
+  look = "solid",
+  name,
+  status,
   className,
   testId,
 }: {
@@ -46,6 +49,12 @@ export function OptionRequestButton({
   labels: OptionRequestLabels;
   /** `primary`: ink on light surfaces; `lime`: on the dark green surfaces. */
   tone?: "primary" | "lime";
+  /** `quiet` and `link`: one of many in a list, lighter than the rows' names. */
+  look?: "solid" | "quiet" | "link";
+  /** A fuller accessible name (starting with the visible words), where several are listed. */
+  name?: string;
+  /** Where the option stands now, beside a `quiet` button. */
+  status?: string;
   className?: string;
   testId?: string;
 }) {
@@ -63,8 +72,14 @@ export function OptionRequestButton({
       router.refresh();
     },
   });
-  const toneClass =
-    tone === "lime" ? "bg-brand-lime text-foreground hover:bg-brand-lime/90" : undefined;
+  const buttonClass = {
+    solid: cn(
+      "w-full sm:w-auto sm:self-start",
+      tone === "lime" && "bg-brand-lime text-foreground hover:bg-brand-lime/90",
+    ),
+    quiet: "border-[1.5px] border-foreground bg-card font-bold",
+    link: "rounded-sm px-0 underline underline-offset-4 hover:translate-y-0",
+  }[look];
 
   if (done)
     return (
@@ -100,23 +115,31 @@ export function OptionRequestButton({
         </FormField>
       ) : null}
       <FormAlert message={form.formError} />
-      <Button
-        {...form.submitProps}
-        size="md"
-        className={cn("w-full sm:w-auto sm:self-start", toneClass)}
-        onClick={(event) => {
-          if (phoneKnown || askPhone) return;
-          event.preventDefault();
-          setAskPhone(true);
-        }}
-      >
-        {form.pending ? (
-          <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />
-        ) : askPhone ? (
-          <PhoneIcon aria-hidden />
+      <div className={look === "solid" ? "contents" : "flex flex-wrap items-center gap-x-3"}>
+        {status && !askPhone ? (
+          <span data-stage="available" className="text-small text-muted-foreground">
+            {status}
+          </span>
         ) : null}
-        {form.pending ? labels.sending : askPhone ? labels.send : labels.cta}
-      </Button>
+        <Button
+          {...form.submitProps}
+          {...(look === "solid" ? { size: "md" as const } : { variant: "ghost" as const })}
+          aria-label={form.pending || askPhone ? undefined : name}
+          className={buttonClass}
+          onClick={(event) => {
+            if (phoneKnown || askPhone) return;
+            event.preventDefault();
+            setAskPhone(true);
+          }}
+        >
+          {form.pending ? (
+            <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />
+          ) : askPhone ? (
+            <PhoneIcon aria-hidden />
+          ) : null}
+          {form.pending ? labels.sending : askPhone ? labels.send : labels.cta}
+        </Button>
+      </div>
     </form>
   );
 }

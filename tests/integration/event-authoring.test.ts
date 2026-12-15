@@ -8,6 +8,7 @@ import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
 import { eventDays, events, eventTranslations } from "@/db/schema/events";
+import { optionRequestEvents, optionRequests } from "@/db/schema/options";
 import { eventQuestions } from "@/db/schema/questions";
 import { organizers } from "@/db/schema/organizers";
 import { registrations } from "@/db/schema/registrations";
@@ -37,8 +38,13 @@ vi.mock("@/db", () => ({
   },
 }));
 const { saveEventDraftAction } = await import("@/features/events/actions");
-const { submitEventAction, withdrawSubmissionAction, cancelEventAction, duplicateEventAction } =
-  await import("@/features/events/lifecycle-actions");
+const {
+  submitEventAction,
+  withdrawSubmissionAction,
+  cancelEventAction,
+  deleteDraftAction,
+  duplicateEventAction,
+} = await import("@/features/events/lifecycle-actions");
 const { getEventForOwner, getPublishedEventBySlug } = await import("@/features/events/queries");
 const { updateTag } = await import("next/cache");
 const { trackServer } = await import("@/lib/analytics/server");
@@ -583,6 +589,93 @@ describe("published events", () => {
       .from(eventDays)
       .where(eq(eventDays.eventId, result.data.eventId));
     expect(days).toHaveLength(3);
+  });
+});
+
+describe("deleting a draft", () => {
+  async function requestOption(eventId: string, values: Record<string, unknown> = {}) {
+    const [request] = await database.db
+      .insert(optionRequests)
+      .values({ eventId, option: "qr_scan", requestedBy: organizer.ownerUserId, ...values })
+      .returning({ id: optionRequests.id });
+    if (!request) throw new Error("Option request was not inserted");
+    await database.db.insert(optionRequestEvents).values({
+      optionRequestId: request.id,
+      toStatus: "requested",
+      actorId: organizer.ownerUserId,
+      actorRole: "organizer",
+    });
+    return request.id;
+  }
+  const exists = async (eventId: string) =>
+    (await database.db.select({ id: events.id }).from(events).where(eq(events.id, eventId)))
+      .length === 1;
+
+  test("removes the event with its content, and leaves an audit entry", async () => {
+    const eventId = await completeDraft();
+    expect(await deleteDraftAction({ eventId }, "fr")).toMatchObject({ ok: true });
+    expect(await exists(eventId)).toBe(false);
+    expect(
+      await database.db
+        .select({ id: eventTranslations.id })
+        .from(eventTranslations)
+        .where(eq(eventTranslations.eventId, eventId)),
+    ).toEqual([]);
+    const audit = await database.db.select().from(auditLog).where(eq(auditLog.entityId, eventId));
+    expect(audit.map((row) => row.action)).toEqual(["event.draft_deleted"]);
+  });
+
+  test("withdraws an option request still waiting for the agency's call", async () => {
+    const eventId = await draft();
+    const requestId = await requestOption(eventId);
+    expect(await deleteDraftAction({ eventId }, "fr")).toMatchObject({ ok: true });
+    expect(await exists(eventId)).toBe(false);
+    expect(
+      await database.db.select().from(optionRequests).where(eq(optionRequests.id, requestId)),
+    ).toEqual([]);
+    const [audit] = await database.db
+      .select()
+      .from(auditLog)
+      .where(eq(auditLog.entityId, requestId));
+    expect(audit).toMatchObject({
+      action: "option_request.cancelled",
+      metadata: { relatedId: eventId, from: "requested", to: "cancelled" },
+    });
+  });
+
+  test.each([
+    ["active", { status: "active", activatedAt: new Date() }],
+    ["paid", { status: "paid", paidAt: new Date() }],
+    ["deactivated", { status: "deactivated", activatedAt: new Date(), closedAt: new Date() }],
+  ])("keeps a draft whose option was %s: the deal is a record", async (_name, values) => {
+    const eventId = await draft();
+    await requestOption(eventId, values);
+    expect(await deleteDraftAction({ eventId }, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "DRAFT_HAS_OPTION" },
+    });
+    expect(await exists(eventId)).toBe(true);
+  });
+
+  test.each(["submitted", "published", "rejected", "cancelled"] as const)(
+    "refuses a %s event",
+    async (status) => {
+      const eventId = await completeDraft();
+      await database.db.update(events).set({ status }).where(eq(events.id, eventId));
+      expect(await deleteDraftAction({ eventId }, "fr")).toMatchObject({
+        ok: false,
+        error: { code: "INVALID_TRANSITION" },
+      });
+      expect(await exists(eventId)).toBe(true);
+    },
+  );
+
+  test("refuses another organizer's draft", async () => {
+    const eventId = await draft();
+    const stranger = await createOrganizer(database.db);
+    state.actor.userId = stranger.ownerUserId;
+    expect(await deleteDraftAction({ eventId }, "fr")).toMatchObject({ ok: false });
+    expect(await exists(eventId)).toBe(true);
   });
 });
 

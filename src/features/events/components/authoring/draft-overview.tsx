@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 import {
   cancelEventAction,
+  deleteDraftAction,
   duplicateEventAction,
   submitEventAction,
   withdrawSubmissionAction,
@@ -171,6 +172,7 @@ export async function DraftOverview({
               withdraw: withdrawSubmissionAction,
               cancel: cancelEventAction,
               duplicate: duplicateEventAction,
+              deleteDraft: deleteDraftAction,
             }}
           />
         </section>

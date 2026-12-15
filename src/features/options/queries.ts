@@ -40,6 +40,14 @@ function latestStatus(option: PaidOption) {
     order by ${optionRequests.createdAt} desc limit 1)`;
 }
 
+/** The event's request for `option` that the organizer can still withdraw, or null. */
+function pendingRequestId(option: PaidOption) {
+  return sql<string | null>`(select ${optionRequests.id} from ${optionRequests}
+    where ${optionRequests.eventId} = ${outer(events.id)} and ${optionRequests.option} = ${option}
+      and ${optionRequests.status} in ('requested', 'quoted', 'accepted', 'paid')
+    order by ${optionRequests.createdAt} desc limit 1)`;
+}
+
 /** The event title in `locale`, else its content language, else any. */
 function titleIn(locale: Locale) {
   return sql<string>`(select ${eventTranslations.title} from ${eventTranslations}
@@ -261,6 +269,8 @@ export type OptionOverviewEvent = {
   coverPublicId: string | null;
   registeredCount: number;
   stages: Record<PaidOption, OptionStage>;
+  /** The request waiting for the agency, which can be withdrawn from the list. */
+  pendingRequests: Record<PaidOption, string | null>;
 };
 
 /**
@@ -286,6 +296,8 @@ export async function listOptionOverview(organizerId: string, locale: Locale) {
       customCardEnabled: events.customCardEnabled,
       qrLatest: latestStatus("qr_scan"),
       cardLatest: latestStatus("custom_card"),
+      qrRequestId: pendingRequestId("qr_scan"),
+      cardRequestId: pendingRequestId("custom_card"),
     })
     .from(events)
     .where(and(eq(events.organizerId, organizerId), sql`${events.status} <> 'archived'`))
@@ -304,6 +316,7 @@ export async function listOptionOverview(organizerId: string, locale: Locale) {
       qr_scan: optionStage(row.qrEnabled, row.qrLatest),
       custom_card: optionStage(row.customCardEnabled, row.cardLatest),
     },
+    pendingRequests: { qr_scan: row.qrRequestId, custom_card: row.cardRequestId },
   });
   const upcoming = rows
     .filter((row) => row.endsAt >= now)

@@ -1,10 +1,11 @@
 "use server";
 
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 
 import type { Transaction } from "@/db";
 import { eventDays, events, eventTranslations } from "@/db/schema/events";
+import { optionRequestEvents, optionRequests } from "@/db/schema/options";
 import { trackServer } from "@/lib/analytics/server";
 import { writeAudit } from "@/lib/audit";
 import { requireEventAccess } from "@/lib/authz";
@@ -13,6 +14,7 @@ import { EVENTS } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import { fail, ok } from "@/lib/errors/result";
 import { createSafeAction } from "@/lib/safe-action";
+import { isPendingStatus } from "@/features/options/lib/status";
 
 import {
   allowDraft,
@@ -147,6 +149,70 @@ export const cancelEventAction = createSafeAction({
     if (notified.queued > 0 || pushed.queued > 0) kickOutbox();
     invalidatePublicEvent(event);
     return ok({ eventId, status: "cancelled" as const });
+  },
+});
+
+/**
+ * Deletes a draft for good, with its texts, days and questions. An option request still
+ * waiting for the agency's call goes with it; once an option was paid or active the event
+ * is the record of that deal, so it stays.
+ */
+export const deleteDraftAction = createSafeAction({
+  name: "events.deleteDraft",
+  schema: eventIdSchema,
+  guard,
+  async handler({ eventId }, { userId }) {
+    if (!userId) return fail("UNAUTHENTICATED");
+    const { db } = await import("@/db");
+    await db.transaction(async (tx) => {
+      const event = await lockEvent(tx, eventId);
+      if (event.status !== "draft" || event.publishedAt || !event.organizerId)
+        throw new AppError("INVALID_TRANSITION");
+      await lockApprovedOrganizer(tx, event.organizerId);
+      const requests = await tx
+        .select({
+          id: optionRequests.id,
+          status: optionRequests.status,
+          paidAt: optionRequests.paidAt,
+          activatedAt: optionRequests.activatedAt,
+          invoiceNumber: optionRequests.invoiceNumber,
+        })
+        .from(optionRequests)
+        .where(eq(optionRequests.eventId, eventId))
+        .for("update");
+      const isDeal = (request: (typeof requests)[number]) =>
+        request.status === "active" ||
+        request.status === "paid" ||
+        request.paidAt !== null ||
+        request.activatedAt !== null ||
+        request.invoiceNumber !== null;
+      if (requests.some(isDeal)) throw new AppError("DRAFT_HAS_OPTION");
+      if (requests.length > 0) {
+        const ids = requests.map((request) => request.id);
+        await tx
+          .delete(optionRequestEvents)
+          .where(inArray(optionRequestEvents.optionRequestId, ids));
+        await tx.delete(optionRequests).where(inArray(optionRequests.id, ids));
+      }
+      for (const request of requests.filter(({ status }) => isPendingStatus(status)))
+        await writeAudit(tx, {
+          actorId: userId,
+          actorRole: "user",
+          action: "option_request.cancelled",
+          entityType: "option_request",
+          entityId: request.id,
+          metadata: { relatedId: eventId, from: request.status, to: "cancelled" },
+        });
+      await tx.delete(events).where(eq(events.id, eventId));
+      await writeAudit(tx, {
+        actorId: userId,
+        actorRole: "user",
+        action: "event.draft_deleted",
+        entityType: "event",
+        entityId: eventId,
+      });
+    });
+    return ok({ eventId });
   },
 });
 

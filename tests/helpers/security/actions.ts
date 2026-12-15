@@ -162,6 +162,7 @@ export function matrixActions(ids: {
       submitEventAction: tenant(eventInput),
       withdrawSubmissionAction: tenant(eventInput),
       cancelEventAction: tenant({ eventId, reason, confirm: true }),
+      deleteDraftAction: tenant(eventInput),
       duplicateEventAction: tenant(eventInput),
     }),
     ...actionCases("features/events/moderation-actions", moderation, {
