@@ -526,7 +526,7 @@ describe("activation after the agreement", () => {
 describe("the organizer's overview of their options", () => {
   test("lists each event under its title with where each option stands", async () => {
     const queries = await import("@/features/options/queries");
-    await requested("qr_scan");
+    const requestId = await requested("qr_scan");
     const other = await createEvent(db, {
       organizerId,
       createdBy: ownerId,
@@ -545,6 +545,13 @@ describe("the organizer's overview of their options", () => {
       ]),
     );
     expect(overview.phone).toBe("+22236000001");
+    // The waiting request can be withdrawn from the list; nothing else can.
+    const waiting = rows.find((row) => row.id === eventId);
+    expect(waiting?.pendingRequests).toEqual({ qr_scan: requestId, custom_card: null });
+    expect(rows.find((row) => row.id === other.id)?.pendingRequests).toEqual({
+      qr_scan: null,
+      custom_card: null,
+    });
   });
 
   test("refuses someone outside the organizer", async () => {

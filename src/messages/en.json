@@ -181,6 +181,7 @@
     "REGISTRATION_CLOSED": "Registration is closed.",
     "ALREADY_REGISTERED": "You are already registered for this event.",
     "EVENT_CANCELLED": "This event has been cancelled.",
+    "DRAFT_HAS_OPTION": "An option of this event was already paid or active, so the draft cannot be deleted. Contact the agency.",
     "PROFILE_INCOMPLETE": "Complete your profile to register.",
     "QR_INVALID": "This QR code is not valid.",
     "QR_WRONG_EVENT": "This QR code is for another event.",
@@ -658,7 +659,7 @@
       "subject": "Your support request has been received",
       "title": "Request received",
       "intro": "The agency has received your request: {kind}.",
-      "next": "It will contact you the way you asked. You can follow the progress in your organizer workspace.",
+      "next": "It will call you within 24 h. You can follow your request in your organizer workspace.",
       "action": "Follow my request"
     },
     "supportRequestUpdated": {
@@ -1827,7 +1828,17 @@
       "remove": "Remove the version: {language}"
     },
     "noTime": "--",
-    "stepNumber": "{index, number}."
+    "stepNumber": "{index, number}.",
+    "deleteDraft": {
+      "button": "Delete the draft",
+      "named": "Delete the draft: {title}",
+      "title": "Delete this draft?",
+      "text": "Its texts, dates and questions are erased for good. If you asked for an option for this event, that request is cancelled too.",
+      "confirm": "Delete the draft",
+      "pending": "Deleting…",
+      "keep": "Keep the draft",
+      "done": "Draft deleted."
+    }
   },
   "seededEvents": {
     "source": {
@@ -2454,6 +2465,10 @@
         "crowd": "{count} registrants to get in"
       },
       "body": "{title} · one second per guest with the QR card. One tap, the agency calls you back."
+    },
+    "supportRequested": {
+      "title": "Call back: {organizer}",
+      "body": "Needs help: {kind}."
     }
   },
   "notifications": {
@@ -2834,7 +2849,7 @@
       "customCard": "Custom card"
     },
     "stages": {
-      "available": "Available",
+      "available": "Not added",
       "pending": "The agency will call you",
       "active": "Active"
     },
@@ -3294,7 +3309,8 @@
     "kinds": {
       "communication": "Communication",
       "organization": "Organisation",
-      "sponsorship": "Sponsorship support"
+      "sponsorship": "Sponsorship support",
+      "other": "Something else"
     },
     "statuses": {
       "new": "New",
@@ -3304,50 +3320,40 @@
       "lost": "Lost",
       "closed": "Closed"
     },
-    "cta": {
-      "title": "Need a hand?",
-      "body": "The {agency} team can help with communication, organisation or finding sponsors.",
-      "action": "Ask for help"
-    },
-    "list": {
+    "page": {
       "title": "Agency help",
-      "intro": "Your requests to the agency, their progress and its replies.",
-      "heading": "My requests",
-      "empty": "You have not sent any request yet.",
-      "sentOn": "Sent on {date}",
-      "reply": "The agency’s reply",
-      "replyOn": "on {date}",
-      "noReply": "The agency will get in touch soon.",
-      "next": "Older requests",
-      "first": "Back to the latest",
-      "all": "See all",
-      "columns": {
-        "kind": "Need",
-        "event": "Event",
-        "status": "Status"
-      }
-    },
-    "form": {
-      "title": "Ask for help",
-      "intro": "Tell the agency what you need; it will get back to you. No data about your registrants is shared.",
-      "back": "Agency help",
-      "kind": "Kind of help",
-      "event": "Related event (optional)",
-      "noEvent": "None in particular",
-      "message": "Your message",
-      "messageHint": "What you expect, your deadlines, your budget if you have one.",
-      "contactMethod": "Preferred contact",
-      "byEmail": "Email",
-      "byPhone": "Phone",
-      "contactEmail": "Email address",
-      "contactPhone": "Phone number",
-      "preferredTime": "Preferred time (optional)",
-      "preferredTimeHint": "For example: weekdays, mornings.",
-      "submit": "Send the request",
+      "lead": "{agency} calls you within 24 h and works out with you what you need.",
+      "question": "What do you need help with?",
+      "forEvent": "For the event {event}",
+      "examples": {
+        "communication": "Posters, social media, radio",
+        "organization": "Welcome desk, venue, equipment, staff",
+        "sponsorship": "Finding and convincing partners",
+        "other": "A question, or you are not sure yet"
+      },
+      "dialogText": "Check your number: the agency calls you within 24 h.",
+      "phone": "Your phone number",
+      "detail": "Add a detail (optional)",
+      "detailHint": "You can explain everything on the phone.",
+      "submit": "Call me",
       "sending": "Sending…",
-      "successTitle": "Request sent",
-      "successBody": "The agency has your request and will get in touch. A confirmation email is on its way.",
-      "toList": "Follow my requests"
+      "done": "Got it! The agency will call you within 24 h.",
+      "close": "Close",
+      "open": "In progress",
+      "finished": "{count, plural, one {# finished request} other {# finished requests}}",
+      "progress": {
+        "callOn": "The agency calls you on {phone} within 24 h.",
+        "waiting": "The agency contacts you within 24 h.",
+        "inProgress": "The agency is working on it with you.",
+        "finished": "Finished"
+      },
+      "sentOn": "Asked on {date}",
+      "note": "Note from the agency",
+      "cancel": "Cancel the request",
+      "cancelling": "Cancelling…",
+      "cancelFor": "Cancel the request: {kind}",
+      "older": "Older requests",
+      "first": "Back to the latest"
     }
   },
   "adminAccounts": {
@@ -3857,6 +3863,7 @@
         "submission_withdrawn": "Submission withdrawn",
         "cancelled": "Event cancelled",
         "duplicated": "Event duplicated",
+        "draft_deleted": "Draft deleted",
         "dates_changed": "Event dates changed",
         "venue_changed": "Event venue changed",
         "seeded": "Event added by the platform",
@@ -3977,7 +3984,7 @@
   },
   "myOptions": {
     "title": "My options",
-    "lead": "Each option is switched on for one event. Here is where each of your events stands; one tap is enough, the agency calls you back.",
+    "lead": "Add an option to an event: the agency calls you within 24 h to agree on the price.",
     "upcoming": "Upcoming events",
     "past": "{count, plural, one {# past event} other {# past events}}",
     "empty": "No events yet: create one, then switch its options on here.",
@@ -3988,7 +3995,27 @@
     "names": {
       "qrScan": "QR card",
       "customCard": "Custom card"
-    }
+    },
+    "about": {
+      "qrScan": "Every registrant gets a QR code. At the door, a phone scans it and attendance is recorded.",
+      "customCard": "The registration card carries your colours and your logo, without the Events.mr one."
+    },
+    "columns": {
+      "event": "Event"
+    },
+    "states": {
+      "on": "On",
+      "off": "Not added",
+      "requested": "Requested",
+      "requestedHint": "The agency calls you within 24 h.",
+      "unused": "Not used",
+      "unavailable": "Unavailable"
+    },
+    "add": "Add",
+    "addTo": "Add: {option}, {event}",
+    "addBoth": "Add both",
+    "addBothTo": "Add both options: {event}",
+    "cancelFor": "Cancel the request: {option}, {event}"
   },
   "optionOffer": {
     "qr": {

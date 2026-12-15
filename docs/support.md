@@ -1,25 +1,31 @@
 # Agency support requests
 
-An approved organizer can ask the agency for help with **communication**,
-**organisation** or **sponsorship**. Administrators follow each request through a
-pipeline, with an owner, notes and a follow-up date. **A request never carries
-participant data**: the agency cannot list, message or export an organizer's
-registrants through this feature.
+An approved organizer asks the agency to call about **communication**, **organisation**,
+**finding sponsors** or **something else**. The need is talked through on the phone, not
+written on the site. Administrators follow each request through a pipeline, with an
+owner, notes and a follow-up date. **A request never carries participant data**: the
+agency cannot list, message or export an organizer's registrants through this feature.
 
 ## Organizer side
 
-- **Entry points**: a "Need a hand?" card on the workspace dashboard and on the Support
-  page, a **Support** item in the desktop sidebar, and a "Need a hand?" shortcut on each
-  event's overview (it opens the form with that event chosen).
-- **Form** (`/organizer/support/new`, `?event=<id>` and `?kind=<kind>` preselect):
-  kind of help, related event (optional, from the organizer's own events), message
-  (20 to 2,000 characters, stored as plain text), preferred contact (email or phone,
-  prefilled from the organizer profile, else the account), preferred time (optional).
-  A phone contact is stored in E.164.
-- **Support page** (`/organizer/support`): the organizer's own requests, newest first
-  (keyset pages), each with its status and the agency's public note. Internal notes and
-  the owner are never selected for this page.
-- Sending is limited to 5 requests per organizer per day (each sends an email).
+Everything is on one page, `/organizer/support` (sidebar, phone event list, and links on
+an event's overview and options pages).
+
+- **Asking takes two taps** (`support-call-form.tsx`): one of four needs, then a dialog
+  with the number to call (prefilled from the account, editable, stored in E.164), an
+  optional detail (up to 2,000 characters, plain text) and "Call me". `?event=<id>`
+  attaches one of the organizer's own events; the page names it above the needs.
+  `/organizer/support/new` is kept as a redirect that keeps `?event=`.
+- **Following up**: open requests show one of two states, newest first (keyset pages):
+  waiting for the call (with the number, and "Cancel the request") or in progress.
+  Finished ones are folded away. `progressOf` in `lib/status.ts` maps the pipeline's
+  statuses to these three, so "won" and "lost" are never shown to the organizer. The
+  agency's public note is shown; internal notes and the owner are never selected here.
+- **Cancelling** (`withdrawSupportRequestAction`): only while the request is `new`; it
+  becomes `closed` and is logged.
+- Sending is limited to 5 requests per organizer per day. The organizer gets an email
+  and every administrator an in-app and push notification at once (`admin_queue`),
+  because the page promises a call within 24 hours.
 
 ## Administrator side
 
@@ -27,7 +33,7 @@ registrants through this feature.
   (`?view=board`, the newest 20 per status). Both filter by kind and owner
   (`?kind=`, `?owner=<admin id>|none`). An open request whose follow-up date has come
   shows "Follow-up due".
-- **Request** (`/admin/support/[id]`): the organizer's message and contact, the event's
+- **Request** (`/admin/support/[id]`): the organizer's detail (when given) and contact, the event's
   public information and its registered **count**, and the handling:
   - **Status**: `new` → `contacted` → `proposal_sent` → `won` / `lost` → `closed`. The
     pipeline moves forward only; `won` and `lost` can only be closed; `closed` is final
@@ -57,15 +63,15 @@ that has registrations and checks that no participant field appears.
 
 ## Code
 
-| File                                          | Role                                                       |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| `src/db/schema/support-requests.ts`           | Table `support_requests` and its enums                     |
-| `lib/status.ts`                               | Kinds, statuses, transitions, follow-up due rule           |
-| `schemas.ts`                                  | Form and admin action schemas                              |
-| `actions.ts`                                  | `createSupportRequestAction`, status, assign and notes     |
-| `queries.ts`                                  | Organizer form and list; admin list, board, detail, owners |
-| `content.ts`                                  | Agency method and rates                                    |
-| `src/lib/email/templates/support-request.tsx` | `support-request-received`, `support-request-updated`      |
+| File                                          | Role                                                  |
+| --------------------------------------------- | ----------------------------------------------------- |
+| `src/db/schema/support-requests.ts`           | Table `support_requests` and its enums                |
+| `lib/status.ts`                               | Kinds, statuses, transitions, follow-up due rule      |
+| `schemas.ts`                                  | Request, cancellation and admin action schemas        |
+| `actions.ts`                                  | Create, withdraw, status, assign and notes            |
+| `queries.ts`                                  | Organizer page; admin list, board, detail, owners     |
+| `content.ts`                                  | Agency method and rates                               |
+| `src/lib/email/templates/support-request.tsx` | `support-request-received`, `support-request-updated` |
 
 ## Audit and analytics
 

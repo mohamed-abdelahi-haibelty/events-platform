@@ -463,7 +463,6 @@ export const SPONSOR_INQUIRIES = {
 
 /** Agency support requests from organizers. */
 export const SUPPORT = {
-  messageMinLength: 20,
   messageMaxLength: 2000,
   contactMaxLength: 254,
   preferredTimeMaxLength: 120,
@@ -471,10 +470,6 @@ export const SUPPORT = {
   publicNoteMaxLength: 2000,
   /** Requests an organizer may send per day (each one sends an email). */
   perOrganizerPerDay: 5,
-  /** Latest requests listed beside the request form on desktop. */
-  recentOnForm: 3,
-  /** Events offered in the request form's event list (most recent first). */
-  eventChoices: 50,
   /** Rows per page of the organizer's list and of the admin list. */
   pageSize: 20,
   /** Cards per status column of the admin board. */

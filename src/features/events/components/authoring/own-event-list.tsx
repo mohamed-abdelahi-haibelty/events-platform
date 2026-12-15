@@ -19,6 +19,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { encodeKeysetCursor, type KeysetCursor } from "@/lib/keyset-cursor";
 import { cn } from "@/lib/utils";
 
+import { deleteDraftAction } from "../../lifecycle-actions";
 import { OWN_EVENT_VIEWS, type OwnEventView } from "../../lib/own-event-views";
 import {
   OWN_EVENT_STATUSES,
@@ -27,6 +28,7 @@ import {
   type OwnEventStatus,
   type countOwnEvents,
 } from "../../owner-queries";
+import { DeleteDraftButton } from "./delete-draft-button";
 
 export const EVENT_BADGE: Record<OwnEvent["status"], Status> = {
   draft: "draft",
@@ -114,6 +116,7 @@ export async function OwnEventList({ items, counts, found, query, next, locale }
       : query.status
         ? (found.statuses[view][query.status] ?? 0)
         : found[view];
+  const deletable = items.some((entry) => entry.status === "draft");
   const clearSearch = { pathname: PATHNAME, query: view ? { view } : {} };
 
   return (
@@ -221,7 +224,9 @@ export async function OwnEventList({ items, counts, found, query, next, locale }
             aria-hidden
             className={cn(
               ROW_GRID,
-              "hidden border-b text-xs font-bold text-muted-foreground lg:mx-2 lg:grid [&>span]:px-3 [&>span]:py-2.5",
+              "hidden border-b text-xs font-bold text-muted-foreground lg:grid [&>span]:px-3 [&>span]:py-2.5",
+              // The room of the delete buttons, so titles stay above their cells.
+              deletable && "lg:me-12.5",
             )}
           >
             <span className="col-span-2">{t("columns.event")}</span>
@@ -231,7 +236,13 @@ export async function OwnEventList({ items, counts, found, query, next, locale }
           </div>
           <ul className="flex flex-col gap-2.5 lg:gap-0.5 lg:pt-1">
             {items.map((item) => (
-              <EventRow key={item.id} item={item} locale={locale} labels={status} />
+              <EventRow
+                key={item.id}
+                item={item}
+                locale={locale}
+                labels={status}
+                deletable={deletable}
+              />
             ))}
           </ul>
         </div>
@@ -441,12 +452,16 @@ async function EventRow({
   item,
   locale,
   labels,
+  deletable,
 }: {
   item: OwnEvent;
   locale: Locale;
   labels: Record<OwnEvent["status"], string>;
+  /** The list holds drafts: every row keeps the room of their delete button. */
+  deletable: boolean;
 }) {
   const t = await getTranslations("organizerEvents");
+  const te = await getTranslations("eventEditor");
   const format = getAppFormatter({ locale, timeZone: item.timezone });
   const live = item.status === "published" || item.status === "cancelled";
   const nextAction: Partial<Record<OwnEvent["status"], string>> = {
@@ -493,11 +508,11 @@ async function EventRow({
     "h-16 w-23 shrink-0 overflow-hidden rounded-sm lg:order-1 lg:ms-3 lg:h-12 lg:w-18 lg:rounded-xs";
 
   return (
-    <li>
+    <li className="flex items-stretch gap-1.5 lg:items-center">
       <Link
         href={{ pathname: "/organizer/events/[id]/overview", params: { id: item.id } }}
         className={cn(
-          "group flex items-center gap-3 rounded-lg bg-card p-2 pe-3 transition-colors duration-180 ease-out-soft motion-reduce:transition-none",
+          "group flex min-w-0 flex-1 items-center gap-3 rounded-lg bg-card p-2 pe-3 transition-colors duration-180 ease-out-soft motion-reduce:transition-none",
           FOCUS,
           ROW_GRID,
           "lg:gap-0 lg:rounded-md lg:px-0 lg:py-2.5 lg:text-sm lg:hover:bg-muted",
@@ -595,6 +610,26 @@ async function EventRow({
           </span>
         </span>
       </Link>
+      {item.status === "draft" ? (
+        <DeleteDraftButton
+          compact
+          eventId={item.id}
+          action={deleteDraftAction}
+          className="h-auto min-h-11 self-stretch text-muted-foreground hover:translate-y-0 hover:text-destructive max-lg:rounded-lg lg:size-11 lg:self-center"
+          labels={{
+            button: te("deleteDraft.named", { title: item.title }),
+            title: te("deleteDraft.title"),
+            text: te("deleteDraft.text"),
+            confirm: te("deleteDraft.confirm"),
+            pending: te("deleteDraft.pending"),
+            keep: te("deleteDraft.keep"),
+            done: te("deleteDraft.done"),
+            unreachable: te("unreachable"),
+          }}
+        />
+      ) : deletable ? (
+        <span aria-hidden className="hidden size-11 shrink-0 lg:block" />
+      ) : null}
     </li>
   );
 }

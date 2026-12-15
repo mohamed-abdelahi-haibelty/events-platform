@@ -1,6 +1,24 @@
 import { describe, expect, test } from "vitest";
 
-import { canMoveTo, isFollowUpDue, isOpenStatus, nextStatuses, SUPPORT_STATUSES } from "./status";
+import {
+  canMoveTo,
+  isFollowUpDue,
+  isOpenStatus,
+  nextStatuses,
+  progressOf,
+  SUPPORT_STATUSES,
+} from "./status";
+
+test("the organizer sees three steps: waiting for the call, in progress, finished", () => {
+  expect(SUPPORT_STATUSES.map((status) => [status, progressOf(status)])).toEqual([
+    ["new", "waiting"],
+    ["contacted", "inProgress"],
+    ["proposal_sent", "inProgress"],
+    ["won", "inProgress"],
+    ["lost", "finished"],
+    ["closed", "finished"],
+  ]);
+});
 
 describe("support request status transitions", () => {
   test("a new request can be contacted, proposed, won, lost or closed", () => {

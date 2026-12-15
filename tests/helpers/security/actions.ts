@@ -162,6 +162,7 @@ export function matrixActions(ids: {
       submitEventAction: tenant(eventInput),
       withdrawSubmissionAction: tenant(eventInput),
       cancelEventAction: tenant({ eventId, reason, confirm: true }),
+      deleteDraftAction: tenant(eventInput),
       duplicateEventAction: tenant(eventInput),
     }),
     ...actionCases("features/events/moderation-actions", moderation, {
@@ -296,6 +297,7 @@ export function matrixActions(ids: {
         contactMethod: "email",
         contactValue: contact,
       }),
+      withdrawSupportRequestAction: tenant(request, "NOT_FOUND"),
       changeSupportStatusAction: adminOnly({ ...request, status: "contacted" }),
       assignSupportRequestAction: adminOnly({ ...request, assigneeId: "" }),
       saveSupportNotesAction: adminOnly(request),

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, inject, test, vi } from "vitest";
 
 import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
+import { notifications } from "@/db/schema/notifications";
 import { registrations } from "@/db/schema/registrations";
 import { supportRequests } from "@/db/schema/support-requests";
 import { countAdminQueues } from "@/lib/admin/queues";
@@ -45,6 +46,7 @@ vi.mock("@/db", () => ({
 
 const {
   createSupportRequestAction,
+  withdrawSupportRequestAction,
   changeSupportStatusAction,
   assignSupportRequestAction,
   saveSupportNotesAction,
@@ -127,6 +129,44 @@ describe("organizer requests", () => {
       "fr",
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("two taps are enough: no message, any need, and administrators are told at once", async () => {
+    const id = await sendRequest({
+      kind: "other",
+      message: "",
+      preferredTime: undefined,
+      contactMethod: "phone",
+      contactValue: "36 00 11 22",
+    });
+    const [row] = await db.select().from(supportRequests).where(eq(supportRequests.id, id));
+    expect(row).toMatchObject({ kind: "other", message: null, contactValue: "+22236001122" });
+    const told = await db
+      .select({ userId: notifications.userId, url: notifications.url })
+      .from(notifications);
+    expect(told).toEqual([{ userId: adminId, url: `/fr/admin/support/${id}` }]);
+  });
+
+  test("the organizer withdraws a request until the agency has called", async () => {
+    const id = await sendRequest();
+    as(otherOwnerId);
+    expect(await withdrawSupportRequestAction({ requestId: id }, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    as(ownerId);
+    expect(await withdrawSupportRequestAction({ requestId: id }, "fr")).toMatchObject({ ok: true });
+    const [row] = await db.select().from(supportRequests).where(eq(supportRequests.id, id));
+    expect(row?.status).toBe("closed");
+
+    const called = await sendRequest();
+    as(adminId, "admin");
+    await changeSupportStatusAction({ requestId: called, status: "contacted" }, "fr");
+    as(ownerId);
+    expect(await withdrawSupportRequestAction({ requestId: called }, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "SUPPORT_STATUS_INVALID" },
+    });
   });
 
   test("another organizer's id or event is refused", async () => {

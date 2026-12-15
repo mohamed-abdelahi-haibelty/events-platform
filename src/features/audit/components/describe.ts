@@ -116,6 +116,7 @@ export async function getAuditWording(locale: Locale) {
     "event.submission_withdrawn": t("actions.event.submission_withdrawn"),
     "event.cancelled": t("actions.event.cancelled"),
     "event.duplicated": t("actions.event.duplicated"),
+    "event.draft_deleted": t("actions.event.draft_deleted"),
     "event.dates_changed": t("actions.event.dates_changed"),
     "event.venue_changed": t("actions.event.venue_changed"),
     "event.seeded": t("actions.event.seeded"),

@@ -92,7 +92,11 @@ action, state and actor):
   scan agents, open the scanner, create the card). Then how it works in three steps, what
   stays free, the comparison folded away, and a link to write to the agency.
 - Organizer → **My options** (`/organizer/options`, sidebar and the phone event list):
-  every event with each option's stage; upcoming events offer the one-tap request.
+  what each option is, once; then the upcoming events in a list with one column per
+  option. Each cell shows one thing only: "On" with its next task, "Requested" with
+  "Cancel the request", or "Not added" with the button that asks for it ("Add both" sits
+  under the title when neither is there). Past events are folded away
+  (`components/option-overview.tsx`).
 - Event list: chips "QR on", "Custom card on", "the agency will call you", or "No QR card"
   on upcoming published events. The event's sidebar item "Options" carries a pill
   ("Add", or "In progress") until the QR option works; drafts list it too.

@@ -181,6 +181,7 @@
     "REGISTRATION_CLOSED": "Les inscriptions sont closes.",
     "ALREADY_REGISTERED": "Vous avez déjà une inscription pour cet événement.",
     "EVENT_CANCELLED": "Cet événement a été annulé.",
+    "DRAFT_HAS_OPTION": "Une option de cet événement a déjà été réglée ou activée : le brouillon ne peut pas être supprimé. Écrivez à l’agence.",
     "PROFILE_INCOMPLETE": "Complétez votre profil pour vous inscrire.",
     "QR_INVALID": "Ce code QR n'est pas valide.",
     "QR_WRONG_EVENT": "Ce code QR est pour un autre événement.",
@@ -658,7 +659,7 @@
       "subject": "Votre demande d’accompagnement est bien reçue",
       "title": "Demande reçue",
       "intro": "L’agence a bien reçu votre demande : {kind}.",
-      "next": "Elle vous contactera selon le moyen que vous avez indiqué. Vous pouvez suivre l’avancement dans votre espace organisateur.",
+      "next": "Elle vous appellera sous 24 h. Vous pouvez suivre votre demande dans votre espace organisateur.",
       "action": "Suivre ma demande"
     },
     "supportRequestUpdated": {
@@ -1827,7 +1828,17 @@
       "remove": "Retirer la version : {language}"
     },
     "noTime": "--",
-    "stepNumber": "{index, number}."
+    "stepNumber": "{index, number}.",
+    "deleteDraft": {
+      "button": "Supprimer le brouillon",
+      "named": "Supprimer le brouillon : {title}",
+      "title": "Supprimer ce brouillon ?",
+      "text": "Ses textes, dates et questions sont effacés pour toujours. Si vous avez demandé une option pour cet événement, la demande est annulée aussi.",
+      "confirm": "Supprimer le brouillon",
+      "pending": "Suppression…",
+      "keep": "Garder le brouillon",
+      "done": "Brouillon supprimé."
+    }
   },
   "seededEvents": {
     "source": {
@@ -2454,6 +2465,10 @@
         "crowd": "{count} inscrits à faire entrer"
       },
       "body": "{title} · une seconde par invité avec la carte QR. Un clic, l’agence vous rappelle."
+    },
+    "supportRequested": {
+      "title": "À rappeler : {organizer}",
+      "body": "Besoin d’aide : {kind}."
     }
   },
   "notifications": {
@@ -2834,7 +2849,7 @@
       "customCard": "Carte personnalisée"
     },
     "stages": {
-      "available": "Disponible",
+      "available": "Non ajoutée",
       "pending": "L’agence vous rappelle",
       "active": "Active"
     },
@@ -3294,7 +3309,8 @@
     "kinds": {
       "communication": "Communication",
       "organization": "Organisation",
-      "sponsorship": "Recherche de sponsors"
+      "sponsorship": "Recherche de sponsors",
+      "other": "Autre chose"
     },
     "statuses": {
       "new": "Nouvelle",
@@ -3304,50 +3320,40 @@
       "lost": "Sans suite",
       "closed": "Clôturée"
     },
-    "cta": {
-      "title": "Besoin d’un coup de main ?",
-      "body": "L’équipe {agency} peut vous aider pour la communication, l’organisation ou la recherche de sponsors.",
-      "action": "Demander de l’aide"
-    },
-    "list": {
+    "page": {
       "title": "Aide de l’agence",
-      "intro": "Vos demandes à l’agence, leur avancement et ses réponses.",
-      "heading": "Mes demandes",
-      "empty": "Vous n’avez encore envoyé aucune demande.",
-      "sentOn": "Envoyée le {date}",
-      "reply": "Réponse de l’agence",
-      "replyOn": "le {date}",
-      "noReply": "L’agence vous contactera bientôt.",
-      "next": "Demandes plus anciennes",
-      "first": "Retour aux plus récentes",
-      "all": "Tout voir",
-      "columns": {
-        "kind": "Besoin",
-        "event": "Événement",
-        "status": "Statut"
-      }
-    },
-    "form": {
-      "title": "Demander de l’aide",
-      "intro": "Dites à l’agence ce dont vous avez besoin ; elle vous recontacte. Aucune donnée de vos inscrits n’est transmise.",
-      "back": "Aide de l’agence",
-      "kind": "Type d’aide",
-      "event": "Événement concerné (facultatif)",
-      "noEvent": "Aucun en particulier",
-      "message": "Votre message",
-      "messageHint": "Ce que vous attendez, vos délais, votre budget si vous en avez un.",
-      "contactMethod": "Contact préféré",
-      "byEmail": "E-mail",
-      "byPhone": "Téléphone",
-      "contactEmail": "Adresse e-mail",
-      "contactPhone": "Numéro de téléphone",
-      "preferredTime": "Moment préféré (facultatif)",
-      "preferredTimeHint": "Par exemple : en semaine, le matin.",
-      "submit": "Envoyer la demande",
+      "lead": "{agency} vous appelle sous 24 h et voit avec vous ce dont vous avez besoin.",
+      "question": "Pour quoi avez-vous besoin d’aide ?",
+      "forEvent": "Pour l’événement {event}",
+      "examples": {
+        "communication": "Affiches, réseaux sociaux, radio",
+        "organization": "Accueil, salle, matériel, équipe",
+        "sponsorship": "Trouver et convaincre des partenaires",
+        "other": "Une question, ou vous ne savez pas encore"
+      },
+      "dialogText": "Vérifiez votre numéro : l’agence vous appelle sous 24 h.",
+      "phone": "Votre numéro de téléphone",
+      "detail": "Ajouter un détail (facultatif)",
+      "detailHint": "Vous pourrez tout expliquer au téléphone.",
+      "submit": "Appelez-moi",
       "sending": "Envoi…",
-      "successTitle": "Demande envoyée",
-      "successBody": "L’agence a reçu votre demande et vous contactera. Un e-mail de confirmation vous a été envoyé.",
-      "toList": "Suivre mes demandes"
+      "done": "C’est noté ! L’agence vous appelle sous 24 h.",
+      "close": "Fermer",
+      "open": "En cours",
+      "finished": "{count, plural, one {# demande terminée} other {# demandes terminées}}",
+      "progress": {
+        "callOn": "L’agence vous appelle au {phone} sous 24 h.",
+        "waiting": "L’agence vous contacte sous 24 h.",
+        "inProgress": "L’agence s’en occupe avec vous.",
+        "finished": "Terminée"
+      },
+      "sentOn": "Demandé le {date}",
+      "note": "Note de l’agence",
+      "cancel": "Annuler la demande",
+      "cancelling": "Annulation…",
+      "cancelFor": "Annuler la demande : {kind}",
+      "older": "Demandes plus anciennes",
+      "first": "Retour aux plus récentes"
     }
   },
   "adminAccounts": {
@@ -3857,6 +3863,7 @@
         "submission_withdrawn": "Soumission retirée",
         "cancelled": "Événement annulé",
         "duplicated": "Événement dupliqué",
+        "draft_deleted": "Brouillon supprimé",
         "dates_changed": "Dates de l'événement modifiées",
         "venue_changed": "Lieu de l'événement modifié",
         "seeded": "Événement ajouté par la plateforme",
@@ -3977,7 +3984,7 @@
   },
   "myOptions": {
     "title": "Mes options",
-    "lead": "Chaque option s’active pour un seul événement. Voici où en est chacun de vos événements ; un clic suffit, l’agence vous rappelle.",
+    "lead": "Ajoutez une option à un événement : l’agence vous appelle sous 24 h pour convenir du prix.",
     "upcoming": "Événements à venir",
     "past": "{count, plural, one {# événement passé} other {# événements passés}}",
     "empty": "Aucun événement pour le moment : créez-en un, puis activez ses options ici.",
@@ -3988,7 +3995,27 @@
     "names": {
       "qrScan": "Carte QR",
       "customCard": "Carte perso"
-    }
+    },
+    "about": {
+      "qrScan": "Chaque inscrit reçoit un code QR. À l’entrée, un téléphone le scanne et la présence est enregistrée.",
+      "customCard": "La carte d’inscription porte vos couleurs et votre logo, sans celui d’Events.mr."
+    },
+    "columns": {
+      "event": "Événement"
+    },
+    "states": {
+      "on": "Activée",
+      "off": "Non ajoutée",
+      "requested": "Demandée",
+      "requestedHint": "L’agence vous appelle sous 24 h.",
+      "unused": "Non utilisée",
+      "unavailable": "Indisponible"
+    },
+    "add": "Ajouter",
+    "addTo": "Ajouter : {option}, {event}",
+    "addBoth": "Ajouter les deux",
+    "addBothTo": "Ajouter les deux options : {event}",
+    "cancelFor": "Annuler la demande : {option}, {event}"
   },
   "optionOffer": {
     "qr": {

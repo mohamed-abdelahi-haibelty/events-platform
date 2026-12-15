@@ -188,8 +188,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > inquiry by email (reply-to the sponsor) and in an event inbox. Participant data is
 > never involved. See [sponsor inquiries](docs/sponsors.md).
 >
-> Agency support requests are built. An organizer asks the agency for communication,
-> organisation or sponsorship help from the workspace; administrators follow each
+> Agency support requests are built. An organizer picks what they need help
+> with and the agency calls them within 24 hours; administrators follow each
 > request on a list or board with an owner, status, notes, follow-up date and history.
 > Requests never carry participant data. See [support requests](docs/support.md).
 >

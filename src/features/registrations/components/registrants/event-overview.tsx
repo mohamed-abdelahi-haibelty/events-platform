@@ -140,7 +140,7 @@ export async function EventOverview({
       icon: LifeBuoyIcon,
       title: ts("support"),
       hint: t("shortcuts.supportHint"),
-      href: { pathname: "/organizer/support/new", query: { event: event.id } },
+      href: { pathname: "/organizer/support", query: { event: event.id } },
     },
   ];
 

@@ -129,12 +129,14 @@ export default async function AdminSupportRequestPage({
                 </span>
               </p>
             </header>
-            <section className="flex flex-col gap-1 rounded-md bg-muted px-3 py-2.5">
-              <h2 className="text-xs text-muted-foreground">{t("message")}</h2>
-              <p className="text-sm whitespace-pre-line" dir="auto">
-                {request.message}
-              </p>
-            </section>
+            {request.message ? (
+              <section className="flex flex-col gap-1 rounded-md bg-muted px-3 py-2.5">
+                <h2 className="text-xs text-muted-foreground">{t("message")}</h2>
+                <p className="text-sm whitespace-pre-line" dir="auto">
+                  {request.message}
+                </p>
+              </section>
+            ) : null}
             <dl className="grid gap-2 sm:grid-cols-2">
               <div className="flex flex-col gap-0.5 rounded-md bg-muted px-3 py-2">
                 <dt className="text-xs text-muted-foreground">{t("contact")}</dt>

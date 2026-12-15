@@ -8,17 +8,14 @@ import { SUPPORT_KINDS, SUPPORT_STATUSES } from "./lib/status";
 export const supportKindSchema = z.enum(SUPPORT_KINDS);
 export const supportStatusSchema = z.enum(SUPPORT_STATUSES);
 
-/** The event select's "none in particular" choice. */
-export const NO_EVENT = "none";
-
 /** The owner select's "nobody" choice. */
 export const NO_OWNER = "none";
 
-/** An empty value (or the "none" choice) means no event. */
+/** An empty value means no event. */
 const optionalEvent = z
-  .union([z.uuid(), z.literal(""), z.literal(NO_EVENT)])
+  .union([z.uuid(), z.literal("")])
   .optional()
-  .transform((value) => (value && value !== NO_EVENT ? value : null));
+  .transform((value) => (value ? value : null));
 
 const optionalText = (max: number, clean: (value: string) => string) =>
   z
@@ -37,16 +34,8 @@ export const supportRequestFormSchema = z
     organizerId: z.uuid(),
     kind: supportKindSchema,
     eventId: optionalEvent,
-    message: z
-      .string()
-      .transform(toPlainMessage)
-      .pipe(
-        z
-          .string()
-          .min(1, { error: "required" })
-          .min(SUPPORT.messageMinLength)
-          .max(SUPPORT.messageMaxLength),
-      ),
+    /** A detail the organizer may add; the agency asks the rest on the phone. */
+    message: optionalText(SUPPORT.messageMaxLength, toPlainMessage),
     contactMethod: z.enum(["email", "phone"]),
     contactValue: z
       .string()
@@ -58,6 +47,9 @@ export const supportRequestFormSchema = z
     if (value.contactMethod === "email" && !z.email().safeParse(value.contactValue).success)
       ctx.addIssue({ code: "custom", path: ["contactValue"], message: "invalidEmail" });
   });
+
+/** The organizer withdraws a request the agency has not called about yet. */
+export const supportWithdrawSchema = z.object({ requestId: z.uuid() });
 
 /** An administrator moves a request along the pipeline. */
 export const supportStatusChangeSchema = z.object({

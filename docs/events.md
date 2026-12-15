@@ -307,7 +307,7 @@ submits it for moderation.
 | New event `/organizer/events/new`                                                                          | `components/authoring/create-event-form.tsx`                                                                                                                                                                                |
 | Editor `/organizer/events/[id]?step=…`                                                                     | `components/authoring/event-editor.tsx`, `step-page.tsx` (one step), `step-form.tsx` (one section), the `*-step.tsx` sections                                                                                               |
 | Save (create + each step)                                                                                  | `saveEventDraftAction` in `features/events/actions.ts`                                                                                                                                                                      |
-| Submit, withdraw, cancel, duplicate                                                                        | `features/events/lifecycle-actions.ts`                                                                                                                                                                                      |
+| Submit, withdraw, cancel, duplicate, delete a draft                                                        | `features/events/lifecycle-actions.ts`                                                                                                                                                                                      |
 | Rules                                                                                                      | `lib/submission.ts`, `lib/published-edit.ts`, `buildEventDays` (`lib/days.ts`), `lib/local-time.ts`, `lib/editor-steps.ts`, `lib/map-location.ts`, `lib/content-locale.ts`, `lib/audience.ts`, step schemas in `schemas.ts` |
 
 - **Creating**: the first screen asks only the name and when (a date with start and end
@@ -366,6 +366,11 @@ submits it for moderation.
   clears the previous refusal reason, fixes the slug from the content-language title,
   writes `event.submitted` to the audit log. A submitted event is not public; it counts
   in the admin `moderation` queue. `withdrawSubmissionAction` takes it back to draft.
+- **Deleting a draft** (`deleteDraftAction`, My events and the draft's own pages, after
+  a confirmation): removes a never-published draft for good, with its texts, days and
+  questions. An option request still waiting for the agency is cancelled with it; a draft
+  whose option is active or paid is refused (`DRAFT_HAS_OPTION`). Writes
+  `event.draft_deleted`. Submitted events are withdrawn to draft first.
 - **Published events**: edits are saved on demand and must keep the event complete. A
   new date (start, end, time zone, day hours) or venue (city, venue, address,
   coordinates, online) is saved only after the organizer confirms

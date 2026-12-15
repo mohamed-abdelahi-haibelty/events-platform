@@ -12,10 +12,13 @@ export function OptionCancelButton({
   eventId,
   requestId,
   labels,
+  name,
 }: {
   eventId: string;
   requestId: string;
   labels: { cancel: string; cancelling: string };
+  /** A fuller accessible name, where several requests are listed. */
+  name?: string;
 }) {
   const router = useRouter();
   const form = useActionForm({
@@ -29,6 +32,7 @@ export function OptionCancelButton({
       <FormAlert message={form.formError} />
       <button
         {...form.submitProps}
+        aria-label={form.pending ? undefined : name}
         className="inline-flex min-h-11 w-fit items-center rounded-sm text-small font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
       >
         {form.pending ? labels.cancelling : labels.cancel}

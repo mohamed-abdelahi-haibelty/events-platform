@@ -58,10 +58,10 @@ async function ownOrganizer() {
 }
 
 /**
- * The request form: the organizer, their contacts (to prefill) and their events to
- * choose from, most recent first.
+ * What a request needs: the organizer, the number to call (theirs, else the account's)
+ * and the event they came from, when it is one of theirs.
  */
-export async function getSupportRequestForm(locale: Locale) {
+export async function getSupportRequestForm(locale: Locale, eventId: string | null) {
   const organizer = await ownOrganizer();
   if (!organizer) return null;
   const { db } = await import("@/db");
@@ -69,22 +69,22 @@ export async function getSupportRequestForm(locale: Locale) {
   const actor = await requireUser();
   if (!actor.ok) return null;
   const [account] = await db
-    .select({ email: user.email, phone: user.phone })
+    .select({ phone: user.phone })
     .from(user)
     .where(eq(user.id, actor.value.userId))
     .limit(1);
-  const rows = await db
-    .select({ id: events.id, eventId: events.id })
-    .from(events)
-    .where(eq(events.organizerId, organizer.id))
-    .orderBy(desc(events.startsAt), desc(events.id))
-    .limit(SUPPORT.eventChoices);
-  const titled = await withTitles(rows, locale);
+  const own = eventId
+    ? await db
+        .select({ id: events.id, eventId: events.id })
+        .from(events)
+        .where(and(eq(events.id, eventId), eq(events.organizerId, organizer.id)))
+        .limit(1)
+    : [];
+  const [event] = await withTitles(own, locale);
   return {
     organizerId: organizer.id,
-    email: organizer.contactEmail ?? account?.email ?? "",
     phone: organizer.contactPhone ?? account?.phone ?? "",
-    events: titled.map((row) => ({ id: row.id, title: row.eventTitle ?? "" })),
+    event: event ? { id: event.id, title: event.eventTitle ?? "" } : null,
   };
 }
 
@@ -103,8 +103,9 @@ export async function listOwnSupportRequests(cursor: KeysetCursor | null, locale
       status: supportRequests.status,
       message: supportRequests.message,
       eventId: supportRequests.eventId,
+      contactMethod: supportRequests.contactMethod,
+      contactValue: supportRequests.contactValue,
       publicNote: supportRequests.publicNote,
-      publicNoteAt: supportRequests.publicNoteAt,
       createdAt: supportRequests.createdAt,
       cursorAt,
     })

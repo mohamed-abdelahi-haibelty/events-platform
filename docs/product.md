@@ -125,7 +125,7 @@ apps.
 | Participation report, Excel and PDF exports, report-ready email                         | Built   |
 | Home page and public calendar: URL filters, past events, "For you"                      | Built   |
 | Sponsor contact: public form, organizer inbox, For sponsors page                        | Built   |
-| Agency support requests: organizer form and list, admin pipeline and board              | Built   |
+| Agency support requests: one-tap call request, admin pipeline and board                 | Built   |
 | Trilingual taxonomy maintenance, merges and permanent redirects                         | Built   |
 | Account search, suspension, administrator roles and organizer status                    | Built   |
 | Personal-data rights: download, correction, deletion, erasure, admin queue              | Built   |

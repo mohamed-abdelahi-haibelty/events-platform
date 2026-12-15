@@ -267,6 +267,13 @@
       "when": 1797250922166,
       "tag": "0037_option-one-tap-requests",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797350901693,
+      "tag": "0038_support-calls",
+      "breakpoints": true
     }
   ]
 }

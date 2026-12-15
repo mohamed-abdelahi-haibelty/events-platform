@@ -23,6 +23,7 @@ export async function getSupportLabels() {
     communication: t("kinds.communication"),
     organization: t("kinds.organization"),
     sponsorship: t("kinds.sponsorship"),
+    other: t("kinds.other"),
   };
   const statuses: Record<SupportStatus, string> = {
     new: t("statuses.new"),

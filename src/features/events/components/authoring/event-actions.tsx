@@ -22,6 +22,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import type { SafeAction } from "@/lib/safe-action";
 
 import { cancelEventSchema } from "../../schemas";
+import { DeleteDraftButton } from "./delete-draft-button";
 import { editorHref } from "./editor-paths";
 
 type Actions = {
@@ -29,6 +30,7 @@ type Actions = {
   withdraw: SafeAction<{ eventId: string; status: "draft" }>;
   cancel: SafeAction<{ eventId: string; status: "cancelled" }>;
   duplicate: SafeAction<{ eventId: string }>;
+  deleteDraft: SafeAction<{ eventId: string }>;
 };
 
 /** Cancelling needs a reason and an explicit confirmation. */
@@ -176,6 +178,23 @@ export function EventActions({
           <CopyIcon aria-hidden />
           {t("duplicate")}
         </Button>
+        {status === "draft" ? (
+          <DeleteDraftButton
+            eventId={eventId}
+            action={actions.deleteDraft}
+            className="text-destructive"
+            labels={{
+              button: t("deleteDraft.button"),
+              title: t("deleteDraft.title"),
+              text: t("deleteDraft.text"),
+              confirm: t("deleteDraft.confirm"),
+              pending: t("deleteDraft.pending"),
+              keep: t("deleteDraft.keep"),
+              done: t("deleteDraft.done"),
+              unreachable: t("unreachable"),
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

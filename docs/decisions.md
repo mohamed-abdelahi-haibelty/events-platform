@@ -1,5 +1,23 @@
 # Decisions
 
+## 2026-12-15: Agency help is a call, and options show one state per event
+
+The support page was a long form followed by a list of messages, although the agency
+settles everything by phone. It is now four needs and a number to call; the pipeline
+behind it is unchanged, and the organizer sees only waiting, in progress or finished.
+Administrators are notified at once, since the page promises a call within 24 hours.
+Replies and proposals on the site were left out on purpose.
+
+"My options" repeated the sales text on every event and labelled a missing option "+
+Available", which read as if the event had it. Each option is now explained once and each
+event shows "On", "Requested" or "Not added" in a fixed column.
+
+Organizers can delete a draft. The row is removed rather than archived: a draft was never
+public and has no registrations. A waiting option request is cancelled with it, after a
+warning; an active or paid one blocks the deletion, because it belongs to the agency's
+records. Migration `0038` adds the support kind `other` and makes the message optional;
+it only relaxes the table, so the previous version keeps working.
+
 ## 2026-12-08: Opening an event shows its overview, led by one next step
 
 Organizers landed in the editor when they opened an event, and its dashboard offered

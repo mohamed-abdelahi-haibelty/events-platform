@@ -55,20 +55,20 @@ test("an organizer asks for communication help; the agency takes it on and repli
     .getByRole("link", { name: new RegExp(fr.organizerSidebar.support) })
     .click();
   await expect(
-    organizer.getByRole("heading", { level: 1, name: "Demander de l’aide" }),
+    organizer.getByRole("heading", { level: 1, name: fr.support.page.title }),
   ).toBeVisible();
-  const form = organizer.getByTestId("support-request-form");
-  await expect(form.getByLabel("Événement concerné (facultatif)")).toContainText(
+  await expect(organizer.getByText(/^Pour l’événement/)).toContainText(
     `Salon entraide ${testInfo.project.name}`,
   );
-  await chooseOption(organizer, form.getByLabel("Type d’aide"), "Communication");
-  await form
-    .getByLabel("Votre message")
-    .fill("Nous voulons annoncer le salon à la radio et sur les réseaux.");
-  // The contact is prefilled from the organizer profile.
-  await expect(form.getByLabel("Adresse e-mail")).not.toHaveValue("");
-  await form.getByRole("button", { name: "Envoyer la demande" }).click();
-  await expect(organizer.getByRole("heading", { name: "Demande envoyée" })).toBeVisible();
+  // Two taps: the need, then the number to call (already known). A detail is optional.
+  await organizer.getByTestId("need-communication").click();
+  const form = organizer.getByTestId("support-request-form");
+  await expect(form.getByLabel(fr.support.page.phone)).not.toHaveValue("");
+  await form.getByLabel(fr.support.page.detail).fill("Annoncer le salon à la radio.");
+  await form.getByRole("button", { name: fr.support.page.submit }).click();
+  const waiting = organizer.getByTestId("support-request").first();
+  await expect(waiting).toHaveAttribute("data-progress", "waiting");
+  await expect(waiting).toContainText("L’agence vous appelle au");
   expect(await organizer.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     360,
   );
@@ -81,7 +81,7 @@ test("an organizer asks for communication help; the agency takes it on and repli
   await admin.goto("/fr/admin/support?status=new");
   await admin.locator(`a[href$="/admin/support/${requestId}"]`).first().click();
   await expect(admin.getByRole("heading", { level: 1, name: "Communication" })).toBeVisible();
-  await expect(admin.getByText("annoncer le salon à la radio")).toBeVisible();
+  await expect(admin.getByText("Annoncer le salon à la radio.")).toBeVisible();
   // The event's public information and its count only.
   await expect(admin.getByTestId("support-event")).toContainText("aucun inscrit");
   await expect(admin.getByTestId("agency-method")).toContainText("Méthode et tarifs");
@@ -106,7 +106,8 @@ test("an organizer asks for communication help; the agency takes it on and repli
   // The organizer follows the request: status and the agency's reply, never internal notes.
   await organizer.goto("/fr/organizer/support");
   const card = organizer.getByTestId("support-request").first();
-  await expect(card).toContainText("Contacté");
+  await expect(card).toHaveAttribute("data-progress", "inProgress");
+  await expect(card).toContainText(fr.support.page.progress.inProgress);
   await expect(card).toContainText("Nous vous appelons jeudi matin.");
   await expect(organizer.getByText("Budget à confirmer.")).toHaveCount(0);
 
@@ -114,9 +115,11 @@ test("an organizer asks for communication help; the agency takes it on and repli
   await organizer.goto("/ar/organizer/support");
   await expect(organizer.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(
-    organizer.getByRole("heading", { level: 1, name: ar.support.list.title }),
+    organizer.getByRole("heading", { level: 1, name: ar.support.page.title }),
   ).toBeVisible();
-  await expect(organizer.getByTestId("support-request").first()).toContainText("تم التواصل");
+  await expect(organizer.getByTestId("support-request").first()).toContainText(
+    ar.support.page.progress.inProgress,
+  );
   expect(await organizer.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     360,
   );

@@ -81,6 +81,7 @@ export const OTHER_AUDIT_ACTIONS = [
   "event.submission_withdrawn",
   "event.cancelled",
   "event.duplicated",
+  "event.draft_deleted",
   "event.dates_changed",
   "event.venue_changed",
   "event.seeded",

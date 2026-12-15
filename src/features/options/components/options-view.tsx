@@ -193,7 +193,7 @@ export async function OptionsView({
       </section>
 
       <Link
-        href={{ pathname: "/organizer/support/new", query: { event: event.id } }}
+        href={{ pathname: "/organizer/support", query: { event: event.id } }}
         className="inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <LifeBuoyIcon aria-hidden className="size-4.5" />
