@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
-import { expectNoAccessibilityViolations } from "./helpers/axe";
+import { BASE_UI_FOCUS_GUARDS, expectNoAccessibilityViolations } from "./helpers/axe";
 import { authenticate } from "./helpers/auth";
 import { giveEventTo } from "./helpers/registrants";
 import { completeProfile, seedRegistrationEvent } from "./helpers/registrations";
@@ -76,7 +76,7 @@ test("the first share of an event offers the QR option once, in a dialog", async
   await share.click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: fr.myOptions.requestQr })).toBeVisible();
-  await expectNoAccessibilityViolations(page);
+  await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
   await dialog.getByRole("button", { name: fr.optionOffer.dialog.later }).click();
   await expect(dialog).toBeHidden();
 
