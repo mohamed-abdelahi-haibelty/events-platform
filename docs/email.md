@@ -176,7 +176,8 @@ it states the date rather than "tomorrow" because a busy outbox may deliver it l
 [registrations](registrations.md#reminders-built)). `option-requested` goes at
 once to every administrator, `notice` priority, one per request and administrator
 (organizer, options, number to call); `option-activated` goes to the organizer's owner
-with the next task as its button (see [paid options](options.md)).
+with the next task as its button; `option-reminder` tells the owner of an upcoming event
+without the QR option about it (see [paid options](options.md)).
 
 ### Adding a template
 
@@ -204,6 +205,7 @@ The job runs the steps in `src/lib/cron/daily.ts` in order:
 | `event-cancelled-notices`       | Queues the `event-cancelled` emails the cancelling request did not reach                                                                        |
 | `reminders`                     | Drops reminders that no longer apply, then queues due D-3/D-1 reminders (see [registrations](registrations.md#reminders-built))                 |
 | `report-ready`                  | Queues one `report-ready` email per event the day after it ends (see [reports](reports.md#report-ready-email))                                  |
+| `option-reminders`              | Queues at most one `option-reminder` email and push per upcoming event without the QR option (see [paid options](options.md#offers))            |
 | `sponsor-inquiries-retention`   | Deletes sponsor inquiries of events that ended more than 12 months ago (see [sponsor inquiries](sponsors.md#retention))                         |
 | `email-outbox`                  | `drainOutbox({ limit: 100 })`                                                                                                                   |
 | `email-purge`                   | Deletes finished outbox rows and usage days older than 30 days, used email links past expiry, and test mail older than 2 days (bounded batches) |
