@@ -76,7 +76,7 @@ const calendarHref = (filters: CalendarFilters) => ({
 export async function getCalendarTitle(filters: Pick<CalendarFilters, "forYou" | "past">) {
   const t = await getTranslations("calendar");
   if (filters.forYou) return t("forYouTitle");
-  return filters.past ? t("pastTitle") : t("title");
+  return filters.past ? t("pastTitle") : t("upcoming");
 }
 
 /**
