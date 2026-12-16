@@ -36,7 +36,6 @@ test("add a trilingual domain to the public filter and merge cities with a perma
     await page.getByRole("button", { name: "Ajouter", exact: true }).click();
     // The list confirms what was saved.
     await expect(page.getByRole("status").filter({ hasText: fr })).toBeVisible();
-    await expect(page.getByRole("heading", { name: fr, exact: true })).toBeVisible();
     return new URL(
       (await page.getByRole("link", { name: `Modifier ${fr}` }).getAttribute("href")) ?? "",
       page.url(),

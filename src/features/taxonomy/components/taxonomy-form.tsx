@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { readForm, useActionForm } from "@/components/forms/use-action-form";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { deleteTaxonomyAction, saveTaxonomyAction } from "../actions";
 import type { AdminTaxonomyItem } from "../admin-queries";
 import type { TaxonomyKind } from "../lib/merge";
+import { slugify } from "../lib/slug";
 import { saveTaxonomySchema, taxonomyItemSchema } from "../schemas";
 
 const fields = ["nameFr", "nameAr", "nameEn", "slug", "position"] as const;
@@ -28,6 +29,7 @@ type Labels = Record<
   | "activeHint"
   | "positionHint"
   | "slugLocked"
+  | "slugPreview"
   | "slugHint",
   string
 >;
@@ -54,6 +56,9 @@ export function TaxonomyForm({
   const back = (done: "saved" | "deleted", entry: string) =>
     router.replace({ pathname: "/admin/taxonomy", query: { kind, done, entry } });
   const [active, setActive] = useState(item?.isActive ?? true);
+  const activeId = useId();
+  // What an empty identifier will become, while the names are typed.
+  const [generated, setGenerated] = useState("");
   const form = useActionForm({
     schema: saveTaxonomySchema,
     action: saveTaxonomyAction,
@@ -72,13 +77,22 @@ export function TaxonomyForm({
       : name === "slug"
         ? item?.wasUsed
           ? labels.slugLocked
-          : item
-            ? null
-            : labels.slugHint
+          : labels.slugHint
         : null;
   return (
     <div className="flex flex-col gap-4">
-      <form {...form.formProps} method="post" className="grid gap-3 sm:grid-cols-2">
+      <form
+        {...form.formProps}
+        method="post"
+        onChange={(event) => {
+          const values = readForm(event.currentTarget);
+          const base = [values.nameFr, values.nameAr, values.nameEn]
+            .map((value) => (typeof value === "string" ? slugify(value) : ""))
+            .find(Boolean);
+          setGenerated(values.slug ? "" : (base ?? ""));
+        }}
+        className="grid gap-3 sm:grid-cols-2"
+      >
         {fields.map((name) => (
           <div key={name} className="grid content-start gap-1">
             <label {...form.labelProps(name)} className="text-sm font-semibold">
@@ -99,17 +113,23 @@ export function TaxonomyForm({
               )}
             />
             {hint(name) ? <p className="text-xs text-muted-foreground">{hint(name)}</p> : null}
+            {name === "slug" && !item && generated ? (
+              <p className="text-xs text-muted-foreground">
+                {labels.slugPreview}{" "}
+                <bdi className="font-semibold text-foreground">{generated}</bdi>
+              </p>
+            ) : null}
             <p {...form.errorProps(name)} className="text-sm text-destructive empty:hidden">
               {form.fieldError(name)}
             </p>
           </div>
         ))}
         <div className="flex items-start justify-between gap-3 rounded-md bg-muted p-3 sm:col-span-2">
-          <label htmlFor="taxonomy-active" className="flex flex-col gap-0.5">
+          <label htmlFor={activeId} className="flex flex-col gap-0.5">
             <span className="text-sm font-semibold">{labels.active}</span>
             <span className="text-xs text-muted-foreground">{labels.activeHint}</span>
           </label>
-          <Switch id="taxonomy-active" checked={active} onCheckedChange={setActive} />
+          <Switch id={activeId} checked={active} onCheckedChange={setActive} />
         </div>
         <div className="flex flex-col gap-2 sm:col-span-2">
           <FormAlert message={form.formError} />

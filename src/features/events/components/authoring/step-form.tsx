@@ -30,12 +30,14 @@ import { cn } from "@/lib/utils";
 
 import type { EditorSection } from "../../schemas";
 import { nestValues } from "./nest-values";
-import { useStepPage } from "./step-page";
+import { useStepPage } from "./sections";
 
 export type StepFormApi = Pick<
   ReturnType<typeof useActionForm<unknown>>,
   "controlProps" | "labelProps" | "errorProps" | "fieldError"
 > & {
+  /** "À compléter" when the saved listing still lacks this required field. */
+  missingLabel?: (name: string) => string | undefined;
   /** For values set without a native input event (uploads, list edits, switches). */
   changed: () => void;
 };
@@ -78,7 +80,7 @@ export function StepForm({
 }) {
   const t = useTranslations("eventEditor");
   const page = useStepPage();
-  const { autosave, register, report } = page;
+  const { autosave, register, report, isMissing } = page;
   const [confirming, setConfirming] = useState(false);
   const confirmedRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -134,8 +136,15 @@ export function StepForm({
 
   const { controlProps, labelProps, errorProps, fieldError } = form;
   const api = useMemo(
-    () => ({ controlProps, labelProps, errorProps, fieldError, changed }),
-    [controlProps, labelProps, errorProps, fieldError, changed],
+    () => ({
+      controlProps,
+      labelProps,
+      errorProps,
+      fieldError,
+      missingLabel: (name: string) => (isMissing(name) ? t("fieldMissing") : undefined),
+      changed,
+    }),
+    [controlProps, labelProps, errorProps, fieldError, isMissing, changed, t],
   );
   const headingId = `${sectionKey}-${eventId}-title`;
 
@@ -156,7 +165,7 @@ export function StepForm({
             <h2 id={headingId} className="font-display text-h3">
               {title}
             </h2>
-            {intro ? <p className="text-small text-muted-foreground">{intro}</p> : null}
+            {intro ? <p className="text-small text-pretty text-muted-foreground">{intro}</p> : null}
           </div>
         ) : null}
         <input type="hidden" name="step" value={step} />

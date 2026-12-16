@@ -970,8 +970,7 @@
       "dates": "التواريخ",
       "venue": "المكان",
       "audience": "الفئة المستهدفة",
-      "organizer": "المنظِّم",
-      "source": "المصدر"
+      "organizer": "المنظِّم"
     },
     "timeRange": "{start} – {end}",
     "dayLine": "{date} · {start} – {end}",
@@ -1672,7 +1671,8 @@
       "unsaved": "تعديلات غير محفوظة.",
       "saving": "جارٍ الحفظ…",
       "saved": "تم الحفظ.",
-      "error": "لم يتم الحفظ: صحّح الحقول المشار إليها."
+      "error": "لم يتم الحفظ: صحّح الحقول المشار إليها.",
+      "none": "لا توجد تعديلات للحفظ."
     },
     "confirmChange": {
       "title": "تغيير التاريخ أو المكان؟",
@@ -1700,7 +1700,7 @@
       "descriptionExample": "مثال: في البرنامج: أجنحة الشركات وورشات السيرة الذاتية ومقابلات سريعة. أحضر عدة نسخ مطبوعة من سيرتك وبطاقة هويتك.",
       "typeHint": "الشكل: منتدى، ورشة، مهرجان…",
       "domainHint": "الموضوع الرئيسي، من أجل البحث.",
-      "writtenIn": "النص مكتوب بـ<language></language>.",
+      "writtenIn": "النص مكتوب ب<language></language>.",
       "changeLanguage": "تغيير"
     },
     "schedule": {
@@ -1967,7 +1967,11 @@
     "stepMissing": "{count, plural, zero {لا شيء ناقص} one {عنصر واحد ناقص} two {عنصران ناقصان} few {# عناصر ناقصة} many {# عنصرًا ناقصًا} other {# عنصر ناقص}}",
     "stepMinutes": "حوالي {minutes, number} دقيقة",
     "progressWhole": "اكتمال الصفحة {percent, number}%",
-    "saveAndContinue": "حفظ ومتابعة"
+    "saveAndContinue": "حفظ ومتابعة",
+    "fieldMissing": "يلزم إكماله",
+    "contents": "محتويات الصفحة",
+    "sectionTeam": "المصدر والزر",
+    "sectionPreview": "المعاينة"
   },
   "seededEvents": {
     "source": {
@@ -2014,14 +2018,12 @@
     },
     "editor": {
       "backToList": "العودة إلى الفعاليات المضافة",
-      "draftBanner": "مسودة: تُحفظ تلقائيًا. انشرها عند اكتمالها.",
+      "draftBanner": "مسودة: لا يراها إلا الفريق. احفظ تعديلاتك ثم انشرها عند اكتمالها.",
       "publishedBanner": "منشورة: كل حفظ يظهر للعموم فورًا. تغيير التاريخ أو المكان يتطلب تأكيدًا.",
-      "missingCount": "{count, plural, zero {لا ينقص شيء قبل النشر.} one {ينقص عنصر واحد قبل النشر.} two {ينقص عنصران قبل النشر.} few {تنقص # عناصر قبل النشر.} many {ينقص # عنصرًا قبل النشر.} other {ينقص # عنصر قبل النشر.}}",
       "addedBy": "أضافها {name} في {date}",
       "formerMember": "عضو سابق في الفريق",
       "sourceLine": "المصدر: {source}",
-      "toPanels": "المصدر والزر والسجل",
-      "panels": "إعدادات الفريق"
+      "next": "الفعالية التالية"
     },
     "list": {
       "title": "فعاليات أضافتها HEC",
@@ -3623,7 +3625,7 @@
     "nameAr": "الاسم بالعربية",
     "nameEn": "الاسم بالإنجليزية",
     "slug": "معرّف الرابط",
-    "slugHint": "اتركه فارغًا لإنشاء المعرّف تلقائيًا.",
+    "slugHint": "أحرف لاتينية صغيرة دون علامات وأرقام وشرطات (مثل arts-et-culture). اتركه فارغًا لإنشائه من الاسم.",
     "position": "ترتيب العرض",
     "active": "معروض في القوائم",
     "inactive": "غير نشط",
@@ -3670,7 +3672,7 @@
     "mergeFinal": "إجراء نهائي: يختفي «{source}» لصالح «{target}».",
     "sourceUnavailable": "سبق دمج هذا العنصر أو حذفه.",
     "usageEvents": "الفعاليات: {events}",
-    "search": "البحث عن اسم",
+    "search": "البحث عن اسم أو معرّف",
     "searchButton": "بحث",
     "sort": "الترتيب",
     "sortOrder": "ترتيب العرض",
@@ -3681,7 +3683,14 @@
       "saved": "تم حفظ «{name}».",
       "merged": "تم دمج «{source}» في «{target}».",
       "deleted": "تم حذف العنصر."
-    }
+    },
+    "searchPlaceholder": "مثال: الموسيقى",
+    "slugPreview": "سيكون:",
+    "cancel": "إلغاء التعديل",
+    "translation": "الترجمة",
+    "allEntries": "الكل",
+    "toTranslate": "تحتاج ترجمة",
+    "emptyTranslated": "كل الأسماء مترجمة."
   },
   "adminSupport": {
     "list": {

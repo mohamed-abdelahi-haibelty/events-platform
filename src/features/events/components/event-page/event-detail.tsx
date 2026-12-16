@@ -582,22 +582,25 @@ export async function EventDetail({ event, locale, now, preview = false, stacked
               </p>
             </InfoTile>
           ) : null}
-          <InfoTile
-            tone="default"
-            icon={<HandshakeIcon aria-hidden />}
-            label={organizer || event.organizerName ? t("info.organizer") : t("info.source")}
-          >
-            {organizer ? (
-              <Link
-                href={{ pathname: "/organizers/[slug]", params: { slug: organizer.slug } }}
-                className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                {organizer.name}
-              </Link>
-            ) : (
-              <p>{event.organizerName ?? event.sourceLabel}</p>
-            )}
-          </InfoTile>
+          {/* Without a known organizer there is no tile: the source line says where it is from. */}
+          {organizer || event.organizerName ? (
+            <InfoTile
+              tone="default"
+              icon={<HandshakeIcon aria-hidden />}
+              label={t("info.organizer")}
+            >
+              {organizer ? (
+                <Link
+                  href={{ pathname: "/organizers/[slug]", params: { slug: organizer.slug } }}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {organizer.name}
+                </Link>
+              ) : (
+                <p>{event.organizerName}</p>
+              )}
+            </InfoTile>
+          ) : null}
         </div>
 
         {cta.kind === "register" ? (

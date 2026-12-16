@@ -1883,3 +1883,16 @@ three black shapes competed on every list. It is now outlined.
 The role "Participant" was shown beside people who also run an organizer. The accounts
 pages now call it "Accès standard", as it only says that the person is not an
 administrator.
+
+## 2026-12-16: The team edits an added event on one page, with one save
+
+The team used the organizer's step-by-step editor. Steps help someone write a first
+listing; the team mostly corrects one that exists, and had to find the step, then save the
+steps, the source and the main button separately. The page now shows everything and one
+bar saves it. Drafts no longer save themselves there: the main button is audited at each
+change, so saving while typing would fill the log, and two ways of saving on one page
+would be worse than one. The organizer's editor keeps its steps and its autosave.
+
+An event with an organizer still opens in the moderation review, because only its
+organizer may edit it. Both pages share one frame, so the title, facts, decisions and
+history are in the same place.

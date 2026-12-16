@@ -970,8 +970,7 @@
       "dates": "Dates",
       "venue": "Lieu",
       "audience": "Public cible",
-      "organizer": "Organisateur",
-      "source": "Source"
+      "organizer": "Organisateur"
     },
     "timeRange": "{start} – {end}",
     "dayLine": "{date} · {start} – {end}",
@@ -1672,7 +1671,8 @@
       "unsaved": "Modifications non enregistrées.",
       "saving": "Enregistrement…",
       "saved": "Enregistré.",
-      "error": "Non enregistré : corrigez les champs signalés."
+      "error": "Non enregistré : corrigez les champs signalés.",
+      "none": "Aucune modification à enregistrer."
     },
     "confirmChange": {
       "title": "Changer la date ou le lieu ?",
@@ -1967,7 +1967,11 @@
     "stepMissing": "{count, plural, one {# à compléter} other {# à compléter}}",
     "stepMinutes": "environ {minutes, number} min",
     "progressWhole": "Fiche complète à {percent, number} %",
-    "saveAndContinue": "Enregistrer et continuer"
+    "saveAndContinue": "Enregistrer et continuer",
+    "fieldMissing": "À compléter",
+    "contents": "Sommaire de la fiche",
+    "sectionTeam": "Source et bouton",
+    "sectionPreview": "Aperçu"
   },
   "seededEvents": {
     "source": {
@@ -2014,14 +2018,12 @@
     },
     "editor": {
       "backToList": "Retour aux événements ajoutés",
-      "draftBanner": "Brouillon : enregistré automatiquement. Publiez-le quand il est complet.",
+      "draftBanner": "Brouillon : seule l'équipe le voit. Enregistrez vos changements, puis publiez-le quand il est complet.",
       "publishedBanner": "En ligne : chaque enregistrement est public aussitôt. Changer la date ou le lieu demande une confirmation.",
-      "missingCount": "{count, plural, one {Il manque # élément avant la publication.} other {Il manque # éléments avant la publication.}}",
       "addedBy": "Ajouté par {name} le {date}",
       "formerMember": "un ancien membre de l'équipe",
       "sourceLine": "Source : {source}",
-      "toPanels": "Source, bouton et historique",
-      "panels": "Réglages de l'équipe"
+      "next": "Événement suivant"
     },
     "list": {
       "title": "Événements ajoutés par HEC",
@@ -3623,7 +3625,7 @@
     "nameAr": "Nom en arabe",
     "nameEn": "Nom en anglais",
     "slug": "Identifiant URL",
-    "slugHint": "Laissez vide pour générer automatiquement l’identifiant.",
+    "slugHint": "Lettres minuscules sans accent, chiffres et tirets (ex. arts-et-culture). Laissez vide pour le créer à partir du nom.",
     "position": "Ordre d’affichage",
     "active": "Proposée dans les listes",
     "inactive": "Inactif",
@@ -3653,7 +3655,7 @@
       "nameAr": "العربية",
       "nameEn": "English",
       "events": "Événements",
-      "interests": "Intérêts",
+      "interests": "Centres d’intérêt",
       "actions": "Actions",
       "position": "Ordre"
     },
@@ -3670,7 +3672,7 @@
     "mergeFinal": "Action définitive : « {source} » disparaît au profit de « {target} ».",
     "sourceUnavailable": "Cette entrée a déjà été fusionnée ou supprimée.",
     "usageEvents": "Événements : {events}",
-    "search": "Rechercher un nom",
+    "search": "Rechercher un nom ou un identifiant",
     "searchButton": "Rechercher",
     "sort": "Trier",
     "sortOrder": "Ordre d’affichage",
@@ -3681,7 +3683,14 @@
       "saved": "« {name} » est enregistrée.",
       "merged": "« {source} » est fusionnée dans « {target} ».",
       "deleted": "L’entrée est supprimée."
-    }
+    },
+    "searchPlaceholder": "Ex. Musique",
+    "slugPreview": "Sera :",
+    "cancel": "Annuler la modification",
+    "translation": "Traduction",
+    "allEntries": "Toutes",
+    "toTranslate": "À traduire",
+    "emptyTranslated": "Tous les noms sont traduits."
   },
   "adminSupport": {
     "list": {

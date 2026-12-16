@@ -29,6 +29,7 @@ export function BasicsSection({
   domains,
   types,
   languages,
+  languageNames,
 }: {
   eventId: string;
   action: SafeAction<{ eventId: string; savedAt: string }>;
@@ -42,6 +43,8 @@ export function BasicsSection({
   types: Option[];
   /** Language names, each in its own language. */
   languages: Record<Locale, string>;
+  /** Language names in the reader's language, for a sentence. */
+  languageNames: Record<Locale, string>;
 }) {
   const t = useTranslations("eventEditor.basics");
   const [main, setMain] = useState(initial.contentLocale);
@@ -148,9 +151,7 @@ export function BasicsSection({
               <span>
                 {t.rich("writtenIn", {
                   language: () => (
-                    <span lang={main} className="font-semibold text-foreground">
-                      {languages[main]}
-                    </span>
+                    <span className="font-semibold text-foreground">{languageNames[main]}</span>
                   ),
                 })}
               </span>

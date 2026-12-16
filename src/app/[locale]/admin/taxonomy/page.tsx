@@ -1,7 +1,8 @@
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 
+import { AdminSearch } from "@/components/admin/admin-search";
 import { LinkPills } from "@/components/admin/data-table";
 import { SortSelect } from "@/components/admin/sort-select";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
@@ -9,7 +10,6 @@ import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -19,11 +19,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { landingPath } from "@/features/events/lib/seo-canonical";
-import { getAdminTaxonomyMerge, listAdminTaxonomy } from "@/features/taxonomy/admin-queries";
+import {
+  countAdminTaxonomy,
+  getAdminTaxonomyMerge,
+  listAdminTaxonomy,
+} from "@/features/taxonomy/admin-queries";
 import { MergeConfirmation } from "@/features/taxonomy/components/merge-confirmation";
 import { MergeTarget } from "@/features/taxonomy/components/merge-target";
 import { TaxonomyForm } from "@/features/taxonomy/components/taxonomy-form";
-import { selectTaxonomy } from "@/features/taxonomy/lib/admin-list";
+import { needsTranslation, selectTaxonomy } from "@/features/taxonomy/lib/admin-list";
 import { TAXONOMY_KINDS } from "@/features/taxonomy/lib/merge";
 import { taxonomyKindSchema } from "@/features/taxonomy/schemas";
 import { LOCALES, type Locale } from "@/lib/config";
@@ -42,6 +46,8 @@ const paramsSchema = z.object({
     .catch(undefined),
   q: z.string().trim().min(1).max(120).optional().catch(undefined),
   sort: z.literal("usage").optional().catch(undefined),
+  /** Only the entries with a name left in another language. */
+  todo: z.literal("1").optional().catch(undefined),
   // What was just done, and to which entry: the list says so and marks it.
   done: z.enum(["saved", "merged", "deleted"]).optional().catch(undefined),
   entry: z.uuid().optional().catch(undefined),
@@ -65,10 +71,11 @@ export default async function AdminTaxonomyPage({
   searchParams,
 }: PageProps<"/[locale]/admin/taxonomy">) {
   const params = paramsSchema.parse(await searchParams);
-  const { kind, edit, merge, target, q, sort } = params;
+  const { kind, edit, merge, target, q, sort, todo } = params;
   const t = await getTranslations("adminTaxonomy");
-  const [items, locale, preview] = await Promise.all([
+  const [items, counts, locale, preview] = await Promise.all([
     listAdminTaxonomy(kind),
+    countAdminTaxonomy(),
     getLocale() as Promise<Locale>,
     merge && target ? getAdminTaxonomyMerge({ kind, sourceId: merge, targetId: target }) : null,
   ]);
@@ -98,14 +105,16 @@ export default async function AdminTaxonomyPage({
   };
   const byId = new Map(items.map((entry) => [entry.id, entry]));
   const source = items.find((entry) => entry.id === merge && !entry.mergedIntoId);
-  const isEditing = edit === "new" || item !== undefined;
-  const working = Boolean(source) || isEditing;
+  // Adding and merging take the place of the list's controls; a correction opens in its row.
+  const isAdding = edit === "new";
+  const working = Boolean(source) || isAdding;
+  const untranslated = items.filter((entry) => !entry.mergedIntoId && needsTranslation(entry));
   const targets = items.filter(
     (entry) => entry.id !== merge && entry.isActive && !entry.mergedIntoId,
   );
   const url = (slug: string) =>
     getPathname({ locale, href: landingPath(kind === "event_type" ? "type" : kind, slug) });
-  const shown = selectTaxonomy(items, { q, sort });
+  const shown = selectTaxonomy(items, { q, sort, untranslated: todo === "1" });
   const marked = source?.id ?? item?.id ?? params.entry;
 
   const doneEntry = params.entry ? byId.get(params.entry) : undefined;
@@ -135,7 +144,8 @@ export default async function AdminTaxonomyPage({
     entry.mergedIntoId ? null : (
       <span className="flex flex-wrap gap-2 lg:flex-nowrap">
         <Link
-          href={href({ edit: entry.id })}
+          href={href({ q, sort, todo, edit: entry.id })}
+          scroll={false}
           className={ACTION}
           aria-label={t("editNamed", { name: name(entry) })}
         >
@@ -151,6 +161,51 @@ export default async function AdminTaxonomyPage({
       </span>
     );
 
+  const form = (item: Entry | undefined) => (
+    <FormMessagesProvider>
+      <TaxonomyForm
+        key={item?.id ?? kind}
+        item={item}
+        kind={kind}
+        arabicClassName={contentProps("ar").className}
+        labels={{
+          nameFr: t("nameFr"),
+          nameAr: t("nameAr"),
+          nameEn: t("nameEn"),
+          slug: t("slug"),
+          slugHint: t("slugHint"),
+          slugLocked: t("slugLocked"),
+          slugPreview: t("slugPreview"),
+          position: t("position"),
+          positionHint: t("positionHint"),
+          active: t("active"),
+          activeHint: t("activeHint"),
+          save: t("save"),
+          add: t("add"),
+          pending: t("pending"),
+          remove: t("remove"),
+          removeConsequence: t("removeConsequence"),
+          removeBlocked: t("removeBlocked"),
+          confirmRemove: t("confirmRemove"),
+        }}
+      />
+    </FormMessagesProvider>
+  );
+  // A correction opens where the entry is, so the list keeps its place.
+  const editing = (entry: Entry) => (
+    <div className="flex flex-col gap-3 whitespace-normal">
+      <p className="font-bold wrap-anywhere">{t("editNamed", { name: name(entry) })}</p>
+      {form(entry)}
+      <Link
+        href={href({ q, sort, todo })}
+        scroll={false}
+        className="inline-flex min-h-11 items-center self-start underline"
+      >
+        {t("cancel")}
+      </Link>
+    </div>
+  );
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -159,7 +214,10 @@ export default async function AdminTaxonomyPage({
           className="flex-wrap"
           action={
             working ? null : (
-              <Link href={href({ edit: "new" })} className={buttonVariants({ size: "md" })}>
+              <Link
+                href={href({ edit: "new" })}
+                className={cn(buttonVariants({ size: "md" }), "max-lg:hidden")}
+              >
                 <PlusIcon aria-hidden />
                 {addLabel}
               </Link>
@@ -252,38 +310,10 @@ export default async function AdminTaxonomyPage({
             {t("back")}
           </Link>
         </Card>
-      ) : isEditing ? (
+      ) : isAdding ? (
         <Card className="gap-3 p-3 lg:p-4">
-          <h2 className="text-body font-bold wrap-anywhere">
-            {item ? t("editNamed", { name: name(item) }) : addLabel}
-          </h2>
-          <FormMessagesProvider>
-            <TaxonomyForm
-              key={item?.id ?? kind}
-              item={item}
-              kind={kind}
-              arabicClassName={contentProps("ar").className}
-              labels={{
-                nameFr: t("nameFr"),
-                nameAr: t("nameAr"),
-                nameEn: t("nameEn"),
-                slug: t("slug"),
-                slugHint: t("slugHint"),
-                slugLocked: t("slugLocked"),
-                position: t("position"),
-                positionHint: t("positionHint"),
-                active: t("active"),
-                activeHint: t("activeHint"),
-                save: t("save"),
-                add: t("add"),
-                pending: t("pending"),
-                remove: t("remove"),
-                removeConsequence: t("removeConsequence"),
-                removeBlocked: t("removeBlocked"),
-                confirmRemove: t("confirmRemove"),
-              }}
-            />
-          </FormMessagesProvider>
+          <h2 className="text-body font-bold wrap-anywhere">{addLabel}</h2>
+          {form(undefined)}
           <Link href={href()} className="inline-flex min-h-11 items-center self-start underline">
             {t("back")}
           </Link>
@@ -298,43 +328,38 @@ export default async function AdminTaxonomyPage({
               label: tabs[key],
               current: kind === key,
               href: href({ kind: key }),
+              count: number(counts[key]),
             }))}
           />
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
-            <form
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:gap-4">
+            <AdminSearch
               action={getPathname({ href: "/admin/taxonomy", locale })}
-              method="get"
-              role="search"
-              className="flex gap-2"
-            >
-              <input type="hidden" name="kind" value={kind} />
-              {sort ? <input type="hidden" name="sort" value={sort} /> : null}
-              <label htmlFor="taxonomy-search" className="sr-only">
-                {t("search")}
-              </label>
-              <Input
-                id="taxonomy-search"
-                type="search"
-                name="q"
-                dir="auto"
-                defaultValue={q ?? ""}
-                placeholder={t("search")}
-                className="h-11 lg:w-72 lg:bg-card"
-              />
-              <button
-                type="submit"
-                className={buttonVariants({ variant: "icon", className: "bg-muted lg:bg-card" })}
-                aria-label={t("searchButton")}
-              >
-                <SearchIcon aria-hidden />
-              </button>
-            </form>
+              keep={{ kind, ...(sort ? { sort } : {}), ...(todo ? { todo } : {}) }}
+              defaultValue={q ?? ""}
+              label={t("search")}
+              placeholder={t("searchPlaceholder")}
+              submitLabel={t("searchButton")}
+            />
             <SortSelect
               label={t("sort")}
               value={sort ?? "order"}
               options={[
-                { value: "order", label: t("sortOrder"), href: href({ q }) },
-                { value: "usage", label: t("sortUsage"), href: href({ q, sort: "usage" }) },
+                { value: "order", label: t("sortOrder"), href: href({ q, todo }) },
+                { value: "usage", label: t("sortUsage"), href: href({ q, todo, sort: "usage" }) },
+              ]}
+            />
+            <LinkPills
+              onPage
+              label={t("translation")}
+              links={[
+                { label: t("allEntries"), href: href({ q, sort }), current: !todo },
+                {
+                  label: t("toTranslate"),
+                  href: href({ q, sort, todo: "1" }),
+                  current: todo === "1",
+                  count: number(untranslated.length),
+                  waiting: untranslated.length > 0,
+                },
               ]}
             />
           </div>
@@ -343,9 +368,9 @@ export default async function AdminTaxonomyPage({
       {shown.length === 0 ? (
         <Card className="items-center gap-2 p-6 text-center">
           <p className="text-sm font-semibold text-muted-foreground">
-            {q ? t("emptySearch", { query: q }) : t("empty")}
+            {q ? t("emptySearch", { query: q }) : todo ? t("emptyTranslated") : t("empty")}
           </p>
-          {q ? (
+          {q || todo ? (
             <Link
               href={href({ sort })}
               className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
@@ -393,47 +418,55 @@ export default async function AdminTaxonomyPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {shown.map((entry) => (
-                  <TableRow
-                    key={entry.id}
-                    aria-current={entry.id === marked ? "true" : undefined}
-                    className={entry.id === marked ? "bg-accent/30" : undefined}
-                  >
-                    {languages.map((code, index) => (
-                      <TableCell
-                        key={code}
-                        className={cn("px-3 py-3 whitespace-normal", index === 0 && "font-bold")}
-                      >
-                        <span className="flex flex-col items-start gap-1">
-                          <bdi
-                            {...contentProps(
-                              code,
-                              code === "ar" ? "text-body wrap-anywhere" : "wrap-anywhere",
-                            )}
-                          >
-                            {nameIn(entry, code)}
-                          </bdi>
-                          {index === 0 ? state(entry) : null}
-                        </span>
+                {shown.map((entry) =>
+                  entry.id === item?.id ? (
+                    <TableRow key={entry.id} aria-current="true" className="bg-accent/20">
+                      <TableCell colSpan={kind === "domain" ? 8 : 7} className="p-3 lg:p-4">
+                        {editing(entry)}
                       </TableCell>
-                    ))}
-                    <TableCell className="px-3 py-3 whitespace-normal text-muted-foreground">
-                      <bdi className="wrap-anywhere">{entry.slug}</bdi>
-                    </TableCell>
-                    <TableCell className="px-3 py-3 tabular-nums">
-                      {number(entry.position)}
-                    </TableCell>
-                    <TableCell className="px-3 py-3 tabular-nums">
-                      {number(entry.eventCount)}
-                    </TableCell>
-                    {kind === "domain" ? (
+                    </TableRow>
+                  ) : (
+                    <TableRow
+                      key={entry.id}
+                      aria-current={entry.id === marked ? "true" : undefined}
+                      className={entry.id === marked ? "bg-accent/30" : undefined}
+                    >
+                      {languages.map((code, index) => (
+                        <TableCell
+                          key={code}
+                          className={cn("px-3 py-3 whitespace-normal", index === 0 && "font-bold")}
+                        >
+                          <span className="flex flex-col items-start gap-1">
+                            <bdi
+                              {...contentProps(
+                                code,
+                                code === "ar" ? "text-body wrap-anywhere" : "wrap-anywhere",
+                              )}
+                            >
+                              {nameIn(entry, code)}
+                            </bdi>
+                            {index === 0 ? state(entry) : null}
+                          </span>
+                        </TableCell>
+                      ))}
+                      <TableCell className="px-3 py-3 whitespace-normal text-muted-foreground">
+                        <bdi className="wrap-anywhere">{entry.slug}</bdi>
+                      </TableCell>
                       <TableCell className="px-3 py-3 tabular-nums">
-                        {number(entry.interestCount)}
+                        {number(entry.position)}
                       </TableCell>
-                    ) : null}
-                    <TableCell className="px-3 py-3">{actions(entry)}</TableCell>
-                  </TableRow>
-                ))}
+                      <TableCell className="px-3 py-3 tabular-nums">
+                        {number(entry.eventCount)}
+                      </TableCell>
+                      {kind === "domain" ? (
+                        <TableCell className="px-3 py-3 tabular-nums">
+                          {number(entry.interestCount)}
+                        </TableCell>
+                      ) : null}
+                      <TableCell className="px-3 py-3">{actions(entry)}</TableCell>
+                    </TableRow>
+                  ),
+                )}
               </TableBody>
             </Table>
           </Card>
@@ -446,32 +479,48 @@ export default async function AdminTaxonomyPage({
                     entry.id === marked && "outline-2 outline-offset-2 outline-ring",
                   )}
                 >
-                  <h2 {...contentProps(locale, "font-bold wrap-anywhere")}>{name(entry)}</h2>
-                  {state(entry)}
-                  <p className="flex flex-wrap gap-x-2 text-sm">
-                    {languages.slice(1).map((code) => (
-                      <bdi key={code} {...contentProps(code, "wrap-anywhere")}>
-                        {nameIn(entry, code)}
-                      </bdi>
-                    ))}
-                  </p>
-                  <p className="text-sm wrap-anywhere text-muted-foreground">
-                    <bdi>{entry.slug}</bdi>
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {kind === "domain"
-                      ? t("usage", {
-                          events: number(entry.eventCount),
-                          interests: number(entry.interestCount),
-                        })
-                      : t("usageEvents", { events: number(entry.eventCount) })}
-                  </p>
-                  {actions(entry)}
+                  {entry.id === item?.id ? (
+                    editing(entry)
+                  ) : (
+                    <>
+                      <p {...contentProps(locale, "font-bold wrap-anywhere")}>{name(entry)}</p>
+                      {state(entry)}
+                      <p className="flex flex-wrap gap-x-2 text-sm">
+                        {languages.slice(1).map((code) => (
+                          <bdi key={code} {...contentProps(code, "wrap-anywhere")}>
+                            {nameIn(entry, code)}
+                          </bdi>
+                        ))}
+                      </p>
+                      <p className="text-sm wrap-anywhere text-muted-foreground">
+                        <bdi>{entry.slug}</bdi>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {kind === "domain"
+                          ? t("usage", {
+                              events: number(entry.eventCount),
+                              interests: number(entry.interestCount),
+                            })
+                          : t("usageEvents", { events: number(entry.eventCount) })}
+                      </p>
+                      {actions(entry)}
+                    </>
+                  )}
                 </Card>
               </li>
             ))}
           </ul>
         </>
+      )}
+      {working || item ? null : (
+        // Within reach of the thumb, however long the list is.
+        <Link
+          href={href({ edit: "new" })}
+          className={cn(buttonVariants({ size: "md" }), "sticky bottom-3 z-10 shadow-lg lg:hidden")}
+        >
+          <PlusIcon aria-hidden />
+          {addLabel}
+        </Link>
       )}
     </div>
   );

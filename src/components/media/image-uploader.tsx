@@ -169,7 +169,13 @@ export function ImageUploader({ kind, label, value, onChange, name, placeholder 
               {value ? t("replace") : t("choose")}
             </Button>
             {camera ? (
-              <Button type="button" variant="ghost" onClick={() => cameraRef.current?.click()}>
+              <Button
+                type="button"
+                variant="ghost"
+                // A computer has no camera to point at a poster.
+                className="pointer-fine:hidden"
+                onClick={() => cameraRef.current?.click()}
+              >
                 <CameraIcon aria-hidden />
                 {t("camera")}
               </Button>
@@ -185,7 +191,7 @@ export function ImageUploader({ kind, label, value, onChange, name, placeholder 
               </Button>
             ) : null}
             {value ? (
-              <Button type="button" variant="ghost" onClick={remove}>
+              <Button type="button" variant="ghost" className="text-destructive" onClick={remove}>
                 <Trash2Icon aria-hidden />
                 {t("remove")}
               </Button>

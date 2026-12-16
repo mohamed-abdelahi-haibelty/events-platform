@@ -1,15 +1,10 @@
-import {
-  ArrowDownIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ChevronDownIcon,
-  ExternalLinkIcon,
-} from "lucide-react";
+import { ArrowDownIcon, ArrowRightIcon, ChevronDownIcon, ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { AdminEventFrame } from "@/components/admin/event-frame";
 import { Timeline } from "@/components/admin/timeline";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { StatusBadge } from "@/components/status-badge";
@@ -247,105 +242,49 @@ export default async function AdminEventReviewPage({
     );
 
   return (
-    <div className="flex flex-col gap-gutter lg:gap-4">
-      <Link
-        href="/admin/moderation"
-        className="flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <ArrowLeftIcon aria-hidden className="size-4.5 rtl:-scale-x-100" />
-        {t("back")}
-      </Link>
-      {/*
-        The event first, the decision beside it: from lg the decision rail stays in view
-        while the preview scrolls; on a phone a "Decide" bar follows the preview down.
-      */}
-      <div className="grid items-start gap-gutter lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4">
-        <div className="flex min-w-0 flex-col gap-gutter lg:col-start-1 lg:row-start-1 lg:gap-4">
-          <Card className="gap-3 p-3 lg:p-5">
-            <header className="flex flex-wrap items-start gap-3">
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <h1 className="font-display text-h1 break-words" dir="auto">
-                  {title}
-                </h1>
-                {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
-              </div>
-              <StatusBadge status={EVENT_BADGE[event.status]} label={badgeLabel} />
-            </header>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              {organizer ? (
-                <>
-                  <span className="flex flex-wrap items-center gap-2 font-bold" dir="auto">
-                    {organizer.name}
-                    <StatusBadge
-                      status={organizer.status}
-                      label={organizerLabels.statuses[organizer.status]}
-                    />
-                  </span>
-                  <Link
-                    href={{ pathname: "/admin/organizers/[id]", params: { id: organizer.id } }}
-                    className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-                  >
-                    {t("openOrganizer")}
-                  </Link>
-                </>
-              ) : (
-                <span className="text-muted-foreground">{t("noOrganizer")}</span>
-              )}
-              {isPublic ? (
-                <Link
-                  href={{ pathname: "/events/[slug]", params: { slug: event.slug } }}
-                  className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4"
-                >
-                  {t("publicPage")}
-                  <ExternalLinkIcon aria-hidden className="size-4" />
-                </Link>
-              ) : null}
-            </div>
-            {event.moderationReason ? (
-              <section className="flex flex-col gap-1 rounded-md bg-muted px-3 py-2.5">
-                <h2 className="text-xs text-muted-foreground">{t("currentReason")}</h2>
-                <p className="text-sm font-semibold whitespace-pre-line" dir="auto">
-                  {event.moderationReason}
-                </p>
-              </section>
-            ) : null}
-          </Card>
-
-          {preview ? (
-            <section aria-labelledby="review-preview" className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-baseline gap-x-2">
-                <h2 id="review-preview" className="text-body font-bold">
-                  {t("preview")}
-                </h2>
-                <p className="text-xs text-muted-foreground">{t("previewInert")}</p>
-              </div>
-              <div
-                inert
-                className="rounded-lg outline-2 outline-offset-4 outline-border outline-dashed select-none"
+    <AdminEventFrame
+      back={{ href: "/admin/moderation", label: t("back") }}
+      badge={<StatusBadge status={EVENT_BADGE[event.status]} label={badgeLabel} />}
+      title={title}
+      facts={
+        <>
+          {organizer ? (
+            <>
+              <span className="flex flex-wrap items-center gap-2 font-bold" dir="auto">
+                {organizer.name}
+                <StatusBadge
+                  status={organizer.status}
+                  label={organizerLabels.statuses[organizer.status]}
+                />
+              </span>
+              <Link
+                href={{ pathname: "/admin/organizers/[id]", params: { id: organizer.id } }}
+                className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
               >
-                <EventDetail event={preview} locale={locale} now={now} preview stacked />
-              </div>
-            </section>
+                {t("openOrganizer")}
+              </Link>
+            </>
+          ) : (
+            <span className="text-muted-foreground">{t("noOrganizer")}</span>
+          )}
+          {isPublic ? (
+            <Link
+              href={{ pathname: "/events/[slug]", params: { slug: event.slug } }}
+              className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4"
+            >
+              {t("publicPage")}
+              <ExternalLinkIcon aria-hidden className="size-4" />
+            </Link>
           ) : null}
-
-          <a
-            href="#review-decision"
-            className="sticky bottom-3 z-10 flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden"
-          >
-            {t("toDecision")}
-            <ArrowDownIcon aria-hidden className="size-4.5" />
-          </a>
-        </div>
-
-        <Card
-          id="review-decision"
-          className="scroll-mt-4 gap-2 p-3 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:p-4"
-        >
-          <h2 className="text-body font-bold">{t("decision")}</h2>
-          {decisionSection}
-        </Card>
-
-        <div className="flex min-w-0 flex-col gap-gutter lg:col-start-1 lg:row-start-2 lg:gap-4">
+          {subtitle ? <span>{subtitle}</span> : null}
+        </>
+      }
+      rail={
+        <>
+          <Card id="review-decision" className="scroll-mt-4 gap-2 p-3 lg:p-4">
+            <h2 className="text-body font-bold">{t("decision")}</h2>
+            {decisionSection}
+          </Card>
           <Card className="gap-3 p-3 lg:p-4">
             <h2 className="text-body font-bold">{t("history")}</h2>
             <Timeline
@@ -368,6 +307,10 @@ export default async function AdminEventReviewPage({
               }))}
             />
           </Card>
+        </>
+      }
+      after={
+        <>
           <details className="group rounded-lg bg-card">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-body font-bold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:px-4 [&::-webkit-details-marker]:hidden">
               {t("listingSettings")}
@@ -391,8 +334,41 @@ export default async function AdminEventReviewPage({
               </FormMessagesProvider>
             </div>
           </details>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      {event.moderationReason ? (
+        <section className="flex flex-col gap-1 rounded-md bg-card px-3 py-2.5 lg:px-4">
+          <h2 className="text-xs text-muted-foreground">{t("currentReason")}</h2>
+          <p className="text-sm font-semibold whitespace-pre-line" dir="auto">
+            {event.moderationReason}
+          </p>
+        </section>
+      ) : null}
+      {preview ? (
+        <section aria-labelledby="review-preview" className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <h2 id="review-preview" className="text-body font-bold">
+              {t("preview")}
+            </h2>
+            <p className="text-xs text-muted-foreground">{t("previewInert")}</p>
+          </div>
+          <div
+            inert
+            className="rounded-lg outline-2 outline-offset-4 outline-border outline-dashed select-none"
+          >
+            <EventDetail event={preview} locale={locale} now={now} preview stacked />
+          </div>
+        </section>
+      ) : null}
+
+      <a
+        href="#review-decision"
+        className="sticky bottom-3 z-10 flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden"
+      >
+        {t("toDecision")}
+        <ArrowDownIcon aria-hidden className="size-4.5" />
+      </a>
+    </AdminEventFrame>
   );
 }
