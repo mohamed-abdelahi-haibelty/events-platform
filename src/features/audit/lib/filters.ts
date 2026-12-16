@@ -27,12 +27,19 @@ export const AUDIT_ENTITY_TYPES = [
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
+/** The family filter: a sensitive family, or "other" for the recorded non-sensitive actions. */
+export const AUDIT_FILTER_FAMILIES = [...AUDIT_FAMILY_KEYS, "other"] as const;
+export type AuditFilterFamily = AuditFamily | "other";
+
 export type AuditFilters = {
-  family?: AuditFamily;
-  /** An actor is searched by account e-mail, or by id (a link from an entry). */
-  actor?: { email: string } | { id: string };
+  family?: AuditFilterFamily;
+  /** An actor by account e-mail, by id (a link from an entry), or by part of their name. */
+  actor?: { email: string } | { id: string } | { name: string };
   entityType?: AuditEntityType;
+  /** An item by id (a link from an entry or an admin page). */
   entity?: string;
+  /** An item by part of its name (organizer, event title, account). */
+  entityName?: string;
   from?: string;
   to?: string;
 };
@@ -41,35 +48,43 @@ const one = z.preprocess((value) => (Array.isArray(value) ? undefined : value), 
 const optional = <T extends z.ZodType>(schema: T) => one.pipe(schema.optional()).catch(undefined);
 
 const uuid = z.uuid().transform((id) => id.toLowerCase());
+const text = z.string().trim().min(2).max(AUDIT.filterMaxLength);
 
 const paramsSchema = z.object({
-  family: optional(z.enum(AUDIT_FAMILY_KEYS)),
-  actor: optional(
-    z
-      .string()
-      .trim()
-      .max(AUDIT.filterMaxLength)
-      .pipe(z.union([uuid, z.email().transform((email) => email.toLowerCase())])),
-  ),
+  family: optional(z.enum(AUDIT_FILTER_FAMILIES)),
+  actor: optional(text),
   entityType: optional(z.enum(AUDIT_ENTITY_TYPES)),
-  entity: optional(uuid),
+  entity: optional(text),
   from: optional(z.iso.date()),
   to: optional(z.iso.date()),
 });
 
-/** The viewer's filters from the address; anything malformed is ignored, not an error. */
-export function parseAuditFilters(
-  input: Record<string, string | string[] | undefined>,
-): AuditFilters {
+type Params = Record<string, string | string[] | undefined>;
+const FILTER_KEYS = ["family", "actor", "entityType", "entity", "from", "to"] as const;
+
+/**
+ * The viewer's filters from the address. A typed name is searched by name; a value that
+ * cannot be used is left out, and `ignoredAuditParams` names it so the page can say so.
+ */
+export function parseAuditFilters(input: Params): AuditFilters {
   const parsed = paramsSchema.parse(input);
   const filters: AuditFilters = {};
   if (parsed.family) filters.family = parsed.family;
-  if (parsed.actor)
-    filters.actor = z.uuid().safeParse(parsed.actor).success
-      ? { id: parsed.actor }
-      : { email: parsed.actor };
+  if (parsed.actor) {
+    const id = uuid.safeParse(parsed.actor);
+    const email = z.email().safeParse(parsed.actor);
+    filters.actor = id.success
+      ? { id: id.data }
+      : email.success
+        ? { email: email.data.toLowerCase() }
+        : { name: parsed.actor };
+  }
   if (parsed.entityType) filters.entityType = parsed.entityType;
-  if (parsed.entity) filters.entity = parsed.entity;
+  if (parsed.entity) {
+    const id = uuid.safeParse(parsed.entity);
+    if (id.success) filters.entity = id.data;
+    else filters.entityName = parsed.entity;
+  }
   const [from, to] =
     parsed.from && parsed.to && parsed.from > parsed.to
       ? [parsed.to, parsed.from]
@@ -79,14 +94,30 @@ export function parseAuditFilters(
   return filters;
 }
 
+/** The filters that were given in the address but could not be applied. */
+export function ignoredAuditParams(input: Params): (typeof FILTER_KEYS)[number][] {
+  const parsed = paramsSchema.parse(input);
+  return FILTER_KEYS.filter((key) => {
+    const raw = input[key];
+    const given = Array.isArray(raw) || (typeof raw === "string" && raw.trim() !== "");
+    return given && parsed[key] === undefined;
+  });
+}
+
 /** The filters as query-string entries (pagination links, the export link). */
 export function auditFilterQuery(filters: AuditFilters): Record<string, string> {
   const query: Record<string, string> = {};
   if (filters.family) query.family = filters.family;
   if (filters.actor)
-    query.actor = "email" in filters.actor ? filters.actor.email : filters.actor.id;
+    query.actor =
+      "email" in filters.actor
+        ? filters.actor.email
+        : "id" in filters.actor
+          ? filters.actor.id
+          : filters.actor.name;
   if (filters.entityType) query.entityType = filters.entityType;
   if (filters.entity) query.entity = filters.entity;
+  if (filters.entityName) query.entity = filters.entityName;
   if (filters.from) query.from = filters.from;
   if (filters.to) query.to = filters.to;
   return query;

@@ -7,6 +7,7 @@ import ar from "../../src/messages/ar.json";
 import fr from "../../src/messages/fr.json";
 import { checkAdminLayout } from "./helpers/admin-visual";
 import { authenticate } from "./helpers/auth";
+import { chooseOption } from "./helpers/fields";
 import { giveEventTo, readExportAudits } from "./helpers/registrants";
 import {
   completeProfile,
@@ -119,10 +120,16 @@ test("the organizer follows, filters and exports the registrants; the export is 
     await authenticate(admin, "admin");
     await admin.goto(`/fr/admin/audit-log?entityType=event&entity=${event.id}`);
     await expect(admin.getByRole("heading", { level: 1 })).toHaveText(fr.auditLog.title);
-    await admin.getByRole("link", { name: fr.auditLog.families.exports, exact: true }).click();
-    await expect(admin).toHaveURL(/family=exports/);
+    // On a phone the filters fold away behind one button, showing how many apply.
+    await admin.getByRole("button", { name: "Filtres (2)" }).click();
+    await chooseOption(
+      admin,
+      admin.getByRole("combobox", { name: fr.auditLog.filters.family }),
+      fr.auditLog.families.exports,
+    );
     await admin.getByRole("searchbox", { name: fr.auditLog.filters.actor }).fill(email);
     await admin.getByRole("button", { name: fr.auditLog.filters.apply }).click();
+    await expect(admin).toHaveURL(/family=exports/);
     await expect(admin).toHaveURL(/actor=/);
     const exportDescription = `1 inscrit exporté de « Salon des écoles ${event.slug.slice(-8)} » en Excel`;
     const exportEntry = admin.getByRole("link", { name: new RegExp(exportDescription) });
@@ -131,7 +138,7 @@ test("the organizer follows, filters and exports the registrants; the export is 
     const filtered = new URL(admin.url());
     const [csv] = await Promise.all([
       admin.waitForEvent("download"),
-      admin.getByRole("link", { name: fr.auditLog.export, exact: true }).click(),
+      admin.getByRole("link", { name: fr.auditLog.filters.export, exact: true }).click(),
     ]);
     expect(csv.suggestedFilename()).toMatch(/^audit-log-\d{4}-\d{2}-\d{2}\.csv$/);
     await exportEntry.click();

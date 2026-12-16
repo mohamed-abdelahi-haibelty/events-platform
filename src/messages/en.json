@@ -3864,32 +3864,39 @@
   },
   "auditLog": {
     "title": "Sensitive-action log",
-    "intro": "Exports, manual validations, role changes, decisions and document views, newest first. The log can be neither edited nor erased; it is kept for two years.",
+    "intro": "Exports, manual validations, decisions on accounts, organizers and events, document views and other sensitive actions, newest first. Tamper-proof · kept for 2 years.",
     "families": {
       "exports": "Exports",
       "manual_validations": "Manual validations",
-      "role_changes": "Roles and suspensions",
-      "moderation": "Moderation",
+      "role_changes": "Admin roles and account suspensions",
+      "moderation": "Organizer and event decisions",
       "options": "Paid options",
       "data_requests": "Personal data",
       "documents": "Documents",
       "templates": "Card templates",
       "scan_agents": "Scan agents"
     },
-    "allFamilies": "All actions",
-    "familyLabel": "Action family",
     "filters": {
       "title": "Filter",
-      "actor": "Actor (account e-mail)",
-      "actorPlaceholder": "name@example.mr",
+      "actor": "Actor (name, email or ID)",
+      "actorPlaceholder": "Name or name@example.mr",
       "entityType": "Item type",
       "anyEntity": "All types",
-      "entity": "Item id",
+      "entity": "Item (name or ID)",
       "from": "From",
       "to": "To",
       "pickDate": "Pick a date",
       "apply": "Apply",
-      "reset": "Reset"
+      "reset": "Reset",
+      "entityPlaceholder": "Title, name or ID",
+      "family": "Action family",
+      "anyFamily": "All actions",
+      "toggle": "Filters",
+      "toggleActive": "Filters ({count, number})",
+      "applying": "Applying…",
+      "applyBeforeExport": "Apply your filters first: the export uses the filters shown in the list.",
+      "export": "Export as CSV",
+      "exportHint": "At most {max, number} entries, with the applied filters. The export itself is recorded in the log."
     },
     "columns": {
       "when": "Date",
@@ -3901,8 +3908,6 @@
     "empty": "No entry matches these filters.",
     "first": "Newest",
     "next": "Older",
-    "export": "Export as CSV",
-    "exportHint": "The export uses the filters shown (at most {max, number} entries) and is itself recorded in the log.",
     "exports": {
       "registrants": "{count, plural, =0 {No registrant exported} one {Exported # registrant} other {Exported # registrants}} of “{entity}” as {format}",
       "report": "Exported the report of “{entity}” as {format}",
@@ -4072,6 +4077,30 @@
         "deleted": "Taxonomy entry deleted",
         "merged": "Taxonomy entries merged"
       }
+    },
+    "otherFamily": "Other actions",
+    "thisItem": "This item",
+    "reasonLine": "Reason: {reason}",
+    "summaryAll": "Every action, newest first.",
+    "summaryFiltered": "Filtered by:",
+    "removeFilter": "Remove the {filter} filter",
+    "clearAll": "Clear all filters",
+    "emptyAll": "No sensitive action has been recorded yet.",
+    "emptyEmail": "No account uses {email}, or that account has done nothing sensitive.",
+    "ignored": "{count, plural, one {This filter could not be applied} other {These filters could not be applied}}: {fields}. Check the value you entered.",
+    "chips": {
+      "actor": "By: {value}",
+      "entity": "Item: {value}",
+      "from": "Since {value}",
+      "to": "Until {value}"
+    },
+    "fields": {
+      "family": "family",
+      "actor": "actor",
+      "entityType": "item type",
+      "entity": "item",
+      "from": "start date",
+      "to": "end date"
     }
   },
   "install": {

@@ -141,3 +141,38 @@ test("filters compose, keyset pages stay disjoint and CSV logs its own filtered 
     { metadata: { count: AUDIT.pageSize + 1, format: "csv", filters: query } },
   ]);
 });
+
+test("an actor or an item is found by name, and the other actions are a filter", async () => {
+  const { createOrganizer, createUser } = await import("../helpers/factories");
+  const ahmed = await createUser(db, { firstName: "Ahmed", lastName: "Salem" });
+  const pod = await createOrganizer(db, { name: "Comedy Pod" });
+  await db.insert(auditLog).values([
+    {
+      ...entry("organizer.suspended"),
+      actorId: ahmed.id,
+      entityType: "organizer",
+      entityId: pod.id,
+    },
+    { ...entry("taxonomy.updated"), entityType: "city", entityId: randomUUID() },
+    entry("account.suspended"),
+  ]);
+  state.admin = true;
+  const actions = async (params: Record<string, string>) =>
+    (await listAuditLog(parseAuditFilters(params), null, "fr")).rows.map((row) => row.action);
+  expect(await actions({ actor: "ahmed sal" })).toEqual(["organizer.suspended"]);
+  expect(await actions({ entity: "comedy" })).toEqual(["organizer.suspended"]);
+  expect(await actions({ family: "other" })).toEqual(["taxonomy.updated"]);
+  expect(await actions({ actor: "Nobody Here" })).toEqual([]);
+
+  // The export applies the name search but records only that one was made, never the text.
+  const url = new URL("http://localhost/api/admin/audit-log/export");
+  url.search = new URLSearchParams({ actor: "ahmed sal", locale: "fr" }).toString();
+  const response = await GET(new Request(url));
+  expect(response.status).toBe(200);
+  expect(await response.text()).toContain("organizer.suspended");
+  const [exported] = await db
+    .select({ metadata: auditLog.metadata })
+    .from(auditLog)
+    .where(eq(auditLog.action, "audit_log.exported"));
+  expect(exported?.metadata).toEqual({ count: 1, format: "csv", filters: { search: true } });
+});

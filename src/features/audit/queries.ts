@@ -6,6 +6,12 @@ import { z } from "zod";
 import type { Database } from "@/db";
 import { auditLog } from "@/db/schema/audit";
 import { user } from "@/db/schema/auth";
+import { eventClaims } from "@/db/schema/claims";
+import { dataRequests } from "@/db/schema/data-requests";
+import { eventTranslations } from "@/db/schema/events";
+import { optionRequests } from "@/db/schema/options";
+import { registrations } from "@/db/schema/registrations";
+import { supportRequests } from "@/db/schema/support-requests";
 import { organizers } from "@/db/schema/organizers";
 import { listEventTitles } from "@/features/events/event-titles";
 import { requireAdmin } from "@/lib/authz";
@@ -13,7 +19,7 @@ import { AUDIT, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import type { KeysetCursor } from "@/lib/keyset-cursor";
 
-import { AUDIT_FAMILIES } from "./lib/families";
+import { AUDIT_FAMILIES, OTHER_AUDIT_ACTIONS } from "./lib/families";
 import { auditDayRange, type AuditFilters } from "./lib/filters";
 
 /** Postgres keeps microseconds; the cursor must too (see `KeysetCursor`). */
@@ -39,11 +45,25 @@ async function authorize() {
 }
 
 /** The filter as SQL; `null` when it can match nothing (an unknown actor e-mail). */
+const like = (text: string) => `%${text.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+
+/** Accounts whose name (first and last, or display name) contains the text. */
+const accountsNamed = (pattern: string) =>
+  sql`select ${user.id} from ${user} where concat_ws(' ', ${user.firstName}, ${user.lastName}) ilike ${pattern} or ${user.name} ilike ${pattern}`;
+
 async function conditions(db: Database, filters: AuditFilters): Promise<SQL[] | null> {
   const where: SQL[] = [];
-  if (filters.family) where.push(inArray(auditLog.action, [...AUDIT_FAMILIES[filters.family]]));
+  if (filters.family)
+    where.push(
+      inArray(
+        auditLog.action,
+        filters.family === "other" ? [...OTHER_AUDIT_ACTIONS] : [...AUDIT_FAMILIES[filters.family]],
+      ),
+    );
   if (filters.actor) {
     if ("id" in filters.actor) where.push(eq(auditLog.actorId, filters.actor.id));
+    else if ("name" in filters.actor)
+      where.push(sql`${auditLog.actorId} in (${accountsNamed(like(filters.actor.name))})`);
     else {
       const [account] = await db
         .select({ id: user.id })
@@ -56,6 +76,14 @@ async function conditions(db: Database, filters: AuditFilters): Promise<SQL[] | 
   }
   if (filters.entityType) where.push(eq(auditLog.entityType, filters.entityType));
   if (filters.entity) where.push(eq(auditLog.entityId, filters.entity));
+  if (filters.entityName) {
+    const pattern = like(filters.entityName);
+    where.push(
+      sql`(${auditLog.entityId} in (select ${organizers.id}::text from ${organizers} where ${organizers.name} ilike ${pattern})
+        or ${auditLog.entityId} in (select ${eventTranslations.eventId}::text from ${eventTranslations} where ${eventTranslations.title} ilike ${pattern})
+        or ${auditLog.entityId} in (${accountsNamed(pattern)}))`,
+    );
+  }
   const range = auditDayRange(filters);
   if (range.from) where.push(gte(auditLog.createdAt, range.from));
   if (range.before) where.push(lt(auditLog.createdAt, range.before));
@@ -91,13 +119,53 @@ type EntryRow = Awaited<ReturnType<typeof readPage>>[number];
 const displayName = (row: { name: string; firstName: string | null; lastName: string | null }) =>
   [row.firstName, row.lastName].filter(Boolean).join(" ").trim() || row.name || null;
 
-/** Actor names and entity labels (event title, organizer or account name): bounded IN reads. */
+/** Items that belong to an event: their label is the event's title. */
+const EVENT_ITEMS = {
+  event_claim: eventClaims,
+  option_request: optionRequests,
+  registration: registrations,
+  support_request: supportRequests,
+} as const;
+
+/**
+ * Actor names and entity labels (event title, organizer or account name; for claims,
+ * option requests, registrations and support requests their event; for data requests
+ * their person): bounded IN reads.
+ */
 async function withNames(db: Database, rows: EntryRow[], locale: Locale) {
   const ids = (type: string) => [
     ...new Set(rows.filter((row) => row.entityType === type).map((row) => row.entityId)),
   ];
+  const uuids = (type: string) => ids(type).filter((id) => z.uuid().safeParse(id).success);
+  const [eventLinks, requesters] = await Promise.all([
+    Promise.all(
+      Object.entries(EVENT_ITEMS).map(async ([type, table]) => {
+        const found = uuids(type);
+        return found.length
+          ? db
+              .select({ id: table.id, eventId: table.eventId })
+              .from(table)
+              .where(inArray(table.id, found))
+          : [];
+      }),
+    ),
+    uuids("data_request").length
+      ? db
+          .select({ id: dataRequests.id, userId: dataRequests.userId })
+          .from(dataRequests)
+          .where(inArray(dataRequests.id, uuids("data_request")))
+      : [],
+  ]);
+  const eventOf = new Map(
+    eventLinks.flat().flatMap((link) => (link.eventId ? [[link.id, link.eventId] as const] : [])),
+  );
+  const personOf = new Map(requesters.map((request) => [request.id, request.userId]));
   const userIds = [
-    ...new Set([...rows.flatMap((row) => (row.actorId ? [row.actorId] : [])), ...ids("user")]),
+    ...new Set([
+      ...rows.flatMap((row) => (row.actorId ? [row.actorId] : [])),
+      ...ids("user"),
+      ...personOf.values(),
+    ]),
   ];
   const organizerIds = ids("organizer");
   const [people, organizerRows, titles] = await Promise.all([
@@ -118,22 +186,26 @@ async function withNames(db: Database, rows: EntryRow[], locale: Locale) {
           .from(organizers)
           .where(inArray(organizers.id, organizerIds))
       : [],
-    listEventTitles(ids("event"), locale),
+    listEventTitles([...ids("event"), ...eventOf.values()], locale),
   ]);
   const names = new Map(people.map((row) => [row.id, displayName(row)]));
   const organizerNames = new Map(organizerRows.map((row) => [row.id, row.name]));
+  const label = (row: Pick<EntryRow, "entityType" | "entityId">) => {
+    if (row.entityType === "event") return titles.get(row.entityId) ?? null;
+    if (row.entityType === "organizer") return organizerNames.get(row.entityId) ?? null;
+    if (row.entityType === "user") return names.get(row.entityId) ?? null;
+    if (row.entityType === "data_request") {
+      const person = personOf.get(row.entityId);
+      return person ? (names.get(person) ?? null) : null;
+    }
+    const event = eventOf.get(row.entityId);
+    return event ? (titles.get(event) ?? null) : null;
+  };
   return rows.map(({ metadata, ...row }) => ({
     ...row,
     metadata: metadataSchema.parse(metadata),
     actorName: row.actorId ? (names.get(row.actorId) ?? null) : null,
-    entityLabel:
-      row.entityType === "event"
-        ? (titles.get(row.entityId) ?? null)
-        : row.entityType === "organizer"
-          ? (organizerNames.get(row.entityId) ?? null)
-          : row.entityType === "user"
-            ? (names.get(row.entityId) ?? null)
-            : null,
+    entityLabel: label(row),
   }));
 }
 export type AuditEntry = Awaited<ReturnType<typeof withNames>>[number];
@@ -210,7 +282,7 @@ export async function prepareAuditExport(db: Database, filters: AuditFilters, lo
 
 /** Resolves an actor e-mail filter to its id, for the export's own audit entry. */
 export async function resolveActorId(db: Database, filters: AuditFilters) {
-  if (!filters.actor) return null;
+  if (!filters.actor || "name" in filters.actor) return null;
   if ("id" in filters.actor) return filters.actor.id;
   const [account] = await db
     .select({ id: user.id })

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { auditFilterQuery, auditDayRange, parseAuditFilters } from "./filters";
+import { auditFilterQuery, auditDayRange, ignoredAuditParams, parseAuditFilters } from "./filters";
 
 describe("parseAuditFilters", () => {
   test("keeps valid filters and drops anything malformed", () => {
@@ -24,13 +24,22 @@ describe("parseAuditFilters", () => {
     expect(
       parseAuditFilters({
         family: "everything",
-        actor: "not an email",
         entityType: "password",
-        entity: "42",
         from: "yesterday",
         to: ["2026-11-01", "2026-11-02"],
       }),
     ).toEqual({});
+  });
+
+  test("a name typed as actor or item is searched by name, never dropped", () => {
+    expect(parseAuditFilters({ actor: "  Ahmed ", entity: "Comedy Pod" })).toEqual({
+      actor: { name: "Ahmed" },
+      entityName: "Comedy Pod",
+    });
+  });
+
+  test("the other (non-sensitive) actions are a filter of their own", () => {
+    expect(parseAuditFilters({ family: "other" })).toEqual({ family: "other" });
   });
 
   test("an actor id is used as is", () => {
@@ -47,11 +56,31 @@ describe("parseAuditFilters", () => {
   });
 });
 
+describe("ignoredAuditParams", () => {
+  test("names every filter that was given but could not be applied", () => {
+    expect(
+      ignoredAuditParams({
+        family: "everything",
+        actor: "a",
+        entityType: "event",
+        entity: "x".repeat(300),
+        from: "yesterday",
+        to: "2026-11-02",
+      }),
+    ).toEqual(["family", "actor", "entity", "from"]);
+    expect(ignoredAuditParams({ actor: "Ahmed", entity: "", cursor: "abc" })).toEqual([]);
+  });
+});
+
 describe("auditFilterQuery", () => {
   test("is the address form of the filters (export link, pagination)", () => {
     expect(
       auditFilterQuery({ family: "exports", actor: { email: "a@b.test" }, from: "2026-11-01" }),
     ).toEqual({ family: "exports", actor: "a@b.test", from: "2026-11-01" });
+    expect(auditFilterQuery({ actor: { name: "Ahmed" }, entityName: "Comedy Pod" })).toEqual({
+      actor: "Ahmed",
+      entity: "Comedy Pod",
+    });
   });
 });
 

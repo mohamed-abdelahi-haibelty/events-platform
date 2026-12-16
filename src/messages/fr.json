@@ -3864,32 +3864,39 @@
   },
   "auditLog": {
     "title": "Journal des actions sensibles",
-    "intro": "Exports, validations manuelles, changements de rôle, décisions et consultations de documents, du plus récent au plus ancien. Le journal ne peut être ni modifié ni effacé ; il est conservé deux ans.",
+    "intro": "Exports, validations manuelles, décisions sur les comptes, les organisateurs et les événements, consultations de documents et autres actions sensibles, du plus récent au plus ancien. Inaltérable · conservé 2 ans.",
     "families": {
       "exports": "Exports",
       "manual_validations": "Validations manuelles",
-      "role_changes": "Rôles et suspensions",
-      "moderation": "Modération",
+      "role_changes": "Rôles admin et suspensions de comptes",
+      "moderation": "Décisions sur organisateurs et événements",
       "options": "Options payantes",
       "data_requests": "Données personnelles",
       "documents": "Documents",
       "templates": "Modèles de carte",
       "scan_agents": "Agents de scan"
     },
-    "allFamilies": "Toutes les actions",
-    "familyLabel": "Famille d'actions",
     "filters": {
       "title": "Filtrer",
-      "actor": "Auteur (e-mail du compte)",
-      "actorPlaceholder": "nom@exemple.mr",
+      "actor": "Auteur (nom, e-mail ou identifiant)",
+      "actorPlaceholder": "Nom ou nom@exemple.mr",
       "entityType": "Type d'élément",
       "anyEntity": "Tous les types",
-      "entity": "Identifiant de l'élément",
+      "entity": "Élément (nom ou identifiant)",
       "from": "Du",
       "to": "Au",
       "pickDate": "Choisir une date",
       "apply": "Appliquer",
-      "reset": "Réinitialiser"
+      "reset": "Réinitialiser",
+      "entityPlaceholder": "Titre, nom ou identifiant",
+      "family": "Famille d'actions",
+      "anyFamily": "Toutes les actions",
+      "toggle": "Filtres",
+      "toggleActive": "Filtres ({count, number})",
+      "applying": "Application…",
+      "applyBeforeExport": "Appliquez d'abord vos filtres : l'export reprend les filtres affichés dans la liste.",
+      "export": "Exporter en CSV",
+      "exportHint": "Au plus {max, number} entrées, avec les filtres appliqués. L'export est lui-même consigné au journal."
     },
     "columns": {
       "when": "Date",
@@ -3901,8 +3908,6 @@
     "empty": "Aucune entrée ne correspond à ces filtres.",
     "first": "Plus récentes",
     "next": "Plus anciennes",
-    "export": "Exporter en CSV",
-    "exportHint": "L'export reprend les filtres affichés (au plus {max, number} entrées) et il est lui-même consigné au journal.",
     "exports": {
       "registrants": "{count, plural, =0 {Aucun inscrit exporté} one {# inscrit exporté} other {# inscrits exportés}} de « {entity} » en {format}",
       "report": "Rapport de « {entity} » exporté en {format}",
@@ -4072,6 +4077,30 @@
         "deleted": "Entrée de classement supprimée",
         "merged": "Entrées de classement fusionnées"
       }
+    },
+    "otherFamily": "Autres actions",
+    "thisItem": "Cet élément",
+    "reasonLine": "Motif : {reason}",
+    "summaryAll": "Toutes les actions, de la plus récente à la plus ancienne.",
+    "summaryFiltered": "Filtré par :",
+    "removeFilter": "Retirer le filtre {filter}",
+    "clearAll": "Retirer tous les filtres",
+    "emptyAll": "Aucune action sensible n'a encore été enregistrée.",
+    "emptyEmail": "Aucun compte n'utilise l'adresse {email}, ou ce compte n'a rien fait de sensible.",
+    "ignored": "{count, plural, one {Ce filtre n'a pas pu être appliqué} other {Ces filtres n'ont pas pu être appliqués}} : {fields}. Vérifiez la valeur saisie.",
+    "chips": {
+      "actor": "Auteur : {value}",
+      "entity": "Élément : {value}",
+      "from": "Depuis le {value}",
+      "to": "Jusqu'au {value}"
+    },
+    "fields": {
+      "family": "famille",
+      "actor": "auteur",
+      "entityType": "type d'élément",
+      "entity": "élément",
+      "from": "date de début",
+      "to": "date de fin"
     }
   },
   "install": {

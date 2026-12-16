@@ -44,7 +44,8 @@ type DataTableProps<Row> = {
   rowHref: (row: Row) => Href;
   /** The phone layout: one tappable row per item. */
   mobile: { title: (row: Row) => ReactNode; subtitle: (row: Row) => ReactNode };
-  filters: DataTableFilterGroup;
+  /** The status tabs; leave out when the page filters with its own form. */
+  filters?: DataTableFilterGroup;
   /** More filter groups, shown with the first one, each with its visible name. */
   moreFilters?: readonly DataTableFilterGroup[];
   /** One line above the rows: what the list shows ("12 comptes · Suspendus"). */
@@ -143,7 +144,7 @@ export function DataTable<Row>({
   const grouped = moreFilters.length > 0;
   return (
     <Card className="gap-3 p-3 lg:gap-3.5 lg:bg-transparent lg:p-0">
-      <LinkPills {...filters} onPage showLabel={grouped} />
+      {filters ? <LinkPills {...filters} onPage showLabel={grouped} /> : null}
       {moreFilters.map((group) => (
         <LinkPills key={group.label} {...group} onPage showLabel />
       ))}
@@ -235,7 +236,9 @@ export function DataTable<Row>({
                     className="flex min-h-15 items-center gap-3 rounded-sm px-1 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-body font-bold">{mobile.title(row)}</span>
+                      <span className="line-clamp-2 text-body font-bold break-words">
+                        {mobile.title(row)}
+                      </span>
                       <span className="text-xs break-words text-muted-foreground">
                         {mobile.subtitle(row)}
                       </span>

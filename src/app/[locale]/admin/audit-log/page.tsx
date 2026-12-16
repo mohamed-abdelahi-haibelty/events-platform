@@ -1,11 +1,10 @@
-import { DownloadIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
-import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
+import { DataTable, ROW_LINK, type DataTableColumn } from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
-import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AuditFilterForm } from "@/features/audit/components/audit-filter-form";
 import { getAuditWording } from "@/features/audit/components/describe";
@@ -13,13 +12,15 @@ import { AUDIT_FAMILY_KEYS } from "@/features/audit/lib/families";
 import {
   AUDIT_ENTITY_TYPES,
   auditFilterQuery,
+  ignoredAuditParams,
   parseAuditFilters,
 } from "@/features/audit/lib/filters";
 import { listAuditLog, type AuditEntry } from "@/features/audit/queries";
-import { AUDIT, type Locale } from "@/lib/config";
+import type { Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link, type Href } from "@/lib/i18n/navigation";
 import { encodeKeysetCursor, parseKeysetCursor } from "@/lib/keyset-cursor";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auditLog");
@@ -32,6 +33,7 @@ export default async function AdminAuditLogPage({
 }: PageProps<"/[locale]/admin/audit-log">) {
   const params = await searchParams;
   const filters = parseAuditFilters(params);
+  const ignored = ignoredAuditParams(params);
   const cursor = parseKeysetCursor(typeof params.cursor === "string" ? params.cursor : null);
   const locale = (await getLocale()) as Locale;
   const page = await listAuditLog(filters, cursor, locale);
@@ -53,99 +55,168 @@ export default async function AdminAuditLogPage({
     pathname: "/admin/audit-log/[id]",
     params: { id: row.id },
   });
+  const familyLabel = (family: string) =>
+    family === "other"
+      ? t("otherFamily")
+      : wording.families[family as (typeof AUDIT_FAMILY_KEYS)[number]];
   const when = (row: AuditEntry) => (
-    <time dateTime={row.createdAt.toISOString()} className="whitespace-nowrap tabular-nums">
+    <time
+      dateTime={row.createdAt.toISOString()}
+      title={row.createdAt.toISOString()}
+      className="whitespace-nowrap tabular-nums"
+    >
       {format.dateTime(row.createdAt, "adminDateTime")}
     </time>
   );
-  const item = (row: AuditEntry) => (
-    <span className="flex flex-col">
-      <span className="text-xs text-muted-foreground">{wording.entityType(row.entityType)}</span>
-      {row.entityLabel ? <bdi className="wrap-anywhere">{row.entityLabel}</bdi> : null}
+  const pivot = "relative z-10 underline-offset-4 hover:underline";
+  const actor = (row: AuditEntry) => (
+    <span className="flex flex-col items-start gap-0.5">
+      {row.actorId ? (
+        <Link href={href({ actor: row.actorId, cursor: undefined })} className={pivot}>
+          <bdi>{wording.actor(row)}</bdi>
+        </Link>
+      ) : (
+        <bdi>{wording.actor(row)}</bdi>
+      )}
+      <span className="text-xs text-muted-foreground">{wording.role(row)}</span>
     </span>
   );
+  const item = (row: AuditEntry) => (
+    <span className="flex flex-col items-start">
+      <span className="text-xs text-muted-foreground">{wording.entityType(row.entityType)}</span>
+      <Link
+        href={href({ entityType: row.entityType, entity: row.entityId, cursor: undefined })}
+        className={cn(pivot, "wrap-anywhere")}
+      >
+        {row.entityLabel ? <bdi>{row.entityLabel}</bdi> : t("thisItem")}
+      </Link>
+    </span>
+  );
+  const reason = (row: AuditEntry) =>
+    row.metadata.reason ? (
+      <span className="line-clamp-2 text-xs font-normal text-muted-foreground" dir="auto">
+        {t("reasonLine", { reason: row.metadata.reason })}
+      </span>
+    ) : null;
   const columns: DataTableColumn<AuditEntry>[] = [
     { key: "when", header: t("columns.when"), cell: when },
     {
       key: "action",
       header: t("columns.action"),
       cell: (row) => (
-        <Link
-          href={rowHref(row)}
-          className="block max-w-96 font-bold wrap-anywhere underline-offset-4 hover:underline"
-        >
-          {wording.describe(row)}
-        </Link>
+        <span className="flex max-w-96 flex-col gap-0.5">
+          <Link
+            href={rowHref(row)}
+            className={cn("font-bold wrap-anywhere underline-offset-4 hover:underline", ROW_LINK)}
+          >
+            {wording.describe(row)}
+          </Link>
+          {reason(row)}
+        </span>
       ),
     },
-    { key: "actor", header: t("columns.actor"), cell: (row) => <bdi>{wording.actor(row)}</bdi> },
+    { key: "actor", header: t("columns.actor"), cell: actor },
     { key: "entity", header: t("columns.entity"), cell: item },
   ];
   const exportQuery = new URLSearchParams({ ...query, locale }).toString();
+  const chipLabel: Record<string, (value: string) => string> = {
+    family: (value) => familyLabel(value),
+    actor: (value) =>
+      t("chips.actor", {
+        value: filters.actor && "id" in filters.actor ? (page.rows[0]?.actorName ?? value) : value,
+      }),
+    entityType: (value) => wording.entityType(value),
+    entity: (value) =>
+      t("chips.entity", { value: filters.entity ? (page.rows[0]?.entityLabel ?? value) : value }),
+    from: (value) => t("chips.from", { value: format.dateTime(new Date(value), "eventCardDate") }),
+    to: (value) => t("chips.to", { value: format.dateTime(new Date(value), "eventCardDate") }),
+  };
+  const chips = Object.entries(query);
+  const summary =
+    chips.length === 0 ? (
+      t("summaryAll")
+    ) : (
+      <span className="flex flex-wrap items-center gap-2">
+        <span>{t("summaryFiltered")}</span>
+        {chips.map(([key, value]) => (
+          <Link
+            key={key}
+            href={href({ [key]: undefined, cursor: undefined })}
+            aria-label={t("removeFilter", { filter: chipLabel[key]?.(value) ?? value })}
+            className="inline-flex min-h-8 items-center gap-1 rounded-full bg-card px-3 text-xs font-semibold text-foreground"
+          >
+            <bdi>{chipLabel[key]?.(value) ?? value}</bdi>
+            <XIcon aria-hidden className="size-3.5" />
+          </Link>
+        ))}
+      </span>
+    );
+  const ignoredNames = ignored.map((key) => t(`fields.${key}`));
+  const empty =
+    chips.length === 0
+      ? t("emptyAll")
+      : filters.actor && "email" in filters.actor
+        ? t("emptyEmail", { email: filters.actor.email })
+        : t("empty");
 
   return (
     <div className="flex flex-col gap-gutter lg:gap-4">
       <div className="flex flex-col gap-1">
         <PageHeader title={t("title")} />
-        <p className="text-sm text-muted-foreground">{t("intro")}</p>
+        <p className="max-w-3xl text-sm text-muted-foreground">{t("intro")}</p>
       </div>
       <Card className="gap-4 p-3 lg:p-4">
         <NextIntlClientProvider messages={{ auditLog: { filters: messages.auditLog.filters } }}>
           <AuditFilterForm
-            key={exportQuery}
+            key={JSON.stringify(params)}
             query={query}
+            families={[
+              ...AUDIT_FAMILY_KEYS.map((family) => ({ value: family, label: familyLabel(family) })),
+              { value: "other", label: familyLabel("other") },
+            ]}
             entityTypes={AUDIT_ENTITY_TYPES.map((type) => ({
               value: type,
               label: wording.entityType(type),
             }))}
+            exportHref={`/api/admin/audit-log/export?${exportQuery}`}
           />
         </NextIntlClientProvider>
-        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
-          <a
-            href={`/api/admin/audit-log/export?${exportQuery}`}
-            className={buttonVariants({ variant: "secondary" })}
-            download
-          >
-            <DownloadIcon aria-hidden />
-            {t("export")}
-          </a>
-          <p className="text-xs text-muted-foreground">
-            {t("exportHint", { max: AUDIT.exportMaxRows })}
-          </p>
-        </div>
       </Card>
+      {ignored.length ? (
+        <p role="alert" className="rounded-md bg-warning/15 p-3 text-sm font-semibold">
+          {t("ignored", { fields: ignoredNames.join(", "), count: ignored.length })}
+        </p>
+      ) : null}
       <DataTable
         caption={t("caption")}
         columns={columns}
         rows={page.rows}
         rowKey={(row) => row.id}
         rowHref={rowHref}
+        summary={summary}
         mobile={{
           title: (row) => wording.describe(row),
           subtitle: (row) => (
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              {when(row)}
-              <bdi>{wording.actor(row)}</bdi>
-              {row.entityLabel ? <bdi className="wrap-anywhere">{row.entityLabel}</bdi> : null}
+            <span className="flex flex-col gap-0.5">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {when(row)}
+                <bdi>{wording.actor(row)}</bdi>
+                <span>
+                  {wording.entityType(row.entityType)}
+                  {row.entityLabel ? (
+                    <>
+                      {" · "}
+                      <bdi className="wrap-anywhere">{row.entityLabel}</bdi>
+                    </>
+                  ) : null}
+                </span>
+              </span>
+              {reason(row)}
             </span>
           ),
         }}
-        filters={{
-          label: t("familyLabel"),
-          links: [
-            {
-              label: t("allFamilies"),
-              href: href({ family: undefined }),
-              current: !filters.family,
-            },
-            ...AUDIT_FAMILY_KEYS.map((family) => ({
-              label: wording.families[family],
-              href: href({ family }),
-              current: filters.family === family,
-            })),
-          ],
-        }}
-        empty={t("empty")}
+        empty={empty}
+        emptyAction={chips.length ? { href: "/admin/audit-log", label: t("clearAll") } : null}
         pagination={{
           firstHref: cursor ? href({}) : null,
           nextHref: page.next ? href({ cursor: encodeKeysetCursor(page.next) }) : null,
