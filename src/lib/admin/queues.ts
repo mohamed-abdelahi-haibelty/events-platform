@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
+import { and, count, countDistinct, eq, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
 
 import type { Database } from "@/db";
 import { eventClaims } from "@/db/schema/claims";
@@ -38,6 +38,8 @@ type AdminQueue = {
     | "/admin/support"
     | "/admin/data-requests"
     | null;
+  /** The filters that show exactly this queue on its page. */
+  query?: Readonly<Record<string, string>>;
   /** Items waiting for an administrator (one bounded aggregate query). */
   count: (db: Database) => Promise<number>;
 };
@@ -85,12 +87,13 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
   },
   {
     // Organizers waiting for a call about a paid option (the options queue's "to call
-    // back" tab). Each new request is also emailed and pushed at once.
+    // back" tab). One call covers both options of an event, so it counts once. Each new
+    // request is also emailed and pushed at once.
     key: "options",
     path: "/admin/options",
     count: async (db) => {
       const [row] = await db
-        .select({ value: count() })
+        .select({ value: countDistinct(optionRequests.eventId) })
         .from(optionRequests)
         .where(inArray(optionRequests.status, ["requested", "quoted", "accepted", "paid"]));
       return row?.value ?? 0;
@@ -100,6 +103,7 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
     // Support requests nobody has handled yet.
     key: "support",
     path: "/admin/support",
+    query: { status: "new" },
     count: async (db) => {
       const [row] = await db
         .select({ value: count() })
@@ -112,6 +116,7 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
     // Open support requests whose follow-up date has come (the agency's day).
     key: "followUps",
     path: "/admin/support",
+    query: { status: "due" },
     count: async (db) => {
       const [row] = await db
         .select({ value: count() })
@@ -156,7 +161,12 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
   },
 ];
 
-export type AdminQueueCount = { key: AdminQueueKey; path: AdminQueue["path"]; count: number };
+export type AdminQueueCount = {
+  key: AdminQueueKey;
+  path: AdminQueue["path"];
+  query?: AdminQueue["query"];
+  count: number;
+};
 
 /** Waiting items per queue. Authorize the caller first (or run from the cron). */
 export async function countAdminQueues(db: Database): Promise<AdminQueueCount[]> {
@@ -164,6 +174,7 @@ export async function countAdminQueues(db: Database): Promise<AdminQueueCount[]>
     ADMIN_QUEUES.map(async (queue) => ({
       key: queue.key,
       path: queue.path,
+      ...(queue.query ? { query: queue.query } : {}),
       count: await queue.count(db),
     })),
   );

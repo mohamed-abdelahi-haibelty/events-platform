@@ -131,6 +131,8 @@ export async function getAuditWording(locale: Locale) {
     "option_request.activated": t("actions.option_request.activated"),
     "option_request.deactivated": t("actions.option_request.deactivated"),
     "option_request.cancelled": t("actions.option_request.cancelled"),
+    "option_request.contacted": t("actions.option_request.contacted"),
+    "option_request.deal_updated": t("actions.option_request.deal_updated"),
     "organizer_document.viewed": t("actions.organizer_document.viewed"),
     "claim_evidence.viewed": t("actions.claim_evidence.viewed"),
     "option_invoice.viewed": t("actions.option_invoice.viewed"),

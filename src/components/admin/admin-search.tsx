@@ -46,7 +46,8 @@ export function AdminSearch({
             defaultValue={defaultValue}
             placeholder={placeholder}
             aria-keyshortcuts="/"
-            className="peer h-11 lg:bg-card lg:pe-11"
+            // An empty field reads left to right even on an Arabic page: both sides clear "/".
+            className="peer h-11 lg:bg-card lg:pe-11 rtl:lg:px-11"
           />
           <kbd
             aria-hidden

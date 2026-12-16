@@ -45,6 +45,8 @@ export const AUDIT_FAMILIES = {
     "option_request.activated",
     "option_request.deactivated",
     "option_request.cancelled",
+    "option_request.contacted",
+    "option_request.deal_updated",
   ],
   data_requests: [
     "data_request.created",

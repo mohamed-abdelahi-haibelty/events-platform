@@ -10,7 +10,7 @@ import { auditLog } from "@/db/schema/audit";
 import { emailOutbox } from "@/db/schema/email";
 import { notifications } from "@/db/schema/notifications";
 import { events } from "@/db/schema/events";
-import { optionRequestEvents, optionRequests } from "@/db/schema/options";
+import { optionRequestCalls, optionRequestEvents, optionRequests } from "@/db/schema/options";
 import { organizers } from "@/db/schema/organizers";
 import { hasOption } from "@/features/options/lib/has-option";
 
@@ -59,11 +59,15 @@ vi.mock("@/db", () => ({
 }));
 
 const service = await import("@/features/options/service");
+const queries = await import("@/features/options/queries");
+const { countAdminQueues } = await import("@/lib/admin/queues");
 const {
   requestOptionsAction,
   organizerOptionDecisionAction,
   activateOptionAction,
   adminOptionDecisionAction,
+  logOptionCallAction,
+  updateOptionDealAction,
 } = await import("@/features/options/actions");
 
 const db = database.db;
@@ -520,6 +524,245 @@ describe("activation after the agreement", () => {
     expect(
       (await db.select({ status: cardArtworkSubmissions.status }).from(cardArtworkSubmissions))[0],
     ).toEqual({ status: "withdrawn" });
+  });
+});
+
+describe("calls about a waiting request", () => {
+  const call = (change: Record<string, unknown>) =>
+    logOptionCallAction({ outcome: "no_answer", note: "", followUpOn: "", ...change }, "fr");
+  const both = async () => {
+    const result = await service.requestOptions(db, {
+      eventId,
+      options: ["qr_scan", "custom_card"],
+      note: "Après 17 h",
+      phone: null,
+      actor: organizer(),
+      now: NOW,
+    });
+    if (!result.ok) throw new Error(result.code);
+    return result.value.options.flatMap((option) => option.requestId ?? []);
+  };
+
+  test("one call is noted on everything the event asked for, with an audit row", async () => {
+    const [first, second] = await both();
+    asAdmin();
+    expect(await call({ requestId: first, note: "Budget à confirmer" })).toMatchObject({
+      ok: true,
+    });
+    const calls = await db.select().from(optionRequestCalls);
+    expect(calls.map((row) => row.optionRequestId).sort()).toEqual([first, second].sort());
+    const rows = await db.select().from(optionRequests);
+    for (const row of rows)
+      expect(row).toMatchObject({ lastCallOutcome: "no_answer", followUpOn: null });
+    const [audit] = await db
+      .select({ metadata: auditLog.metadata })
+      .from(auditLog)
+      .where(eq(auditLog.action, "option_request.contacted"));
+    // The outcome, never what was written.
+    expect(audit?.metadata).toEqual({ relatedId: eventId, to: "no_answer" });
+  });
+
+  test("a call replaces the planned follow-up; a note alone leaves it", async () => {
+    const requestId = await requested();
+    asAdmin();
+    const read = async () => {
+      const [row] = await db.select().from(optionRequests).where(eq(optionRequests.id, requestId));
+      return row;
+    };
+    await call({ requestId, outcome: "call_back", followUpOn: "2099-01-04" });
+    expect(await read()).toMatchObject({ followUpOn: "2099-01-04", lastCallOutcome: "call_back" });
+    await call({ requestId, outcome: "note", note: "Préfère WhatsApp" });
+    expect(await read()).toMatchObject({ followUpOn: "2099-01-04", lastCallOutcome: "call_back" });
+    await call({ requestId, outcome: "awaiting_payment" });
+    expect(await read()).toMatchObject({ followUpOn: null, lastCallOutcome: "awaiting_payment" });
+  });
+
+  test("refused: an organizer, an empty note, a day already passed, a request settled", async () => {
+    const requestId = await requested();
+    asOrganizer();
+    expect((await call({ requestId })).ok).toBe(false);
+    asAdmin();
+    expect((await call({ requestId, outcome: "note" })).ok).toBe(false);
+    expect((await call({ requestId, followUpOn: "2020-01-01" })).ok).toBe(false);
+    await activate(requestId);
+    expect(await call({ requestId })).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_TRANSITION" },
+    });
+    expect(await db.select().from(optionRequestCalls)).toEqual([]);
+  });
+
+  test("the organizer's page never carries the calls", async () => {
+    const requestId = await requested();
+    asAdmin();
+    await call({ requestId, note: "Négocie beaucoup" });
+    asOrganizer();
+    const seen = JSON.stringify(await queries.getEventOptions(eventId, "fr"));
+    expect(seen).not.toContain("Négocie beaucoup");
+    expect(seen).not.toContain("no_answer");
+  });
+});
+
+describe("the deal after activation", () => {
+  const deal = (requestId: string, change: Record<string, unknown> = {}) =>
+    updateOptionDealAction(
+      {
+        requestId,
+        amount: "15.000 MRU",
+        currency: "EUR",
+        paymentDate: "2026-11-18",
+        method: "bankily",
+        invoiceNumber: "HEC-2026-0012",
+        ...change,
+      },
+      "fr",
+    );
+
+  test("is completed, corrected and emptied; the currency typed with the amount wins", async () => {
+    const requestId = await requested();
+    await activate(requestId);
+    asAdmin();
+    expect((await deal(requestId)).ok).toBe(true);
+    const read = async () => {
+      const [row] = await db.select().from(optionRequests).where(eq(optionRequests.id, requestId));
+      return row;
+    };
+    expect(await read()).toMatchObject({
+      status: "active",
+      quoteAmount: 1_500_000,
+      quoteCurrency: "MRU",
+      paymentDate: "2026-11-18",
+      paymentMethod: "bankily",
+      invoiceNumber: "HEC-2026-0012",
+    });
+    expect((await deal(requestId, { amount: "", paymentDate: "", method: "" })).ok).toBe(true);
+    expect(await read()).toMatchObject({
+      quoteAmount: null,
+      quoteCurrency: null,
+      paymentDate: null,
+      paidAt: null,
+      paymentMethod: null,
+    });
+    const audits = await db
+      .select({ metadata: auditLog.metadata })
+      .from(auditLog)
+      .where(eq(auditLog.action, "option_request.deal_updated"));
+    expect(audits).toHaveLength(2);
+    expect(audits[0]?.metadata).toEqual({ relatedId: eventId });
+  });
+
+  test("refused: an organizer, a request not active, a payment still to come, an unreadable amount", async () => {
+    const requestId = await requested();
+    asAdmin();
+    expect(await deal(requestId)).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_TRANSITION" },
+    });
+    await activate(requestId);
+    const invalid = await deal(requestId, { amount: "quinze mille", paymentDate: "" });
+    expect(invalid).toMatchObject({ ok: false, error: { fields: { amount: expect.any(String) } } });
+    const future = await deal(requestId, { paymentDate: "2099-01-01" });
+    expect(future).toMatchObject({
+      ok: false,
+      error: { fields: { paymentDate: expect.any(String) } },
+    });
+    asOrganizer();
+    expect((await deal(requestId)).ok).toBe(false);
+  });
+});
+
+describe("the administrator's queue", () => {
+  const list = (change: Partial<Parameters<typeof queries.listOptionQueue>[0]> = {}) =>
+    queries.listOptionQueue(
+      { tab: "todo", search: null, cursor: null, back: false, ...change },
+      "fr",
+    );
+  async function pendingEvent(title: string, values: Partial<typeof optionRequests.$inferInsert>) {
+    const event = await createEvent(
+      db,
+      { organizerId, createdBy: ownerId, status: "published", sourceLabel: null },
+      { translations: [{ locale: "fr", title }] },
+    );
+    await db.insert(optionRequests).values({
+      eventId: event.id,
+      option: "qr_scan",
+      requestedBy: ownerId,
+      callbackPhone: "+22246445566",
+      ...values,
+    });
+    return event.id;
+  }
+
+  test("whoever has waited longest is first, one row per event, calls planned later last", async () => {
+    asAdmin();
+    const planned = await pendingEvent("Planifié", {
+      createdAt: new Date("2026-11-01T10:00:00Z"),
+      followUpOn: "2099-01-01",
+    });
+    const recent = await pendingEvent("Récent", { createdAt: new Date("2026-11-18T10:00:00Z") });
+    const oldest = await pendingEvent("Ancien", { createdAt: new Date("2026-11-10T10:00:00Z") });
+    await db.insert(optionRequests).values({
+      eventId: oldest,
+      option: "custom_card",
+      requestedBy: ownerId,
+      createdAt: new Date("2026-11-19T10:00:00Z"),
+    });
+    const page = await list();
+    expect(page.rows.map((row) => row.eventId)).toEqual([oldest, recent, planned]);
+    expect(page.rows[0]?.options.map(({ option }) => option)).toEqual(["qr_scan", "custom_card"]);
+    expect(await queries.countOptionQueue(null)).toEqual({
+      todo: 3,
+      active: 0,
+      closed: 0,
+      late: 2,
+      due: 0,
+    });
+    const queue = (await countAdminQueues(db)).find(({ key }) => key === "options");
+    expect(queue?.count).toBe(3);
+  });
+
+  test("finds an organizer who calls back, by event, name or part of the number", async () => {
+    asAdmin();
+    const salon = await pendingEvent("Salon des clubs", {});
+    await pendingEvent("Nuit du rire", { callbackPhone: "+22236000001" });
+    for (const search of ["salon", "46 44 55"])
+      expect((await list({ search })).rows.map((row) => row.eventId)).toEqual([salon]);
+    expect((await list({ search: "comedy" })).rows).toHaveLength(2);
+    expect((await list({ search: "100%" })).rows).toEqual([]);
+    expect(await queries.countOptionQueue("salon")).toMatchObject({ todo: 1 });
+  });
+
+  test("pages go forward and back without a gap", async () => {
+    asAdmin();
+    const ids: string[] = [];
+    for (let day = 1; day <= 27; day += 1)
+      ids.push(
+        await pendingEvent(`Jour ${day}`, {
+          createdAt: new Date(Date.UTC(2026, 9, day)),
+        }),
+      );
+    const first = await list();
+    expect(first.previous).toBeNull();
+    const second = await list({ cursor: first.next });
+    expect([...first.rows, ...second.rows].map((row) => row.eventId)).toEqual(ids);
+    const back = await list({ cursor: second.previous, back: true });
+    expect(back.rows.map((row) => row.eventId)).toEqual(ids.slice(0, 25));
+  });
+
+  test("the request page links the other option, the last deal and who to call next", async () => {
+    const requestId = await requested();
+    const card = await requested("custom_card");
+    const waiting = await pendingEvent("Suivant", { createdAt: new Date("2026-11-10T10:00:00Z") });
+    asAdmin();
+    await activateOptionAction({ requestId: card, amount: "8 000" }, "fr");
+    const data = await queries.getOptionRequestForAdmin(requestId, "fr");
+    expect(data?.other).toMatchObject({ id: card, option: "custom_card", status: "active" });
+    expect(data?.lastDeal).toMatchObject({ id: card, amount: 800_000, currency: "MRU" });
+    const [next] = await db
+      .select({ id: optionRequests.id })
+      .from(optionRequests)
+      .where(eq(optionRequests.eventId, waiting));
+    expect(data?.next).toBe(next?.id);
   });
 });
 

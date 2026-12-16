@@ -22,11 +22,15 @@ export type DecisionChoice = {
    * confirmation step with its consequence and the reason box, then a second press.
    */
   confirm?: { title: string; consequence: string } | undefined;
+  /** With `confirm`: the button that opens the step is secondary, not the page's main one. */
+  quiet?: boolean;
 };
 
 export type DecisionLabels = {
   reason: string;
   reasonPlaceholder: string;
+  /** Stays under the reason box: who reads it, how long it must be. */
+  reasonHint?: string;
   pending: string;
   done: string;
   /** Shown instead of the generic message when the reason is left empty (confirmation step). */
@@ -45,6 +49,8 @@ type DecisionPanelProps = {
   reasonMaxLength: number;
   /** After a decision: the next item waiting in the same queue ("Demande suivante"). */
   next?: { href: Href; label: string } | null;
+  /** Called after a decision; by default the page refreshes to show the new state. */
+  onDone?: (decision: string) => void;
   /** Fields shown before the reason (a checklist), bound to the same form. */
   fields?: (form: DecisionForm) => ReactNode;
 };
@@ -87,6 +93,7 @@ export function DecisionPanel({
   reasonMaxLength,
   fields,
   next = null,
+  onDone,
 }: DecisionPanelProps) {
   const router = useRouter();
   const hydrated = useSyncExternalStore(
@@ -108,7 +115,8 @@ export function DecisionPanel({
       setDone(true);
       setConfirming(null);
       setReasonText("");
-      router.refresh();
+      if (onDone) onDone(decision.current);
+      else router.refresh();
     },
   });
   const twoStep = choices.some((choice) => choice.confirm);
@@ -129,6 +137,9 @@ export function DecisionPanel({
         autoFocus={confirming !== null}
         onChange={(event) => setReasonText(event.target.value)}
       />
+      {labels.reasonHint ? (
+        <p className="text-small text-muted-foreground">{labels.reasonHint}</p>
+      ) : null}
       <p {...form.errorProps("reason")} className="text-sm text-destructive empty:hidden">
         {reasonError}
       </p>
@@ -202,11 +213,11 @@ export function DecisionPanel({
                   key={choice.value}
                   type="button"
                   size="md"
-                  variant={variantOf(choice.tone)}
+                  variant={choice.quiet ? "secondary" : variantOf(choice.tone)}
                   disabled={!hydrated || form.pending}
                   onClick={() => setConfirming(choice)}
                 >
-                  <ToneIcon tone={choice.tone} />
+                  {choice.quiet ? null : <ToneIcon tone={choice.tone} />}
                   {choice.label}
                 </Button>
               ) : (

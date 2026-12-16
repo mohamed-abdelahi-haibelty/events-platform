@@ -100,8 +100,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
-      postgres: &postgres
-        image: postgres:17
+      postgres:
+        &postgres # The official image from its public mirror: Docker Hub limits anonymous pulls.
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_DB: events_platform_test
           POSTGRES_HOST_AUTH_METHOD: trust

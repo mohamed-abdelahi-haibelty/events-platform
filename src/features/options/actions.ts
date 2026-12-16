@@ -1,12 +1,13 @@
 "use server";
 
 import { headers } from "next/headers";
+import type { z } from "zod";
 
 import { trackServer } from "@/lib/analytics/server";
 import { requireAdmin, requireEventAccess } from "@/lib/authz";
 import { invalidatePublicEvent } from "@/lib/cache/invalidate";
 import { verifyUpload } from "@/lib/cloudinary/server";
-import { fail, ok } from "@/lib/errors/result";
+import { fail, ok, type Result } from "@/lib/errors/result";
 import { createSafeAction } from "@/lib/safe-action";
 
 import { phoneSchema } from "@/features/profile/lib/phone";
@@ -14,10 +15,12 @@ import { phoneSchema } from "@/features/profile/lib/phone";
 import {
   activateOptionSchema,
   adminOptionDecisionSchema,
+  logOptionCallSchema,
   organizerOptionDecisionSchema,
   requestOptionsSchema,
+  updateOptionDealSchema,
 } from "./schemas";
-import type { ChangedEvent, OptionActorRef } from "./service";
+import type { ChangedEvent, OptionActorRef, OptionDeal } from "./service";
 
 const loadService = () => Promise.all([import("@/db"), import("./service")]);
 
@@ -101,6 +104,26 @@ export const organizerOptionDecisionAction = createSafeAction({
   },
 });
 
+type DealInput = z.output<typeof activateOptionSchema>;
+
+/** The deal as the service stores it, with the uploaded invoice checked first. */
+async function readDeal(input: DealInput, userId: string): Promise<Result<OptionDeal>> {
+  let invoice: OptionDeal["invoice"] = null;
+  if (input.invoicePublicId) {
+    const verified = await verifyUpload("private_document", input.invoicePublicId, userId);
+    if (!verified.ok) return verified;
+    invoice = verified.value;
+  }
+  return ok({
+    amount: input.amount,
+    currency: input.amount === null ? null : input.currency,
+    paymentDate: input.paymentDate,
+    method: input.method,
+    invoiceNumber: input.invoiceNumber,
+    invoice,
+  });
+}
+
 /** An administrator activates once the deal is agreed, recording it when there is one. */
 export const activateOptionAction = createSafeAction({
   name: "options.activate",
@@ -108,23 +131,12 @@ export const activateOptionAction = createSafeAction({
   guard: requireAdmin,
   async handler(input, { userId }) {
     if (!userId) return fail("UNAUTHENTICATED");
-    let invoice: { publicId: string; format: string } | null = null;
-    if (input.invoicePublicId) {
-      const verified = await verifyUpload("private_document", input.invoicePublicId, userId);
-      if (!verified.ok) return verified;
-      invoice = verified.value;
-    }
+    const deal = await readDeal(input, userId);
+    if (!deal.ok) return deal;
     const [{ db }, { activateOption }] = await loadService();
     const result = await activateOption(db, {
       requestId: input.requestId,
-      deal: {
-        amount: input.amount,
-        currency: input.amount === null ? null : input.currency,
-        paymentDate: input.paymentDate,
-        method: input.method,
-        invoiceNumber: input.invoiceNumber,
-        invoice,
-      },
+      deal: deal.value,
       actor: admin(userId),
       now: new Date(),
     });
@@ -132,6 +144,38 @@ export const activateOptionAction = createSafeAction({
     await afterStep(result.value);
     trackServer(await dnt(), "option_activated", { option: result.value.option });
     return ok({ status: result.value.status });
+  },
+});
+
+/** The deal of an active option, completed or corrected after activation. */
+export const updateOptionDealAction = createSafeAction({
+  name: "options.update-deal",
+  schema: updateOptionDealSchema,
+  guard: requireAdmin,
+  async handler(input, { userId }) {
+    if (!userId) return fail("UNAUTHENTICATED");
+    const deal = await readDeal(input, userId);
+    if (!deal.ok) return deal;
+    const [{ db }, { updateOptionDeal }] = await loadService();
+    const result = await updateOptionDeal(db, {
+      requestId: input.requestId,
+      deal: deal.value,
+      actor: admin(userId),
+      now: new Date(),
+    });
+    return result.ok ? ok({ status: result.value.status }) : result;
+  },
+});
+
+/** A call to the organizer: what came of it, a note, and the day to call again. */
+export const logOptionCallAction = createSafeAction({
+  name: "options.log-call",
+  schema: logOptionCallSchema,
+  guard: requireAdmin,
+  async handler(input, { userId }) {
+    const [{ db }, { logOptionCall }] = await loadService();
+    const result = await logOptionCall(db, { ...input, actor: admin(userId), now: new Date() });
+    return result.ok ? ok({ outcome: input.outcome }) : result;
   },
 });
 

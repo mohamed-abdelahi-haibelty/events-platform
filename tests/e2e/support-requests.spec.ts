@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { eq } from "drizzle-orm";
 import { Pool } from "pg";
 
+import { events } from "../../src/db/schema/events";
 import { supportRequests } from "../../src/db/schema/support-requests";
 import { getTestDatabaseUrl } from "../helpers/db";
 import { authenticate } from "./helpers/auth";
@@ -24,6 +25,34 @@ async function requestIdFor(eventId: string) {
       .from(supportRequests)
       .where(eq(supportRequests.eventId, eventId))
       .limit(1);
+    if (!row) throw new Error("Support request not stored");
+    return row.id;
+  } finally {
+    await pool.end();
+  }
+}
+
+/** A request waiting for its first call, straight into the test database. */
+async function insertRequest(eventId: string) {
+  const pool = new Pool({ connectionString: getTestDatabaseUrl(), max: 1 });
+  try {
+    const db = drizzle(pool);
+    const [event] = await db
+      .select({ organizerId: events.organizerId })
+      .from(events)
+      .where(eq(events.id, eventId));
+    if (!event?.organizerId) throw new Error("Event without an organizer");
+    const [row] = await db
+      .insert(supportRequests)
+      .values({
+        organizerId: event.organizerId,
+        eventId,
+        kind: "communication",
+        contactMethod: "phone",
+        contactValue: "+22246445566",
+        locale: "fr",
+      })
+      .returning({ id: supportRequests.id });
     if (!row) throw new Error("Support request not stored");
     return row.id;
   } finally {
@@ -79,7 +108,7 @@ test("an organizer asks for communication help; the agency takes it on and repli
   const admin = await adminContext.newPage();
   const adminEmail = await authenticate(admin, "admin", "fr");
   await admin.goto("/fr/admin/support?status=new");
-  await admin.locator(`a[href$="/admin/support/${requestId}"]`).first().click();
+  await admin.locator(`a[href*="/admin/support/${requestId}"]`).first().click();
   await expect(admin.getByRole("heading", { level: 1, name: "Communication" })).toBeVisible();
   await expect(admin.getByText("Annoncer le salon à la radio.")).toBeVisible();
   // The event's public information and its count only.
@@ -92,9 +121,9 @@ test("an organizer asks for communication help; the agency takes it on and repli
   await expect(admin.getByText(`Attribuée à ${adminEmail}`)).toBeVisible();
 
   const status = admin.getByTestId("support-status-form");
-  await chooseOption(admin, status.getByLabel("Passer à"), "Contacté");
+  await chooseOption(admin, status.getByLabel("Passer à"), "Contactée");
   await status.getByRole("button", { name: "Changer le statut" }).click();
-  await expect(admin.getByText("Statut : Contacté")).toBeVisible();
+  await expect(admin.getByText("Statut : Contactée")).toBeVisible();
 
   const notes = admin.getByTestId("support-notes-form");
   await notes.getByLabel("Notes internes").fill("Budget à confirmer.");
@@ -125,4 +154,46 @@ test("an organizer asks for communication help; the agency takes it on and repli
   );
   await organizerContext.close();
   await adminContext.close();
+});
+
+test("the support board: filters, the list and each card open what they say", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const requests = [];
+  for (const name of ["Premier", "Second"]) {
+    const organizerName = `${name} ${testInfo.project.name}`;
+    const event = await seedRegistrationEvent({ title: `Salon ${organizerName}`, organizerName });
+    requests.push({ organizerName, id: await insertRequest(event.id) });
+  }
+  const [first, second] = requests;
+  if (!first || !second) throw new Error("Requests not stored");
+  await authenticate(page, "admin", "fr");
+  const open = () => page.goto("/fr/admin/support?view=board");
+
+  // Each card covers itself only: the first opens the first, not the last on the page.
+  for (const request of [first, second]) {
+    await open();
+    await page.getByRole("link", { name: request.organizerName, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/support/${request.id}`));
+    await expect(page.getByRole("link", { name: request.organizerName })).toBeVisible();
+  }
+  // The way back keeps the board.
+  await page.getByRole("link", { name: fr.adminSupport.detail.back }).click();
+  await expect(page.getByTestId("board-new")).toBeVisible();
+
+  await page
+    .getByRole("navigation", { name: fr.adminSupport.list.byKind })
+    .getByRole("link", { name: fr.support.kinds.organization })
+    .click();
+  await expect(page).toHaveURL(/kind=organization/);
+  await expect(page.getByTestId("board-new")).toBeVisible();
+
+  await page
+    .getByRole("navigation", { name: fr.adminSupport.list.view })
+    .getByRole("link", { name: fr.adminSupport.list.viewList })
+    .click();
+  await expect(page.getByTestId("board-new")).toHaveCount(0);
+  await expect(page).not.toHaveURL(/view=board/);
 });

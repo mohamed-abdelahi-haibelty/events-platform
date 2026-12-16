@@ -74,7 +74,7 @@
     "organizers": "Organisateurs",
     "moderation": "Modération",
     "events": "Événements ajoutés",
-    "options": "Options et factures",
+    "options": "Options payantes",
     "templates": "Modèles de carte",
     "support": "Accompagnement",
     "dataRequests": "Données personnelles",
@@ -165,7 +165,10 @@
     "optionCount": "Indiquez entre 2 et 30 choix.",
     "duplicateOption": "Ce choix existe déjà.",
     "tooManyQuestions": "Vous pouvez poser 20 questions au plus.",
-    "mapLocation": "Collez un lien de carte qui contient la position (pas un lien raccourci), ou des coordonnées comme 18.0861, -15.9785."
+    "mapLocation": "Collez un lien de carte qui contient la position (pas un lien raccourci), ou des coordonnées comme 18.0861, -15.9785.",
+    "invalidAmount": "Écrivez le montant en chiffres, par exemple 15 000.",
+    "futureDate": "Choisissez aujourd’hui ou un jour déjà passé.",
+    "pastDate": "Choisissez aujourd’hui ou un jour à venir."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -3104,31 +3107,10 @@
     }
   },
   "adminOptions": {
-    "list": {
-      "title": "Options payantes",
-      "intro": "Un organisateur a cliqué « intéressé » : appelez-le, convenez du tarif, puis activez l’option.",
-      "caption": "Demandes d’options payantes",
-      "filters": "Filtrer par étape",
-      "empty": "Aucune demande ici.",
-      "first": "Première page",
-      "next": "Page suivante",
-      "tabs": {
-        "todo": "À rappeler",
-        "active": "Actives",
-        "closed": "Closes"
-      },
-      "columns": {
-        "event": "Événement",
-        "organizer": "Organisateur",
-        "option": "Option",
-        "status": "Étape",
-        "phone": "À appeler"
-      }
-    },
     "detail": {
       "title": "Demande d’option",
       "back": "Options payantes",
-      "contact": "À rappeler",
+      "contact": "Contact",
       "call": "Appeler",
       "whatsapp": "WhatsApp",
       "noPhone": "Aucun numéro : écrivez à l’organisateur.",
@@ -3138,9 +3120,6 @@
       "openInvoice": "Ouvrir",
       "newTab": "(nouvel onglet)",
       "reasonGiven": "Motif",
-      "decision": "Décision",
-      "effectQr": "Activer met un code QR sur les cartes de cet événement et ouvre le scan ; désactiver les retire.",
-      "effectCard": "Activer ouvre la carte personnalisée pour cet événement ; la carte change quand un modèle validé est attribué. Désactiver revient à la carte standard.",
       "event": "Événement",
       "registered": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
       "capacity": "{capacity, plural, one {# place} other {# places}}",
@@ -3148,35 +3127,180 @@
       "history": "Historique",
       "historyEmpty": "Aucune étape pour le moment.",
       "reason": "Motif (obligatoire)",
-      "reasonPlaceholder": "Ce que l’organisateur lira",
+      "reasonPlaceholder": "Par exemple : tarif refusé",
       "pending": "Enregistrement…",
-      "done": "Décision enregistrée.",
       "deactivate": "Désactiver",
       "cancel": "Clore sans suite",
       "chooseDate": "Choisir une date",
       "activate": {
         "title": "Activer après l’accord",
-        "intro": "Le tarif est convenu avec l’organisateur et le paiement se fait avec l’agence. Notez l’accord si vous l’avez : rien n’est obligatoire.",
         "amount": "Montant convenu (facultatif)",
         "amountHint": "Par exemple 15 000",
         "currency": "Devise",
         "date": "Date du paiement (facultatif)",
         "method": "Moyen de paiement (facultatif)",
-        "methodHint": "Virement, espèces, Bankily…",
+        "methodHint": "Par exemple chèque, Masrivi…",
         "invoiceNumber": "Numéro de facture HEC (facultatif)",
         "invoiceNumberHint": "Par exemple HEC-2026-0012.",
         "invoiceFile": "Facture (facultatif)",
         "invoiceFileHint": "PDF ou photo. Document privé, visible par l’organisateur et l’administration.",
         "submit": "Activer l’option",
         "sending": "Activation…",
-        "done": "Option activée."
+        "amountRead": "Sera noté :",
+        "more": "Ajouter paiement et facture",
+        "today": "Aujourd’hui",
+        "methodOther": "Autre",
+        "notice": "L’organisateur reçoit un e-mail et une notification, et peut utiliser l’option tout de suite.",
+        "invoiceKept": "Une facture est déjà jointe ; un nouveau fichier la remplace."
       },
       "facts": {
         "quote": "Montant",
         "paid": "Paiement",
         "method": "Moyen",
         "invoice": "Facture"
-      }
+      },
+      "pageTitle": "{option} · {event}",
+      "askedToday": "Demandé aujourd’hui",
+      "askedDays": "{count, plural, one {Demandé hier} other {Demandé il y a # jours}}",
+      "lastCall": "{outcome} · {name}, {date}",
+      "followUp": "À rappeler le {date}",
+      "followUpDue": "Relance prévue le {date} : c’est le moment",
+      "effect": {
+        "qrOn": "Activer met un code QR sur les cartes de cet événement et ouvre le scan.",
+        "cardOn": "Activer ouvre la carte personnalisée : elle remplace la carte standard quand un modèle validé est attribué.",
+        "qrOff": "{count, plural, =0 {Les futures cartes n’auront plus de code QR et le scan se ferme.} one {Le code QR disparaît de la carte de # inscrit et le scan se ferme.} other {Le code QR disparaît des cartes de # inscrits et le scan se ferme.}}",
+        "cardOff": "{count, plural, =0 {Les futures cartes seront standard.} one {La carte de # inscrit redevient standard.} other {Les cartes de # inscrits redeviennent standard.}} Le modèle attribué est retiré et les visuels en cours sont annulés."
+      },
+      "warningOver": "Cet événement est terminé : l’option ne servira plus.",
+      "warningCancelled": "Cet événement est annulé : l’option ne servira pas.",
+      "warningNotPublished": "Cet événement n’est pas encore publié.",
+      "other": "Autre option de cet événement",
+      "otherPending": "Aussi demandée : parlez-en pendant le même appel.",
+      "lastDeal": "Dernier accord avec cet organisateur",
+      "reasonHint": "Au moins 5 caractères. L’organisateur le voit dans l’historique de ses options ; aucun e-mail n’est envoyé.",
+      "reasonMissing": "Écrivez le motif : l’organisateur le verra.",
+      "backStep": "Retour",
+      "refuse": {
+        "title": "Pas d’accord ?",
+        "intro": "Fermez la demande : rien ne change pour l’événement.",
+        "confirm": "Clore « {option} » pour « {event} » ?",
+        "consequence": "L’option n’est pas activée. Pour la reprendre, l’organisateur devra refaire une demande."
+      },
+      "stop": {
+        "title": "Désactiver l’option",
+        "intro": "Prévenez l’organisateur avant : il n’est pas averti automatiquement.",
+        "confirm": "Désactiver « {option} » pour « {event} » ?"
+      },
+      "callLog": {
+        "open": "Noter l’appel",
+        "outcome": "Résultat de l’appel",
+        "note": "Note (facultatif)",
+        "noteHint": "Visible par l’administration seulement.",
+        "followUp": "Rappeler le (facultatif)",
+        "tomorrow": "Demain",
+        "submit": "Enregistrer l’appel",
+        "title": "Appels",
+        "privacy": "Visibles par l’administration seulement.",
+        "empty": "Aucun appel noté.",
+        "again": "À rappeler le {date}"
+      },
+      "unsaved": "Quitter sans enregistrer ? Ce que vous avez saisi sera perdu.",
+      "outcome": {
+        "activated": "Option activée. L’organisateur est prévenu par e-mail et notification.",
+        "closed": "Demande close sans suite.",
+        "deactivated": "Option désactivée. L’organisateur n’est pas averti automatiquement.",
+        "deal": "Accord enregistré.",
+        "called": "Appel noté.",
+        "nextOption": "Traiter aussi : {option}",
+        "next": "Demande suivante",
+        "none": "Personne d’autre à rappeler : retour à la liste"
+      },
+      "deal": {
+        "title": "Accord",
+        "none": "Aucun montant noté.",
+        "complete": "Compléter l’accord",
+        "edit": "Modifier l’accord",
+        "save": "Enregistrer l’accord",
+        "activatedOn": "Activée le {date}",
+        "agents": "{count, plural, =0 {Aucun agent de scan invité : rappelez à l’organisateur d’en inviter.} one {# agent de scan invité.} other {# agents de scan invités.}}",
+        "template": "Un modèle est attribué : les cartes l’utilisent.",
+        "noTemplate": "Aucun modèle attribué : les cartes restent standard.",
+        "templates": "Ouvrir les modèles de cartes"
+      },
+      "closedBox": {
+        "by": "Close par",
+        "on": "Le",
+        "lasted": "Après",
+        "lastedDays": "{count, plural, =0 {moins d’un jour} one {# jour} other {# jours}}",
+        "again": "Pour reprendre, l’organisateur doit refaire une demande depuis ses options."
+      },
+      "copy": "Copier le numéro",
+      "copied": "Numéro copié"
+    },
+    "calls": {
+      "no_answer": "Appelé, sans réponse",
+      "call_back": "Demande à être rappelé",
+      "awaiting_payment": "Accord trouvé, attend le paiement",
+      "note": "Note"
+    },
+    "methods": {
+      "bankily": "Bankily",
+      "cash": "Espèces",
+      "transfer": "Virement"
+    },
+    "list": {
+      "title": "Options payantes",
+      "intro": {
+        "todo": "Appelez l’organisateur sous 24 h, convenez du tarif, puis activez l’option.",
+        "active": "Les options en service et ce qui a été convenu. Ouvrez-en une pour compléter l’accord ou la désactiver.",
+        "closed": "Les demandes annulées, closes sans accord ou désactivées, avec leur motif."
+      },
+      "caption": "Demandes d’options payantes",
+      "filters": "Filtrer par étape",
+      "first": "Première page",
+      "previous": "Page précédente",
+      "next": "Page suivante",
+      "tabs": {
+        "todo": "À rappeler",
+        "active": "Actives",
+        "closed": "Closes"
+      },
+      "empty": {
+        "todo": "Tout le monde a été rappelé.",
+        "active": "Aucune option active pour le moment.",
+        "closed": "Aucune demande close.",
+        "search": "Rien pour « {query} » ici. Regardez aussi les autres onglets.",
+        "seeActive": "Voir les options actives",
+        "clear": "Effacer la recherche"
+      },
+      "search": "Organisateur, événement ou téléphone",
+      "searchPlaceholder": "Comedy Pod, 46 44 55 66…",
+      "searchButton": "Rechercher",
+      "summary": {
+        "todo": "{count, plural, one {# appel à passer} other {# appels à passer}}",
+        "late": "{count, plural, one {# en retard} other {# en retard}}",
+        "due": "{count, plural, one {# relance à faire} other {# relances à faire}}",
+        "active": "{count, plural, =0 {Aucune option active} one {# option active} other {# options actives}}",
+        "closed": "{count, plural, =0 {Aucune demande close} one {# demande close} other {# demandes closes}}",
+        "search": "Résultats pour « {query} »"
+      },
+      "columns": {
+        "event": "Événement",
+        "option": "Option",
+        "waiting": "Attente",
+        "phone": "Numéro",
+        "amount": "Montant",
+        "activated": "Activée le",
+        "outcome": "Fin et motif",
+        "closed": "Close le"
+      },
+      "noAmount": "Non noté",
+      "oldQuote": "Ancien devis",
+      "paid": "Déjà payée",
+      "followUpDue": "À relancer",
+      "followUpOn": "À rappeler le {date}",
+      "calledOn": "{outcome} · {date}",
+      "quote": "« {text} »"
     }
   },
   "cardArtwork": {
@@ -3473,7 +3597,7 @@
     },
     "statuses": {
       "new": "Nouvelle",
-      "contacted": "Contacté",
+      "contacted": "Contactée",
       "proposal_sent": "Proposition envoyée",
       "won": "Acceptée",
       "lost": "Sans suite",
@@ -3693,32 +3817,6 @@
     "emptyTranslated": "Tous les noms sont traduits."
   },
   "adminSupport": {
-    "list": {
-      "title": "Accompagnement",
-      "intro": "Les demandes d’aide des organisateurs, de la première prise de contact à la clôture.",
-      "caption": "Demandes d’accompagnement",
-      "viewList": "Liste",
-      "viewBoard": "Tableau",
-      "view": "Affichage",
-      "byStatus": "Statut",
-      "byKind": "Type",
-      "byOwner": "Responsable",
-      "all": "Tous",
-      "unassigned": "Sans responsable",
-      "columns": {
-        "request": "Demande",
-        "kind": "Type",
-        "status": "Statut",
-        "owner": "Responsable",
-        "followUp": "Relance"
-      },
-      "followUpDue": "Relance due",
-      "empty": "Aucune demande pour ces filtres.",
-      "columnEmpty": "Aucune demande",
-      "more": "Les plus anciennes sont dans la liste.",
-      "next": "Page suivante",
-      "first": "Première page"
-    },
     "detail": {
       "title": "Demande d’accompagnement",
       "back": "Toutes les demandes",
@@ -3759,6 +3857,65 @@
         "system": "Système"
       },
       "method": "Méthode et tarifs de l’agence"
+    },
+    "list": {
+      "title": "Accompagnement",
+      "intro": "Appelez l’organisateur sous 24 h, prenez la demande, puis fixez une relance.",
+      "caption": "Demandes d’accompagnement",
+      "view": "Affichage",
+      "viewList": "Liste",
+      "viewBoard": "Par étape",
+      "byStatus": "Statut",
+      "byKind": "Type",
+      "byOwner": "Responsable",
+      "allKinds": "Tous",
+      "allOwners": "Tous",
+      "mine": "À moi",
+      "unassigned": "Sans responsable",
+      "tabs": {
+        "todo": "À traiter",
+        "new": "Nouvelles",
+        "due": "À relancer",
+        "finished": "Terminées",
+        "all": "Toutes"
+      },
+      "summary": {
+        "requests": "{count, plural, =0 {Aucune demande} one {# demande} other {# demandes}}",
+        "todo": "{count, plural, =0 {Aucune demande à traiter} one {# demande à traiter} other {# demandes à traiter}}",
+        "late": "{count, plural, one {# appel en retard} other {# appels en retard}}",
+        "due": "{count, plural, one {# relance à faire} other {# relances à faire}}"
+      },
+      "columns": {
+        "request": "Demande",
+        "phone": "Contact",
+        "owner": "Responsable",
+        "followUp": "Suivi"
+      },
+      "receivedOn": "Reçue le {date}",
+      "prefers": "Préfère : {time}",
+      "followUpDue": "Relance à faire",
+      "followUpOn": "Relance le {date}",
+      "search": "Organisateur, événement ou téléphone",
+      "searchPlaceholder": "Comedy Pod, 46 44 55 66…",
+      "searchButton": "Rechercher",
+      "sort": "Ordre",
+      "sorts": {
+        "priority": "Le plus urgent d’abord",
+        "newest": "Les plus récentes",
+        "oldest": "Les plus anciennes"
+      },
+      "empty": {
+        "todo": "Tout est traité : aucune demande n’attend.",
+        "filtered": "Aucune demande pour ces filtres.",
+        "clear": "Effacer les filtres",
+        "seeAll": "Voir toutes les demandes"
+      },
+      "columnEmpty": "Aucune demande",
+      "more": "Voir les plus anciennes dans la liste",
+      "finished": "{count, plural, one {Terminées · #} other {Terminées · #}}",
+      "next": "Page suivante",
+      "previous": "Page précédente",
+      "first": "Première page"
     }
   },
   "privacy": {
@@ -4165,7 +4322,9 @@
         "paid": "Paiement enregistré",
         "activated": "Option activée",
         "deactivated": "Option désactivée",
-        "cancelled": "Demande d'option annulée"
+        "cancelled": "Demande d'option annulée",
+        "contacted": "Appel à l’organisateur noté",
+        "deal_updated": "Accord d’une option modifié"
       },
       "organizer_document": {
         "viewed": "Justificatif d'organisateur consulté"
@@ -4381,5 +4540,27 @@
       "cardTemplate": "Le modèle de carte fait partie de la carte perso : demandez-la en un clic ci-dessous.",
       "reminder": "Un clic sur « Je suis intéressé » suffit : l’agence vous rappelle sous 24 h."
     }
+  },
+  "adminTable": {
+    "skip": "Aller aux résultats",
+    "filters": "Rechercher et filtrer"
+  },
+  "adminCall": {
+    "callName": "Appeler {name}, {phone}",
+    "whatsappName": "Écrire à {name} sur WhatsApp (nouvel onglet)",
+    "copy": "Copier le numéro",
+    "copied": "Numéro copié",
+    "noPhone": "Aucun numéro",
+    "write": "Écrire",
+    "writeName": "Écrire à {name}",
+    "late": "En retard",
+    "waitingNow": "Vient d’arriver",
+    "waitingHours": "{count, plural, one {Attend depuis # h} other {Attend depuis # h}}",
+    "waitingDays": "{count, plural, one {Attend depuis # jour} other {Attend depuis # jours}}",
+    "eventToday": "aujourd’hui",
+    "eventIn": "{count, plural, one {demain} other {dans # jours}}",
+    "eventOver": "terminé",
+    "eventCancelled": "annulé",
+    "whatsapp": "WhatsApp"
   }
 }

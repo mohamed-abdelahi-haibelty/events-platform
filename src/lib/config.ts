@@ -191,6 +191,10 @@ export const OPTIONS = {
   requestNoteMaxLength: 1000,
   /** Payment method as typed by the administrator ("virement", "espèces"). */
   paymentMethodMaxLength: 120,
+  /** Payment methods offered as one tap; anything else is typed. Stored as these codes. */
+  paymentMethods: ["bankily", "cash", "transfer"] as const,
+  /** What an administrator notes after a call. */
+  callNoteMaxLength: 1000,
   invoiceNumberMaxLength: 60,
   /** Requests per page of the administrator's queue (keyset pagination). */
   queuePageSize: 25,

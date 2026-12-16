@@ -1896,3 +1896,18 @@ would be worse than one. The organizer's editor keeps its steps and its autosave
 An event with an organizer still opens in the moderation review, because only its
 organizer may edit it. Both pages share one frame, so the title, facts, decisions and
 history are in the same place.
+
+## 2026-12-16: Waiting requests are call lists, and calls are noted apart from the history
+
+Organizers are promised a call within 24 hours, but both admin queues read newest first,
+so the longest wait sank to the bottom. Paid options and support now open on what is left
+to do, the most pressing first, with the number on every row and a "late" mark after 24
+hours. One call covers both options of an event, so it is one row and counts once.
+
+Calls are in their own table (`option_request_calls`), not in `option_request_events`:
+organizers read that history, and "no answer" or a note about a price must never reach
+them. A call writes an audit row with its outcome, never the note.
+
+The deal can be completed after activation, because the amount, payment or invoice often
+come later. Closing and switching off take two presses and say what happens; neither
+sends an email, and the page says so.

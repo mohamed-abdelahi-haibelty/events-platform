@@ -160,7 +160,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > Paid options are built: an organizer taps "I'm interested" for the QR card and scanning,
 > the custom card or both; administrators are emailed and pushed at once with the number
 > to call; the agency agrees the price by phone and is paid offline, then activates the
-> option (recording the amount and invoice when it has them). Activation turns on the
+> option (recording the amount and invoice when it has them, or later). Administrators
+> work from a call queue, the longest wait first, and note each call and follow-up. Activation turns on the
 > event's QR cards. "My options", the event list and the event's sidebar show which events
 > have which option; every step is kept in the history and the audit log. The options are
 > also offered where they help (events list, overview, draft, registrants, check-in,

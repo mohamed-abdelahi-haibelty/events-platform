@@ -49,8 +49,16 @@ export async function getOptionLabels(locale: Locale) {
     deactivated: t("history.deactivated"),
   };
   const format = getAppFormatter({ locale });
+  // Whole amounts without decimals. Show it in a `<bdi>`, never a forced `dir="ltr"`: an
+  // Arabic currency is written right to left and would be scrambled.
   const amount = (minor: number, currency: string) =>
-    format.number(minor / 100, { style: "currency", currency, numberingSystem: "latn" });
+    format.number(minor / 100, {
+      style: "currency",
+      currency,
+      numberingSystem: "latn",
+      minimumFractionDigits: minor % 100 === 0 ? 0 : 2,
+      maximumFractionDigits: 2,
+    });
   // A calendar date (validity, payment): noon UTC keeps the same day in every zone.
   const day = (isoDate: string) =>
     getAppFormatter({ locale, timeZone: "UTC" }).dateTime(

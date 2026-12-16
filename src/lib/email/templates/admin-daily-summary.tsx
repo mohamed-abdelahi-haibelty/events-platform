@@ -52,13 +52,15 @@ export const adminDailySummaryTemplate = defineTemplate({
         <EmailLayout chrome={shared}>
           <ActionRequiredContent chrome={shared} title={t("title")} intro={t("intro")}>
             {payload.queues.map((queue) => {
-              const path = ADMIN_QUEUES.find((entry) => entry.key === queue.key)?.path ?? "/admin";
+              const target = ADMIN_QUEUES.find((entry) => entry.key === queue.key);
+              const filters = new URLSearchParams(target?.query).toString();
+              const href = `${absoluteUrl(locale, target?.path ?? "/admin")}${filters && `?${filters}`}`;
               return (
                 <Text
                   key={queue.key}
                   style={{ margin: "8px 0 0", fontSize: "15px", lineHeight: 1.5 }}
                 >
-                  <a href={absoluteUrl(locale, path)} style={{ color: "inherit", fontWeight: 700 }}>
+                  <a href={href} style={{ color: "inherit", fontWeight: 700 }}>
                     {t("queue", { label: labels[queue.key], count: String(queue.count) })}
                   </a>
                 </Text>
