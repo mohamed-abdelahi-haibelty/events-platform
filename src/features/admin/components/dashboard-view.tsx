@@ -3,12 +3,11 @@ import { getTranslations } from "next-intl/server";
 
 import { LinkPills } from "@/components/admin/data-table";
 import { ColumnChart, LineChart } from "@/components/charts";
-import { Stat } from "@/components/stat";
 import { Card } from "@/components/ui/card";
 import type { AdminQueueCount, AdminQueueKey } from "@/lib/admin/queues";
 import { DASHBOARD, type DashboardPeriod, type Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
-import { Link } from "@/lib/i18n/navigation";
+import { Link, type Href } from "@/lib/i18n/navigation";
 
 import type { DashboardStats } from "../dashboard-queries";
 
@@ -36,13 +35,49 @@ function Section({
   );
 }
 
-function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <Card className="gap-1 px-4 py-3.5">
-      <p className="text-xs font-semibold">{label}</p>
+const tileLink =
+  "rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+/** One figure; with `href` the whole tile opens the matching admin list. */
+function Figure({
+  label,
+  value,
+  note,
+  href,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  href?: Href;
+}) {
+  const tile = (
+    <Card className="h-full gap-1 px-4 py-3.5">
+      <p className="flex items-center justify-between gap-2 text-xs font-semibold">
+        {label}
+        {href ? (
+          <ChevronRightIcon aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+        ) : null}
+      </p>
       <p className="font-display text-stat tabular-nums">{value}</p>
-      {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
+      <p className="text-xs text-muted-foreground">{note}</p>
     </Card>
+  );
+  return href ? (
+    <Link href={href} className={tileLink}>
+      {tile}
+    </Link>
+  ) : (
+    tile
+  );
+}
+
+/** A labelled row of figures (events, accounts, registrations). */
+function FigureGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-bold">{title}</h3>
+      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4 lg:gap-4">{children}</div>
+    </div>
   );
 }
 
@@ -56,7 +91,7 @@ function RankedList({
   format,
 }: {
   title: string;
-  rows: { key: string; label: string; count: number }[];
+  rows: { key: string; label: string; count: number; href?: Href }[];
   other: number;
   otherLabel: string;
   empty: string;
@@ -76,7 +111,16 @@ function RankedList({
               className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-center gap-2"
             >
               <span className="wrap-break-word">
-                <bdi>{row.label}</bdi>
+                {row.href ? (
+                  <Link
+                    href={row.href}
+                    className="font-semibold underline-offset-4 hover:underline"
+                  >
+                    <bdi>{row.label}</bdi>
+                  </Link>
+                ) : (
+                  <bdi>{row.label}</bdi>
+                )}
               </span>
               <span className="h-2.5 rounded-full bg-muted" aria-hidden>
                 <span
@@ -105,6 +149,17 @@ const PERIOD_KEYS = {
   "90": "days90",
   all: "all",
 } as const satisfies Record<DashboardPeriod, string>;
+
+/** Every point zero: a flat line would read as data, so the card says there is none. */
+const hasData = (points: readonly { count: number }[]) => points.some((point) => point.count > 0);
+
+const STATUS_TABS = {
+  submitted: "review",
+  published: "published",
+  rejected: "rejected",
+  cancelled: "cancelled",
+  archived: "archived",
+} as const;
 
 export async function DashboardView({
   stats,
@@ -138,6 +193,8 @@ export async function DashboardView({
     all: t("periods.all"),
   };
   const period = periodLabels[PERIOD_KEYS[stats.period]];
+  const inPeriod = t("inPeriod", { period });
+  const allTime = t("allTime");
   const { events, accounts, registrations, attendance, trends, breakdowns, operations } = stats;
   const statusLabels = {
     draft: t("statuses.draft"),
@@ -156,122 +213,219 @@ export async function DashboardView({
     to: shortDay(points.at(-1)?.date ?? stats.computedAt.slice(0, 10)),
   });
   const cron = operations.lastCronRun;
+  const waiting = queues.filter((queue) => queue.count > 0);
+  const quiet = queues.filter((queue) => queue.count === 0);
+  const trendCards = [
+    {
+      key: "registrations",
+      title: t("trends.registrations"),
+      points: trends.registrationsPerDay,
+      description: t("trends.registrationsChart", range(trends.registrationsPerDay)),
+      unit: t("trends.day"),
+      Chart: LineChart,
+    },
+    {
+      key: "accounts",
+      title: t("trends.accounts"),
+      points: trends.accountsPerDay,
+      description: t("trends.accountsChart", range(trends.accountsPerDay)),
+      unit: t("trends.day"),
+      Chart: LineChart,
+    },
+    {
+      key: "published",
+      title: t("trends.published"),
+      points: trends.publishedPerWeek,
+      description: t("trends.publishedChart", range(trends.publishedPerWeek)),
+      unit: t("trends.week"),
+      Chart: ColumnChart,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <LinkPills
-          onPage
-          label={t("periodLabel")}
-          links={DASHBOARD.periods.map((value) => ({
-            label: periodLabels[PERIOD_KEYS[value]],
-            href: {
-              pathname: "/admin",
-              query: value === DASHBOARD.defaultPeriod ? {} : { period: value },
-            },
-            current: value === stats.period,
-          }))}
-        />
-        <p className="text-xs text-muted-foreground">
-          {t("computedAt", { at: format.dateTime(new Date(stats.computedAt), "adminDateTime") })}
-        </p>
-      </div>
+      <Section id="dashboard-todo" title={t("todo.title")}>
+        {waiting.length === 0 ? (
+          <Card className="px-4 py-3.5">
+            <p className="text-sm font-semibold">{t("todo.clear")}</p>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+            {waiting.map((queue) => {
+              const card = (
+                <Card tone="lime" className="h-full gap-1 px-4 py-3.5">
+                  <span className="flex items-center justify-between gap-2 text-sm font-semibold">
+                    {queueLabels[queue.key]}
+                    {queue.path ? (
+                      <ChevronRightIcon
+                        aria-hidden
+                        className="size-4.5 shrink-0 rtl:-scale-x-100"
+                      />
+                    ) : null}
+                  </span>
+                  <span className="font-display text-stat tabular-nums">{number(queue.count)}</span>
+                  <span className="text-xs font-semibold">
+                    {queue.key === "dataRequests"
+                      ? t("overdue", { count: stats.dataRequestsOverdue })
+                      : tOverview("waiting", { count: queue.count })}
+                  </span>
+                </Card>
+              );
+              return queue.path ? (
+                <Link key={queue.key} href={queue.path} className={tileLink}>
+                  {card}
+                </Link>
+              ) : (
+                <div key={queue.key}>{card}</div>
+              );
+            })}
+          </div>
+        )}
+        {quiet.length > 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t("todo.nothingElse")}{" "}
+            {quiet.map((queue, index) => (
+              <span key={queue.key}>
+                {index > 0 ? " · " : null}
+                {queue.path ? (
+                  <Link href={queue.path} className="underline-offset-4 hover:underline">
+                    {queueLabels[queue.key]}
+                  </Link>
+                ) : (
+                  queueLabels[queue.key]
+                )}
+              </span>
+            ))}
+          </p>
+        ) : null}
+      </Section>
 
       <Section id="dashboard-headline" title={t("headline.title")}>
-        <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4 lg:gap-4">
-          <Stat label={t("headline.published")} value={number(events.byStatus.published ?? 0)} />
-          <Figure label={t("headline.upcoming")} value={number(events.upcoming)} />
-          <Figure label={t("headline.past")} value={number(events.past)} />
+        <div className="flex flex-col gap-2">
+          <LinkPills
+            onPage
+            label={t("periodLabel")}
+            links={DASHBOARD.periods.map((value) => ({
+              label: periodLabels[PERIOD_KEYS[value]],
+              href: {
+                pathname: "/admin",
+                query: value === DASHBOARD.defaultPeriod ? {} : { period: value },
+              },
+              current: value === stats.period,
+            }))}
+          />
+          <p className="text-xs text-muted-foreground">
+            {t("computedAt", { at: format.dateTime(new Date(stats.computedAt), "adminDateTime") })}
+          </p>
+        </div>
+        <FigureGroup title={t("groups.events")}>
+          <Figure
+            label={t("headline.published")}
+            value={number(events.byStatus.published ?? 0)}
+            note={t("now")}
+            href={{ pathname: "/admin/moderation", query: { tab: "published" } }}
+          />
+          <Figure label={t("headline.upcoming")} value={number(events.upcoming)} note={t("now")} />
+          <Figure label={t("headline.past")} value={number(events.past)} note={allTime} />
           <Figure
             label={t("headline.publishedInPeriod")}
             value={number(events.publishedInPeriod)}
-            note={period}
+            note={inPeriod}
           />
-          <Stat
-            tone="lime"
+        </FigureGroup>
+        <Card className="gap-2 p-4">
+          <h3 className="font-display text-h3">{t("headline.byStatus")}</h3>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-small sm:grid-cols-3 lg:w-fit">
+            {(Object.keys(statusLabels) as (keyof typeof statusLabels)[]).map((status) => (
+              <div key={status} className="flex min-h-8 items-center justify-between gap-3 lg:w-48">
+                <dt>
+                  {status === "draft" ? (
+                    statusLabels[status]
+                  ) : (
+                    <Link
+                      href={{
+                        pathname: "/admin/moderation",
+                        query: STATUS_TABS[status] === "review" ? {} : { tab: STATUS_TABS[status] },
+                      }}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {statusLabels[status]}
+                    </Link>
+                  )}
+                </dt>
+                <dd className="font-semibold tabular-nums">
+                  {number(events.byStatus[status] ?? 0)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+        <FigureGroup title={t("groups.accounts")}>
+          <Figure
             label={t("headline.participants")}
             value={number(accounts.participants)}
+            note={allTime}
+            href="/admin/accounts"
           />
           <Figure
             label={t("headline.newAccounts")}
             value={number(accounts.newInPeriod)}
-            note={period}
+            note={inPeriod}
           />
           <Figure
             label={t("headline.organizersApproved")}
             value={number(accounts.organizersApproved)}
+            note={t("now")}
+            href={{ pathname: "/admin/organizers", query: { status: "approved" } }}
           />
-          <Figure
-            label={t("headline.organizersPending")}
-            value={number(accounts.organizersPending)}
-          />
+        </FigureGroup>
+        <FigureGroup title={t("groups.registrations")}>
           <Figure
             label={t("headline.confirmed")}
             value={number(registrations.confirmed)}
-            note={period}
+            note={inPeriod}
           />
           <Figure
             label={t("headline.cancelled")}
             value={number(registrations.cancelled)}
-            note={period}
+            note={inPeriod}
           />
           <Figure
             label={t("headline.checkIns")}
             value={number(attendance.checkIns)}
-            note={period}
+            note={inPeriod}
           />
           <Figure
             label={t("headline.attendanceRate")}
             value={attendance.rate === null ? t("none") : format.number(attendance.rate, "percent")}
             note={t("headline.attendanceEvents", { count: attendance.events })}
           />
-        </div>
-        <p className="text-xs text-muted-foreground">{t("headline.attendanceDefinition")}</p>
-        <Card className="gap-2 p-4">
-          <h3 className="font-display text-h3">{t("headline.byStatus")}</h3>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-small sm:grid-cols-3">
-            {(Object.keys(statusLabels) as (keyof typeof statusLabels)[]).map((status) => (
-              <div key={status} className="flex justify-between gap-2">
-                <dt>{statusLabels[status]}</dt>
-                <dd className="tabular-nums">{number(events.byStatus[status] ?? 0)}</dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
+        </FigureGroup>
+        <p className="max-w-prose text-xs text-muted-foreground">
+          {t("headline.attendanceDefinition")}
+        </p>
       </Section>
 
       <Section id="dashboard-trends" title={t("trends.title")}>
         <div className="grid grid-cols-1 gap-gutter lg:grid-cols-3 lg:gap-4">
-          <Card className="gap-3 p-4">
-            <h3 className="font-display text-h3">{t("trends.registrations")}</h3>
-            <LineChart
-              points={chart(trends.registrationsPerDay)}
-              description={t("trends.registrationsChart", range(trends.registrationsPerDay))}
-              dataLabel={t("showData")}
-              columns={[t("trends.day"), t("trends.count")]}
-              formatValue={number}
-            />
-          </Card>
-          <Card className="gap-3 p-4">
-            <h3 className="font-display text-h3">{t("trends.accounts")}</h3>
-            <LineChart
-              points={chart(trends.accountsPerDay)}
-              description={t("trends.accountsChart", range(trends.accountsPerDay))}
-              dataLabel={t("showData")}
-              columns={[t("trends.day"), t("trends.count")]}
-              formatValue={number}
-            />
-          </Card>
-          <Card className="gap-3 p-4">
-            <h3 className="font-display text-h3">{t("trends.published")}</h3>
-            <ColumnChart
-              points={chart(trends.publishedPerWeek)}
-              description={t("trends.publishedChart", range(trends.publishedPerWeek))}
-              dataLabel={t("showData")}
-              columns={[t("trends.week"), t("trends.count")]}
-              formatValue={number}
-            />
-          </Card>
+          {trendCards.map(({ key, title, points, description, unit, Chart }) => (
+            <Card key={key} className="gap-3 p-4">
+              <h3 className="font-display text-h3">{title}</h3>
+              {hasData(points) ? (
+                <Chart
+                  points={chart(points)}
+                  description={description}
+                  dataLabel={t("showData")}
+                  columns={[unit, t("trends.count")]}
+                  formatValue={number}
+                />
+              ) : (
+                <p className="py-6 text-center text-small text-muted-foreground">
+                  {t("trends.empty")}
+                </p>
+              )}
+            </Card>
+          ))}
         </div>
       </Section>
 
@@ -307,46 +461,13 @@ export async function DashboardView({
               key: event.eventId,
               label: event.title,
               count: event.count,
+              href: { pathname: "/admin/moderation/[id]", params: { id: event.eventId } },
             }))}
             other={0}
             otherLabel={t("breakdowns.other")}
             empty={t("breakdowns.noRegistrations")}
             format={format}
           />
-        </div>
-      </Section>
-
-      <Section id="dashboard-queues" title={t("queues")}>
-        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-3 lg:gap-4">
-          {queues.map((queue) => {
-            const card = (
-              <Card tone={queue.count > 0 ? "lime" : "default"} className="gap-1 px-4 py-3.5">
-                <span className="flex items-center justify-between gap-2 text-sm font-semibold">
-                  {queueLabels[queue.key]}
-                  {queue.path ? (
-                    <ChevronRightIcon aria-hidden className="size-4.5 rtl:-scale-x-100" />
-                  ) : null}
-                </span>
-                <span className="font-display text-stat tabular-nums">{number(queue.count)}</span>
-                <span className="text-xs font-semibold">
-                  {queue.key === "dataRequests"
-                    ? t("overdue", { count: stats.dataRequestsOverdue })
-                    : tOverview("waiting", { count: queue.count })}
-                </span>
-              </Card>
-            );
-            return queue.path ? (
-              <Link
-                key={queue.key}
-                href={queue.path}
-                className="rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                {card}
-              </Link>
-            ) : (
-              <div key={queue.key}>{card}</div>
-            );
-          })}
         </div>
       </Section>
 
@@ -386,6 +507,7 @@ export async function DashboardView({
               {t("operations.cronFailed", { steps: cron.failed.join(", ") })}
             </p>
           ) : null}
+          <p className="max-w-prose text-xs text-muted-foreground">{t("operations.hint")}</p>
         </Card>
       </Section>
     </div>

@@ -39,15 +39,14 @@ function tabCondition(tab: ModerationTab): SQL | undefined {
 }
 
 /**
- * The review tab waits longest first, by the moment the event entered it; the other
- * tabs show the latest change first.
+ * The review tab waits longest first, by the moment the event entered it (or starts
+ * soonest first, on request); the other tabs show the latest change first.
  */
-function tabOrder(tab: ModerationTab) {
-  const key =
-    tab === "review"
-      ? sql`coalesce(case when ${events.status} = 'submitted' then ${events.submittedAt} else ${events.recheckRequestedAt} end, ${events.createdAt})`
-      : sql`${events.updatedAt}`;
-  return { key, oldestFirst: tab === "review" };
+const waitingKey = sql`coalesce(case when ${events.status} = 'submitted' then ${events.submittedAt} else ${events.recheckRequestedAt} end, ${events.createdAt})`;
+
+function tabOrder({ tab, sort }: ModerationQueueParams) {
+  if (tab !== "review") return { key: sql`${events.updatedAt}`, oldestFirst: false };
+  return { key: sort === "soonest" ? sql`${events.startsAt}` : waitingKey, oldestFirst: true };
 }
 
 /** `%`, `_` and `\` in a search are literal characters, not patterns. */
@@ -58,7 +57,7 @@ function containsPattern(text: string) {
 /** One page of a moderation tab, with optional title search (any language). */
 export async function listModerationQueue(params: ModerationQueueParams, locale: Locale) {
   const db = await adminDb();
-  const { key, oldestFirst } = tabOrder(params.tab);
+  const { key, oldestFirst } = tabOrder(params);
   const conditions: (SQL | undefined)[] = [tabCondition(params.tab)];
   if (params.q)
     conditions.push(
@@ -106,7 +105,10 @@ export async function listModerationQueue(params: ModerationQueueParams, locale:
       cityId: events.cityId,
       isOnline: events.isOnline,
       coverPublicId: events.coverPublicId,
-      waitingSince: sql<Date>`${key}`.mapWith(events.updatedAt),
+      waitingSince:
+        sql<Date>`${params.tab === "review" ? waitingKey : sql`${events.updatedAt}`}`.mapWith(
+          events.updatedAt,
+        ),
       cursorAt: sql<string>`to_char(${key} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
     })
     .from(events)

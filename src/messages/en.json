@@ -1245,7 +1245,7 @@
     },
     "organizers": {
       "title": "Organizer verification",
-      "subtitle": "The account becomes active as soon as it is verified.",
+      "subtitle": "Check the organization and its documents, then activate or refuse.",
       "caption": "Organizer applications",
       "filters": "Filter by status",
       "tabs": {
@@ -1264,14 +1264,16 @@
         "name": "Organizer",
         "city": "City",
         "type": "Type",
-        "submitted": "Applied",
-        "status": "Status"
+        "submitted": "Waiting since",
+        "documents": "Documents"
       },
       "empty": "No applications here.",
       "first": "First page",
       "next": "Next page",
       "nameRequests": "Name changes to review",
-      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>"
+      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>",
+      "documentCount": "{count, plural, one {# document} other {# documents}}",
+      "noDocuments": "No documents"
     },
     "review": {
       "back": "Back to the queue",
@@ -1336,7 +1338,9 @@
           "title": "Reactivate “{name}”?",
           "consequence": "The organizer gets their organizer workspace back. The reason stays in the history."
         }
-      }
+      },
+      "documentMeta": "{format} · uploaded {date}",
+      "publicPage": "View the public page"
     },
     "audit": {
       "applicationSubmitted": "Application sent",
@@ -1352,7 +1356,6 @@
     },
     "moderation": {
       "title": "Event moderation",
-      "subtitle": "{count, plural, =0 {No event is waiting for a decision.} one {# event is waiting for a decision.} other {# events are waiting for a decision.}}",
       "caption": "Events to moderate",
       "filters": "Filter by status",
       "tabs": {
@@ -1368,34 +1371,52 @@
       "columns": {
         "event": "Event",
         "organizer": "Organizer",
-        "date": "Date",
+        "date": "Event date",
         "city": "City",
-        "reason": "Reason",
-        "status": "Status"
+        "reason": "To check",
+        "status": "Status",
+        "sent": "Sent",
+        "updated": "Last change"
       },
       "reasons": {
-        "submitted": "New",
+        "submitted": "New event",
         "changed": "Date or venue changed"
       },
       "online": "Online",
       "noOrganizer": "No organizer",
       "empty": "No events here.",
       "first": "First page",
-      "next": "Next page"
+      "next": "Next page",
+      "subtitles": {
+        "review": "{count, plural, =0 {No event waits for a decision.} one {# event waits for a decision. Check the organizer, the date and the venue.} other {# events wait for a decision. Check the organizer, the date and the venue.}}",
+        "published": "{count, plural, =0 {No published event.} one {# published event.} other {# published events.}}",
+        "rejected": "{count, plural, =0 {No returned event.} one {# event returned to its organizer.} other {# events returned to their organizers.}}",
+        "cancelled": "{count, plural, =0 {No cancelled event.} one {# cancelled event.} other {# cancelled events.}}",
+        "archived": "{count, plural, =0 {No unpublished event.} one {# unpublished event.} other {# unpublished events.}}"
+      },
+      "urgency": {
+        "soon": "Starts within {hours} h",
+        "started": "Already started"
+      },
+      "sentAgo": "sent {ago}",
+      "sort": "Order",
+      "sorts": {
+        "waiting": "Oldest submissions first",
+        "soonest": "Starting soonest first"
+      }
     },
     "eventReview": {
       "back": "Back to moderation",
       "submitted": "Sent on {date} by {name}",
       "changed": "Date or venue changed on {date}",
       "checks": "Checks",
-      "checksHint": "Tick each point once you have checked it.",
+      "checksHint": "Moderation checks that the organizer, the date and the venue exist, not the quality. Tick each point once you have checked it.",
       "checkOrganizer": "The organizer exists",
       "checkDate": "The date is plausible",
       "checkVenue": "The venue exists",
       "online": "Online event",
       "noVenue": "No venue given",
       "pastDate": "Warning: this date has passed.",
-      "qualityNote": "Moderation checks that the organizer, the date and the venue exist. It does not judge quality.",
       "decision": "Decision",
       "reasonPlaceholder": "E.g. The address given cannot be found, please make it more precise.",
       "publish": "Publish",
@@ -1407,7 +1428,6 @@
       "done": "Decision saved.",
       "noDecision": "No decision is possible in this state.",
       "currentReason": "Reason given to the organizer",
-      "organizer": "Organizer",
       "noOrganizer": "This event has no organizer.",
       "openOrganizer": "View the verification",
       "publicPage": "View the public page",
@@ -1435,7 +1455,11 @@
           "title": "Cancel “{title}”?",
           "consequence": "Every confirmed registrant is told by email and notification. This decision is final."
         }
-      }
+      },
+      "openMap": "See the venue on the map",
+      "previewInert": "Not clickable",
+      "toDecision": "Decide",
+      "listingSettings": "Listing settings (main button)"
     },
     "eventAudit": {
       "submitted": "Sent for review",
@@ -1454,7 +1478,7 @@
       "other": "Action recorded"
     },
     "dashboard": {
-      "intro": "Platform health: aggregate figures, queues and operations. No personal data.",
+      "intro": "What waits for a decision, then the platform's health. No personal data.",
       "periodLabel": "Period",
       "periods": {
         "days7": "7 days",
@@ -1465,7 +1489,6 @@
       "computedAt": "Computed {at} · refreshed every 5 minutes",
       "none": "—",
       "showData": "Show the data",
-      "queues": "Queues",
       "overdue": "{count, plural, =0 {None overdue} one {# overdue} other {# overdue}}",
       "statuses": {
         "draft": "Drafts",
@@ -1484,7 +1507,6 @@
         "participants": "Participants",
         "newAccounts": "New accounts",
         "organizersApproved": "Verified organizers",
-        "organizersPending": "Pending organizers",
         "confirmed": "Confirmed registrations",
         "cancelled": "Cancelled registrations",
         "checkIns": "Check-ins",
@@ -1503,7 +1525,8 @@
         "publishedChart": "Events published per week from {from} to {to}",
         "day": "Day",
         "week": "Week of",
-        "count": "Count"
+        "count": "Count",
+        "empty": "No data for this period."
       },
       "breakdowns": {
         "title": "Published events breakdown",
@@ -1523,12 +1546,26 @@
         "emailQueued": "Emails queued",
         "oldestQueued": "Oldest queued",
         "minutes": "{count, plural, one {# minute} other {# minutes}}",
-        "lastCron": "Last daily job",
+        "lastCron": "Nightly automatic jobs (reminders, clean-up)",
         "cronSummary": "{at} · {steps, number} steps, {failed, plural, =0 {no failure} one {# failure} other {# failures}}",
         "cronNever": "Not run yet",
-        "cronFailed": "Failed steps: {steps}",
+        "cronFailed": "Failed steps: {steps}. Tell the technical team.",
         "optionsActive": "Active paid options",
-        "duplicateScans": "Duplicate scans ({period})"
+        "duplicateScans": "Cards scanned twice ({period})",
+        "hint": "Nothing to do while no step fails and emails go out. A card scanned twice was refused at the door the second time."
+      },
+      "todo": {
+        "title": "To do",
+        "clear": "All clear: nothing waits for a decision.",
+        "nothingElse": "Nothing waiting:"
+      },
+      "inPeriod": "Over {period}",
+      "allTime": "All time",
+      "now": "Right now",
+      "groups": {
+        "events": "Events",
+        "accounts": "Accounts",
+        "registrations": "Registrations and attendance"
       }
     }
   },

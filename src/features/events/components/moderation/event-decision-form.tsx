@@ -19,6 +19,8 @@ export type ModerationCheck = {
   /** What the event says, to compare with reality (organizer and status, date, venue). */
   fact: string;
   warning?: string;
+  /** A way to check the fact (the venue on a map), opened in a new tab. */
+  link?: { href: string; label: string };
 };
 
 /**
@@ -84,6 +86,16 @@ export function EventDecisionForm({
                     ) : null}
                   </span>
                 </label>
+                {item.link ? (
+                  <a
+                    href={item.link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ms-9 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+                  >
+                    {item.link.label}
+                  </a>
+                ) : null}
                 {/* Announced with its box; the visible summary is below the list. */}
                 <p {...form.errorProps(item.name)} className="sr-only">
                   {form.fieldError(item.name)}

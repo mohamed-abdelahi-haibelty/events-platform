@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
-import { StatusBadge } from "@/components/status-badge";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
 import {
+  REVIEW_SORTS,
   REVIEW_STATUSES,
   parseReviewQueueParams,
   reviewQueueQuery,
@@ -41,6 +42,9 @@ export default async function AdminOrganizersPage({
     listPendingNameRequests(),
   ]);
   const [labels, cities] = await Promise.all([getReviewLabels(), listCities()]);
+  // Waiting ages are relative to the request.
+  await connection();
+  const now = new Date();
   const t = await getTranslations("admin.organizers");
   const format = getAppFormatter({ locale, timeZone: DEFAULT_TIME_ZONE });
   const cityName = new Map(cities.map((city) => [city.id, localizedName(city, locale)]));
@@ -50,6 +54,7 @@ export default async function AdminOrganizersPage({
     rejected: t("tabs.rejected"),
     suspended: t("tabs.suspended"),
   };
+  const sortLabels = { oldest: t("oldest"), newest: t("newest") };
   const href = (changes: Parameters<typeof reviewQueueQuery>[1]) => ({
     pathname: "/admin/organizers" as const,
     query: reviewQueueQuery(params, changes),
@@ -59,6 +64,13 @@ export default async function AdminOrganizersPage({
     params: { id: row.id },
   });
   const city = (row: Row) => (row.cityId ? (cityName.get(row.cityId) ?? "") : "");
+  // Every row is in the current tab's status, so the count of documents says more.
+  const documents = (row: Row) =>
+    row.documentCount > 0 ? (
+      t("documentCount", { count: row.documentCount })
+    ) : (
+      <span className="text-muted-foreground">{t("noDocuments")}</span>
+    );
   const columns: DataTableColumn<Row>[] = [
     {
       key: "name",
@@ -79,16 +91,15 @@ export default async function AdminOrganizersPage({
       key: "submitted",
       header: t("columns.submitted"),
       cell: (row) => (
-        <time dateTime={row.createdAt.toISOString()} className="tabular-nums">
-          {format.dateTime(row.createdAt, "adminDateTime")}
+        <time
+          dateTime={row.createdAt.toISOString()}
+          title={format.dateTime(row.createdAt, "adminDateTime")}
+        >
+          {format.relativeTime(row.createdAt, now)}
         </time>
       ),
     },
-    {
-      key: "status",
-      header: t("columns.status"),
-      cell: (row) => <StatusBadge status={row.status} label={labels.statuses[row.status]} />,
-    },
+    { key: "documents", header: t("columns.documents"), cell: documents },
   ];
 
   return (
@@ -135,7 +146,13 @@ export default async function AdminOrganizersPage({
         mobile={{
           title: (row) => row.name,
           subtitle: (row) =>
-            [city(row), format.dateTime(row.createdAt, "adminDateTime")]
+            [
+              city(row),
+              format.relativeTime(row.createdAt, now),
+              row.documentCount > 0
+                ? t("documentCount", { count: row.documentCount })
+                : t("noDocuments"),
+            ]
               .filter(Boolean)
               .join(" · "),
         }}
@@ -150,18 +167,12 @@ export default async function AdminOrganizersPage({
         }}
         sort={{
           label: t("sort"),
-          links: [
-            {
-              label: t("oldest"),
-              href: href({ sort: "oldest" }),
-              current: params.sort === "oldest",
-            },
-            {
-              label: t("newest"),
-              href: href({ sort: "newest" }),
-              current: params.sort === "newest",
-            },
-          ],
+          value: params.sort,
+          options: REVIEW_SORTS.map((sort) => ({
+            value: sort,
+            label: sortLabels[sort],
+            href: href({ sort }),
+          })),
         }}
         search={{
           action: `/${locale}/admin/organizers`,

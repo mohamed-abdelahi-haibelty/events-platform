@@ -78,6 +78,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > Administrators sign in to the console and reach it from the site's header and menus
 > (**Administration**, with the number of items waiting); refusing, suspending, returning,
 > unpublishing and cancelling ask for confirmation, and each review leads to the next item.
+> The console's dashboard opens on the queues with work waiting; the queues show waiting
+> time (and, for events, a flag when one starts within 48 hours), and the event review
+> shows the public page beside a decision rail that stays in view.
 > Event authoring is built: an approved organizer lists their events in upcoming, drafts
 > and past tabs, opens each on its overview (a checklist before publication, then the next
 > step: share, check in, report), creates

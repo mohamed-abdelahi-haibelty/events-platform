@@ -74,9 +74,9 @@ test("journey: an administrator publishes a submitted event; it is public at onc
   await noOverflow(page);
   await shot(page, "fr-queue");
 
-  // The review: checks, the note that quality is not judged, the preview.
+  // The review: checks with the note that quality is not judged, the preview.
   await openReview(page, title);
-  await expect(page.getByText(r.qualityNote)).toBeVisible();
+  await expect(page.getByText(r.checksHint)).toBeVisible();
   await expect(page.getByRole("region", { name: r.preview })).toBeVisible();
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);

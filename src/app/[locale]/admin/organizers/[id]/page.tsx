@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, FileTextIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon, FileTextIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -29,16 +29,43 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
+/**
+ * One labelled value. A missing value is muted; `href` makes it a link (mail, phone,
+ * website) so the administrator can reach the organization from the review.
+ */
+function Detail({
+  label,
+  value,
+  empty,
+  href,
+}: {
+  label: string;
+  value: string | null;
+  empty: string;
+  href?: string | null;
+}) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-md bg-muted px-3 py-2.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm font-bold" dir="auto">
-        {value}
-      </dd>
+      {value === null ? (
+        <dd className="text-sm text-muted-foreground">{empty}</dd>
+      ) : (
+        <dd className="text-sm font-bold break-words" dir="auto">
+          {href ? (
+            // mailto:, tel: or an https website: ordinary links, not app routes.
+            <a href={href} className="underline underline-offset-4">
+              {value}
+            </a>
+          ) : (
+            value
+          )}
+        </dd>
+      )}
     </div>
   );
 }
+
+const safeWebsite = (url: string | null) => (url?.startsWith("https://") ? url : null);
 
 const AUDIT_KEYS = {
   "organizer.application_submitted": "applicationSubmitted",
@@ -124,8 +151,9 @@ export default async function AdminOrganizerReviewPage({
         <ArrowLeftIcon aria-hidden className="size-4.5 rtl:-scale-x-100" />
         {t("back")}
       </Link>
+      {/* Phone order: identity and details, applicant, documents and decision, history. */}
       <div className="grid items-start gap-gutter lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4">
-        <Card className="gap-4 p-3 lg:p-5">
+        <Card className="gap-4 p-3 lg:col-start-1 lg:row-start-1 lg:p-5">
           <header className="flex flex-wrap items-start gap-3">
             <span
               aria-hidden
@@ -146,13 +174,33 @@ export default async function AdminOrganizerReviewPage({
           </header>
 
           <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            <Detail label={t("website")} value={review.websiteUrl ?? none} />
-            <Detail label={t("contactEmail")} value={review.contactEmail ?? none} />
-            <Detail label={t("contactPhone")} value={review.contactPhone ?? none} />
-            <Detail label={t("city")} value={city ? localizedName(city, locale) : none} />
+            <Detail
+              label={t("website")}
+              value={review.websiteUrl}
+              empty={none}
+              href={safeWebsite(review.websiteUrl)}
+            />
+            <Detail
+              label={t("contactEmail")}
+              value={review.contactEmail}
+              empty={none}
+              href={review.contactEmail && `mailto:${review.contactEmail}`}
+            />
+            <Detail
+              label={t("contactPhone")}
+              value={review.contactPhone}
+              empty={none}
+              href={review.contactPhone && `tel:${review.contactPhone}`}
+            />
+            <Detail
+              label={t("city")}
+              value={city ? localizedName(city, locale) : null}
+              empty={none}
+            />
             <Detail
               label={t("type")}
-              value={review.organizationType ? labels.types[review.organizationType] : none}
+              value={review.organizationType ? labels.types[review.organizationType] : null}
+              empty={none}
             />
           </dl>
 
@@ -162,7 +210,37 @@ export default async function AdminOrganizerReviewPage({
               {review.description ?? none}
             </p>
           </section>
+          {review.status === "approved" ? (
+            <Link
+              href={{ pathname: "/organizers/[slug]", params: { slug: review.slug } }}
+              className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold underline underline-offset-4"
+            >
+              {t("publicPage")}
+              <ExternalLinkIcon aria-hidden className="size-4" />
+            </Link>
+          ) : null}
+        </Card>
 
+        <Card className="gap-2 p-3 lg:col-start-2 lg:row-start-1 lg:p-4">
+          <h2 className="text-body font-bold">{t("applicant")}</h2>
+          <dl className="grid gap-2">
+            <Detail label={t("applicantName")} value={review.applicant.name} empty={none} />
+            <Detail
+              label={t("applicantEmail")}
+              value={review.applicant.email}
+              empty={none}
+              href={`mailto:${review.applicant.email}`}
+            />
+            <Detail
+              label={t("applicantPhone")}
+              value={review.applicant.phone}
+              empty={none}
+              href={review.applicant.phone && `tel:${review.applicant.phone}`}
+            />
+          </dl>
+        </Card>
+
+        <Card className="gap-4 p-3 lg:col-start-1 lg:row-start-2 lg:p-5">
           <section className="flex flex-col gap-2">
             <h2 className="text-body font-bold">{t("documents")}</h2>
             {review.documents.length === 0 ? (
@@ -182,23 +260,32 @@ export default async function AdminOrganizerReviewPage({
                       <span className="text-sm font-bold">
                         {t("document", { number: String(index + 1) })}
                       </span>
-                      <span className="text-xs text-muted-foreground uppercase">
-                        {document.format}
+                      <span className="text-xs text-muted-foreground">
+                        {t("documentMeta", {
+                          format: document.format.toUpperCase(),
+                          date: format.dateTime(document.createdAt, "eventCardDate"),
+                        })}
                       </span>
                     </a>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="text-xs text-muted-foreground">{t("documentHint")}</p>
+            {review.documents.length > 0 ? (
+              <p className="text-xs text-muted-foreground">{t("documentHint")}</p>
+            ) : null}
           </section>
 
           {review.nameRequest ? (
             <section className="flex flex-col gap-2 rounded-md bg-brand-peach p-3 lg:p-4">
               <h2 className="text-body font-bold">{t("nameChange.title")}</h2>
               <dl className="grid gap-2 sm:grid-cols-2">
-                <Detail label={t("nameChange.current")} value={review.name} />
-                <Detail label={t("nameChange.requested")} value={review.nameRequest.name} />
+                <Detail label={t("nameChange.current")} value={review.name} empty={none} />
+                <Detail
+                  label={t("nameChange.requested")}
+                  value={review.nameRequest.name}
+                  empty={none}
+                />
               </dl>
               <div className="flex flex-col gap-0.5">
                 <h3 className="text-xs text-muted-foreground">{t("nameChange.reason")}</h3>
@@ -276,38 +363,28 @@ export default async function AdminOrganizerReviewPage({
           </section>
         </Card>
 
-        <div className="flex flex-col gap-gutter lg:gap-4">
-          <Card className="gap-2 p-3 lg:p-4">
-            <h2 className="text-body font-bold">{t("applicant")}</h2>
-            <dl className="grid gap-2">
-              <Detail label={t("applicantName")} value={review.applicant.name} />
-              <Detail label={t("applicantEmail")} value={review.applicant.email} />
-              <Detail label={t("applicantPhone")} value={review.applicant.phone ?? none} />
-            </dl>
-          </Card>
-          <Card className="gap-3 p-3 lg:p-4">
-            <h2 className="text-body font-bold">{t("history")}</h2>
-            <Timeline
-              label={t("history")}
-              empty={t("historyEmpty")}
-              entries={timeline.map((entry) => ({
-                id: entry.id,
-                label:
-                  entry.action in AUDIT_KEYS
-                    ? auditLabels[AUDIT_KEYS[entry.action as keyof typeof AUDIT_KEYS]]
-                    : tAudit("other"),
-                actor:
-                  entry.actorRole === "system"
-                    ? t("system")
-                    : entry.actorName ||
-                      (entry.actorRole === "admin" ? t("administrator") : t("unknownActor")),
-                at: entry.createdAt.toISOString(),
-                atLabel: format.dateTime(entry.createdAt, "adminDateTime"),
-                reason: entry.reason,
-              }))}
-            />
-          </Card>
-        </div>
+        <Card className="gap-3 p-3 lg:col-start-2 lg:row-start-2 lg:p-4">
+          <h2 className="text-body font-bold">{t("history")}</h2>
+          <Timeline
+            label={t("history")}
+            empty={t("historyEmpty")}
+            entries={timeline.map((entry) => ({
+              id: entry.id,
+              label:
+                entry.action in AUDIT_KEYS
+                  ? auditLabels[AUDIT_KEYS[entry.action as keyof typeof AUDIT_KEYS]]
+                  : tAudit("other"),
+              actor:
+                entry.actorRole === "system"
+                  ? t("system")
+                  : entry.actorName ||
+                    (entry.actorRole === "admin" ? t("administrator") : t("unknownActor")),
+              at: entry.createdAt.toISOString(),
+              atLabel: format.dateTime(entry.createdAt, "adminDateTime"),
+              reason: entry.reason,
+            }))}
+          />
+        </Card>
       </div>
     </div>
   );

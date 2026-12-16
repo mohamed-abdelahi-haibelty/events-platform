@@ -59,6 +59,11 @@ type Props = {
    * (the caller makes it inert).
    */
   preview?: boolean;
+  /**
+   * One column at every width: for a preview shown in a narrow column (moderation,
+   * beside the decision), where the page's two desktop columns would crush its tiles.
+   */
+  stacked?: boolean;
 };
 
 const CHIP =
@@ -138,7 +143,7 @@ function ProgrammeList({
  * The public event page: everything about one event, from cached reads. Only the call
  * to action and the past/cancelled marks depend on `now` (request time).
  */
-export async function EventDetail({ event, locale, now, preview = false }: Props) {
+export async function EventDetail({ event, locale, now, preview = false, stacked = false }: Props) {
   const t = await getTranslations("eventPage");
   const [domains, types, cities] = await Promise.all([
     listDomains(true),
@@ -419,7 +424,12 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
     registrationOpensAt: event.registrationOpensAt,
   });
   return (
-    <article className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-4">
+    <article
+      className={cn(
+        "flex flex-col gap-2.5 lg:gap-4",
+        !stacked && "lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start",
+      )}
+    >
       {preview ? null : <JsonLd data={structured} />}
       <div className="lg:col-span-2">
         <Breadcrumbs items={crumbs} locale={locale} />
@@ -673,7 +683,7 @@ export async function EventDetail({ event, locale, now, preview = false }: Props
         {seeded ? <div className="contents lg:hidden">{seededNotes(false)}</div> : null}
       </div>
 
-      <aside className="flex flex-col gap-2.5 lg:sticky lg:top-4 lg:gap-4">
+      <aside className={cn("flex flex-col gap-2.5 lg:gap-4", !stacked && "lg:sticky lg:top-4")}>
         {/* On phones only its action shows, as a bar at the bottom of the screen. */}
         <Card
           span="full"

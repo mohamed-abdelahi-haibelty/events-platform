@@ -1245,7 +1245,7 @@
     },
     "organizers": {
       "title": "Vérification des organisateurs",
-      "subtitle": "Le compte devient actif dès la vérification.",
+      "subtitle": "Vérifiez l'organisation et ses justificatifs, puis activez ou refusez.",
       "caption": "Demandes d'organisateur",
       "filters": "Filtrer par statut",
       "tabs": {
@@ -1264,14 +1264,16 @@
         "name": "Organisateur",
         "city": "Ville",
         "type": "Type",
-        "submitted": "Demande envoyée",
-        "status": "Statut"
+        "submitted": "En attente depuis",
+        "documents": "Justificatifs"
       },
       "empty": "Aucune demande ici.",
       "first": "Première page",
       "next": "Page suivante",
       "nameRequests": "Changements de nom à vérifier",
-      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>"
+      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>",
+      "documentCount": "{count, plural, one {# justificatif} other {# justificatifs}}",
+      "noDocuments": "Aucun justificatif"
     },
     "review": {
       "back": "Retour à la file",
@@ -1336,7 +1338,9 @@
           "title": "Réactiver « {name} » ?",
           "consequence": "L'organisateur retrouve son espace organisateur. Le motif reste dans l'historique."
         }
-      }
+      },
+      "documentMeta": "{format} · déposé le {date}",
+      "publicPage": "Voir la page publique"
     },
     "audit": {
       "applicationSubmitted": "Demande envoyée",
@@ -1352,7 +1356,6 @@
     },
     "moderation": {
       "title": "Modération des événements",
-      "subtitle": "{count, plural, =0 {Aucun événement n'attend de décision.} one {# événement attend une décision.} other {# événements attendent une décision.}}",
       "caption": "Événements à modérer",
       "filters": "Filtrer par statut",
       "tabs": {
@@ -1368,34 +1371,52 @@
       "columns": {
         "event": "Événement",
         "organizer": "Organisateur",
-        "date": "Date",
+        "date": "Date de l'événement",
         "city": "Ville",
-        "reason": "Motif",
-        "status": "Statut"
+        "reason": "À vérifier",
+        "status": "Statut",
+        "sent": "Envoyé",
+        "updated": "Dernier changement"
       },
       "reasons": {
-        "submitted": "Nouveau",
+        "submitted": "Nouvel événement",
         "changed": "Date ou lieu modifié"
       },
       "online": "En ligne",
       "noOrganizer": "Sans organisateur",
       "empty": "Aucun événement ici.",
       "first": "Première page",
-      "next": "Page suivante"
+      "next": "Page suivante",
+      "subtitles": {
+        "review": "{count, plural, =0 {Aucun événement n'attend de décision.} one {# événement attend une décision. Vérifiez l'organisateur, la date et le lieu.} other {# événements attendent une décision. Vérifiez l'organisateur, la date et le lieu.}}",
+        "published": "{count, plural, =0 {Aucun événement publié.} one {# événement publié.} other {# événements publiés.}}",
+        "rejected": "{count, plural, =0 {Aucun événement renvoyé.} one {# événement renvoyé à son organisateur.} other {# événements renvoyés à leur organisateur.}}",
+        "cancelled": "{count, plural, =0 {Aucun événement annulé.} one {# événement annulé.} other {# événements annulés.}}",
+        "archived": "{count, plural, =0 {Aucun événement dépublié.} one {# événement dépublié.} other {# événements dépubliés.}}"
+      },
+      "urgency": {
+        "soon": "Commence dans moins de {hours} h",
+        "started": "Déjà commencé"
+      },
+      "sentAgo": "envoyé {ago}",
+      "sort": "Ordre",
+      "sorts": {
+        "waiting": "Plus anciens envois d'abord",
+        "soonest": "Commence bientôt d'abord"
+      }
     },
     "eventReview": {
       "back": "Retour à la modération",
       "submitted": "Envoyé le {date} par {name}",
       "changed": "Date ou lieu modifié le {date}",
       "checks": "Contrôles",
-      "checksHint": "Cochez chaque point après l'avoir vérifié.",
+      "checksHint": "La modération vérifie que l'organisateur, la date et le lieu existent, pas la qualité. Cochez chaque point après l'avoir vérifié.",
       "checkOrganizer": "L'organisateur existe",
       "checkDate": "La date est plausible",
       "checkVenue": "Le lieu existe",
       "online": "Événement en ligne",
       "noVenue": "Lieu non renseigné",
       "pastDate": "Attention : cette date est passée.",
-      "qualityNote": "La modération vérifie l'existence de l'organisateur, la date et le lieu. Elle ne juge pas la qualité.",
       "decision": "Décision",
       "reasonPlaceholder": "Ex. L'adresse indiquée est introuvable, merci de la préciser.",
       "publish": "Publier",
@@ -1407,7 +1428,6 @@
       "done": "Décision enregistrée.",
       "noDecision": "Aucune décision possible dans cet état.",
       "currentReason": "Motif communiqué à l'organisateur",
-      "organizer": "Organisateur",
       "noOrganizer": "Cet événement n'a pas d'organisateur.",
       "openOrganizer": "Voir la vérification",
       "publicPage": "Voir la fiche publique",
@@ -1435,7 +1455,11 @@
           "title": "Annuler « {title} » ?",
           "consequence": "Chaque inscrit confirmé est prévenu par e-mail et par notification. Cette décision est définitive."
         }
-      }
+      },
+      "openMap": "Voir le lieu sur la carte",
+      "previewInert": "Non cliquable",
+      "toDecision": "Décider",
+      "listingSettings": "Réglages de la fiche (bouton principal)"
     },
     "eventAudit": {
       "submitted": "Envoyé pour vérification",
@@ -1454,7 +1478,7 @@
       "other": "Action enregistrée"
     },
     "dashboard": {
-      "intro": "La santé de la plateforme : chiffres agrégés, files d'attente et fonctionnement. Aucune donnée personnelle.",
+      "intro": "Ce qui attend une décision, puis la santé de la plateforme. Aucune donnée personnelle.",
       "periodLabel": "Période",
       "periods": {
         "days7": "7 jours",
@@ -1465,7 +1489,6 @@
       "computedAt": "Calculé le {at} · mis à jour toutes les 5 minutes",
       "none": "—",
       "showData": "Voir les données",
-      "queues": "Files d'attente",
       "overdue": "{count, plural, =0 {Aucune en retard} one {# en retard} other {# en retard}}",
       "statuses": {
         "draft": "Brouillons",
@@ -1484,7 +1507,6 @@
         "participants": "Participants",
         "newAccounts": "Nouveaux comptes",
         "organizersApproved": "Organisateurs vérifiés",
-        "organizersPending": "Organisateurs en attente",
         "confirmed": "Inscriptions confirmées",
         "cancelled": "Inscriptions annulées",
         "checkIns": "Présences enregistrées",
@@ -1503,7 +1525,8 @@
         "publishedChart": "Événements publiés par semaine du {from} au {to}",
         "day": "Jour",
         "week": "Semaine du",
-        "count": "Nombre"
+        "count": "Nombre",
+        "empty": "Aucune donnée sur la période."
       },
       "breakdowns": {
         "title": "Répartition des événements publiés",
@@ -1523,12 +1546,26 @@
         "emailQueued": "E-mails en file d'attente",
         "oldestQueued": "Plus ancien en attente",
         "minutes": "{count, plural, one {# minute} other {# minutes}}",
-        "lastCron": "Dernière tâche quotidienne",
+        "lastCron": "Tâches automatiques de la nuit (rappels, nettoyage)",
         "cronSummary": "{at} · {steps, number} étapes, {failed, plural, =0 {aucun échec} one {# échec} other {# échecs}}",
-        "cronNever": "Pas encore exécutée",
-        "cronFailed": "Étapes en échec : {steps}",
+        "cronNever": "Pas encore exécutées",
+        "cronFailed": "Étapes en échec : {steps}. Prévenez l'équipe technique.",
         "optionsActive": "Options payantes actives",
-        "duplicateScans": "Scans en double ({period})"
+        "duplicateScans": "Cartes scannées deux fois ({period})",
+        "hint": "Rien à faire tant qu'aucune étape n'échoue et que les e-mails partent. Une carte scannée deux fois a été refusée à l'entrée la seconde fois."
+      },
+      "todo": {
+        "title": "À traiter",
+        "clear": "Tout est à jour : rien n'attend de décision.",
+        "nothingElse": "Rien en attente :"
+      },
+      "inPeriod": "Sur {period}",
+      "allTime": "Depuis le début",
+      "now": "En ce moment",
+      "groups": {
+        "events": "Événements",
+        "accounts": "Comptes",
+        "registrations": "Inscriptions et présence"
       }
     }
   },

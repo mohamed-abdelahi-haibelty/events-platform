@@ -49,12 +49,12 @@ instead of one error per box.
 
 ## Building blocks
 
-| Block           | File                                      | Use                                                                                                                                |
-| --------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable`     | `src/components/admin/data-table.tsx`     | Server-rendered queue: status tabs, GET search form, sort links, table on desktop, tappable list on a phone, keyset "next page"    |
-| `DecisionPanel` | `src/components/admin/decision-panel.tsx` | Reason box plus one button per allowed decision; a choice with `confirm` opens a second step first; optional link to the next item |
-| `Timeline`      | `src/components/admin/timeline.tsx`       | An entity's audit entries: what, who, when, and the reason                                                                         |
-| `StatusBadge`   | `src/components/status-badge.tsx`         | Shared status pill (icon + text); `approved` and `suspended` were added                                                            |
+| Block           | File                                      | Use                                                                                                                                                         |
+| --------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable`     | `src/components/admin/data-table.tsx`     | Server-rendered queue: wrapping status tabs, GET search form, "Order" select (`SortSelect`), table on desktop, tappable list on a phone, keyset "next page" |
+| `DecisionPanel` | `src/components/admin/decision-panel.tsx` | Reason box plus one button per allowed decision; a choice with `confirm` opens a second step first; optional link to the next item                          |
+| `Timeline`      | `src/components/admin/timeline.tsx`       | An entity's audit entries: what, who, when, and the reason                                                                                                  |
+| `StatusBadge`   | `src/components/status-badge.tsx`         | Shared status pill (icon + text); `approved` and `suspended` were added                                                                                     |
 
 Queue URLs are parsed by a pure function (see `parseReviewQueueParams`); unknown values
 fall back to the defaults. Cursors are `src/lib/keyset-cursor.ts` (timestamp with
@@ -76,9 +76,18 @@ the number of confirmed registrations, then take the mean of those ratios. Event
 without attendance or confirmed registrations are excluded. The check-in headline
 counts live check-in records, including multiple days of the same event.
 
-The overview also links the review queues and shows overdue data requests, email
-usage and backlog age, the daily job's last run, active paid options and duplicate
-scans. Only aggregate values and public event and taxonomy names are read. Admin
+The page opens on **To do**: one lime tile per queue with work waiting (a link to it),
+and the empty queues folded into one "Nothing waiting" line. Lime is kept for that
+work; the figures are plain tiles in three labelled rows (events, accounts,
+registrations and attendance), each saying whether it is a current total, all time, or
+for the selected period. Figures with a matching list link to it (published events,
+participants, verified organizers, each event status, the most registered events). A
+trend with no data says so instead of drawing a flat line. Pending organizers are not a
+figure: the To do strip and the sidebar already count them.
+
+The overview also shows overdue data requests, email usage and backlog age, the nightly
+jobs' last run (with what to do when a step fails), active paid options and cards
+scanned twice. Only aggregate values and public event and taxonomy names are read. Admin
 authorization runs before the five-minute `admin:stats` aggregate cache is accessed.
 Queue counts are read independently of that cache.
 
@@ -118,15 +127,24 @@ quality; the review page says so.
 - **Queue** `/admin/moderation` (`src/features/events/moderation-queries.ts`): tabs
   To review (default), Published, Returned, Cancelled, Unpublished, with counts. "To
   review" holds new submissions and published events with `recheck_requested_at` (the
-  organizer changed the date or venue), longest wait first; its "Reason" column says
-  which. Other tabs show the latest change first. Title search in any language (`ILIKE`,
+  organizer changed the date or venue), longest wait first, or soonest start first with
+  the "Order" select (`sort=soonest`, review tab only); its "To check" column says which
+  (New event, Date or venue changed, in their own colours). Each row shows the event's
+  date, when it was sent (relative, full date on hover) and a flag when it starts within
+  `ADMIN.urgentStartHours` (48) or has already started (`startUrgency`). Each tab has its
+  own summary line. A waiting event is called "To review" everywhere, its review page
+  included. Other tabs show the latest change first. Title search in any language (`ILIKE`,
   pattern characters escaped), keyset pages of `ADMIN.pageSize`. URL parsing:
   `parseModerationQueueParams` (`lib/moderation-queue.ts`).
-- **Review** `/admin/moderation/[id]`: status, current reason, the three checks with what
-  the event states (organizer and its verification status, dates in the event's time
-  zone with a warning when past, venue or "online"), the decision panel, the organizer
-  card (link to its verification), the event's audit timeline and the public page
-  preview (`EventDetail` in preview mode, inert). The preview reuses `previewOf`
+- **Review** `/admin/moderation/[id]`: the main column holds the title, status, the
+  organizer (with its verification status and a link to it), the current reason and the
+  public page preview (`EventDetail` in preview mode, `stacked` into one column, inert
+  and labelled "not clickable"). From `lg` the decision sits in a sticky rail beside it:
+  the three checks with what the event states (organizer and its status, the date range
+  in the event's time zone with a warning when past, venue or "online" with a map link),
+  the note that quality is not judged, and the decision panel. On a phone a "Decide" bar
+  follows the preview down to the decision. The audit timeline and the folded "Listing
+  settings" (the main button, `EventButtonForm`) come last. The preview reuses `previewOf`
   (`features/events/preview.ts`), shared with the organizer's review step.
 - **Decisions** (`decideEventAction` in `src/features/events/moderation-actions.ts`, rules
   in `lib/moderation.ts`):
@@ -211,12 +229,17 @@ hand them over when the real organizer claims them.
 ## Organizer verification
 
 - **Queue** `/admin/organizers`: tabs Pending (default), Verified, Refused, Suspended with
-  counts; oldest application first (newest on request); name search (`ILIKE`, pattern
+  counts; oldest application first (newest with the "Order" select); each row shows how
+  long the application has waited and how many supporting documents it holds (no status
+  column: the tab says it); name search (`ILIKE`, pattern
   characters escaped); `ADMIN.pageSize` rows per page. Reads in
   `src/features/organizers/review-queries.ts`.
-- **Review** `/admin/organizers/[id]`: the application, the applicant's account (name,
-  verified email, phone, needed to verify), the documents, the decision panel and the
-  organizer's audit timeline.
+- **Review** `/admin/organizers/[id]`: the application (website, contact email and phone
+  as links; missing values muted), the applicant's account (name, verified email, phone,
+  needed to verify), the documents (format and upload date: original file names are not
+  stored), the decision panel and the organizer's audit timeline. On a phone the
+  applicant comes before the documents and the decision. A verified organizer links to
+  its public page. Approve buttons use the primary (ink) style.
 - **Decisions** (`decideOrganizerAction` in `src/features/organizers/review-actions.ts`):
   approve and refuse a pending application; suspend an approved organizer; reinstate a
   suspended one. Refuse, suspend and reinstate need a reason (5–1,000 characters). Each
