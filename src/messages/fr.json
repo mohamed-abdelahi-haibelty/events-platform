@@ -3597,7 +3597,7 @@
     },
     "statuses": {
       "new": "Nouvelle",
-      "contacted": "Contacté",
+      "contacted": "Contactée",
       "proposal_sent": "Proposition envoyée",
       "won": "Acceptée",
       "lost": "Sans suite",
@@ -3888,7 +3888,6 @@
       "columns": {
         "request": "Demande",
         "phone": "Contact",
-        "status": "Statut",
         "owner": "Responsable",
         "followUp": "Suivi"
       },
@@ -4544,7 +4543,7 @@
   },
   "adminTable": {
     "skip": "Aller aux résultats",
-    "filters": "Filtres"
+    "filters": "Rechercher et filtrer"
   },
   "adminCall": {
     "callName": "Appeler {name}, {phone}",

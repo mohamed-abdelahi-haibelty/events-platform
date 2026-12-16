@@ -221,7 +221,8 @@ export default async function AdminSupportPage({
                     </Link>
                     <span className="text-xs text-muted-foreground">
                       {eventTitle(row)}
-                      {labels.kinds[row.kind]} · <bdi>{ownerName(row.assigneeId)}</bdi>
+                      {labels.kinds[row.kind]} ·{" "}
+                      <bdi className="inline-block">{ownerName(row.assigneeId)}</bdi>
                     </span>
                     <span className="text-xs">{progress(row)}</span>
                     {prefers(row)}
@@ -288,7 +289,7 @@ export default async function AdminSupportPage({
     {
       key: "request",
       header: t("columns.request"),
-      className: "align-top",
+      className: "align-top whitespace-normal",
       cell: (row) => (
         <span className="flex max-w-80 flex-col gap-1">
           <Link
@@ -307,7 +308,7 @@ export default async function AdminSupportPage({
     {
       key: "phone",
       header: t("columns.phone"),
-      className: "align-top",
+      className: "align-top whitespace-normal",
       cell: (row) => (
         <span className="flex flex-col">
           <CallCell callee={callee(row)} />
@@ -315,11 +316,10 @@ export default async function AdminSupportPage({
         </span>
       ),
     },
-    { key: "status", header: t("columns.status"), className: "align-top", cell: badge },
     {
       key: "owner",
       header: t("columns.owner"),
-      className: "align-top",
+      className: "align-top whitespace-normal",
       cell: (row) => (
         <span className="block max-w-32 truncate" title={ownerName(row.assigneeId)}>
           <bdi>{ownerName(row.assigneeId)}</bdi>
@@ -329,8 +329,13 @@ export default async function AdminSupportPage({
     {
       key: "followUp",
       header: t("columns.followUp"),
-      className: "align-top",
-      cell: progress,
+      className: "align-top whitespace-normal",
+      cell: (row) => (
+        <span className="flex flex-col items-start gap-1">
+          {badge(row)}
+          {progress(row)}
+        </span>
+      ),
     },
   ];
   const tabs: Record<SupportTab, string> = {
@@ -376,7 +381,8 @@ export default async function AdminSupportPage({
             <span className="flex flex-col gap-1 pt-0.5">
               <span>
                 {eventTitle(row)}
-                {labels.kinds[row.kind]} · <bdi>{ownerName(row.assigneeId)}</bdi>
+                {labels.kinds[row.kind]} ·{" "}
+                <bdi className="inline-block">{ownerName(row.assigneeId)}</bdi>
               </span>
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {badge(row)}

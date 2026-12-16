@@ -153,7 +153,7 @@ export default async function AdminOptionsPage({
   const eventColumn: DataTableColumn<OptionQueueRow> = {
     key: "event",
     header: t("columns.event"),
-    className: "align-top",
+    className: "align-top whitespace-normal",
     cell: (row) => (
       <span className="flex max-w-80 flex-col gap-1">
         <Link
@@ -172,7 +172,7 @@ export default async function AdminOptionsPage({
   const optionColumn: DataTableColumn<OptionQueueRow> = {
     key: "option",
     header: t("columns.option"),
-    className: "align-top",
+    className: "align-top whitespace-normal",
     cell: optionNames,
   };
   const columns: Record<QueueTab, DataTableColumn<OptionQueueRow>[]> = {
@@ -181,7 +181,7 @@ export default async function AdminOptionsPage({
       {
         key: "phone",
         header: t("columns.phone"),
-        className: "align-top",
+        className: "align-top whitespace-normal",
         cell: (row) => (
           <span className="flex flex-col">
             <bdi className="text-xs text-muted-foreground">
@@ -194,7 +194,7 @@ export default async function AdminOptionsPage({
       {
         key: "waiting",
         header: t("columns.waiting"),
-        className: "align-top",
+        className: "align-top whitespace-normal",
         cell: waiting,
       },
       optionColumn,
@@ -202,22 +202,32 @@ export default async function AdminOptionsPage({
     active: [
       eventColumn,
       optionColumn,
-      { key: "amount", header: t("columns.amount"), className: "align-top", cell: amount },
+      {
+        key: "amount",
+        header: t("columns.amount"),
+        className: "align-top whitespace-normal",
+        cell: amount,
+      },
       {
         key: "activated",
         header: t("columns.activated"),
-        className: "align-top",
+        className: "align-top whitespace-normal",
         cell: (row) => day(row.activatedAt),
       },
     ],
     closed: [
       eventColumn,
       optionColumn,
-      { key: "outcome", header: t("columns.outcome"), className: "align-top", cell: ending },
+      {
+        key: "outcome",
+        header: t("columns.outcome"),
+        className: "align-top whitespace-normal",
+        cell: ending,
+      },
       {
         key: "closed",
         header: t("columns.closed"),
-        className: "align-top",
+        className: "align-top whitespace-normal",
         cell: (row) => day(row.closedAt),
       },
     ],

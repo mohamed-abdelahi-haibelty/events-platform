@@ -58,11 +58,13 @@ export function CallCell({ callee }: { callee: Callee }) {
         rel="noopener noreferrer"
         aria-label={t("whatsappName", { name: callee.name })}
         title={t("whatsapp")}
-        className={cn("grid size-8 shrink-0 place-items-center hover:bg-card", FOCUS)}
+        className={cn("hidden size-8 shrink-0 place-items-center hover:bg-card xl:grid", FOCUS)}
       >
         <MessageCircleIcon aria-hidden className="size-4" />
       </a>
-      <CopyButton value={href} label={t("copy")} copiedLabel={t("copied")} small />
+      <span className="hidden xl:block">
+        <CopyButton value={href} label={t("copy")} copiedLabel={t("copied")} small />
+      </span>
     </span>
   );
 }

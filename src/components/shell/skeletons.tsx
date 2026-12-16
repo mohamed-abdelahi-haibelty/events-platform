@@ -110,7 +110,7 @@ export function AdminListSkeleton({
               <Skeleton className="hidden h-10 w-full max-w-3xl rounded-full lg:block" />
             </>
           ) : null}
-          <Skeleton className="h-11 w-full lg:w-80" />
+          <Skeleton className={`h-11 w-full lg:block lg:w-80 ${filters > 0 ? "hidden" : ""}`} />
           <div className="flex flex-col divide-y divide-border lg:rounded-lg lg:bg-card lg:px-6 lg:py-3">
             {Array.from({ length: 8 }, (_, index) => (
               <div key={index} className="flex items-center gap-6 py-4">

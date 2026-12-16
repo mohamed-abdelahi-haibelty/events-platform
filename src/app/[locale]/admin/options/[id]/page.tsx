@@ -70,7 +70,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const LINK =
   "rounded-sm underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
-const CONTACT_BUTTON = "h-11 w-full gap-1.5 px-2 font-sans text-sm font-bold sm:w-auto sm:px-5";
+const CONTACT_BUTTON =
+  "h-11 flex-auto gap-1.5 px-1.5 font-sans text-sm font-bold sm:flex-none sm:px-5";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -370,14 +371,15 @@ export default async function AdminOptionRequestPage({ params, searchParams }: P
                 <p className="text-sm">{t("noPhone")}</p>
               )}
             </div>
-            <div className="grid auto-cols-fr grid-flow-col gap-2 sm:flex">
+            <div className="flex gap-2">
               {phone ? (
                 <>
                   <a
                     href={`tel:${phone}`}
                     className={cn(
-                      buttonVariants({ variant: pending ? "default" : "secondary" }),
+                      buttonVariants({ variant: pending ? "default" : "ghost" }),
                       CONTACT_BUTTON,
+                      !pending && "bg-card",
                     )}
                   >
                     <PhoneIcon aria-hidden />

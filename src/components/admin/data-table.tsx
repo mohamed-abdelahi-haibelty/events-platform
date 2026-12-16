@@ -1,4 +1,4 @@
-import { ChevronRightIcon, SlidersHorizontalIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link, type Href } from "@/lib/i18n/navigation";
+import { FoldOnPhone } from "@/components/admin/fold-on-phone";
 import { AdminSearch, type AdminSearchProps } from "@/components/admin/admin-search";
 import { SortSelect, type SortOption } from "@/components/admin/sort-select";
 import { cn } from "@/lib/utils";
@@ -67,7 +68,7 @@ type DataTableProps<Row> = {
   filters?: DataTableFilterGroup;
   /** More filter groups, shown with the first one, each with its visible name. */
   moreFilters?: readonly DataTableFilterGroup[];
-  /** On a phone, keep `moreFilters` behind a "Filters" button so the list starts higher. */
+  /** On a phone, keep the search, `moreFilters` and the order behind one button. */
   foldFilters?: boolean;
   /** One line above the rows: what the list shows ("12 comptes · Suspendus"). */
   summary?: ReactNode;
@@ -192,6 +193,13 @@ export function DataTable<Row>({
   const more = moreFilters.map((group) => (
     <LinkPills key={group.label} {...group} onPage showLabel />
   ));
+  const controls =
+    search || sort ? (
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:gap-4">
+        {search ? <AdminSearch {...search} /> : null}
+        {sort ? <SortSelect {...sort} /> : null}
+      </div>
+    ) : null;
   return (
     <Card className="relative gap-3 p-3 lg:gap-3.5 lg:bg-transparent lg:p-0">
       <a
@@ -203,34 +211,18 @@ export function DataTable<Row>({
       {filters || grouped ? (
         // One line when the groups fit, so the list starts as high as it can.
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:gap-x-6">
-          {filters ? <LinkPills {...filters} onPage showLabel={grouped} /> : null}
-          {foldFilters && grouped ? (
-            <>
-              <details className="group/filters lg:hidden" open={narrowed > 0}>
-                <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full bg-muted px-4 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-                  <SlidersHorizontalIcon aria-hidden className="size-4" />
-                  {t("filters")}
-                  {narrowed > 0 ? (
-                    <span className="rounded-full bg-foreground px-1.75 py-px text-xs font-bold text-background tabular-nums">
-                      {narrowed}
-                    </span>
-                  ) : null}
-                </summary>
-                <div className="flex flex-col gap-3 pt-3">{more}</div>
-              </details>
-              <div className="hidden lg:contents">{more}</div>
-            </>
-          ) : (
-            more
-          )}
+          {filters ? <LinkPills {...filters} onPage showLabel={grouped && !foldFilters} /> : null}
+          {foldFilters ? null : more}
         </div>
       ) : null}
-      {search || sort ? (
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:gap-4">
-          {search ? <AdminSearch {...search} /> : null}
-          {sort ? <SortSelect {...sort} /> : null}
-        </div>
-      ) : null}
+      {foldFilters ? (
+        <FoldOnPhone label={t("filters")} active={narrowed + (search?.defaultValue ? 1 : 0)}>
+          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:gap-x-6">{more}</div>
+          {controls}
+        </FoldOnPhone>
+      ) : (
+        controls
+      )}
 
       {summary ? (
         <p aria-live="polite" className="text-sm font-semibold text-muted-foreground">
@@ -256,40 +248,43 @@ export function DataTable<Row>({
           </div>
         ) : (
           <>
-            <Table className="hidden text-sm lg:table">
-              <caption className="sr-only">{caption}</caption>
-              <TableHeader>
-                <TableRow>
-                  {columns.map((column) => (
-                    <TableHead
-                      key={column.key}
-                      className={cn(
-                        "h-auto px-3 py-2.5 text-xs tracking-normal normal-case",
-                        column.className,
-                      )}
-                    >
-                      {column.header}
-                    </TableHead>
-                  ))}
-                  {/* The chevron that says each row opens; nothing to announce. */}
-                  <td aria-hidden className="w-9" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={rowKey(row)} className="relative hover:bg-muted">
+            {/* Around the table and its scroll box, so neither leaves a gap on a phone. */}
+            <div className="hidden lg:block">
+              <Table className="text-sm">
+                <caption className="sr-only">{caption}</caption>
+                <TableHeader>
+                  <TableRow>
                     {columns.map((column) => (
-                      <TableCell key={column.key} className={cn("px-3 py-3", column.className)}>
-                        {column.cell(row)}
-                      </TableCell>
+                      <TableHead
+                        key={column.key}
+                        className={cn(
+                          "h-auto px-3 py-2.5 text-xs tracking-normal normal-case",
+                          column.className,
+                        )}
+                      >
+                        {column.header}
+                      </TableHead>
                     ))}
-                    <td aria-hidden className="pe-3 align-middle text-muted-foreground">
-                      <ChevronRightIcon className="size-4.5 rtl:-scale-x-100" />
-                    </td>
+                    {/* The chevron that says each row opens; nothing to announce. */}
+                    <td aria-hidden className="w-9" />
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((row) => (
+                    <TableRow key={rowKey(row)} className="relative hover:bg-muted">
+                      {columns.map((column) => (
+                        <TableCell key={column.key} className={cn("px-3 py-3", column.className)}>
+                          {column.cell(row)}
+                        </TableCell>
+                      ))}
+                      <td aria-hidden className="pe-3 align-middle text-muted-foreground">
+                        <ChevronRightIcon className="size-4.5 rtl:-scale-x-100" />
+                      </td>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
             <ul aria-label={caption} className="flex flex-col divide-y divide-border lg:hidden">
               {rows.map((row) => (
                 <li key={rowKey(row)} className="flex items-center gap-1">

@@ -3888,7 +3888,6 @@
       "columns": {
         "request": "Request",
         "phone": "Contact",
-        "status": "Status",
         "owner": "Owner",
         "followUp": "Follow-up"
       },
@@ -4544,7 +4543,7 @@
   },
   "adminTable": {
     "skip": "Skip to the results",
-    "filters": "Filters"
+    "filters": "Search and filter"
   },
   "adminCall": {
     "callName": "Call {name}, {phone}",

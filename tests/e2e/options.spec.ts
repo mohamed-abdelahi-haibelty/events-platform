@@ -106,7 +106,7 @@ test("the organizer taps once for the QR option, the agency calls and activates 
   // Switching it off takes a second press, with what it costs; nothing happens on "back".
   await admin.getByText("Désactiver l’option", { exact: true }).click();
   await admin.getByRole("button", { name: "Désactiver", exact: true }).click();
-  await expect(admin.getByText("Le code QR disparaît de la carte de 1 inscrit")).toBeVisible();
+  await expect(admin.getByText(/n’auront plus de code QR et le scan se ferme/)).toBeVisible();
   await admin.getByRole("button", { name: "Retour", exact: true }).click();
 
   // The organizer's page says it is active with the next step; the card now carries a QR.

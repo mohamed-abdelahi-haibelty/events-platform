@@ -3590,7 +3590,7 @@
   },
   "support": {
     "kinds": {
-      "communication": "التواصل",
+      "communication": "الترويج والإعلام",
       "organization": "التنظيم",
       "sponsorship": "البحث عن رعاة",
       "other": "شيء آخر"
@@ -3888,7 +3888,6 @@
       "columns": {
         "request": "الطلب",
         "phone": "جهة الاتصال",
-        "status": "الحالة",
         "owner": "المسؤول",
         "followUp": "المتابعة"
       },
@@ -4544,7 +4543,7 @@
   },
   "adminTable": {
     "skip": "الانتقال إلى النتائج",
-    "filters": "التصفية"
+    "filters": "البحث والتصفية"
   },
   "adminCall": {
     "callName": "الاتصال بـ {name}، {phone}",

@@ -29,10 +29,16 @@ an event's overview and options pages).
 
 ## Administrator side
 
-- **Pipeline** (`/admin/support`): a list (status tabs, pages) or a board
-  (`?view=board`, the newest 20 per status). Both filter by kind and owner
-  (`?kind=`, `?owner=<admin id>|none`). An open request whose follow-up date has come
-  shows "Follow-up due".
+- **Pipeline** (`/admin/support`): the list opens on what is left to do, by urgency: new
+  requests oldest first, then follow-ups whose day has come, then other open ones
+  (`urgency` in `queries.ts`). Tabs `?status=todo|new|due|finished|all` carry counts, and
+  one exact stage works too (`?status=contacted`). Filters by kind and owner, a search by
+  organizer, event or number, and an order select. Each row has the number to call; a new
+  request older than 24 hours is marked late.
+- The board (`?view=board`, offered on computers) shows the three open stages side by side
+  and folds the finished ones; each column shows 20 and links to its list.
+- `lib/list.ts` reads and writes the list's address; a request carries it, so the way
+  back keeps the filters.
 - **Request** (`/admin/support/[id]`): the organizer's detail (when given) and contact, the event's
   public information and its registered **count**, and the handling:
   - **Status**: `new` → `contacted` → `proposal_sent` → `won` / `lost` → `closed`. The

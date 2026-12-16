@@ -21,7 +21,8 @@ the event. See [template workflow](cards.md#template-workflow).
 | One-tap request (one option or both) → agency call → activation with optional deal    | Built  |
 | Organizer options page, "My options" page, option chips in the event list, nav pill   | Built  |
 | Instant email `option-requested` and push to administrators; `option-activated` email | Built  |
-| Admin queue (to call back, active, closed) and request page with call / WhatsApp      | Built  |
+| Admin call queue (oldest first, search, call log, follow-ups) and request page        | Built  |
+| Deal completed or corrected after activation                                          | Built  |
 | Scan agents, online and offline scanning, custom-card templates, attendance report    | Built  |
 | Offers on every event screen, after the first share, and QR option reminders          | Built  |
 
@@ -49,8 +50,13 @@ action, state and actor):
 - The number the agency calls (`callback_phone`, E.164) is the one typed with the
   request, else the organization's contact number, else the owner's account number. The
   one-tap button asks for a number only when none is known.
+- An administrator notes each call (`logOptionCall`); one call covers every pending option
+  of the event. A call replaces the planned follow-up, a plain note leaves it. The deal of
+  an active option can be completed or corrected (`updateOptionDeal`).
 - An agreed amount is stored in minor units with a currency (`OPTIONS.currencies`,
-  default MRU). A recorded invoice number is never blank (database check).
+  default MRU). `parseAmount` reads "15 000", "15.000", "15,000.50" and "15 000 MRU"; a
+  currency typed with the amount wins over the select. A payment date is never in the
+  future. Known payment methods are stored as codes (`OPTIONS.paymentMethods`). A recorded invoice number is never blank (database check).
 
 ## Data
 
@@ -61,6 +67,11 @@ action, state and actor):
 - `option_request_events`: every status change (from, to, actor, role, note), kept
   forever. Both screens show it as the history; organizers see administrators as "the
   agency".
+- `option_request_calls`: the agency's calls about a waiting request (author, outcome
+  `no_answer | call_back | awaiting_payment | note`, private note, day to call again).
+  Kept apart from the history because organizers read the history and never see this. The
+  latest call and the follow-up are also on `option_requests` (`last_call_at`,
+  `last_call_outcome`, `follow_up_on`) so the queue is ordered without reading the log.
 - `events.qr_enabled`, `events.custom_card_enabled`: written only by activation and
   deactivation. Deactivating the custom-card option also clears its assignment.
 
@@ -71,7 +82,7 @@ action, state and actor):
   counts as off. See [online scanning](scanning.md).
 - Service functions (`src/features/options/service.ts`) lock the event row, then the
   request row, check the state machine, and write the change, the history row, the audit
-  row (`option_request.activated|deactivated|cancelled`; older rows also have
+  row (`option_request.activated|deactivated|cancelled|contacted|deal_updated`; older rows also have
   `quoted|paid`) and the outbox email
   in **one transaction**. Two administrators activating at once produce one activation.
 - Actions (`actions.ts`): organizer actions require `manage` access to an event that
@@ -100,10 +111,16 @@ action, state and actor):
 - Event list: chips "QR on", "Custom card on", "the agency will call you", or "No QR card"
   on upcoming published events. The event's sidebar item "Options" carries a pill
   ("Add", or "In progress") until the QR option works; drafts list it too.
-- Admin → **Paid options** (`/admin/options`): tabs To call back (every pending state),
-  Active, Closed, with the number to call. `/admin/options/[id]`: who to call (call,
-  WhatsApp, email), the event's facts, the activation form (amount, payment, invoice:
-  all optional), close without a deal, deactivate, and the history.
+- Admin → **Paid options** (`/admin/options`): three tabs with counts, and a search by
+  organizer, event or number. **To call back** has one row per event (one call settles
+  both options), whoever has waited longest first: the order is the follow-up day, else
+  the latest call, else the day of the request. A request nobody called within 24 hours is
+  marked late (`callState` in `lib/calls.ts`). Active shows the amount, Closed the reason.
+- `/admin/options/[id]`: who to call; note the call; activate (amount first, payment and
+  invoice folded); close without a deal. Once active: the deal, the next step (scan agents
+  or template) and switching off. Closing and switching off need a reason and a second
+  press that says what happens. Every action ends on a message with the next request to
+  handle (`?done=`), and the way back keeps the tab, search and page.
 
 ## Offers
 
