@@ -13,7 +13,11 @@ import {
 } from "@/features/organizers/components/organizer-decision-form";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
 import { decisionsFor, type OrganizerDecision } from "@/features/organizers/lib/decision";
-import { getOrganizerReview, listOrganizerTimeline } from "@/features/organizers/review-queries";
+import {
+  getNextOrganizerToReview,
+  getOrganizerReview,
+  listOrganizerTimeline,
+} from "@/features/organizers/review-queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import { listCities } from "@/features/taxonomy/queries";
 import { DEFAULT_TIME_ZONE, type Locale } from "@/lib/config";
@@ -53,7 +57,11 @@ export default async function AdminOrganizerReviewPage({
 }: PageProps<"/[locale]/admin/organizers/[id]">) {
   const { id } = await params;
   const locale = (await getLocale()) as Locale;
-  const [review, timeline] = await Promise.all([getOrganizerReview(id), listOrganizerTimeline(id)]);
+  const [review, timeline, nextId] = await Promise.all([
+    getOrganizerReview(id),
+    listOrganizerTimeline(id),
+    getNextOrganizerToReview(id),
+  ]);
   if (!review) notFound();
   const [labels, cities] = await Promise.all([getReviewLabels(), listCities()]);
   const t = await getTranslations("admin.review");
@@ -79,6 +87,28 @@ export default async function AdminOrganizerReviewPage({
     reinstate: t("reinstate"),
   };
   const decisions = decisionsFor(review.status);
+  // Refusing, suspending and reinstating need a reason and a second press.
+  const confirmations: Partial<Record<OrganizerDecision, { title: string; consequence: string }>> =
+    {
+      reject: {
+        title: t("confirmStep.reject.title", { name: review.name }),
+        consequence: t("confirmStep.reject.consequence"),
+      },
+      suspend: {
+        title: t("confirmStep.suspend.title", { name: review.name }),
+        consequence: t("confirmStep.suspend.consequence"),
+      },
+      reinstate: {
+        title: t("confirmStep.reinstate.title", { name: review.name }),
+        consequence: t("confirmStep.reinstate.consequence"),
+      },
+    };
+  const next = nextId
+    ? {
+        href: { pathname: "/admin/organizers/[id]" as const, params: { id: nextId } },
+        label: t("nextRequest"),
+      }
+    : null;
   const initials = review.name
     .split(/\s+/)
     .slice(0, 2)
@@ -181,13 +211,25 @@ export default async function AdminOrganizerReviewPage({
                   requestId={review.nameRequest.id}
                   choices={[
                     { value: "approve", label: t("nameChange.approve"), tone: "approve" },
-                    { value: "refuse", label: t("nameChange.refuse"), tone: "reject" },
+                    {
+                      value: "refuse",
+                      label: t("nameChange.refuse"),
+                      tone: "reject",
+                      confirm: {
+                        title: t("nameChange.confirmRefuse.title", {
+                          name: review.nameRequest.name,
+                        }),
+                        consequence: t("nameChange.confirmRefuse.consequence"),
+                      },
+                    },
                   ]}
                   labels={{
                     reason: t("nameChange.refuseReason"),
                     reasonPlaceholder: t("reasonPlaceholder"),
                     pending: t("pending"),
                     done: t("nameChange.done"),
+                    reasonMissing: t("reasonMissing"),
+                    back: t("cancelConfirm"),
                   }}
                 />
               </FormMessagesProvider>
@@ -206,13 +248,17 @@ export default async function AdminOrganizerReviewPage({
                     value: decision,
                     label: decisionLabels[decision],
                     tone: decision === "approve" || decision === "reinstate" ? "approve" : "reject",
+                    confirm: confirmations[decision],
                   }))}
                   labels={{
-                    reason: review.status === "pending" ? t("reasonOnReject") : t("reasonRequired"),
+                    reason: t("decisionReason"),
                     reasonPlaceholder: t("reasonPlaceholder"),
                     pending: t("pending"),
                     done: t("done"),
+                    reasonMissing: t("reasonMissing"),
+                    back: t("cancelConfirm"),
                   }}
+                  next={next}
                 />
               </FormMessagesProvider>
             )}

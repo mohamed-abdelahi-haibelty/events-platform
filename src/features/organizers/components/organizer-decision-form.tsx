@@ -1,6 +1,11 @@
 "use client";
 
-import { DecisionPanel, type DecisionChoice } from "@/components/admin/decision-panel";
+import {
+  DecisionPanel,
+  type DecisionChoice,
+  type DecisionLabels,
+} from "@/components/admin/decision-panel";
+import type { Href } from "@/lib/i18n/navigation";
 import { ADMIN } from "@/lib/config";
 
 import { decideOrganizerAction, decideOrganizerNameAction } from "../review-actions";
@@ -11,10 +16,13 @@ export function OrganizerDecisionForm({
   organizerId,
   choices,
   labels,
+  next = null,
 }: {
   organizerId: string;
   choices: readonly DecisionChoice[];
-  labels: { reason: string; reasonPlaceholder: string; pending: string; done: string };
+  labels: DecisionLabels;
+  /** The next pending application, offered after the decision (review page only). */
+  next?: { href: Href; label: string } | null;
 }) {
   return (
     <DecisionPanel
@@ -23,6 +31,7 @@ export function OrganizerDecisionForm({
       target={{ organizerId }}
       choices={choices}
       labels={labels}
+      next={next}
       reasonMaxLength={ADMIN.reasonMaxLength}
     />
   );
@@ -36,7 +45,7 @@ export function OrganizerNameDecisionForm({
 }: {
   requestId: string;
   choices: readonly DecisionChoice[];
-  labels: { reason: string; reasonPlaceholder: string; pending: string; done: string };
+  labels: DecisionLabels;
 }) {
   return (
     <DecisionPanel

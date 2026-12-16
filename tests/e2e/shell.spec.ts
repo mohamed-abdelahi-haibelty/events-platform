@@ -320,6 +320,33 @@ test.describe("on a desktop screen", () => {
       "aria-current",
       "page",
     );
+    // The account tile leads back to the site and signs out; the languages sit below it.
+    await page.getByText(fr.adminSidebar.role, { exact: true }).click();
+    await expect(page.getByRole("link", { name: fr.navigation.viewSite })).toHaveAttribute(
+      "href",
+      "/fr",
+    );
+    await expect(page.getByRole("button", { name: fr.auth.signOut })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: fr.languageSwitcher.label })).toBeVisible();
+  });
+
+  test("an administrator finds the console from the site", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await authenticate(page, "admin");
+    await page.goto("/fr");
+    const main = page.getByRole("navigation", { name: fr.navigation.mainLabel });
+    await expect(main.getByRole("link", { name: fr.navigation.administration })).toHaveAttribute(
+      "href",
+      "/fr/admin",
+    );
+    await expect(main.getByRole("link", { name: fr.navigation.organizers })).toHaveCount(0);
+    await page.getByRole("button", { name: fr.navigation.menuLabel }).click();
+    await expect(
+      page.locator("details[data-menu][open]").getByRole("link", {
+        name: fr.navigation.administration,
+      }),
+    ).toHaveAttribute("href", "/fr/admin");
+    await expect(page.getByRole("link", { name: fr.navigation.publishEvent })).toHaveCount(0);
   });
 
   for (const { path, label } of [

@@ -62,6 +62,8 @@ test("journey: an administrator publishes a submitted event; it is public at onc
   await page.setViewportSize({ width: 360, height: 800 });
   await authenticate(page, "admin", "fr");
   await page.goto("/fr/admin");
+  // On a phone the console's sections sit in the "Sections" menu.
+  await page.getByRole("button", { name: fr.adminSidebar.sections }).click();
   await page
     .getByRole("navigation", { name: fr.navigation.adminLabel })
     .getByRole("link", { name: fr.navigation.moderation })
@@ -161,10 +163,12 @@ test("a returned event shows the reason to the organizer, who can correct and re
   await page.setViewportSize({ width: 360, height: 800 });
   await authenticate(page, "admin", "fr");
   await openReview(page, title);
-  // Returning needs a reason.
+  // Returning opens a confirmation step that names the consequence and needs a reason.
   await page.getByRole("button", { name: r.return }).click();
-  await expect(page.getByText(fr.validation.required)).toBeVisible();
-  await page.getByLabel(r.reason).fill(reason);
+  await expect(page.getByText(r.confirmStep.return.consequence)).toBeVisible();
+  await page.getByRole("button", { name: r.return }).click();
+  await expect(page.getByText(r.reasonMissing)).toBeVisible();
+  await page.getByLabel(r.decisionReason).fill(reason);
   await page.getByRole("button", { name: r.return }).click();
   // No decision remains on a returned event: the page shows its status and the reason.
   await expect(page.locator('main [data-status="rejected"]').first()).toHaveText(
