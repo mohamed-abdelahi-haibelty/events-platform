@@ -81,7 +81,8 @@
     "taxonomy": "Référentiels",
     "accounts": "Comptes",
     "auditLog": "Journal",
-    "sections": "Sections"
+    "sections": "Sections",
+    "dataRequestsUrgent": "{count, plural, one {dont # à rendre bientôt ou en retard} other {dont # à rendre bientôt ou en retard}}"
   },
   "organizerSidebar": {
     "badge": "Organisateur · <bdi>{name}</bdi>",
@@ -3768,7 +3769,7 @@
   "adminPrivacy": {
     "list": {
       "title": "Demandes de données",
-      "intro": "Accès, correction et suppression demandés par les participants, à traiter avant l’échéance légale.",
+      "intro": "Téléchargement, correction et suppression des données demandés par les participants, à traiter avant l’échéance légale de 30 jours.",
       "record": "Enregistrer une demande reçue par e-mail ou téléphone",
       "form": {
         "email": "Adresse du compte",
@@ -3780,7 +3781,8 @@
       },
       "channels": {
         "email": "E-mail",
-        "phone": "Téléphone"
+        "phone": "Téléphone",
+        "account": "Depuis son compte"
       },
       "byKind": "Type",
       "byStatus": "Statut",
@@ -3791,15 +3793,41 @@
         "person": "Compte",
         "kind": "Type",
         "status": "Statut",
-        "due": "Échéance"
+        "due": "Temps restant",
+        "closed": "Clôture"
       },
-      "overdue": "En retard",
-      "dueSoon": "Bientôt dû",
-      "manual": "Traitement manuel",
+      "manual": "Décision manuelle",
       "erased": "Compte effacé",
-      "empty": "Aucune demande ici.",
       "first": "Début",
-      "next": "Suivantes"
+      "next": "Suivantes",
+      "recordButton": "Enregistrer une demande",
+      "recordTitle": "Nouvelle demande",
+      "close": "Fermer",
+      "received": "{channel} · reçue le {date}",
+      "closedOn": "Close le {date}",
+      "onTime": "Dans les délais",
+      "closedLate": "Close en retard",
+      "lateBy": "{count, plural, one {En retard de # jour} other {En retard de # jours}}",
+      "dueToday": "À rendre aujourd’hui",
+      "dueIn": "{count, plural, one {Encore # jour} other {Encore # jours}}",
+      "dueOn": "Échéance : {date}",
+      "search": "Rechercher par e-mail",
+      "searchPlaceholder": "nom@exemple.mr",
+      "searchButton": "Rechercher",
+      "clearFilters": "Voir toutes les demandes à traiter",
+      "emptyActive": "Rien à traiter : toutes les demandes reçues sont closes.",
+      "emptyFiltered": "Aucune demande dans cette vue.",
+      "emptySearch": "Aucune demande pour « {query} ».",
+      "summary": {
+        "active": "{count, plural, one {# demande à traiter} other {# demandes à traiter}}",
+        "overdue": "{count, plural, one {# en retard} other {# en retard}}",
+        "dueSoon": "{count, plural, one {# à rendre sous {days, number} jours} other {# à rendre sous {days, number} jours}}",
+        "manual": "{count, plural, one {# en décision manuelle} other {# en décision manuelle}}",
+        "noneUrgent": "Aucune n’est en retard.",
+        "clear": "Aucune demande à traiter.",
+        "closed": "{count, plural, =0 {Aucune demande close} one {# demande close, la plus récente en premier} other {# demandes closes, les plus récentes en premier}}",
+        "search": "Demandes dont l’adresse contient « {query} »"
+      }
     },
     "detail": {
       "title": "Demande de données",

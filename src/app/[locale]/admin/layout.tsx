@@ -48,6 +48,7 @@ type SidebarLabels = {
   templates: string;
   support: string;
   dataRequests: string;
+  dataRequestsUrgent: (count: number) => string;
   taxonomy: string;
   accounts: string;
   auditLog: string;
@@ -60,7 +61,11 @@ const SECTIONS_BUTTON =
 
 // Only built sections are listed, in the design's order. Support and personal-data
 // requests stay two entries until they share one "Demandes" page.
-function adminItems(labels: SidebarLabels, counts: Partial<Record<QueuePath, number>>): NavItem[] {
+function adminItems(
+  labels: SidebarLabels,
+  counts: Partial<Record<QueuePath, number>>,
+  urgent: Partial<Record<QueuePath, number>> = {},
+): NavItem[] {
   return [
     { href: "/admin", label: labels.dashboard, icon: <LayoutGridIcon aria-hidden /> },
     {
@@ -99,6 +104,9 @@ function adminItems(labels: SidebarLabels, counts: Partial<Record<QueuePath, num
       label: labels.dataRequests,
       icon: <FileLockIcon aria-hidden />,
       count: counts["/admin/data-requests"],
+      urgent: urgent["/admin/data-requests"]
+        ? labels.dataRequestsUrgent(urgent["/admin/data-requests"])
+        : undefined,
     },
     { href: "/admin/taxonomy", label: labels.taxonomy, icon: <ListTreeIcon aria-hidden /> },
     { href: "/admin/accounts", label: labels.accounts, icon: <ContactIcon aria-hidden /> },
@@ -152,7 +160,7 @@ async function LiveCounts({
   children: (items: NavItem[], total: number) => ReactNode;
 }) {
   const data = await loadConsole(locale);
-  return children(adminItems(labels, data?.byPath ?? {}), data?.total ?? 0);
+  return children(adminItems(labels, data?.byPath ?? {}, data?.urgent), data?.total ?? 0);
 }
 
 function TotalPill({ total }: { total: number }) {
@@ -268,6 +276,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
     templates: t("templates"),
     support: t("support"),
     dataRequests: t("dataRequests"),
+    dataRequestsUrgent: (count: number) => t("dataRequestsUrgent", { count }),
     taxonomy: t("taxonomy"),
     accounts: t("accounts"),
     auditLog: t("auditLog"),

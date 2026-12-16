@@ -81,7 +81,8 @@
     "taxonomy": "Reference data",
     "accounts": "Accounts",
     "auditLog": "Audit log",
-    "sections": "Sections"
+    "sections": "Sections",
+    "dataRequestsUrgent": "{count, plural, one {including # due soon or late} other {including # due soon or late}}"
   },
   "organizerSidebar": {
     "badge": "Organizer · <bdi>{name}</bdi>",
@@ -3768,7 +3769,7 @@
   "adminPrivacy": {
     "list": {
       "title": "Data requests",
-      "intro": "Access, correction and deletion asked for by participants, to handle before the legal time limit.",
+      "intro": "Data downloads, corrections and deletions asked for by participants, to handle before the 30-day legal time limit.",
       "record": "Record a request received by email or phone",
       "form": {
         "email": "Account address",
@@ -3780,7 +3781,8 @@
       },
       "channels": {
         "email": "Email",
-        "phone": "Phone"
+        "phone": "Phone",
+        "account": "From their account"
       },
       "byKind": "Kind",
       "byStatus": "Status",
@@ -3791,15 +3793,41 @@
         "person": "Account",
         "kind": "Kind",
         "status": "Status",
-        "due": "Due"
+        "due": "Time left",
+        "closed": "Closed"
       },
-      "overdue": "Overdue",
-      "dueSoon": "Due soon",
-      "manual": "Manual handling",
+      "manual": "Manual decision",
       "erased": "Erased account",
-      "empty": "No requests here.",
       "first": "First",
-      "next": "Next"
+      "next": "Next",
+      "recordButton": "Record a request",
+      "recordTitle": "New request",
+      "close": "Close",
+      "received": "{channel} · received {date}",
+      "closedOn": "Closed {date}",
+      "onTime": "On time",
+      "closedLate": "Closed late",
+      "lateBy": "{count, plural, one {# day late} other {# days late}}",
+      "dueToday": "Due today",
+      "dueIn": "{count, plural, one {# day left} other {# days left}}",
+      "dueOn": "Due {date}",
+      "search": "Search by email",
+      "searchPlaceholder": "name@example.mr",
+      "searchButton": "Search",
+      "clearFilters": "See every request to handle",
+      "emptyActive": "Nothing to handle: every request received is closed.",
+      "emptyFiltered": "No requests in this view.",
+      "emptySearch": "No requests for “{query}”.",
+      "summary": {
+        "active": "{count, plural, one {# request to handle} other {# requests to handle}}",
+        "overdue": "{count, plural, one {# late} other {# late}}",
+        "dueSoon": "{count, plural, one {# due within {days, number} days} other {# due within {days, number} days}}",
+        "manual": "{count, plural, one {# awaiting a manual decision} other {# awaiting a manual decision}}",
+        "noneUrgent": "None is late.",
+        "clear": "No requests to handle.",
+        "closed": "{count, plural, =0 {No closed requests} one {# closed request, most recent first} other {# closed requests, most recent first}}",
+        "search": "Requests whose address contains “{query}”"
+      }
     },
     "detail": {
       "title": "Data request",

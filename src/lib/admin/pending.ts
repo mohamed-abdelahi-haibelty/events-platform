@@ -13,11 +13,15 @@ const REMINDERS: ReadonlySet<AdminQueueKey> = new Set(["followUps", "dataRequest
  */
 export function countPending(queues: readonly PendingQueue[]) {
   const byPath: Partial<Record<QueuePath, number>> = {};
+  // Pages where personal-data requests are due within the reminder window or late.
+  const urgent: Partial<Record<QueuePath, number>> = {};
   let total = 0;
   for (const queue of queues) {
+    if (queue.key === "dataRequestsDue" && queue.path && queue.count > 0)
+      urgent[queue.path] = queue.count;
     if (REMINDERS.has(queue.key)) continue;
     total += queue.count;
     if (queue.path) byPath[queue.path] = (byPath[queue.path] ?? 0) + queue.count;
   }
-  return { total, byPath };
+  return { total, byPath, urgent };
 }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import { user } from "@/db/schema/auth";
@@ -35,22 +35,38 @@ async function adminDb() {
 export type DataRequestFilters = {
   kind: DataRequestKind | null;
   status: DataRequestStatus | "active";
+  /** Part of the account's e-mail address. */
+  search: string | null;
 };
 
-const cursorAt = sql<string>`to_char(${dataRequests.dueAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+const iso = (column: SQL | typeof dataRequests.dueAt) =>
+  sql<string>`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+// Closed requests always carry `closed_at` (a check constraint); coalesce keeps the type.
+const closedAtKey = sql`coalesce(${dataRequests.closedAt}, ${dataRequests.dueAt})`;
 
-/** The queue, earliest due first (overdue on top), keyset-paginated on (due_at, id). */
+/**
+ * The queue, earliest due first (overdue on top), keyset-paginated on (due_at, id).
+ * Closed requests read the other way: most recently closed first, on (closed_at, id).
+ */
 export async function listDataRequests(filters: DataRequestFilters, cursor: KeysetCursor | null) {
   const { db } = await adminDb();
+  const closedView = filters.status === "closed";
+  const cursorAt = closedView ? iso(closedAtKey) : iso(dataRequests.dueAt);
   const conditions: SQL[] = [
     filters.status === "active"
       ? inArray(dataRequests.status, ["open", "in_progress"])
       : eq(dataRequests.status, filters.status),
   ];
   if (filters.kind) conditions.push(eq(dataRequests.kind, filters.kind));
+  if (filters.search)
+    conditions.push(
+      ilike(user.email, `%${filters.search.replace(/[\\%_]/g, (character) => `\\${character}`)}%`),
+    );
   if (cursor)
     conditions.push(
-      sql`(${dataRequests.dueAt}, ${dataRequests.id}) > (${cursor.at}::timestamptz, ${cursor.id}::uuid)`,
+      closedView
+        ? sql`(${closedAtKey}, ${dataRequests.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
+        : sql`(${dataRequests.dueAt}, ${dataRequests.id}) > (${cursor.at}::timestamptz, ${cursor.id}::uuid)`,
     );
   const rows = await db
     .select({
@@ -60,6 +76,7 @@ export async function listDataRequests(filters: DataRequestFilters, cursor: Keys
       channel: dataRequests.channel,
       manualReview: dataRequests.manualReview,
       dueAt: dataRequests.dueAt,
+      closedAt: dataRequests.closedAt,
       createdAt: dataRequests.createdAt,
       email: user.email,
       cursorAt,
@@ -67,7 +84,11 @@ export async function listDataRequests(filters: DataRequestFilters, cursor: Keys
     .from(dataRequests)
     .innerJoin(user, eq(user.id, dataRequests.userId))
     .where(and(...conditions))
-    .orderBy(asc(dataRequests.dueAt), asc(dataRequests.id))
+    .orderBy(
+      ...(closedView
+        ? [desc(closedAtKey), desc(dataRequests.id)]
+        : [asc(dataRequests.dueAt), asc(dataRequests.id)]),
+    )
     .limit(PRIVACY.pageSize + 1);
   const page = rows.slice(0, PRIVACY.pageSize).map(({ email, ...row }) => ({
     ...row,
@@ -80,6 +101,40 @@ export async function listDataRequests(filters: DataRequestFilters, cursor: Keys
   };
 }
 export type DataRequestRow = Awaited<ReturnType<typeof listDataRequests>>["rows"][number];
+
+/** The queue at a glance: what is late, due soon or waiting on a decision (one query). */
+export async function countDataRequests() {
+  const { db } = await adminDb();
+  const active = sql`${dataRequests.status} <> 'closed'`;
+  const n = (condition: SQL) => sql<number>`count(*) filter (where ${condition})::int`;
+  const [row] = await db
+    .select({
+      active: n(active),
+      open: n(sql`${dataRequests.status} = 'open'`),
+      inProgress: n(sql`${dataRequests.status} = 'in_progress'`),
+      overdue: n(sql`${active} and ${dataRequests.dueAt} < now()`),
+      dueSoon: n(
+        sql`${active} and ${dataRequests.dueAt} >= now() and ${dataRequests.dueAt} <= now() + make_interval(days => ${PRIVACY.dueSoonDays})`,
+      ),
+      manual: n(sql`${active} and ${dataRequests.manualReview}`),
+      closed: n(sql`${dataRequests.status} = 'closed'`),
+      access: n(sql`${active} and ${dataRequests.kind} = 'access'`),
+      rectification: n(sql`${active} and ${dataRequests.kind} = 'rectification'`),
+      deletion: n(sql`${active} and ${dataRequests.kind} = 'deletion'`),
+    })
+    .from(dataRequests);
+  const zero = { active: 0, open: 0, inProgress: 0, overdue: 0, dueSoon: 0, manual: 0, closed: 0 };
+  const { access, rectification, deletion, ...totals } = row ?? {
+    ...zero,
+    access: 0,
+    rectification: 0,
+    deletion: 0,
+  };
+  return {
+    ...totals,
+    kinds: { access, rectification, deletion } satisfies Record<DataRequestKind, number>,
+  };
+}
 
 /** Event titles in `locale`, else the event's language, else any (one bounded query). */
 async function titlesOf(eventIds: readonly string[], locale: Locale) {

@@ -78,6 +78,16 @@ test("a participant downloads their data, deletes the account, and is erased by 
   // An administrator closes the request: the account is erased.
   await authenticate(page, "admin");
   await page.goto("/fr/admin/data-requests");
+  // The queue comes first; a request received by phone is recorded from a side sheet.
+  await page.getByRole("button", { name: "Enregistrer une demande" }).click();
+  const intake = page.getByRole("dialog", { name: "Nouvelle demande" });
+  await expect(intake.getByLabel("Adresse du compte")).toBeVisible();
+  await intake.getByRole("button", { name: "Fermer" }).click();
+  await expect(intake).toBeHidden();
+  // The person is found by e-mail, and the request shows the time left.
+  await page.getByRole("searchbox", { name: "Rechercher par e-mail" }).fill(email);
+  await page.getByRole("button", { name: "Rechercher", exact: true }).click();
+  await expect(page.getByText(/Encore \d+ jours?/).first()).toBeVisible();
   await page.getByRole("link", { name: email }).first().click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Suppression du compte" }),

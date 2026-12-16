@@ -9,6 +9,8 @@ export type NavItem = {
   icon: ReactNode;
   /** Items waiting there (a workspace sidebar shows it in a lime pill); none when 0. */
   count?: number | undefined;
+  /** Some of the waiting items are due soon or late: the count turns orange, and this is read out. */
+  urgent?: string | undefined;
   /** A short word in a pill instead of a count ("Activer", "En cours"). */
   pill?: { label: string; tone: "accent" | "warning" } | undefined;
   /**

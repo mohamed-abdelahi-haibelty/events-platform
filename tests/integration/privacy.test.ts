@@ -559,7 +559,7 @@ describe("erasure", () => {
 });
 
 const adminActions = await import("@/features/privacy/admin-actions");
-const { listDataRequests, getDataRequestForAdmin } =
+const { countDataRequests, listDataRequests, getDataRequestForAdmin } =
   await import("@/features/privacy/admin-queries");
 const { countAdminQueues } = await import("@/lib/admin/queues");
 const { createDataRequest } = await import("@/features/privacy/service");
@@ -583,15 +583,59 @@ describe("administrators", () => {
   test("only administrators read the queue and a request's data", async () => {
     const { id } = await rectification();
     as(personId);
-    await expect(listDataRequests({ kind: null, status: "active" }, null)).rejects.toMatchObject({
+    await expect(
+      listDataRequests({ kind: null, status: "active", search: null }, null),
+    ).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
     await expect(getDataRequestForAdmin(id, "fr")).rejects.toMatchObject({ code: "FORBIDDEN" });
     as(adminId, "admin");
-    const page = await listDataRequests({ kind: null, status: "active" }, null);
+    const page = await listDataRequests({ kind: null, status: "active", search: null }, null);
     expect(page.rows).toEqual([
       expect.objectContaining({ id, kind: "rectification", email: PERSON.email }),
     ]);
+  });
+
+  test("the queue finds a person by e-mail, counts what is late and lists closed requests newest first", async () => {
+    const { id } = await rectification();
+    const other = await createUser(db, { email: "autre.personne@example.mr" });
+    const late = await createDataRequest(db, {
+      userId: other.id,
+      kind: "access",
+      channel: "email",
+      details: null,
+      actor: { id: adminId, role: "admin" },
+      now: new Date(Date.now() - 40 * 24 * 60 * 60 * 1000),
+    });
+    as(adminId, "admin");
+    const search = async (q: string) =>
+      (await listDataRequests({ kind: null, status: "active", search: q }, null)).rows.map(
+        (row) => row.id,
+      );
+    expect(await search("AUTRE.personne")).toEqual([late.id]);
+    expect(await search("%")).toEqual([]);
+    await expect(countDataRequests()).resolves.toEqual({
+      active: 2,
+      open: 2,
+      inProgress: 0,
+      overdue: 1,
+      dueSoon: 0,
+      manual: 0,
+      closed: 0,
+      kinds: { access: 1, rectification: 1, deletion: 0 },
+    });
+
+    await db
+      .update(dataRequests)
+      .set({ status: "closed", closedAt: new Date(Date.now() - 60_000) })
+      .where(eq(dataRequests.id, late.id));
+    await db
+      .update(dataRequests)
+      .set({ status: "closed", closedAt: new Date() })
+      .where(eq(dataRequests.id, id));
+    const closed = await listDataRequests({ kind: null, status: "closed", search: null }, null);
+    expect(closed.rows.map((row) => row.id)).toEqual([id, late.id]);
+    expect(closed.rows[0]?.closedAt).toBeInstanceOf(Date);
   });
 
   test("opening a request's data writes an audit row", async () => {
