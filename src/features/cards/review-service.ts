@@ -290,16 +290,28 @@ export async function withdrawCardTemplateReview(
   templateId: string,
   adminId: string,
 ) {
+  const pending = and(
+    eq(cardTemplateReviews.templateId, templateId),
+    eq(cardTemplateReviews.status, "pending"),
+  );
   return db.transaction(async (tx) => {
+    // Lock order as everywhere: the event, then the review.
+    const [found] = await tx
+      .select({ eventId: cardTemplateReviews.eventId })
+      .from(cardTemplateReviews)
+      .where(pending)
+      .limit(1);
+    if (!found) throw new AppError("INVALID_TRANSITION");
+    // Not lockCardEvent: a design sent for a cancelled event can still be taken back.
+    await tx
+      .select({ id: events.id })
+      .from(events)
+      .where(eq(events.id, found.eventId))
+      .for("no key update");
     const [review] = await tx
       .select({ id: cardTemplateReviews.id, eventId: cardTemplateReviews.eventId })
       .from(cardTemplateReviews)
-      .where(
-        and(
-          eq(cardTemplateReviews.templateId, templateId),
-          eq(cardTemplateReviews.status, "pending"),
-        ),
-      )
+      .where(pending)
       .limit(1)
       .for("update");
     if (!review) throw new AppError("INVALID_TRANSITION");
