@@ -70,7 +70,7 @@ export async function saveTaxonomy(
     if (current?.mergedIntoId) throw new AppError("INVALID_TRANSITION");
     if (current?.wasUsed && slug && slug !== current.slug) throw new AppError("CONFLICT");
     if (!id && (await tx.$count(table, eq(table.isDeleted, false))) >= TAXONOMY.maxEntriesPerList) {
-      throw new AppError("CONFLICT");
+      throw new AppError("TAXONOMY_LIST_FULL");
     }
     let nextSlug = slug || current?.slug;
     if (!nextSlug) {
@@ -90,7 +90,7 @@ export async function saveTaxonomy(
       if (!nextSlug) throw new AppError("VALIDATION_FAILED");
     }
     if (nextSlug !== current?.slug && (await tx.$count(table, eq(table.slug, nextSlug)))) {
-      throw new AppError("CONFLICT");
+      throw new AppError("TAXONOMY_SLUG_TAKEN");
     }
     const projection = { id: table.id, slug: table.slug };
     const row = { ...values, slug: nextSlug };

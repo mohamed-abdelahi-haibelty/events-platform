@@ -49,6 +49,22 @@ describe("stepProgress", () => {
   });
 });
 
+describe("a listing judged as a whole (added by the team, or already sent)", () => {
+  test("progress is what is complete, wherever the reader is", () => {
+    expect(stepProgress("basics", {}, true)).toMatchObject({ percent: 100, minutesLeft: 0 });
+    expect(stepProgress("basics", { schedule: 2 }, true).percent).toBe(75);
+    expect(stepProgress("review", { schedule: 2 }, true).percent).toBe(75);
+  });
+
+  test("every other step is ticked or missing, ahead as well as behind", () => {
+    const missing = { details: 1 };
+    expect(stepState("registration", "basics", missing, true)).toBe("done");
+    expect(stepState("details", "basics", missing, true)).toBe("missing");
+    expect(stepState("basics", "basics", missing, true)).toBe("current");
+    expect(stepState("review", "basics", missing, true)).toBe("upcoming");
+  });
+});
+
 describe("stepState", () => {
   test("ticks only the steps behind with nothing missing", () => {
     const missing = { basics: 3 };

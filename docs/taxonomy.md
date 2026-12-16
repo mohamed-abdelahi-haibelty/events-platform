@@ -30,6 +30,21 @@ The three reference lists that events, filters and participant interests use: **
 A merged entry keeps its row and slug, so old URLs keep working: its slug resolves to the
 entry it was merged into. An entry that others were merged into cannot be deleted.
 
+## Administration page
+
+`/admin/taxonomy` lists one vocabulary at a time. The interface language's name leads each
+row, the two others follow (Arabic names load the Arabic font on French and English
+pages), and the list can be searched by any name or slug and sorted by use
+(`lib/admin-list.ts`).
+
+- Saving, merging and deleting return to the list, which says what was done and marks the
+  entry (`?done=&entry=`).
+- A slug that was used is locked. A slug already taken, even by a deleted entry, answers
+  `TAXONOMY_SLUG_TAKEN`, and a full list `TAXONOMY_LIST_FULL`.
+- Choosing a merge target shows what will move and both addresses. The confirming button
+  names the two entries and the page says that a merge is permanent.
+- An entry that was used cannot be deleted; the form says to turn it off or merge it.
+
 ## Seed
 
 `pnpm db:seed` inserts the lists from `src/db/taxonomy-seed-data.ts` (14 domains, 9 event

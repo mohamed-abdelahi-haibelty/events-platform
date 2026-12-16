@@ -82,8 +82,8 @@ function dayValues(event: EditorEvent): DayValue[] {
  * The event editor: one step at a time (or the review). Drafts and rejected events
  * are edited with autosave; a published event's edits are saved on demand; anything
  * else (in review, cancelled, archived) is shown as its preview. In the admin console
- * (`area="admin"`) it edits an added event: the review shows the administrator's own
- * panels (source, main button) and publishes directly.
+ * (`area="admin"`) it edits an added event: the team's facts and cards (source, main
+ * button, decisions, history) stay on every step, and the review publishes directly.
  */
 export async function EventEditor({
   event,
@@ -92,6 +92,7 @@ export async function EventEditor({
   locale,
   now,
   area = "organizer",
+  adminMeta,
   adminPanels,
 }: {
   event: EditorEvent;
@@ -100,6 +101,9 @@ export async function EventEditor({
   locale: Locale;
   now: Date;
   area?: EditorArea;
+  /** Facts for the team under the title (claim, registrations, who added it). */
+  adminMeta?: ReactNode;
+  /** The team's own cards (source, main button, decisions, history), under every step. */
   adminPanels?: ReactNode;
 }) {
   const t = await getTranslations("eventEditor");
@@ -164,7 +168,7 @@ export async function EventEditor({
       >
         <p className="flex gap-3">
           <InfoIcon aria-hidden className="size-5 shrink-0" />
-          {t("banner.published")}
+          {area === "admin" ? tSeeded("editor.publishedBanner") : t("banner.published")}
         </p>
         <Link
           href={{ pathname: "/events/[slug]", params: { slug: event.slug } }}
@@ -197,7 +201,8 @@ export async function EventEditor({
   const aside = (
     <>
       {banner}
-      {event.status === "published" ? (
+      {/* Promotion is the organizer's; the team has the public link in the banner. */}
+      {event.status === "published" && area === "organizer" ? (
         <SharePanel
           title={title}
           canonicalUrl={eventCanonicalUrl(event.slug, locale)}
@@ -221,7 +226,9 @@ export async function EventEditor({
   const missing: MissingByStep = {};
   for (const { step: at } of missingLabels)
     if (at !== "review") missing[at] = (missing[at] ?? 0) + 1;
-  const stepProps = { eventId: event.id, autosave, missing, aside };
+  // A first draft measures how far its organizer is; any other listing, how complete it is.
+  const whole = area === "admin" || event.status !== "draft";
+  const stepProps = { eventId: event.id, autosave, missing, whole, aside };
 
   let content;
   switch (shown) {
@@ -374,12 +381,11 @@ export async function EventEditor({
             {aside}
             {editable ? (
               <div className="xl:order-first">
-                <StepNav step="review" eventId={event.id} missing={missing} />
+                <StepNav step="review" eventId={event.id} missing={missing} whole={whole} />
               </div>
             ) : null}
           </div>
           <div className="flex min-w-0 flex-col gap-3 xl:col-start-1 xl:row-start-1">
-            {area === "admin" ? adminPanels : null}
             <section
               aria-labelledby="review-summary"
               className="flex flex-col gap-4 rounded-lg bg-card p-4 lg:p-6"
@@ -390,7 +396,11 @@ export async function EventEditor({
                 </h2>
                 {editable && first ? (
                   <p className="text-small text-muted-foreground">
-                    {t("review.missingCount", { count: missingLabels.length })}
+                    {event.status === "published"
+                      ? t("review.missingLive", { count: missingLabels.length })
+                      : area === "admin"
+                        ? tSeeded("editor.missingCount", { count: missingLabels.length })
+                        : t("review.missingCount", { count: missingLabels.length })}
                   </p>
                 ) : null}
               </div>
@@ -472,7 +482,11 @@ export async function EventEditor({
               className="flex flex-col gap-2 xl:col-span-2 xl:mt-3"
             >
               <p className="text-small font-semibold text-muted-foreground">
-                {t("review.previewNote")}
+                {event.status === "published"
+                  ? t("review.previewLive")
+                  : event.status === "cancelled" || event.status === "archived"
+                    ? t("review.preview")
+                    : t("review.previewNote")}
               </p>
               <div
                 inert
@@ -499,15 +513,24 @@ export async function EventEditor({
       <div className="flex flex-col gap-3 lg:max-w-3xl xl:max-w-none">
         <Link
           href={area === "admin" ? "/admin/events" : "/organizer/events"}
-          className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
-          aria-label={area === "admin" ? tSeeded("editor.backToList") : t("backToList")}
+          className={
+            area === "admin"
+              ? "flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              : cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")
+          }
+          aria-label={area === "admin" ? undefined : t("backToList")}
         >
-          <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+          <ArrowLeftIcon
+            aria-hidden
+            className={cn("rtl:-scale-x-100", area === "admin" && "size-4.5")}
+          />
+          {area === "admin" ? tSeeded("editor.backToList") : null}
         </Link>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between xl:gap-4">
           <div className="flex min-w-0 flex-col items-start gap-1.5">
             <StatusBadge status={EVENT_BADGE[event.status]} label={status[event.status]} />
             <Heading className="font-display text-h1 text-balance wrap-break-word">{title}</Heading>
+            {area === "admin" ? adminMeta : null}
           </div>
           {area === "organizer" ? (
             <Link
@@ -520,6 +543,7 @@ export async function EventEditor({
           ) : null}
         </div>
         {content}
+        {area === "admin" ? adminPanels : null}
       </div>
     </EditorAreaProvider>
   );

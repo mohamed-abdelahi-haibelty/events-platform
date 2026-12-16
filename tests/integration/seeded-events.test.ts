@@ -4,6 +4,7 @@ import { afterAll, beforeEach, describe, expect, inject, test, vi } from "vitest
 import { createTestDatabase } from "../helpers/db";
 import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 import { auditLog } from "@/db/schema/audit";
+import { eventClaims } from "@/db/schema/claims";
 import { events } from "@/db/schema/events";
 import { cities, domains, eventTypes } from "@/db/schema/taxonomy";
 
@@ -18,6 +19,12 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ cookie: "hec.session_token=fixture" }),
 }));
 vi.mock("next/cache", () => ({ updateTag: vi.fn(), cacheTag: vi.fn(), cacheLife: vi.fn() }));
+// The router's navigation module needs a Next runtime; only the event path is built here.
+vi.mock("@/lib/i18n/navigation", () => ({
+  getPathname: ({ locale, href }: { locale: string; href: { params: { slug: string } } }) =>
+    `/${locale}/events/${href.params.slug}`,
+}));
+vi.mock("@/lib/email/kick", () => ({ kickOutbox: vi.fn() }));
 vi.mock("@/lib/auth/server", () => ({ auth: {} }));
 vi.mock("@/lib/analytics/server", () => ({ trackServer: vi.fn() }));
 vi.mock("@/lib/authz/session", async (original) => ({
@@ -350,5 +357,104 @@ describe("the main button", () => {
     await expect(
       database.db.update(events).set({ ctaMode: "contact" }).where(eq(events.id, eventId)),
     ).rejects.toThrow();
+  });
+});
+
+describe("the list of added events", () => {
+  test("upcoming soonest first, past most recent first, searchable by title, with tab counts", async () => {
+    const { countSeededEvents, getSeededFacts, listSeededEvents } =
+      await import("@/features/events/seeded-queries");
+    const { parseSeededListParams } = await import("@/features/events/lib/seeded-list");
+    const day = 86_400_000;
+    const at = (offset: number) => ({
+      startsAt: new Date(Date.now() + offset * day),
+      endsAt: new Date(Date.now() + offset * day + 3_600_000),
+      createdBy: admin.id,
+    });
+    const later = await createEvent(database.db, at(20), {
+      translations: [{ locale: "fr", title: "Salon du livre" }],
+    });
+    const soon = await createEvent(database.db, at(3), {
+      translations: [
+        { locale: "fr", title: "Forum des métiers" },
+        { locale: "ar", title: "منتدى المهن" },
+      ],
+    });
+    const old = await createEvent(database.db, at(-30), {
+      translations: [{ locale: "fr", title: "Forum d'automne" }],
+    });
+    const recent = await createEvent(database.db, at(-2), {
+      translations: [{ locale: "fr", title: "Concert de fin d'année" }],
+    });
+    await createEvent(database.db, { ...at(5), organizerId: organizer.id });
+    state.caller = { kind: "admin", userId: admin.id };
+    const ids = async (query: Record<string, string>) =>
+      (await listSeededEvents(parseSeededListParams(query), "fr")).rows.map((row) => row.id);
+
+    const upcoming = await ids({});
+    expect(upcoming.indexOf(soon.id)).toBeLessThan(upcoming.indexOf(later.id));
+    expect(upcoming).not.toContain(old.id);
+    expect(await ids({ when: "past" })).toEqual([recent.id, old.id]);
+    expect(await ids({ q: "forum", when: "past" })).toEqual([old.id]);
+    expect(await ids({ q: "المهن" })).toEqual([soon.id]);
+    expect(await ids({ q: "100%" })).toEqual([]);
+    await expect(countSeededEvents("upcoming")).resolves.toEqual({
+      total: 5,
+      all: 3,
+      pending: 0,
+      unclaimed: 2,
+      claimed: 1,
+    });
+
+    // A claim waiting on an ended event stays in the claims queue, whatever the time filter.
+    await database.db.insert(eventClaims).values({
+      eventId: old.id,
+      organizerId: organizer.id,
+      submittedBy: organizer.ownerUserId,
+      message: "Nous avons organisé ce forum.",
+    });
+    expect(await ids({ tab: "pending" })).toEqual([old.id]);
+    await expect(countSeededEvents("upcoming")).resolves.toMatchObject({ pending: 1, all: 3 });
+
+    await expect(getSeededFacts(old.id)).resolves.toMatchObject({
+      addedBy: admin.name,
+      registeredCount: 0,
+      pendingClaimId: expect.any(String) as string,
+    });
+
+    state.caller = { kind: "user", userId: organizer.ownerUserId };
+    await expect(getSeededFacts(old.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(countSeededEvents("upcoming")).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+});
+
+describe("decisions on an added event", () => {
+  test("an administrator unpublishes or cancels it with a reason, without an organizer", async () => {
+    const { decideEventAction } = await import("@/features/events/moderation-actions");
+    const decide = (input: Record<string, unknown>) => decideEventAction(input, "fr");
+    const published = { createdBy: admin.id, status: "published" as const };
+    const first = await createEvent(database.db, published);
+    const second = await createEvent(database.db, published);
+    state.caller = { kind: "admin", userId: admin.id };
+    expect(
+      await decide({
+        eventId: first.id,
+        decision: "unpublish",
+        reason: "La source a retiré son annonce.",
+      }),
+    ).toMatchObject({ ok: true, data: { status: "archived" } });
+    expect(
+      await decide({
+        eventId: second.id,
+        decision: "cancel",
+        reason: "Annulé par l'organisateur sur son site.",
+      }),
+    ).toMatchObject({ ok: true, data: { status: "cancelled" } });
+    expect(await audits("event.unpublished")).toMatchObject([
+      { entityId: first.id, metadata: { reason: "La source a retiré son annonce." } },
+    ]);
+    expect(await decide({ eventId: second.id, decision: "unpublish" })).toMatchObject({
+      ok: false,
+    });
   });
 });

@@ -24,7 +24,14 @@ export type DataTableColumn<Row> = {
 };
 
 /** A link that narrows the list (status tab, period). */
-export type DataTableLink = { label: string; href: Href; current: boolean; count?: string };
+export type DataTableLink = {
+  label: string;
+  href: Href;
+  current: boolean;
+  count?: string;
+  /** Work waits behind this link: its count shows in an orange pill. */
+  waiting?: boolean;
+};
 
 /** A group of filter links with its name ("Rôle", "Statut"). */
 export type DataTableFilterGroup = { label: string; links: readonly DataTableLink[] };
@@ -92,7 +99,7 @@ export function LinkPills({
   return (
     <nav aria-label={label} className={cn(showLabel && "flex flex-wrap items-center gap-2")}>
       {showLabel ? (
-        <span aria-hidden className="w-14 shrink-0 text-xs font-semibold text-muted-foreground">
+        <span aria-hidden className="w-24 shrink-0 text-xs font-semibold text-muted-foreground">
           {label}
         </span>
       ) : null}
@@ -108,7 +115,18 @@ export function LinkPills({
               )}
             >
               {link.label}
-              {link.count ? <span className="tabular-nums">· {link.count}</span> : null}
+              {link.count ? (
+                <span
+                  className={
+                    link.waiting
+                      ? "rounded-full bg-warning px-1.75 py-px text-xs font-bold text-warning-foreground tabular-nums"
+                      : "tabular-nums"
+                  }
+                >
+                  {link.waiting ? null : "· "}
+                  {link.count}
+                </span>
+              ) : null}
             </Link>
           </li>
         ))}

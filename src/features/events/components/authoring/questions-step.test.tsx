@@ -72,7 +72,9 @@ function labelInput(index: number) {
   return input;
 }
 const save = () =>
-  act(async () => fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ })));
+  act(async () =>
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer les modifications" })),
+  );
 async function add(kind: string) {
   fireEvent.click(screen.getByRole("button", { name: "Ajouter une question" }));
   fireEvent.click(await screen.findByRole("menuitem", { name: kind }));

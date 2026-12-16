@@ -196,18 +196,24 @@ Administrators seed the catalogue with events that have no registered organizer,
 hand them over when the real organizer claims them.
 
 - **List** `/admin/events` (`src/features/events/seeded-queries.ts`): every event with a
-  source line (added by the team, claimed or not), newest first, with its source, main
-  button, claim state and registration count. Tabs: All, Claims to review, Unclaimed,
-  Claimed. A row opens the oldest pending claim, else the editor (unclaimed) or the
-  moderation review (claimed).
+  source line (added by the team, claimed or not), with its status, claim state and
+  registration count. Upcoming events come first, soonest on top; **Passés** lists ended
+  ones, most recent first; titles are searchable in every language. Tabs with counts:
+  All, To review, Unclaimed, Claimed. The claims to review ignore the period, because a
+  claim can wait on an event that has ended. A row opens the oldest pending claim, else
+  the editor (unclaimed) or the moderation review (claimed), and says which.
 - **Add** `/admin/events/new`: the organizer's create form (language, title, dates) plus
   the required source (label, optional link) and the optional unregistered organizer's
   name and website. It goes through `saveEventDraftAction` with step `create_seeded`
   (guard `requireAdmin`) and writes `event.seeded` to the audit log.
 - **Edit** `/admin/events/[id]?step=`: the same four-step editor (`EventEditor` with
   `area="admin"`; step links come from `editor-paths.ts`). `requireEventAccess(manage)`
-  lets administrators manage organizer-less events only. Its review step adds two panels:
-  source and organizer (`saveSeededDetailsAction`) and the main button, and publishes
+  lets administrators manage organizer-less events only. The claim state, registration
+  count, author and source sit under the title (`getSeededFacts`). The team's cards
+  follow every step: source and organizer (`saveSeededDetailsAction`), the main button,
+  taking a published event down (unpublish or cancel, with a reason and a confirmation,
+  through the moderation's `decideEventAction`) and the history. The progress shows how
+  complete the listing is, whichever step is open. The review step publishes
   directly (`publishSeededEventAction`: draft → published once complete, audited
   `event.published`, no moderation queue). Date or venue changes by an administrator are
   audited but do not request a re-check. Once claimed, the address redirects to the
@@ -216,7 +222,7 @@ hand them over when the real organizer claims them.
   platform / Visit the website (https address required) / Contact the organizer (email or
   phone required, stored on the event) / No button. Values another mode used are
   cleared. Each change writes `event.button_changed` with `from`/`to` modes. The panel is
-  on the added event's review step and on every moderation review.
+  under every step of an added event and on every moderation review.
 - **Claim review** `/admin/claims/[id]` (`src/features/claims/review-queries.ts`): the
   event, the claiming organizer and their verification status (with a link to it), the
   message, the evidence link, the registration count and the history. Decisions
@@ -314,7 +320,8 @@ use the same card component as participant pages. Custom editing remains planned
 
 ## Taxonomy and accounts
 
-[Taxonomy](taxonomy.md) provides translated editing, ordering and merge previews.
+[Taxonomy](taxonomy.md#administration-page) provides translated editing, ordering, search and
+merge previews.
 Accounts provides search by name, email, phone (spaces and a leading 00 ignored) and
 organizer name, role filters (administrators, users, organizer owners) and status
 filters with counts, newest or oldest first, and a stable cursor. Each row shows the

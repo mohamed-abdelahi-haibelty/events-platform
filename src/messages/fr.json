@@ -73,7 +73,7 @@
     "dashboard": "Tableau de bord",
     "organizers": "Organisateurs",
     "moderation": "Modération",
-    "events": "Événements",
+    "events": "Événements ajoutés",
     "options": "Options et factures",
     "templates": "Modèles de carte",
     "support": "Accompagnement",
@@ -215,7 +215,9 @@
     "SPONSOR_INQUIRY_UNAVAILABLE": "Cet événement ne reçoit pas de demandes de sponsoring pour le moment.",
     "SUPPORT_STATUS_INVALID": "Cette demande ne peut pas passer à ce statut.",
     "ORGANIZER_NAME_PENDING": "Une demande de changement de nom attend déjà la réponse de l'équipe.",
-    "ORGANIZER_NAME_UNCHANGED": "Saisissez un nom différent du nom actuel."
+    "ORGANIZER_NAME_UNCHANGED": "Saisissez un nom différent du nom actuel.",
+    "TAXONOMY_SLUG_TAKEN": "Cet identifiant URL est déjà pris, peut-être par une entrée supprimée. Choisissez-en un autre.",
+    "TAXONOMY_LIST_FULL": "Cette liste a atteint sa taille maximale. Fusionnez ou supprimez des entrées avant d'en ajouter."
   },
   "pages": {
     "about": {
@@ -1460,7 +1462,9 @@
       "openMap": "Voir le lieu sur la carte",
       "previewInert": "Non cliquable",
       "toDecision": "Décider",
-      "listingSettings": "Réglages de la fiche (bouton principal)"
+      "listingSettings": "Réglages de la fiche (bouton principal)",
+      "takeDown": "Retirer la fiche",
+      "takeDownPlaceholder": "Ex. La source officielle a retiré son annonce."
     },
     "eventAudit": {
       "submitted": "Envoyé pour vérification",
@@ -1653,7 +1657,8 @@
       "schedule": "Date et lieu",
       "registration": "Inscription",
       "details": "Programme et plus",
-      "review": "Vérifier et envoyer"
+      "review": "Vérifier et envoyer",
+      "reviewAdmin": "Vérifier"
     },
     "previous": "Retour",
     "continue": "Continuer",
@@ -1685,10 +1690,10 @@
       "choose": "Choisir",
       "sectionTitle": "Présentation",
       "titleHint": "Court et précis : c'est ce que le public voit en premier.",
-      "titleExample": "Forum de l'emploi de Nouakchott 2027",
-      "summaryExample": "Rencontrez 40 entreprises qui recrutent et déposez votre CV sur place.",
+      "titleExample": "Ex. : Forum de l'emploi de Nouakchott 2027",
+      "summaryExample": "Ex. : Rencontrez 40 entreprises qui recrutent et déposez votre CV sur place.",
       "descriptionHint": "Ce qui attend les participants, pourquoi venir, ce qu'il faut apporter.",
-      "descriptionExample": "Au programme : stands des entreprises, ateliers CV et entretiens express. Apportez plusieurs CV imprimés et une pièce d'identité.",
+      "descriptionExample": "Ex. : Au programme : stands des entreprises, ateliers CV et entretiens express. Apportez plusieurs CV imprimés et une pièce d'identité.",
       "typeHint": "Le format : forum, atelier, festival…",
       "domainHint": "Le thème principal, pour la recherche.",
       "writtenIn": "Texte écrit en <language></language>.",
@@ -1779,7 +1784,9 @@
       "websiteHint": "Facultatif. Adresse commençant par https://.",
       "sectionTitle": "Affiche et site web",
       "sectionIntro": "Facultatif, mais une affiche rend la fiche bien plus visible.",
-      "websiteExample": "https://www.exemple.mr"
+      "websiteExample": "https://www.exemple.mr",
+      "websiteAdmin": "Site affiché sur la fiche",
+      "websiteAdminHint": "Facultatif. Remplace le site de l'organisateur indiqué dans la source."
     },
     "sponsors": {
       "seeking": "Je cherche des sponsors",
@@ -1816,7 +1823,9 @@
       "preview": "Aperçu de la fiche",
       "previewNote": "Aperçu : la fiche telle qu'elle apparaîtra une fois publiée.",
       "missingCount": "{count, plural, one {Il manque # élément avant l'envoi.} other {Il manque # éléments avant l'envoi.}}",
-      "completeNext": "Compléter la fiche"
+      "completeNext": "Compléter la fiche",
+      "missingLive": "{count, plural, one {Il manque # élément à cette fiche en ligne.} other {Il manque # éléments à cette fiche en ligne.}}",
+      "previewLive": "La fiche telle que le public la voit."
     },
     "issues": {
       "missing_title": "Ajoutez le nom de l'événement dans la langue de la fiche.",
@@ -1952,7 +1961,9 @@
       "done": "Brouillon supprimé."
     },
     "stepMissing": "{count, plural, one {# à compléter} other {# à compléter}}",
-    "stepMinutes": "environ {minutes, number} min"
+    "stepMinutes": "environ {minutes, number} min",
+    "progressWhole": "Fiche complète à {percent, number} %",
+    "saveAndContinue": "Enregistrer et continuer"
   },
   "seededEvents": {
     "source": {
@@ -1999,23 +2010,30 @@
     },
     "editor": {
       "backToList": "Retour aux événements ajoutés",
-      "draftBanner": "Brouillon : enregistré automatiquement. Publiez-le quand il est complet."
+      "draftBanner": "Brouillon : enregistré automatiquement. Publiez-le quand il est complet.",
+      "publishedBanner": "En ligne : chaque enregistrement est public aussitôt. Changer la date ou le lieu demande une confirmation.",
+      "missingCount": "{count, plural, one {Il manque # élément avant la publication.} other {Il manque # éléments avant la publication.}}",
+      "addedBy": "Ajouté par {name} le {date}",
+      "formerMember": "un ancien membre de l'équipe",
+      "sourceLine": "Source : {source}",
+      "toPanels": "Source, bouton et historique",
+      "panels": "Réglages de l'équipe"
     },
     "list": {
       "title": "Événements ajoutés par HEC",
-      "intro": "Pour amorcer le catalogue ; chaque fiche indique sa source et peut être revendiquée.",
+      "intro": "Publiés par l'équipe à partir d'une source publique, en attendant que leur organisateur les reprenne.",
       "add": "Ajouter un événement",
       "caption": "Événements ajoutés par l'équipe",
       "columns": {
         "event": "Événement",
-        "source": "Source",
-        "button": "Bouton public",
         "claim": "Revendication",
-        "registered": "Inscrits"
+        "registered": "Inscrits",
+        "status": "Statut",
+        "action": "À faire"
       },
       "claim": {
         "unclaimed": "Non revendiqué",
-        "pending": "En cours",
+        "pending": "À examiner",
         "claimed": "Revendiqué"
       },
       "empty": "Aucun événement ajouté pour le moment.",
@@ -2023,11 +2041,31 @@
       "next": "Page suivante",
       "tabs": {
         "all": "Tous",
-        "pending": "Revendications à examiner",
+        "pending": "À examiner",
         "unclaimed": "Non revendiqués",
         "claimed": "Revendiqués"
       },
-      "filters": "Filtrer par revendication"
+      "filters": "Revendication",
+      "action": {
+        "claim": "Examiner la revendication",
+        "moderation": "Voir l'événement",
+        "editor": "Modifier"
+      },
+      "registrations": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
+      "when": "Période",
+      "upcoming": "À venir",
+      "past": "Passés",
+      "search": "Rechercher un titre",
+      "searchButton": "Rechercher",
+      "emptyTab": {
+        "all": "Aucun événement à venir.",
+        "pending": "Aucune revendication à examiner.",
+        "unclaimed": "Aucun événement à venir sans organisateur.",
+        "claimed": "Aucun événement à venir déjà repris par son organisateur."
+      },
+      "emptyPast": "Aucun événement passé dans cette vue.",
+      "emptySearch": "Aucun titre ne contient « {query} » dans cette vue.",
+      "seeAll": "Voir tous les événements ajoutés"
     },
     "new": {
       "title": "Ajouter un événement",
@@ -3559,7 +3597,7 @@
     "domain": "Domaines",
     "event_type": "Types d’événement",
     "city": "Villes",
-    "add": "Ajouter une entrée",
+    "add": "Ajouter",
     "edit": "Modifier",
     "editNamed": "Modifier {name}",
     "back": "Retour à la liste",
@@ -3569,8 +3607,8 @@
     "nameEn": "Nom en anglais",
     "slug": "Identifiant URL",
     "slugHint": "Laissez vide pour générer automatiquement l’identifiant.",
-    "position": "Position",
-    "active": "Actif",
+    "position": "Ordre d’affichage",
+    "active": "Proposée dans les listes",
     "inactive": "Inactif",
     "merged": "Fusionné",
     "save": "Enregistrer",
@@ -3583,13 +3621,13 @@
     "target": "Entrée de destination",
     "chooseTarget": "Choisir une entrée active",
     "preview": "Aperçu de la fusion",
-    "mergeUnavailable": "Cette fusion est indisponible.",
+    "mergeUnavailable": "Cette entrée n’est plus disponible : elle a été désactivée, fusionnée ou supprimée. Choisissez-en une autre.",
     "moving": "Événements à déplacer : {events} · Centres d’intérêt : {interests}",
     "otherReferences": "Autres références : {profiles} profils et {organizers} organisateurs.",
     "redirect": "L’ancienne adresse redirigera définitivement vers la nouvelle.",
     "oldUrl": "Ancienne adresse",
     "newUrl": "Nouvelle adresse",
-    "confirmMerge": "Confirmer la fusion",
+    "confirmMerge": "Fusionner {source} dans {target}",
     "subtitle": "Domaines, types et villes en français, arabe et anglais.",
     "caption": "Entrées et leurs noms dans les trois langues",
     "columns": {
@@ -3599,7 +3637,33 @@
       "nameEn": "English",
       "events": "Événements",
       "interests": "Intérêts",
-      "actions": "Actions"
+      "actions": "Actions",
+      "position": "Ordre"
+    },
+    "addDomain": "Ajouter un domaine",
+    "addType": "Ajouter un type",
+    "addCity": "Ajouter une ville",
+    "slugLocked": "Verrouillé : l’entrée a déjà servi et son adresse est publique.",
+    "positionHint": "Les plus petits nombres s’affichent en premier.",
+    "activeHint": "Désactivée, l’entrée n’est plus proposée dans les formulaires. Les événements qui l’utilisent la gardent.",
+    "removeConsequence": "L’entrée disparaît des listes. Elle n’a jamais servi : aucun événement ne change.",
+    "removeBlocked": "Une entrée qui a déjà servi ne peut pas être supprimée : désactivez-la ou fusionnez-la.",
+    "mergedInto": "Fusionné → {name}",
+    "mergeIntro": "Tout ce qui utilise « {name} » passera à l’entrée choisie.",
+    "mergeFinal": "Action définitive : « {source} » disparaît au profit de « {target} ».",
+    "sourceUnavailable": "Cette entrée a déjà été fusionnée ou supprimée.",
+    "usageEvents": "Événements : {events}",
+    "search": "Rechercher un nom",
+    "searchButton": "Rechercher",
+    "sort": "Trier",
+    "sortOrder": "Ordre d’affichage",
+    "sortUsage": "Les plus utilisées",
+    "emptySearch": "Aucune entrée pour « {query} ».",
+    "seeAll": "Voir toute la liste",
+    "done": {
+      "saved": "« {name} » est enregistrée.",
+      "merged": "« {source} » est fusionnée dans « {target} ».",
+      "deleted": "L’entrée est supprimée."
     }
   },
   "adminSupport": {

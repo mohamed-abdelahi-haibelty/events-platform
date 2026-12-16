@@ -33,7 +33,11 @@ export function MergeConfirmation({
     schema: mergeTaxonomySchema,
     action: mergeTaxonomyAction,
     readValues: () => ({ kind, sourceId, targetId }),
-    onSuccess: () => router.replace({ pathname: "/admin/taxonomy", query: { kind } }),
+    onSuccess: () =>
+      router.replace({
+        pathname: "/admin/taxonomy",
+        query: { kind, done: "merged", entry: sourceId },
+      }),
   });
   return (
     <form {...form.formProps} method="post" className="grid gap-2">
@@ -41,7 +45,7 @@ export function MergeConfirmation({
       <Button
         {...form.submitProps}
         disabled={!hydrated || form.pending}
-        className="min-h-11 justify-self-start"
+        className="h-auto min-h-12 max-w-full justify-self-start py-2 text-start wrap-anywhere whitespace-normal"
         variant="destructive"
       >
         {form.pending ? pending : confirm}

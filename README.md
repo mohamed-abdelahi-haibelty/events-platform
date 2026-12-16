@@ -211,7 +211,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > or item name, email or ID and by dates, with entry details and a logged CSV download. Event, organizer and account pages show their audit
 > history. See [administrator console](docs/admin.md).
 >
-> Administrators can edit and merge domains, event types and cities in three languages.
+> Administrators can search, edit and merge domains, event types and cities in three
+> languages, and unpublish or cancel the events the team added.
 > They can also search accounts, suspend or reactivate them, change administrator roles
 > and manage organizer status. See [taxonomy](docs/taxonomy.md) and
 > [administrator console](docs/admin.md).

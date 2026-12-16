@@ -33,8 +33,9 @@ test("add a trilingual domain to the public filter and merge cities with a perma
     await page.getByLabel("Nom en arabe").fill(ar);
     await page.getByLabel("Nom en anglais").fill(en);
     await page.getByLabel("Identifiant URL").fill(slug);
-    await page.getByRole("button", { name: "Ajouter une entrée" }).click();
-    await expect(page).toHaveURL(new RegExp(`kind=${kind}$`));
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    // The list confirms what was saved.
+    await expect(page.getByRole("status").filter({ hasText: fr })).toBeVisible();
     await expect(page.getByRole("heading", { name: fr, exact: true })).toBeVisible();
     return new URL(
       (await page.getByRole("link", { name: `Modifier ${fr}` }).getAttribute("href")) ?? "",
@@ -72,7 +73,7 @@ test("add a trilingual domain to the public filter and merge cities with a perma
   await page.goto("/fr/admin/taxonomy?kind=city");
   await page.getByRole("link", { name: `Fusionner ${from}` }).click();
   await chooseOption(page, page.getByLabel("Entrée de destination"), to);
-  await page.getByRole("button", { name: "Aperçu de la fusion" }).click();
+  // Choosing the target shows what the merge will do, without another button.
   await expect(page.getByText(oldPath, { exact: true })).toBeVisible();
   await expect(page.getByText(newPath, { exact: true })).toBeVisible();
   await expect(page.getByText(/Événements à déplacer : 1/)).toBeVisible();
@@ -82,8 +83,10 @@ test("add a trilingual domain to the public filter and merge cities with a perma
   await expect(page.getByRole("heading", { name: "معاينة الدمج" })).toBeVisible();
   await checkAdminLayout(page, testInfo, "taxonomy-merge-ar");
   await page.goto(previewUrl.href);
-  await page.getByRole("button", { name: "Confirmer la fusion" }).click();
-  await expect(page).toHaveURL(/kind=city$/);
+  await page.getByRole("button", { name: `Fusionner ${from} dans ${to}` }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: `« ${from} » est fusionnée dans « ${to} ».` }),
+  ).toBeVisible();
   const response = await page.request.get(oldPath, { maxRedirects: 0 });
   expect(response.status()).toBe(308);
   expect(response.headers().location).toMatch(new RegExp(`${newPath}$`));
