@@ -3,8 +3,9 @@ import { ADMIN } from "@/lib/config";
 
 export const accountListSchema = z.object({
   q: z.string().trim().max(120).optional().catch(undefined),
-  role: z.enum(["admin", "user"]).optional().catch(undefined),
+  role: z.enum(["admin", "user", "organizer"]).optional().catch(undefined),
   status: z.enum(["active", "suspended"]).optional().catch(undefined),
+  sort: z.enum(["newest", "oldest"]).optional().catch(undefined),
   cursor: z.uuid().optional().catch(undefined),
 });
 

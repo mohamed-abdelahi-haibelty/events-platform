@@ -29,7 +29,9 @@ test("account reasons, reactivation, and organizer event-day access are visible 
 
     await authenticate(page, "admin");
     await page.goto("/fr/admin/accounts");
-    await page.getByRole("searchbox", { name: "Nom, e-mail ou téléphone" }).fill(email);
+    await page
+      .getByRole("searchbox", { name: "Nom, e-mail, téléphone ou organisateur" })
+      .fill(email);
     await page.getByRole("button", { name: "Rechercher" }).click();
     await expect(page.getByRole("link", { name: new RegExp(email) })).toBeVisible();
     const list = new URL(page.url());

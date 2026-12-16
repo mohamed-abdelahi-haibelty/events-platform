@@ -1,9 +1,10 @@
+import { cn } from "@/lib/utils";
 import { AlarmClockIcon, CalendarClockIcon, SparklesIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
+import { DataTable, type DataTableColumn, ROW_LINK } from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import {
@@ -133,7 +134,7 @@ export default async function AdminModerationPage({
       cell: (row) => (
         <Link
           href={reviewHref(row)}
-          className="font-bold underline-offset-4 hover:underline"
+          className={cn("font-bold underline-offset-4 hover:underline", ROW_LINK)}
           dir="auto"
         >
           {row.title}

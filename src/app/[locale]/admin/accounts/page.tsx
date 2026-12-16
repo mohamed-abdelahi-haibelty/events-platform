@@ -1,12 +1,22 @@
-import { getTranslations } from "next-intl/server";
-import { DataTable, LinkPills, type DataTableColumn } from "@/components/admin/data-table";
+import { getLocale, getTranslations } from "next-intl/server";
+import {
+  DataTable,
+  ROW_LINK,
+  type DataTableColumn,
+  type DataTableFilterGroup,
+} from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
-import { Card } from "@/components/ui/card";
 import { accountListSchema } from "@/features/admin/account-schemas";
-import { listAccounts, type AccountListRow } from "@/features/admin/account-queries";
+import { countAccounts, listAccounts, type AccountListRow } from "@/features/admin/account-queries";
+import { getReviewLabels } from "@/features/organizers/components/review-labels";
+import { formatPhoneForDisplay } from "@/features/profile/lib/phone";
+import { getAppFormatter } from "@/lib/i18n/format";
 import { getPathname, Link } from "@/lib/i18n/navigation";
-import { getLocale } from "next-intl/server";
+import { cn } from "@/lib/utils";
+
+/** A suspension is the exception an administrator must see first: it carries the strong tone. */
+const SUSPENDED_EMPHASIS = "bg-destructive text-destructive-foreground";
 
 export async function generateMetadata() {
   const t = await getTranslations("adminAccounts");
@@ -18,7 +28,13 @@ export default async function AccountsPage({
 }: PageProps<"/[locale]/admin/accounts">) {
   const filters = accountListSchema.parse(await searchParams);
   const t = await getTranslations("adminAccounts");
-  const [page, locale] = await Promise.all([listAccounts(filters), getLocale()]);
+  const [page, counts, locale, { statuses: organizerStatuses }] = await Promise.all([
+    listAccounts(filters),
+    countAccounts(),
+    getLocale(),
+    getReviewLabels(),
+  ]);
+  const format = getAppFormatter({ locale });
   const href = (changes: Partial<typeof filters> = {}) => ({
     pathname: "/admin/accounts" as const,
     query: Object.fromEntries(
@@ -29,20 +45,44 @@ export default async function AccountsPage({
     pathname: "/admin/accounts/[id]" as const,
     params: { id: row.id },
   });
-  const role = (row: AccountListRow) => (row.role === "admin" ? t("admin") : t("participant"));
-  const status = (row: AccountListRow) => (
-    <StatusBadge
-      status={row.suspended ? "suspended" : "approved"}
-      label={row.suspended ? t("suspended") : t("active")}
-    />
+  const role = (row: AccountListRow) => (
+    <span className="flex flex-col gap-0.5">
+      <span>{row.role === "admin" ? t("admin") : t("participant")}</span>
+      {row.organizer ? (
+        <span className="text-xs text-muted-foreground">
+          {t.rich("organizerOf", {
+            name: row.organizer.name,
+            status: organizerStatuses[row.organizer.status],
+            bdi: (chunks) => <bdi>{chunks}</bdi>,
+          })}
+        </span>
+      ) : null}
+    </span>
   );
+  const status = (row: AccountListRow) =>
+    row.suspended ? (
+      <StatusBadge status="suspended" label={t("suspended")} className={SUSPENDED_EMPHASIS} />
+    ) : (
+      <span className="text-muted-foreground">{t("active")}</span>
+    );
+  const name = (row: AccountListRow) =>
+    row.named ? (
+      <bdi>{row.named}</bdi>
+    ) : (
+      <span className="font-normal text-muted-foreground italic">{t("noName")}</span>
+    );
+  const phone = (row: AccountListRow) =>
+    row.phone ? <bdi className="tabular-nums">{formatPhoneForDisplay(row.phone)}</bdi> : "—";
   const columns: DataTableColumn<AccountListRow>[] = [
     {
       key: "name",
       header: t("name"),
       cell: (row) => (
-        <Link href={detail(row)} dir="auto" className="font-semibold wrap-anywhere underline">
-          {row.name}
+        <Link
+          href={detail(row)}
+          className={cn("font-semibold wrap-anywhere underline-offset-4 hover:underline", ROW_LINK)}
+        >
+          {name(row)}
         </Link>
       ),
     },
@@ -51,28 +91,68 @@ export default async function AccountsPage({
       header: t("email"),
       cell: (row) => <bdi className="wrap-anywhere">{row.email}</bdi>,
     },
-    { key: "phone", header: t("phone"), cell: (row) => (row.phone ? <bdi>{row.phone}</bdi> : "—") },
+    { key: "phone", header: t("phone"), cell: phone },
     { key: "role", header: t("role"), cell: role },
+    {
+      key: "created",
+      header: t("created"),
+      cell: (row) => format.dateTime(row.createdAt, "eventCardDate"),
+    },
     { key: "status", header: t("status"), cell: status },
   ];
+  const n = (value: number) => format.number(value);
+  const roleGroup: DataTableFilterGroup = {
+    label: t("role"),
+    links: [
+      {
+        label: t("allRoles"),
+        href: href({ role: undefined }),
+        current: !filters.role,
+        count: n(counts.all),
+      },
+      {
+        label: t("admins"),
+        href: href({ role: "admin" }),
+        current: filters.role === "admin",
+        count: n(counts.admin),
+      },
+      {
+        label: t("participants"),
+        href: href({ role: "user" }),
+        current: filters.role === "user",
+        count: n(counts.user),
+      },
+      {
+        label: t("organizers"),
+        href: href({ role: "organizer" }),
+        current: filters.role === "organizer",
+        count: n(counts.organizer),
+      },
+    ],
+  };
+  const statusGroup: DataTableFilterGroup = {
+    label: t("status"),
+    links: [
+      { label: t("allStatuses"), href: href({ status: undefined }), current: !filters.status },
+      {
+        label: t("active"),
+        href: href({ status: "active" }),
+        current: filters.status === "active",
+        count: n(counts.active),
+      },
+      {
+        label: t("suspended"),
+        href: href({ status: "suspended" }),
+        current: filters.status === "suspended",
+        count: n(counts.suspended),
+      },
+    ],
+  };
+  const narrowed = Boolean(filters.q || filters.role || filters.status);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <PageHeader title={t("title")} />
-      <Card className="gap-3 p-3 lg:bg-transparent lg:p-0">
-        <LinkPills
-          onPage
-          label={t("role")}
-          links={[
-            { label: t("allRoles"), href: href({ role: undefined }), current: !filters.role },
-            { label: t("admin"), href: href({ role: "admin" }), current: filters.role === "admin" },
-            {
-              label: t("participant"),
-              href: href({ role: "user" }),
-              current: filters.role === "user",
-            },
-          ]}
-        />
-      </Card>
+      <p className="-mt-2 max-w-3xl text-sm text-muted-foreground">{t("intro")}</p>
       <DataTable
         caption={t("title")}
         columns={columns}
@@ -80,34 +160,29 @@ export default async function AccountsPage({
         rowKey={(row) => row.id}
         rowHref={detail}
         mobile={{
-          title: (row) => <bdi className="wrap-anywhere">{row.name}</bdi>,
+          title: name,
           subtitle: (row) => (
             <span className="grid min-w-0 grid-cols-1 gap-1">
-              <bdi className="wrap-anywhere">{row.email}</bdi>
+              <bdi className="text-start text-sm wrap-anywhere text-foreground">{row.email}</bdi>
               <span className="flex flex-wrap items-center gap-2">
                 {role(row)} {status(row)}
               </span>
             </span>
           ),
         }}
-        filters={{
-          label: t("status"),
-          links: [
-            {
-              label: t("allStatuses"),
-              href: href({ status: undefined }),
-              current: !filters.status,
-            },
-            {
-              label: t("active"),
-              href: href({ status: "active" }),
-              current: filters.status === "active",
-            },
-            {
-              label: t("suspended"),
-              href: href({ status: "suspended" }),
-              current: filters.status === "suspended",
-            },
+        filters={roleGroup}
+        moreFilters={[statusGroup]}
+        summary={
+          filters.q
+            ? t("summaryFor", { count: page.total, query: filters.q })
+            : t("summary", { count: page.total })
+        }
+        sort={{
+          label: t("sort"),
+          value: filters.sort ?? "newest",
+          options: [
+            { value: "newest", label: t("newest"), href: href({ sort: undefined }) },
+            { value: "oldest", label: t("oldest"), href: href({ sort: "oldest" }) },
           ],
         }}
         search={{
@@ -115,6 +190,7 @@ export default async function AccountsPage({
           keep: {
             ...(filters.role ? { role: filters.role } : {}),
             ...(filters.status ? { status: filters.status } : {}),
+            ...(filters.sort ? { sort: filters.sort } : {}),
           },
           defaultValue: filters.q ?? "",
           label: t("search"),
@@ -127,7 +203,15 @@ export default async function AccountsPage({
           firstLabel: t("first"),
           nextLabel: t("next"),
         }}
-        empty={t("empty")}
+        empty={filters.q ? t("emptyFor", { query: filters.q }) : t("empty")}
+        emptyAction={
+          narrowed
+            ? {
+                href: href({ q: undefined, role: undefined, status: undefined }),
+                label: t("clearFilters"),
+              }
+            : null
+        }
       />
     </div>
   );

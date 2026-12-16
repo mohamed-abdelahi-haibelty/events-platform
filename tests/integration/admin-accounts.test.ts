@@ -27,7 +27,8 @@ vi.mock("@/lib/authz", () => ({
     identity.role === "admin" ? { ok: true, value: identity } : { ok: false, code: "FORBIDDEN" },
 }));
 
-const { getAccountForAdmin, listAccounts } = await import("@/features/admin/account-queries");
+const { countAccounts, getAccountForAdmin, listAccounts } =
+  await import("@/features/admin/account-queries");
 const { decideAccountAction } = await import("@/features/admin/account-actions");
 
 beforeEach(async () => {
@@ -228,4 +229,41 @@ test("account decisions need the same minimum reason as organizer decisions", as
       "fr",
     ),
   ).toMatchObject({ ok: true });
+});
+
+test("account list shows the organizer behind an account and finds it by organizer name or a spaced phone", async () => {
+  const owner = await createUser(db, {
+    firstName: "Faisal",
+    lastName: "Shehri",
+    phone: "+22236000001",
+  });
+  await createOrganizer(db, { ownerUserId: owner.id, name: "Comedy Pod", status: "approved" });
+  const plain = await createUser(db, { name: "", firstName: null, lastName: null });
+  const organizers = await listAccounts({ role: "organizer" });
+  expect(organizers.items).toEqual([
+    expect.objectContaining({
+      id: owner.id,
+      organizer: { name: "Comedy Pod", status: "approved" },
+      createdAt: expect.any(Date),
+    }),
+  ]);
+  expect(organizers.total).toBe(1);
+  for (const q of ["Comedy", "36 00 00 01", "00222 36000001"]) {
+    expect((await listAccounts({ q })).items.map(({ id }) => id)).toEqual([owner.id]);
+  }
+  // An account without a name is reported as such, not under its email.
+  const nameless = (await listAccounts({ q: plain.email })).items[0];
+  expect(nameless).toMatchObject({ id: plain.id, named: null, organizer: null });
+  // Oldest first walks the same accounts in the other direction.
+  const newest = (await listAccounts({})).items.map(({ id }) => id);
+  const oldest = (await listAccounts({ sort: "oldest" })).items.map(({ id }) => id);
+  expect(oldest).toEqual([...newest].reverse());
+  expect(await countAccounts()).toEqual({
+    all: 3,
+    admin: 1,
+    user: 2,
+    organizer: 1,
+    active: 3,
+    suspended: 0,
+  });
 });

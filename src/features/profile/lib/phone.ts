@@ -19,3 +19,8 @@ export const phoneSchema = z
     }
     return phone.number;
   });
+
+/** A stored (E.164) number grouped for reading, e.g. "+222 36 00 00 01"; unknown formats as stored. */
+export function formatPhoneForDisplay(phone: string) {
+  return parsePhoneNumberFromString(phone)?.formatInternational() ?? phone;
+}

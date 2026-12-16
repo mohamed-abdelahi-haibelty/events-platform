@@ -1,10 +1,16 @@
+import { cn } from "@/lib/utils";
 import { TZDate } from "@date-fns/tz";
 import { format as formatDate } from "date-fns";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 
-import { DataTable, LinkPills, type DataTableColumn } from "@/components/admin/data-table";
+import {
+  DataTable,
+  LinkPills,
+  type DataTableColumn,
+  ROW_LINK,
+} from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +86,11 @@ export default async function AdminSupportPage({
     isFollowUpDue(row, today) ? <Badge variant="warning">{t("followUpDue")}</Badge> : null;
   const title = (row: SupportListRow) => (
     <span className="flex flex-col gap-0.5">
-      <Link href={rowHref(row)} className="font-bold underline-offset-4 hover:underline" dir="auto">
+      <Link
+        href={rowHref(row)}
+        className={cn("font-bold underline-offset-4 hover:underline", ROW_LINK)}
+        dir="auto"
+      >
         {row.organizerName}
       </Link>
       <span className="text-xs text-muted-foreground">
