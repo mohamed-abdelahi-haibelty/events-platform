@@ -12,6 +12,7 @@ import type { SafeAction } from "@/lib/safe-action";
 
 import { mediaStepSchema, sponsorsStepSchema } from "../../schemas";
 import { SwitchField } from "./editor-fields";
+import { useEditorArea } from "./editor-area";
 import { StepForm } from "./step-form";
 
 type StepProps<Initial> = {
@@ -26,6 +27,7 @@ export function MediaSection({
   action,
   initial,
 }: StepProps<{ coverPublicId: string | null; websiteUrl: string }>) {
+  const admin = useEditorArea() === "admin";
   const t = useTranslations("eventEditor.media");
   const tUploader = useTranslations("media.uploader");
   const [cover, setCover] = useState(initial.coverPublicId);
@@ -62,7 +64,12 @@ export function MediaSection({
             />
             <p className="mt-1 text-small text-muted-foreground">{t("coverHint")}</p>
           </div>
-          <FormField form={form} name="websiteUrl" label={t("website")} hint={t("websiteHint")}>
+          <FormField
+            form={form}
+            name="websiteUrl"
+            label={admin ? t("websiteAdmin") : t("website")}
+            hint={admin ? t("websiteAdminHint") : t("websiteHint")}
+          >
             <Input
               {...form.controlProps("websiteUrl")}
               type="url"

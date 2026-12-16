@@ -1460,7 +1460,9 @@
       "openMap": "Voir le lieu sur la carte",
       "previewInert": "Non cliquable",
       "toDecision": "Décider",
-      "listingSettings": "Réglages de la fiche (bouton principal)"
+      "listingSettings": "Réglages de la fiche (bouton principal)",
+      "takeDown": "Retirer la fiche",
+      "takeDownPlaceholder": "Ex. La source officielle a retiré son annonce."
     },
     "eventAudit": {
       "submitted": "Envoyé pour vérification",
@@ -1685,10 +1687,10 @@
       "choose": "Choisir",
       "sectionTitle": "Présentation",
       "titleHint": "Court et précis : c'est ce que le public voit en premier.",
-      "titleExample": "Forum de l'emploi de Nouakchott 2027",
-      "summaryExample": "Rencontrez 40 entreprises qui recrutent et déposez votre CV sur place.",
+      "titleExample": "Ex. : Forum de l'emploi de Nouakchott 2027",
+      "summaryExample": "Ex. : Rencontrez 40 entreprises qui recrutent et déposez votre CV sur place.",
       "descriptionHint": "Ce qui attend les participants, pourquoi venir, ce qu'il faut apporter.",
-      "descriptionExample": "Au programme : stands des entreprises, ateliers CV et entretiens express. Apportez plusieurs CV imprimés et une pièce d'identité.",
+      "descriptionExample": "Ex. : Au programme : stands des entreprises, ateliers CV et entretiens express. Apportez plusieurs CV imprimés et une pièce d'identité.",
       "typeHint": "Le format : forum, atelier, festival…",
       "domainHint": "Le thème principal, pour la recherche.",
       "writtenIn": "Texte écrit en <language></language>.",
@@ -1779,7 +1781,9 @@
       "websiteHint": "Facultatif. Adresse commençant par https://.",
       "sectionTitle": "Affiche et site web",
       "sectionIntro": "Facultatif, mais une affiche rend la fiche bien plus visible.",
-      "websiteExample": "https://www.exemple.mr"
+      "websiteExample": "https://www.exemple.mr",
+      "websiteAdmin": "Site affiché sur la fiche",
+      "websiteAdminHint": "Facultatif. Remplace le site de l'organisateur indiqué dans la source."
     },
     "sponsors": {
       "seeking": "Je cherche des sponsors",
@@ -1816,7 +1820,9 @@
       "preview": "Aperçu de la fiche",
       "previewNote": "Aperçu : la fiche telle qu'elle apparaîtra une fois publiée.",
       "missingCount": "{count, plural, one {Il manque # élément avant l'envoi.} other {Il manque # éléments avant l'envoi.}}",
-      "completeNext": "Compléter la fiche"
+      "completeNext": "Compléter la fiche",
+      "missingLive": "{count, plural, one {Il manque # élément à cette fiche en ligne.} other {Il manque # éléments à cette fiche en ligne.}}",
+      "previewLive": "La fiche telle que le public la voit."
     },
     "issues": {
       "missing_title": "Ajoutez le nom de l'événement dans la langue de la fiche.",
@@ -1952,7 +1958,9 @@
       "done": "Brouillon supprimé."
     },
     "stepMissing": "{count, plural, one {# à compléter} other {# à compléter}}",
-    "stepMinutes": "environ {minutes, number} min"
+    "stepMinutes": "environ {minutes, number} min",
+    "progressWhole": "Fiche complète à {percent, number} %",
+    "saveAndContinue": "Enregistrer et continuer"
   },
   "seededEvents": {
     "source": {
@@ -1999,7 +2007,14 @@
     },
     "editor": {
       "backToList": "Retour aux événements ajoutés",
-      "draftBanner": "Brouillon : enregistré automatiquement. Publiez-le quand il est complet."
+      "draftBanner": "Brouillon : enregistré automatiquement. Publiez-le quand il est complet.",
+      "publishedBanner": "En ligne : chaque enregistrement est public aussitôt. Changer la date ou le lieu demande une confirmation.",
+      "missingCount": "{count, plural, one {Il manque # élément avant la publication.} other {Il manque # éléments avant la publication.}}",
+      "addedBy": "Ajouté par {name} le {date}",
+      "formerMember": "un ancien membre de l'équipe",
+      "sourceLine": "Source : {source}",
+      "toPanels": "Source, bouton et historique",
+      "panels": "Réglages de l'équipe"
     },
     "list": {
       "title": "Événements ajoutés par HEC",

@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, exists, ilike, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 
+import { user } from "@/db/schema/auth";
 import { eventClaims } from "@/db/schema/claims";
 import { events, eventTranslations } from "@/db/schema/events";
 import { requireAdmin } from "@/lib/authz";
@@ -126,6 +127,28 @@ export async function listSeededEvents(params: SeededListParams, locale: Locale)
   return { rows: items, next };
 }
 export type SeededRow = Awaited<ReturnType<typeof listSeededEvents>>["rows"][number];
+
+/**
+ * What the team needs to know about one added event beside its editor: who added it and
+ * when, its registrations (a count only) and the claim waiting on it.
+ */
+export async function getSeededFacts(eventId: string) {
+  const db = await adminDb();
+  const pending = pendingClaim(db);
+  const [row] = await db
+    .select({
+      createdAt: events.createdAt,
+      addedBy: user.name,
+      registeredCount: events.registeredCount,
+      pendingClaimId: pending.id,
+    })
+    .from(events)
+    .leftJoin(user, eq(user.id, events.createdBy))
+    .leftJoinLateral(pending, sql`true`)
+    .where(and(eq(events.id, eventId), isNotNull(events.sourceLabel)))
+    .limit(1);
+  return row ?? null;
+}
 
 /** What each tab lists for the chosen time (the claims queue: at any time), and the total. */
 export async function countSeededEvents(

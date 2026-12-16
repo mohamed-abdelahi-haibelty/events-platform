@@ -40,19 +40,22 @@ export function StepNav({
   step,
   eventId,
   missing = {},
+  whole = false,
   onNavigate,
 }: {
   step: EditorStep;
   eventId: string;
   /** Missing required items per step (submission rules). */
   missing?: MissingByStep;
+  /** Judge every step, not only those behind: a listing added by the team or already sent. */
+  whole?: boolean;
   onNavigate?: (to: EditorStep) => void;
 }) {
   const t = useTranslations("eventEditor");
   const labels = useStepLabels();
   const href = useEditorHref();
   const router = useRouter();
-  const progress = stepProgress(step, missing);
+  const progress = stepProgress(step, missing, whole);
   const go = (to: EditorStep) => (onNavigate ? onNavigate(to) : router.push(href(eventId, to)));
   const number = (entry: EditorStep) =>
     entry === "review" ? null : EDITOR_STEPS.indexOf(entry) + 1;
@@ -74,7 +77,7 @@ export function StepNav({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
             {EDITOR_STEPS.map((entry) => {
-              const state = stepState(entry, step, missing);
+              const state = stepState(entry, step, missing, whole);
               return (
                 <DropdownMenuItem key={entry} onClick={() => go(entry)}>
                   <StepMarker state={state} number={number(entry)} />
@@ -95,9 +98,11 @@ export function StepNav({
         </DropdownMenu>
         <p className="hidden text-small font-bold lg:block">{where}</p>
         <p className="text-small text-muted-foreground tabular-nums">
-          {progress.minutesLeft
-            ? t("progress", { percent: progress.percent, minutes: progress.minutesLeft })
-            : t("progressDone", { percent: progress.percent })}
+          {whole
+            ? t("progressWhole", { percent: progress.percent })
+            : progress.minutesLeft
+              ? t("progress", { percent: progress.percent, minutes: progress.minutesLeft })
+              : t("progressDone", { percent: progress.percent })}
         </p>
       </div>
       <div
@@ -116,7 +121,7 @@ export function StepNav({
       {/* lg: the steps in a row; xl (side column): one per line, with what is missing. */}
       <ol className="hidden flex-wrap gap-1 lg:flex xl:flex-col xl:flex-nowrap xl:gap-0.5">
         {EDITOR_STEPS.map((entry) => {
-          const state = stepState(entry, step, missing);
+          const state = stepState(entry, step, missing, whole);
           const active = entry === step;
           const className = cn(
             "group flex min-h-11 items-center gap-2.5 rounded-sm py-1.5 ps-1.5 pe-3 text-start text-small font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",

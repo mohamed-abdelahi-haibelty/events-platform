@@ -51,13 +51,15 @@ function overall(states: Iterable<SaveState>): SaveState {
 /**
  * One step of the editor: its sections (each saved on its own, automatically for a
  * draft), the progress at the top and one footer. Leaving the step saves what changed
- * first, and stays if something cannot be saved; a published event saves on demand.
+ * first, and stays if something cannot be saved. On a published event a save is public at
+ * once: saving is the main button, and moving on says that it saves.
  */
 export function StepPage({
   step,
   eventId,
   autosave,
   missing = {},
+  whole = false,
   aside,
   children,
 }: {
@@ -66,6 +68,8 @@ export function StepPage({
   autosave: boolean;
   /** Missing required items per step, for the progress. */
   missing?: MissingByStep;
+  /** The progress judges every step (see `StepNav`). */
+  whole?: boolean;
   /** The status banner and share panel: above the steps on phones, under them from xl. */
   aside?: ReactNode;
   children: ReactNode;
@@ -137,6 +141,7 @@ export function StepPage({
               step={step}
               eventId={eventId}
               missing={missing}
+              whole={whole}
               onNavigate={(to) => void leave(to)}
             />
           </div>
@@ -167,18 +172,22 @@ export function StepPage({
               )}
               <div className="flex flex-col-reverse gap-2 lg:flex-row lg:items-center">
                 {autosave ? null : (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() => void saveAll()}
-                  >
+                  <Button type="button" disabled={busy} onClick={() => void saveAll()}>
                     <CheckIcon aria-hidden />
                     {t("saveChanges")}
                   </Button>
                 )}
-                <Button type="button" disabled={busy} onClick={() => void leave(next)}>
-                  {next === "review" ? t("toReview") : t("continue")}
+                <Button
+                  type="button"
+                  variant={autosave ? "default" : "secondary"}
+                  disabled={busy}
+                  onClick={() => void leave(next)}
+                >
+                  {!autosave && (state === "dirty" || state === "error")
+                    ? t("saveAndContinue")
+                    : next === "review"
+                      ? t("toReview")
+                      : t("continue")}
                   <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
                 </Button>
               </div>

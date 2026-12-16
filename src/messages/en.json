@@ -1460,7 +1460,9 @@
       "openMap": "See the venue on the map",
       "previewInert": "Not clickable",
       "toDecision": "Decide",
-      "listingSettings": "Listing settings (main button)"
+      "listingSettings": "Listing settings (main button)",
+      "takeDown": "Take the listing down",
+      "takeDownPlaceholder": "E.g. The official source withdrew its announcement."
     },
     "eventAudit": {
       "submitted": "Sent for review",
@@ -1685,10 +1687,10 @@
       "choose": "Choose",
       "sectionTitle": "Presentation",
       "titleHint": "Short and precise: it is what people see first.",
-      "titleExample": "Nouakchott Job Fair 2027",
-      "summaryExample": "Meet 40 hiring companies and hand in your CV on the spot.",
+      "titleExample": "E.g. Nouakchott Job Fair 2027",
+      "summaryExample": "E.g. Meet 40 hiring companies and hand in your CV on the spot.",
       "descriptionHint": "What awaits participants, why come, what to bring.",
-      "descriptionExample": "On the programme: company stands, CV workshops and quick interviews. Bring several printed CVs and an ID.",
+      "descriptionExample": "E.g. On the programme: company stands, CV workshops and quick interviews. Bring several printed CVs and an ID.",
       "typeHint": "The format: forum, workshop, festival…",
       "domainHint": "The main topic, for search.",
       "writtenIn": "Text written in <language></language>.",
@@ -1779,7 +1781,9 @@
       "websiteHint": "Optional. An address starting with https://.",
       "sectionTitle": "Poster and website",
       "sectionIntro": "Optional, but a poster makes the listing far more visible.",
-      "websiteExample": "https://www.example.mr"
+      "websiteExample": "https://www.example.mr",
+      "websiteAdmin": "Website shown on the listing",
+      "websiteAdminHint": "Optional. Replaces the organizer website given with the source."
     },
     "sponsors": {
       "seeking": "We are seeking sponsors",
@@ -1816,7 +1820,9 @@
       "preview": "Page preview",
       "previewNote": "Preview: the page as it will appear once published.",
       "missingCount": "{count, plural, one {# item is missing before sending.} other {# items are missing before sending.}}",
-      "completeNext": "Complete the listing"
+      "completeNext": "Complete the listing",
+      "missingLive": "{count, plural, one {# item is missing on this live listing.} other {# items are missing on this live listing.}}",
+      "previewLive": "The listing as the public sees it."
     },
     "issues": {
       "missing_title": "Add the event name in the page language.",
@@ -1952,7 +1958,9 @@
       "done": "Draft deleted."
     },
     "stepMissing": "{count, plural, one {# to complete} other {# to complete}}",
-    "stepMinutes": "about {minutes, number} min"
+    "stepMinutes": "about {minutes, number} min",
+    "progressWhole": "Listing {percent, number}% complete",
+    "saveAndContinue": "Save and continue"
   },
   "seededEvents": {
     "source": {
@@ -1999,7 +2007,14 @@
     },
     "editor": {
       "backToList": "Back to added events",
-      "draftBanner": "Draft: saved automatically. Publish it once it is complete."
+      "draftBanner": "Draft: saved automatically. Publish it once it is complete.",
+      "publishedBanner": "Live: every save is public at once. Changing the date or venue needs a confirmation.",
+      "missingCount": "{count, plural, one {# item is missing before publishing.} other {# items are missing before publishing.}}",
+      "addedBy": "Added by {name} on {date}",
+      "formerMember": "a former team member",
+      "sourceLine": "Source: {source}",
+      "toPanels": "Source, button and history",
+      "panels": "Team settings"
     },
     "list": {
       "title": "Events added by HEC",

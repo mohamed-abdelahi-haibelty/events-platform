@@ -19,6 +19,12 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ cookie: "hec.session_token=fixture" }),
 }));
 vi.mock("next/cache", () => ({ updateTag: vi.fn(), cacheTag: vi.fn(), cacheLife: vi.fn() }));
+// The router's navigation module needs a Next runtime; only the event path is built here.
+vi.mock("@/lib/i18n/navigation", () => ({
+  getPathname: ({ locale, href }: { locale: string; href: { params: { slug: string } } }) =>
+    `/${locale}/events/${href.params.slug}`,
+}));
+vi.mock("@/lib/email/kick", () => ({ kickOutbox: vi.fn() }));
 vi.mock("@/lib/auth/server", () => ({ auth: {} }));
 vi.mock("@/lib/analytics/server", () => ({ trackServer: vi.fn() }));
 vi.mock("@/lib/authz/session", async (original) => ({
@@ -356,7 +362,7 @@ describe("the main button", () => {
 
 describe("the list of added events", () => {
   test("upcoming soonest first, past most recent first, searchable by title, with tab counts", async () => {
-    const { listSeededEvents, countSeededEvents } =
+    const { countSeededEvents, getSeededFacts, listSeededEvents } =
       await import("@/features/events/seeded-queries");
     const { parseSeededListParams } = await import("@/features/events/lib/seeded-list");
     const day = 86_400_000;
@@ -410,7 +416,45 @@ describe("the list of added events", () => {
     expect(await ids({ tab: "pending" })).toEqual([old.id]);
     await expect(countSeededEvents("upcoming")).resolves.toMatchObject({ pending: 1, all: 3 });
 
+    await expect(getSeededFacts(old.id)).resolves.toMatchObject({
+      addedBy: admin.name,
+      registeredCount: 0,
+      pendingClaimId: expect.any(String) as string,
+    });
+
     state.caller = { kind: "user", userId: organizer.ownerUserId };
+    await expect(getSeededFacts(old.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(countSeededEvents("upcoming")).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+});
+
+describe("decisions on an added event", () => {
+  test("an administrator unpublishes or cancels it with a reason, without an organizer", async () => {
+    const { decideEventAction } = await import("@/features/events/moderation-actions");
+    const decide = (input: Record<string, unknown>) => decideEventAction(input, "fr");
+    const published = { createdBy: admin.id, status: "published" as const };
+    const first = await createEvent(database.db, published);
+    const second = await createEvent(database.db, published);
+    state.caller = { kind: "admin", userId: admin.id };
+    expect(
+      await decide({
+        eventId: first.id,
+        decision: "unpublish",
+        reason: "La source a retiré son annonce.",
+      }),
+    ).toMatchObject({ ok: true, data: { status: "archived" } });
+    expect(
+      await decide({
+        eventId: second.id,
+        decision: "cancel",
+        reason: "Annulé par l'organisateur sur son site.",
+      }),
+    ).toMatchObject({ ok: true, data: { status: "cancelled" } });
+    expect(await audits("event.unpublished")).toMatchObject([
+      { entityId: first.id, metadata: { reason: "La source a retiré son annonce." } },
+    ]);
+    expect(await decide({ eventId: second.id, decision: "unpublish" })).toMatchObject({
+      ok: false,
+    });
   });
 });

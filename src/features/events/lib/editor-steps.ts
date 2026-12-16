@@ -28,13 +28,14 @@ export type MissingByStep = Partial<Record<FillStep, number>>;
  * Where the organizer is: step number, share of the steps behind them with nothing
  * missing, and the minutes still ahead (this step included), from a per-step estimate.
  * A step left with missing items does not count, so the review is only at 100 % when
- * the listing can be sent.
+ * the listing can be sent. `whole` judges every step instead, for a listing that is not
+ * being filled in for the first time: its progress is how complete it is.
  */
-export function stepProgress(step: EditorStep, missing: MissingByStep = {}) {
+export function stepProgress(step: EditorStep, missing: MissingByStep = {}, whole = false) {
   const total = FILL_STEPS.length;
   const at = step === "review" ? total : FILL_STEPS.indexOf(step);
-  const done = FILL_STEPS.slice(0, at).filter((entry) => !missing[entry]).length;
-  const minutesLeft = FILL_STEPS.slice(at).reduce(
+  const done = FILL_STEPS.slice(0, whole ? total : at).filter((entry) => !missing[entry]).length;
+  const minutesLeft = FILL_STEPS.slice(whole ? total : at).reduce(
     (sum, entry) => sum + EVENT_AUTHORING.stepMinutes[entry],
     0,
   );
@@ -48,10 +49,18 @@ export function stepProgress(step: EditorStep, missing: MissingByStep = {}) {
 
 export type StepState = "done" | "missing" | "current" | "upcoming";
 
-/** How a step shows in the progress: done (ticked) or missing only once it is behind. */
-export function stepState(entry: EditorStep, step: EditorStep, missing: MissingByStep = {}) {
+/**
+ * How a step shows in the progress: done (ticked) or missing only once it is behind, or
+ * wherever it is when the listing is judged as a whole.
+ */
+export function stepState(
+  entry: EditorStep,
+  step: EditorStep,
+  missing: MissingByStep = {},
+  whole = false,
+) {
   if (entry === step) return "current" satisfies StepState;
-  if (entry === "review" || EDITOR_STEPS.indexOf(entry) > EDITOR_STEPS.indexOf(step))
+  if (entry === "review" || (!whole && EDITOR_STEPS.indexOf(entry) > EDITOR_STEPS.indexOf(step)))
     return "upcoming" satisfies StepState;
   return (missing[entry] ? "missing" : "done") satisfies StepState;
 }

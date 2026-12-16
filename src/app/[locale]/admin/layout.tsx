@@ -70,37 +70,49 @@ function adminItems(
     { href: "/admin", label: labels.dashboard, icon: <LayoutGridIcon aria-hidden /> },
     {
       href: "/admin/organizers",
+      section: true,
       label: labels.organizers,
       icon: <UsersIcon aria-hidden />,
       count: counts["/admin/organizers"],
     },
     {
       href: "/admin/moderation",
+      section: true,
       label: labels.moderation,
       icon: <ShieldCheckIcon aria-hidden />,
       count: counts["/admin/moderation"],
     },
     {
       href: "/admin/events",
+      section: true,
+      sectionAlso: ["/admin/claims"],
       label: labels.events,
       icon: <CalendarPlusIcon aria-hidden />,
       count: counts["/admin/events"],
     },
     {
       href: "/admin/options",
+      section: true,
       label: labels.options,
       icon: <ReceiptIcon aria-hidden />,
       count: counts["/admin/options"],
     },
-    { href: "/admin/templates", label: labels.templates, icon: <PaletteIcon aria-hidden /> },
+    {
+      href: "/admin/templates",
+      section: true,
+      label: labels.templates,
+      icon: <PaletteIcon aria-hidden />,
+    },
     {
       href: "/admin/support",
+      section: true,
       label: labels.support,
       icon: <LifeBuoyIcon aria-hidden />,
       count: counts["/admin/support"],
     },
     {
       href: "/admin/data-requests",
+      section: true,
       label: labels.dataRequests,
       icon: <FileLockIcon aria-hidden />,
       count: counts["/admin/data-requests"],
@@ -108,9 +120,24 @@ function adminItems(
         ? labels.dataRequestsUrgent(urgent["/admin/data-requests"])
         : undefined,
     },
-    { href: "/admin/taxonomy", label: labels.taxonomy, icon: <ListTreeIcon aria-hidden /> },
-    { href: "/admin/accounts", label: labels.accounts, icon: <ContactIcon aria-hidden /> },
-    { href: "/admin/audit-log", label: labels.auditLog, icon: <HistoryIcon aria-hidden /> },
+    {
+      href: "/admin/taxonomy",
+      section: true,
+      label: labels.taxonomy,
+      icon: <ListTreeIcon aria-hidden />,
+    },
+    {
+      href: "/admin/accounts",
+      section: true,
+      label: labels.accounts,
+      icon: <ContactIcon aria-hidden />,
+    },
+    {
+      href: "/admin/audit-log",
+      section: true,
+      label: labels.auditLog,
+      icon: <HistoryIcon aria-hidden />,
+    },
   ];
 }
 
