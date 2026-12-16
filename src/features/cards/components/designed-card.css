@@ -19,9 +19,11 @@
   min-block-size: 26rem;
 }
 
-/* Wider than tall, as on paper (148 × 105 mm); content may still make it taller. */
+/*
+ * Wider than tall, as on paper (148 × 105 mm); content may still make it taller. No
+ * minimum height here: through the ratio it would become a minimum width on phones.
+ */
 .dc-card[data-orientation="landscape"] {
-  min-block-size: 15rem;
   aspect-ratio: 148 / 105;
 }
 

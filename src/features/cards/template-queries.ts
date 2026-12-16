@@ -39,7 +39,10 @@ import {
 type Brief = { logoPublicId: string | null; colors: [string, string]; note: string };
 import { cardDesignSchema, customDesignSchema, resolveCardTemplate } from "./lib/template";
 
-const touchedAt = sql<Date>`greatest(${cardTemplates.updatedAt}, coalesce(${cardTemplateReviews.updatedAt}, ${cardTemplates.updatedAt}))`;
+const touchedAt =
+  sql<Date>`greatest(${cardTemplates.updatedAt}, coalesce(${cardTemplateReviews.updatedAt}, ${cardTemplates.updatedAt}))`.mapWith(
+    cardTemplates.updatedAt,
+  );
 const stageOf = sql<TemplateStage>`(case
   when ${cardTemplates.status} = 'approved' then 'approved'
   when ${cardTemplateReviews.status} = 'pending' then 'waiting'

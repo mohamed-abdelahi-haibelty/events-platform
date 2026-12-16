@@ -100,7 +100,13 @@ describe("answering a brief", () => {
     const fx = await fixture();
     const { submissionId } = await artwork.submitCardArtwork(
       db,
-      { kind: "brief", eventId: fx.event.id, colors: ["18181B", "C8F169"], note: "Stand-up" },
+      {
+        kind: "brief",
+        eventId: fx.event.id,
+        logoPublicId: null,
+        colors: ["18181B", "C8F169"],
+        note: "Stand-up",
+      },
       fx.owner.id,
       { verify: vi.fn(async (_kind: string, publicId: string) => ok({ publicId })) as never },
     );
@@ -238,6 +244,7 @@ describe("admin lists", () => {
     expect(all.value.counts).toMatchObject({ all: 3, changes: 1, draft: 1, approved: 1 });
     const stages = Object.fromEntries(all.value.rows.map((row) => [row.id, row.stage]));
     expect(stages).toEqual({ [sent]: "changes", [plain]: "draft", [live]: "approved" });
+    expect(all.value.rows[0]?.touchedAt).toBeInstanceOf(Date);
 
     const drafts = await queries.listCardTemplates({ ...read, tab: "draft" });
     expect(drafts.ok && drafts.value.rows.map((row) => row.id)).toEqual([plain]);
@@ -262,7 +269,7 @@ describe("admin lists", () => {
     const submit = (eventId: string) =>
       artwork.submitCardArtwork(
         db,
-        { kind: "brief", eventId, colors: ["18181B", "C8F169"], note: "" },
+        { kind: "brief", eventId, logoPublicId: null, colors: ["18181B", "C8F169"], note: "" },
         fx.owner.id,
         { verify: vi.fn(async (_kind: string, publicId: string) => ok({ publicId })) as never },
       );

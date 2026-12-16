@@ -81,20 +81,30 @@ test("an organizer reviews their event design before an issued QR card switches"
   }
 
   await admin.goto("/fr/admin/templates");
-  await admin.getByRole("link", { name: "Nouveau modèle personnalisé" }).click();
+  await admin.getByRole("link", { name: "Nouveau modèle", exact: true }).click();
   await chooseOption(admin, admin.getByRole("combobox", { name: "Organisateur" }), organizerName);
   await admin.getByRole("textbox", { name: "Nom du modèle" }).fill(template);
-  await chooseOption(admin, admin.getByRole("combobox", { name: "Orientation" }), "Paysage");
-  const preview = admin.getByTestId("template-preview");
-  await expect(preview.getByTestId("registration-card").first()).toHaveAttribute(
+  await admin.getByText("Disposition", { exact: true }).click();
+  // The segmented choices are labels over visually hidden radios: click what people see.
+  await admin.getByRole("radiogroup", { name: "Orientation" }).getByText("Paysage").click();
+  await expect(admin.getByRole("radio", { name: "Paysage" })).toBeChecked();
+  // Phones show the preview in a sheet; the wide-screen column stays hidden.
+  await admin.getByRole("button", { name: "Voir la carte" }).click();
+  const sheet = admin.getByRole("dialog");
+  const preview = sheet.getByTestId("template-preview");
+  await expect(preview.getByTestId("registration-card")).toHaveAttribute(
     "data-orientation",
     "landscape",
   );
   await expect(preview.getByTestId("card-qr")).toHaveCount(1);
   await reviewScreen(admin, "fr-editor");
-  await admin.getByRole("button", { name: "Arabe", exact: true }).click();
-  await expect(preview.locator("..")).toHaveAttribute("dir", "rtl");
+  await sheet
+    .getByRole("radiogroup", { name: "Langue de l’aperçu" })
+    .getByText("Arabe", { exact: true })
+    .click();
+  await expect(preview.locator("[dir]").first()).toHaveAttribute("dir", "rtl");
   await reviewScreen(admin, "fr-editor-arabic-preview");
+  await sheet.getByRole("button", { name: "Fermer l’aperçu" }).click();
   await admin.getByRole("button", { name: "Enregistrer le brouillon" }).click();
   await expect(admin).toHaveURL(/edit=[0-9a-f-]+/);
   const adminUrl = new URL(admin.url());
@@ -109,12 +119,11 @@ test("an organizer reviews their event design before an issued QR card switches"
     new RegExp(label),
   );
   await reviewScreen(admin, "fr-admin-review");
-  await admin
-    .getByRole("button", { name: "Envoyer le brouillon enregistré pour validation" })
-    .click();
+  await admin.getByRole("button", { name: "Envoyer à l’organisateur", exact: true }).click();
   await expect(
-    admin.getByRole("status").filter({ hasText: "En attente de l’approbation" }),
+    admin.getByRole("status").filter({ hasText: "Envoyé à l’organisateur" }),
   ).toBeVisible();
+  await expect(admin.getByText("En attente de l’organisateur").first()).toBeVisible();
 
   await organizer.goto(`/ar/organizer/events/${event.id}/card-template`);
   await expect(card(organizer)).toBeVisible();

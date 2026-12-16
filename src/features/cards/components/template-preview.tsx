@@ -50,7 +50,7 @@ export function Segmented({
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex h-9 min-w-16 cursor-pointer items-center justify-center rounded-full px-3 text-small font-semibold has-checked:bg-card has-checked:shadow-[inset_0_0_0_2px_var(--foreground)] has-focus-visible:ring-2 has-focus-visible:ring-ring"
+            className="relative flex h-9 min-w-16 cursor-pointer items-center justify-center rounded-full px-3 text-small font-semibold has-checked:bg-card has-checked:shadow-[inset_0_0_0_2px_var(--foreground)] has-focus-visible:ring-2 has-focus-visible:ring-ring"
           >
             <input
               type="radio"
