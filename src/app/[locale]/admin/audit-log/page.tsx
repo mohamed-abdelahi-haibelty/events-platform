@@ -94,7 +94,10 @@ export default async function AdminAuditLogPage({
   );
   const reason = (row: AuditEntry) =>
     row.metadata.reason ? (
-      <span className="line-clamp-2 text-xs font-normal text-muted-foreground" dir="auto">
+      <span
+        className="line-clamp-2 text-xs font-normal whitespace-normal text-muted-foreground"
+        dir="auto"
+      >
         {t("reasonLine", { reason: row.metadata.reason })}
       </span>
     ) : null;
@@ -104,7 +107,7 @@ export default async function AdminAuditLogPage({
       key: "action",
       header: t("columns.action"),
       cell: (row) => (
-        <span className="flex max-w-96 flex-col gap-0.5">
+        <span className="flex max-w-96 flex-col gap-0.5 whitespace-normal">
           <Link
             href={rowHref(row)}
             className={cn("font-bold wrap-anywhere underline-offset-4 hover:underline", ROW_LINK)}

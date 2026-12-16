@@ -84,7 +84,9 @@ test("account reasons, reactivation, and organizer event-day access are visible 
     }
     await decide("Réactiver le compte", internalReason, "Vérification terminée");
     await expect(page.getByText("Compte réactivé", { exact: true })).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("Décision enregistrée.");
+    await expect(
+      page.locator("form").filter({ hasText: "Suspendre le compte" }).getByRole("status"),
+    ).toHaveText("Décision enregistrée.");
     await page.goto(`/ar${detailUrl.pathname.slice(3)}`);
     await expect(page.getByRole("heading", { name: "إجراءات الحساب" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

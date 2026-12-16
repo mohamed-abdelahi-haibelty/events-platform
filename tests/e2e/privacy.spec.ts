@@ -87,7 +87,7 @@ test("a participant downloads their data, deletes the account, and is erased by 
   // The person is found by e-mail, and the request shows the time left.
   await page.getByRole("searchbox", { name: "Rechercher par e-mail" }).fill(email);
   await page.getByRole("button", { name: "Rechercher", exact: true }).click();
-  await expect(page.getByText(/Encore \d+ jours?/).first()).toBeVisible();
+  await expect(page.getByText(/Encore \d+ jours?/).filter({ visible: true })).toBeVisible();
   await page.getByRole("link", { name: email }).first().click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Suppression du compte" }),

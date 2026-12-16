@@ -84,7 +84,7 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
       <div
         id="audit-filter-fields"
         className={cn(
-          "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-6 lg:items-end",
+          "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3 lg:items-end 2xl:grid-cols-6",
           open ? "grid" : "hidden",
         )}
       >
@@ -148,7 +148,7 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
             placeholder={t("pickDate")}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-6">
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-full">
           <Button type="submit" size="md" disabled={pending} aria-busy={pending}>
             {pending ? t("applying") : t("apply")}
           </Button>
