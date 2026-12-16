@@ -101,7 +101,11 @@ export default async function AccountsPage({
     {
       key: "email",
       header: t("email"),
-      cell: (row) => <bdi className="wrap-anywhere">{row.email}</bdi>,
+      cell: (row) => (
+        <span className="block max-w-72 wrap-anywhere whitespace-normal">
+          <bdi>{row.email}</bdi>
+        </span>
+      ),
     },
     { key: "phone", header: t("phone"), cell: phone },
     { key: "role", header: t("role"), cell: role },

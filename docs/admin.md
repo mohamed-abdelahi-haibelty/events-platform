@@ -91,6 +91,20 @@ scanned twice. Only aggregate values and public event and taxonomy names are rea
 authorization runs before the five-minute `admin:stats` aggregate cache is accessed.
 Queue counts are read independently of that cache.
 
+## Lists
+
+Every queue uses `DataTable` (`src/components/admin/data-table.tsx`): filter groups, a
+search, a summary line, a table on a desktop and a tappable list on a phone.
+
+- **Paging** is by keyset, in both directions: `?cursor=` is the page after a row, and
+  `?cursor=&back=1` the page before it (`keysetPage` in `src/lib/keyset-cursor.ts`).
+  Accounts, the audit log, data requests and added events offer the previous page;
+  accounts also show the position ("21–40 sur 125") and the audit log the dates covered.
+- **Search** (`AdminSearch`) is a GET form with a visible label. "/" moves to it.
+- **Filter pills** are 44 px high and scroll sideways on a phone. The current one is
+  outlined, so the page's main button stays the only solid one.
+- **Loading**: each list has a `loading.tsx` shaped like a table (`AdminListSkeleton`).
+
 ## Sensitive-action log
 
 One form filters by action family (or **Autres actions**, the actions outside every
@@ -101,6 +115,8 @@ button that shows how many apply. Applied filters show above the list as chips t
 remove one filter each; a filter the server could not use (a malformed date or ID) is
 named in a warning instead of being silently dropped. Each row shows the reason when
 there is one and the actor's role, and the actor and item link to their own history.
+Ready-made periods (today, 7 and 30 days, in Nouakchott time) apply at once, the end date
+cannot come before the start, and the export is disabled when nothing matches.
 Entries use a timestamp and ID cursor and can be opened to see the actor, affected item
 and the recorded metadata. An item's audit timeline is also available on event,
 organizer and account detail pages.

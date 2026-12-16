@@ -171,7 +171,7 @@ export function DataTable<Row>({
     <Card className="gap-3 p-3 lg:gap-3.5 lg:bg-transparent lg:p-0">
       {filters || grouped ? (
         // One line when the groups fit, so the list starts as high as it can.
-        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:gap-x-8">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:gap-x-6">
           {filters ? <LinkPills {...filters} onPage showLabel={grouped} /> : null}
           {moreFilters.map((group) => (
             <LinkPills key={group.label} {...group} onPage showLabel />

@@ -1870,3 +1870,16 @@ there are changes.
 In the taxonomy, a duplicate slug answered "this information changed, reload the page".
 Reloading never helped, so it has its own error. The merge preview no longer needs a
 button: choosing the target is enough, and the confirmation names both entries.
+
+## 2026-12-16: Admin lists go back a page, and the current filter is outlined
+
+Keyset lists only went forward, so returning meant starting again from the first page.
+They now read backwards from a cursor too. Page numbers were not added: they would need
+offsets, which skip or repeat rows when the list changes while it is read.
+
+The current filter was solid black, like the main button and the current section, so
+three black shapes competed on every list. It is now outlined.
+
+The role "Participant" was shown beside people who also run an organizer. The accounts
+pages now call it "Accès standard", as it only says that the person is not an
+administrator.
