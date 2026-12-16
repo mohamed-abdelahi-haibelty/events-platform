@@ -231,9 +231,21 @@ export async function getAdminTemplate(id: string, locale: Locale) {
     .where(eq(cardArtworkSubmissions.templateId, id))
     .orderBy(desc(cardArtworkSubmissions.createdAt))
     .limit(1);
+  const { review: joined, contact, ...rest } = row;
+  const review =
+    joined?.status && joined.eventId && joined.sentAt && joined.answeredAt
+      ? {
+          ...joined,
+          status: joined.status,
+          eventId: joined.eventId,
+          sentAt: joined.sentAt,
+          answeredAt: joined.answeredAt,
+        }
+      : null;
   return {
-    ...row,
-    review: row.review?.status ? row.review : null,
+    ...rest,
+    review,
+    contact: contact ?? { name: null, phone: null, email: null },
     config: design?.kind === row.kind ? design : null,
     stage: templateStage(row.status, row.review?.status ?? null),
     submission: submission

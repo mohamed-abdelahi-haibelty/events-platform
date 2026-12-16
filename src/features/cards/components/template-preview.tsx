@@ -178,7 +178,9 @@ export function TemplatePreview({
       <div className="flex flex-wrap items-center justify-between gap-2 text-small text-muted-foreground">
         <span>
           {t("previewTools.sampleNote")}
-          {shrunk ? ` ${t("previewTools.scaled", { percent: Math.round(scale * 100) })}` : null}
+          {shrunk
+            ? ` ${t("previewTools.scaled", { percent: String(Math.round(scale * 100)) })}`
+            : null}
         </span>
         <button
           type="button"

@@ -193,7 +193,28 @@ export function TemplateEditor({
     return form.submit();
   }
 
-  const choice = (value: string) => t(`editor.choices.${value as "start"}`);
+  const choices: Record<string, string> = {
+    portrait: t("editor.choices.portrait"),
+    landscape: t("editor.choices.landscape"),
+    start: t("editor.choices.start"),
+    center: t("editor.choices.center"),
+    end: t("editor.choices.end"),
+    top: t("editor.choices.top"),
+    details: t("editor.choices.details"),
+    bottom: t("editor.choices.bottom"),
+    hidden: t("editor.choices.hidden"),
+    plain: t("editor.choices.plain"),
+    accent: t("editor.choices.accent"),
+    below: t("editor.choices.below"),
+  };
+  const choice = (value: string) => choices[value] ?? value;
+  const paletteLabels: Record<string, string> = {
+    brief: t("editor.palettes.brief"),
+    ink: t("editor.palettes.ink"),
+    lagoon: t("editor.palettes.lagoon"),
+    sunset: t("editor.palettes.sunset"),
+    sand: t("editor.palettes.sand"),
+  };
   const colorLabels: Record<ColorKey, string> = {
     background: t("editor.color.background"),
     text: t("editor.color.text"),
@@ -360,7 +381,7 @@ export function TemplateEditor({
                         />
                       ))}
                     </span>
-                    {t(`editor.palettes.${key as "ink"}`)}
+                    {paletteLabels[key]}
                   </button>
                 ))}
               </div>
@@ -424,7 +445,9 @@ export function TemplateEditor({
                 onChange={(publicId) => change("artworkPublicId", publicId)}
               />
               <p className="text-small text-muted-foreground">
-                {t(`editor.artworkHint.${design.orientation}`)}
+                {design.orientation === "landscape"
+                  ? t("editor.artworkHint.landscape")
+                  : t("editor.artworkHint.portrait")}
               </p>
             </div>
           </section>
@@ -485,7 +508,7 @@ export function TemplateEditor({
                 value={design.logo.size}
                 min={CARD_DESIGN.logoMin}
                 max={CARD_DESIGN.logoMax}
-                valueText={t("editor.pixels", { size: design.logo.size })}
+                valueText={t("editor.pixels", { size: String(design.logo.size) })}
                 onChange={(size) => change("logo", { ...design.logo, size })}
               />
               {kind === "custom" ? (
@@ -569,7 +592,7 @@ export function TemplateEditor({
                 value={design.qr.size}
                 min={CARD_DESIGN.qrMin}
                 max={CARD_DESIGN.qrMax}
-                valueText={t("editor.pixels", { size: design.qr.size })}
+                valueText={t("editor.pixels", { size: String(design.qr.size) })}
                 onChange={(size) => change("qr", { ...design.qr, size })}
               />
               <p className="text-small text-muted-foreground">{t("editor.sides")}</p>
@@ -674,14 +697,14 @@ export function TemplateEditor({
             <div className="grid grid-cols-2 gap-3">
               {(
                 [
-                  ["before", standard.before],
-                  ["after", design],
+                  [t("standard.before"), standard.before],
+                  [t("standard.after"), design],
                 ] as const
               ).map(([key, template]) => {
                 const card = samples[locale === "ar" ? "ar" : "fr"].variants[0]?.card;
                 return card ? (
                   <figure key={key} className="flex min-w-0 flex-col items-center gap-2">
-                    <figcaption className="text-small font-bold">{t(`standard.${key}`)}</figcaption>
+                    <figcaption className="text-small font-bold">{key}</figcaption>
                     <CardThumb card={{ ...card, template }} width={150} />
                   </figure>
                 ) : null;
@@ -813,6 +836,11 @@ function Slider({
   );
 }
 
+/** Sending a design that is not edited here (the organizer's own artwork). */
+export function SendForReview({ setup }: { setup: SendSetup }) {
+  return <SendBlock setup={setup} dirty={false} save={() => Promise.resolve(true)} />;
+}
+
 /**
  * Sends the draft to the organizer, saving it first when it has changes, so the
  * organizer always receives what is on screen.
@@ -853,7 +881,7 @@ function SendBlock({
   return (
     <form
       {...form.formProps}
-      className="mt-2 flex min-w-0 flex-col gap-3 border-t border-border pt-4"
+      className="flex min-w-0 flex-col gap-3 border-border not-first:mt-2 not-first:border-t not-first:pt-4"
       data-testid="send-for-review"
     >
       <h3 className="font-display text-body font-extrabold">{t("review.title")}</h3>

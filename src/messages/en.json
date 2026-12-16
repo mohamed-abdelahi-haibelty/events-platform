@@ -2388,7 +2388,6 @@
       "organizer": "Organizer",
       "noOrganizers": "No organizer has the custom-card option on yet: it is turned on from paid options.",
       "orientation": "Orientation",
-      "colors": "Colors",
       "color": {
         "background": "Background",
         "text": "Text",
@@ -2484,7 +2483,6 @@
       "eventPreview": "Preview with event details",
       "sampleParticipant": "This preview uses a sample participant name and QR code.",
       "waiting": "The agency is preparing your design.",
-      "pending": "Awaiting organizer approval",
       "changesRequested": "Changes requested",
       "live": "This design is live on registrant cards.",
       "event": "Event",
@@ -2499,12 +2497,11 @@
       "saveAndSend": "Save and send",
       "eventPlaceholder": "Choose an event",
       "eventLocked": "This draft was already sent for this event: it goes back there.",
-      "option": "{title} · {date}",
       "reasonPending": "another template is waiting for the organizer’s answer",
       "usesOther": "already uses “{name}”",
       "noEventsAtAll": "None of this organizer’s events has the custom-card option on.",
       "allUse": "All their events with the option already use this template.",
-      "pendingFor": "Sent on {date} for {event}.",
+      "pendingFor": "Sent on {date} for <link>{event}</link>.",
       "next": "If they approve, the card goes live on this event. If they ask for changes, this template returns to the top of the list with their comment.",
       "withdraw": "Withdraw the request",
       "withdrawTitle": "Withdraw the request?",
@@ -2526,7 +2523,8 @@
       "artwork": {
         "title": "Artwork from the organizer",
         "body": "This template uses the organizer’s file and choices as they are; it is not edited here. If something must change, ask them for a new file.",
-        "received": "Received on {date}"
+        "received": "Received on {date}",
+        "request": "See the organizer’s request"
       }
     },
     "copyName": "Copy of {name}",
@@ -2609,7 +2607,6 @@
       "cancel": "Cancel"
     },
     "detail": {
-      "openOrganizer": "See the organizer",
       "audit": "See in the audit log",
       "duplicate": "Duplicate as a draft",
       "noContact": "No contact given.",

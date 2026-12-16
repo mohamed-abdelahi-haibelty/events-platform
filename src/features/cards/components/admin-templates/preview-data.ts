@@ -29,12 +29,12 @@ export async function previewSamples({
   const now = new Date();
   const upcoming = events.filter((event) => event.endsAt > now).slice(0, PREVIEW_EVENTS);
   const build = async (language: "fr" | "ar") => {
-    const [sample, messages, tSample, tArtwork] = await Promise.all([
+    const [sample, messages] = await Promise.all([
       templateSample(language),
       getMessages({ locale: language }),
-      getTranslations({ locale: language, namespace: "cardTemplates" }),
-      getTranslations({ locale: language, namespace: "cardArtwork" }),
     ]);
+    const tSample = await getTranslations({ locale: language, namespace: "cardTemplates" });
+    const tArtwork = await getTranslations({ locale: language, namespace: "cardArtwork" });
     const base: CardView = organizer !== undefined ? { ...sample, organizer } : sample;
     return {
       messages: { card: messages.card },

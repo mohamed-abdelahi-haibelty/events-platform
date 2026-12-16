@@ -2388,7 +2388,6 @@
       "organizer": "Organisateur",
       "noOrganizers": "Aucun organisateur n’a encore l’option carte personnalisée active : elle s’active depuis les options payantes.",
       "orientation": "Orientation",
-      "colors": "Couleurs",
       "color": {
         "background": "Fond",
         "text": "Texte",
@@ -2484,7 +2483,6 @@
       "eventPreview": "Aperçu avec les détails de l’événement",
       "sampleParticipant": "Cet aperçu utilise un nom de participant et un code QR d’exemple.",
       "waiting": "L’agence prépare votre modèle.",
-      "pending": "En attente de l’approbation de l’organisateur",
       "changesRequested": "Modifications demandées",
       "live": "Ce modèle est utilisé sur les cartes des participants.",
       "event": "Événement",
@@ -2499,12 +2497,11 @@
       "saveAndSend": "Enregistrer et envoyer",
       "eventPlaceholder": "Choisir un événement",
       "eventLocked": "Ce brouillon a déjà été envoyé pour cet événement : il y retourne.",
-      "option": "{title} · {date}",
       "reasonPending": "un modèle attend déjà la réponse de l’organisateur",
       "usesOther": "utilise déjà « {name} »",
       "noEventsAtAll": "Aucun événement de cet organisateur n’a l’option carte personnalisée active.",
       "allUse": "Tous ses événements avec l’option utilisent déjà ce modèle.",
-      "pendingFor": "Envoyé le {date} pour {event}.",
+      "pendingFor": "Envoyé le {date} pour <link>{event}</link>.",
       "next": "S’il approuve, la carte passe en ligne sur cet événement. S’il demande des modifications, ce modèle revient en tête de liste avec son commentaire.",
       "withdraw": "Retirer la demande",
       "withdrawTitle": "Retirer la demande ?",
@@ -2526,7 +2523,8 @@
       "artwork": {
         "title": "Visuel fourni par l’organisateur",
         "body": "Ce modèle reprend tel quel le fichier et les choix de l’organisateur ; il ne se modifie pas ici. S’il faut changer quelque chose, demandez-lui un nouveau fichier.",
-        "received": "Reçu le {date}"
+        "received": "Reçu le {date}",
+        "request": "Voir la demande de l’organisateur"
       }
     },
     "copyName": "Copie de {name}",
@@ -2609,7 +2607,6 @@
       "cancel": "Annuler"
     },
     "detail": {
-      "openOrganizer": "Voir l’organisateur",
       "audit": "Voir dans le journal",
       "duplicate": "Dupliquer en brouillon",
       "noContact": "Aucun contact renseigné.",
