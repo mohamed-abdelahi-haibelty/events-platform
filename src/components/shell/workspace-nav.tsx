@@ -34,8 +34,15 @@ export function WorkspaceNav({
               {item.icon}
               <span className="flex-1">{item.label}</span>
               {item.count ? (
-                <span className="min-w-9 rounded-full bg-accent px-1.75 py-px text-center text-xs font-bold text-accent-foreground">
+                <span
+                  className={
+                    item.urgent
+                      ? "min-w-9 rounded-full bg-warning px-1.75 py-px text-center text-xs font-bold text-warning-foreground"
+                      : "min-w-9 rounded-full bg-accent px-1.75 py-px text-center text-xs font-bold text-accent-foreground"
+                  }
+                >
                   {item.count}
+                  {item.urgent ? <span className="sr-only"> {item.urgent}</span> : null}
                 </span>
               ) : item.pill ? (
                 // The space keeps the link's spoken name "Options Activer", not one word.

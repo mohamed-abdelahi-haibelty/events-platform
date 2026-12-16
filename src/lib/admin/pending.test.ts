@@ -24,6 +24,7 @@ test("each waiting item counts once: reminders are subsets of their queue", () =
       "/admin/support": 4,
       "/admin/data-requests": 1,
     },
+    urgent: { "/admin/data-requests": 1 },
   });
 });
 
@@ -31,9 +32,19 @@ test("a queue without a page still counts in the total", () => {
   expect(countPending([{ key: "claims", path: null, count: 2 }])).toEqual({
     total: 2,
     byPath: {},
+    urgent: {},
   });
 });
 
 test("nothing waiting", () => {
-  expect(countPending([])).toEqual({ total: 0, byPath: {} });
+  expect(countPending([])).toEqual({ total: 0, byPath: {}, urgent: {} });
+});
+
+test("a personal-data request due soon or late marks its page urgent", () => {
+  expect(
+    countPending([
+      { key: "dataRequests", path: "/admin/data-requests", count: 3 },
+      { key: "dataRequestsDue", path: "/admin/data-requests", count: 0 },
+    ]).urgent,
+  ).toEqual({});
 });

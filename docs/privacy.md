@@ -71,9 +71,15 @@ registrants as "Anonymised participant" in the list and exports.
 
 ## Administration
 
-The queue lists requests by due date (overdue and due-within-5-days badges, manual
-handling flag), filtered by kind and status (default: open + in progress). An
-administrator can record a request received by email or phone for an account. The
+The queue lists requests by time left, late ones first: each row says how many days are
+left or late (red when late, orange within 5 days), the due date, how and when the
+request arrived, and a **Décision manuelle** badge when an administrator must decide.
+A summary line counts the requests to handle, late, due within 5 days and awaiting a
+manual decision; the status and kind filters carry counts, and the queue can be
+searched by email. Closed requests read most recently closed first, with whether they
+met the deadline. The sidebar count turns orange when a request is due soon or late. An
+administrator records a request received by email or phone from the
+**Enregistrer une demande** sheet in the page header. The
 detail page shows the person's own data and counts; **each opening writes
 `data_request.data_viewed`**. Actions: take on (open → in progress), close with a
 required note (access/correction: `data-request-closed` email to the person;

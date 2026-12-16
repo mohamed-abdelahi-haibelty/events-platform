@@ -1,8 +1,9 @@
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
+import { DataTable, type DataTableColumn, ROW_LINK } from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
@@ -76,7 +77,10 @@ export default async function AdminOrganizersPage({
       key: "name",
       header: t("columns.name"),
       cell: (row) => (
-        <Link href={reviewHref(row)} className="font-bold underline-offset-4 hover:underline">
+        <Link
+          href={reviewHref(row)}
+          className={cn("font-bold underline-offset-4 hover:underline", ROW_LINK)}
+        >
           {row.name}
         </Link>
       ),

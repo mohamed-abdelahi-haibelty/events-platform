@@ -3,8 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { DecisionChoice } from "@/components/admin/decision-panel";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { Timeline } from "@/components/admin/timeline";
-import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getAccountForAdmin } from "@/features/admin/account-queries";
 import { AccountDecisionForm } from "@/features/admin/components/account-decision-form";
@@ -14,6 +14,9 @@ import { getReviewLabels } from "@/features/organizers/components/review-labels"
 import { ADMIN } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
+
+/** A suspension is the exception an administrator must see first: it carries the strong tone. */
+const SUSPENDED_EMPHASIS = "bg-destructive text-destructive-foreground";
 
 export async function generateMetadata() {
   const t = await getTranslations("adminAccounts");
@@ -43,27 +46,77 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
     "organizer.suspended": t("auditOrganizerSuspended"),
     "organizer.reinstated": t("auditOrganizerReinstated"),
   };
-  const choices: DecisionChoice[] = [
-    account.suspended
-      ? { value: "reactivate", label: t("reactivate"), tone: "approve" }
-      : { value: "suspend", label: t("suspend"), tone: "reject" },
-  ];
+  const name = account.name;
+  const accountChoices: DecisionChoice[] = account.isViewer
+    ? []
+    : [
+        account.suspended
+          ? {
+              value: "reactivate",
+              label: t("reactivate"),
+              tone: "approve",
+              confirm: {
+                title: t("confirmReactivate", { name }),
+                consequence: t("reactivateEffect"),
+              },
+            }
+          : {
+              value: "suspend",
+              label: t("suspend"),
+              tone: "reject",
+              confirm: { title: t("confirmSuspend", { name }), consequence: t("suspendEffect") },
+            },
+      ];
+  const roleChoices: DecisionChoice[] = [];
   if (account.role !== "admin")
-    choices.push({ value: "grant_admin", label: t("grant"), tone: "approve" });
+    roleChoices.push({
+      value: "grant_admin",
+      label: t("grant"),
+      tone: "neutral",
+      confirm: { title: t("confirmGrant", { name }), consequence: t("grantEffect") },
+    });
   if (account.role === "admin" && !account.isViewer)
-    choices.push({ value: "revoke_admin", label: t("revoke"), tone: "reject" });
+    roleChoices.push({
+      value: "revoke_admin",
+      label: t("revoke"),
+      tone: "reject",
+      confirm: { title: t("confirmRevoke", { name }), consequence: t("revokeEffect") },
+    });
+  const organizerName = account.organizer?.name ?? "";
   const organizerChoice: DecisionChoice | null =
     account.organizer?.status === "approved"
-      ? { value: "suspend", label: t("suspendOrganizer"), tone: "reject" }
+      ? {
+          value: "suspend",
+          label: t("suspendOrganizer"),
+          tone: "reject",
+          confirm: {
+            title: t("confirmSuspendOrganizer", { name: organizerName }),
+            consequence: t("suspendOrganizerEffect"),
+          },
+        }
       : account.organizer?.status === "suspended"
-        ? { value: "reinstate", label: t("reinstateOrganizer"), tone: "approve" }
+        ? {
+            value: "reinstate",
+            label: t("reinstateOrganizer"),
+            tone: "approve",
+            confirm: {
+              title: t("confirmReinstateOrganizer", { name: organizerName }),
+              consequence: t("reinstateOrganizerEffect"),
+            },
+          }
         : null;
-  const labels = {
-    reason: t("reason"),
+  const common = {
     reasonPlaceholder: t("reasonPlaceholder"),
     pending: t("pending"),
     done: t("saved"),
+    back: t("back"),
+    reasonMissing: t("reasonMissing"),
   };
+  const internalLabels = { ...common, reason: t("reasonInternal") };
+  const organizerLabels_ = { ...common, reason: t("reasonOrganizer") };
+  const suspension = account.suspended
+    ? entries.find((entry) => entry.action === "account.suspended")
+    : undefined;
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Link
@@ -72,8 +125,42 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
       >
         {t("title")}
       </Link>
-      <div className="wrap-anywhere" dir="auto">
-        <PageHeader title={account.name} />
+      <div className="flex flex-col gap-2">
+        <h1 className="font-display text-h1 wrap-anywhere">
+          <bdi>{account.name}</bdi>
+        </h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge
+            status={account.suspended ? "suspended" : "approved"}
+            label={account.suspended ? t("suspended") : t("active")}
+            className={account.suspended ? SUSPENDED_EMPHASIS : ""}
+          />
+          <Badge variant={account.role === "admin" ? "default" : "muted"} className="h-6 px-2.5">
+            {account.role === "admin" ? t("admin") : t("participant")}
+          </Badge>
+          {account.isViewer ? (
+            <Badge variant="sponsor" className="h-6 px-2.5">
+              {t("you")}
+            </Badge>
+          ) : null}
+        </div>
+        {account.suspended ? (
+          <div role="note" className="rounded-md bg-destructive/10 p-3 text-sm">
+            <p className="font-semibold">
+              {suspension
+                ? t("suspendedSince", {
+                    date: format.dateTime(suspension.createdAt, "eventDateTime"),
+                    actor: suspension.actorName ?? t("system"),
+                  })
+                : t("suspended")}
+            </p>
+            {suspension?.reason ? (
+              <p className="mt-1" dir="auto">
+                {t("suspendedReason", { reason: suspension.reason })}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
       <Card className="gap-3 p-3 sm:p-4">
         <h2 className="font-bold">{t("profile")}</h2>
@@ -88,19 +175,6 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
             <dt className="text-sm text-muted-foreground">{t("phone")}</dt>
             <dd>
               <bdi>{account.phone ?? "—"}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("role")}</dt>
-            <dd>{account.role === "admin" ? t("admin") : t("participant")}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("status")}</dt>
-            <dd>
-              <StatusBadge
-                status={account.suspended ? "suspended" : "approved"}
-                label={account.suspended ? t("suspended") : t("active")}
-              />
             </dd>
           </div>
           <div>
@@ -146,22 +220,43 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
       <FormMessagesProvider>
         <Card className="gap-3 p-3 sm:p-4">
           <h2 className="font-bold">{t("actions")}</h2>
-          <AccountDecisionForm
-            key={`${account.id}:${account.role}:${account.suspended}`}
-            userId={account.id}
-            choices={choices}
-            labels={labels}
-          />
+          {account.isViewer ? (
+            <p className="text-sm text-muted-foreground">{t("selfNote")}</p>
+          ) : (
+            <div className="max-w-2xl">
+              <AccountDecisionForm
+                key={`${account.id}:access`}
+                userId={account.id}
+                choices={accountChoices}
+                labels={internalLabels}
+              />
+            </div>
+          )}
         </Card>
+        {roleChoices.length > 0 ? (
+          <Card className="gap-3 p-3 sm:p-4">
+            <h2 className="font-bold">{t("roleCard")}</h2>
+            <div className="max-w-2xl">
+              <AccountDecisionForm
+                key={`${account.id}:role`}
+                userId={account.id}
+                choices={roleChoices}
+                labels={internalLabels}
+              />
+            </div>
+          </Card>
+        ) : null}
         {account.organizer && organizerChoice ? (
           <Card className="gap-3 p-3 sm:p-4">
             <h2 className="font-bold">{t("organizerActions")}</h2>
-            <OrganizerDecisionForm
-              key={account.organizer.status}
-              organizerId={account.organizer.id}
-              choices={[organizerChoice]}
-              labels={labels}
-            />
+            <div className="max-w-2xl">
+              <OrganizerDecisionForm
+                key={account.organizer.id}
+                organizerId={account.organizer.id}
+                choices={[organizerChoice]}
+                labels={organizerLabels_}
+              />
+            </div>
           </Card>
         ) : null}
       </FormMessagesProvider>

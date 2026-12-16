@@ -81,7 +81,8 @@
     "taxonomy": "Référentiels",
     "accounts": "Comptes",
     "auditLog": "Journal",
-    "sections": "Sections"
+    "sections": "Sections",
+    "dataRequestsUrgent": "{count, plural, one {dont # à rendre bientôt ou en retard} other {dont # à rendre bientôt ou en retard}}"
   },
   "organizerSidebar": {
     "badge": "Organisateur · <bdi>{name}</bdi>",
@@ -3484,7 +3485,7 @@
     "suspended": "Suspendu",
     "allRoles": "Tous les rôles",
     "allStatuses": "Tous les statuts",
-    "search": "Nom, e-mail ou téléphone",
+    "search": "Nom, e-mail, téléphone ou organisateur",
     "searchButton": "Rechercher",
     "first": "Première page",
     "next": "Page suivante",
@@ -3515,10 +3516,43 @@
     "organizerActions": "Actions sur l’organisateur",
     "suspendOrganizer": "Suspendre l’organisateur",
     "reinstateOrganizer": "Rétablir l’organisateur",
-    "reason": "Motif obligatoire",
     "reasonPlaceholder": "Indiquez le motif de la décision.",
     "pending": "En cours…",
-    "saved": "Décision enregistrée."
+    "saved": "Décision enregistrée.",
+    "you": "Vous",
+    "selfNote": "C’est votre compte : seul un autre administrateur peut le suspendre ou changer son rôle.",
+    "roleCard": "Rôle sur la plateforme",
+    "back": "Retour",
+    "reasonMissing": "Indiquez le motif avant de confirmer.",
+    "reasonInternal": "Motif (gardé dans l’historique, non envoyé à la personne)",
+    "reasonOrganizer": "Motif (communiqué à l’organisateur)",
+    "confirmSuspend": "Suspendre le compte de {name} ?",
+    "suspendEffect": "La personne ne peut plus se connecter : ses sessions sont fermées tout de suite et un e-mail la prévient. Ses inscriptions et ses événements restent en place.",
+    "confirmReactivate": "Réactiver le compte de {name} ?",
+    "reactivateEffect": "La personne peut de nouveau se connecter avec son adresse e-mail.",
+    "confirmGrant": "Accorder le rôle administrateur à {name} ?",
+    "grantEffect": "Accès complet à la console : comptes, organisateurs, événements, options et données personnelles. Réservez ce rôle à l’équipe HEC.",
+    "confirmRevoke": "Retirer le rôle administrateur à {name} ?",
+    "revokeEffect": "La personne perd l’accès à la console d’administration. Son compte reste actif.",
+    "confirmSuspendOrganizer": "Suspendre l’organisateur {name} ?",
+    "suspendOrganizerEffect": "Il ne peut plus soumettre d’événement ni demander d’option. Ses événements publiés, les inscriptions et le jour J restent disponibles. Le motif lui est communiqué.",
+    "confirmReinstateOrganizer": "Rétablir l’organisateur {name} ?",
+    "reinstateOrganizerEffect": "Il peut de nouveau soumettre des événements et demander des options.",
+    "suspendedSince": "Suspendu le {date} par {actor}",
+    "suspendedReason": "Motif : {reason}",
+    "admins": "Administrateurs",
+    "participants": "Participants",
+    "organizers": "Organisateurs",
+    "organizerOf": "Organisateur : <bdi>{name}</bdi> ({status})",
+    "noName": "Sans nom",
+    "intro": "Ouvrez un compte pour le suspendre ou changer son rôle : chaque décision demande un motif et reste dans l’historique.",
+    "summary": "{count, plural, =0 {Aucun compte} one {# compte} other {# comptes}}",
+    "summaryFor": "{count, plural, =0 {Aucun compte} one {# compte} other {# comptes}} pour « {query} »",
+    "sort": "Ordre",
+    "newest": "Plus récents d’abord",
+    "oldest": "Plus anciens d’abord",
+    "emptyFor": "Aucun compte pour « {query} » avec ces filtres.",
+    "clearFilters": "Effacer la recherche et les filtres"
   },
   "adminTaxonomy": {
     "title": "Référentiels",
@@ -3735,7 +3769,7 @@
   "adminPrivacy": {
     "list": {
       "title": "Demandes de données",
-      "intro": "Accès, correction et suppression demandés par les participants, à traiter avant l’échéance légale.",
+      "intro": "Téléchargement, correction et suppression des données demandés par les participants, à traiter avant l’échéance légale de 30 jours.",
       "record": "Enregistrer une demande reçue par e-mail ou téléphone",
       "form": {
         "email": "Adresse du compte",
@@ -3747,7 +3781,8 @@
       },
       "channels": {
         "email": "E-mail",
-        "phone": "Téléphone"
+        "phone": "Téléphone",
+        "account": "Depuis son compte"
       },
       "byKind": "Type",
       "byStatus": "Statut",
@@ -3758,15 +3793,41 @@
         "person": "Compte",
         "kind": "Type",
         "status": "Statut",
-        "due": "Échéance"
+        "due": "Temps restant",
+        "closed": "Clôture"
       },
-      "overdue": "En retard",
-      "dueSoon": "Bientôt dû",
-      "manual": "Traitement manuel",
+      "manual": "Décision manuelle",
       "erased": "Compte effacé",
-      "empty": "Aucune demande ici.",
       "first": "Début",
-      "next": "Suivantes"
+      "next": "Suivantes",
+      "recordButton": "Enregistrer une demande",
+      "recordTitle": "Nouvelle demande",
+      "close": "Fermer",
+      "received": "{channel} · reçue le {date}",
+      "closedOn": "Close le {date}",
+      "onTime": "Dans les délais",
+      "closedLate": "Close en retard",
+      "lateBy": "{count, plural, one {En retard de # jour} other {En retard de # jours}}",
+      "dueToday": "À rendre aujourd’hui",
+      "dueIn": "{count, plural, one {Encore # jour} other {Encore # jours}}",
+      "dueOn": "Échéance : {date}",
+      "search": "Rechercher par e-mail",
+      "searchPlaceholder": "nom@exemple.mr",
+      "searchButton": "Rechercher",
+      "clearFilters": "Voir toutes les demandes à traiter",
+      "emptyActive": "Rien à traiter : toutes les demandes reçues sont closes.",
+      "emptyFiltered": "Aucune demande dans cette vue.",
+      "emptySearch": "Aucune demande pour « {query} ».",
+      "summary": {
+        "active": "{count, plural, one {# demande à traiter} other {# demandes à traiter}}",
+        "overdue": "{count, plural, one {# en retard} other {# en retard}}",
+        "dueSoon": "{count, plural, one {# à rendre sous {days, number} jours} other {# à rendre sous {days, number} jours}}",
+        "manual": "{count, plural, one {# en décision manuelle} other {# en décision manuelle}}",
+        "noneUrgent": "Aucune n’est en retard.",
+        "clear": "Aucune demande à traiter.",
+        "closed": "{count, plural, =0 {Aucune demande close} one {# demande close, la plus récente en premier} other {# demandes closes, les plus récentes en premier}}",
+        "search": "Demandes dont l’adresse contient « {query} »"
+      }
     },
     "detail": {
       "title": "Demande de données",
@@ -3831,32 +3892,39 @@
   },
   "auditLog": {
     "title": "Journal des actions sensibles",
-    "intro": "Exports, validations manuelles, changements de rôle, décisions et consultations de documents, du plus récent au plus ancien. Le journal ne peut être ni modifié ni effacé ; il est conservé deux ans.",
+    "intro": "Exports, validations manuelles, décisions sur les comptes, les organisateurs et les événements, consultations de documents et autres actions sensibles, du plus récent au plus ancien. Inaltérable · conservé 2 ans.",
     "families": {
       "exports": "Exports",
       "manual_validations": "Validations manuelles",
-      "role_changes": "Rôles et suspensions",
-      "moderation": "Modération",
+      "role_changes": "Rôles admin et suspensions de comptes",
+      "moderation": "Décisions sur organisateurs et événements",
       "options": "Options payantes",
       "data_requests": "Données personnelles",
       "documents": "Documents",
       "templates": "Modèles de carte",
       "scan_agents": "Agents de scan"
     },
-    "allFamilies": "Toutes les actions",
-    "familyLabel": "Famille d'actions",
     "filters": {
       "title": "Filtrer",
-      "actor": "Auteur (e-mail du compte)",
-      "actorPlaceholder": "nom@exemple.mr",
+      "actor": "Auteur (nom, e-mail ou identifiant)",
+      "actorPlaceholder": "Nom ou nom@exemple.mr",
       "entityType": "Type d'élément",
       "anyEntity": "Tous les types",
-      "entity": "Identifiant de l'élément",
+      "entity": "Élément (nom ou identifiant)",
       "from": "Du",
       "to": "Au",
       "pickDate": "Choisir une date",
       "apply": "Appliquer",
-      "reset": "Réinitialiser"
+      "reset": "Réinitialiser",
+      "entityPlaceholder": "Titre, nom ou identifiant",
+      "family": "Famille d'actions",
+      "anyFamily": "Toutes les actions",
+      "toggle": "Filtres",
+      "toggleActive": "Filtres ({count, number})",
+      "applying": "Application…",
+      "applyBeforeExport": "Appliquez d'abord vos filtres : l'export reprend les filtres affichés dans la liste.",
+      "export": "Exporter en CSV",
+      "exportHint": "Au plus {max, number} entrées, avec les filtres appliqués. L'export est lui-même consigné au journal."
     },
     "columns": {
       "when": "Date",
@@ -3868,8 +3936,6 @@
     "empty": "Aucune entrée ne correspond à ces filtres.",
     "first": "Plus récentes",
     "next": "Plus anciennes",
-    "export": "Exporter en CSV",
-    "exportHint": "L'export reprend les filtres affichés (au plus {max, number} entrées) et il est lui-même consigné au journal.",
     "exports": {
       "registrants": "{count, plural, =0 {Aucun inscrit exporté} one {# inscrit exporté} other {# inscrits exportés}} de « {entity} » en {format}",
       "report": "Rapport de « {entity} » exporté en {format}",
@@ -4039,6 +4105,30 @@
         "deleted": "Entrée de classement supprimée",
         "merged": "Entrées de classement fusionnées"
       }
+    },
+    "otherFamily": "Autres actions",
+    "thisItem": "Cet élément",
+    "reasonLine": "Motif : {reason}",
+    "summaryAll": "Toutes les actions, de la plus récente à la plus ancienne.",
+    "summaryFiltered": "Filtré par :",
+    "removeFilter": "Retirer le filtre {filter}",
+    "clearAll": "Retirer tous les filtres",
+    "emptyAll": "Aucune action sensible n'a encore été enregistrée.",
+    "emptyEmail": "Aucun compte n'utilise l'adresse {email}, ou ce compte n'a rien fait de sensible.",
+    "ignored": "{count, plural, one {Ce filtre n'a pas pu être appliqué} other {Ces filtres n'ont pas pu être appliqués}} : {fields}. Vérifiez la valeur saisie.",
+    "chips": {
+      "actor": "Auteur : {value}",
+      "entity": "Élément : {value}",
+      "from": "Depuis le {value}",
+      "to": "Jusqu'au {value}"
+    },
+    "fields": {
+      "family": "famille",
+      "actor": "auteur",
+      "entityType": "type d'élément",
+      "entity": "élément",
+      "from": "date de début",
+      "to": "date de fin"
     }
   },
   "install": {

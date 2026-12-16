@@ -26,6 +26,15 @@ export type DataTableColumn<Row> = {
 /** A link that narrows the list (status tab, period). */
 export type DataTableLink = { label: string; href: Href; current: boolean; count?: string };
 
+/** A group of filter links with its name ("Rôle", "Statut"). */
+export type DataTableFilterGroup = { label: string; links: readonly DataTableLink[] };
+
+/**
+ * Put on a row's main link (desktop table): the link covers the whole row, so the row is
+ * one target. Other links in the row need `relative z-10` to stay clickable.
+ */
+export const ROW_LINK = "after:absolute after:inset-0 after:content-['']";
+
 type DataTableProps<Row> = {
   /** Accessible name of the table and of the mobile list. */
   caption: string;
@@ -35,7 +44,12 @@ type DataTableProps<Row> = {
   rowHref: (row: Row) => Href;
   /** The phone layout: one tappable row per item. */
   mobile: { title: (row: Row) => ReactNode; subtitle: (row: Row) => ReactNode };
-  filters: { label: string; links: readonly DataTableLink[] };
+  /** The status tabs; leave out when the page filters with its own form. */
+  filters?: DataTableFilterGroup;
+  /** More filter groups, shown with the first one, each with its visible name. */
+  moreFilters?: readonly DataTableFilterGroup[];
+  /** One line above the rows: what the list shows ("12 comptes · Suspendus"). */
+  summary?: ReactNode;
   /** The list's order, as a select beside the search. */
   sort?: { label: string; options: readonly SortOption[]; value: string };
   /** A plain GET form, so search works before (and without) JavaScript. */
@@ -49,6 +63,8 @@ type DataTableProps<Row> = {
     keep: Readonly<Record<string, string>>;
   };
   empty: string;
+  /** A way out of an empty result (clear the search, see everything). */
+  emptyAction?: { href: Href; label: string } | null;
   pagination: {
     firstHref: Href | null;
     nextHref: Href | null;
@@ -65,13 +81,21 @@ export function LinkPills({
   label,
   links,
   onPage = false,
+  showLabel = false,
 }: {
   label: string;
   links: readonly DataTableLink[];
   onPage?: boolean;
+  /** Print the group's name before the pills (when several groups sit together). */
+  showLabel?: boolean;
 }) {
   return (
-    <nav aria-label={label}>
+    <nav aria-label={label} className={cn(showLabel && "flex flex-wrap items-center gap-2")}>
+      {showLabel ? (
+        <span aria-hidden className="w-14 shrink-0 text-xs font-semibold text-muted-foreground">
+          {label}
+        </span>
+      ) : null}
       <ul className="flex flex-wrap gap-2">
         {links.map((link) => (
           <li key={link.label}>
@@ -109,14 +133,21 @@ export function DataTable<Row>({
   rowHref,
   mobile,
   filters,
+  moreFilters = [],
+  summary,
   sort,
   search,
   empty,
+  emptyAction = null,
   pagination,
 }: DataTableProps<Row>) {
+  const grouped = moreFilters.length > 0;
   return (
     <Card className="gap-3 p-3 lg:gap-3.5 lg:bg-transparent lg:p-0">
-      <LinkPills {...filters} onPage />
+      {filters ? <LinkPills {...filters} onPage showLabel={grouped} /> : null}
+      {moreFilters.map((group) => (
+        <LinkPills key={group.label} {...group} onPage showLabel />
+      ))}
       {search || sort ? (
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
           {search ? (
@@ -148,11 +179,24 @@ export function DataTable<Row>({
         </div>
       ) : null}
 
+      {summary ? (
+        <p aria-live="polite" className="text-sm font-semibold text-muted-foreground">
+          {summary}
+        </p>
+      ) : null}
       <div className="contents lg:flex lg:flex-col lg:gap-3 lg:rounded-lg lg:bg-card lg:px-3 lg:py-2">
         {rows.length === 0 ? (
-          <p className="px-1 py-6 text-center text-sm font-semibold text-muted-foreground">
-            {empty}
-          </p>
+          <div className="flex flex-col items-center gap-2 px-1 py-6 text-center">
+            <p className="text-sm font-semibold text-muted-foreground">{empty}</p>
+            {emptyAction ? (
+              <Link
+                href={emptyAction.href}
+                className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+              >
+                {emptyAction.label}
+              </Link>
+            ) : null}
+          </div>
         ) : (
           <>
             <Table className="hidden text-sm lg:table">
@@ -174,7 +218,7 @@ export function DataTable<Row>({
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow key={rowKey(row)}>
+                  <TableRow key={rowKey(row)} className="relative hover:bg-muted/50">
                     {columns.map((column) => (
                       <TableCell key={column.key} className={cn("px-3 py-3", column.className)}>
                         {column.cell(row)}
@@ -192,7 +236,9 @@ export function DataTable<Row>({
                     className="flex min-h-15 items-center gap-3 rounded-sm px-1 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-body font-bold">{mobile.title(row)}</span>
+                      <span className="line-clamp-2 text-body font-bold break-words">
+                        {mobile.title(row)}
+                      </span>
                       <span className="text-xs break-words text-muted-foreground">
                         {mobile.subtitle(row)}
                       </span>

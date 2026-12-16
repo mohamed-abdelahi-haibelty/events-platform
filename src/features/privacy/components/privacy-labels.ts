@@ -10,7 +10,7 @@ import type { DataRequestKind, DataRequestStatus } from "../lib/requests";
 /** Badge tone of each request status, shared by the account and admin screens. */
 export const DATA_REQUEST_BADGE: Record<DataRequestStatus, Status> = {
   open: "pending",
-  in_progress: "confirmed",
+  in_progress: "in_progress",
   closed: "archived",
 };
 

@@ -1,8 +1,9 @@
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 
-import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
+import { DataTable, type DataTableColumn, ROW_LINK } from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { getOptionLabels, OPTION_BADGE } from "@/features/options/components/option-labels";
@@ -62,7 +63,7 @@ export default async function AdminOptionsPage({
         <span className="flex flex-col gap-0.5">
           <Link
             href={rowHref(row)}
-            className="font-bold underline-offset-4 hover:underline"
+            className={cn("font-bold underline-offset-4 hover:underline", ROW_LINK)}
             dir="auto"
           >
             {row.eventTitle}
@@ -85,7 +86,11 @@ export default async function AdminOptionsPage({
       header: t("columns.phone"),
       cell: (row) =>
         row.callbackPhone ? (
-          <a href={`tel:${row.callbackPhone}`} dir="ltr" className="font-semibold tabular-nums">
+          <a
+            href={`tel:${row.callbackPhone}`}
+            dir="ltr"
+            className="relative z-10 font-semibold tabular-nums"
+          >
             {row.callbackPhone}
           </a>
         ) : (

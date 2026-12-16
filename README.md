@@ -203,11 +203,12 @@ else. The repository and deployment keep the technical name `events-platform`.
 > data (JSON and an HTML summary, after a fresh email code), asks for corrections, and
 > deletes the account: it is deactivated at once and erased when an administrator closes
 > the request or after 30 days, keeping only anonymous counts for organizers.
-> Administrators work a due-date queue with an audited view of the person's data and a
+> Administrators work a queue ordered by time left, with late and due-soon counts and
+> email search, and an audited view of the person's data and a
 > snapshot correction tool. See [personal-data requests](docs/privacy.md).
 > The administrator overview shows platform totals, attendance, trends, review queues
-> and operational health. The administrator audit log supports filters, entry details
-> and a logged CSV download. Event, organizer and account pages show their audit
+> and operational health. The administrator audit log is filtered by family, by actor
+> or item name, email or ID and by dates, with entry details and a logged CSV download. Event, organizer and account pages show their audit
 > history. See [administrator console](docs/admin.md).
 >
 > Administrators can edit and merge domains, event types and cities in three languages.

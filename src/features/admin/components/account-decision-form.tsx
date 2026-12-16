@@ -1,5 +1,9 @@
 "use client";
-import { DecisionPanel, type DecisionChoice } from "@/components/admin/decision-panel";
+import {
+  DecisionPanel,
+  type DecisionChoice,
+  type DecisionLabels,
+} from "@/components/admin/decision-panel";
 import { ADMIN } from "@/lib/config";
 import { decideAccountAction } from "../account-actions";
 import { accountDecisionSchema } from "../account-schemas";
@@ -11,7 +15,7 @@ export function AccountDecisionForm({
 }: {
   userId: string;
   choices: readonly DecisionChoice[];
-  labels: { reason: string; reasonPlaceholder: string; pending: string; done: string };
+  labels: DecisionLabels;
 }) {
   return (
     <DecisionPanel

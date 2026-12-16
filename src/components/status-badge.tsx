@@ -8,6 +8,7 @@ import {
   PencilIcon,
   XIcon,
   type LucideIcon,
+  HourglassIcon,
 } from "lucide-react";
 
 export type Status =
@@ -21,7 +22,9 @@ export type Status =
   | "approved"
   | "suspended"
   | "draft"
-  | "archived";
+  | "archived"
+  /** Being handled, not done yet (a personal-data request in progress). */
+  | "in_progress";
 
 const statusBadgeVariants = cva(
   "inline-flex h-6 w-fit shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-bold whitespace-nowrap",
@@ -39,6 +42,7 @@ const statusBadgeVariants = cva(
         suspended: "bg-muted text-foreground",
         draft: "bg-muted text-foreground",
         archived: "bg-muted text-muted-foreground",
+        in_progress: "bg-brand-sky text-foreground",
       },
     },
   },
@@ -56,6 +60,7 @@ const STATUS_ICONS: Record<Status, LucideIcon | null> = {
   suspended: BanIcon,
   draft: PencilIcon,
   archived: ArchiveIcon,
+  in_progress: HourglassIcon,
 };
 
 type StatusBadgeProps = {

@@ -27,7 +27,8 @@ vi.mock("@/lib/authz", () => ({
     identity.role === "admin" ? { ok: true, value: identity } : { ok: false, code: "FORBIDDEN" },
 }));
 
-const { getAccountForAdmin, listAccounts } = await import("@/features/admin/account-queries");
+const { countAccounts, getAccountForAdmin, listAccounts } =
+  await import("@/features/admin/account-queries");
 const { decideAccountAction } = await import("@/features/admin/account-actions");
 
 beforeEach(async () => {
@@ -163,9 +164,10 @@ test("role changes require an active administrator, preserve an administrator, a
     ok: false,
     error: { code: "FORBIDDEN" },
   });
+  // An administrator never acts on their own account: a suspension would sign them out.
   expect(await decide(original, "suspend")).toMatchObject({
     ok: false,
-    error: { code: "CONFLICT" },
+    error: { code: "FORBIDDEN" },
   });
 
   identity.role = "user";
@@ -192,4 +194,76 @@ test("role changes require an active administrator, preserve an administrator, a
       }),
     ]),
   );
+});
+
+test("an administrator cannot suspend their own account, even with another administrator", async () => {
+  const second = await createUser(db, { role: "admin" });
+  const result = await decideAccountAction(
+    { userId: identity.userId, decision: "suspend", reason: "Raison de vérification" },
+    "fr",
+  );
+  expect(result).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+  const [self] = await db
+    .select({ banned: user.banned })
+    .from(user)
+    .where(eq(user.id, identity.userId));
+  expect(self?.banned).not.toBe(true);
+  // The other administrator can still be suspended by this one.
+  expect(
+    await decideAccountAction(
+      { userId: second.id, decision: "suspend", reason: "Raison de vérification" },
+      "fr",
+    ),
+  ).toMatchObject({ ok: true });
+});
+
+test("account decisions need the same minimum reason as organizer decisions", async () => {
+  const other = await createUser(db);
+  const short = "x".repeat(ADMIN.reasonMinLength - 1);
+  expect(
+    await decideAccountAction({ userId: other.id, decision: "suspend", reason: short }, "fr"),
+  ).toMatchObject({ ok: false, error: { code: "VALIDATION_FAILED" } });
+  expect(
+    await decideAccountAction(
+      { userId: other.id, decision: "suspend", reason: "x".repeat(ADMIN.reasonMinLength) },
+      "fr",
+    ),
+  ).toMatchObject({ ok: true });
+});
+
+test("account list shows the organizer behind an account and finds it by organizer name or a spaced phone", async () => {
+  const owner = await createUser(db, {
+    firstName: "Faisal",
+    lastName: "Shehri",
+    phone: "+22236000001",
+  });
+  await createOrganizer(db, { ownerUserId: owner.id, name: "Comedy Pod", status: "approved" });
+  const plain = await createUser(db, { name: "", firstName: null, lastName: null });
+  const organizers = await listAccounts({ role: "organizer" });
+  expect(organizers.items).toEqual([
+    expect.objectContaining({
+      id: owner.id,
+      organizer: { name: "Comedy Pod", status: "approved" },
+      createdAt: expect.any(Date),
+    }),
+  ]);
+  expect(organizers.total).toBe(1);
+  for (const q of ["Comedy", "36 00 00 01", "00222 36000001"]) {
+    expect((await listAccounts({ q })).items.map(({ id }) => id)).toEqual([owner.id]);
+  }
+  // An account without a name is reported as such, not under its email.
+  const nameless = (await listAccounts({ q: plain.email })).items[0];
+  expect(nameless).toMatchObject({ id: plain.id, named: null, organizer: null });
+  // Oldest first walks the same accounts in the other direction.
+  const newest = (await listAccounts({})).items.map(({ id }) => id);
+  const oldest = (await listAccounts({ sort: "oldest" })).items.map(({ id }) => id);
+  expect(oldest).toEqual([...newest].reverse());
+  expect(await countAccounts()).toEqual({
+    all: 3,
+    admin: 1,
+    user: 2,
+    organizer: 1,
+    active: 3,
+    suspended: 0,
+  });
 });

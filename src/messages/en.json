@@ -81,7 +81,8 @@
     "taxonomy": "Reference data",
     "accounts": "Accounts",
     "auditLog": "Audit log",
-    "sections": "Sections"
+    "sections": "Sections",
+    "dataRequestsUrgent": "{count, plural, one {including # due soon or late} other {including # due soon or late}}"
   },
   "organizerSidebar": {
     "badge": "Organizer · <bdi>{name}</bdi>",
@@ -3484,7 +3485,7 @@
     "suspended": "Suspended",
     "allRoles": "All roles",
     "allStatuses": "All statuses",
-    "search": "Name, email or phone",
+    "search": "Name, email, phone or organizer",
     "searchButton": "Search",
     "first": "First page",
     "next": "Next page",
@@ -3515,10 +3516,43 @@
     "organizerActions": "Organizer actions",
     "suspendOrganizer": "Suspend organizer",
     "reinstateOrganizer": "Reinstate organizer",
-    "reason": "Reason required",
     "reasonPlaceholder": "Enter the reason for the decision.",
     "pending": "Working…",
-    "saved": "Decision recorded."
+    "saved": "Decision recorded.",
+    "you": "You",
+    "selfNote": "This is your account: only another administrator can suspend it or change its role.",
+    "roleCard": "Platform role",
+    "back": "Back",
+    "reasonMissing": "Give the reason before confirming.",
+    "reasonInternal": "Reason (kept in the history, not sent to the person)",
+    "reasonOrganizer": "Reason (shared with the organizer)",
+    "confirmSuspend": "Suspend {name}'s account?",
+    "suspendEffect": "The person can no longer sign in: their sessions end at once and an email tells them. Their registrations and events stay in place.",
+    "confirmReactivate": "Reactivate {name}'s account?",
+    "reactivateEffect": "The person can sign in again with their email address.",
+    "confirmGrant": "Make {name} an administrator?",
+    "grantEffect": "Full access to the console: accounts, organizers, events, options and personal data. Keep this role for the HEC team.",
+    "confirmRevoke": "Remove {name}'s administrator role?",
+    "revokeEffect": "The person loses access to the administration console. Their account stays active.",
+    "confirmSuspendOrganizer": "Suspend the organizer {name}?",
+    "suspendOrganizerEffect": "They can no longer submit events or request options. Their published events, registrations and event day stay available. The reason is shared with them.",
+    "confirmReinstateOrganizer": "Reinstate the organizer {name}?",
+    "reinstateOrganizerEffect": "They can submit events and request options again.",
+    "suspendedSince": "Suspended on {date} by {actor}",
+    "suspendedReason": "Reason: {reason}",
+    "admins": "Administrators",
+    "participants": "Participants",
+    "organizers": "Organizers",
+    "organizerOf": "Organizer: <bdi>{name}</bdi> ({status})",
+    "noName": "No name",
+    "intro": "Open an account to suspend it or change its role: every decision needs a reason and stays in the history.",
+    "summary": "{count, plural, =0 {No accounts} one {# account} other {# accounts}}",
+    "summaryFor": "{count, plural, =0 {No accounts} one {# account} other {# accounts}} for “{query}”",
+    "sort": "Order",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "emptyFor": "No account for “{query}” with these filters.",
+    "clearFilters": "Clear the search and filters"
   },
   "adminTaxonomy": {
     "title": "Reference data",
@@ -3735,7 +3769,7 @@
   "adminPrivacy": {
     "list": {
       "title": "Data requests",
-      "intro": "Access, correction and deletion asked for by participants, to handle before the legal time limit.",
+      "intro": "Data downloads, corrections and deletions asked for by participants, to handle before the 30-day legal time limit.",
       "record": "Record a request received by email or phone",
       "form": {
         "email": "Account address",
@@ -3747,7 +3781,8 @@
       },
       "channels": {
         "email": "Email",
-        "phone": "Phone"
+        "phone": "Phone",
+        "account": "From their account"
       },
       "byKind": "Kind",
       "byStatus": "Status",
@@ -3758,15 +3793,41 @@
         "person": "Account",
         "kind": "Kind",
         "status": "Status",
-        "due": "Due"
+        "due": "Time left",
+        "closed": "Closed"
       },
-      "overdue": "Overdue",
-      "dueSoon": "Due soon",
-      "manual": "Manual handling",
+      "manual": "Manual decision",
       "erased": "Erased account",
-      "empty": "No requests here.",
       "first": "First",
-      "next": "Next"
+      "next": "Next",
+      "recordButton": "Record a request",
+      "recordTitle": "New request",
+      "close": "Close",
+      "received": "{channel} · received {date}",
+      "closedOn": "Closed {date}",
+      "onTime": "On time",
+      "closedLate": "Closed late",
+      "lateBy": "{count, plural, one {# day late} other {# days late}}",
+      "dueToday": "Due today",
+      "dueIn": "{count, plural, one {# day left} other {# days left}}",
+      "dueOn": "Due {date}",
+      "search": "Search by email",
+      "searchPlaceholder": "name@example.mr",
+      "searchButton": "Search",
+      "clearFilters": "See every request to handle",
+      "emptyActive": "Nothing to handle: every request received is closed.",
+      "emptyFiltered": "No requests in this view.",
+      "emptySearch": "No requests for “{query}”.",
+      "summary": {
+        "active": "{count, plural, one {# request to handle} other {# requests to handle}}",
+        "overdue": "{count, plural, one {# late} other {# late}}",
+        "dueSoon": "{count, plural, one {# due within {days, number} days} other {# due within {days, number} days}}",
+        "manual": "{count, plural, one {# awaiting a manual decision} other {# awaiting a manual decision}}",
+        "noneUrgent": "None is late.",
+        "clear": "No requests to handle.",
+        "closed": "{count, plural, =0 {No closed requests} one {# closed request, most recent first} other {# closed requests, most recent first}}",
+        "search": "Requests whose address contains “{query}”"
+      }
     },
     "detail": {
       "title": "Data request",
@@ -3831,32 +3892,39 @@
   },
   "auditLog": {
     "title": "Sensitive-action log",
-    "intro": "Exports, manual validations, role changes, decisions and document views, newest first. The log can be neither edited nor erased; it is kept for two years.",
+    "intro": "Exports, manual validations, decisions on accounts, organizers and events, document views and other sensitive actions, newest first. Tamper-proof · kept for 2 years.",
     "families": {
       "exports": "Exports",
       "manual_validations": "Manual validations",
-      "role_changes": "Roles and suspensions",
-      "moderation": "Moderation",
+      "role_changes": "Admin roles and account suspensions",
+      "moderation": "Organizer and event decisions",
       "options": "Paid options",
       "data_requests": "Personal data",
       "documents": "Documents",
       "templates": "Card templates",
       "scan_agents": "Scan agents"
     },
-    "allFamilies": "All actions",
-    "familyLabel": "Action family",
     "filters": {
       "title": "Filter",
-      "actor": "Actor (account e-mail)",
-      "actorPlaceholder": "name@example.mr",
+      "actor": "Actor (name, email or ID)",
+      "actorPlaceholder": "Name or name@example.mr",
       "entityType": "Item type",
       "anyEntity": "All types",
-      "entity": "Item id",
+      "entity": "Item (name or ID)",
       "from": "From",
       "to": "To",
       "pickDate": "Pick a date",
       "apply": "Apply",
-      "reset": "Reset"
+      "reset": "Reset",
+      "entityPlaceholder": "Title, name or ID",
+      "family": "Action family",
+      "anyFamily": "All actions",
+      "toggle": "Filters",
+      "toggleActive": "Filters ({count, number})",
+      "applying": "Applying…",
+      "applyBeforeExport": "Apply your filters first: the export uses the filters shown in the list.",
+      "export": "Export as CSV",
+      "exportHint": "At most {max, number} entries, with the applied filters. The export itself is recorded in the log."
     },
     "columns": {
       "when": "Date",
@@ -3868,8 +3936,6 @@
     "empty": "No entry matches these filters.",
     "first": "Newest",
     "next": "Older",
-    "export": "Export as CSV",
-    "exportHint": "The export uses the filters shown (at most {max, number} entries) and is itself recorded in the log.",
     "exports": {
       "registrants": "{count, plural, =0 {No registrant exported} one {Exported # registrant} other {Exported # registrants}} of “{entity}” as {format}",
       "report": "Exported the report of “{entity}” as {format}",
@@ -4039,6 +4105,30 @@
         "deleted": "Taxonomy entry deleted",
         "merged": "Taxonomy entries merged"
       }
+    },
+    "otherFamily": "Other actions",
+    "thisItem": "This item",
+    "reasonLine": "Reason: {reason}",
+    "summaryAll": "Every action, newest first.",
+    "summaryFiltered": "Filtered by:",
+    "removeFilter": "Remove the {filter} filter",
+    "clearAll": "Clear all filters",
+    "emptyAll": "No sensitive action has been recorded yet.",
+    "emptyEmail": "No account uses {email}, or that account has done nothing sensitive.",
+    "ignored": "{count, plural, one {This filter could not be applied} other {These filters could not be applied}}: {fields}. Check the value you entered.",
+    "chips": {
+      "actor": "By: {value}",
+      "entity": "Item: {value}",
+      "from": "Since {value}",
+      "to": "Until {value}"
+    },
+    "fields": {
+      "family": "family",
+      "actor": "actor",
+      "entityType": "item type",
+      "entity": "item",
+      "from": "start date",
+      "to": "end date"
     }
   },
   "install": {

@@ -51,6 +51,10 @@ export async function GET(request: Request) {
           ...(filters.entity ? { entity: filters.entity } : {}),
           ...(filters.from ? { from: filters.from } : {}),
           ...(filters.to ? { to: filters.to } : {}),
+          // A search by name is recorded as a fact, never as the typed text.
+          ...((filters.actor && "name" in filters.actor) || filters.entityName
+            ? { search: true as const }
+            : {}),
         },
       },
     }),

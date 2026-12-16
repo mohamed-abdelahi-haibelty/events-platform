@@ -4,7 +4,18 @@ import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { FormSelect, type FormSelectOption } from "@/components/form-select";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PRIVACY } from "@/lib/config";
@@ -47,11 +58,7 @@ export function NewDataRequestForm({
     onSuccess: ({ id }) => router.push({ pathname: "/admin/data-requests/[id]", params: { id } }),
   });
   return (
-    <form
-      {...form.formProps}
-      className="grid gap-3 md:grid-cols-3"
-      data-testid="new-data-request-form"
-    >
+    <form {...form.formProps} className="flex flex-col gap-3" data-testid="new-data-request-form">
       <FormField form={form} name="email" label={labels.email}>
         <Input
           {...form.controlProps("email")}
@@ -68,7 +75,7 @@ export function NewDataRequestForm({
       <FormField form={form} name="channel" label={labels.channel}>
         <FormSelect control={form.controlProps("channel")} options={channels} required />
       </FormField>
-      <div className="md:col-span-3">
+      <div>
         <FormField form={form} name="details" label={labels.details} hint={labels.detailsHint}>
           <Textarea
             {...form.controlProps("details")}
@@ -78,13 +85,41 @@ export function NewDataRequestForm({
           />
         </FormField>
       </div>
-      <div className="flex flex-col gap-2 md:col-span-3">
+      <div className="flex flex-col gap-2">
         <FormAlert message={form.formError} />
-        <Button {...form.submitProps} variant="secondary" size="md" className="self-start">
+        <Button {...form.submitProps} size="md">
           {labels.submit}
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * The queue comes first: a request received by e-mail or phone is recorded from a side
+ * sheet opened by the header button, then opens on its own page.
+ */
+export function NewDataRequestSheet({
+  sheet,
+  ...form
+}: Parameters<typeof NewDataRequestForm>[0] & {
+  sheet: { open: string; title: string; description: string; close: string };
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger render={<Button size="md" />}>
+        <PlusIcon aria-hidden />
+        {sheet.open}
+      </SheetTrigger>
+      <SheetContent side="end" closeLabel={sheet.close} className="w-full sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>{sheet.title}</SheetTitle>
+          <SheetDescription>{sheet.description}</SheetDescription>
+        </SheetHeader>
+        <NewDataRequestForm {...form} />
+      </SheetContent>
+    </Sheet>
   );
 }
 
