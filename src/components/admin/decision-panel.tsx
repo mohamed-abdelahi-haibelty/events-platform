@@ -162,7 +162,7 @@ export function DecisionPanel({
           </div>
           {reasonBox}
           <FormAlert message={form.formError} />
-          <div className="flex flex-wrap gap-2 lg:justify-end">
+          <div className="flex flex-wrap gap-2">
             <Button
               type="button"
               size="md"
@@ -195,7 +195,7 @@ export function DecisionPanel({
               <ArrowRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
             </Link>
           ) : null}
-          <div className="flex flex-wrap gap-2 lg:justify-end">
+          <div className="flex flex-wrap gap-2">
             {choices.map((choice) =>
               choice.confirm ? (
                 <Button

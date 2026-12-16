@@ -1,7 +1,7 @@
 "use client";
 
-import { CalendarIcon } from "lucide-react";
-import { lazy, Suspense, useState, useSyncExternalStore } from "react";
+import { CalendarIcon, XIcon } from "lucide-react";
+import { lazy, Suspense, useRef, useState, useSyncExternalStore } from "react";
 
 import { RTL_LOCALES, type Locale } from "@/lib/config";
 
@@ -46,6 +46,29 @@ export function DateFieldLabel({
   );
 }
 
+/** Sets a native input's value the way typing does, so React and form handlers notice. */
+export function setNativeValue(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  setter?.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+/** The visible way to empty an optional date, at the end of the field. */
+export function ClearDateButton({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClear}
+      aria-label={label}
+      title={label}
+      className="absolute end-0 top-0 grid size-11 place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      <XIcon aria-hidden className="size-4" />
+    </button>
+  );
+}
+
 /** What `useActionForm().controlProps` adds besides `id` and `name`. */
 export type DateFieldControlProps = {
   "data-field"?: string | undefined;
@@ -69,6 +92,10 @@ type Props = {
   controlProps?: DateFieldControlProps;
   /** Shows month and year dropdowns limited to these years instead of month arrows. */
   yearRange?: DateFieldYearRange;
+  /** The first day that can be chosen (ISO), e.g. the start of a period for its end. */
+  min?: string | undefined;
+  /** Offers a button that empties the field, with this accessible name. */
+  clearLabel?: string;
 };
 
 /**
@@ -84,8 +111,11 @@ export function DateField({
   locale,
   placeholder,
   yearRange,
+  min,
+  clearLabel,
   controlProps: wiring,
 }: Props) {
+  const hiddenInput = useRef<HTMLInputElement>(null);
   // Only the error wiring goes on the control; `id` and `name` are set explicitly.
   const controlProps = wiring && {
     "data-field": wiring["data-field"],
@@ -106,14 +136,22 @@ export function DateField({
         type="date"
         name={name}
         value={value}
+        min={min}
         onChange={(event) => setValue(event.target.value)}
         className={DATE_FIELD_CLASS}
         {...controlProps}
       />
     );
   const trigger = (
-    <>
-      <input type="date" name={name} value={value} readOnly hidden />
+    <div className="relative">
+      <input
+        ref={hiddenInput}
+        type="date"
+        name={name}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        hidden
+      />
       <button
         id={id}
         type="button"
@@ -126,7 +164,16 @@ export function DateField({
       >
         <DateFieldLabel value={value} locale={locale} placeholder={placeholder} />
       </button>
-    </>
+      {clearLabel && value ? (
+        <ClearDateButton
+          label={clearLabel}
+          onClear={() => {
+            if (hiddenInput.current) setNativeValue(hiddenInput.current, "");
+            document.getElementById(id)?.focus();
+          }}
+        />
+      ) : null}
+    </div>
   );
   if (!wanted) return trigger;
   return (
@@ -141,6 +188,8 @@ export function DateField({
         placeholder={placeholder}
         {...(controlProps ? { controlProps } : {})}
         {...(yearRange ? { yearRange } : {})}
+        {...(min ? { min } : {})}
+        {...(clearLabel ? { clearLabel } : {})}
       />
     </Suspense>
   );

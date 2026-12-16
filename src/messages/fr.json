@@ -217,7 +217,11 @@
     "ORGANIZER_NAME_PENDING": "Une demande de changement de nom attend déjà la réponse de l'équipe.",
     "ORGANIZER_NAME_UNCHANGED": "Saisissez un nom différent du nom actuel.",
     "TAXONOMY_SLUG_TAKEN": "Cet identifiant URL est déjà pris, peut-être par une entrée supprimée. Choisissez-en un autre.",
-    "TAXONOMY_LIST_FULL": "Cette liste a atteint sa taille maximale. Fusionnez ou supprimez des entrées avant d'en ajouter."
+    "TAXONOMY_LIST_FULL": "Cette liste a atteint sa taille maximale. Fusionnez ou supprimez des entrées avant d'en ajouter.",
+    "ACCOUNT_ALREADY_SUSPENDED": "Ce compte est déjà suspendu. Rechargez la page pour voir la décision.",
+    "ACCOUNT_NOT_SUSPENDED": "Ce compte n'est pas suspendu : il est déjà actif. Rechargez la page.",
+    "ACCOUNT_ROLE_CHANGED": "Le rôle de ce compte a déjà été changé. Rechargez la page pour voir le rôle actuel.",
+    "DATA_REQUEST_EXISTS": "Cette personne a déjà une demande de ce type en cours. Cherchez-la dans la liste, ou confirmez pour en enregistrer une autre."
   },
   "pages": {
     "about": {
@@ -3510,20 +3514,20 @@
     }
   },
   "adminAccounts": {
-    "title": "Comptes et rôles",
+    "title": "Comptes",
     "detail": "Détail du compte",
     "name": "Nom",
     "email": "Adresse e-mail",
     "phone": "Téléphone",
-    "role": "Rôle",
+    "role": "Accès",
     "status": "Statut",
     "admin": "Administrateur",
-    "participant": "Participant",
+    "participant": "Accès standard",
     "active": "Actif",
     "suspended": "Suspendu",
-    "allRoles": "Tous les rôles",
-    "allStatuses": "Tous les statuts",
-    "search": "Nom, e-mail, téléphone ou organisateur",
+    "allRoles": "Tous",
+    "allStatuses": "Tous",
+    "search": "Rechercher par nom, e-mail, téléphone ou organisateur",
     "searchButton": "Rechercher",
     "first": "Première page",
     "next": "Page suivante",
@@ -3534,7 +3538,6 @@
     "complete": "Complet",
     "incomplete": "Incomplet",
     "registrations": "Inscriptions",
-    "events": "Événements",
     "organizer": "Organisateur",
     "timeline": "Historique",
     "emptyTimeline": "Aucune action enregistrée.",
@@ -3562,7 +3565,6 @@
     "roleCard": "Rôle sur la plateforme",
     "back": "Retour",
     "reasonMissing": "Indiquez le motif avant de confirmer.",
-    "reasonInternal": "Motif (gardé dans l’historique, non envoyé à la personne)",
     "reasonOrganizer": "Motif (communiqué à l’organisateur)",
     "confirmSuspend": "Suspendre le compte de {name} ?",
     "suspendEffect": "La personne ne peut plus se connecter : ses sessions sont fermées tout de suite et un e-mail la prévient. Ses inscriptions et ses événements restent en place.",
@@ -3579,7 +3581,7 @@
     "suspendedSince": "Suspendu le {date} par {actor}",
     "suspendedReason": "Motif : {reason}",
     "admins": "Administrateurs",
-    "participants": "Participants",
+    "participants": "Accès standard",
     "organizers": "Organisateurs",
     "organizerOf": "Organisateur : <bdi>{name}</bdi> ({status})",
     "noName": "Sans nom",
@@ -3590,7 +3592,22 @@
     "newest": "Plus récents d’abord",
     "oldest": "Plus anciens d’abord",
     "emptyFor": "Aucun compte pour « {query} » avec ces filtres.",
-    "clearFilters": "Effacer la recherche et les filtres"
+    "clearFilters": "Effacer la recherche et les filtres",
+    "searchPlaceholder": "Ex. Aïcha ou 36 00 00 01",
+    "previous": "Page précédente",
+    "range": "{from, number}–{to, number} sur {total, number}",
+    "openLog": "Voir dans le journal",
+    "copyEmail": "Copier l’adresse e-mail",
+    "copyPhone": "Copier le téléphone",
+    "copied": "Copié",
+    "eventsCreated": "Événements créés",
+    "reasonAccess": "Motif de la décision sur le compte (gardé dans l’historique, non envoyé à la personne)",
+    "reasonRole": "Motif du changement de rôle (gardé dans l’historique, non envoyé à la personne)",
+    "groups": {
+      "identity": "Identité",
+      "status": "Statut",
+      "activity": "Activité"
+    }
   },
   "adminTaxonomy": {
     "title": "Référentiels",
@@ -3792,7 +3809,7 @@
     "statuses": {
       "open": "Reçue",
       "in_progress": "En cours",
-      "closed": "Close"
+      "closed": "Clôturée"
     },
     "export": {
       "title": "Mes données",
@@ -3833,7 +3850,7 @@
   "adminPrivacy": {
     "list": {
       "title": "Demandes de données",
-      "intro": "Téléchargement, correction et suppression des données demandés par les participants, à traiter avant l’échéance légale de 30 jours.",
+      "intro": "Téléchargement, correction et suppression des données demandés par les participants. Chaque demande doit être clôturée sous 30 jours ; elle passe en orange 5 jours avant l’échéance.",
       "record": "Enregistrer une demande reçue par e-mail ou téléphone",
       "form": {
         "email": "Adresse du compte",
@@ -3841,7 +3858,11 @@
         "channel": "Reçue par",
         "details": "Ce que la personne demande",
         "detailsHint": "Facultatif. Pour une correction : l’événement, le champ et la bonne valeur.",
-        "submit": "Enregistrer la demande"
+        "submit": "Enregistrer la demande",
+        "kindPlaceholder": "Choisir le type",
+        "channelPlaceholder": "Choisir le canal",
+        "clock": "Le délai de 30 jours commence à l’enregistrement, et la personne reçoit un e-mail de confirmation.",
+        "another": "Enregistrer quand même une autre demande"
       },
       "channels": {
         "email": "E-mail",
@@ -3861,16 +3882,15 @@
         "closed": "Clôture"
       },
       "manual": "Décision manuelle",
-      "erased": "Compte effacé",
       "first": "Début",
       "next": "Suivantes",
       "recordButton": "Enregistrer une demande",
       "recordTitle": "Nouvelle demande",
       "close": "Fermer",
       "received": "{channel} · reçue le {date}",
-      "closedOn": "Close le {date}",
+      "closedOn": "Clôturée le {date}",
       "onTime": "Dans les délais",
-      "closedLate": "Close en retard",
+      "closedLate": "Clôturée en retard",
       "lateBy": "{count, plural, one {En retard de # jour} other {En retard de # jours}}",
       "dueToday": "À rendre aujourd’hui",
       "dueIn": "{count, plural, one {Encore # jour} other {Encore # jours}}",
@@ -3879,7 +3899,7 @@
       "searchPlaceholder": "nom@exemple.mr",
       "searchButton": "Rechercher",
       "clearFilters": "Voir toutes les demandes à traiter",
-      "emptyActive": "Rien à traiter : toutes les demandes reçues sont closes.",
+      "emptyActive": "Rien à traiter : toutes les demandes reçues sont clôturées.",
       "emptyFiltered": "Aucune demande dans cette vue.",
       "emptySearch": "Aucune demande pour « {query} ».",
       "summary": {
@@ -3889,9 +3909,13 @@
         "manual": "{count, plural, one {# en décision manuelle} other {# en décision manuelle}}",
         "noneUrgent": "Aucune n’est en retard.",
         "clear": "Aucune demande à traiter.",
-        "closed": "{count, plural, =0 {Aucune demande close} one {# demande close, la plus récente en premier} other {# demandes closes, les plus récentes en premier}}",
+        "closed": "{count, plural, =0 {Aucune demande clôturée} one {# demande clôturée, la plus récente en premier} other {# demandes clôturées, les plus récentes en premier}}",
         "search": "Demandes dont l’adresse contient « {query} »"
-      }
+      },
+      "erasedRef": "Compte effacé · réf. {ref}",
+      "previous": "Précédentes",
+      "queueHeading": "File des demandes",
+      "closedHeading": "Demandes clôturées"
     },
     "detail": {
       "title": "Demande de données",
@@ -3988,13 +4012,20 @@
       "applying": "Application…",
       "applyBeforeExport": "Appliquez d'abord vos filtres : l'export reprend les filtres affichés dans la liste.",
       "export": "Exporter en CSV",
-      "exportHint": "Au plus {max, number} entrées, avec les filtres appliqués. L'export est lui-même consigné au journal."
+      "exportHint": "Au plus {max, number} entrées, avec les filtres appliqués. L'export est lui-même consigné au journal.",
+      "actorHint": "Une partie du nom suffit.",
+      "entityHint": "Une partie du titre ou du nom suffit.",
+      "clearFrom": "Effacer la date de début",
+      "clearTo": "Effacer la date de fin",
+      "presets": "Périodes rapides",
+      "exportEmpty": "Rien à exporter avec ces filtres."
     },
     "columns": {
-      "when": "Date",
       "action": "Action",
       "actor": "Auteur",
-      "entity": "Élément"
+      "entity": "Élément",
+      "whenZone": "Date (heure de Nouakchott)",
+      "when": "Date"
     },
     "caption": "Entrées du journal",
     "empty": "Aucune entrée ne correspond à ces filtres.",
@@ -4193,6 +4224,18 @@
       "entity": "élément",
       "from": "date de début",
       "to": "date de fin"
+    },
+    "previous": "Précédentes",
+    "presets": {
+      "today": "Aujourd'hui",
+      "week": "7 derniers jours",
+      "month": "30 derniers jours"
+    },
+    "entityGroups": {
+      "people": "Personnes et organisateurs",
+      "events": "Événements",
+      "cards": "Cartes",
+      "taxonomy": "Référentiels"
     }
   },
   "install": {

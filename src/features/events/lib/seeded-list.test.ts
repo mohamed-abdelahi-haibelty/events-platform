@@ -13,7 +13,7 @@ const cursor = { at: "2026-11-16T10:00:00.123456Z", id: "0196f6a0-0000-7000-8000
 
 describe("seeded list params", () => {
   it("defaults to every added event, first page", () => {
-    const defaults = { tab: "all", when: "upcoming", q: null, cursor: null };
+    const defaults = { tab: "all", when: "upcoming", q: null, cursor: null, back: false };
     expect(parseSeededListParams({})).toEqual(defaults);
     expect(parseSeededListParams({ tab: "nope", when: "later", q: " ", cursor: "%%" })).toEqual(
       defaults,
@@ -28,12 +28,18 @@ describe("seeded list params", () => {
         q: "  Forum  ",
         cursor: encodeKeysetCursor(cursor),
       }),
-    ).toEqual({ tab: "pending", when: "past", q: "Forum", cursor });
+    ).toEqual({ tab: "pending", when: "past", q: "Forum", cursor, back: false });
     expect(parseSeededListParams({ q: "x".repeat(121) }).q).toBeNull();
   });
 
   it("leaves defaults out of links and restarts a new tab on page one", () => {
-    const current = { tab: "pending" as const, when: "past" as const, q: "forum", cursor };
+    const current = {
+      tab: "pending" as const,
+      when: "past" as const,
+      q: "forum",
+      cursor,
+      back: true,
+    };
     expect(seededListQuery(current, { tab: "all", when: "upcoming", q: null })).toEqual({});
     expect(seededListQuery(current, { cursor })).toEqual({
       tab: "pending",

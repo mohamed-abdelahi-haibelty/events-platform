@@ -30,7 +30,7 @@ test("account reasons, reactivation, and organizer event-day access are visible 
     await authenticate(page, "admin");
     await page.goto("/fr/admin/accounts");
     await page
-      .getByRole("searchbox", { name: "Nom, e-mail, téléphone ou organisateur" })
+      .getByRole("searchbox", { name: "Rechercher par nom, e-mail, téléphone ou organisateur" })
       .fill(email);
     await page.getByRole("button", { name: "Rechercher" }).click();
     await expect(page.getByRole("link", { name: new RegExp(email) })).toBeVisible();
@@ -99,8 +99,10 @@ test("account reasons, reactivation, and organizer event-day access are visible 
 test("an administrator's own account offers no suspension", async ({ page }) => {
   const email = await authenticate(page, "admin");
   await page.goto(`/fr/admin/accounts?q=${encodeURIComponent(email)}`);
+  // The list marks the administrator's own row too.
+  await expect(page.getByText("Vous", { exact: true }).filter({ visible: true })).toBeVisible();
   await page.getByRole("link", { name: new RegExp(email) }).click();
-  await expect(page.getByText("Vous", { exact: true })).toBeVisible();
   await expect(page.getByText(/C’est votre compte/)).toBeVisible();
+  await expect(page.getByText("Vous", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Suspendre le compte" })).toHaveCount(0);
 });

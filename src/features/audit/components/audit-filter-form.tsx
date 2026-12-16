@@ -14,14 +14,16 @@ import { AUDIT, type Locale } from "@/lib/config";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-type Option = { value: string; label: string };
+type Option = { value: string; label: string; group?: string };
 type Props = {
   /** The applied filters as query-string entries. */
   query: Record<string, string>;
   families: Option[];
   entityTypes: Option[];
-  /** The CSV export of the applied filters. */
-  exportHref: string;
+  /** The CSV export of the applied filters; null when they match nothing. */
+  exportHref: string | null;
+  /** Ready-made periods ("7 derniers jours"), as ISO dates in the platform's time zone. */
+  presets: readonly { label: string; from: string; to: string }[];
 };
 
 const FIELDS = ["family", "actor", "entityType", "entity", "from", "to"] as const;
@@ -45,7 +47,7 @@ const same = (a: Record<string, string>, b: Record<string, string>) =>
  * so the file always matches the list on screen. On a phone the fields fold behind a
  * "Filtres" button.
  */
-export function AuditFilterForm({ query, families, entityTypes, exportHref }: Props) {
+export function AuditFilterForm({ query, families, entityTypes, exportHref, presets }: Props) {
   const t = useTranslations("auditLog.filters");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -53,12 +55,17 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const [unapplied, setUnapplied] = useState(false);
+  // The end of the period cannot come before its start.
+  const [from, setFrom] = useState(query.from ?? "");
   const active = FIELDS.filter((field) => query[field]).length;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    apply(read(event.currentTarget));
+  }
+
+  function apply(next: Record<string, string>) {
     setUnapplied(false);
-    const next = read(event.currentTarget);
     startTransition(() => router.push({ pathname: "/admin/audit-log", query: next }));
   }
 
@@ -70,7 +77,16 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
   }
 
   return (
-    <form ref={form} onSubmit={onSubmit} aria-label={t("title")} className="flex flex-col gap-3">
+    <form
+      ref={form}
+      onSubmit={onSubmit}
+      onChange={(event) => {
+        const field = event.target;
+        if (field instanceof HTMLInputElement && field.name === "from") setFrom(field.value);
+      }}
+      aria-label={t("title")}
+      className="flex flex-col gap-3"
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -84,7 +100,7 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
       <div
         id="audit-filter-fields"
         className={cn(
-          "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3 lg:items-end 2xl:grid-cols-6",
+          "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3 lg:items-start 2xl:grid-cols-6",
           open ? "grid" : "hidden",
         )}
       >
@@ -106,7 +122,11 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
             maxLength={AUDIT.filterMaxLength}
             defaultValue={query.actor ?? ""}
             placeholder={t("actorPlaceholder")}
+            aria-describedby="audit-actor-hint"
           />
+          <p id="audit-actor-hint" className="text-xs text-muted-foreground">
+            {t("actorHint")}
+          </p>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="audit-entity-type">{t("entityType")}</Label>
@@ -126,7 +146,11 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
             maxLength={AUDIT.filterMaxLength}
             defaultValue={query.entity ?? ""}
             placeholder={t("entityPlaceholder")}
+            aria-describedby="audit-entity-hint"
           />
+          <p id="audit-entity-hint" className="text-xs text-muted-foreground">
+            {t("entityHint")}
+          </p>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="audit-from">{t("from")}</Label>
@@ -136,6 +160,7 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
             defaultValue={query.from ?? ""}
             locale={locale}
             placeholder={t("pickDate")}
+            clearLabel={t("clearFrom")}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -146,7 +171,33 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
             defaultValue={query.to ?? ""}
             locale={locale}
             placeholder={t("pickDate")}
+            min={from || undefined}
+            clearLabel={t("clearTo")}
           />
+        </div>
+        <div
+          role="group"
+          aria-label={t("presets")}
+          className="flex flex-wrap items-center gap-2 sm:col-span-full"
+        >
+          {presets.map((preset) => {
+            const on = query.from === preset.from && query.to === preset.to;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                aria-pressed={on}
+                disabled={pending}
+                onClick={() => {
+                  if (!form.current) return;
+                  apply({ ...read(form.current), from: preset.from, to: preset.to });
+                }}
+                className="inline-flex h-11 items-center rounded-full bg-muted px-4 text-small font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:bg-card aria-pressed:shadow-[inset_0_0_0_2px_var(--foreground)] lg:h-10"
+              >
+                {preset.label}
+              </button>
+            );
+          })}
         </div>
         <div className="flex flex-wrap items-center gap-3 sm:col-span-full">
           <Button type="submit" size="md" disabled={pending} aria-busy={pending}>
@@ -161,17 +212,28 @@ export function AuditFilterForm({ query, families, entityTypes, exportHref }: Pr
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
-        <a
-          href={exportHref}
-          onClick={onExport}
-          className={buttonVariants({ variant: "secondary", size: "md" })}
-          download
-        >
-          <DownloadIcon aria-hidden />
-          {t("export")}
-        </a>
+        {exportHref ? (
+          <a
+            href={exportHref}
+            onClick={onExport}
+            className={buttonVariants({ variant: "secondary", size: "md" })}
+            download
+          >
+            <DownloadIcon aria-hidden />
+            {t("export")}
+          </a>
+        ) : (
+          <Button type="button" variant="secondary" size="md" disabled>
+            <DownloadIcon aria-hidden />
+            {t("export")}
+          </Button>
+        )}
         <p className="text-xs text-muted-foreground" role={unapplied ? "alert" : undefined}>
-          {unapplied ? t("applyBeforeExport") : t("exportHint", { max: AUDIT.exportMaxRows })}
+          {unapplied
+            ? t("applyBeforeExport")
+            : exportHref
+              ? t("exportHint", { max: AUDIT.exportMaxRows })
+              : t("exportEmpty")}
         </p>
       </div>
     </form>

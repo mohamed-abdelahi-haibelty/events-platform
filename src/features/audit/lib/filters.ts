@@ -137,3 +137,35 @@ export function auditDayRange(filters: Pick<AuditFilters, "from" | "to">): {
     before: filters.to ? new Date(addDays(start(filters.to), 1).getTime()) : null,
   };
 }
+
+/** Where each item type sits in the filter's list, so sixteen names can be scanned. */
+export const AUDIT_ENTITY_GROUPS = {
+  people: ["user", "organizer", "organizer_document", "data_request"],
+  events: [
+    "event",
+    "event_claim",
+    "registration",
+    "check_in",
+    "event_staff",
+    "option_request",
+    "support_request",
+  ],
+  cards: ["card_template", "card_artwork_submission"],
+  taxonomy: ["domain", "event_type", "city"],
+} as const satisfies Record<string, readonly AuditEntityType[]>;
+
+/** The ready-made periods, today included, as days in the platform's time zone. */
+export function auditPresets(now: Date) {
+  const today = TZDate.tz(DEFAULT_TIME_ZONE, now.getTime());
+  const day = (date: Date) => {
+    const local = TZDate.tz(DEFAULT_TIME_ZONE, date.getTime());
+    const two = (value: number) => String(value).padStart(2, "0");
+    return `${local.getFullYear()}-${two(local.getMonth() + 1)}-${two(local.getDate())}`;
+  };
+  const to = day(today);
+  return {
+    today: { from: to, to },
+    week: { from: day(addDays(today, -6)), to },
+    month: { from: day(addDays(today, -29)), to },
+  };
+}

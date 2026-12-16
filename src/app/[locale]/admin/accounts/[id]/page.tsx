@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { DecisionChoice } from "@/components/admin/decision-panel";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
+import { CopyButton } from "@/components/admin/copy-button";
 import { Timeline } from "@/components/admin/timeline";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -11,12 +13,34 @@ import { AccountDecisionForm } from "@/features/admin/components/account-decisio
 import { OrganizerDecisionForm } from "@/features/organizers/components/organizer-decision-form";
 import { listAuditTimeline } from "@/features/admin/queries";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
+import { formatPhoneForDisplay } from "@/features/profile/lib/phone";
 import { ADMIN } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 
 /** A suspension is the exception an administrator must see first: it carries the strong tone. */
 const SUSPENDED_EMPHASIS = "bg-destructive text-destructive-foreground";
+
+/** Cards whose decisions reach someone else: a quiet red frame, without shouting. */
+const CONSEQUENTIAL = "gap-3 border border-destructive/30 p-3 sm:p-4";
+
+function FactGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="text-sm font-bold">{title}</h3>
+      <dl className="flex flex-col gap-3">{children}</dl>
+    </section>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
 
 export async function generateMetadata() {
   const t = await getTranslations("adminAccounts");
@@ -112,7 +136,8 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
     back: t("back"),
     reasonMissing: t("reasonMissing"),
   };
-  const internalLabels = { ...common, reason: t("reasonInternal") };
+  const accessLabels = { ...common, reason: t("reasonAccess") };
+  const roleLabels = { ...common, reason: t("reasonRole") };
   const organizerLabels_ = { ...common, reason: t("reasonOrganizer") };
   const suspension = account.suspended
     ? entries.find((entry) => entry.action === "account.suspended")
@@ -162,40 +187,52 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
           </div>
         ) : null}
       </div>
-      <Card className="gap-3 p-3 sm:p-4">
-        <h2 className="font-bold">{t("profile")}</h2>
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("email")}</dt>
-            <dd className="wrap-anywhere">
-              <bdi>{account.email}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("phone")}</dt>
-            <dd>
-              <bdi>{account.phone ?? "—"}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("created")}</dt>
-            <dd>{format.dateTime(account.createdAt, "eventCardDate")}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("profileStatus")}</dt>
-            <dd>{account.profileCompletedAt ? t("complete") : t("incomplete")}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("registrations")}</dt>
-            <dd>{format.number(account.registrationCount)}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("events")}</dt>
-            <dd>{format.number(account.eventCount)}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">{t("organizer")}</dt>
-            <dd>
+      <Card className="gap-4 p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h2 className="font-bold">{t("profile")}</h2>
+          <Link
+            href={{
+              pathname: "/admin/audit-log",
+              query: { entityType: "user", entity: account.id },
+            }}
+            className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+          >
+            {t("openLog")}
+          </Link>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-3">
+          <FactGroup title={t("groups.identity")}>
+            <Fact label={t("email")}>
+              <span className="flex items-center gap-2">
+                <bdi className="min-w-0 wrap-anywhere">{account.email}</bdi>
+                <CopyButton
+                  value={account.email}
+                  label={t("copyEmail")}
+                  copiedLabel={t("copied")}
+                />
+              </span>
+            </Fact>
+            <Fact label={t("phone")}>
+              {account.phone ? (
+                <span className="flex items-center gap-2">
+                  <bdi className="tabular-nums">{formatPhoneForDisplay(account.phone)}</bdi>
+                  <CopyButton
+                    value={account.phone}
+                    label={t("copyPhone")}
+                    copiedLabel={t("copied")}
+                  />
+                </span>
+              ) : (
+                "—"
+              )}
+            </Fact>
+          </FactGroup>
+          <FactGroup title={t("groups.status")}>
+            <Fact label={t("created")}>{format.dateTime(account.createdAt, "eventCardDate")}</Fact>
+            <Fact label={t("profileStatus")}>
+              {account.profileCompletedAt ? t("complete") : t("incomplete")}
+            </Fact>
+            <Fact label={t("organizer")}>
               {account.organizer ? (
                 <Link
                   className="inline-flex min-h-11 flex-wrap items-center gap-2 wrap-anywhere underline"
@@ -213,12 +250,16 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
               ) : (
                 "—"
               )}
-            </dd>
-          </div>
-        </dl>
+            </Fact>
+          </FactGroup>
+          <FactGroup title={t("groups.activity")}>
+            <Fact label={t("registrations")}>{format.number(account.registrationCount)}</Fact>
+            <Fact label={t("eventsCreated")}>{format.number(account.eventCount)}</Fact>
+          </FactGroup>
+        </div>
       </Card>
       <FormMessagesProvider>
-        <Card className="gap-3 p-3 sm:p-4">
+        <Card className={account.isViewer ? "gap-3 p-3 sm:p-4" : CONSEQUENTIAL}>
           <h2 className="font-bold">{t("actions")}</h2>
           {account.isViewer ? (
             <p className="text-sm text-muted-foreground">{t("selfNote")}</p>
@@ -228,26 +269,26 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/admin
                 key={`${account.id}:access`}
                 userId={account.id}
                 choices={accountChoices}
-                labels={internalLabels}
+                labels={accessLabels}
               />
             </div>
           )}
         </Card>
         {roleChoices.length > 0 ? (
-          <Card className="gap-3 p-3 sm:p-4">
+          <Card className={CONSEQUENTIAL}>
             <h2 className="font-bold">{t("roleCard")}</h2>
             <div className="max-w-2xl">
               <AccountDecisionForm
                 key={`${account.id}:role`}
                 userId={account.id}
                 choices={roleChoices}
-                labels={internalLabels}
+                labels={roleLabels}
               />
             </div>
           </Card>
         ) : null}
         {account.organizer && organizerChoice ? (
-          <Card className="gap-3 p-3 sm:p-4">
+          <Card className={CONSEQUENTIAL}>
             <h2 className="font-bold">{t("organizerActions")}</h2>
             <div className="max-w-2xl">
               <OrganizerDecisionForm

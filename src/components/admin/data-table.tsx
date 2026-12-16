@@ -1,9 +1,8 @@
-import { ChevronRightIcon, SearchIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -13,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link, type Href } from "@/lib/i18n/navigation";
+import { AdminSearch, type AdminSearchProps } from "@/components/admin/admin-search";
 import { SortSelect, type SortOption } from "@/components/admin/sort-select";
 import { cn } from "@/lib/utils";
 
@@ -60,29 +60,27 @@ type DataTableProps<Row> = {
   /** The list's order, as a select beside the search. */
   sort?: { label: string; options: readonly SortOption[]; value: string };
   /** A plain GET form, so search works before (and without) JavaScript. */
-  search?: {
-    action: string;
-    label: string;
-    placeholder: string;
-    submitLabel: string;
-    defaultValue: string;
-    /** Other query parameters to keep (the status filter, the sort order). */
-    keep: Readonly<Record<string, string>>;
-  };
+  search?: AdminSearchProps;
   empty: string;
   /** A way out of an empty result (clear the search, see everything). */
   emptyAction?: { href: Href; label: string } | null;
   pagination: {
     firstHref: Href | null;
+    /** The page before this one, with its label, where the list can go back. */
+    previous?: { href: Href; label: string } | null;
     nextHref: Href | null;
+    /** Where this page is in the list ("21–40 sur 312"), or the dates it covers. */
+    position?: ReactNode;
     firstLabel: string;
     nextLabel: string;
   };
 };
 
 /**
- * A row of filter links; the current one is highlighted. `onPage`: on a desktop the row
- * sits on the page background (white pills) instead of inside a tile.
+ * A row of filter links; the current one is outlined in ink, so the page's main button
+ * stays the only solid one. On a phone the row scrolls sideways instead of wrapping.
+ * `onPage`: on a desktop the row sits on the page background (white pills) instead of
+ * inside a tile.
  */
 export function LinkPills({
   label,
@@ -97,21 +95,30 @@ export function LinkPills({
   showLabel?: boolean;
 }) {
   return (
-    <nav aria-label={label} className={cn(showLabel && "flex flex-wrap items-center gap-2")}>
+    <nav
+      aria-label={label}
+      className={cn(
+        "min-w-0",
+        showLabel && "flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-3",
+      )}
+    >
       {showLabel ? (
-        <span aria-hidden className="w-24 shrink-0 text-xs font-semibold text-muted-foreground">
+        <span aria-hidden className="shrink-0 text-xs font-semibold text-muted-foreground">
           {label}
         </span>
       ) : null}
-      <ul className="flex flex-wrap gap-2">
+      <ul className="-mx-3 flex [scrollbar-width:none] gap-2 overflow-x-auto px-3 py-0.5 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:py-0">
         {links.map((link) => (
-          <li key={link.label}>
+          <li
+            key={link.label}
+            className={cn("shrink-0", link.current && "[scroll-initial-target:nearest]")}
+          >
             <Link
               href={link.href}
               aria-current={link.current ? "page" : undefined}
               className={cn(
-                "flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold whitespace-nowrap focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground lg:px-3.5 lg:text-small",
-                onPage && "lg:bg-card lg:aria-[current=page]:bg-primary",
+                "flex h-11 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold whitespace-nowrap focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-card aria-[current=page]:font-bold aria-[current=page]:shadow-[inset_0_0_0_2px_var(--foreground)] lg:h-10 lg:px-3.5 lg:text-small",
+                onPage && "lg:bg-card",
               )}
             >
               {link.label}
@@ -162,37 +169,18 @@ export function DataTable<Row>({
   const grouped = moreFilters.length > 0;
   return (
     <Card className="gap-3 p-3 lg:gap-3.5 lg:bg-transparent lg:p-0">
-      {filters ? <LinkPills {...filters} onPage showLabel={grouped} /> : null}
-      {moreFilters.map((group) => (
-        <LinkPills key={group.label} {...group} onPage showLabel />
-      ))}
+      {filters || grouped ? (
+        // One line when the groups fit, so the list starts as high as it can.
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:gap-x-6">
+          {filters ? <LinkPills {...filters} onPage showLabel={grouped} /> : null}
+          {moreFilters.map((group) => (
+            <LinkPills key={group.label} {...group} onPage showLabel />
+          ))}
+        </div>
+      ) : null}
       {search || sort ? (
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
-          {search ? (
-            <form action={search.action} method="get" role="search" className="flex gap-2">
-              {Object.entries(search.keep).map(([name, value]) => (
-                <input key={name} type="hidden" name={name} value={value} />
-              ))}
-              <label htmlFor="admin-search" className="sr-only">
-                {search.label}
-              </label>
-              <Input
-                id="admin-search"
-                type="search"
-                name="q"
-                defaultValue={search.defaultValue}
-                placeholder={search.placeholder}
-                className="h-11 lg:w-72 lg:bg-card"
-              />
-              <button
-                type="submit"
-                className={buttonVariants({ variant: "icon", className: "bg-muted lg:bg-card" })}
-                aria-label={search.submitLabel}
-              >
-                <SearchIcon aria-hidden />
-              </button>
-            </form>
-          ) : null}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:gap-4">
+          {search ? <AdminSearch {...search} /> : null}
           {sort ? <SortSelect {...sort} /> : null}
         </div>
       ) : null}
@@ -232,6 +220,8 @@ export function DataTable<Row>({
                       {column.header}
                     </TableHead>
                   ))}
+                  {/* The chevron that says each row opens; nothing to announce. */}
+                  <td aria-hidden className="w-9" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -242,6 +232,9 @@ export function DataTable<Row>({
                         {column.cell(row)}
                       </TableCell>
                     ))}
+                    <td aria-hidden className="pe-3 align-middle text-muted-foreground">
+                      <ChevronRightIcon className="size-4.5 rtl:-scale-x-100" />
+                    </td>
                   </TableRow>
                 ))}
               </TableBody>
@@ -269,19 +262,30 @@ export function DataTable<Row>({
           </>
         )}
 
-        {pagination.firstHref || pagination.nextHref ? (
-          <div
-            className={cn("flex gap-2", pagination.firstHref ? "justify-between" : "justify-end")}
-          >
+        {pagination.firstHref || pagination.nextHref || pagination.previous ? (
+          <div className="flex flex-wrap items-center gap-2">
             {pagination.firstHref ? (
               <Link href={pagination.firstHref} className={buttonVariants({ variant: "ghost" })}>
                 {pagination.firstLabel}
               </Link>
             ) : null}
+            {pagination.previous ? (
+              <Link
+                href={pagination.previous.href}
+                className={buttonVariants({ variant: "secondary", className: "bg-muted" })}
+              >
+                {pagination.previous.label}
+              </Link>
+            ) : null}
+            {pagination.position ? (
+              <p className="px-1 text-sm text-muted-foreground tabular-nums">
+                {pagination.position}
+              </p>
+            ) : null}
             {pagination.nextHref ? (
               <Link
                 href={pagination.nextHref}
-                className={buttonVariants({ variant: "secondary", className: "bg-muted" })}
+                className={buttonVariants({ variant: "secondary", className: "ms-auto bg-muted" })}
               >
                 {pagination.nextLabel}
               </Link>

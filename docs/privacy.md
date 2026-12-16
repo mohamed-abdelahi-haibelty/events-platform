@@ -79,7 +79,9 @@ manual decision; the status and kind filters carry counts, and the queue can be
 searched by email. Closed requests read most recently closed first, with whether they
 met the deadline. The sidebar count turns orange when a request is due soon or late. An
 administrator records a request received by email or phone from the
-**Enregistrer une demande** sheet in the page header. The
+**Enregistrer une demande** sheet in the page header. A second open request of the same
+kind for the same account is refused (`DATA_REQUEST_EXISTS`) until the administrator
+confirms it (`another`). The
 detail page shows the person's own data and counts; **each opening writes
 `data_request.data_viewed`**. Actions: take on (open → in progress), close with a
 required note (access/correction: `data-request-closed` email to the person;

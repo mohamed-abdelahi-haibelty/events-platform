@@ -638,6 +638,43 @@ describe("administrators", () => {
     expect(closed.rows[0]?.closedAt).toBeInstanceOf(Date);
   });
 
+  test("a second open request of the same kind asks for confirmation", async () => {
+    await rectification();
+    as(adminId, "admin");
+    const input = { email: PERSON.email, kind: "rectification", channel: "phone" };
+    expect(await adminActions.createDataRequestForUserAction(input, "fr")).toMatchObject({
+      ok: false,
+      error: { code: "DATA_REQUEST_EXISTS" },
+    });
+    expect(
+      await adminActions.createDataRequestForUserAction({ ...input, another: true }, "fr"),
+    ).toMatchObject({ ok: true });
+    // Another kind is another request.
+    expect(
+      await adminActions.createDataRequestForUserAction({ ...input, kind: "access" }, "fr"),
+    ).toMatchObject({ ok: true });
+  });
+
+  test("the queue goes back to the page that was left", async () => {
+    const { PRIVACY } = await import("@/lib/config");
+    const start = Date.now();
+    await db.insert(dataRequests).values(
+      Array.from({ length: PRIVACY.pageSize + 2 }, (_, index) => ({
+        userId: personId,
+        kind: "access" as const,
+        dueAt: new Date(start + index * 60_000),
+      })),
+    );
+    as(adminId, "admin");
+    const filters = { kind: null, status: "active" as const, search: null };
+    const first = await listDataRequests(filters, null);
+    const second = await listDataRequests(filters, first.next);
+    expect([first.previous, second.rows.length, second.next]).toEqual([null, 2, null]);
+    const again = await listDataRequests(filters, second.previous, true);
+    expect(again.rows.map((row) => row.id)).toEqual(first.rows.map((row) => row.id));
+    expect([again.previous, again.next]).toEqual([null, first.next]);
+  });
+
   test("opening a request's data writes an audit row", async () => {
     const { id } = await rectification();
     as(adminId, "admin");

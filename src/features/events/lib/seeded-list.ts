@@ -16,6 +16,8 @@ export type SeededListParams = {
   /** Part of a title, in any language. */
   q: string | null;
   cursor: KeysetCursor | null;
+  /** The page before `cursor` instead of the one after it. */
+  back: boolean;
 };
 
 function first(value: unknown): string | null {
@@ -36,6 +38,7 @@ export function parseSeededListParams(searchParams: unknown): SeededListParams {
     when: SEEDED_WHEN.find((item) => item === when) ?? "upcoming",
     q: q && q.length <= SEEDED_SEARCH_MAX ? q : null,
     cursor: parseKeysetCursor(first(raw.cursor)),
+    back: first(raw.back) === "1",
   };
 }
 
@@ -44,12 +47,13 @@ export function seededListQuery(
   current: SeededListParams,
   changes: Partial<SeededListParams>,
 ): Record<string, string> {
-  const next = { ...current, cursor: null, ...changes };
+  const next = { ...current, cursor: null, back: false, ...changes };
   return {
     ...(next.tab === "all" ? {} : { tab: next.tab }),
     ...(next.when === "upcoming" ? {} : { when: next.when }),
     ...(next.q ? { q: next.q } : {}),
     ...(next.cursor ? { cursor: encodeKeysetCursor(next.cursor) } : {}),
+    ...(next.cursor && next.back ? { back: "1" } : {}),
   };
 }
 

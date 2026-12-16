@@ -1,6 +1,14 @@
 import { describe, expect, test } from "vitest";
 
-import { auditFilterQuery, auditDayRange, ignoredAuditParams, parseAuditFilters } from "./filters";
+import {
+  AUDIT_ENTITY_GROUPS,
+  AUDIT_ENTITY_TYPES,
+  auditDayRange,
+  auditFilterQuery,
+  auditPresets,
+  ignoredAuditParams,
+  parseAuditFilters,
+} from "./filters";
 
 describe("parseAuditFilters", () => {
   test("keeps valid filters and drops anything malformed", () => {
@@ -91,5 +99,17 @@ describe("auditDayRange", () => {
       before: new Date("2026-11-22T00:00:00Z"),
     });
     expect(auditDayRange({})).toEqual({ from: null, before: null });
+  });
+});
+
+test("every item type sits in exactly one group of the filter", () => {
+  expect(Object.values(AUDIT_ENTITY_GROUPS).flat().sort()).toEqual([...AUDIT_ENTITY_TYPES].sort());
+});
+
+test("ready-made periods end today in Nouakchott and include it", () => {
+  expect(auditPresets(new Date("2026-03-05T00:30:00Z"))).toEqual({
+    today: { from: "2026-03-05", to: "2026-03-05" },
+    week: { from: "2026-02-27", to: "2026-03-05" },
+    month: { from: "2026-02-04", to: "2026-03-05" },
   });
 });

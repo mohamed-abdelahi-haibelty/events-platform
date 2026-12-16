@@ -9,9 +9,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import type { Locale } from "@/lib/config";
 
 import {
+  ClearDateButton,
   DATE_FIELD_CLASS,
   DateFieldLabel,
   type DateFieldControlProps,
+  setNativeValue,
   type DateFieldYearRange,
 } from "./date-field";
 
@@ -29,15 +31,9 @@ type Props = {
   placeholder: string;
   controlProps?: DateFieldControlProps;
   yearRange?: DateFieldYearRange;
+  min?: string;
+  clearLabel?: string;
 };
-
-/** Sets a native input's value the way typing does, so React and form handlers notice. */
-function setNativeValue(input: HTMLInputElement, value: string) {
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-  setter?.call(input, value);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.dispatchEvent(new Event("change", { bubbles: true }));
-}
 
 /** The shadcn date picker (popover + calendar), loaded by `DateField` on the first tap. */
 export default function DatePicker({
@@ -50,6 +46,8 @@ export default function DatePicker({
   placeholder,
   controlProps,
   yearRange,
+  min,
+  clearLabel,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   // Mounted by the first tap on the field, so it opens straight away.
@@ -71,9 +69,10 @@ export default function DatePicker({
     if (inputRef.current) setNativeValue(inputRef.current, next);
     setOpen(false);
   }
+  const first = min ? parseISO(min) : undefined;
 
   return (
-    <>
+    <div className="relative">
       <input ref={inputRef} type="date" name={name} defaultValue={value} hidden />
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger id={id} className={DATE_FIELD_CLASS} {...controlProps}>
@@ -86,6 +85,7 @@ export default function DatePicker({
             onSelect={pick}
             {...(month ? { defaultMonth: month } : {})}
             {...range}
+            {...(first && isValid(first) ? { disabled: { before: first } } : {})}
             locale={PICKER_LOCALES[locale]}
             numerals="latn"
             dir={dir}
@@ -97,6 +97,15 @@ export default function DatePicker({
           />
         </PopoverContent>
       </Popover>
-    </>
+      {clearLabel && value ? (
+        <ClearDateButton
+          label={clearLabel}
+          onClear={() => {
+            pick(undefined);
+            document.getElementById(id)?.focus();
+          }}
+        />
+      ) : null}
+    </div>
   );
 }

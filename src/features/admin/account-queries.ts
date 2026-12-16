@@ -23,6 +23,7 @@ import { registrations } from "@/db/schema/registrations";
 import { requireAdmin } from "@/lib/authz";
 import { ADMIN } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
+import { keysetPage } from "@/lib/keyset-cursor";
 import type { accountListSchema } from "./account-schemas";
 import { phoneSearchDigits } from "./lib/account-search";
 
@@ -44,7 +45,7 @@ const named = sql<
 
 type AccountFilters = z.infer<typeof accountListSchema>;
 
-function accountConditions({ q, role, status }: Omit<AccountFilters, "cursor" | "sort">) {
+function accountConditions({ q, role, status }: Omit<AccountFilters, "cursor" | "back" | "sort">) {
   const pattern = q ? `%${q.replace(/[\\%_]/g, (character) => `\\${character}`)}%` : null;
   const digits = q ? phoneSearchDigits(q) : null;
   return and(
@@ -71,11 +72,18 @@ function accountConditions({ q, role, status }: Omit<AccountFilters, "cursor" | 
   );
 }
 
-export async function listAccounts({ cursor, sort, ...filters }: AccountFilters) {
+/**
+ * One page of accounts, newest or oldest first, with the position of its first row in the
+ * whole result. `back` reads the page before `cursor`.
+ */
+export async function listAccounts({ cursor, back, sort, ...filters }: AccountFilters) {
   const actor = await requireAdmin();
   if (!actor.ok) throw new AppError(actor.code);
   const { db } = await import("@/db");
+  // Ids are time-ordered. Reading up the list means ascending ids.
   const oldest = sort === "oldest";
+  const backward = back === "1" && cursor !== undefined;
+  const ascending = oldest !== backward;
   const where = accountConditions(filters);
   const [rows, [counted]] = await Promise.all([
     db
@@ -87,8 +95,10 @@ export async function listAccounts({ cursor, sort, ...filters }: AccountFilters)
       })
       .from(user)
       .leftJoin(organizers, eq(organizers.ownerUserId, user.id))
-      .where(and(cursor ? (oldest ? gt(user.id, cursor) : lt(user.id, cursor)) : undefined, where))
-      .orderBy(oldest ? asc(user.id) : desc(user.id))
+      .where(
+        and(cursor ? (ascending ? gt(user.id, cursor) : lt(user.id, cursor)) : undefined, where),
+      )
+      .orderBy(ascending ? asc(user.id) : desc(user.id))
       .limit(ADMIN.pageSize + 1),
     db
       .select({ total: count() })
@@ -96,13 +106,28 @@ export async function listAccounts({ cursor, sort, ...filters }: AccountFilters)
       .leftJoin(organizers, eq(organizers.ownerUserId, user.id))
       .where(where),
   ]);
-  const items = rows
-    .slice(0, ADMIN.pageSize)
-    .map(({ organizer, ...row }) => ({ ...row, organizer: organizer?.name ? organizer : null }));
+  const page = keysetPage(rows, ADMIN.pageSize, { cursor, back: backward });
+  const first = page.rows[0];
+  const [ahead] =
+    first && page.hasPrevious
+      ? await db
+          .select({ value: count() })
+          .from(user)
+          .leftJoin(organizers, eq(organizers.ownerUserId, user.id))
+          .where(and(where, oldest ? lt(user.id, first.id) : gt(user.id, first.id)))
+      : [];
+  const items = page.rows.map(({ organizer, ...row }) => ({
+    ...row,
+    organizer: organizer?.name ? organizer : null,
+    isViewer: row.id === actor.value.userId,
+  }));
   return {
     items,
     total: counted?.total ?? 0,
-    next: rows.length > ADMIN.pageSize ? (items.at(-1)?.id ?? null) : null,
+    /** Position of the first row shown, from 1. */
+    from: (ahead?.value ?? 0) + 1,
+    previous: page.hasPrevious ? (first?.id ?? null) : null,
+    next: page.hasNext ? (items.at(-1)?.id ?? null) : null,
   };
 }
 

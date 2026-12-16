@@ -114,6 +114,10 @@ test("filters compose, keyset pages stay disjoint and CSV logs its own filtered 
   expect(first.rows).toHaveLength(AUDIT.pageSize);
   expect(first.next?.at).toBe("2026-11-21T16:00:00.123456Z");
   const second = await listAuditLog(filters, first.next, "fr");
+  const again = await listAuditLog(filters, second.previous, "fr", true);
+  expect(again.rows.map(({ id }) => id)).toEqual(first.rows.map(({ id }) => id));
+  expect(again.previous).toBeNull();
+  expect(again.next).toEqual(first.next);
   expect(second.rows).toHaveLength(1);
   expect(new Set([...first.rows, ...second.rows].map(({ id }) => id)).size).toBe(
     AUDIT.pageSize + 1,

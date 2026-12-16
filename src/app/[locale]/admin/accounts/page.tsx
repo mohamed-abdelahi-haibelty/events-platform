@@ -7,6 +7,7 @@ import {
 } from "@/components/admin/data-table";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { accountListSchema } from "@/features/admin/account-schemas";
 import { countAccounts, listAccounts, type AccountListRow } from "@/features/admin/account-queries";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
@@ -38,7 +39,9 @@ export default async function AccountsPage({
   const href = (changes: Partial<typeof filters> = {}) => ({
     pathname: "/admin/accounts" as const,
     query: Object.fromEntries(
-      Object.entries({ ...filters, cursor: undefined, ...changes }).filter(([, value]) => value),
+      Object.entries({ ...filters, cursor: undefined, back: undefined, ...changes }).filter(
+        ([, value]) => value,
+      ),
     ),
   });
   const detail = (row: AccountListRow) => ({
@@ -65,12 +68,21 @@ export default async function AccountsPage({
     ) : (
       <span className="text-muted-foreground">{t("active")}</span>
     );
-  const name = (row: AccountListRow) =>
-    row.named ? (
-      <bdi>{row.named}</bdi>
-    ) : (
-      <span className="font-normal text-muted-foreground italic">{t("noName")}</span>
-    );
+  const name = (row: AccountListRow) => (
+    <>
+      {row.named ? (
+        <bdi>{row.named}</bdi>
+      ) : (
+        <span className="font-normal text-muted-foreground italic">{t("noName")}</span>
+      )}
+      {row.isViewer ? (
+        <>
+          {" "}
+          <Badge variant="sponsor">{t("you")}</Badge>
+        </>
+      ) : null}
+    </>
+  );
   const phone = (row: AccountListRow) =>
     row.phone ? <bdi className="tabular-nums">{formatPhoneForDisplay(row.phone)}</bdi> : "—";
   const columns: DataTableColumn<AccountListRow>[] = [
@@ -89,7 +101,11 @@ export default async function AccountsPage({
     {
       key: "email",
       header: t("email"),
-      cell: (row) => <bdi className="wrap-anywhere">{row.email}</bdi>,
+      cell: (row) => (
+        <span className="block max-w-72 wrap-anywhere whitespace-normal">
+          <bdi>{row.email}</bdi>
+        </span>
+      ),
     },
     { key: "phone", header: t("phone"), cell: phone },
     { key: "role", header: t("role"), cell: role },
@@ -163,7 +179,10 @@ export default async function AccountsPage({
           title: name,
           subtitle: (row) => (
             <span className="grid min-w-0 grid-cols-1 gap-1">
-              <bdi className="text-start text-sm wrap-anywhere text-foreground">{row.email}</bdi>
+              {/* The address reads left to right but starts where the page starts. */}
+              <span className="text-start text-sm wrap-anywhere text-foreground">
+                <bdi>{row.email}</bdi>
+              </span>
               <span className="flex flex-wrap items-center gap-2">
                 {role(row)} {status(row)}
               </span>
@@ -194,11 +213,22 @@ export default async function AccountsPage({
           },
           defaultValue: filters.q ?? "",
           label: t("search"),
-          placeholder: t("search"),
+          placeholder: t("searchPlaceholder"),
           submitLabel: t("searchButton"),
         }}
         pagination={{
-          firstHref: filters.cursor ? href() : null,
+          firstHref: page.previous ? href() : null,
+          previous: page.previous
+            ? { href: href({ cursor: page.previous, back: "1" }), label: t("previous") }
+            : null,
+          position:
+            page.items.length && page.total > page.items.length
+              ? t("range", {
+                  from: page.from,
+                  to: page.from + page.items.length - 1,
+                  total: page.total,
+                })
+              : null,
           nextHref: page.next ? href({ cursor: page.next }) : null,
           firstLabel: t("first"),
           nextLabel: t("next"),

@@ -15,7 +15,7 @@ import { writeAudit } from "@/lib/audit";
 import { requireAdmin } from "@/lib/authz";
 import { LOCALES, PRIVACY, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
-import type { KeysetCursor } from "@/lib/keyset-cursor";
+import { keysetPage, type KeysetCursor } from "@/lib/keyset-cursor";
 
 import { isTombstoneEmail } from "./lib/erasure";
 import type { DataRequestKind, DataRequestStatus } from "./lib/requests";
@@ -48,9 +48,15 @@ const closedAtKey = sql`coalesce(${dataRequests.closedAt}, ${dataRequests.dueAt}
  * The queue, earliest due first (overdue on top), keyset-paginated on (due_at, id).
  * Closed requests read the other way: most recently closed first, on (closed_at, id).
  */
-export async function listDataRequests(filters: DataRequestFilters, cursor: KeysetCursor | null) {
+export async function listDataRequests(
+  filters: DataRequestFilters,
+  cursor: KeysetCursor | null,
+  /** Read the page before `cursor` instead of the one after it. */
+  back = false,
+) {
   const { db } = await adminDb();
   const closedView = filters.status === "closed";
+  const ascending = closedView === (back && cursor !== null);
   const cursorAt = closedView ? iso(closedAtKey) : iso(dataRequests.dueAt);
   const conditions: SQL[] = [
     filters.status === "active"
@@ -62,11 +68,12 @@ export async function listDataRequests(filters: DataRequestFilters, cursor: Keys
     conditions.push(
       ilike(user.email, `%${filters.search.replace(/[\\%_]/g, (character) => `\\${character}`)}%`),
     );
+  const key = closedView ? closedAtKey : dataRequests.dueAt;
   if (cursor)
     conditions.push(
-      closedView
-        ? sql`(${closedAtKey}, ${dataRequests.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
-        : sql`(${dataRequests.dueAt}, ${dataRequests.id}) > (${cursor.at}::timestamptz, ${cursor.id}::uuid)`,
+      ascending
+        ? sql`(${key}, ${dataRequests.id}) > (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
+        : sql`(${key}, ${dataRequests.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`,
     );
   const rows = await db
     .select({
@@ -84,20 +91,18 @@ export async function listDataRequests(filters: DataRequestFilters, cursor: Keys
     .from(dataRequests)
     .innerJoin(user, eq(user.id, dataRequests.userId))
     .where(and(...conditions))
-    .orderBy(
-      ...(closedView
-        ? [desc(closedAtKey), desc(dataRequests.id)]
-        : [asc(dataRequests.dueAt), asc(dataRequests.id)]),
-    )
+    .orderBy(...(ascending ? [asc(key), asc(dataRequests.id)] : [desc(key), desc(dataRequests.id)]))
     .limit(PRIVACY.pageSize + 1);
-  const page = rows.slice(0, PRIVACY.pageSize).map(({ email, ...row }) => ({
-    ...row,
-    email: isTombstoneEmail(email) ? null : email,
-  }));
-  const last = page.at(-1);
+  const page = keysetPage(rows, PRIVACY.pageSize, { cursor, back });
+  const at = (row: (typeof rows)[number] | undefined) =>
+    row ? { at: row.cursorAt, id: row.id } : null;
   return {
-    rows: page,
-    next: rows.length > PRIVACY.pageSize && last ? { at: last.cursorAt, id: last.id } : null,
+    rows: page.rows.map(({ email, ...row }) => ({
+      ...row,
+      email: isTombstoneEmail(email) ? null : email,
+    })),
+    previous: page.hasPrevious ? at(page.rows[0]) : null,
+    next: page.hasNext ? at(page.rows.at(-1)) : null,
   };
 }
 export type DataRequestRow = Awaited<ReturnType<typeof listDataRequests>>["rows"][number];

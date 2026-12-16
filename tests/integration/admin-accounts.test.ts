@@ -75,6 +75,12 @@ test("account cursor is stable and details return aggregate counts to administra
   expect(first.next).toEqual(expect.any(String));
   const second = await listAccounts({ cursor: first.next ?? undefined });
   expect(first.items.some(({ id }) => second.items.some((item) => item.id === id))).toBe(false);
+  // Back to the page that was left, with the position of each page in the whole list.
+  expect([first.from, first.previous]).toEqual([1, null]);
+  expect(second.from).toBe(ADMIN.pageSize + 1);
+  const again = await listAccounts({ cursor: second.previous ?? undefined, back: "1" });
+  expect(again.items.map(({ id }) => id)).toEqual(first.items.map(({ id }) => id));
+  expect([again.from, again.previous, again.next]).toEqual([1, null, first.next]);
   const detail = await getAccountForAdmin(actor.id);
   expect(detail).toMatchObject({
     name: actor.email,

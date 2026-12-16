@@ -8,7 +8,7 @@ import { events, eventTranslations } from "@/db/schema/events";
 import { requireAdmin } from "@/lib/authz";
 import { ADMIN, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
-import type { KeysetCursor } from "@/lib/keyset-cursor";
+import { keysetPage, type KeysetCursor } from "@/lib/keyset-cursor";
 
 import type { SeededListParams, SeededTab, SeededWhen } from "./lib/seeded-list";
 
@@ -62,6 +62,7 @@ export async function listSeededEvents(params: SeededListParams, locale: Locale)
   };
   // A claim can wait on an event that has ended: the claims queue shows them all.
   const past = params.tab !== "pending" && params.when === "past";
+  const ascending = past === (params.back && params.cursor !== null);
   const conditions: (SQL | undefined)[] = [
     isNotNull(events.sourceLabel),
     tabCondition[params.tab],
@@ -86,9 +87,9 @@ export async function listSeededEvents(params: SeededListParams, locale: Locale)
     );
   if (params.cursor)
     conditions.push(
-      past
-        ? sql`(${events.startsAt}, ${events.id}) < (${params.cursor.at}::timestamptz, ${params.cursor.id}::uuid)`
-        : sql`(${events.startsAt}, ${events.id}) > (${params.cursor.at}::timestamptz, ${params.cursor.id}::uuid)`,
+      ascending
+        ? sql`(${events.startsAt}, ${events.id}) > (${params.cursor.at}::timestamptz, ${params.cursor.id}::uuid)`
+        : sql`(${events.startsAt}, ${events.id}) < (${params.cursor.at}::timestamptz, ${params.cursor.id}::uuid)`,
     );
   const rows = await db
     .select({
@@ -112,19 +113,23 @@ export async function listSeededEvents(params: SeededListParams, locale: Locale)
     .leftJoinLateral(pending, sql`true`)
     .where(and(...conditions))
     .orderBy(
-      ...(past ? [desc(events.startsAt), desc(events.id)] : [asc(events.startsAt), asc(events.id)]),
+      ...(ascending
+        ? [asc(events.startsAt), asc(events.id)]
+        : [desc(events.startsAt), desc(events.id)]),
     )
     .limit(ADMIN.pageSize + 1);
-  const page = rows.slice(0, ADMIN.pageSize);
-  const last = page.at(-1);
-  const next: KeysetCursor | null =
-    rows.length > ADMIN.pageSize && last ? { at: last.cursorAt, id: last.id } : null;
-  const items = page.map((entry) => {
-    const { cursorAt, ...row } = entry;
-    void cursorAt;
-    return row;
-  });
-  return { rows: items, next };
+  const page = keysetPage(rows, ADMIN.pageSize, params);
+  const at = (row: (typeof rows)[number] | undefined): KeysetCursor | null =>
+    row ? { at: row.cursorAt, id: row.id } : null;
+  return {
+    rows: page.rows.map((entry) => {
+      const { cursorAt, ...row } = entry;
+      void cursorAt;
+      return row;
+    }),
+    previous: page.hasPrevious ? at(page.rows[0]) : null,
+    next: page.hasNext ? at(page.rows.at(-1)) : null,
+  };
 }
 export type SeededRow = Awaited<ReturnType<typeof listSeededEvents>>["rows"][number];
 

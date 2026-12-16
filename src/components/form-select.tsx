@@ -3,12 +3,31 @@
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 
-export type FormSelectOption = { value: string; label: string; lang?: string };
+export type FormSelectOption = {
+  value: string;
+  label: string;
+  lang?: string;
+  /** Options of one group follow each other and are listed under its name. */
+  group?: string;
+};
+
+/** Consecutive options that share a group. */
+function grouped(options: readonly FormSelectOption[]) {
+  const groups: { name: string | undefined; options: FormSelectOption[] }[] = [];
+  for (const option of options) {
+    const last = groups.at(-1);
+    if (last && last.name === option.group) last.options.push(option);
+    else groups.push({ name: option.group, options: [option] });
+  }
+  return groups;
+}
 
 type Props = {
   /** `useActionForm().controlProps(name)`: name, id and the error wiring. */
@@ -55,11 +74,21 @@ export function FormSelect({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value} lang={option.lang}>
-            {option.label}
-          </SelectItem>
-        ))}
+        {grouped(options).map(({ name: group, options: items }) => {
+          const list = items.map((option) => (
+            <SelectItem key={option.value} value={option.value} lang={option.lang}>
+              {option.label}
+            </SelectItem>
+          ));
+          return group ? (
+            <SelectGroup key={group}>
+              <SelectLabel>{group}</SelectLabel>
+              {list}
+            </SelectGroup>
+          ) : (
+            list
+          );
+        })}
       </SelectContent>
     </Select>
   );
