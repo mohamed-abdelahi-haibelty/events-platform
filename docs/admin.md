@@ -93,14 +93,23 @@ Queue counts are read independently of that cache.
 
 ## Sensitive-action log
 
-Use the action-family tabs and filter by actor account email or ID, item type or ID,
-and inclusive dates in the platform time zone. Entries use a timestamp and ID cursor
-and can be opened to see the actor, affected item and the recorded metadata. An item's
-audit timeline is also available on event, organizer and account detail pages.
+One form filters by action family (or **Autres actions**, the actions outside every
+family), by actor (part of a name, an account email or an ID), by item type, by item
+(part of an organizer name, event title or account name, or an ID) and by inclusive
+dates in the platform time zone. On a phone the fields fold behind one **Filtres**
+button that shows how many apply. Applied filters show above the list as chips that
+remove one filter each; a filter the server could not use (a malformed date or ID) is
+named in a warning instead of being silently dropped. Each row shows the reason when
+there is one and the actor's role, and the actor and item link to their own history.
+Entries use a timestamp and ID cursor and can be opened to see the actor, affected item
+and the recorded metadata. An item's audit timeline is also available on event,
+organizer and account detail pages.
 
-The CSV uses the current filters, streams in 500-row batches, and requires at most
-10,000 matching entries. The request records its own audit entry with the count and
-filter codes or IDs before streaming. PostgreSQL rejects updates and truncation.
+The CSV uses the applied filters (the button asks to apply first when the form was
+changed but not applied), streams in 500-row batches, and requires at most 10,000
+matching entries. The request records its own audit entry with the count and filter
+codes or IDs before streaming; a search by name is recorded as `search: true`, never as
+the typed text. PostgreSQL rejects updates and truncation.
 Only the database retention routine can delete entries, in daily batches of up to
 1,000 after two years.
 
@@ -306,11 +315,18 @@ use the same card component as participant pages. Custom editing remains planned
 ## Taxonomy and accounts
 
 [Taxonomy](taxonomy.md) provides translated editing, ordering and merge previews.
-Accounts provides search by name, email and phone, role and status filters, and a
-stable account ID cursor. Detail shows a profile summary, the organizer review link,
+Accounts provides search by name, email, phone (spaces and a leading 00 ignored) and
+organizer name, role filters (administrators, users, organizer owners) and status
+filters with counts, newest or oldest first, and a stable cursor. Each row shows the
+organizer the account owns and when it was created. Detail shows a profile summary, the organizer review link,
 registration and event counts, and the account and organizer audit timeline.
 
-Suspension and reactivation require a reason. Suspension updates the Better Auth ban
+Suspension and reactivation require a reason (at least 5 characters), and every account
+decision (suspend, reactivate, grant or revoke administrator access, suspend or
+reinstate the organizer) opens a confirmation that says what will happen first. A
+suspended account shows a banner with the date and reason of the suspension. An
+administrator cannot suspend their own account or remove their own role: their own page
+shows a note instead of the decision form. Suspension updates the Better Auth ban
 fields, invalidates sessions and queues a notice in the account's saved language.
 Reactivation requires a fresh sign-in. Granting and revoking administrator access also
 requires a reason. Administrators cannot remove their own role, and account actions

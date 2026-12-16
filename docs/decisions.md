@@ -1832,3 +1832,23 @@ because the page's two desktop columns crushed its tiles in the narrower space.
 Supporting documents are listed with their format and upload date. Their original file
 names and sizes are not stored, so showing them would need a migration and a change to
 the upload; that is left until an administrator asks for it.
+
+## 2026-12-16: Account decisions confirm first, and the records answer by name and time left
+
+Every account decision now opens a confirmation, as organizer and event decisions
+already did. An administrator can no longer suspend their own account: the server
+refuses it (the page shows a note instead of the form), which also makes "the last
+administrator suspends themselves" unreachable without a new error. The reason for a
+suspension needs at least 5 characters, like the other admin decisions.
+
+The audit log was searched by email or ID only, so finding what "Ahmed" did meant
+looking up his account first. Actor and item now accept part of a name. The log's own
+export entry records only that a name search was made (`search: true`), because the
+audit metadata holds codes, dates and IDs, never typed text. The actions outside every
+family are a filter value (**Autres actions**) rather than a family, which keeps the
+rule that each action belongs to at most one family.
+
+The data-request page opened on the intake form, which pushed the queue below the fold
+although its job is never missing a 30-day deadline. The queue now comes first, ordered
+and worded by time left, with the intake in a side sheet. A request in progress had a
+check mark, which read as done; it now has its own hourglass tone.
