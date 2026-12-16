@@ -15,6 +15,10 @@ test("administrators see platform totals, trends, queues and operations", async 
   await authenticate(page, "admin");
   await page.goto("/fr/admin");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.navigation.adminDashboard);
+  // The work waiting comes first; a queue with nothing waiting is still one tap away.
+  await expect(
+    page.getByRole("heading", { name: fr.admin.dashboard.todo.title, exact: true }),
+  ).toBeVisible();
   for (const label of Object.values({
     published: fr.admin.dashboard.headline.published,
     participants: fr.admin.dashboard.headline.participants,

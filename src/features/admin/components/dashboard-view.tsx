@@ -281,7 +281,7 @@ export async function DashboardView({
             })}
           </div>
         )}
-        {waiting.length > 0 && quiet.length > 0 ? (
+        {quiet.length > 0 ? (
           <p className="text-sm text-muted-foreground">
             {t("todo.nothingElse")}{" "}
             {quiet.map((queue, index) => (
