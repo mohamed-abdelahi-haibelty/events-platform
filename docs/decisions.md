@@ -1911,3 +1911,21 @@ them. A call writes an audit row with its outcome, never the note.
 The deal can be completed after activation, because the amount, payment or invoice often
 come later. Closing and switching off take two presses and say what happens; neither
 sends an email, and the page says so.
+
+## 2026-12-16: Card designs open on requests, and every step can be taken back
+
+The templates page listed designs alphabetically and hid the organizers' briefs below
+them, so the work waiting on the agency was the hardest thing to find. It now opens on
+open requests (soonest event first, counted in the admin queue), then designs sent back
+with changes, then the latest touched.
+
+Three actions were missing and each one forced a workaround: a design sent by mistake
+could not be taken back, a design could not be taken off an event, and a variant meant
+rebuilding from scratch. Withdraw, remove from the event and duplicate now exist. None
+sends an email: withdrawing leaves the organizer's link showing that nothing waits, and
+removing puts the standard card back at once, which the confirmation says.
+
+The standard card keeps its editor rather than a separate "draft and publish" flow: the
+page shows the live card first, saving asks for confirmation with the card before and
+after, and the original lime ticket can be restored in one step. Drafting a standard
+card nobody can review would add a state without a reviewer.
