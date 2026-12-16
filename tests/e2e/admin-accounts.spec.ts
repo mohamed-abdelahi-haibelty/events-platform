@@ -42,24 +42,31 @@ test("account reasons, reactivation, and organizer event-day access are visible 
     await expect(page.getByRole("heading", { name: "Actions sur le compte" })).toBeVisible();
     const detailUrl = new URL(page.url());
     await checkAdminLayout(page, testInfo, "account-detail-fr");
-    const reasonField = page.getByRole("textbox", { name: "Motif obligatoire" });
-    await reasonField.last().fill("Examen de l’organisation en cours");
-    await page.getByRole("button", { name: "Suspendre l’organisateur" }).click();
+    // Every decision opens a confirmation step naming its effect before the reason box.
+    const decide = async (button: string, reasonLabel: RegExp, reason: string) => {
+      await page.getByRole("button", { name: button }).click();
+      await page.getByRole("textbox", { name: reasonLabel }).fill(reason);
+      await page.getByRole("button", { name: button }).click();
+    };
+    const organizerReason = /communiqué à l’organisateur/;
+    const internalReason = /non envoyé à la personne/;
+    await decide("Suspendre l’organisateur", organizerReason, "Examen de l’organisation en cours");
     await expect(page.getByText("Organisateur suspendu", { exact: true })).toBeVisible();
     await owner.goto("/fr/organizer");
     await owner.getByRole("link", { name: title }).click();
     await expect(owner).toHaveURL(/\/check-in$/);
     await expect(owner.getByRole("heading", { level: 1 })).toBeVisible();
 
-    await reasonField.last().fill("Examen de l’organisation terminé");
-    await page.getByRole("button", { name: "Rétablir l’organisateur" }).click();
+    await decide("Rétablir l’organisateur", organizerReason, "Examen de l’organisation terminé");
     await expect(page.getByText("Organisateur rétabli", { exact: true })).toBeVisible();
 
     const reason = "Mise en attente de la vérification";
-    await reasonField.first().fill(reason);
+    await page.getByRole("button", { name: "Suspendre le compte" }).click();
+    await expect(page.getByText(/ses sessions sont fermées tout de suite/)).toBeVisible();
+    await page.getByRole("textbox", { name: internalReason }).fill(reason);
     await page.getByRole("button", { name: "Suspendre le compte" }).click();
     await expect(page.getByText("Compte suspendu", { exact: true })).toBeVisible();
-    await expect(page.getByText(reason, { exact: true })).toBeVisible();
+    await expect(page.getByRole("note")).toContainText(reason);
     await owner.reload();
     await expect(owner.getByRole("heading", { level: 1 })).toContainText(/suspendu/i);
 
@@ -73,9 +80,9 @@ test("account reasons, reactivation, and organizer event-day access are visible 
     } finally {
       await pool.end();
     }
-    await reasonField.first().fill("Vérification terminée");
-    await page.getByRole("button", { name: "Réactiver le compte" }).click();
+    await decide("Réactiver le compte", internalReason, "Vérification terminée");
     await expect(page.getByText("Compte réactivé", { exact: true })).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Décision enregistrée.");
     await page.goto(`/ar${detailUrl.pathname.slice(3)}`);
     await expect(page.getByRole("heading", { name: "إجراءات الحساب" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -83,4 +90,13 @@ test("account reasons, reactivation, and organizer event-day access are visible 
   } finally {
     await ownerContext.close();
   }
+});
+
+test("an administrator's own account offers no suspension", async ({ page }) => {
+  const email = await authenticate(page, "admin");
+  await page.goto(`/fr/admin/accounts?q=${encodeURIComponent(email)}`);
+  await page.getByRole("link", { name: new RegExp(email) }).click();
+  await expect(page.getByText("Vous", { exact: true })).toBeVisible();
+  await expect(page.getByText(/C’est votre compte/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Suspendre le compte" })).toHaveCount(0);
 });

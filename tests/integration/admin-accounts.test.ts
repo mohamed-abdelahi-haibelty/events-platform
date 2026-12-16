@@ -163,9 +163,10 @@ test("role changes require an active administrator, preserve an administrator, a
     ok: false,
     error: { code: "FORBIDDEN" },
   });
+  // An administrator never acts on their own account: a suspension would sign them out.
   expect(await decide(original, "suspend")).toMatchObject({
     ok: false,
-    error: { code: "CONFLICT" },
+    error: { code: "FORBIDDEN" },
   });
 
   identity.role = "user";
@@ -192,4 +193,39 @@ test("role changes require an active administrator, preserve an administrator, a
       }),
     ]),
   );
+});
+
+test("an administrator cannot suspend their own account, even with another administrator", async () => {
+  const second = await createUser(db, { role: "admin" });
+  const result = await decideAccountAction(
+    { userId: identity.userId, decision: "suspend", reason: "Raison de vérification" },
+    "fr",
+  );
+  expect(result).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+  const [self] = await db
+    .select({ banned: user.banned })
+    .from(user)
+    .where(eq(user.id, identity.userId));
+  expect(self?.banned).not.toBe(true);
+  // The other administrator can still be suspended by this one.
+  expect(
+    await decideAccountAction(
+      { userId: second.id, decision: "suspend", reason: "Raison de vérification" },
+      "fr",
+    ),
+  ).toMatchObject({ ok: true });
+});
+
+test("account decisions need the same minimum reason as organizer decisions", async () => {
+  const other = await createUser(db);
+  const short = "x".repeat(ADMIN.reasonMinLength - 1);
+  expect(
+    await decideAccountAction({ userId: other.id, decision: "suspend", reason: short }, "fr"),
+  ).toMatchObject({ ok: false, error: { code: "VALIDATION_FAILED" } });
+  expect(
+    await decideAccountAction(
+      { userId: other.id, decision: "suspend", reason: "x".repeat(ADMIN.reasonMinLength) },
+      "fr",
+    ),
+  ).toMatchObject({ ok: true });
 });

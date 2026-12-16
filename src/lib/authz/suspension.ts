@@ -53,7 +53,9 @@ export async function changeUserAdministration(
       .limit(1)
       .for("update");
     if (!target) throw new AppError("NOT_FOUND");
-    if (decision === "revoke_admin" && actorId === userId) throw new AppError("FORBIDDEN");
+    // An administrator never suspends or demotes themselves: it would end their own access.
+    if ((decision === "revoke_admin" || decision === "suspend") && actorId === userId)
+      throw new AppError("FORBIDDEN");
 
     const suspended = isAccountSuspended(target);
     if (
@@ -118,7 +120,7 @@ export async function suspendUser(db: Database, actorId: string, userId: string,
     .object({
       actorId: z.uuid(),
       userId: z.uuid(),
-      reason: z.string().trim().min(1).max(ADMIN.reasonMaxLength),
+      reason: z.string().trim().min(ADMIN.reasonMinLength).max(ADMIN.reasonMaxLength),
     })
     .parse({ actorId, userId, reason });
   await changeUserAdministration(db, input.actorId, input.userId, "suspend", input.reason);

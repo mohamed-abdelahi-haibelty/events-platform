@@ -11,5 +11,5 @@ export const accountListSchema = z.object({
 export const accountDecisionSchema = z.object({
   userId: z.uuid(),
   decision: z.enum(["suspend", "reactivate", "grant_admin", "revoke_admin"]),
-  reason: z.string().trim().min(1).max(ADMIN.reasonMaxLength),
+  reason: z.string().trim().min(ADMIN.reasonMinLength).max(ADMIN.reasonMaxLength),
 });

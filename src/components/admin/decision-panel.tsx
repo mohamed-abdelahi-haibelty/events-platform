@@ -15,7 +15,8 @@ export type DecisionChoice = {
   /** Sent as `decision`. */
   value: string;
   label: string;
-  tone: "approve" | "reject";
+  /** approve: primary; reject: destructive; neutral: secondary (a change of rights, not a verdict). */
+  tone: "approve" | "reject" | "neutral";
   /**
    * A decision that needs a reason and cannot be taken back: choosing it opens a
    * confirmation step with its consequence and the reason box, then a second press.
@@ -49,6 +50,26 @@ type DecisionPanelProps = {
 };
 
 export type DecisionForm = ReturnType<typeof useActionForm>;
+
+function variantOf(tone: DecisionChoice["tone"]) {
+  switch (tone) {
+    case "approve":
+      return "default";
+    case "reject":
+      return "destructive";
+    case "neutral":
+      return "secondary";
+    default: {
+      const unknown: never = tone;
+      return unknown;
+    }
+  }
+}
+
+function ToneIcon({ tone }: { tone: DecisionChoice["tone"] }) {
+  if (tone === "neutral") return null;
+  return tone === "reject" ? <XIcon aria-hidden /> : <CheckIcon aria-hidden />;
+}
 
 /**
  * The decision step of a review: one button per possible decision (approve, refuse,
@@ -119,13 +140,13 @@ export function DecisionPanel({
       {...form.submitProps}
       disabled={!hydrated || form.pending}
       size="md"
-      variant={choice.tone === "reject" ? "destructive" : "default"}
+      variant={variantOf(choice.tone)}
       onClick={() => {
         decision.current = choice.value;
         setChosen(choice.value);
       }}
     >
-      {choice.tone === "reject" ? <XIcon aria-hidden /> : <CheckIcon aria-hidden />}
+      <ToneIcon tone={choice.tone} />
       {form.pending && chosen === choice.value ? labels.pending : choice.label}
     </Button>
   );
@@ -181,11 +202,11 @@ export function DecisionPanel({
                   key={choice.value}
                   type="button"
                   size="md"
-                  variant={choice.tone === "reject" ? "destructive" : "default"}
+                  variant={variantOf(choice.tone)}
                   disabled={!hydrated || form.pending}
                   onClick={() => setConfirming(choice)}
                 >
-                  {choice.tone === "reject" ? <XIcon aria-hidden /> : <CheckIcon aria-hidden />}
+                  <ToneIcon tone={choice.tone} />
                   {choice.label}
                 </Button>
               ) : (
