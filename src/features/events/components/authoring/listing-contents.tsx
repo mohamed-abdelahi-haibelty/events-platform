@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 
+import { cn } from "@/lib/utils";
+
 import { FILL_STEPS, type MissingByStep, stepProgress } from "../../lib/editor-steps";
 import type { EditorStep } from "../../schemas";
 import { sectionId } from "./section-id";
@@ -40,8 +42,16 @@ export function ListingContents({
           style={{ width: `${Math.max(percent, 4)}%` }}
         />
       </div>
+      {/* A phone gets one line, so the fields (each marked) are not pushed down. */}
+      {missingLabels[0] ? (
+        <a href={`#${sectionId(missingLabels[0].step)}`} className={cn(link, "lg:hidden")}>
+          <span className="text-warning underline underline-offset-4">
+            {t("stepMissing", { count: missingLabels.length })}
+          </span>
+        </a>
+      ) : null}
       {missingLabels.length ? (
-        <ul aria-label={t("review.missing")} className="flex flex-col gap-0.5">
+        <ul aria-label={t("review.missing")} className="hidden flex-col gap-0.5 lg:flex">
           {missingLabels.map(({ label, step }) => (
             <li key={label}>
               <a href={`#${sectionId(step)}`} className={link}>

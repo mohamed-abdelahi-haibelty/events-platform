@@ -93,7 +93,9 @@ export default async function AdminEditEventPage({
                 <span>{t("list.claim.unclaimed")}</span>
               )}
               {event.ctaMode === "register" ? (
-                <span>{t("list.registrations", { count: facts.registeredCount })}</span>
+                <span className="inline-block first-letter:uppercase">
+                  {t("list.registrations", { count: facts.registeredCount })}
+                </span>
               ) : null}
               <span>
                 {t("editor.addedBy", {

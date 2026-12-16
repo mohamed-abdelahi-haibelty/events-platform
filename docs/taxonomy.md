@@ -37,6 +37,9 @@ row, the two others follow (Arabic names load the Arabic font on French and Engl
 pages), and the list can be searched by any name or slug and sorted by use
 (`lib/admin-list.ts`).
 
+- A correction opens in the entry's own row, so the list keeps its place.
+- **À traduire** lists the entries with a name left in another language (an Arabic name
+  without Arabic letters, or the reverse), because the three names are required.
 - Saving, merging and deleting return to the list, which says what was done and marks the
   entry (`?done=&entry=`).
 - A slug that was used is locked. A slug already taken, even by a deleted entry, answers

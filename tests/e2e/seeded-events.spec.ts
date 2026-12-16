@@ -79,14 +79,20 @@ test("journey: an administrator adds an event that links to its website; its org
   // link, and one bar saves the sections and the team's cards together.
   await expect(page.getByText(e.fieldMissing).first()).toBeVisible();
   const bar = page.getByRole("button", { name: e.saveChanges });
-  await page.getByLabel(e.basics.summary).fill("Une soirée de chant au théâtre.");
-  await page.getByLabel(s.source.sourceUrl).fill("https://poster.example.org/affiche");
+  await page
+    .getByRole("textbox", { name: e.basics.summary })
+    .fill("Une soirée de chant au théâtre.");
+  await page
+    .getByRole("textbox", { name: s.source.sourceUrl })
+    .fill("https://poster.example.org/affiche");
   await expect(page.getByText(e.save.unsaved)).toBeVisible();
   await bar.click();
   await expect(page.getByText(e.save.saved)).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel(e.basics.summary)).toHaveValue("Une soirée de chant au théâtre.");
-  await expect(page.getByLabel(s.source.sourceUrl)).toHaveValue(
+  await expect(page.getByRole("textbox", { name: e.basics.summary })).toHaveValue(
+    "Une soirée de chant au théâtre.",
+  );
+  await expect(page.getByRole("textbox", { name: s.source.sourceUrl })).toHaveValue(
     "https://poster.example.org/affiche",
   );
 

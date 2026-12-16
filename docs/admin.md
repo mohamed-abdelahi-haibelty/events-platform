@@ -222,23 +222,25 @@ hand them over when the real organizer claims them.
   the required source (label, optional link) and the optional unregistered organizer's
   name and website. It goes through `saveEventDraftAction` with step `create_seeded`
   (guard `requireAdmin`) and writes `event.seeded` to the audit log.
-- **Edit** `/admin/events/[id]?step=`: the same four-step editor (`EventEditor` with
-  `area="admin"`; step links come from `editor-paths.ts`). `requireEventAccess(manage)`
-  lets administrators manage organizer-less events only. The claim state, registration
-  count, author and source sit under the title (`getSeededFacts`). The team's cards
-  follow every step: source and organizer (`saveSeededDetailsAction`), the main button,
-  taking a published event down (unpublish or cancel, with a reason and a confirmation,
-  through the moderation's `decideEventAction`) and the history. The progress shows how
-  complete the listing is, whichever step is open. The review step publishes
-  directly (`publishSeededEventAction`: draft → published once complete, audited
-  `event.published`, no moderation queue). Date or venue changes by an administrator are
-  audited but do not request a re-check. Once claimed, the address redirects to the
-  moderation review.
+- **Edit** `/admin/events/[id]`: every section of the listing and the team's cards (source
+  and organizer, main button) on one page (`EventEditor` with `area="admin"`, inside
+  `EventDesk`). Nothing is saved on its own: one bar, or Ctrl/Cmd + S, saves every changed
+  section through its own action (`sections.tsx`), then the page refreshes. The side
+  column shows how complete the listing is with a link to each section, publishes a draft
+  (changes are saved first; `publishSeededEventAction`: draft → published once complete,
+  audited `event.published`, no moderation queue), takes a published event down (unpublish
+  or cancel, with a reason and a confirmation, through the moderation's
+  `decideEventAction`) and holds the history. Required fields still empty are marked
+  beside their labels. `?step=` opens the page at that section.
+  `requireEventAccess(manage)` lets administrators manage organizer-less events only. Date
+  or venue changes by an administrator are audited but do not request a re-check. Once
+  claimed, the address redirects to the moderation review, which uses the same frame
+  (`AdminEventFrame`).
 - **Main button of any event** (`setEventButtonAction`, `requireAdmin`): Register on the
   platform / Visit the website (https address required) / Contact the organizer (email or
   phone required, stored on the event) / No button. Values another mode used are
   cleared. Each change writes `event.button_changed` with `from`/`to` modes. The panel is
-  under every step of an added event and on every moderation review.
+  on every added event and on every moderation review.
 - **Claim review** `/admin/claims/[id]` (`src/features/claims/review-queries.ts`): the
   event, the claiming organizer and their verification status (with a link to it), the
   message, the evidence link, the registration count and the history. Decisions

@@ -68,7 +68,7 @@ export function EventDesk({
   return (
     <SectionsContext value={api}>
       {children}
-      <div className="sticky bottom-3 z-20 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-full bg-card py-2 ps-5 pe-2 shadow-lg max-sm:rounded-lg max-sm:px-3">
+      <div className="sticky bottom-3 z-20 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-full border border-border bg-card py-2 ps-5 pe-2 shadow-lg max-sm:rounded-lg max-sm:px-3">
         <p role="status" aria-live="polite" className="text-small font-semibold">
           {status[state]}
         </p>

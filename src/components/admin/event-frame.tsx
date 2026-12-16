@@ -2,6 +2,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Link, type Href } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 /**
  * The page of one event in the console, whoever manages it: the way back and the next
@@ -53,8 +54,9 @@ export function AdminEventFrame({
       </div>
       <header className="flex flex-col items-start gap-1.5">
         {badge}
-        <h1 className="font-display text-h1 text-balance wrap-anywhere" dir="auto">
-          {title}
+        {/* Isolated, not `dir`: the title keeps its own direction and the page's side. */}
+        <h1 className="font-display text-h1 text-balance wrap-anywhere">
+          <bdi>{title}</bdi>
         </h1>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
           {facts}
@@ -69,7 +71,12 @@ export function AdminEventFrame({
         <div className="flex min-w-0 flex-col gap-gutter lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-4">
           {children}
         </div>
-        <div className="flex min-w-0 flex-col gap-gutter lg:sticky lg:top-4 lg:col-start-2 lg:row-start-2 lg:max-h-[calc(100dvh-2rem)] lg:gap-4 lg:overflow-y-auto">
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-gutter lg:sticky lg:top-4 lg:col-start-2 lg:max-h-[calc(100dvh-2rem)] lg:gap-4 lg:overflow-y-auto",
+            lead ? "lg:row-start-2" : "lg:row-span-2 lg:row-start-1",
+          )}
+        >
           {rail}
         </div>
       </div>
