@@ -154,7 +154,15 @@ export default async function AdminAuditLogPage({
         ))}
       </span>
     );
-  const ignoredNames = ignored.map((key) => t(`fields.${key}`));
+  const fieldNames: Record<(typeof ignored)[number], string> = {
+    family: t("fields.family"),
+    actor: t("fields.actor"),
+    entityType: t("fields.entityType"),
+    entity: t("fields.entity"),
+    from: t("fields.from"),
+    to: t("fields.to"),
+  };
+  const ignoredNames = ignored.map((key) => fieldNames[key]);
   const empty =
     chips.length === 0
       ? t("emptyAll")

@@ -58,11 +58,11 @@ export default async function AdminDataRequestsPage({
   const params = paramsSchema.parse(await searchParams);
   const cursor = parseKeysetCursor(params.cursor);
   const status = params.status ?? "active";
-  const [page, counts, locale, t, labels] = await Promise.all([
+  const t = await getTranslations("adminPrivacy.list");
+  const [page, counts, locale, labels] = await Promise.all([
     listDataRequests({ kind: params.kind ?? null, status, search: params.q ?? null }, cursor),
     countDataRequests(),
     getLocale() as Promise<Locale>,
-    getTranslations("adminPrivacy.list"),
     getDataRequestLabels(),
   ]);
   const format = getAppFormatter({ locale });
@@ -84,9 +84,14 @@ export default async function AdminDataRequestsPage({
     params: { id: row.id },
   });
   const who = (row: DataRequestRow) => row.email ?? t("erased");
+  const channels: Record<DataRequestRow["channel"], string> = {
+    account: t("channels.account"),
+    email: t("channels.email"),
+    phone: t("channels.phone"),
+  };
   const received = (row: DataRequestRow) =>
     t("received", {
-      channel: t(`channels.${row.channel}`),
+      channel: channels[row.channel],
       date: format.dateTime(row.createdAt, "eventCardDate"),
     });
 
