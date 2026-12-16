@@ -140,6 +140,8 @@ export function EventActions({
           <Button
             type="button"
             width="full"
+            // Incomplete: a quiet button, the way to complete the listing leads instead.
+            variant={complete ? "default" : "secondary"}
             disabled={pending || !complete}
             onClick={() => run(actions.submit, () => router.refresh())}
           >

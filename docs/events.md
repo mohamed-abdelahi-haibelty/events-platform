@@ -371,7 +371,15 @@ submits it for moderation.
   et plus** (optional: audience with suggestion chips in the event's language, programme,
   sponsors, and every translation in one panel), then the review. The navigation shows
   the share of steps done and the minutes left (`stepProgress`,
-  `EVENT_AUTHORING.stepMinutes`), the steps on desktop and a step picker on phones.
+  `EVENT_AUTHORING.stepMinutes`): a step behind the organizer counts, and is ticked, only
+  when `submissionIssues` finds nothing missing in it (`ISSUE_STEP` gives each issue its
+  step); otherwise it says how many items are missing (`stepState`), so the review reaches
+  100 % only when the event can be sent. Phones pick the step from a menu, tablets list
+  the steps in a row, and from `xl` the steps run down a sticky side column, with the
+  status banner and share panel under them. The review lists what is missing (each a
+  link to its step) with "Compléter la fiche" as its main button until the event is
+  complete, then the public page at full width. The create page shows the same step list
+  with each step's estimate beside the form from `xl`.
   Times use `TimeField` (hours and five-minute steps in two shadcn selects).
 - **Sections**: a step holds one or more sections; each is its own form and save
   (`basics`, `media`, `schedule`, `registration`, `questions`, `programme`, `sponsors`,

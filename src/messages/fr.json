@@ -1579,7 +1579,6 @@
     "continue": "Continuer",
     "saveChanges": "Enregistrer les modifications",
     "save": {
-      "auto": "Enregistrement automatique du brouillon.",
       "pending": "Modifications en cours…",
       "unsaved": "Modifications non enregistrées.",
       "saving": "Enregistrement…",
@@ -1735,7 +1734,9 @@
       "missing": "Éléments manquants",
       "complete": "La fiche est complète.",
       "preview": "Aperçu de la fiche",
-      "previewNote": "Aperçu : la fiche telle qu'elle apparaîtra une fois publiée."
+      "previewNote": "Aperçu : la fiche telle qu'elle apparaîtra une fois publiée.",
+      "missingCount": "{count, plural, one {Il manque # élément avant l'envoi.} other {Il manque # éléments avant l'envoi.}}",
+      "completeNext": "Compléter la fiche"
     },
     "issues": {
       "missing_title": "Ajoutez le nom de l'événement dans la langue de la fiche.",
@@ -1869,7 +1870,9 @@
       "pending": "Suppression…",
       "keep": "Garder le brouillon",
       "done": "Brouillon supprimé."
-    }
+    },
+    "stepMissing": "{count, plural, one {# à compléter} other {# à compléter}}",
+    "stepMinutes": "environ {minutes, number} min"
   },
   "seededEvents": {
     "source": {

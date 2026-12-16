@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { EVENT_AUTHORING, type Locale } from "@/lib/config";
+import { cn } from "@/lib/utils";
 import type { SafeAction } from "@/lib/safe-action";
 
 import { translationStepSchema } from "../../schemas";
@@ -49,6 +50,11 @@ function TranslationForm({
       schema={translationStepSchema}
       action={action}
       title={language}
+      // Rows of one card (the section's): closed, the language and its button on one line.
+      className={cn(
+        "rounded-none bg-transparent p-0 lg:p-0",
+        !open && "sm:flex-row sm:items-center sm:justify-between",
+      )}
     >
       {(form) => (
         <>
@@ -146,8 +152,11 @@ export function TranslationsSection({
 }) {
   const t = useTranslations("eventEditor.translations");
   return (
-    <section aria-labelledby={`${eventId}-translations`} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1 px-1">
+    <section
+      aria-labelledby={`${eventId}-translations`}
+      className="flex flex-col gap-5 rounded-lg bg-card p-4 lg:p-6"
+    >
+      <div className="flex flex-col gap-1">
         <h2 id={`${eventId}-translations`} className="flex items-center gap-2 font-display text-h3">
           <LanguagesIcon aria-hidden className="size-5" />
           {t("title")}
@@ -155,14 +164,15 @@ export function TranslationsSection({
         <p className="text-small text-muted-foreground">{t("intro")}</p>
       </div>
       {locales.map((locale) => (
-        <TranslationForm
-          key={locale}
-          eventId={eventId}
-          action={action}
-          locale={locale}
-          language={languages[locale]}
-          initial={initial[locale] ?? null}
-        />
+        <div key={locale} className="border-t border-border pt-5">
+          <TranslationForm
+            eventId={eventId}
+            action={action}
+            locale={locale}
+            language={languages[locale]}
+            initial={initial[locale] ?? null}
+          />
+        </div>
       ))}
     </section>
   );

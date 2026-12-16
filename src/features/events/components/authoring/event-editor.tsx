@@ -1,5 +1,8 @@
 import {
   ArrowLeftIcon,
+  ArrowRightIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
   ClockIcon,
   ExternalLinkIcon,
   InfoIcon,
@@ -28,6 +31,7 @@ import {
   withdrawSubmissionAction,
 } from "../../lifecycle-actions";
 import { buildEventDays } from "../../lib/days";
+import type { MissingByStep } from "../../lib/editor-steps";
 import { localParts } from "../../lib/local-time";
 import { submissionIssues } from "../../lib/submission";
 import { previewOf, type PreviewOrganizer as Organizer } from "../../preview";
@@ -134,244 +138,6 @@ export async function EventEditor({
   const main = translationOf(event.contentLocale);
   const typeSlug = types.find((entry) => entry.id === event.eventTypeId)?.slug ?? null;
 
-  let content;
-  switch (shown) {
-    case "basics":
-      content = (
-        <StepPage step="basics" eventId={event.id} autosave={autosave}>
-          <BasicsSection
-            {...common}
-            languages={languages}
-            domains={domains.map(option)}
-            types={types.map(option)}
-            initial={{
-              contentLocale: event.contentLocale,
-              domainId: event.domainId,
-              eventTypeId: event.eventTypeId,
-              text: {
-                title: main?.title ?? "",
-                summary: main?.summary ?? "",
-                description: main?.description ?? "",
-              },
-            }}
-          />
-          <MediaSection
-            {...common}
-            initial={{ coverPublicId: event.coverPublicId, websiteUrl: event.websiteUrl ?? "" }}
-          />
-        </StepPage>
-      );
-      break;
-    case "schedule":
-      content = (
-        <StepPage step="schedule" eventId={event.id} autosave={autosave}>
-          <ScheduleSection
-            {...common}
-            cities={cities.map(option)}
-            initial={{
-              startDate: start.date,
-              startTime: start.time,
-              endDate: end.date,
-              endTime: end.time,
-              timezone: event.timezone,
-              days: dayValues(event),
-              isOnline: event.isOnline,
-              cityId: event.cityId,
-              venueName: event.venueName ?? "",
-              venueAddress: event.venueAddress ?? "",
-              mapLocation: formatMapLocation(event.latitude, event.longitude),
-            }}
-          />
-        </StepPage>
-      );
-      break;
-    case "registration": {
-      const questions = await getQuestionsForOwner(event.id);
-      content = (
-        <StepPage step="registration" eventId={event.id} autosave={autosave}>
-          <RegistrationSection
-            {...common}
-            initial={{
-              opensDate: opens.date,
-              opensTime: opens.time,
-              closesDate: closes.date,
-              closesTime: closes.time,
-              entryType: event.entryType,
-              priceText: event.priceText ?? "",
-              capacity: event.capacity === null ? "" : String(event.capacity),
-              showRegisteredCount: event.showRegisteredCount,
-            }}
-          />
-          <QuestionsSection
-            {...common}
-            eventTypeSlug={typeSlug}
-            contentLocale={event.contentLocale}
-            otherLocales={LOCALES.filter(
-              (code) => code !== event.contentLocale && translationOf(code),
-            )}
-            languages={languages}
-            hasRegistrations={event.hasRegistrations}
-            initial={{
-              profileFields: questions.flatMap((question) =>
-                question.kind === "profile" ? [question.profileField] : [],
-              ),
-              questions: questions.filter(isCustomQuestion),
-            }}
-          />
-        </StepPage>
-      );
-      break;
-    }
-    case "details": {
-      const programOf = (text: (typeof event.translations)[number] | undefined) =>
-        (text?.program ?? []).map((item) => ({
-          time: item.time,
-          title: item.title,
-          speaker: item.speaker ?? "",
-          description: item.description ?? "",
-        }));
-      const others = LOCALES.filter((code) => code !== event.contentLocale);
-      content = (
-        <StepPage step="details" eventId={event.id} autosave={autosave}>
-          <ProgrammeSection
-            {...common}
-            locale={event.contentLocale}
-            initial={{ program: programOf(main), targetAudience: main?.targetAudience ?? "" }}
-          />
-          <SponsorsSection
-            {...common}
-            initial={{
-              seekingSponsors: event.seekingSponsors,
-              sponsorContactName: event.sponsorContactName ?? "",
-              sponsorContactEmail: event.sponsorContactEmail ?? "",
-            }}
-          />
-          <TranslationsSection
-            {...common}
-            locales={others}
-            languages={languages}
-            initial={Object.fromEntries(
-              others.flatMap((code) => {
-                const text = translationOf(code);
-                return text
-                  ? [
-                      [
-                        code,
-                        {
-                          title: text.title,
-                          summary: text.summary ?? "",
-                          description: text.description ?? "",
-                          targetAudience: text.targetAudience ?? "",
-                          program: programOf(text),
-                        },
-                      ],
-                    ]
-                  : [];
-              }),
-            )}
-          />
-        </StepPage>
-      );
-      break;
-    }
-    case "review": {
-      const issues = submissionIssues(event, now).filter(
-        (issue) => event.status !== "published" || issue !== "starts_in_past",
-      );
-      const labels = await issueLabels();
-      const preview = previewOf(event, organizer, locale);
-      content = (
-        <>
-          {editable ? <StepNav step="review" eventId={event.id} /> : null}
-          {area === "admin" ? adminPanels : null}
-          <section
-            aria-labelledby="review-summary"
-            className="flex flex-col gap-3 rounded-lg bg-card p-4 lg:p-6"
-          >
-            <h2 id="review-summary" className="font-display text-h3">
-              {t("review.summary")}
-            </h2>
-            {editable && issues.length ? (
-              <ul className="flex flex-col gap-1.5" aria-label={t("review.missing")}>
-                {[...new Set(issues.map((issue) => labels[issue]))].map((label) => {
-                  const issue = issues.find((entry) => labels[entry] === label) ?? "invalid_input";
-                  return (
-                    <li key={label}>
-                      <Link
-                        href={editorHref(area, event.id, ISSUE_STEP[issue])}
-                        className="flex min-h-11 items-center gap-2 rounded-sm bg-muted px-3 text-small font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                      >
-                        <XCircleIcon aria-hidden className="size-4.5 shrink-0 text-destructive" />
-                        {label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : editable ? (
-              <p className="text-small font-semibold text-success">{t("review.complete")}</p>
-            ) : null}
-            {editable ? (
-              <Link
-                href={editorHref(area, event.id, "details")}
-                className={cn(buttonVariants({ variant: "secondary" }), "lg:self-start")}
-              >
-                <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
-                {t("previous")}
-              </Link>
-            ) : null}
-            {area === "admin" ? (
-              event.status === "draft" ? (
-                <PublishSeededButton
-                  eventId={event.id}
-                  complete={issues.length === 0}
-                  labels={{
-                    button: tSeeded("publish.button"),
-                    pending: tSeeded("publish.pending"),
-                    note: tSeeded("publish.note"),
-                    blocked: tSeeded("publish.blocked"),
-                    unreachable: t("unreachable"),
-                  }}
-                />
-              ) : null
-            ) : (
-              <EventActions
-                eventId={event.id}
-                status={event.status}
-                complete={issues.length === 0}
-                actions={{
-                  submit: submitEventAction,
-                  withdraw: withdrawSubmissionAction,
-                  cancel: cancelEventAction,
-                  duplicate: duplicateEventAction,
-                  deleteDraft: deleteDraftAction,
-                }}
-              />
-            )}
-          </section>
-          {preview ? (
-            <section aria-label={t("review.preview")} className="flex flex-col gap-2">
-              <p className="text-small font-semibold text-muted-foreground">
-                {t("review.previewNote")}
-              </p>
-              <div
-                inert
-                className="rounded-lg outline-2 outline-offset-4 outline-border outline-dashed"
-              >
-                <EventDetail event={preview} locale={locale} now={now} preview />
-              </div>
-            </section>
-          ) : null}
-        </>
-      );
-      break;
-    }
-    default: {
-      const unknown: never = shown;
-      throw new Error(`Unknown step ${String(unknown)}`);
-    }
-  }
-
   const banner =
     event.status === "rejected" ? (
       <div
@@ -428,20 +194,309 @@ export async function EventEditor({
       </p>
     );
 
+  const aside = (
+    <>
+      {banner}
+      {event.status === "published" ? (
+        <SharePanel
+          title={title}
+          canonicalUrl={eventCanonicalUrl(event.slug, locale)}
+          slug={event.slug}
+        />
+      ) : null}
+    </>
+  );
+
+  // What is still missing, per step: the progress ticks a step only when nothing is.
+  const issues = editable
+    ? submissionIssues(event, now).filter(
+        (issue) => event.status !== "published" || issue !== "starts_in_past",
+      )
+    : [];
+  const labels = await issueLabels();
+  const missingLabels = [...new Set(issues.map((issue) => labels[issue]))].map((label) => ({
+    label,
+    step: ISSUE_STEP[issues.find((entry) => labels[entry] === label) ?? "invalid_input"],
+  }));
+  const missing: MissingByStep = {};
+  for (const { step: at } of missingLabels)
+    if (at !== "review") missing[at] = (missing[at] ?? 0) + 1;
+  const stepProps = { eventId: event.id, autosave, missing, aside };
+
+  let content;
+  switch (shown) {
+    case "basics":
+      content = (
+        <StepPage step="basics" {...stepProps}>
+          <BasicsSection
+            {...common}
+            languages={languages}
+            domains={domains.map(option)}
+            types={types.map(option)}
+            initial={{
+              contentLocale: event.contentLocale,
+              domainId: event.domainId,
+              eventTypeId: event.eventTypeId,
+              text: {
+                title: main?.title ?? "",
+                summary: main?.summary ?? "",
+                description: main?.description ?? "",
+              },
+            }}
+          />
+          <MediaSection
+            {...common}
+            initial={{ coverPublicId: event.coverPublicId, websiteUrl: event.websiteUrl ?? "" }}
+          />
+        </StepPage>
+      );
+      break;
+    case "schedule":
+      content = (
+        <StepPage step="schedule" {...stepProps}>
+          <ScheduleSection
+            {...common}
+            cities={cities.map(option)}
+            initial={{
+              startDate: start.date,
+              startTime: start.time,
+              endDate: end.date,
+              endTime: end.time,
+              timezone: event.timezone,
+              days: dayValues(event),
+              isOnline: event.isOnline,
+              cityId: event.cityId,
+              venueName: event.venueName ?? "",
+              venueAddress: event.venueAddress ?? "",
+              mapLocation: formatMapLocation(event.latitude, event.longitude),
+            }}
+          />
+        </StepPage>
+      );
+      break;
+    case "registration": {
+      const questions = await getQuestionsForOwner(event.id);
+      content = (
+        <StepPage step="registration" {...stepProps}>
+          <RegistrationSection
+            {...common}
+            initial={{
+              opensDate: opens.date,
+              opensTime: opens.time,
+              closesDate: closes.date,
+              closesTime: closes.time,
+              entryType: event.entryType,
+              priceText: event.priceText ?? "",
+              capacity: event.capacity === null ? "" : String(event.capacity),
+              showRegisteredCount: event.showRegisteredCount,
+            }}
+          />
+          <QuestionsSection
+            {...common}
+            eventTypeSlug={typeSlug}
+            contentLocale={event.contentLocale}
+            otherLocales={LOCALES.filter(
+              (code) => code !== event.contentLocale && translationOf(code),
+            )}
+            languages={languages}
+            hasRegistrations={event.hasRegistrations}
+            initial={{
+              profileFields: questions.flatMap((question) =>
+                question.kind === "profile" ? [question.profileField] : [],
+              ),
+              questions: questions.filter(isCustomQuestion),
+            }}
+          />
+        </StepPage>
+      );
+      break;
+    }
+    case "details": {
+      const programOf = (text: (typeof event.translations)[number] | undefined) =>
+        (text?.program ?? []).map((item) => ({
+          time: item.time,
+          title: item.title,
+          speaker: item.speaker ?? "",
+          description: item.description ?? "",
+        }));
+      const others = LOCALES.filter((code) => code !== event.contentLocale);
+      content = (
+        <StepPage step="details" {...stepProps}>
+          <ProgrammeSection
+            {...common}
+            locale={event.contentLocale}
+            initial={{ program: programOf(main), targetAudience: main?.targetAudience ?? "" }}
+          />
+          <SponsorsSection
+            {...common}
+            initial={{
+              seekingSponsors: event.seekingSponsors,
+              sponsorContactName: event.sponsorContactName ?? "",
+              sponsorContactEmail: event.sponsorContactEmail ?? "",
+            }}
+          />
+          <TranslationsSection
+            {...common}
+            locales={others}
+            languages={languages}
+            initial={Object.fromEntries(
+              others.flatMap((code) => {
+                const text = translationOf(code);
+                return text
+                  ? [
+                      [
+                        code,
+                        {
+                          title: text.title,
+                          summary: text.summary ?? "",
+                          description: text.description ?? "",
+                          targetAudience: text.targetAudience ?? "",
+                          program: programOf(text),
+                        },
+                      ],
+                    ]
+                  : [];
+              }),
+            )}
+          />
+        </StepPage>
+      );
+      break;
+    }
+    case "review": {
+      const preview = previewOf(event, organizer, locale);
+      const first = missingLabels[0];
+      content = (
+        // Wide screens: the summary beside the steps and the banner, then the public page
+        // at full width, as visitors will see it.
+        <div className="flex flex-col gap-3 xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
+          <div className="flex flex-col gap-3 xl:col-start-2 xl:row-start-1">
+            {aside}
+            {editable ? (
+              <div className="xl:order-first">
+                <StepNav step="review" eventId={event.id} missing={missing} />
+              </div>
+            ) : null}
+          </div>
+          <div className="flex min-w-0 flex-col gap-3 xl:col-start-1 xl:row-start-1">
+            {area === "admin" ? adminPanels : null}
+            <section
+              aria-labelledby="review-summary"
+              className="flex flex-col gap-4 rounded-lg bg-card p-4 lg:p-6"
+            >
+              <div className="flex flex-col gap-1">
+                <h2 id="review-summary" className="font-display text-h3">
+                  {t("review.summary")}
+                </h2>
+                {editable && first ? (
+                  <p className="text-small text-muted-foreground">
+                    {t("review.missingCount", { count: missingLabels.length })}
+                  </p>
+                ) : null}
+              </div>
+              {editable && first ? (
+                <>
+                  <ul className="flex flex-col gap-1.5" aria-label={t("review.missing")}>
+                    {missingLabels.map(({ label, step: at }) => (
+                      <li key={label}>
+                        <Link
+                          href={editorHref(area, event.id, at)}
+                          className="group flex min-h-11 items-center gap-2.5 rounded-sm bg-muted px-3 text-small font-semibold transition-colors hover:bg-brand-peach/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                          <CircleAlertIcon aria-hidden className="size-4.5 shrink-0 text-warning" />
+                          <span className="min-w-0 flex-1">{label}</span>
+                          <ArrowRightIcon
+                            aria-hidden
+                            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                          />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={editorHref(area, event.id, first.step)}
+                    className={cn(buttonVariants(), "w-full lg:w-auto lg:self-start")}
+                  >
+                    {t("review.completeNext")}
+                    <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
+                  </Link>
+                </>
+              ) : editable ? (
+                <p className="flex items-center gap-2 text-small font-semibold text-success">
+                  <CircleCheckIcon aria-hidden className="size-4.5 shrink-0" />
+                  {t("review.complete")}
+                </p>
+              ) : null}
+              {area === "admin" ? (
+                event.status === "draft" ? (
+                  <PublishSeededButton
+                    eventId={event.id}
+                    complete={issues.length === 0}
+                    labels={{
+                      button: tSeeded("publish.button"),
+                      pending: tSeeded("publish.pending"),
+                      note: tSeeded("publish.note"),
+                      blocked: tSeeded("publish.blocked"),
+                      unreachable: t("unreachable"),
+                    }}
+                  />
+                ) : null
+              ) : (
+                <EventActions
+                  eventId={event.id}
+                  status={event.status}
+                  complete={issues.length === 0}
+                  actions={{
+                    submit: submitEventAction,
+                    withdraw: withdrawSubmissionAction,
+                    cancel: cancelEventAction,
+                    duplicate: duplicateEventAction,
+                    deleteDraft: deleteDraftAction,
+                  }}
+                />
+              )}
+              {editable ? (
+                <Link
+                  href={editorHref(area, event.id, "details")}
+                  className={cn(buttonVariants({ variant: "secondary" }), "lg:self-start")}
+                >
+                  <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+                  {t("previous")}
+                </Link>
+              ) : null}
+            </section>
+          </div>
+          {preview ? (
+            <section
+              aria-label={t("review.preview")}
+              className="flex flex-col gap-2 xl:col-span-2 xl:mt-3"
+            >
+              <p className="text-small font-semibold text-muted-foreground">
+                {t("review.previewNote")}
+              </p>
+              <div
+                inert
+                className="rounded-lg outline-2 outline-offset-4 outline-border outline-dashed"
+              >
+                <EventDetail event={preview} locale={locale} now={now} preview />
+              </div>
+            </section>
+          ) : null}
+        </div>
+      );
+      break;
+    }
+    default: {
+      const unknown: never = shown;
+      throw new Error(`Unknown step ${String(unknown)}`);
+    }
+  }
+
   // The review shows the public page, whose title is the page's heading.
   const Heading = shown === "review" ? "p" : "h1";
-  // Wide screens (design): the step beside a column with the banner and the share panel;
-  // the review keeps one column for the full-width public page.
-  const split = shown !== "review";
   return (
     <EditorAreaProvider area={area}>
-      <div
-        className={cn(
-          "flex flex-col gap-3 lg:max-w-3xl",
-          split &&
-            "xl:grid xl:max-w-none xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start",
-        )}
-      >
+      <div className="flex flex-col gap-3 lg:max-w-3xl xl:max-w-none">
         <Link
           href={area === "admin" ? "/admin/events" : "/organizer/events"}
           className={cn(buttonVariants({ variant: "icon" }), "bg-card lg:hidden")}
@@ -449,49 +504,22 @@ export async function EventEditor({
         >
           <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
         </Link>
-        <div
-          className={cn(
-            "contents",
-            split && "xl:col-span-2 xl:flex xl:items-end xl:justify-between xl:gap-4",
-          )}
-        >
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between xl:gap-4">
           <div className="flex min-w-0 flex-col items-start gap-1.5">
             <StatusBadge status={EVENT_BADGE[event.status]} label={status[event.status]} />
-            <Heading className="font-display text-h1 wrap-break-word">{title}</Heading>
+            <Heading className="font-display text-h1 text-balance wrap-break-word">{title}</Heading>
           </div>
           {area === "organizer" ? (
             <Link
               href={{ pathname: "/organizer/events/[id]/overview", params: { id: event.id } }}
-              className={cn(buttonVariants({ variant: "ghost" }), "self-start bg-card xl:self-end")}
+              className={cn(buttonVariants({ variant: "ghost" }), "shrink-0 self-start bg-card")}
             >
               <LayoutDashboardIcon aria-hidden />
               {t("overview")}
             </Link>
           ) : null}
         </div>
-        <div
-          className={cn(
-            "contents",
-            split && "xl:col-start-2 xl:row-start-2 xl:flex xl:flex-col xl:gap-3",
-          )}
-        >
-          {banner}
-          {event.status === "published" ? (
-            <SharePanel
-              title={title}
-              canonicalUrl={eventCanonicalUrl(event.slug, locale)}
-              slug={event.slug}
-            />
-          ) : null}
-        </div>
-        <div
-          className={cn(
-            "contents",
-            split && "xl:col-start-1 xl:row-start-2 xl:flex xl:min-w-0 xl:flex-col xl:gap-3",
-          )}
-        >
-          {content}
-        </div>
+        {content}
       </div>
     </EditorAreaProvider>
   );

@@ -1579,7 +1579,6 @@
     "continue": "Continue",
     "saveChanges": "Save changes",
     "save": {
-      "auto": "The draft saves automatically.",
       "pending": "Changes in progress…",
       "unsaved": "Unsaved changes.",
       "saving": "Saving…",
@@ -1735,7 +1734,9 @@
       "missing": "Missing items",
       "complete": "The page is complete.",
       "preview": "Page preview",
-      "previewNote": "Preview: the page as it will appear once published."
+      "previewNote": "Preview: the page as it will appear once published.",
+      "missingCount": "{count, plural, one {# item is missing before sending.} other {# items are missing before sending.}}",
+      "completeNext": "Complete the listing"
     },
     "issues": {
       "missing_title": "Add the event name in the page language.",
@@ -1869,7 +1870,9 @@
       "pending": "Deleting…",
       "keep": "Keep the draft",
       "done": "Draft deleted."
-    }
+    },
+    "stepMissing": "{count, plural, one {# to complete} other {# to complete}}",
+    "stepMinutes": "about {minutes, number} min"
   },
   "seededEvents": {
     "source": {

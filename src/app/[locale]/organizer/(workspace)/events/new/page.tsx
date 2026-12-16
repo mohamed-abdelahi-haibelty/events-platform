@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { saveEventDraftAction } from "@/features/events/actions";
 import { CreateEventForm } from "@/features/events/components/authoring/create-event-form";
 import { EditorMessagesProvider } from "@/features/events/components/authoring/editor-messages-provider";
+import { UpcomingSteps } from "@/features/events/components/authoring/step-marker";
 import { EDITOR_STEPS, type EditorStep, FILL_STEPS } from "@/features/events/lib/editor-steps";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 import { EVENT_AUTHORING, type Locale } from "@/lib/config";
@@ -38,17 +39,17 @@ export default async function CreateEventPage() {
   };
   const minutes = FILL_STEPS.reduce((sum, step) => sum + EVENT_AUTHORING.stepMinutes[step], 0);
   return (
-    // Wide screens (design): the form beside a column with the free-publication note.
+    // Wide screens: the form beside a column with the steps ahead and the free note.
     <div className="flex flex-col gap-3 lg:max-w-3xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
       <div className="flex flex-col gap-2 xl:col-span-2">
         <PageHeader title={t("newTitle")} />
-        <p className="max-w-prose text-muted-foreground">
+        <p className="max-w-prose text-pretty text-muted-foreground">
           {t("newIntro", { steps: FILL_STEPS.length, minutes })}
         </p>
-        {/* The step names from lg; on phones the line above gives the count. */}
+        {/* The step names in a row at lg; at xl they move to the side column. */}
         <ol
           aria-label={t("stepsLabel")}
-          className="hidden flex-wrap gap-x-4 gap-y-1 text-small text-muted-foreground lg:flex"
+          className="hidden flex-wrap gap-x-4 gap-y-1 text-small text-muted-foreground lg:flex xl:hidden"
         >
           {EDITOR_STEPS.map((step, index) => (
             <li key={step}>
@@ -65,11 +66,22 @@ export default async function CreateEventPage() {
           languages={languages}
           action={saveEventDraftAction}
         />
+        <div className="flex flex-col gap-3 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-2">
+          <section
+            aria-labelledby="new-event-steps"
+            className="hidden flex-col gap-2 rounded-lg bg-card p-5 xl:flex"
+          >
+            <h2 id="new-event-steps" className="font-display text-h3">
+              {t("stepsLabel")}
+            </h2>
+            <UpcomingSteps minutes={EVENT_AUTHORING.stepMinutes} />
+          </section>
+          {/* Below xl a quiet line after the form; at xl the peach note under the steps. */}
+          <p className="text-small text-pretty text-muted-foreground xl:rounded-lg xl:bg-brand-peach xl:p-4.5 xl:font-medium xl:text-foreground">
+            {t("freeNote")}
+          </p>
+        </div>
       </EditorMessagesProvider>
-      {/* Below xl a quiet line after the form; at xl the peach note beside it (design). */}
-      <p className="text-small text-muted-foreground xl:col-start-2 xl:row-start-2 xl:rounded-lg xl:bg-brand-peach xl:p-4.5 xl:font-medium xl:text-foreground">
-        {t("freeNote")}
-      </p>
     </div>
   );
 }
