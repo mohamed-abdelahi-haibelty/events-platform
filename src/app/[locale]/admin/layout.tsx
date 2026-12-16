@@ -27,7 +27,6 @@ import { AccountMenu } from "@/components/shell/account-menu";
 import { getAccountMenuLabels } from "@/components/shell/account-button";
 import { ShellMenus } from "@/components/shell/shell-menus";
 import { Logo } from "@/components/logo";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { Link } from "@/lib/i18n/navigation";
 import { countPending } from "@/lib/admin/pending";
 import { getAdminQueueCounts } from "@/features/admin/queries";
@@ -119,26 +118,27 @@ const loadConsole = cache(async (locale: Locale) => {
   return { ...countPending(queues), person, menuLabels };
 });
 
-/** The account tile and the languages; administrators only. */
+/**
+ * The account tile; administrators only. No language switcher here: it would share the
+ * public pages' first-load chunk and push their initial JavaScript over budget; the
+ * languages are one tap away through "Voir le site".
+ */
 async function ConsoleTile({ locale, role }: { locale: Locale; role?: string }) {
   const data = await loadConsole(locale);
   if (!data?.person) return null;
   const { person, menuLabels } = data;
   return (
-    <div className="flex flex-col gap-2 lg:gap-3">
-      <AccountMenu
-        variant="tile"
-        inConsole
-        person={{
-          firstName: person.fullName,
-          initials: person.initials,
-          organizer: person.organizer,
-          role,
-        }}
-        labels={menuLabels}
-      />
-      <LanguageSwitcher />
-    </div>
+    <AccountMenu
+      variant="tile"
+      inConsole
+      person={{
+        firstName: person.fullName,
+        initials: person.initials,
+        organizer: person.organizer,
+        role,
+      }}
+      labels={menuLabels}
+    />
   );
 }
 
@@ -202,7 +202,7 @@ function AdminNavigation({ labels, locale }: { labels: SidebarLabels; locale: Lo
           </summary>
           {/* No colour transitions in the panel: a closed menu's content is not rendered, so
               a transition started there (the current page changing) would never finish. */}
-          <div className="absolute inset-x-0 top-full z-40 mt-2 flex flex-col gap-2 rounded-lg bg-card p-2 shadow-popover [&_a]:transition-none">
+          <div className="absolute inset-x-0 top-full z-40 mt-2 flex flex-col gap-2 rounded-lg bg-card p-2 shadow-popover [&_*]:transition-none">
             <Suspense
               fallback={
                 <WorkspaceNav label={labels.admin} items={plainItems} withoutCurrent flat />

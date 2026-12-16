@@ -1,11 +1,13 @@
-import { MenuIcon, UserIcon } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { MenuIcon, PlusIcon, ShieldCheckIcon, UserIcon } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { BrandLogo } from "@/components/brand-logo";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { InstallLink } from "@/components/pwa/install-link";
+import { getAccountSummary } from "@/features/profile/queries";
+import type { Locale } from "@/lib/config";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -13,10 +15,62 @@ import { AccountButton, AccountButtonPlaceholder } from "./account-button";
 import { EventsNavItems, EventsNavList } from "./events-nav-items";
 import { ShellMenus } from "./shell-menus";
 import { HeaderHomeLink } from "./header-home-link";
-import { LiveRoleMenuLink, LiveRolePill, RoleMenuLink, RolePill } from "./role-links";
+import { NavLink } from "./nav-link";
 
 const NAV_PILL_CLASSES =
   "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors duration-180 ease-out-soft hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground motion-reduce:transition-none";
+
+type Labels = { organizers: string; publishEvent: string; administration: string };
+
+const MENU_LINK =
+  "mb-2 flex min-h-11 items-center gap-2 rounded-sm text-small font-bold hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+/** The top bar's third pill: the organizer pitch, or the console for an administrator. */
+function RolePill({
+  className,
+  labels,
+  admin = false,
+}: {
+  className: string;
+  labels: Labels;
+  admin?: boolean;
+}) {
+  return admin ? (
+    <NavLink href="/admin" className={className}>
+      {labels.administration}
+    </NavLink>
+  ) : (
+    <NavLink href="/become-organizer" className={className}>
+      {labels.organizers}
+    </NavLink>
+  );
+}
+
+/** The header menu's first link: "Devenir organisateur", or the console for an administrator. */
+function RoleMenuLink({ labels, admin = false }: { labels: Labels; admin?: boolean }) {
+  return admin ? (
+    <Link href="/admin" className={MENU_LINK}>
+      <ShieldCheckIcon aria-hidden className="size-4.5" />
+      {labels.administration}
+    </Link>
+  ) : (
+    <Link href="/become-organizer" className={MENU_LINK}>
+      <PlusIcon aria-hidden className="size-4.5" />
+      {labels.publishEvent}
+    </Link>
+  );
+}
+
+/** Per request (reads the session): render inside `<Suspense>` with the default as fallback. */
+async function LiveRolePill(props: { className: string; labels: Labels }) {
+  const summary = await getAccountSummary((await getLocale()) as Locale);
+  return <RolePill {...props} admin={summary?.admin ?? false} />;
+}
+
+async function LiveRoleMenuLink(props: { labels: Labels }) {
+  const summary = await getAccountSummary((await getLocale()) as Locale);
+  return <RoleMenuLink {...props} admin={summary?.admin ?? false} />;
+}
 
 /**
  * Header of the participant-facing areas. Mobile: the logo with the wordmark and an

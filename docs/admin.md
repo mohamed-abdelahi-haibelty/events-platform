@@ -35,7 +35,8 @@ Across the site, the header pill that reads **Organisateurs** for everyone else 
 **Administration** and the total of waiting items (`countPending` in
 `src/lib/admin/pending.ts`, which leaves out the reminders), and so does the account
 sidebar. Inside the console the account tile opens the same menu, starting with **Voir le
-site**, with the languages below it.
+site** (the languages are on the site: a switcher in the console would share the public
+pages' first-load chunk and push their initial JavaScript over budget).
 
 **Irreversible decisions take two steps.** A decision with consequences for someone else
 (refuse, suspend or reinstate an organizer, refuse a name change; return, unpublish or

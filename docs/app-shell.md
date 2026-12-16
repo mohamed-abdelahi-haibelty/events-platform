@@ -145,7 +145,7 @@ sidebar of white tiles:
   Référentiels, Comptes, Journal, each queue with its waiting items in a lime pill
   (`getAdminQueueCounts`, the same counts as the dashboard's queues, read live); and from
   `lg` a last tile with the administrator's initials, name and role, which opens the
-  account menu (Voir le site, profile, sign-out) above the languages. On a phone: one bar
+  account menu (Voir le site, profile, sign-out). On a phone: one bar
   with the mascot, the badge and a **Sections** menu (total of waiting items) holding the
   same links and tile. Support and personal-data requests stay two entries until they
   share one requests page. The `<Suspense>` fallback is the same links without counters

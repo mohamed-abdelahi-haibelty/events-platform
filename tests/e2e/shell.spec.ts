@@ -320,14 +320,13 @@ test.describe("on a desktop screen", () => {
       "aria-current",
       "page",
     );
-    // The account tile leads back to the site and signs out; the languages sit below it.
+    // The account tile leads back to the site (and its languages) and signs out.
     await page.getByText(fr.adminSidebar.role, { exact: true }).click();
     await expect(page.getByRole("link", { name: fr.navigation.viewSite })).toHaveAttribute(
       "href",
       "/fr",
     );
     await expect(page.getByRole("button", { name: fr.auth.signOut })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: fr.languageSwitcher.label })).toBeVisible();
   });
 
   test("an administrator finds the console from the site", async ({ page }) => {
