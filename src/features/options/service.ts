@@ -5,16 +5,18 @@ import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Database, Transaction } from "@/db";
 import { user } from "@/db/schema/auth";
 import { events, eventTranslations } from "@/db/schema/events";
-import { optionRequestEvents, optionRequests } from "@/db/schema/options";
+import { optionRequestCalls, optionRequestEvents, optionRequests } from "@/db/schema/options";
 import { organizers } from "@/db/schema/organizers";
 import { writeAudit } from "@/lib/audit";
 import { PUSH, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import { fail, ok, type Result } from "@/lib/errors/result";
 
+import type { CallOutcome } from "./lib/calls";
 import { hasOption } from "./lib/has-option";
 import {
   OPEN_OPTION_STATUSES,
+  PENDING_OPTION_STATUSES,
   nextStatus,
   type OptionAction,
   type OptionActor,
@@ -468,6 +470,110 @@ export async function activateOption(
       event,
       option: request.option,
     };
+  });
+}
+
+/**
+ * Completes or corrects the deal of an active option: the form comes filled, so an empty
+ * field clears what was there. The invoice file stays unless a new one replaces it.
+ */
+export async function updateOptionDeal(
+  db: Database,
+  input: { requestId: string; deal: OptionDeal; actor: OptionActorRef; now: Date },
+): Promise<Result<Step>> {
+  return run(db, async (tx) => {
+    const { request } = await lockRequest(tx, input.requestId);
+    if (input.actor.role !== "admin") throw new AppError("FORBIDDEN");
+    if (request.status !== "active") throw new AppError("INVALID_TRANSITION");
+    const { deal } = input;
+    const amount = deal.currency ? deal.amount : null;
+    await tx
+      .update(optionRequests)
+      .set({
+        quoteAmount: amount,
+        quoteCurrency: amount === null ? null : deal.currency,
+        paymentDate: deal.paymentDate,
+        paidAt: deal.paymentDate ? sql`coalesce(${optionRequests.paidAt}, ${input.now})` : null,
+        paymentMethod: deal.method,
+        invoiceNumber: deal.invoiceNumber?.trim() || null,
+        handledBy: input.actor.userId,
+        ...(deal.invoice
+          ? { invoicePublicId: deal.invoice.publicId, invoiceFormat: deal.invoice.format }
+          : {}),
+      })
+      .where(eq(optionRequests.id, request.id));
+    await writeAudit(tx, {
+      actorId: input.actor.userId,
+      actorRole: auditRole(input.actor),
+      action: "option_request.deal_updated",
+      entityType: "option_request",
+      entityId: request.id,
+      metadata: { relatedId: request.eventId },
+    });
+    return { requestId: request.id, status: request.status, emailed: false };
+  });
+}
+
+/**
+ * Notes a call about a waiting request. One call settles everything the organizer asked
+ * for the event, so every pending request of the event gets the entry. A call replaces
+ * the planned follow-up; a plain note only moves it when it gives a new date. The audit
+ * row says who and what outcome, never the note.
+ */
+export async function logOptionCall(
+  db: Database,
+  input: {
+    requestId: string;
+    outcome: CallOutcome;
+    note: string | null;
+    followUpOn: string | null;
+    actor: OptionActorRef;
+    now: Date;
+  },
+): Promise<Result<Step>> {
+  return run(db, async (tx) => {
+    const { request } = await lockRequest(tx, input.requestId);
+    if (input.actor.role !== "admin") throw new AppError("FORBIDDEN");
+    const pending = await tx
+      .select({ id: optionRequests.id })
+      .from(optionRequests)
+      .where(
+        and(
+          eq(optionRequests.eventId, request.eventId),
+          inArray(optionRequests.status, [...PENDING_OPTION_STATUSES]),
+        ),
+      )
+      .for("update");
+    const ids = pending.map(({ id }) => id);
+    if (!ids.includes(request.id)) throw new AppError("INVALID_TRANSITION");
+    await tx.insert(optionRequestCalls).values(
+      ids.map((optionRequestId) => ({
+        optionRequestId,
+        authorId: input.actor.userId,
+        outcome: input.outcome,
+        note: input.note,
+        followUpOn: input.followUpOn,
+        createdAt: input.now,
+      })),
+    );
+    const isCall = input.outcome !== "note";
+    if (isCall || input.followUpOn)
+      await tx
+        .update(optionRequests)
+        .set({
+          followUpOn: input.followUpOn,
+          ...(isCall ? { lastCallAt: input.now, lastCallOutcome: input.outcome } : {}),
+        })
+        .where(inArray(optionRequests.id, ids));
+    await writeAudit(tx, {
+      actorId: input.actor.userId,
+      actorRole: auditRole(input.actor),
+      action: "option_request.contacted",
+      entityType: "option_request",
+      entityId: request.id,
+      metadata: { relatedId: request.eventId, to: input.outcome },
+    });
+    return { requestId: request.id, status: request.status, emailed: false };
   });
 }
 

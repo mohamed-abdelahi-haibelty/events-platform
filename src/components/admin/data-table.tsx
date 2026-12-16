@@ -1,4 +1,5 @@
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, SlidersHorizontalIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -37,10 +38,16 @@ export type DataTableLink = {
 export type DataTableFilterGroup = { label: string; links: readonly DataTableLink[] };
 
 /**
- * Put on a row's main link (desktop table): the link covers the whole row, so the row is
- * one target. Other links in the row need `relative z-10` to stay clickable.
+ * Put on the main link of a row or card: the link covers the whole of it, so it is one
+ * target, and its focus ring goes round it. The row or card **must be `relative`** (table
+ * rows here are), or the link covers the whole page. Other links in it need
+ * `relative z-10` to stay clickable.
  */
-export const ROW_LINK = "after:absolute after:inset-0 after:content-['']";
+export const ROW_LINK =
+  "outline-none after:absolute after:inset-0 after:rounded-md after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset";
+
+/** Where the skip link of a list lands. */
+const RESULTS_ID = "results";
 
 type DataTableProps<Row> = {
   /** Accessible name of the table and of the mobile list. */
@@ -50,11 +57,18 @@ type DataTableProps<Row> = {
   rowKey: (row: Row) => string;
   rowHref: (row: Row) => Href;
   /** The phone layout: one tappable row per item. */
-  mobile: { title: (row: Row) => ReactNode; subtitle: (row: Row) => ReactNode };
+  mobile: {
+    title: (row: Row) => ReactNode;
+    subtitle: (row: Row) => ReactNode;
+    /** A control beside the row's link, outside it (a 44px call button). */
+    action?: (row: Row) => ReactNode;
+  };
   /** The status tabs; leave out when the page filters with its own form. */
   filters?: DataTableFilterGroup;
   /** More filter groups, shown with the first one, each with its visible name. */
   moreFilters?: readonly DataTableFilterGroup[];
+  /** On a phone, keep `moreFilters` behind a "Filters" button so the list starts higher. */
+  foldFilters?: boolean;
   /** One line above the rows: what the list shows ("12 comptes · Suspendus"). */
   summary?: ReactNode;
   /** The list's order, as a select beside the search. */
@@ -107,11 +121,15 @@ export function LinkPills({
           {label}
         </span>
       ) : null}
-      <ul className="-mx-3 flex [scrollbar-width:none] gap-2 overflow-x-auto px-3 py-0.5 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:py-0">
-        {links.map((link) => (
+      <ul className="-mx-3 flex scroll-px-3 [scrollbar-width:none] gap-2 overflow-x-auto py-0.5 ps-3 pe-8 max-lg:[mask-image:linear-gradient(to_left,transparent,black_2rem)] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:py-0 max-lg:rtl:[mask-image:linear-gradient(to_right,transparent,black_2rem)]">
+        {links.map((link, index) => (
           <li
             key={link.label}
-            className={cn("shrink-0", link.current && "[scroll-initial-target:nearest]")}
+            // The first one is in view already: aiming at it would hide the row's margin.
+            className={cn(
+              "shrink-0",
+              link.current && index > 0 && "[scroll-initial-target:nearest]",
+            )}
           >
             <Link
               href={link.href}
@@ -121,7 +139,7 @@ export function LinkPills({
                 onPage && "lg:bg-card",
               )}
             >
-              {link.label}
+              <bdi>{link.label}</bdi>
               {link.count ? (
                 <span
                   className={
@@ -159,6 +177,7 @@ export function DataTable<Row>({
   mobile,
   filters,
   moreFilters = [],
+  foldFilters = false,
   summary,
   sort,
   search,
@@ -166,16 +185,44 @@ export function DataTable<Row>({
   emptyAction = null,
   pagination,
 }: DataTableProps<Row>) {
+  const t = useTranslations("adminTable");
   const grouped = moreFilters.length > 0;
+  // A group is narrowed when it shows anything but its first link ("all").
+  const narrowed = moreFilters.filter(({ links }) => links.length > 0 && !links[0]?.current).length;
+  const more = moreFilters.map((group) => (
+    <LinkPills key={group.label} {...group} onPage showLabel />
+  ));
   return (
-    <Card className="gap-3 p-3 lg:gap-3.5 lg:bg-transparent lg:p-0">
+    <Card className="relative gap-3 p-3 lg:gap-3.5 lg:bg-transparent lg:p-0">
+      <a
+        href={`#${RESULTS_ID}`}
+        className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-20 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        {t("skip")}
+      </a>
       {filters || grouped ? (
         // One line when the groups fit, so the list starts as high as it can.
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:gap-x-6">
           {filters ? <LinkPills {...filters} onPage showLabel={grouped} /> : null}
-          {moreFilters.map((group) => (
-            <LinkPills key={group.label} {...group} onPage showLabel />
-          ))}
+          {foldFilters && grouped ? (
+            <>
+              <details className="group/filters lg:hidden" open={narrowed > 0}>
+                <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full bg-muted px-4 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                  <SlidersHorizontalIcon aria-hidden className="size-4" />
+                  {t("filters")}
+                  {narrowed > 0 ? (
+                    <span className="rounded-full bg-foreground px-1.75 py-px text-xs font-bold text-background tabular-nums">
+                      {narrowed}
+                    </span>
+                  ) : null}
+                </summary>
+                <div className="flex flex-col gap-3 pt-3">{more}</div>
+              </details>
+              <div className="hidden lg:contents">{more}</div>
+            </>
+          ) : (
+            more
+          )}
         </div>
       ) : null}
       {search || sort ? (
@@ -190,7 +237,11 @@ export function DataTable<Row>({
           {summary}
         </p>
       ) : null}
-      <div className="contents lg:flex lg:flex-col lg:gap-3 lg:rounded-lg lg:bg-card lg:px-3 lg:py-2">
+      <div
+        id={RESULTS_ID}
+        tabIndex={-1}
+        className="flex scroll-mt-4 flex-col gap-3 outline-none lg:gap-3 lg:rounded-lg lg:bg-card lg:px-3 lg:py-2"
+      >
         {rows.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-1 py-6 text-center">
             <p className="text-sm font-semibold text-muted-foreground">{empty}</p>
@@ -226,7 +277,7 @@ export function DataTable<Row>({
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow key={rowKey(row)} className="relative hover:bg-muted/50">
+                  <TableRow key={rowKey(row)} className="relative hover:bg-muted">
                     {columns.map((column) => (
                       <TableCell key={column.key} className={cn("px-3 py-3", column.className)}>
                         {column.cell(row)}
@@ -241,10 +292,10 @@ export function DataTable<Row>({
             </Table>
             <ul aria-label={caption} className="flex flex-col divide-y divide-border lg:hidden">
               {rows.map((row) => (
-                <li key={rowKey(row)}>
+                <li key={rowKey(row)} className="flex items-center gap-1">
                   <Link
                     href={rowHref(row)}
-                    className="flex min-h-15 items-center gap-3 rounded-sm px-1 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-sm px-1 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="line-clamp-2 text-body font-bold break-words">
@@ -254,8 +305,11 @@ export function DataTable<Row>({
                         {mobile.subtitle(row)}
                       </span>
                     </span>
-                    <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
+                    {mobile.action ? null : (
+                      <ChevronRightIcon aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
+                    )}
                   </Link>
+                  {mobile.action?.(row)}
                 </li>
               ))}
             </ul>

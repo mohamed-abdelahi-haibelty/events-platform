@@ -272,7 +272,11 @@ export async function DashboardView({
                 </Card>
               );
               return queue.path ? (
-                <Link key={queue.key} href={queue.path} className={tileLink}>
+                <Link
+                  key={queue.key}
+                  href={{ pathname: queue.path, query: queue.query ?? {} }}
+                  className={tileLink}
+                >
                   {card}
                 </Link>
               ) : (
@@ -288,7 +292,10 @@ export async function DashboardView({
               <span key={queue.key}>
                 {index > 0 ? " · " : null}
                 {queue.path ? (
-                  <Link href={queue.path} className="underline-offset-4 hover:underline">
+                  <Link
+                    href={{ pathname: queue.path, query: queue.query ?? {} }}
+                    className="underline-offset-4 hover:underline"
+                  >
                     {queueLabels[queue.key]}
                   </Link>
                 ) : (

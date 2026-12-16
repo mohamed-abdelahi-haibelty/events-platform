@@ -32,6 +32,7 @@ type Props = {
   controlProps?: DateFieldControlProps;
   yearRange?: DateFieldYearRange;
   min?: string;
+  max?: string;
   clearLabel?: string;
 };
 
@@ -47,6 +48,7 @@ export default function DatePicker({
   controlProps,
   yearRange,
   min,
+  max,
   clearLabel,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,6 +72,11 @@ export default function DatePicker({
     setOpen(false);
   }
   const first = min ? parseISO(min) : undefined;
+  const last = max ? parseISO(max) : undefined;
+  const outside = [
+    ...(first && isValid(first) ? [{ before: first }] : []),
+    ...(last && isValid(last) ? [{ after: last }] : []),
+  ];
 
   return (
     <div className="relative">
@@ -85,7 +92,7 @@ export default function DatePicker({
             onSelect={pick}
             {...(month ? { defaultMonth: month } : {})}
             {...range}
-            {...(first && isValid(first) ? { disabled: { before: first } } : {})}
+            {...(outside.length > 0 ? { disabled: outside } : {})}
             locale={PICKER_LOCALES[locale]}
             numerals="latn"
             dir={dir}

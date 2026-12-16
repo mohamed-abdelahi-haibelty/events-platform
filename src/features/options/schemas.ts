@@ -1,8 +1,10 @@
 import { z } from "zod";
 
+import { agencyToday } from "@/lib/agency-day";
 import { ADMIN, OPTIONS } from "@/lib/config";
 
-import { parseAmount } from "./lib/quote";
+import { CALL_OUTCOMES } from "./lib/calls";
+import { parseAmount, typedCurrency } from "./lib/quote";
 import { PAID_OPTIONS } from "./lib/status";
 
 /** Optional free text: an empty box is "nothing", never an empty string. */
@@ -48,33 +50,19 @@ export const organizerOptionDecisionSchema = z.object({
   decision: z.literal("cancel"),
 });
 
-/** Optional amount typed as shown ("15 000"), stored in minor units. */
-const optionalAmount = z
-  .string()
-  .trim()
+const optionalDay = z
+  .union([z.iso.date(), z.literal("")])
   .optional()
-  .transform((value, context) => {
-    if (!value) return null;
-    const minor = parseAmount(value);
-    if (minor === null) {
-      context.addIssue({ code: "custom", message: "invalid" });
-      return z.NEVER;
-    }
-    return minor;
-  });
+  .transform((value) => value || null);
 
-/**
- * Activation after the deal agreed offline. What was agreed (amount, payment date and
- * method, invoice number and file) is recorded when the administrator has it.
- */
-export const activateOptionSchema = z.object({
-  requestId: z.uuid(),
-  amount: optionalAmount,
+/** What was agreed with the organizer, every part optional, as the form sends it. */
+const dealFields = {
+  amount: z.string().trim().max(60).optional(),
   currency: z.enum(OPTIONS.currencies).default(OPTIONS.currencies[0]),
-  paymentDate: z
-    .union([z.iso.date(), z.literal("")])
-    .optional()
-    .transform((value) => value || null),
+  /** The payment was received, so it is never a day to come. */
+  paymentDate: optionalDay.refine((day) => day === null || day <= agencyToday(), {
+    error: "futureDate",
+  }),
   method: optionalText(OPTIONS.paymentMethodMaxLength),
   invoiceNumber: optionalText(OPTIONS.invoiceNumberMaxLength),
   /** Browser-sent public ID; the action verifies the asset before saving it. */
@@ -83,7 +71,46 @@ export const activateOptionSchema = z.object({
     .max(200)
     .optional()
     .transform((value) => value || null),
-});
+};
+
+/** The typed amount in minor units; a currency typed beside it wins over the select. */
+function withAmount<T extends { amount?: string | undefined; currency: string }>(
+  { amount: typed, ...rest }: T,
+  context: z.core.$RefinementCtx,
+) {
+  const amount = typed ? parseAmount(typed) : null;
+  if (typed && amount === null) {
+    context.addIssue({ code: "custom", message: "invalidAmount", path: ["amount"] });
+    return z.NEVER;
+  }
+  return { ...rest, amount, currency: typedCurrency(typed ?? "") ?? rest.currency };
+}
+
+/**
+ * Activation after the deal agreed offline. What was agreed (amount, payment date and
+ * method, invoice number and file) is recorded when the administrator has it.
+ */
+export const activateOptionSchema = z
+  .object({ requestId: z.uuid(), ...dealFields })
+  .transform(withAmount);
+
+/** The deal of an active option, completed or corrected: an emptied field is cleared. */
+export const updateOptionDealSchema = activateOptionSchema;
+
+/** What came of a call, with a note and the day to call again when there are some. */
+export const logOptionCallSchema = z
+  .object({
+    requestId: z.uuid(),
+    outcome: z.enum(CALL_OUTCOMES),
+    note: optionalText(OPTIONS.callNoteMaxLength),
+    followUpOn: optionalDay.refine((day) => day === null || day >= agencyToday(), {
+      error: "pastDate",
+    }),
+  })
+  .refine(({ outcome, note }) => outcome !== "note" || note !== null, {
+    error: "required",
+    path: ["note"],
+  });
 
 /** Closing a request without a deal, or deactivation: a reason is required. */
 export const adminOptionDecisionSchema = z.object({

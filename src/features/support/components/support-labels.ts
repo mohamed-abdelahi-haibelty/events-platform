@@ -9,8 +9,9 @@ import type { SupportKind, SupportStatus } from "../lib/status";
 /** How each pipeline state looks as a badge (the label says the exact state). */
 export const SUPPORT_BADGE: Record<SupportStatus, Status> = {
   new: "pending",
-  contacted: "confirmed",
-  proposal_sent: "published",
+  // Still open: only a won request is green.
+  contacted: "in_progress",
+  proposal_sent: "in_progress",
   won: "approved",
   lost: "rejected",
   closed: "archived",

@@ -81,7 +81,15 @@ export function SignInRequiredSkeleton() {
  * Stands for an admin list: title, filter pills, search, then rows (a two-line list on a
  * phone, a table on a desktop), so the page does not jump when the rows arrive.
  */
-export function AdminListSkeleton() {
+export function AdminListSkeleton({
+  tabs = 4,
+  filters = 0,
+}: {
+  /** How many tabs the page has, so nothing jumps when the list arrives. */
+  tabs?: number;
+  /** Rows of filters beside the tabs (a folded "Filters" button on a phone). */
+  filters?: number;
+}) {
   return (
     <LoadingRegion>
       <div aria-hidden className="flex flex-col gap-4">
@@ -89,10 +97,19 @@ export function AdminListSkeleton() {
         <Skeleton className="h-4 w-full max-w-xl rounded-full" />
         <Card className="gap-3 p-3 lg:bg-transparent lg:p-0">
           <div className="flex gap-2 overflow-hidden">
-            {["w-24", "w-32", "w-28", "w-28"].map((width, index) => (
-              <Skeleton key={index} className={`h-11 shrink-0 rounded-full lg:h-10 ${width}`} />
+            {Array.from({ length: tabs }, (_, index) => (
+              <Skeleton
+                key={index}
+                className={`h-11 shrink-0 rounded-full lg:h-10 ${index === 1 ? "w-32" : "w-28"}`}
+              />
             ))}
           </div>
+          {filters > 0 ? (
+            <>
+              <Skeleton className="h-11 w-28 rounded-full lg:hidden" />
+              <Skeleton className="hidden h-10 w-full max-w-3xl rounded-full lg:block" />
+            </>
+          ) : null}
           <Skeleton className="h-11 w-full lg:w-80" />
           <div className="flex flex-col divide-y divide-border lg:rounded-lg lg:bg-card lg:px-6 lg:py-3">
             {Array.from({ length: 8 }, (_, index) => (

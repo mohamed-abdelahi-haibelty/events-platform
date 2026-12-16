@@ -195,6 +195,8 @@ export function matrixActions(ids: {
       requestOptionsAction: tenant({ eventId, options: ["qr_scan"] }),
       organizerOptionDecisionAction: tenant({ eventId, ...request, decision: "cancel" }),
       activateOptionAction: adminOnly({ ...request }),
+      updateOptionDealAction: adminOnly({ ...request }),
+      logOptionCallAction: adminOnly({ ...request, outcome: "no_answer" }),
       adminOptionDecisionAction: adminOnly({
         ...request,
         decision: "cancel",

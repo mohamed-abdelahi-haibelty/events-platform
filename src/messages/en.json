@@ -74,7 +74,7 @@
     "organizers": "Organizers",
     "moderation": "Moderation",
     "events": "Added events",
-    "options": "Options and invoices",
+    "options": "Paid options",
     "templates": "Card templates",
     "support": "Support",
     "dataRequests": "Personal data",
@@ -165,7 +165,10 @@
     "optionCount": "Enter between 2 and 30 choices.",
     "duplicateOption": "This choice already exists.",
     "tooManyQuestions": "You can ask at most 20 questions.",
-    "mapLocation": "Paste a map link that contains the position (not a shortened link), or coordinates such as 18.0861, -15.9785."
+    "mapLocation": "Paste a map link that contains the position (not a shortened link), or coordinates such as 18.0861, -15.9785.",
+    "invalidAmount": "Write the amount in figures, for example 15 000.",
+    "futureDate": "Choose today or an earlier day.",
+    "pastDate": "Choose today or a later day."
   },
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
@@ -3104,31 +3107,10 @@
     }
   },
   "adminOptions": {
-    "list": {
-      "title": "Paid options",
-      "intro": "An organizer tapped “interested”: call them, agree on a price, then switch the option on.",
-      "caption": "Paid option requests",
-      "filters": "Filter by step",
-      "empty": "No requests here.",
-      "first": "First page",
-      "next": "Next page",
-      "tabs": {
-        "todo": "To call back",
-        "active": "Active",
-        "closed": "Closed"
-      },
-      "columns": {
-        "event": "Event",
-        "organizer": "Organizer",
-        "option": "Option",
-        "status": "Step",
-        "phone": "To call"
-      }
-    },
     "detail": {
       "title": "Option request",
       "back": "Paid options",
-      "contact": "To call back",
+      "contact": "Contact",
       "call": "Call",
       "whatsapp": "WhatsApp",
       "noPhone": "No number: write to the organizer.",
@@ -3138,9 +3120,6 @@
       "openInvoice": "Open",
       "newTab": "(new tab)",
       "reasonGiven": "Reason",
-      "decision": "Decision",
-      "effectQr": "Activating puts a QR code on this event’s cards and opens scanning; deactivating removes them.",
-      "effectCard": "Activating opens the custom card for this event; the card changes once an approved template is assigned. Deactivating returns to the standard card.",
       "event": "Event",
       "registered": "{count, plural, =0 {no registrants} one {# registrant} other {# registrants}}",
       "capacity": "{capacity, plural, one {# place} other {# places}}",
@@ -3148,35 +3127,180 @@
       "history": "History",
       "historyEmpty": "No steps yet.",
       "reason": "Reason (required)",
-      "reasonPlaceholder": "What the organizer will read",
+      "reasonPlaceholder": "For example: price refused",
       "pending": "Saving…",
-      "done": "Decision saved.",
       "deactivate": "Deactivate",
       "cancel": "Close without a deal",
       "chooseDate": "Choose a date",
       "activate": {
         "title": "Activate after the agreement",
-        "intro": "The price is agreed with the organizer and payment goes to the agency. Record the deal if you have it: nothing is required.",
         "amount": "Agreed amount (optional)",
         "amountHint": "For example 15 000",
         "currency": "Currency",
         "date": "Payment date (optional)",
         "method": "Payment method (optional)",
-        "methodHint": "Transfer, cash, Bankily…",
+        "methodHint": "For example cheque, Masrivi…",
         "invoiceNumber": "HEC invoice number (optional)",
         "invoiceNumberHint": "For example HEC-2026-0012.",
         "invoiceFile": "Invoice (optional)",
         "invoiceFileHint": "PDF or photo. Private document, visible to the organizer and administrators.",
         "submit": "Activate the option",
         "sending": "Activating…",
-        "done": "Option activated."
+        "amountRead": "Will be recorded:",
+        "more": "Add payment and invoice",
+        "today": "Today",
+        "methodOther": "Other",
+        "notice": "The organizer gets an email and a notification, and can use the option at once.",
+        "invoiceKept": "An invoice is already attached; a new file replaces it."
       },
       "facts": {
         "quote": "Amount",
         "paid": "Payment",
         "method": "Method",
         "invoice": "Invoice"
-      }
+      },
+      "pageTitle": "{option} · {event}",
+      "askedToday": "Asked today",
+      "askedDays": "{count, plural, one {Asked yesterday} other {Asked # days ago}}",
+      "lastCall": "{outcome} · {name}, {date}",
+      "followUp": "Call again on {date}",
+      "followUpDue": "Follow-up planned for {date}: it is time",
+      "effect": {
+        "qrOn": "Activating puts a QR code on this event’s cards and opens scanning.",
+        "cardOn": "Activating opens the custom card: it replaces the standard one once an approved template is assigned.",
+        "qrOff": "{count, plural, =0 {Future cards will have no QR code and scanning closes.} one {The QR code disappears from # registrant’s card and scanning closes.} other {The QR code disappears from # registrants’ cards and scanning closes.}}",
+        "cardOff": "{count, plural, =0 {Future cards will be standard.} one {# registrant’s card goes back to the standard one.} other {The cards of # registrants go back to the standard one.}} The assigned template is removed and artwork in progress is withdrawn."
+      },
+      "warningOver": "This event is over: the option will no longer be useful.",
+      "warningCancelled": "This event is cancelled: the option will not be used.",
+      "warningNotPublished": "This event is not published yet.",
+      "other": "This event’s other option",
+      "otherPending": "Also requested: discuss it in the same call.",
+      "lastDeal": "Last deal with this organizer",
+      "reasonHint": "At least 5 characters. The organizer sees it in the history of their options; no email is sent.",
+      "reasonMissing": "Write the reason: the organizer will see it.",
+      "backStep": "Back",
+      "refuse": {
+        "title": "No deal?",
+        "intro": "Close the request: nothing changes for the event.",
+        "confirm": "Close “{option}” for “{event}”?",
+        "consequence": "The option is not switched on. To take it up again, the organizer has to ask again."
+      },
+      "stop": {
+        "title": "Switch the option off",
+        "intro": "Tell the organizer first: they are not told automatically.",
+        "confirm": "Switch off “{option}” for “{event}”?"
+      },
+      "callLog": {
+        "open": "Note the call",
+        "outcome": "What came of the call",
+        "note": "Note (optional)",
+        "noteHint": "Seen by administrators only.",
+        "followUp": "Call again on (optional)",
+        "tomorrow": "Tomorrow",
+        "submit": "Save the call",
+        "title": "Calls",
+        "privacy": "Seen by administrators only.",
+        "empty": "No call noted.",
+        "again": "Call again on {date}"
+      },
+      "unsaved": "Leave without saving? What you typed will be lost.",
+      "outcome": {
+        "activated": "Option activated. The organizer is told by email and notification.",
+        "closed": "Request closed without a deal.",
+        "deactivated": "Option switched off. The organizer is not told automatically.",
+        "deal": "Deal saved.",
+        "called": "Call noted.",
+        "nextOption": "Also handle: {option}",
+        "next": "Next request",
+        "none": "No one else to call: back to the list"
+      },
+      "deal": {
+        "title": "Deal",
+        "none": "No amount recorded.",
+        "complete": "Complete the deal",
+        "edit": "Change the deal",
+        "save": "Save the deal",
+        "activatedOn": "Activated on {date}",
+        "agents": "{count, plural, =0 {No scan agent invited: remind the organizer to invite one.} one {# scan agent invited.} other {# scan agents invited.}}",
+        "template": "A template is assigned: the cards use it.",
+        "noTemplate": "No template assigned: the cards stay standard.",
+        "templates": "Open card templates"
+      },
+      "closedBox": {
+        "by": "Closed by",
+        "on": "On",
+        "lasted": "After",
+        "lastedDays": "{count, plural, =0 {less than a day} one {# day} other {# days}}",
+        "again": "To take it up again, the organizer has to ask again from their options."
+      },
+      "copy": "Copy the number",
+      "copied": "Number copied"
+    },
+    "calls": {
+      "no_answer": "Called, no answer",
+      "call_back": "Asked to be called back",
+      "awaiting_payment": "Agreed, waiting for payment",
+      "note": "Note"
+    },
+    "methods": {
+      "bankily": "Bankily",
+      "cash": "Cash",
+      "transfer": "Transfer"
+    },
+    "list": {
+      "title": "Paid options",
+      "intro": {
+        "todo": "Call the organizer within 24 h, agree on a price, then switch the option on.",
+        "active": "Options in use and what was agreed. Open one to complete the deal or switch it off.",
+        "closed": "Requests cancelled, closed without a deal or switched off, with the reason."
+      },
+      "caption": "Paid option requests",
+      "filters": "Filter by step",
+      "first": "First page",
+      "previous": "Previous page",
+      "next": "Next page",
+      "tabs": {
+        "todo": "To call back",
+        "active": "Active",
+        "closed": "Closed"
+      },
+      "empty": {
+        "todo": "Everyone has been called back.",
+        "active": "No active option yet.",
+        "closed": "No closed request.",
+        "search": "Nothing for “{query}” here. Check the other tabs too.",
+        "seeActive": "See active options",
+        "clear": "Clear the search"
+      },
+      "search": "Organizer, event or phone",
+      "searchPlaceholder": "Comedy Pod, 46 44 55 66…",
+      "searchButton": "Search",
+      "summary": {
+        "todo": "{count, plural, one {# call to make} other {# calls to make}}",
+        "late": "{count, plural, one {# late} other {# late}}",
+        "due": "{count, plural, one {# follow-up due} other {# follow-ups due}}",
+        "active": "{count, plural, =0 {No active option} one {# active option} other {# active options}}",
+        "closed": "{count, plural, =0 {No closed request} one {# closed request} other {# closed requests}}",
+        "search": "Results for “{query}”"
+      },
+      "columns": {
+        "event": "Event",
+        "option": "Option",
+        "waiting": "Waiting",
+        "phone": "Phone number",
+        "amount": "Amount",
+        "activated": "Activated on",
+        "outcome": "Outcome and reason",
+        "closed": "Closed on"
+      },
+      "noAmount": "Not recorded",
+      "oldQuote": "Old quote",
+      "paid": "Already paid",
+      "followUpDue": "Follow up now",
+      "followUpOn": "Call again on {date}",
+      "calledOn": "{outcome} · {date}",
+      "quote": "“{text}”"
     }
   },
   "cardArtwork": {
@@ -3693,32 +3817,6 @@
     "emptyTranslated": "Every name is translated."
   },
   "adminSupport": {
-    "list": {
-      "title": "Support",
-      "intro": "Organizers’ requests for help, from first contact to closing.",
-      "caption": "Support requests",
-      "viewList": "List",
-      "viewBoard": "Board",
-      "view": "View",
-      "byStatus": "Status",
-      "byKind": "Kind",
-      "byOwner": "Owner",
-      "all": "All",
-      "unassigned": "Unassigned",
-      "columns": {
-        "request": "Request",
-        "kind": "Kind",
-        "status": "Status",
-        "owner": "Owner",
-        "followUp": "Follow-up"
-      },
-      "followUpDue": "Follow-up due",
-      "empty": "No request for these filters.",
-      "columnEmpty": "No request",
-      "more": "Older ones are in the list.",
-      "next": "Next page",
-      "first": "First page"
-    },
     "detail": {
       "title": "Support request",
       "back": "All requests",
@@ -3759,6 +3857,66 @@
         "system": "System"
       },
       "method": "Agency method and rates"
+    },
+    "list": {
+      "title": "Support",
+      "intro": "Call the organizer within 24 h, take the request, then set a follow-up.",
+      "caption": "Support requests",
+      "view": "View",
+      "viewList": "List",
+      "viewBoard": "By stage",
+      "byStatus": "Status",
+      "byKind": "Kind",
+      "byOwner": "Owner",
+      "allKinds": "All",
+      "allOwners": "All",
+      "mine": "Mine",
+      "unassigned": "Unassigned",
+      "tabs": {
+        "todo": "To handle",
+        "new": "New",
+        "due": "To follow up",
+        "finished": "Finished",
+        "all": "All"
+      },
+      "summary": {
+        "requests": "{count, plural, =0 {No request} one {# request} other {# requests}}",
+        "todo": "{count, plural, =0 {No request to handle} one {# request to handle} other {# requests to handle}}",
+        "late": "{count, plural, one {# late call} other {# late calls}}",
+        "due": "{count, plural, one {# follow-up due} other {# follow-ups due}}"
+      },
+      "columns": {
+        "request": "Request",
+        "phone": "Contact",
+        "status": "Status",
+        "owner": "Owner",
+        "followUp": "Follow-up"
+      },
+      "receivedOn": "Received on {date}",
+      "prefers": "Prefers: {time}",
+      "followUpDue": "Follow-up due",
+      "followUpOn": "Follow-up on {date}",
+      "search": "Organizer, event or phone",
+      "searchPlaceholder": "Comedy Pod, 46 44 55 66…",
+      "searchButton": "Search",
+      "sort": "Order",
+      "sorts": {
+        "priority": "Most urgent first",
+        "newest": "Newest first",
+        "oldest": "Oldest first"
+      },
+      "empty": {
+        "todo": "All handled: no request is waiting.",
+        "filtered": "No request for these filters.",
+        "clear": "Clear the filters",
+        "seeAll": "See every request"
+      },
+      "columnEmpty": "No request",
+      "more": "See older ones in the list",
+      "finished": "{count, plural, one {Finished · #} other {Finished · #}}",
+      "next": "Next page",
+      "previous": "Previous page",
+      "first": "First page"
     }
   },
   "privacy": {
@@ -4165,7 +4323,9 @@
         "paid": "Payment recorded",
         "activated": "Option activated",
         "deactivated": "Option deactivated",
-        "cancelled": "Option request cancelled"
+        "cancelled": "Option request cancelled",
+        "contacted": "Call to the organizer noted",
+        "deal_updated": "Option deal changed"
       },
       "organizer_document": {
         "viewed": "Organizer document viewed"
@@ -4381,5 +4541,27 @@
       "cardTemplate": "The card design comes with the custom card: ask for it in one tap below.",
       "reminder": "One tap on “I’m interested” is enough: the agency calls you back within 24 hours."
     }
+  },
+  "adminTable": {
+    "skip": "Skip to the results",
+    "filters": "Filters"
+  },
+  "adminCall": {
+    "callName": "Call {name}, {phone}",
+    "whatsappName": "Message {name} on WhatsApp (new tab)",
+    "copy": "Copy the number",
+    "copied": "Number copied",
+    "noPhone": "No number",
+    "write": "Write",
+    "writeName": "Write to {name}",
+    "late": "Late",
+    "waitingNow": "Just arrived",
+    "waitingHours": "{count, plural, one {Waiting for # h} other {Waiting for # h}}",
+    "waitingDays": "{count, plural, one {Waiting for # day} other {Waiting for # days}}",
+    "eventToday": "today",
+    "eventIn": "{count, plural, one {tomorrow} other {in # days}}",
+    "eventOver": "over",
+    "eventCancelled": "cancelled",
+    "whatsapp": "WhatsApp"
   }
 }

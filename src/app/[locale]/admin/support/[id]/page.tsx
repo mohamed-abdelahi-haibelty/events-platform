@@ -14,6 +14,7 @@ import {
   SupportStatusForm,
 } from "@/features/support/components/admin-support-forms";
 import { getSupportLabels, SUPPORT_BADGE } from "@/features/support/components/support-labels";
+import { supportParamsSchema, supportQuery } from "@/features/support/lib/list";
 import { nextStatuses, SUPPORT_STATUSES, type SupportStatus } from "@/features/support/lib/status";
 import {
   getSupportRequestForAdmin,
@@ -39,8 +40,10 @@ const asStatus = (value: string | null) =>
  */
 export default async function AdminSupportRequestPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/admin/support/[id]">) {
   const { id } = await params;
+  const listQuery = supportQuery(supportParamsSchema.parse(await searchParams));
   const locale = (await getLocale()) as Locale;
   const [data, owners] = await Promise.all([
     getSupportRequestForAdmin(id, locale),
@@ -96,7 +99,7 @@ export default async function AdminSupportRequestPage({
   return (
     <div className="flex flex-col gap-gutter lg:gap-4">
       <Link
-        href="/admin/support"
+        href={{ pathname: "/admin/support", query: listQuery }}
         className="flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <ArrowLeftIcon aria-hidden className="size-4.5 rtl:-scale-x-100" />

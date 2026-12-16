@@ -1,6 +1,21 @@
 import "server-only";
 
-import { and, desc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { cache } from "react";
 import { TZDate } from "@date-fns/tz";
 import { differenceInCalendarDays } from "date-fns";
@@ -8,13 +23,16 @@ import { z } from "zod";
 
 import { user } from "@/db/schema/auth";
 import { events, eventTranslations } from "@/db/schema/events";
-import { optionRequestEvents, optionRequests } from "@/db/schema/options";
+import { eventStaff } from "@/db/schema/event-staff";
+import { optionRequestCalls, optionRequestEvents, optionRequests } from "@/db/schema/options";
 import { organizers } from "@/db/schema/organizers";
 import { requireAdmin, requireEventAccess, requireOrganizerAccess } from "@/lib/authz";
-import { OPTIONS, type Locale } from "@/lib/config";
+import { DEFAULT_TIME_ZONE, OPTIONS, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
-import type { KeysetCursor } from "@/lib/keyset-cursor";
+import { keysetPage, type KeysetCursor } from "@/lib/keyset-cursor";
 
+import { CALL_PROMISE_MS } from "./lib/calls";
+import type { QueueTab } from "./lib/queue-link";
 import {
   PAID_OPTIONS,
   PENDING_OPTION_STATUSES,
@@ -170,74 +188,225 @@ export async function getEventOptions(eventId: string, locale: Locale) {
 export type EventOptions = NonNullable<Awaited<ReturnType<typeof getEventOptions>>>;
 export type OptionRequestView = NonNullable<EventOptions["options"][number]["request"]>;
 
-/** The administrator's tabs: who to call back now, what is active, and closed. */
-export const QUEUE_TABS = ["todo", "active", "closed"] as const;
-export type QueueTab = (typeof QUEUE_TABS)[number];
-
 const TAB_STATUSES: Record<QueueTab, readonly OptionStatus[]> = {
   todo: PENDING_OPTION_STATUSES,
   active: ["active"],
   closed: ["declined", "cancelled", "deactivated"],
 };
 
-/** One page of the administrator's options queue, newest first (keyset). */
-export async function listOptionQueue(
-  params: { tab: QueueTab; cursor: KeysetCursor | null },
-  locale: Locale,
-) {
+/**
+ * When a waiting request next needs someone: the planned follow-up, else the latest call,
+ * else the day it was sent. The queue reads in this order, so whoever has waited longest
+ * without an answer is always on top.
+ */
+const nextCallAt = sql`(case
+  when ${optionRequests.followUpOn} is not null
+    then ${optionRequests.followUpOn}::timestamp at time zone ${DEFAULT_TIME_ZONE}
+  else coalesce(${optionRequests.lastCallAt}, ${optionRequests.createdAt}) end)`;
+
+const isoMicroseconds = (value: SQL) =>
+  sql<string>`to_char(${value} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+/** Organizer, contact, event title (any language) or number: what a caller would say. */
+function matches(search: string | null): SQL[] {
+  if (!search) return [];
+  const escape = (value: string) => value.replace(/[\\%_]/g, (character) => `\\${character}`);
+  const pattern = `%${escape(search)}%`;
+  const digits = search.replace(/\D/g, "");
+  const found = or(
+    ilike(organizers.name, pattern),
+    ilike(organizers.contactName, pattern),
+    sql`exists (select 1 from ${eventTranslations}
+      where ${eventTranslations.eventId} = ${outer(events.id)}
+        and ${eventTranslations.title} ilike ${pattern})`,
+    ...(digits.length >= 3 ? [ilike(optionRequests.callbackPhone, `%${digits}%`)] : []),
+  );
+  return found ? [found] : [];
+}
+
+async function adminDb() {
   const actor = await requireAdmin();
   if (!actor.ok) throw new AppError(actor.code);
   const { db } = await import("@/db");
-  const conditions: SQL[] = [inArray(optionRequests.status, [...TAB_STATUSES[params.tab]])];
-  if (params.cursor)
-    conditions.push(
-      sql`(${optionRequests.createdAt}, ${optionRequests.id}) < (${params.cursor.at}::timestamptz, ${params.cursor.id}::uuid)`,
-    );
-  const rows = await db
-    .select({
-      id: optionRequests.id,
-      option: optionRequests.option,
-      status: optionRequests.status,
-      callbackPhone: optionRequests.callbackPhone,
-      createdAt: optionRequests.createdAt,
-      cursorAt: sql<string>`to_char(${optionRequests.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
-      eventTitle: titleIn(locale),
-      organizerName: organizers.name,
-    })
+  return db;
+}
+
+const queueColumns = {
+  id: optionRequests.id,
+  option: optionRequests.option,
+  status: optionRequests.status,
+  callbackPhone: optionRequests.callbackPhone,
+  requestNote: optionRequests.requestNote,
+  createdAt: optionRequests.createdAt,
+  lastCallAt: optionRequests.lastCallAt,
+  lastCallOutcome: optionRequests.lastCallOutcome,
+  followUpOn: optionRequests.followUpOn,
+  amount: optionRequests.quoteAmount,
+  currency: optionRequests.quoteCurrency,
+  activatedAt: optionRequests.activatedAt,
+  closedAt: optionRequests.closedAt,
+  closingReason: optionRequests.closingReason,
+  eventId: optionRequests.eventId,
+  eventStatus: events.status,
+  startsAt: events.startsAt,
+  endsAt: events.endsAt,
+  timezone: events.timezone,
+  organizerName: organizers.name,
+  contactName: organizers.contactName,
+  requesterEmail: user.email,
+};
+
+type QueueRead = {
+  tab: QueueTab;
+  search: string | null;
+  cursor: KeysetCursor | null;
+  back: boolean;
+};
+
+/**
+ * One page of the administrator's options queue (keyset, both ways). "To call back" has
+ * one row per event, since one call settles both options, ordered by who needs a call
+ * first; the other tabs list requests, the latest activated or closed first.
+ */
+export async function listOptionQueue(read: QueueRead, locale: Locale) {
+  const db = await adminDb();
+  const calling = read.tab === "todo";
+  // Grouped by event: the group's moment is its most pressing request's.
+  const at = calling
+    ? sql`min(${nextCallAt})`
+    : read.tab === "active"
+      ? sql`coalesce(${optionRequests.activatedAt}, ${optionRequests.createdAt})`
+      : sql`coalesce(${optionRequests.closedAt}, ${optionRequests.updatedAt})`;
+  const key = calling ? optionRequests.eventId : optionRequests.id;
+  const backward = read.back && read.cursor !== null;
+  const ascending = calling !== backward;
+  const position = read.cursor
+    ? sql`(${at}, ${key}) ${sql.raw(ascending ? ">" : "<")} (${read.cursor.at}::timestamptz, ${read.cursor.id}::uuid)`
+    : undefined;
+  const where = and(
+    inArray(optionRequests.status, [...TAB_STATUSES[read.tab]]),
+    ...matches(read.search),
+    calling ? undefined : position,
+  );
+  const direction = ascending ? asc : desc;
+  const keys = db
+    .select({ key: sql<string>`${key}`, cursorAt: isoMicroseconds(at) })
     .from(optionRequests)
     .innerJoin(events, eq(events.id, optionRequests.eventId))
     .innerJoin(organizers, eq(organizers.id, events.organizerId))
-    .where(and(...conditions))
-    .orderBy(desc(optionRequests.createdAt), desc(optionRequests.id))
-    .limit(OPTIONS.queuePageSize + 1);
-  const page = rows.slice(0, OPTIONS.queuePageSize);
-  const last = page.at(-1);
+    .where(where)
+    .orderBy(direction(at), direction(key))
+    .limit(OPTIONS.queuePageSize + 1)
+    .$dynamic();
+  const found = await (calling ? keys.groupBy(optionRequests.eventId).having(position) : keys);
+  const page = keysetPage(found, OPTIONS.queuePageSize, read);
+  const ids = page.rows.map((row) => row.key);
+  const requests = ids.length
+    ? await db
+        .select({ ...queueColumns, eventTitle: titleIn(locale) })
+        .from(optionRequests)
+        .innerJoin(events, eq(events.id, optionRequests.eventId))
+        .innerJoin(organizers, eq(organizers.id, events.organizerId))
+        .innerJoin(user, eq(user.id, optionRequests.requestedBy))
+        .where(and(inArray(key, ids), inArray(optionRequests.status, [...TAB_STATUSES[read.tab]])))
+        .orderBy(optionRequests.createdAt, optionRequests.id)
+        .limit(ids.length * PAID_OPTIONS.length)
+    : [];
+  const rows = page.rows.flatMap(({ key: rowKey }) => {
+    const group = requests.filter((row) => (calling ? row.eventId : row.id) === rowKey);
+    const [first] = group;
+    if (!first) return [];
+    const { option, status, ...shared } = first;
+    const notes = [...new Set(group.flatMap((row) => row.requestNote ?? []))];
+    return [
+      {
+        ...shared,
+        requestNote: notes.join(" · ") || null,
+        options: (group.length ? group : [{ option, status, id: first.id }]).map((row) => ({
+          id: row.id,
+          option: row.option,
+          status: row.status,
+        })),
+      },
+    ];
+  });
+  const cursorOf = (row: (typeof found)[number] | undefined) =>
+    row ? { at: row.cursorAt, id: row.key } : null;
   return {
-    rows: page,
-    next: rows.length > OPTIONS.queuePageSize && last ? { at: last.cursorAt, id: last.id } : null,
+    rows,
+    previous: page.hasPrevious ? cursorOf(page.rows[0]) : null,
+    next: page.hasNext ? cursorOf(page.rows.at(-1)) : null,
   };
 }
 export type OptionQueueRow = Awaited<ReturnType<typeof listOptionQueue>>["rows"][number];
 
+/**
+ * How much each tab holds, for the same search, and what presses in "to call back" (an
+ * event counts once there): nobody called within the promised day, or a follow-up is due.
+ */
+export async function countOptionQueue(search: string | null) {
+  const db = await adminDb();
+  const pending = inArray(optionRequests.status, [...PENDING_OPTION_STATUSES]);
+  const [row] = await db
+    .select({
+      todo: sql<number>`count(distinct ${optionRequests.eventId}) filter (where ${pending})::int`,
+      active: sql<number>`count(*) filter (where ${optionRequests.status} = 'active')::int`,
+      closed: sql<number>`count(*) filter (where ${inArray(optionRequests.status, [...TAB_STATUSES.closed])})::int`,
+      late: sql<number>`count(distinct ${optionRequests.eventId}) filter (where ${pending}
+        and ${optionRequests.lastCallAt} is null and ${optionRequests.followUpOn} is null
+        and ${optionRequests.createdAt} < now() - make_interval(secs => ${CALL_PROMISE_MS / 1000}))::int`,
+      due: sql<number>`count(distinct ${optionRequests.eventId}) filter (where ${pending}
+        and ${optionRequests.followUpOn} <= (now() at time zone ${DEFAULT_TIME_ZONE})::date)::int`,
+    })
+    .from(optionRequests)
+    .innerJoin(events, eq(events.id, optionRequests.eventId))
+    .innerJoin(organizers, eq(organizers.id, events.organizerId))
+    .where(and(...matches(search)));
+  return row ?? { todo: 0, active: 0, closed: 0, late: 0, due: 0 };
+}
+
+/** The organizer to call next: first in the queue, on another event, not planned for later. */
+async function nextToCall(eventId: string) {
+  const { db } = await import("@/db");
+  const [row] = await db
+    .select({ id: optionRequests.id })
+    .from(optionRequests)
+    .where(
+      and(
+        inArray(optionRequests.status, [...PENDING_OPTION_STATUSES]),
+        ne(optionRequests.eventId, eventId),
+        sql`${nextCallAt} <= now()`,
+      ),
+    )
+    .orderBy(asc(nextCallAt), asc(optionRequests.eventId), asc(optionRequests.id))
+    .limit(1);
+  return row?.id ?? null;
+}
+
 /** One request as an administrator handles it: event, organizer, the request and its history. */
 export async function getOptionRequestForAdmin(requestId: string, locale: Locale) {
-  const actor = await requireAdmin();
-  if (!actor.ok) throw new AppError(actor.code);
+  const db = await adminDb();
   if (!z.uuid().safeParse(requestId).success) return null;
   const now = new Date();
-  const { db } = await import("@/db");
   const [row] = await db
     .select({
       ...requestColumns,
+      closedAt: optionRequests.closedAt,
+      updatedAt: optionRequests.updatedAt,
+      lastCallAt: optionRequests.lastCallAt,
+      followUpOn: optionRequests.followUpOn,
       event: {
         id: events.id,
         slug: events.slug,
         title: titleIn(locale),
         status: events.status,
         startsAt: events.startsAt,
+        endsAt: events.endsAt,
         timezone: events.timezone,
         registeredCount: events.registeredCount,
         capacity: events.capacity,
+        /** The custom card shows only once a template is assigned. */
+        hasTemplate: sql<boolean>`${events.cardTemplateId} is not null`,
       },
       organizer: {
         id: organizers.id,
@@ -254,10 +423,85 @@ export async function getOptionRequestForAdmin(requestId: string, locale: Locale
     .where(eq(optionRequests.id, requestId))
     .limit(1);
   if (!row) return null;
-  const history = await historyOf([row.id]);
-  return { request: row, history, now };
+  const [history, calls, [other], [lastDeal], [agents], next] = await Promise.all([
+    historyOf([row.id]),
+    db
+      .select({
+        id: optionRequestCalls.id,
+        outcome: optionRequestCalls.outcome,
+        note: optionRequestCalls.note,
+        followUpOn: optionRequestCalls.followUpOn,
+        authorName: user.name,
+        at: optionRequestCalls.createdAt,
+      })
+      .from(optionRequestCalls)
+      .innerJoin(user, eq(user.id, optionRequestCalls.authorId))
+      .where(eq(optionRequestCalls.optionRequestId, row.id))
+      .orderBy(desc(optionRequestCalls.createdAt), desc(optionRequestCalls.id))
+      .limit(OPTIONS.historyLimit),
+    // The event's other option: one call usually settles both.
+    db
+      .select({
+        id: optionRequests.id,
+        option: optionRequests.option,
+        status: optionRequests.status,
+      })
+      .from(optionRequests)
+      .where(and(eq(optionRequests.eventId, row.event.id), ne(optionRequests.option, row.option)))
+      .orderBy(desc(optionRequests.createdAt), desc(optionRequests.id))
+      .limit(1),
+    // What this organizer paid last time, so a price is not proposed from memory.
+    db
+      .select({
+        id: optionRequests.id,
+        option: optionRequests.option,
+        amount: optionRequests.quoteAmount,
+        currency: optionRequests.quoteCurrency,
+        at: optionRequests.activatedAt,
+      })
+      .from(optionRequests)
+      .innerJoin(events, eq(events.id, optionRequests.eventId))
+      .where(
+        and(
+          eq(events.organizerId, row.organizer.id),
+          ne(optionRequests.id, row.id),
+          isNotNull(optionRequests.activatedAt),
+          isNotNull(optionRequests.quoteAmount),
+        ),
+      )
+      .orderBy(desc(optionRequests.activatedAt), desc(optionRequests.id))
+      .limit(1),
+    db
+      .select({ value: count() })
+      .from(eventStaff)
+      .where(and(eq(eventStaff.eventId, row.event.id), isNull(eventStaff.revokedAt))),
+    nextToCall(row.event.id),
+  ]);
+  return {
+    request: row,
+    history,
+    calls,
+    other: other ?? null,
+    lastDeal: lastDeal ?? null,
+    scanAgents: agents?.value ?? 0,
+    next,
+    now,
+  };
 }
 export type AdminOptionRequest = NonNullable<Awaited<ReturnType<typeof getOptionRequestForAdmin>>>;
+
+/** The option and event of a request, for the page's title. */
+export async function getOptionRequestTitle(requestId: string, locale: Locale) {
+  const db = await adminDb();
+  if (!z.uuid().safeParse(requestId).success) return null;
+  const [row] = await db
+    .select({ option: optionRequests.option, eventTitle: titleIn(locale) })
+    .from(optionRequests)
+    .innerJoin(events, eq(events.id, optionRequests.eventId))
+    .where(eq(optionRequests.id, requestId))
+    .limit(1);
+  return row ?? null;
+}
 
 /** One event as the "Mes options" page lists it: each option's stage. */
 export type OptionOverviewEvent = {
@@ -398,9 +642,6 @@ export const getOptionOffer = cache(
   },
 );
 
-/** The agency calls back within a day (`options.request.reassurance`). */
-const CALL_BACK_MS = 24 * 60 * 60 * 1000;
-
 /**
  * The organizer's soonest event still to come (draft to published) without the QR option
  * and without a request for it: the one the events list offers it for. An event starting
@@ -417,7 +658,7 @@ export async function soonestEventWithoutQr(organizerId: string, now: Date) {
         eq(events.organizerId, organizerId),
         inArray(events.status, ["draft", "submitted", "published"]),
         eq(events.qrEnabled, false),
-        gt(events.startsAt, new Date(now.getTime() + CALL_BACK_MS)),
+        gt(events.startsAt, new Date(now.getTime() + CALL_PROMISE_MS)),
         sql`not exists (select 1 from ${optionRequests}
           where ${optionRequests.eventId} = ${outer(events.id)}
             and ${optionRequests.option} = 'qr_scan'

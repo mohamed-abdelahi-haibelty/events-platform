@@ -94,6 +94,8 @@ type Props = {
   yearRange?: DateFieldYearRange;
   /** The first day that can be chosen (ISO), e.g. the start of a period for its end. */
   min?: string | undefined;
+  /** The last day that can be chosen (ISO), e.g. today for a payment already received. */
+  max?: string | undefined;
   /** Offers a button that empties the field, with this accessible name. */
   clearLabel?: string;
 };
@@ -112,6 +114,7 @@ export function DateField({
   placeholder,
   yearRange,
   min,
+  max,
   clearLabel,
   controlProps: wiring,
 }: Props) {
@@ -137,6 +140,7 @@ export function DateField({
         name={name}
         value={value}
         min={min}
+        max={max}
         onChange={(event) => setValue(event.target.value)}
         className={DATE_FIELD_CLASS}
         {...controlProps}
@@ -189,6 +193,7 @@ export function DateField({
         {...(controlProps ? { controlProps } : {})}
         {...(yearRange ? { yearRange } : {})}
         {...(min ? { min } : {})}
+        {...(max ? { max } : {})}
         {...(clearLabel ? { clearLabel } : {})}
       />
     </Suspense>

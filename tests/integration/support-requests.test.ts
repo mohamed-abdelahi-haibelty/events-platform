@@ -10,6 +10,8 @@ import { supportRequests } from "@/db/schema/support-requests";
 import { countAdminQueues } from "@/lib/admin/queues";
 import { PRIVACY_POLICY_VERSION } from "@/lib/config";
 
+import type { KeysetCursor } from "@/lib/keyset-cursor";
+
 import { createTestDatabase } from "../helpers/db";
 import { createEvent, createOrganizer, createUser } from "../helpers/factories";
 
@@ -51,8 +53,13 @@ const {
   assignSupportRequestAction,
   saveSupportNotesAction,
 } = await import("@/features/support/actions");
-const { listOwnSupportRequests, getSupportRequestForAdmin, listSupportRequests } =
-  await import("@/features/support/queries");
+const {
+  countSupportRequests,
+  getSupportRequestForAdmin,
+  listOwnSupportRequests,
+  listSupportBoard,
+  listSupportRequests,
+} = await import("@/features/support/queries");
 
 const db = database.db;
 let ownerId: string;
@@ -309,17 +316,108 @@ describe("administrator handling", () => {
     });
   });
 
+  const read = (change: Partial<Parameters<typeof listSupportRequests>[0]> = {}) =>
+    listSupportRequests(
+      { kind: null, status: "all", owner: null, search: null, sort: "newest", ...change },
+      { cursor: null, back: false },
+      "fr",
+    );
+  const ids = async (change: Parameters<typeof read>[0] = {}) =>
+    (await read(change)).rows.map((row) => row.id);
+
   test("the list filters by kind, status and owner", async () => {
-    const communication = await sendRequest();
-    const sponsorship = await sendRequest({ kind: "sponsorship" });
+    const first = await sendRequest({ kind: "communication" });
+    const second = await sendRequest({ kind: "sponsorship" });
     as(adminId, "admin");
-    await assignSupportRequestAction({ requestId: sponsorship, assigneeId: adminId }, "fr");
-    const ids = async (filters: Parameters<typeof listSupportRequests>[0]) =>
-      (await listSupportRequests(filters, null, "fr")).rows.map((row) => row.id);
-    expect(await ids({ kind: "sponsorship", status: null, owner: null })).toEqual([sponsorship]);
-    expect(await ids({ kind: null, status: null, owner: "none" })).toEqual([communication]);
-    expect(await ids({ kind: null, status: null, owner: adminId })).toEqual([sponsorship]);
-    expect(await ids({ kind: null, status: "contacted", owner: null })).toEqual([]);
+    await changeSupportStatusAction({ requestId: second, status: "contacted" }, "fr");
+    await assignSupportRequestAction({ requestId: first, assigneeId: adminId }, "fr");
+    expect(await ids()).toEqual([second, first]);
+    expect(await ids({ kind: "sponsorship" })).toEqual([second]);
+    expect(await ids({ status: "new" })).toEqual([first]);
+    expect(await ids({ owner: adminId })).toEqual([first]);
+    expect(await ids({ status: "contacted", owner: "none" })).toEqual([second]);
+  });
+
+  test("what is left to do: new requests oldest first, then due follow-ups, then the rest", async () => {
+    const row = async (values: Partial<typeof supportRequests.$inferInsert>, createdAt: string) => {
+      const [created] = await db
+        .insert(supportRequests)
+        .values({
+          organizerId,
+          kind: "other",
+          contactMethod: "phone",
+          contactValue: "+22246445566",
+          locale: "fr",
+          createdAt: new Date(createdAt),
+          ...values,
+        })
+        .returning({ id: supportRequests.id });
+      return created?.id ?? "";
+    };
+    const open = await row({ status: "contacted", followUpOn: "2099-01-01" }, "2026-11-01T10:00Z");
+    const newer = await row({ eventId }, "2026-11-12T10:00Z");
+    const lateFollowUp = await row(
+      { status: "proposal_sent", followUpOn: "2026-11-10" },
+      "2026-11-02T10:00Z",
+    );
+    const earlier = await row(
+      { status: "contacted", followUpOn: "2026-11-05" },
+      "2026-11-03T10:00Z",
+    );
+    const oldest = await row({}, "2026-11-10T10:00Z");
+    const won = await row({ status: "won" }, "2026-11-04T10:00Z");
+    as(adminId, "admin");
+    expect(await ids({ status: "todo", sort: "priority" })).toEqual([
+      oldest,
+      newer,
+      earlier,
+      lateFollowUp,
+      open,
+    ]);
+    expect(await ids({ status: "due", sort: "priority" })).toEqual([earlier, lateFollowUp]);
+    expect(await ids({ status: "finished" })).toEqual([won]);
+    // Someone calls back: their number, or the event they talk about.
+    expect(await ids({ search: "46 44 55" })).toHaveLength(6);
+    expect(await ids({ search: "salon des" })).toEqual([newer]);
+    expect(await countSupportRequests({ kind: null, owner: null, search: null })).toEqual({
+      todo: 5,
+      new: 2,
+      due: 2,
+      finished: 1,
+      all: 6,
+      late: 2,
+    });
+    const board = await listSupportBoard({ kind: null, owner: null }, "fr");
+    expect(board.find(({ status }) => status === "new")).toMatchObject({ total: 2 });
+    expect(board[0]?.rows.map(({ id }) => id)).toEqual([oldest, newer]);
+  });
+
+  test("pages by urgency go forward and back without a gap", async () => {
+    const values = Array.from({ length: 23 }, (_, index) => ({
+      organizerId,
+      kind: "other" as const,
+      contactMethod: "phone" as const,
+      contactValue: "+22246445566",
+      locale: "fr",
+      status: index % 2 === 0 ? ("new" as const) : ("contacted" as const),
+      createdAt: new Date(Date.UTC(2026, 9, index + 1)),
+    }));
+    await db.insert(supportRequests).values(values);
+    as(adminId, "admin");
+    const page = (cursor: KeysetCursor | null, back = false) =>
+      listSupportRequests(
+        { kind: null, status: "todo", owner: null, search: null, sort: "priority" },
+        { cursor, back },
+        "fr",
+      );
+    const first = await page(null);
+    const second = await page(first.next);
+    expect(first.rows).toHaveLength(20);
+    expect(second.rows).toHaveLength(3);
+    expect(new Set([...first.rows, ...second.rows].map((row) => row.id)).size).toBe(23);
+    expect((await page(second.previous, true)).rows.map((row) => row.id)).toEqual(
+      first.rows.map((row) => row.id),
+    );
   });
 });
 

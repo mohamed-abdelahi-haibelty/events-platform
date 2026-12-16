@@ -1,21 +1,32 @@
 import "server-only";
 
-import { and, asc, desc, eq, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import { auditLog } from "@/db/schema/audit";
 import { user } from "@/db/schema/auth";
-import { events } from "@/db/schema/events";
+import { events, eventTranslations } from "@/db/schema/events";
 import { organizers } from "@/db/schema/organizers";
 import { supportRequests } from "@/db/schema/support-requests";
 import { requireAdmin } from "@/lib/authz";
-import { ADMIN, SUPPORT, type Locale } from "@/lib/config";
+import { ADMIN, DEFAULT_TIME_ZONE, SUPPORT, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
-import type { KeysetCursor } from "@/lib/keyset-cursor";
+import { keysetPage, type KeysetCursor, type KeysetPosition } from "@/lib/keyset-cursor";
 import { listEventTitles } from "@/features/events/event-titles";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 
-import { SUPPORT_STATUSES, type SupportKind, type SupportStatus } from "./lib/status";
+import {
+  statusesOf,
+  SUPPORT_CALL_PROMISE_MS,
+  type SupportSort,
+  type SupportView,
+} from "./lib/list";
+import {
+  isOpenStatus,
+  OPEN_SUPPORT_STATUSES,
+  SUPPORT_STATUSES,
+  type SupportKind,
+} from "./lib/status";
 
 // Data boundary (no agency canvassing): every read here selects from support_requests,
 // organizers, the administrators' own accounts and an event's public fields (title,
@@ -147,65 +158,153 @@ export type SupportOwner = Awaited<ReturnType<typeof listSupportOwners>>[number]
 
 export type SupportFilters = {
   kind: SupportKind | null;
-  status: SupportStatus | null;
   /** An administrator's id, or "none" for unassigned requests. */
   owner: string | null;
+};
+export type SupportListFilters = SupportFilters & {
+  status: SupportView;
+  search: string | null;
+  sort: SupportSort;
 };
 
 const listColumns = {
   id: supportRequests.id,
   kind: supportRequests.kind,
   status: supportRequests.status,
+  contactMethod: supportRequests.contactMethod,
+  contactValue: supportRequests.contactValue,
+  preferredTime: supportRequests.preferredTime,
   assigneeId: supportRequests.assigneeId,
   followUpOn: supportRequests.followUpOn,
   eventId: supportRequests.eventId,
   createdAt: supportRequests.createdAt,
   organizerName: organizers.name,
-  cursorAt,
 };
+
+/** Today at the agency. */
+const agencyDay = sql`(now() at time zone ${DEFAULT_TIME_ZONE})::date`;
+const isDue = sql`(${inArray(supportRequests.status, [...OPEN_SUPPORT_STATUSES])}
+  and ${supportRequests.followUpOn} <= ${agencyDay})`;
+
+/**
+ * A single moment that reads open work by urgency: requests nobody has called, the oldest
+ * first; then follow-ups whose day has come; then the rest by date. The first two groups
+ * are moved far into the past, so one keyset order serves the whole list.
+ */
+const urgency = sql`(case
+  when ${supportRequests.status} = 'new' then ${supportRequests.createdAt} - interval '400 years'
+  when ${isDue} then ${supportRequests.followUpOn}::timestamp at time zone ${DEFAULT_TIME_ZONE} - interval '200 years'
+  else ${supportRequests.createdAt} end)`;
 
 function filterConditions(filters: SupportFilters): SQL[] {
   const conditions: SQL[] = [];
   if (filters.kind) conditions.push(eq(supportRequests.kind, filters.kind));
-  if (filters.status) conditions.push(eq(supportRequests.status, filters.status));
   if (filters.owner === "none") conditions.push(isNull(supportRequests.assigneeId));
   else if (filters.owner && z.uuid().safeParse(filters.owner).success)
     conditions.push(eq(supportRequests.assigneeId, filters.owner));
   return conditions;
 }
 
-/** One page of the pipeline as a list, newest first (keyset), with the filters. */
+/** Organizer, event title (any language) or number: what someone calling back would say. */
+function searchConditions(search: string | null): SQL[] {
+  if (!search) return [];
+  const pattern = `%${search.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+  const digits = search.replace(/\D/g, "");
+  const found = or(
+    ilike(organizers.name, pattern),
+    ilike(supportRequests.contactValue, pattern),
+    sql`exists (select 1 from ${eventTranslations}
+      where ${eventTranslations.eventId} = ${supportRequests.eventId}
+        and ${eventTranslations.title} ilike ${pattern})`,
+    ...(digits.length >= 3 ? [ilike(supportRequests.contactValue, `%${digits}%`)] : []),
+  );
+  return found ? [found] : [];
+}
+
+/** One page of the pipeline as a list (keyset, both ways), in the chosen order. */
 export async function listSupportRequests(
-  filters: SupportFilters,
-  cursor: KeysetCursor | null,
+  filters: SupportListFilters,
+  position: KeysetPosition,
   locale: Locale,
 ) {
   const { db } = await adminDb();
-  const rows = await db
-    .select(listColumns)
+  const { cursor } = position;
+  const at = filters.sort === "priority" ? urgency : sql`${supportRequests.createdAt}`;
+  const ascending = (filters.sort !== "newest") !== (position.back && cursor !== null);
+  const direction = ascending ? asc : desc;
+  const read = await db
+    .select({
+      ...listColumns,
+      cursorAt: sql<string>`to_char(${at} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+    })
     .from(supportRequests)
     .innerJoin(organizers, eq(organizers.id, supportRequests.organizerId))
-    .where(and(...filterConditions(filters), ...before(cursor)))
-    .orderBy(desc(supportRequests.createdAt), desc(supportRequests.id))
+    .where(
+      and(
+        inArray(supportRequests.status, [...statusesOf(filters.status)]),
+        filters.status === "due" ? isDue : undefined,
+        ...filterConditions(filters),
+        ...searchConditions(filters.search),
+        cursor
+          ? sql`(${at}, ${supportRequests.id}) ${sql.raw(ascending ? ">" : "<")} (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
+          : undefined,
+      ),
+    )
+    .orderBy(direction(at), direction(supportRequests.id))
     .limit(SUPPORT.pageSize + 1);
-  const page = pageOf(rows, SUPPORT.pageSize);
-  return { ...page, rows: await withTitles(page.rows, locale) };
+  const page = keysetPage(read, SUPPORT.pageSize, position);
+  const cursorOf = (row: (typeof read)[number] | undefined) =>
+    row ? { at: row.cursorAt, id: row.id } : null;
+  return {
+    rows: await withTitles(page.rows, locale),
+    previous: page.hasPrevious ? cursorOf(page.rows[0]) : null,
+    next: page.hasNext ? cursorOf(page.rows.at(-1)) : null,
+  };
 }
 export type SupportListRow = Awaited<ReturnType<typeof listSupportRequests>>["rows"][number];
 
-/** The pipeline as a board: the newest requests of each status (bounded per column). */
-export async function listSupportBoard(filters: Omit<SupportFilters, "status">, locale: Locale) {
+/** How many requests each tab holds for the same filters, and how many calls are late. */
+export async function countSupportRequests(filters: SupportFilters & { search: string | null }) {
+  const { db } = await adminDb();
+  const open = inArray(supportRequests.status, [...OPEN_SUPPORT_STATUSES]);
+  const [row] = await db
+    .select({
+      todo: sql<number>`count(*) filter (where ${open})::int`,
+      new: sql<number>`count(*) filter (where ${supportRequests.status} = 'new')::int`,
+      due: sql<number>`count(*) filter (where ${isDue})::int`,
+      finished: sql<number>`count(*) filter (where not ${open})::int`,
+      all: sql<number>`count(*)::int`,
+      late: sql<number>`count(*) filter (where ${supportRequests.status} = 'new'
+        and ${supportRequests.createdAt} < now() - make_interval(secs => ${SUPPORT_CALL_PROMISE_MS / 1000}))::int`,
+    })
+    .from(supportRequests)
+    .innerJoin(organizers, eq(organizers.id, supportRequests.organizerId))
+    .where(and(...filterConditions(filters), ...searchConditions(filters.search)));
+  return row ?? { todo: 0, new: 0, due: 0, finished: 0, all: 0, late: 0 };
+}
+
+/**
+ * The pipeline as a board (bounded per column): open stages by urgency, finished ones
+ * most recent first.
+ */
+export async function listSupportBoard(filters: SupportFilters, locale: Locale) {
   const { db } = await adminDb();
   const columns = await Promise.all(
     SUPPORT_STATUSES.map(async (status) => {
+      const order = isOpenStatus(status)
+        ? [asc(urgency), asc(supportRequests.id)]
+        : [desc(supportRequests.createdAt), desc(supportRequests.id)];
       const rows = await db
-        .select(listColumns)
+        .select({
+          ...listColumns,
+          total: sql<number>`count(*) over ()::int`,
+        })
         .from(supportRequests)
         .innerJoin(organizers, eq(organizers.id, supportRequests.organizerId))
-        .where(and(...filterConditions({ ...filters, status })))
-        .orderBy(desc(supportRequests.createdAt), desc(supportRequests.id))
-        .limit(SUPPORT.boardColumnSize + 1);
-      return { status, ...pageOf(rows, SUPPORT.boardColumnSize) };
+        .where(and(eq(supportRequests.status, status), ...filterConditions(filters)))
+        .orderBy(...order)
+        .limit(SUPPORT.boardColumnSize);
+      return { status, total: rows[0]?.total ?? 0, rows };
     }),
   );
   const titled = await withTitles(
@@ -214,10 +313,12 @@ export async function listSupportBoard(filters: Omit<SupportFilters, "status">, 
   );
   return columns.map((column) => ({
     status: column.status,
-    more: column.next !== null,
+    total: column.total,
     rows: titled.filter((row) => row.status === column.status),
   }));
 }
+/** What the list and the board both show of a request. */
+export type SupportCardRow = Omit<SupportListRow, "cursorAt">;
 
 const timelineMetadata = z.object({ from: z.string().optional(), to: z.string().optional() });
 

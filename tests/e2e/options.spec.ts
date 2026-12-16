@@ -68,16 +68,46 @@ test("the organizer taps once for the QR option, the agency calls and activates 
   const admin = await adminContext.newPage();
   await authenticate(admin, "admin", "fr");
   await admin.goto("/fr/admin/options");
+  await admin.getByLabel("Organisateur, événement ou téléphone").fill(title);
+  await admin.getByRole("button", { name: "Rechercher" }).click();
   await admin.getByRole("link", { name: title }).first().click();
   await expect(admin.getByRole("heading", { level: 1, name: "Carte QR et scan" })).toBeVisible();
   await expect(
     admin.getByTestId("callback").getByRole("link", { name: "Appeler" }),
   ).toHaveAttribute("href", /^tel:\+222/);
+  // The first call gets no answer: it is noted, for administrators only.
+  await admin.getByText("Noter l’appel", { exact: true }).click();
+  const call = admin.getByTestId("call-form");
+  await call.getByText("Appelé, sans réponse").click();
+  await call.getByRole("button", { name: "Demain" }).click();
+  await call.getByLabel("Note (facultatif)").fill("Messagerie pleine");
+  await call.getByRole("button", { name: "Enregistrer l’appel" }).click();
+  await expect(admin.getByTestId("outcome")).toContainText("Appel noté.");
+  await expect(admin.getByTestId("outcome")).toBeFocused();
+  await expect(admin.getByTestId("calls")).toContainText("Messagerie pleine");
+  await expect(admin.getByTestId("callback")).toContainText("Appelé, sans réponse");
+
   await admin
     .getByTestId("activate-form")
     .getByRole("button", { name: "Activer l’option" })
     .click();
-  await expect(admin.getByRole("button", { name: "Désactiver" })).toBeVisible();
+  await expect(admin.getByTestId("outcome")).toContainText("Option activée.");
+
+  // The price comes later: the deal is completed on the active option.
+  await admin.getByText("Compléter l’accord", { exact: true }).click();
+  const deal = admin.getByTestId("deal-form");
+  await deal.getByLabel("Montant convenu (facultatif)").fill("15.000 MRU");
+  await expect(deal).toContainText(/Sera noté : 15\s000/);
+  await deal.getByText("Ajouter paiement et facture").click();
+  await deal.getByText("Bankily", { exact: true }).click();
+  await deal.getByRole("button", { name: "Enregistrer l’accord" }).click();
+  await expect(admin.getByTestId("outcome")).toContainText("Accord enregistré.");
+  await expect(admin.getByText("Modifier l’accord", { exact: true })).toBeVisible();
+  // Switching it off takes a second press, with what it costs; nothing happens on "back".
+  await admin.getByText("Désactiver l’option", { exact: true }).click();
+  await admin.getByRole("button", { name: "Désactiver", exact: true }).click();
+  await expect(admin.getByText("Le code QR disparaît de la carte de 1 inscrit")).toBeVisible();
+  await admin.getByRole("button", { name: "Retour", exact: true }).click();
 
   // The organizer's page says it is active with the next step; the card now carries a QR.
   await organizer.goto(`/fr/organizer/events/${event.id}/options`);

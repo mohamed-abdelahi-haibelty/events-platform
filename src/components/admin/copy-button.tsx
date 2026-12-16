@@ -10,11 +10,14 @@ export function CopyButton({
   value,
   label,
   copiedLabel,
+  small = false,
 }: {
   value: string;
   /** "Copier l'adresse e-mail". */
   label: string;
   copiedLabel: string;
+  /** The compact size of a table row (desktop only). */
+  small?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
@@ -34,7 +37,7 @@ export function CopyButton({
         onClick={() => void copy()}
         aria-label={label}
         title={label}
-        className="bg-muted"
+        className={small ? "size-8 bg-transparent hover:bg-card [&_svg]:size-4!" : "bg-muted"}
       >
         {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
       </Button>
