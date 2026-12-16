@@ -59,6 +59,12 @@ export async function listOrganizerQueue(params: ReviewQueueParams) {
       cityId: organizers.cityId,
       status: organizers.status,
       createdAt: organizers.createdAt,
+      // Supporting documents attached: tells the queue which applications can be decided.
+      documentCount:
+        // Qualified by hand: inside a subquery Drizzle leaves the outer column unqualified.
+        sql<number>`(select count(*) from ${organizerDocuments} where ${organizerDocuments.organizerId} = ${organizers}.id)`.mapWith(
+          Number,
+        ),
       cursorAt: createdAtText,
     })
     .from(organizers)
@@ -76,6 +82,7 @@ export async function listOrganizerQueue(params: ReviewQueueParams) {
     cityId: row.cityId,
     status: row.status,
     createdAt: row.createdAt,
+    documentCount: row.documentCount,
   }));
   return { rows: items, next };
 }
@@ -131,7 +138,11 @@ export async function getOrganizerReview(organizerId: string) {
   if (!row) return null;
   const [documents, [nameRequest]] = await Promise.all([
     db
-      .select({ id: organizerDocuments.id, format: organizerDocuments.format })
+      .select({
+        id: organizerDocuments.id,
+        format: organizerDocuments.format,
+        createdAt: organizerDocuments.createdAt,
+      })
       .from(organizerDocuments)
       .where(eq(organizerDocuments.organizerId, organizerId))
       .orderBy(asc(organizerDocuments.createdAt), asc(organizerDocuments.id))

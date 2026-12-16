@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useRouter, type Href } from "@/lib/i18n/navigation";
 import type { SafeAction } from "@/lib/safe-action";
-import { cn } from "@/lib/utils";
 
 export type DecisionChoice = {
   /** Sent as `decision`. */
@@ -121,7 +120,6 @@ export function DecisionPanel({
       disabled={!hydrated || form.pending}
       size="md"
       variant={choice.tone === "reject" ? "destructive" : "default"}
-      className={cn(choice.tone === "approve" && "bg-success text-success-foreground")}
       onClick={() => {
         decision.current = choice.value;
         setChosen(choice.value);
@@ -185,7 +183,6 @@ export function DecisionPanel({
                   size="md"
                   variant={choice.tone === "reject" ? "destructive" : "default"}
                   disabled={!hydrated || form.pending}
-                  className={cn(choice.tone === "approve" && "bg-success text-success-foreground")}
                   onClick={() => setConfirming(choice)}
                 >
                   {choice.tone === "reject" ? <XIcon aria-hidden /> : <CheckIcon aria-hidden />}

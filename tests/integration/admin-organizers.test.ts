@@ -333,6 +333,8 @@ describe("queue and review", () => {
     await createOrganizer(database.db, { name: "Tech Nouadhibou", status: "approved" });
     const pending = await listOrganizerQueue(parseReviewQueueParams({}));
     expect(pending.rows.map((row) => row.id)).toEqual([older.id, application.id]);
+    // Each row says how many supporting documents the application carries.
+    expect(pending.rows.map((row) => row.documentCount)).toEqual([0, 1]);
     expect(pending.next).toBeNull();
     const newest = await listOrganizerQueue(parseReviewQueueParams({ sort: "newest" }));
     expect(newest.rows.map((row) => row.id)).toEqual([application.id, older.id]);
@@ -367,7 +369,7 @@ describe("queue and review", () => {
       name: "Comedy Pod",
       status: "rejected",
       applicant: { name: "Khalid Exemple", email: applicant.email, phone: "+22222123456" },
-      documents: [{ id: documentId, format: "pdf" }],
+      documents: [{ id: documentId, format: "pdf", createdAt: expect.any(Date) }],
     });
     expect(await getOrganizerReview("019a77bc-0800-7000-8000-000000000009")).toBeNull();
     expect(await getOrganizerReview("nope")).toBeNull();

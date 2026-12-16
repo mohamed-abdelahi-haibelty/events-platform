@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link, type Href } from "@/lib/i18n/navigation";
+import { SortSelect, type SortOption } from "@/components/admin/sort-select";
 import { cn } from "@/lib/utils";
 
 export type DataTableColumn<Row> = {
@@ -22,7 +23,7 @@ export type DataTableColumn<Row> = {
   className?: string;
 };
 
-/** A link that narrows or reorders the list (status tab, sort order). */
+/** A link that narrows the list (status tab, period). */
 export type DataTableLink = { label: string; href: Href; current: boolean; count?: string };
 
 type DataTableProps<Row> = {
@@ -35,7 +36,8 @@ type DataTableProps<Row> = {
   /** The phone layout: one tappable row per item. */
   mobile: { title: (row: Row) => ReactNode; subtitle: (row: Row) => ReactNode };
   filters: { label: string; links: readonly DataTableLink[] };
-  sort?: { label: string; links: readonly DataTableLink[] };
+  /** The list's order, as a select beside the search. */
+  sort?: { label: string; options: readonly SortOption[]; value: string };
   /** A plain GET form, so search works before (and without) JavaScript. */
   search?: {
     action: string;
@@ -69,8 +71,8 @@ export function LinkPills({
   onPage?: boolean;
 }) {
   return (
-    <nav aria-label={label} className="-mx-1 overflow-x-auto px-1">
-      <ul className="flex gap-2">
+    <nav aria-label={label}>
+      <ul className="flex flex-wrap gap-2">
         {links.map((link) => (
           <li key={link.label}>
             <Link
@@ -92,9 +94,10 @@ export function LinkPills({
 }
 
 /**
- * An admin queue, rendered on the server: status tabs, optional name search and sort,
+ * An admin queue, rendered on the server: status tabs, optional name search and order,
  * then a table on a desktop and a tappable list on a phone, with keyset pagination
- * ("next page" carries the cursor). Every control is a link or a GET form. On a phone
+ * ("next page" carries the cursor). Tabs are links and search is a GET form; the order
+ * select navigates once the page is interactive. On a phone
  * everything sits in one tile; on a desktop the controls sit on the page background
  * above the table's own tile, as in the admin mockups.
  */
@@ -115,7 +118,7 @@ export function DataTable<Row>({
     <Card className="gap-3 p-3 lg:gap-3.5 lg:bg-transparent lg:p-0">
       <LinkPills {...filters} onPage />
       {search || sort ? (
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
           {search ? (
             <form action={search.action} method="get" role="search" className="flex gap-2">
               {Object.entries(search.keep).map(([name, value]) => (
@@ -141,7 +144,7 @@ export function DataTable<Row>({
               </button>
             </form>
           ) : null}
-          {sort ? <LinkPills {...sort} onPage /> : null}
+          {sort ? <SortSelect {...sort} /> : null}
         </div>
       ) : null}
 
@@ -190,7 +193,7 @@ export function DataTable<Row>({
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-body font-bold">{mobile.title(row)}</span>
-                      <span className="truncate text-xs text-muted-foreground">
+                      <span className="text-xs break-words text-muted-foreground">
                         {mobile.subtitle(row)}
                       </span>
                     </span>

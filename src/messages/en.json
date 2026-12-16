@@ -1245,7 +1245,7 @@
     },
     "organizers": {
       "title": "Organizer verification",
-      "subtitle": "The account becomes active as soon as it is verified.",
+      "subtitle": "Check the organization and its documents, then activate or refuse.",
       "caption": "Organizer applications",
       "filters": "Filter by status",
       "tabs": {
@@ -1264,14 +1264,16 @@
         "name": "Organizer",
         "city": "City",
         "type": "Type",
-        "submitted": "Applied",
-        "status": "Status"
+        "submitted": "Waiting since",
+        "documents": "Documents"
       },
       "empty": "No applications here.",
       "first": "First page",
       "next": "Next page",
       "nameRequests": "Name changes to review",
-      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>"
+      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>",
+      "documentCount": "{count, plural, one {# document} other {# documents}}",
+      "noDocuments": "No documents"
     },
     "review": {
       "back": "Back to the queue",
@@ -1336,7 +1338,9 @@
           "title": "Reactivate “{name}”?",
           "consequence": "The organizer gets their organizer workspace back. The reason stays in the history."
         }
-      }
+      },
+      "documentMeta": "{format} · uploaded {date}",
+      "publicPage": "View the public page"
     },
     "audit": {
       "applicationSubmitted": "Application sent",
@@ -1454,7 +1458,7 @@
       "other": "Action recorded"
     },
     "dashboard": {
-      "intro": "Platform health: aggregate figures, queues and operations. No personal data.",
+      "intro": "What waits for a decision, then the platform's health. No personal data.",
       "periodLabel": "Period",
       "periods": {
         "days7": "7 days",
@@ -1465,7 +1469,6 @@
       "computedAt": "Computed {at} · refreshed every 5 minutes",
       "none": "—",
       "showData": "Show the data",
-      "queues": "Queues",
       "overdue": "{count, plural, =0 {None overdue} one {# overdue} other {# overdue}}",
       "statuses": {
         "draft": "Drafts",
@@ -1484,7 +1487,6 @@
         "participants": "Participants",
         "newAccounts": "New accounts",
         "organizersApproved": "Verified organizers",
-        "organizersPending": "Pending organizers",
         "confirmed": "Confirmed registrations",
         "cancelled": "Cancelled registrations",
         "checkIns": "Check-ins",
@@ -1503,7 +1505,8 @@
         "publishedChart": "Events published per week from {from} to {to}",
         "day": "Day",
         "week": "Week of",
-        "count": "Count"
+        "count": "Count",
+        "empty": "No data for this period."
       },
       "breakdowns": {
         "title": "Published events breakdown",
@@ -1523,12 +1526,26 @@
         "emailQueued": "Emails queued",
         "oldestQueued": "Oldest queued",
         "minutes": "{count, plural, one {# minute} other {# minutes}}",
-        "lastCron": "Last daily job",
+        "lastCron": "Nightly automatic jobs (reminders, clean-up)",
         "cronSummary": "{at} · {steps, number} steps, {failed, plural, =0 {no failure} one {# failure} other {# failures}}",
         "cronNever": "Not run yet",
-        "cronFailed": "Failed steps: {steps}",
+        "cronFailed": "Failed steps: {steps}. Tell the technical team.",
         "optionsActive": "Active paid options",
-        "duplicateScans": "Duplicate scans ({period})"
+        "duplicateScans": "Cards scanned twice ({period})",
+        "hint": "Nothing to do while no step fails and emails go out. A card scanned twice was refused at the door the second time."
+      },
+      "todo": {
+        "title": "To do",
+        "clear": "All clear: nothing waits for a decision.",
+        "nothingElse": "Nothing waiting:"
+      },
+      "inPeriod": "Over {period}",
+      "allTime": "All time",
+      "now": "Right now",
+      "groups": {
+        "events": "Events",
+        "accounts": "Accounts",
+        "registrations": "Registrations and attendance"
       }
     }
   },

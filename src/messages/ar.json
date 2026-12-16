@@ -1245,7 +1245,7 @@
     },
     "organizers": {
       "title": "التحقق من المنظّمين",
-      "subtitle": "يصبح الحساب نشطًا فور التحقق منه.",
+      "subtitle": "تحقّقوا من الجهة ووثائقها، ثم فعّلوا الحساب أو ارفضوه.",
       "caption": "طلبات المنظّمين",
       "filters": "تصفية حسب الحالة",
       "tabs": {
@@ -1264,14 +1264,16 @@
         "name": "المنظّم",
         "city": "المدينة",
         "type": "النوع",
-        "submitted": "تاريخ الطلب",
-        "status": "الحالة"
+        "submitted": "في الانتظار منذ",
+        "documents": "الوثائق"
       },
       "empty": "لا توجد طلبات هنا.",
       "first": "الصفحة الأولى",
       "next": "الصفحة التالية",
       "nameRequests": "تغييرات أسماء بانتظار المراجعة",
-      "nameRequestRow": "<name>{current}</name> ← <name>{requested}</name>"
+      "nameRequestRow": "<name>{current}</name> ← <name>{requested}</name>",
+      "documentCount": "{count, plural, one {وثيقة واحدة} two {وثيقتان} few {# وثائق} other {# وثيقة}}",
+      "noDocuments": "لا توجد وثائق"
     },
     "review": {
       "back": "العودة إلى القائمة",
@@ -1336,7 +1338,9 @@
           "title": "إعادة تفعيل «{name}»؟",
           "consequence": "يستعيد المنظم مساحة المنظم. يبقى السبب في السجل."
         }
-      }
+      },
+      "documentMeta": "{format} · أُودِع في {date}",
+      "publicPage": "عرض الصفحة العامة"
     },
     "audit": {
       "applicationSubmitted": "أُرسل الطلب",
@@ -1454,7 +1458,7 @@
       "other": "إجراء مسجل"
     },
     "dashboard": {
-      "intro": "صحة المنصة: أرقام إجمالية وقوائم الانتظار وسير العمل. بدون أي بيانات شخصية.",
+      "intro": "ما ينتظر قرارًا، ثم صحة المنصة. بدون أي بيانات شخصية.",
       "periodLabel": "الفترة",
       "periods": {
         "days7": "7 أيام",
@@ -1465,7 +1469,6 @@
       "computedAt": "حُسبت في {at} · تُحدَّث كل 5 دقائق",
       "none": "—",
       "showData": "عرض البيانات",
-      "queues": "قوائم الانتظار",
       "overdue": "{count, plural, =0 {لا شيء متأخر} one {# متأخر} other {# متأخرة}}",
       "statuses": {
         "draft": "مسودات",
@@ -1484,7 +1487,6 @@
         "participants": "المشاركون",
         "newAccounts": "حسابات جديدة",
         "organizersApproved": "منظمون موثَّقون",
-        "organizersPending": "منظمون قيد الانتظار",
         "confirmed": "تسجيلات مؤكدة",
         "cancelled": "تسجيلات ملغاة",
         "checkIns": "حضور مسجَّل",
@@ -1503,7 +1505,8 @@
         "publishedChart": "الفعاليات المنشورة أسبوعيًا من {from} إلى {to}",
         "day": "اليوم",
         "week": "أسبوع",
-        "count": "العدد"
+        "count": "العدد",
+        "empty": "لا توجد بيانات لهذه الفترة."
       },
       "breakdowns": {
         "title": "توزيع الفعاليات المنشورة",
@@ -1523,12 +1526,26 @@
         "emailQueued": "الرسائل في الانتظار",
         "oldestQueued": "أقدم رسالة في الانتظار",
         "minutes": "{count, plural, one {# دقيقة} other {# دقائق}}",
-        "lastCron": "آخر مهمة يومية",
+        "lastCron": "المهام التلقائية الليلية (التذكيرات، التنظيف)",
         "cronSummary": "{at} · {steps, number} خطوات، {failed, plural, =0 {بدون إخفاق} one {# إخفاق} other {# إخفاقات}}",
         "cronNever": "لم تُنفَّذ بعد",
-        "cronFailed": "الخطوات المتعثرة: {steps}",
+        "cronFailed": "الخطوات المتعثرة: {steps}. أبلغوا الفريق التقني.",
         "optionsActive": "الخيارات المدفوعة النشطة",
-        "duplicateScans": "المسح المكرر ({period})"
+        "duplicateScans": "بطاقات مُسحت مرتين ({period})",
+        "hint": "لا شيء مطلوب ما دامت لا تتعثر أي خطوة والرسائل تُرسل. البطاقة الممسوحة مرتين رُفضت عند المدخل في المرة الثانية."
+      },
+      "todo": {
+        "title": "للمعالجة",
+        "clear": "كل شيء محدَّث: لا شيء ينتظر قرارًا.",
+        "nothingElse": "لا شيء في الانتظار:"
+      },
+      "inPeriod": "خلال {period}",
+      "allTime": "منذ البداية",
+      "now": "حاليًا",
+      "groups": {
+        "events": "الفعاليات",
+        "accounts": "الحسابات",
+        "registrations": "التسجيلات والحضور"
       }
     }
   },

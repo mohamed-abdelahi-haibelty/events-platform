@@ -1245,7 +1245,7 @@
     },
     "organizers": {
       "title": "Vérification des organisateurs",
-      "subtitle": "Le compte devient actif dès la vérification.",
+      "subtitle": "Vérifiez l'organisation et ses justificatifs, puis activez ou refusez.",
       "caption": "Demandes d'organisateur",
       "filters": "Filtrer par statut",
       "tabs": {
@@ -1264,14 +1264,16 @@
         "name": "Organisateur",
         "city": "Ville",
         "type": "Type",
-        "submitted": "Demande envoyée",
-        "status": "Statut"
+        "submitted": "En attente depuis",
+        "documents": "Justificatifs"
       },
       "empty": "Aucune demande ici.",
       "first": "Première page",
       "next": "Page suivante",
       "nameRequests": "Changements de nom à vérifier",
-      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>"
+      "nameRequestRow": "<name>{current}</name> → <name>{requested}</name>",
+      "documentCount": "{count, plural, one {# justificatif} other {# justificatifs}}",
+      "noDocuments": "Aucun justificatif"
     },
     "review": {
       "back": "Retour à la file",
@@ -1336,7 +1338,9 @@
           "title": "Réactiver « {name} » ?",
           "consequence": "L'organisateur retrouve son espace organisateur. Le motif reste dans l'historique."
         }
-      }
+      },
+      "documentMeta": "{format} · déposé le {date}",
+      "publicPage": "Voir la page publique"
     },
     "audit": {
       "applicationSubmitted": "Demande envoyée",
@@ -1454,7 +1458,7 @@
       "other": "Action enregistrée"
     },
     "dashboard": {
-      "intro": "La santé de la plateforme : chiffres agrégés, files d'attente et fonctionnement. Aucune donnée personnelle.",
+      "intro": "Ce qui attend une décision, puis la santé de la plateforme. Aucune donnée personnelle.",
       "periodLabel": "Période",
       "periods": {
         "days7": "7 jours",
@@ -1465,7 +1469,6 @@
       "computedAt": "Calculé le {at} · mis à jour toutes les 5 minutes",
       "none": "—",
       "showData": "Voir les données",
-      "queues": "Files d'attente",
       "overdue": "{count, plural, =0 {Aucune en retard} one {# en retard} other {# en retard}}",
       "statuses": {
         "draft": "Brouillons",
@@ -1484,7 +1487,6 @@
         "participants": "Participants",
         "newAccounts": "Nouveaux comptes",
         "organizersApproved": "Organisateurs vérifiés",
-        "organizersPending": "Organisateurs en attente",
         "confirmed": "Inscriptions confirmées",
         "cancelled": "Inscriptions annulées",
         "checkIns": "Présences enregistrées",
@@ -1503,7 +1505,8 @@
         "publishedChart": "Événements publiés par semaine du {from} au {to}",
         "day": "Jour",
         "week": "Semaine du",
-        "count": "Nombre"
+        "count": "Nombre",
+        "empty": "Aucune donnée sur la période."
       },
       "breakdowns": {
         "title": "Répartition des événements publiés",
@@ -1523,12 +1526,26 @@
         "emailQueued": "E-mails en file d'attente",
         "oldestQueued": "Plus ancien en attente",
         "minutes": "{count, plural, one {# minute} other {# minutes}}",
-        "lastCron": "Dernière tâche quotidienne",
+        "lastCron": "Tâches automatiques de la nuit (rappels, nettoyage)",
         "cronSummary": "{at} · {steps, number} étapes, {failed, plural, =0 {aucun échec} one {# échec} other {# échecs}}",
-        "cronNever": "Pas encore exécutée",
-        "cronFailed": "Étapes en échec : {steps}",
+        "cronNever": "Pas encore exécutées",
+        "cronFailed": "Étapes en échec : {steps}. Prévenez l'équipe technique.",
         "optionsActive": "Options payantes actives",
-        "duplicateScans": "Scans en double ({period})"
+        "duplicateScans": "Cartes scannées deux fois ({period})",
+        "hint": "Rien à faire tant qu'aucune étape n'échoue et que les e-mails partent. Une carte scannée deux fois a été refusée à l'entrée la seconde fois."
+      },
+      "todo": {
+        "title": "À traiter",
+        "clear": "Tout est à jour : rien n'attend de décision.",
+        "nothingElse": "Rien en attente :"
+      },
+      "inPeriod": "Sur {period}",
+      "allTime": "Depuis le début",
+      "now": "En ce moment",
+      "groups": {
+        "events": "Événements",
+        "accounts": "Comptes",
+        "registrations": "Inscriptions et présence"
       }
     }
   },
