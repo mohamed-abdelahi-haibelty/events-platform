@@ -1802,3 +1802,17 @@ which require nothing, are ticked once passed.
 
 On wide screens the steps moved from a row above the form, which wrapped onto two
 lines, to a sticky column beside it, where the status banner already was.
+
+## 2026-12-16: Administrators find the console from the site; harsh decisions confirm first
+
+The console had no way in: an administrator typed `/admin`, and the header still offered
+**Organisateurs** (the become-organizer page), which made no sense for them. An
+administrator now signs in to `/admin`, the header pill and the menus show
+**Administration** with the number of items waiting, and the console's account tile leads
+back to the site. The reminders (follow-ups, data requests coming due) are left out of
+that number, which counts only work that waits for a decision.
+
+Refusing, suspending, reinstating, returning, unpublishing and cancelling reach someone
+else by email and are hard to undo, yet they were one tap next to the approve button.
+They now open a confirmation in the decision panel that says what will happen and asks
+for the reason there. Approve and publish stay one tap, as the common, reversible path.

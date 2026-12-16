@@ -32,7 +32,8 @@ Examples with sample digits: [French mobile](images/authentication/code-entry-36
 
 The optional `next` accepts only local paths. Absolute URLs, protocol-relative URLs,
 backslashes, control characters and encoded variants are rejected. Account navigation
-keeps the neutral account label; visiting it while signed out opens sign-in. Successful
+keeps the neutral account label; visiting it while signed out opens sign-in. Without
+`next`, an administrator lands on `/admin` and everyone else on their profile. Successful
 sign-in and sign-out use a full navigation to clear retained form and router state.
 Sign-out controls remain disabled until browser handlers are ready, so streamed HTML
 cannot accept a click that would be lost before hydration.
