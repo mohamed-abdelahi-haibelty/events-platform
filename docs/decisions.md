@@ -1816,3 +1816,19 @@ Refusing, suspending, reinstating, returning, unpublishing and cancelling reach 
 else by email and are hard to undo, yet they were one tap next to the approve button.
 They now open a confirmation in the decision panel that says what will happen and asks
 for the reason there. Approve and publish stay one tap, as the common, reversible path.
+
+## 2026-12-16: The console opens on the work waiting, and the event beside its decision
+
+The dashboard was ordered like a report: twelve equal figures, three charts and the
+breakdowns came before the queues, the only part that asks for action. It now opens on
+the queues that have work, and the figures are grouped and say which period they cover.
+Lime marks work waiting and nothing else.
+
+On the event review the decision came first and the preview of the public page last, so
+an event could be published without being seen. The preview now fills the main column
+and the decision stays in view beside it. The preview is shown in one column there,
+because the page's two desktop columns crushed its tiles in the narrower space.
+
+Supporting documents are listed with their format and upload date. Their original file
+names and sizes are not stored, so showing them would need a migration and a change to
+the upload; that is left until an administrator asks for it.
