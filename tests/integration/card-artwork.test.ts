@@ -197,11 +197,11 @@ describe("from artwork to an approved template", () => {
       db,
       submissionId,
       admin.id,
-      "Organizer artwork",
+      "fr",
     );
     expect((await submissions())[0]).toMatchObject({ status: "in_progress", templateId });
     await expect(
-      service.createTemplateFromArtwork(db, submissionId, admin.id, "Again"),
+      service.createTemplateFromArtwork(db, submissionId, admin.id, "fr"),
     ).rejects.toMatchObject({ code: "INVALID_TRANSITION" });
     // In progress: the organizer can no longer replace the file, only withdraw.
     await expect(

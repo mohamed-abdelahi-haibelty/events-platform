@@ -168,7 +168,8 @@
     "mapLocation": "Collez un lien de carte qui contient la position (pas un lien raccourci), ou des coordonnées comme 18.0861, -15.9785.",
     "invalidAmount": "Écrivez le montant en chiffres, par exemple 15 000.",
     "futureDate": "Choisissez aujourd’hui ou un jour déjà passé.",
-    "pastDate": "Choisissez aujourd’hui ou un jour à venir."
+    "pastDate": "Choisissez aujourd’hui ou un jour à venir.",
+    "chooseEvent": "Choisissez un événement."
   },
   "errors": {
     "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
@@ -1244,7 +1245,8 @@
       "support": "Demandes d’accompagnement nouvelles",
       "followUps": "Relances d’accompagnement à faire",
       "dataRequests": "Demandes de données ouvertes",
-      "dataRequestsDue": "Demandes de données à échéance sous 5 jours"
+      "dataRequestsDue": "Demandes de données à échéance sous 5 jours",
+      "cardRequests": "Cartes personnalisées à préparer"
     },
     "status": {
       "pending": "En attente",
@@ -2352,7 +2354,6 @@
   },
   "cardTemplates": {
     "first": "Première page",
-    "more": "Plus de modèles",
     "resend": {
       "title": "Prévenir les personnes inscrites",
       "help": "Envoyez un e-mail contenant le lien vers la carte mise à jour aux personnes dont l’inscription est actuellement confirmée.",
@@ -2360,11 +2361,9 @@
       "queued": "L’envoi de la mise à jour a été mis en file d’attente."
     },
     "title": "Modèles de carte",
-    "intro": "Créez des cartes personnalisées pour les organisateurs qui ont activé l’option, ou modifiez le modèle standard.",
-    "list": "Modèles",
-    "approved": "Approuvé",
-    "draft": "Brouillon",
-    "preview": "Aperçu (données d’exemple)",
+    "intro": "Préparez les cartes personnalisées des organisateurs qui ont activé l’option, et la carte standard de tous les autres événements.",
+    "list": "Modèles personnalisés",
+    "preview": "Aperçu",
     "withQr": "Avec QR",
     "withoutQr": "Sans QR",
     "fields": "Champs de la carte",
@@ -2378,7 +2377,8 @@
       "title": "English Night",
       "type": "Stand-up",
       "venue": "Palais des congrès, Nouakchott",
-      "organizer": "Comedy Pod"
+      "organizer": "Comedy Pod",
+      "longTitle": "Soirée de clôture du festival international du film de Nouakchott"
     },
     "editor": {
       "create": "Nouveau modèle personnalisé",
@@ -2386,20 +2386,20 @@
       "back": "Retour aux modèles",
       "name": "Nom du modèle",
       "organizer": "Organisateur",
-      "noOrganizers": "Aucun organisateur n’a activé l’option de carte personnalisée.",
+      "noOrganizers": "Aucun organisateur n’a encore l’option carte personnalisée active : elle s’active depuis les options payantes.",
       "orientation": "Orientation",
       "colors": "Couleurs",
       "color": {
         "background": "Fond",
         "text": "Texte",
         "name": "Nom du participant",
-        "accent": "Accent"
+        "accent": "Accent",
+        "hex": "Code de la couleur {color}",
+        "pick": "Choisir la couleur {color}"
       },
-      "contrast": "Le nom et le texte doivent présenter un contraste d’au moins 4,5 pour 1 avec le fond.",
+      "contrast": "Corrigez la couleur signalée : le texte doit rester lisible sur le fond.",
       "artwork": "Image de fond",
-      "position": "Position",
-      "size": "Taille",
-      "frame": "Cadre",
+      "frame": "Cadre du QR",
       "field": {
         "name": "Nom du participant",
         "title": "Titre de l’événement",
@@ -2412,28 +2412,74 @@
       "choices": {
         "portrait": "Portrait",
         "landscape": "Paysage",
-        "start": "Début",
+        "start": "Gauche",
         "center": "Centre",
-        "end": "Fin",
+        "end": "Droite",
         "top": "Haut",
-        "details": "Détails",
+        "details": "Milieu",
         "bottom": "Bas",
         "hidden": "Masqué",
-        "plain": "Simple",
-        "accent": "Accent"
-      },
-      "language": {
-        "fr": "Français",
-        "ar": "Arabe"
+        "plain": "Sans cadre",
+        "accent": "Cadre coloré",
+        "below": "Dessous"
       },
       "saveDraft": "Enregistrer le brouillon",
       "saveStandard": "Enregistrer le modèle standard",
-      "saved": "Modèle enregistré.",
-      "open": "Ouvrir",
-      "openTitle": "Ouvrir {name}"
+      "groups": {
+        "who": "Pour qui",
+        "identity": "Identité visuelle",
+        "layout": "Disposition",
+        "layoutHint": "Les réglages par défaut conviennent à la plupart des cartes."
+      },
+      "required": "Obligatoire",
+      "nameHint": "Nom interne : l’organisateur ne le voit pas.",
+      "organizerPlaceholder": "Choisir un organisateur",
+      "organizerFilter": "Filtrer les organisateurs",
+      "organizerHint": "Seuls les organisateurs dont un événement a l’option carte personnalisée active apparaissent.",
+      "optionsLink": "Voir les options payantes",
+      "noMatch": "Aucun organisateur ne correspond.",
+      "brief": {
+        "title": "Brief de l’organisateur",
+        "for": "Pour {event}, reçu le {date}",
+        "noLogo": "Aucun logo fourni : la carte affichera le logo du profil de l’organisateur, ou son nom.",
+        "claim": "À l’enregistrement, la demande passe « En préparation » : les autres administrateurs voient qu’elle est prise."
+      },
+      "palettes": {
+        "label": "Partir d’une palette",
+        "brief": "Couleurs du brief",
+        "ink": "Encre",
+        "lagoon": "Lagon",
+        "sunset": "Couchant",
+        "sand": "Sable"
+      },
+      "contrastField": "{ratio} avec le fond, minimum {min}.",
+      "contrastFix": "Corriger",
+      "accentHint": "Accent peu visible sur ce fond ({ratio}) : le bandeau et le cadre du QR se voient à peine.",
+      "artworkHint": {
+        "portrait": "Recommandé : 1240 × 1748 px en portrait. Le texte reste sur un fond uni : l’image se voit autour.",
+        "landscape": "Recommandé : 1748 × 1240 px en paysage. Le texte reste sur un fond uni : l’image se voit autour."
+      },
+      "logoPosition": "Position du logo",
+      "logoSize": "Taille du logo",
+      "qrPosition": "Position du QR",
+      "qrSize": "Taille du QR",
+      "pixels": "{size} px",
+      "noLogo": "Cet organisateur n’a pas de logo : son nom s’affiche à la place et la taille ne change rien.",
+      "sampleLogo": "Logo d’exemple : choisissez l’organisateur pour voir le sien.",
+      "sides": "Gauche et droite s’inversent sur les cartes en arabe.",
+      "customTextHint": "Dès que vous écrivez, la ligne s’affiche en bas ; changez sa place ci-dessus.",
+      "reset": "Réinitialiser",
+      "resetGroup": "Réinitialiser : {group}",
+      "unsaved": "Modifications non enregistrées",
+      "discard": "Annuler les modifications",
+      "leave": "Vos modifications ne sont pas enregistrées. Quitter quand même ?",
+      "save": "Enregistrer",
+      "private": "Brouillon privé : l’organisateur ne voit rien avant l’envoi pour validation.",
+      "standardNote": "Enregistrer change tout de suite la carte de tous les événements sans carte personnalisée.",
+      "fixFirst": "Corrigez le modèle avant de l’envoyer."
     },
     "review": {
-      "title": "Carte personnalisée",
+      "title": "Envoyer à l’organisateur pour approbation",
       "back": "Retour aux options payantes",
       "eventPreview": "Aperçu avec les détails de l’événement",
       "sampleParticipant": "Cet aperçu utilise un nom de participant et un code QR d’exemple.",
@@ -2442,15 +2488,142 @@
       "changesRequested": "Modifications demandées",
       "live": "Ce modèle est utilisé sur les cartes des participants.",
       "event": "Événement",
-      "send": "Envoyer le brouillon enregistré pour validation",
-      "assign": "Attribuer le modèle approuvé",
-      "assignment": "Attribuer à un événement",
-      "noEvents": "Aucun événement n’est éligible à cette action.",
+      "send": "Envoyer à l’organisateur",
+      "assignment": "Attribuer à d’autres événements",
       "approve": "Approuver le modèle",
       "requestChanges": "Demander des modifications",
       "comment": "Décrivez les modifications",
       "submitChanges": "Envoyer la demande de modifications",
-      "cancel": "Retour à l’approbation"
+      "cancel": "Retour à l’approbation",
+      "consequence": "L’organisateur reçoit un e-mail et une notification. Dès qu’il approuve, la carte passe en ligne sur cet événement.",
+      "saveAndSend": "Enregistrer et envoyer",
+      "eventPlaceholder": "Choisir un événement",
+      "eventLocked": "Ce brouillon a déjà été envoyé pour cet événement : il y retourne.",
+      "option": "{title} · {date}",
+      "reasonPending": "un modèle attend déjà la réponse de l’organisateur",
+      "usesOther": "utilise déjà « {name} »",
+      "noEventsAtAll": "Aucun événement de cet organisateur n’a l’option carte personnalisée active.",
+      "allUse": "Tous ses événements avec l’option utilisent déjà ce modèle.",
+      "pendingFor": "Envoyé le {date} pour {event}.",
+      "next": "S’il approuve, la carte passe en ligne sur cet événement. S’il demande des modifications, ce modèle revient en tête de liste avec son commentaire.",
+      "withdraw": "Retirer la demande",
+      "withdrawTitle": "Retirer la demande ?",
+      "withdrawBody": "L’organisateur ne pourra plus l’approuver. Il n’est pas prévenu ; vous pourrez modifier le brouillon et le renvoyer.",
+      "keep": "Garder",
+      "changesFrom": "{organizer}, le {date}, pour {event}",
+      "changesNext": "Corrigez puis renvoyez à l’organisateur.",
+      "usedBy": "Utilisé par",
+      "usedByNone": "Aucun événement n’utilise encore ce modèle.",
+      "unassign": "Retirer de l’événement",
+      "unassignTitle": "Retirer « {name} » de {event} ?",
+      "unassignBody": "Les cartes de cet événement reprennent tout de suite la carte standard. L’organisateur n’est pas prévenu.",
+      "unassignConfirm": "Retirer",
+      "assignHint": "Cochez les événements de cet organisateur qui prendront ce modèle.",
+      "assignMany": "{count, plural, =0 {Attribuer} one {Attribuer à # événement} other {Attribuer à # événements}}",
+      "replaceTitle": "Remplacer un autre modèle ?",
+      "replaceBody": "{count, plural, one {# événement utilise déjà un autre modèle : il prendra celui-ci.} other {# événements utilisent déjà un autre modèle : ils prendront celui-ci.}}",
+      "replaceConfirm": "Remplacer et attribuer",
+      "artwork": {
+        "title": "Visuel fourni par l’organisateur",
+        "body": "Ce modèle reprend tel quel le fichier et les choix de l’organisateur ; il ne se modifie pas ici. S’il faut changer quelque chose, demandez-lui un nouveau fichier.",
+        "received": "Reçu le {date}"
+      }
+    },
+    "copyName": "Copie de {name}",
+    "path": {
+      "label": "Le parcours d’une carte",
+      "request": "Demande de l’organisateur",
+      "draft": "Brouillon préparé par HEC",
+      "approval": "Validation par l’organisateur",
+      "live": "En ligne sur ses cartes"
+    },
+    "newTemplate": "Nouveau modèle",
+    "retry": "Réessayer",
+    "tabs": {
+      "all": "Tous",
+      "changes": "Modifications demandées",
+      "draft": "Brouillons",
+      "waiting": "Chez l’organisateur",
+      "approved": "Approuvés"
+    },
+    "byStage": "Statut",
+    "stage": {
+      "changes": "Modifications demandées",
+      "draft": "Brouillon",
+      "waiting": "En attente de l’organisateur",
+      "approved": "Approuvé",
+      "standard": "Standard"
+    },
+    "columns": {
+      "template": "Modèle",
+      "organizer": "Organisateur",
+      "status": "Statut",
+      "usedBy": "Utilisé par",
+      "updated": "Mis à jour"
+    },
+    "usedByCount": "{count, plural, =0 {Aucun événement} one {# événement} other {# événements}}",
+    "search": "Rechercher un modèle",
+    "searchPlaceholder": "Nom du modèle ou de l’organisateur",
+    "searchButton": "Rechercher",
+    "summary": "{count, plural, =0 {Aucun modèle} one {# modèle} other {# modèles}}",
+    "empty": {
+      "all": "Aucun modèle personnalisé pour le moment.",
+      "filtered": "Aucun modèle ne correspond.",
+      "clear": "Voir tous les modèles"
+    },
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "previewTools": {
+      "language": "Langue de l’aperçu",
+      "qr": "Code QR",
+      "data": "Données de l’aperçu",
+      "sample": "Exemple",
+      "long": "Noms longs",
+      "event": "Avec {event}",
+      "realSize": "Taille réelle",
+      "scaled": "Réduite à {percent} %",
+      "show": "Voir la carte",
+      "close": "Fermer l’aperçu",
+      "sampleNote": "Nom de participant et code QR d’exemple.",
+      "fr": "Français",
+      "ar": "Arabe"
+    },
+    "standard": {
+      "title": "Carte standard",
+      "hint": "La carte de tous les événements sans carte personnalisée.",
+      "edit": "Modifier la carte standard",
+      "show": "Voir la carte standard",
+      "upcoming": "{count, plural, =0 {Aucun événement à venir ne l’affiche.} one {Affichée par # événement à venir.} other {Affichée par # événements à venir.}}",
+      "original": "Carte d’origine (ticket citron)",
+      "edited": "Design modifié, enregistré le {date}",
+      "replace": "Remplacer par un design modifiable",
+      "replaceHint": "La carte d’origine ne se règle pas champ par champ. Partez d’un design modifiable : rien ne change pour les participants avant l’enregistrement, et la carte d’origine peut être restaurée.",
+      "restore": "Restaurer la carte d’origine",
+      "restoreTitle": "Restaurer la carte d’origine ?",
+      "restoreBody": "Toutes les cartes sans design personnalisé reprennent tout de suite le ticket citron d’origine, y compris celles déjà envoyées : leur lien montre la carte actuelle. Le design actuel n’est pas conservé.",
+      "confirmTitle": "Remplacer la carte standard ?",
+      "confirmBody": "{count, plural, =0 {La nouvelle carte s’applique tout de suite à tous les événements sans carte personnalisée.} one {Les cartes de # événement à venir changent tout de suite, y compris celles déjà envoyées : leur lien montre la nouvelle carte.} other {Les cartes de # événements à venir changent tout de suite, y compris celles déjà envoyées : leur lien montre la nouvelle carte.}}",
+      "before": "Avant",
+      "after": "Après",
+      "confirm": "Remplacer la carte standard",
+      "cancel": "Annuler"
+    },
+    "detail": {
+      "openOrganizer": "Voir l’organisateur",
+      "audit": "Voir dans le journal",
+      "duplicate": "Dupliquer en brouillon",
+      "noContact": "Aucun contact renseigné.",
+      "contact": "Contact"
+    },
+    "done": {
+      "saved": "Modèle enregistré.",
+      "sent": "Envoyé à l’organisateur : il reçoit un e-mail et une notification.",
+      "withdrawn": "Demande retirée. Vous pouvez modifier le brouillon et le renvoyer.",
+      "assigned": "Modèle attribué : les événements apparaissent dans « Utilisé par ».",
+      "unassigned": "Modèle retiré : les cartes de l’événement reprennent la carte standard.",
+      "duplicated": "Copie créée : c’est un nouveau brouillon privé.",
+      "restored": "Carte d’origine restaurée sur toutes les cartes standard.",
+      "standardSaved": "Carte standard enregistrée : elle s’affiche déjà sur les cartes."
     }
   },
   "myEvents": {
@@ -2552,7 +2725,8 @@
       "support": "demandes d’aide",
       "followUps": "relances",
       "dataRequests": "demandes de données",
-      "dataRequestsDue": "demandes à échéance"
+      "dataRequestsDue": "demandes à échéance",
+      "cardRequests": "cartes à préparer"
     },
     "capacity": {
       "almostFull": "Votre événement est presque complet",
@@ -3416,9 +3590,33 @@
       "checksPassed": "Vérifications réussies",
       "openTemplate": "Ouvrir le modèle",
       "create": "Créer le modèle depuis ce visuel",
-      "templateName": "Visuel de l’organisateur",
-      "file": "{width} × {height} px · {format} · {size} Mo",
-      "briefLine": "#{first} · #{second} · {note}"
+      "summary": "{count, plural, =0 {Aucune demande ouverte} one {# demande ouverte, l’événement le plus proche d’abord} other {# demandes ouvertes, l’événement le plus proche d’abord}}",
+      "stageRequest": "Étape 1 sur 4 : demande reçue",
+      "stageDraft": "Étape 2 sur 4 : brouillon en préparation",
+      "event": "Événement : {when}",
+      "eventSoon": "Événement proche",
+      "openOption": "Voir l’option de l’événement {event}",
+      "openOrganizer": "Voir l’organisateur {name}",
+      "openFile": "Ouvrir le visuel en taille réelle",
+      "noBleedNext": "Demandez à l’organisateur un fichier avec fond perdu (1311 × 1819 px), ou gardez celui-ci si un fin liseré blanc à la coupe est acceptable.",
+      "plate": "Plaque : {style}",
+      "dateShown": "Date et heure affichées",
+      "dateHidden": "Sans date ni heure",
+      "freeLine": "Ligne libre : « {text} »",
+      "qr": "QR {size} mm",
+      "logo": "Logo envoyé",
+      "noLogo": "Aucun logo fourni",
+      "openLogo": "Ouvrir le logo",
+      "colors": "Couleurs",
+      "copyColor": "Copier {code}",
+      "copied": "Code copié",
+      "note": "Idées",
+      "noNote": "Aucune idée ajoutée.",
+      "createHint": "Crée un brouillon privé : l’organisateur n’est pas prévenu, et il ne peut plus remplacer son fichier.",
+      "createFromBrief": "Créer le modèle",
+      "createFromBriefHint": "Ouvre un nouveau modèle avec ses couleurs. La demande passe « En préparation » à l’enregistrement.",
+      "previous": "Demandes précédentes",
+      "next": "Demandes suivantes"
     }
   },
   "report": {
@@ -4343,7 +4541,11 @@
         "changes_requested": "Modifications demandées sur le modèle",
         "approved": "Modèle de carte approuvé",
         "assigned": "Modèle de carte attribué",
-        "resend_requested": "Renvoi des cartes demandé"
+        "resend_requested": "Renvoi des cartes demandé",
+        "duplicated": "Modèle de carte dupliqué",
+        "restored": "Carte standard d’origine restaurée",
+        "unassigned": "Modèle de carte retiré d’un événement",
+        "review_withdrawn": "Envoi du modèle pour validation retiré"
       },
       "card_artwork": {
         "submitted": "Visuel de carte envoyé",

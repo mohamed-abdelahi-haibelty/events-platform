@@ -33,6 +33,7 @@ export const adminDailySummaryTemplate = defineTemplate({
       moderation: tQueues("moderation"),
       claims: tQueues("claims"),
       options: tQueues("options"),
+      cardRequests: tQueues("cardRequests"),
       support: tQueues("support"),
       followUps: tQueues("followUps"),
       dataRequests: tQueues("dataRequests"),

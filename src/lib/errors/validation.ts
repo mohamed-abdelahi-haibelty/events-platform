@@ -13,6 +13,7 @@ export const VALIDATION_KEYS = [
   "pastDate",
   "chooseTime",
   "chooseDate",
+  "chooseEvent",
   "mustAccept",
   "mustCheck",
   "tooShort",

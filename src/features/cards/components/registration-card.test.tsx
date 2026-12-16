@@ -7,7 +7,7 @@ import { formats } from "@/lib/i18n/formats";
 import ar from "@/messages/ar.json";
 import fr from "@/messages/fr.json";
 
-import { STANDARD_CARD_TEMPLATE } from "../lib/template";
+import { DEFAULT_CARD_DESIGN, STANDARD_CARD_TEMPLATE } from "../lib/template";
 import type { CardView } from "../queries";
 import { RegistrationCard } from "./registration-card";
 
@@ -175,6 +175,33 @@ describe("RegistrationCard", () => {
     expect(screen.getByTestId("card-reference")).toHaveAttribute("dir", "ltr");
     // Western digits in Arabic.
     expect(screen.getByText("21:00")).toBeInTheDocument();
+  });
+
+  describe("edited design", () => {
+    test("Arabic: the reference line runs right to left and only the code stays LTR", () => {
+      renderCard({ ...base, state: "no_qr", template: DEFAULT_CARD_DESIGN }, "ar");
+      const code = screen
+        .getAllByTestId("card-reference")
+        .find((element) => element.tagName === "BDI");
+      expect(code).toHaveAttribute("dir", "ltr");
+      expect(code).toHaveTextContent(/^3E4F-5A6B$/);
+      expect(code?.parentElement).not.toHaveAttribute("dir");
+      expect(code?.parentElement).toHaveTextContent(ar.card.referencePrefix);
+    });
+
+    test("an admin preview has no heading; a participant's card has one", () => {
+      const card = { ...base, template: DEFAULT_CARD_DESIGN };
+      const { unmount } = renderCard(card);
+      expect(screen.getByRole("heading", { name: "English Night" })).toBeInTheDocument();
+      unmount();
+      render(
+        <NextIntlClientProvider locale="fr" messages={fr} formats={formats} timeZone="UTC">
+          <RegistrationCard card={card} preview={{ sampleLogo: true }} />
+        </NextIntlClientProvider>,
+      );
+      expect(screen.queryByRole("heading")).toBeNull();
+      expect(screen.getByText("CP")).toBeInTheDocument();
+    });
   });
 
   describe("artwork plate (organizer artwork)", () => {

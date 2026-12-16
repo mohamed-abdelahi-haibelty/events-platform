@@ -1,13 +1,15 @@
 import "server-only";
 
-import { and, desc, eq, inArray, lt, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { cardArtworkSubmissions } from "@/db/schema/card-artwork-submissions";
 import { organizers } from "@/db/schema/organizers";
 import { events } from "@/db/schema/events";
+import { optionRequests } from "@/db/schema/options";
 import { requireAdmin } from "@/lib/authz";
 import { artworkPlateSchema } from "@/lib/cards/design";
 import { CARD_ARTWORK, type Locale } from "@/lib/config";
+import { keysetPage, type KeysetCursor } from "@/lib/keyset-cursor";
 
 import { OPEN_SUBMISSION } from "./artwork-lifecycle";
 import { artworkStep } from "./lib/artwork-steps";
@@ -57,44 +59,108 @@ export async function getOrganizerCardPage(eventId: string, locale: Locale) {
   };
 }
 
-/** Admin "Requests": open submissions, newest first, with their stored checks. */
-export async function listArtworkSubmissions(locale: Locale, after?: string) {
+/**
+ * Admin "Requests": open submissions (waiting or in preparation), the soonest event
+ * first, so the most urgent card is on top. Keyset both ways, with the total.
+ */
+export async function listArtworkSubmissions(
+  locale: Locale,
+  position: { cursor: KeysetCursor | null; back: boolean } = { cursor: null, back: false },
+) {
   const actor = await requireAdmin();
-  if (!actor.ok) return [];
+  if (!actor.ok) return { rows: [], total: 0, previous: null, next: null };
   const { db } = await import("@/db");
-  const rows = await db
+  const open = and(
+    inArray(cardArtworkSubmissions.status, [...OPEN_SUBMISSION]),
+    ne(events.status, "cancelled"),
+  );
+  const backward = position.back && position.cursor !== null;
+  const after = position.cursor
+    ? sql`(${events.startsAt}, ${cardArtworkSubmissions.id}) ${sql.raw(backward ? "<" : ">")} (${position.cursor.at}::timestamptz, ${position.cursor.id}::uuid)`
+    : undefined;
+  const direction = backward ? desc : asc;
+  const [read, [total]] = await Promise.all([
+    db
+      .select({
+        id: cardArtworkSubmissions.id,
+        eventId: cardArtworkSubmissions.eventId,
+        organizerId: cardArtworkSubmissions.organizerId,
+        kind: cardArtworkSubmissions.kind,
+        status: cardArtworkSubmissions.status,
+        artworkPublicId: cardArtworkSubmissions.artworkPublicId,
+        width: cardArtworkSubmissions.width,
+        height: cardArtworkSubmissions.height,
+        bytes: cardArtworkSubmissions.bytes,
+        format: cardArtworkSubmissions.format,
+        checkResult: cardArtworkSubmissions.checkResult,
+        proposedConfig: cardArtworkSubmissions.proposedConfig,
+        brief: cardArtworkSubmissions.brief,
+        templateId: cardArtworkSubmissions.templateId,
+        createdAt: cardArtworkSubmissions.createdAt,
+        eventTitle: titleIn(locale),
+        startsAt: events.startsAt,
+        endsAt: events.endsAt,
+        timezone: events.timezone,
+        eventStatus: events.status,
+        organizerName: organizers.name,
+        organizerLogo: organizers.logoPublicId,
+        // The agency's page for the event's custom-card option.
+        optionRequestId: sql<string | null>`(select ${optionRequests.id} from ${optionRequests}
+          where ${optionRequests.eventId} = ${events.id} and ${optionRequests.option} = 'custom_card'
+          order by ${optionRequests.createdAt} desc limit 1)`,
+        cursorAt: sql<string>`to_char(${events.startsAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+      })
+      .from(cardArtworkSubmissions)
+      .innerJoin(events, eq(events.id, cardArtworkSubmissions.eventId))
+      .innerJoin(organizers, eq(organizers.id, cardArtworkSubmissions.organizerId))
+      .where(and(open, after))
+      .orderBy(direction(events.startsAt), direction(cardArtworkSubmissions.id))
+      .limit(CARD_ARTWORK.pageSize + 1),
+    db
+      .select({ value: count() })
+      .from(cardArtworkSubmissions)
+      .innerJoin(events, eq(events.id, cardArtworkSubmissions.eventId))
+      .where(open),
+  ]);
+  const page = keysetPage(read, CARD_ARTWORK.pageSize, position);
+  const cursorOf = (row: (typeof read)[number] | undefined) =>
+    row ? { at: row.cursorAt, id: row.id } : null;
+  return {
+    total: total?.value ?? 0,
+    previous: page.hasPrevious ? cursorOf(page.rows[0]) : null,
+    next: page.hasNext ? cursorOf(page.rows.at(-1)) : null,
+    rows: page.rows.map(({ checkResult, proposedConfig, brief, ...row }) => ({
+      ...row,
+      check: (checkResult as Check | null) ?? null,
+      config: artworkPlateSchema.safeParse(proposedConfig).data ?? null,
+      brief: (brief as Brief | null) ?? null,
+    })),
+  };
+}
+export type ArtworkRequest = Awaited<ReturnType<typeof listArtworkSubmissions>>["rows"][number];
+
+/** A brief, to prefill a new design: still waiting, with its organizer and event. */
+export async function getBriefForTemplate(submissionId: string, locale: Locale) {
+  const actor = await requireAdmin();
+  if (!actor.ok) return null;
+  const { db } = await import("@/db");
+  const [row] = await db
     .select({
       id: cardArtworkSubmissions.id,
-      eventId: cardArtworkSubmissions.eventId,
-      kind: cardArtworkSubmissions.kind,
       status: cardArtworkSubmissions.status,
-      width: cardArtworkSubmissions.width,
-      height: cardArtworkSubmissions.height,
-      bytes: cardArtworkSubmissions.bytes,
-      format: cardArtworkSubmissions.format,
-      checkResult: cardArtworkSubmissions.checkResult,
-      proposedConfig: cardArtworkSubmissions.proposedConfig,
+      kind: cardArtworkSubmissions.kind,
       brief: cardArtworkSubmissions.brief,
-      templateId: cardArtworkSubmissions.templateId,
-      eventTitle: titleIn(locale),
+      createdAt: cardArtworkSubmissions.createdAt,
+      organizerId: cardArtworkSubmissions.organizerId,
       organizerName: organizers.name,
+      eventId: events.id,
+      eventTitle: titleIn(locale),
     })
     .from(cardArtworkSubmissions)
     .innerJoin(events, eq(events.id, cardArtworkSubmissions.eventId))
     .innerJoin(organizers, eq(organizers.id, cardArtworkSubmissions.organizerId))
-    .where(
-      and(
-        inArray(cardArtworkSubmissions.status, [...OPEN_SUBMISSION]),
-        ne(events.status, "cancelled"),
-        after ? lt(cardArtworkSubmissions.id, after) : undefined,
-      ),
-    )
-    .orderBy(desc(cardArtworkSubmissions.id))
-    .limit(CARD_ARTWORK.pageSize);
-  return rows.map(({ checkResult, proposedConfig, brief, ...row }) => ({
-    ...row,
-    check: (checkResult as Check | null) ?? null,
-    config: artworkPlateSchema.safeParse(proposedConfig).data ?? null,
-    brief: (brief as Brief | null) ?? null,
-  }));
+    .where(eq(cardArtworkSubmissions.id, submissionId))
+    .limit(1);
+  if (!row || row.kind !== "brief" || row.status !== "submitted" || !row.brief) return null;
+  return { ...row, brief: row.brief as Brief };
 }

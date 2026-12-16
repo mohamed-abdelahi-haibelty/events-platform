@@ -16,6 +16,10 @@ export type FormSelectOption = {
   lang?: string;
   /** Options of one group follow each other and are listed under its name. */
   group?: string;
+  /** Shown but not choosable; say why in `hint`. */
+  disabled?: boolean;
+  /** A second, quieter line under the label (why it is disabled, what it replaces). */
+  hint?: string;
 };
 
 /** Consecutive options that share a group. */
@@ -76,8 +80,20 @@ export function FormSelect({
       <SelectContent>
         {grouped(options).map(({ name: group, options: items }) => {
           const list = items.map((option) => (
-            <SelectItem key={option.value} value={option.value} lang={option.lang}>
-              {option.label}
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              lang={option.lang}
+              disabled={option.disabled ?? false}
+            >
+              {option.hint ? (
+                <span className="flex min-w-0 flex-col">
+                  <span>{option.label}</span>
+                  <span className="text-xs font-normal text-muted-foreground">{option.hint}</span>
+                </span>
+              ) : (
+                option.label
+              )}
             </SelectItem>
           ));
           return group ? (

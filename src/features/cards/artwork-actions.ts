@@ -99,13 +99,7 @@ export const createTemplateFromArtworkAction = createSafeAction({
   schema: artworkSubmissionSchema,
   guard: requireAdmin,
   async handler({ submissionId }, { userId, locale }) {
-    const [[{ db }, { createTemplateFromArtwork }], { getTranslations }] = await Promise.all([
-      services(),
-      import("next-intl/server"),
-    ]);
-    const t = await getTranslations({ locale, namespace: "cardArtwork" });
-    return ok(
-      await createTemplateFromArtwork(db, submissionId, actorId(userId), t("admin.templateName")),
-    );
+    const [{ db }, { createTemplateFromArtwork }] = await services();
+    return ok(await createTemplateFromArtwork(db, submissionId, actorId(userId), locale));
   },
 });
