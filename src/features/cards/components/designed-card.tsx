@@ -10,16 +10,34 @@ import type { CardDesign } from "../lib/template";
 import type { CardView } from "../queries";
 import "./designed-card.css";
 
+/** How an admin preview differs from a participant's card. */
+export type CardPreview = {
+  /** No organizer chosen yet: a sample mark that follows the logo size. */
+  sampleLogo?: boolean;
+};
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
+
 export function DesignedCard({
   card,
   design,
   stub,
   priority,
+  preview,
 }: {
   card: CardView;
   design: CardDesign;
   stub: ReactNode;
   priority: boolean;
+  preview?: CardPreview | undefined;
 }) {
   const t = useTranslations("card");
   const locale = useLocale() as Locale;
@@ -34,7 +52,16 @@ export function DesignedCard({
         {card.firstName} {card.lastName}
       </p>
     ),
-    title: <h2 dir="auto">{event.title}</h2>,
+    // In an admin preview the sample title is not a heading of the page.
+    title: preview ? (
+      <p className="dc-title" dir="auto">
+        {event.title}
+      </p>
+    ) : (
+      <h2 className="dc-title" dir="auto">
+        {event.title}
+      </h2>
+    ),
     dates: (
       <p>
         {starts === ends ? starts : t("design.dateRange", { starts, ends })}
@@ -43,9 +70,13 @@ export function DesignedCard({
       </p>
     ),
     venue: <p>{event.isOnline ? t("online") : (event.venue ?? t("venueTbc"))}</p>,
+    // The line follows the card's direction; only the code is kept left to right.
     reference: (
-      <p dir="ltr" data-testid="card-reference">
-        {t("referencePrefix")} {card.reference}
+      <p>
+        {t("referencePrefix")}{" "}
+        <bdi dir="ltr" data-testid="card-reference">
+          {card.reference}
+        </bdi>
       </p>
     ),
     customLine: design.customLine ? <p dir="auto">{design.customLine}</p> : null,
@@ -96,7 +127,11 @@ export function DesignedCard({
         ) : null}
         {organizer ? (
           <span className="dc-organizer">
-            {organizer.logoPublicId ? (
+            {preview?.sampleLogo && !organizer.logoPublicId ? (
+              <span className="dc-sample-logo" aria-hidden>
+                {initials(organizer.name)}
+              </span>
+            ) : organizer.logoPublicId ? (
               <CloudImage
                 family="logo"
                 publicId={organizer.logoPublicId}

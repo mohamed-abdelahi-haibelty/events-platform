@@ -7,9 +7,11 @@ import { user } from "@/db/schema/auth";
 import { cardArtworkSubmissions } from "@/db/schema/card-artwork-submissions";
 import { cardTemplates } from "@/db/schema/card-templates";
 import { events } from "@/db/schema/events";
+import { organizers } from "@/db/schema/organizers";
 import { writeAudit } from "@/lib/audit";
 import { checkCardArtwork, type ArtworkError } from "@/lib/cards/artwork";
 import { artworkPlateSchema, type ArtworkPlateDesign } from "@/lib/cards/design";
+import type { Locale } from "@/lib/config";
 import type { ExpectedErrorCode } from "@/lib/errors/codes";
 import { AppError } from "@/lib/errors/app-error";
 import type { Result } from "@/lib/errors/result";
@@ -217,7 +219,7 @@ export async function createTemplateFromArtwork(
   db: Database,
   submissionId: string,
   adminId: string,
-  name: string,
+  locale: Locale,
 ) {
   return db.transaction(async (tx) => {
     const [submission] = await tx
@@ -242,9 +244,22 @@ export async function createTemplateFromArtwork(
     const config = artworkPlateSchema.safeParse(submission.config);
     if (locked?.status !== "submitted" || submission.kind !== "artwork" || !config.success)
       throw new AppError("INVALID_TRANSITION");
+    // "{event} · {organizer}": several drafts of one organizer stay apart in the list.
+    const [names] = await tx
+      .select({ title: titleIn(locale), organizer: organizers.name })
+      .from(events)
+      .innerJoin(organizers, eq(organizers.id, events.organizerId))
+      .where(eq(events.id, event.id))
+      .limit(1);
+    const name = [names?.title, names?.organizer].filter(Boolean).join(" · ").slice(0, 100);
     const [template] = await tx
       .insert(cardTemplates)
-      .values({ kind: "custom", organizerId: event.organizerId, name, config: config.data })
+      .values({
+        kind: "custom",
+        organizerId: event.organizerId,
+        name: name || "—",
+        config: config.data,
+      })
       .returning({ id: cardTemplates.id });
     if (!template) throw new Error("Template insert returned no row");
     await tx

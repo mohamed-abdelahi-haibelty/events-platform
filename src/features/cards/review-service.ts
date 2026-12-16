@@ -17,7 +17,11 @@ import { AppError } from "@/lib/errors/app-error";
 
 import { customDesignSchema } from "./lib/template";
 import { titleIn } from "./queries";
-import type { templateAssignmentSchema, templateDecisionSchema } from "./schemas";
+import type {
+  templateAssignmentSchema,
+  templateDecisionSchema,
+  templateEventsSchema,
+} from "./schemas";
 
 type Target = z.infer<typeof templateAssignmentSchema>;
 type Actor = { userId: string; role: "admin" | "user" };
@@ -223,19 +227,101 @@ export async function decideCardTemplate(
   });
 }
 
+async function assignApproved(tx: Transaction, target: Target, adminId: string) {
+  const event = await lockCardEvent(tx, target.eventId);
+  const template = await lockCustomTemplate(tx, target.templateId, event.organizerId);
+  if (template.status !== "approved") throw new AppError("INVALID_TRANSITION");
+  const [pending] = await tx
+    .select({ id: cardTemplateReviews.id })
+    .from(cardTemplateReviews)
+    .where(
+      and(eq(cardTemplateReviews.eventId, event.id), eq(cardTemplateReviews.status, "pending")),
+    )
+    .limit(1);
+  if (pending) throw new AppError("INVALID_TRANSITION");
+  await assign(tx, event, target.templateId, { userId: adminId, role: "admin" });
+}
+
 export async function assignApprovedCardTemplate(db: Database, target: Target, adminId: string) {
+  return db.transaction((tx) => assignApproved(tx, target, adminId));
+}
+
+/**
+ * The approved design on several events at once: all of them or none. Events are locked
+ * in id order, so two administrators never wait on each other in a circle.
+ */
+export async function assignApprovedCardTemplateToEvents(
+  db: Database,
+  { templateId, eventIds }: z.infer<typeof templateEventsSchema>,
+  adminId: string,
+) {
   return db.transaction(async (tx) => {
-    const event = await lockCardEvent(tx, target.eventId);
-    const template = await lockCustomTemplate(tx, target.templateId, event.organizerId);
-    if (template.status !== "approved") throw new AppError("INVALID_TRANSITION");
-    const [pending] = await tx
-      .select({ id: cardTemplateReviews.id })
+    for (const eventId of [...new Set(eventIds)].sort())
+      await assignApproved(tx, { eventId, templateId }, adminId);
+  });
+}
+
+/**
+ * Takes the design off an event: its cards show the standard card again. The organizer
+ * is not emailed; they can ask for a card update from their options page.
+ */
+export async function unassignCardTemplate(db: Database, target: Target, adminId: string) {
+  return db.transaction(async (tx) => {
+    const [event] = await tx
+      .select({ id: events.id, cardTemplateId: events.cardTemplateId })
+      .from(events)
+      .where(eq(events.id, target.eventId))
+      .limit(1)
+      .for("no key update");
+    if (!event || event.cardTemplateId !== target.templateId)
+      throw new AppError("INVALID_TRANSITION");
+    await tx.update(events).set({ cardTemplateId: null }).where(eq(events.id, event.id));
+    await auditTemplate(tx, target, { userId: adminId, role: "admin" }, "card_template.unassigned");
+  });
+}
+
+/**
+ * Takes back a design sent by mistake while the organizer has not answered: the draft
+ * can be edited and sent again. The notice already sent stays; its link then shows that
+ * nothing waits for them.
+ */
+export async function withdrawCardTemplateReview(
+  db: Database,
+  templateId: string,
+  adminId: string,
+) {
+  const pending = and(
+    eq(cardTemplateReviews.templateId, templateId),
+    eq(cardTemplateReviews.status, "pending"),
+  );
+  return db.transaction(async (tx) => {
+    // Lock order as everywhere: the event, then the review.
+    const [found] = await tx
+      .select({ eventId: cardTemplateReviews.eventId })
       .from(cardTemplateReviews)
-      .where(
-        and(eq(cardTemplateReviews.eventId, event.id), eq(cardTemplateReviews.status, "pending")),
-      )
+      .where(pending)
       .limit(1);
-    if (pending) throw new AppError("INVALID_TRANSITION");
-    await assign(tx, event, target.templateId, { userId: adminId, role: "admin" });
+    if (!found) throw new AppError("INVALID_TRANSITION");
+    // Not lockCardEvent: a design sent for a cancelled event can still be taken back.
+    await tx
+      .select({ id: events.id })
+      .from(events)
+      .where(eq(events.id, found.eventId))
+      .for("no key update");
+    const [review] = await tx
+      .select({ id: cardTemplateReviews.id, eventId: cardTemplateReviews.eventId })
+      .from(cardTemplateReviews)
+      .where(pending)
+      .limit(1)
+      .for("update");
+    if (!review) throw new AppError("INVALID_TRANSITION");
+    await tx.delete(cardTemplateReviews).where(eq(cardTemplateReviews.id, review.id));
+    await auditTemplate(
+      tx,
+      { eventId: review.eventId, templateId },
+      { userId: adminId, role: "admin" },
+      "card_template.review_withdrawn",
+    );
+    return { eventId: review.eventId };
   });
 }

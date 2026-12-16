@@ -10,7 +10,12 @@ import { fail, ok } from "@/lib/errors/result";
 import { consumeRateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { createSafeAction } from "@/lib/safe-action";
 
-import { templateAssignmentSchema, templateDecisionSchema } from "./schemas";
+import {
+  templateAssignmentSchema,
+  templateDecisionSchema,
+  templateEventsSchema,
+  templateIdSchema,
+} from "./schemas";
 
 const services = () => Promise.all([import("@/db"), import("./review-service")]);
 
@@ -74,6 +79,38 @@ export const assignCardTemplateAction = createSafeAction({
     const [{ db }, { assignApprovedCardTemplate }] = await services();
     await assignApprovedCardTemplate(db, input, actorId(userId));
     return ok(null);
+  },
+});
+
+export const assignCardTemplateToEventsAction = createSafeAction({
+  name: "cards.assign-template-events",
+  schema: templateEventsSchema,
+  guard: requireAdmin,
+  async handler(input, { userId }) {
+    const [{ db }, { assignApprovedCardTemplateToEvents }] = await services();
+    await assignApprovedCardTemplateToEvents(db, input, actorId(userId));
+    return ok(null);
+  },
+});
+
+export const unassignCardTemplateAction = createSafeAction({
+  name: "cards.unassign-template",
+  schema: templateAssignmentSchema,
+  guard: requireAdmin,
+  async handler(input, { userId }) {
+    const [{ db }, { unassignCardTemplate }] = await services();
+    await unassignCardTemplate(db, input, actorId(userId));
+    return ok(null);
+  },
+});
+
+export const withdrawCardTemplateReviewAction = createSafeAction({
+  name: "cards.withdraw-review",
+  schema: templateIdSchema,
+  guard: requireAdmin,
+  async handler({ templateId }, { userId }) {
+    const [{ db }, { withdrawCardTemplateReview }] = await services();
+    return ok(await withdrawCardTemplateReview(db, templateId, actorId(userId)));
   },
 });
 

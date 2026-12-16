@@ -173,6 +173,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > confirmed registrants. Organizers can instead upload their own artwork (checked against
 > the template in the browser and again on the server) around a fixed info plate, or ask
 > the agency to design it from a brief; the agency turns it into a template they approve.
+> Admins work from the open requests first, can withdraw, duplicate or unassign a design,
+> and can restore the original standard card.
 > See [card templates](docs/cards.md#template-workflow) and
 > [organizer artwork](docs/cards.md#organizer-artwork-own-design-around-a-fixed-info-plate).
 > The product is branded **Events.mr** (wordmark, E icon, ticket mascot with the E on its

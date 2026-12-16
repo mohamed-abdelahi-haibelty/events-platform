@@ -329,16 +329,20 @@ test.describe("offline card", () => {
   });
 });
 
+const SHOW_STANDARD = { fr: "Voir la carte standard", ar: "عرض البطاقة القياسية" } as const;
+
 test.describe("standard template preview", () => {
   test.use({ viewport: { width: 360, height: 800 } });
   for (const locale of ["fr", "ar"] as const) {
     test(`administrator previews the standard card in ${locale}`, async ({ page }, testInfo) => {
       await authenticate(page, "admin", locale);
       await page.goto(`/${locale}/admin/templates`);
-      await expect(page.locator('[data-template="standard"]')).toBeVisible();
+      const standard = page.locator('[data-template="standard"]');
+      await expect(standard).toBeVisible();
+      await standard.getByRole("button", { name: SHOW_STANDARD[locale] }).click();
       await expect(
-        page.getByTestId("template-preview").getByTestId("registration-card"),
-      ).toHaveCount(2);
+        standard.getByTestId("template-preview").getByTestId("registration-card"),
+      ).toHaveCount(1);
       await expect(page.getByTestId("card-qr")).toHaveCount(1);
       await expectNoAccessibilityViolations(page);
       expect(

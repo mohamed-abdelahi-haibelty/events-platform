@@ -62,6 +62,13 @@ export async function seedRegistrationEvent({
     if (!domain || !type || !city) throw new Error("Missing seeded taxonomy");
     const startsAt = new Date(Date.now() + startsInDays * 86_400_000);
     if (startHourUtc !== undefined) startsAt.setUTCHours(startHourUtc, 0, 0, 0);
+    else {
+      // A three-hour event that stays on one day in Nouakchott (UTC): seeded late in the
+      // evening it would otherwise run past midnight and become a two-day event.
+      const lastStart = new Date(startsAt);
+      lastStart.setUTCHours(20, 59, 0, 0);
+      if (startsAt > lastStart) startsAt.setTime(lastStart.getTime());
+    }
     const endsAt = new Date(startsAt.getTime() + 3 * 3_600_000);
     const suffix = v7().slice(-8);
     return await db.transaction(async (tx) => {

@@ -166,11 +166,9 @@ test("an organizer's artwork becomes the participants' card after HEC and approv
     admin.getByRole("combobox", { name: "Événement", exact: true }),
     new RegExp(label),
   );
-  await admin
-    .getByRole("button", { name: "Envoyer le brouillon enregistré pour validation" })
-    .click();
+  await admin.getByRole("button", { name: "Envoyer à l’organisateur", exact: true }).click();
   await expect(
-    admin.getByRole("status").filter({ hasText: "En attente de l’approbation" }),
+    admin.getByRole("status").filter({ hasText: "Envoyé à l’organisateur" }),
   ).toBeVisible();
 
   // 5. The organizer approves it, as for every custom template.

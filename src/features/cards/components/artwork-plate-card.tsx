@@ -92,8 +92,11 @@ export function ArtworkPlateCard({
                   {design.fields.freeLine}
                 </p>
               ) : null}
-              <p className="ap-reference" dir="ltr" data-testid="card-reference">
-                <span>{t("referencePrefix")}</span> <span>{card.reference}</span>
+              <p className="ap-reference">
+                <span>{t("referencePrefix")}</span>{" "}
+                <bdi className="ap-code" dir="ltr" data-testid="card-reference">
+                  {card.reference}
+                </bdi>
               </p>
             </div>
           </section>

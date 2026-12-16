@@ -102,6 +102,7 @@ function adminItems(
       section: true,
       label: labels.templates,
       icon: <PaletteIcon aria-hidden />,
+      count: counts["/admin/templates"],
     },
     {
       href: "/admin/support",

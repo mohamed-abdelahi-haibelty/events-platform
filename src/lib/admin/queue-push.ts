@@ -27,6 +27,7 @@ export async function adminQueueDraft(
     moderation: t("moderation"),
     claims: t("claims"),
     options: t("options"),
+    cardRequests: t("cardRequests"),
     support: t("support"),
     followUps: t("followUps"),
     dataRequests: t("dataRequests"),

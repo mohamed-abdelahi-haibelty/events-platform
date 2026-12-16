@@ -11,7 +11,7 @@ import { qrPath } from "@/lib/qr/matrix";
 
 import type { CardView } from "../queries";
 import { ArtworkPlateCard } from "./artwork-plate-card";
-import { DesignedCard } from "./designed-card";
+import { DesignedCard, type CardPreview } from "./designed-card";
 import { AnimatedCardStamp } from "./animated-card-stamp";
 import { CheckInStamp } from "@/components/check-in-stamp";
 import { contentProps } from "@/lib/i18n/content-language";
@@ -46,6 +46,8 @@ type Props = {
   card: CardView;
   /** The card is the page's main image: load its cover first. */
   priority?: boolean;
+  /** An admin preview: the sample title is no heading of the page. */
+  preview?: CardPreview;
 };
 
 /**
@@ -53,7 +55,7 @@ type Props = {
  * nothing is stored), drawn in millimetres from `src/lib/cards/geometry.ts`. One layout;
  * only the stub box changes with the state: QR, manual reference, thanks, or cancelled.
  */
-export function RegistrationCard({ card, priority = false }: Props) {
+export function RegistrationCard({ card, priority = false, preview }: Props) {
   const t = useTranslations("card");
   const locale = useLocale() as Locale;
   const format = getAppFormatter({ locale, timeZone: card.event.timeZone });
@@ -83,6 +85,7 @@ export function RegistrationCard({ card, priority = false }: Props) {
         design={template}
         stub={<StubBox card={card} reference={reference} format={format} designed />}
         priority={priority}
+        preview={preview}
       />
     );
   }
@@ -158,12 +161,21 @@ export function RegistrationCard({ card, priority = false }: Props) {
               </span>
             </div>
             <div className="rc-zone rc-title-block" style={zoneStyle(CARD_ZONES.title)}>
-              <h2
-                {...contentProps(event.titleLocale, "rc-title")}
-                style={{ fontSize: `${titleFontSize(event.title)}em` }}
-              >
-                {event.title}
-              </h2>
+              {preview ? (
+                <p
+                  {...contentProps(event.titleLocale, "rc-title")}
+                  style={{ fontSize: `${titleFontSize(event.title)}em` }}
+                >
+                  {event.title}
+                </p>
+              ) : (
+                <h2
+                  {...contentProps(event.titleLocale, "rc-title")}
+                  style={{ fontSize: `${titleFontSize(event.title)}em` }}
+                >
+                  {event.title}
+                </h2>
+              )}
               {event.typeName ? <span className="rc-subtitle">{event.typeName}</span> : null}
             </div>
             <dl className="rc-zone rc-tiles" style={zoneStyle(CARD_ZONES.tiles)}>

@@ -168,7 +168,8 @@
     "mapLocation": "Paste a map link that contains the position (not a shortened link), or coordinates such as 18.0861, -15.9785.",
     "invalidAmount": "Write the amount in figures, for example 15 000.",
     "futureDate": "Choose today or an earlier day.",
-    "pastDate": "Choose today or a later day."
+    "pastDate": "Choose today or a later day.",
+    "chooseEvent": "Choose an event."
   },
   "errors": {
     "UNEXPECTED": "Something went wrong. Try again in a moment.",
@@ -1244,7 +1245,8 @@
       "support": "New support requests",
       "followUps": "Support follow-ups due",
       "dataRequests": "Open data requests",
-      "dataRequestsDue": "Data requests due within 5 days"
+      "dataRequestsDue": "Data requests due within 5 days",
+      "cardRequests": "Custom cards to prepare"
     },
     "status": {
       "pending": "Pending",
@@ -2352,7 +2354,6 @@
   },
   "cardTemplates": {
     "first": "First page",
-    "more": "More templates",
     "resend": {
       "title": "Notify registrants",
       "help": "Send one email with a link to the updated card to current confirmed registrants.",
@@ -2360,11 +2361,9 @@
       "queued": "The update has been queued for delivery."
     },
     "title": "Card templates",
-    "intro": "Design custom cards for organizers with the paid option, or edit the shared standard card.",
-    "list": "Templates",
-    "approved": "Approved",
-    "draft": "Draft",
-    "preview": "Preview (sample data)",
+    "intro": "Prepare custom cards for organizers who turned the option on, and the standard card for every other event.",
+    "list": "Custom templates",
+    "preview": "Preview",
     "withQr": "With QR",
     "withoutQr": "Without QR",
     "fields": "Card fields",
@@ -2378,7 +2377,8 @@
       "title": "English Night",
       "type": "Stand-up",
       "venue": "Palais des congrès, Nouakchott",
-      "organizer": "Comedy Pod"
+      "organizer": "Comedy Pod",
+      "longTitle": "Closing night of the Nouakchott international film festival"
     },
     "editor": {
       "create": "New custom template",
@@ -2386,20 +2386,19 @@
       "back": "Back to templates",
       "name": "Template name",
       "organizer": "Organizer",
-      "noOrganizers": "No organizers have an active custom-card option.",
+      "noOrganizers": "No organizer has the custom-card option on yet: it is turned on from paid options.",
       "orientation": "Orientation",
-      "colors": "Colors",
       "color": {
         "background": "Background",
         "text": "Text",
         "name": "Participant name",
-        "accent": "Accent"
+        "accent": "Accent",
+        "hex": "{color} colour code",
+        "pick": "Pick the {color} colour"
       },
-      "contrast": "Use a text and name color that contrasts with the background by at least 4.5 to 1.",
+      "contrast": "Fix the flagged colour: text must stay readable on the background.",
       "artwork": "Background artwork",
-      "position": "Position",
-      "size": "Size",
-      "frame": "Frame",
+      "frame": "QR frame",
       "field": {
         "name": "Participant name",
         "title": "Event title",
@@ -2412,45 +2411,216 @@
       "choices": {
         "portrait": "Portrait",
         "landscape": "Landscape",
-        "start": "Start",
-        "center": "Center",
-        "end": "End",
+        "start": "Left",
+        "center": "Centre",
+        "end": "Right",
         "top": "Top",
-        "details": "Details",
+        "details": "Middle",
         "bottom": "Bottom",
         "hidden": "Hidden",
-        "plain": "Plain",
-        "accent": "Accent"
-      },
-      "language": {
-        "fr": "French",
-        "ar": "Arabic"
+        "plain": "No frame",
+        "accent": "Coloured frame",
+        "below": "Below"
       },
       "saveDraft": "Save draft",
       "saveStandard": "Save standard template",
-      "saved": "Template saved.",
-      "open": "Open",
-      "openTitle": "Open {name}"
+      "groups": {
+        "who": "For whom",
+        "identity": "Look",
+        "layout": "Layout",
+        "layoutHint": "The defaults suit most cards."
+      },
+      "required": "Required",
+      "nameHint": "Internal name: the organizer does not see it.",
+      "organizerPlaceholder": "Choose an organizer",
+      "organizerFilter": "Filter organizers",
+      "organizerHint": "Only organizers with an event whose custom-card option is on appear.",
+      "optionsLink": "See paid options",
+      "noMatch": "No organizer matches.",
+      "brief": {
+        "title": "Organizer’s brief",
+        "for": "For {event}, received on {date}",
+        "noLogo": "No logo sent: the card will show the organizer’s profile logo, or their name.",
+        "claim": "When you save, the request becomes “In preparation”: other administrators see it is taken."
+      },
+      "palettes": {
+        "label": "Start from a palette",
+        "brief": "Brief colours",
+        "ink": "Ink",
+        "lagoon": "Lagoon",
+        "sunset": "Sunset",
+        "sand": "Sand"
+      },
+      "contrastField": "{ratio} against the background, minimum {min}.",
+      "contrastFix": "Fix",
+      "accentHint": "The accent barely shows on this background ({ratio}): the band and the QR frame are hard to see.",
+      "artworkHint": {
+        "portrait": "Recommended: 1240 × 1748 px, portrait. Text stays on a solid box: the image shows around it.",
+        "landscape": "Recommended: 1748 × 1240 px, landscape. Text stays on a solid box: the image shows around it."
+      },
+      "logoPosition": "Logo position",
+      "logoSize": "Logo size",
+      "qrPosition": "QR position",
+      "qrSize": "QR size",
+      "pixels": "{size} px",
+      "noLogo": "This organizer has no logo: their name shows instead and the size changes nothing.",
+      "sampleLogo": "Sample logo: choose the organizer to see theirs.",
+      "sides": "Left and right swap on Arabic cards.",
+      "customTextHint": "As soon as you type, the line shows at the bottom; change its place above.",
+      "reset": "Reset",
+      "resetGroup": "Reset: {group}",
+      "unsaved": "Unsaved changes",
+      "discard": "Discard changes",
+      "leave": "Your changes are not saved. Leave anyway?",
+      "save": "Save",
+      "private": "Private draft: the organizer sees nothing until it is sent for approval.",
+      "standardNote": "Saving changes the card of every event without a custom card at once.",
+      "fixFirst": "Fix the template before sending it."
     },
     "review": {
-      "title": "Custom card",
+      "title": "Send to the organizer for approval",
       "back": "Back to paid options",
       "eventPreview": "Preview with event details",
       "sampleParticipant": "This preview uses a sample participant name and QR code.",
       "waiting": "The agency is preparing your design.",
-      "pending": "Awaiting organizer approval",
       "changesRequested": "Changes requested",
       "live": "This design is live on registrant cards.",
       "event": "Event",
-      "send": "Send saved draft for review",
-      "assign": "Assign approved design",
-      "assignment": "Assign to an event",
-      "noEvents": "There are no eligible events for this action.",
+      "send": "Send to the organizer",
+      "assignment": "Assign to other events",
       "approve": "Approve design",
       "requestChanges": "Request changes",
       "comment": "Describe the changes",
       "submitChanges": "Send change request",
-      "cancel": "Back to approval"
+      "cancel": "Back to approval",
+      "consequence": "The organizer gets an email and a notification. As soon as they approve, the card goes live on this event.",
+      "saveAndSend": "Save and send",
+      "eventPlaceholder": "Choose an event",
+      "eventLocked": "This draft was already sent for this event: it goes back there.",
+      "reasonPending": "another template is waiting for the organizer’s answer",
+      "usesOther": "already uses “{name}”",
+      "noEventsAtAll": "None of this organizer’s events has the custom-card option on.",
+      "allUse": "All their events with the option already use this template.",
+      "pendingFor": "Sent on {date} for <link>{event}</link>.",
+      "next": "If they approve, the card goes live on this event. If they ask for changes, this template returns to the top of the list with their comment.",
+      "withdraw": "Withdraw the request",
+      "withdrawTitle": "Withdraw the request?",
+      "withdrawBody": "The organizer can no longer approve it. They are not told; you can edit the draft and send it again.",
+      "keep": "Keep",
+      "changesFrom": "{organizer}, on {date}, for {event}",
+      "changesNext": "Fix it, then send it back to the organizer.",
+      "usedBy": "Used by",
+      "usedByNone": "No event uses this template yet.",
+      "unassign": "Remove from the event",
+      "unassignTitle": "Remove “{name}” from {event}?",
+      "unassignBody": "This event’s cards show the standard card again at once. The organizer is not told.",
+      "unassignConfirm": "Remove",
+      "assignHint": "Tick the organizer’s events that will take this template.",
+      "assignMany": "{count, plural, =0 {Assign} one {Assign to # event} other {Assign to # events}}",
+      "replaceTitle": "Replace another template?",
+      "replaceBody": "{count, plural, one {# event already uses another template: it will take this one.} other {# events already use another template: they will take this one.}}",
+      "replaceConfirm": "Replace and assign",
+      "artwork": {
+        "title": "Artwork from the organizer",
+        "body": "This template uses the organizer’s file and choices as they are; it is not edited here. If something must change, ask them for a new file.",
+        "received": "Received on {date}",
+        "request": "See the organizer’s request"
+      }
+    },
+    "copyName": "Copy of {name}",
+    "path": {
+      "label": "How a card goes live",
+      "request": "Organizer’s request",
+      "draft": "Draft prepared by HEC",
+      "approval": "Organizer’s approval",
+      "live": "Live on their cards"
+    },
+    "newTemplate": "New template",
+    "retry": "Try again",
+    "tabs": {
+      "all": "All",
+      "changes": "Changes requested",
+      "draft": "Drafts",
+      "waiting": "With the organizer",
+      "approved": "Approved"
+    },
+    "byStage": "Status",
+    "stage": {
+      "changes": "Changes requested",
+      "draft": "Draft",
+      "waiting": "Waiting for the organizer",
+      "approved": "Approved",
+      "standard": "Standard"
+    },
+    "columns": {
+      "template": "Template",
+      "organizer": "Organizer",
+      "status": "Status",
+      "usedBy": "Used by",
+      "updated": "Updated"
+    },
+    "usedByCount": "{count, plural, =0 {No event} one {# event} other {# events}}",
+    "search": "Search templates",
+    "searchPlaceholder": "Template or organizer name",
+    "searchButton": "Search",
+    "summary": "{count, plural, =0 {No template} one {# template} other {# templates}}",
+    "empty": {
+      "all": "No custom template yet.",
+      "filtered": "No template matches.",
+      "clear": "See every template"
+    },
+    "previous": "Previous page",
+    "next": "Next page",
+    "previewTools": {
+      "language": "Preview language",
+      "qr": "QR code",
+      "data": "Preview data",
+      "sample": "Sample",
+      "long": "Long names",
+      "event": "With {event}",
+      "realSize": "Actual size",
+      "scaled": "Scaled to {percent}%",
+      "show": "See the card",
+      "close": "Close the preview",
+      "sampleNote": "Sample participant name and QR code.",
+      "fr": "French",
+      "ar": "Arabic"
+    },
+    "standard": {
+      "title": "Standard card",
+      "hint": "The card of every event without a custom card.",
+      "edit": "Edit the standard card",
+      "show": "See the standard card",
+      "upcoming": "{count, plural, =0 {No upcoming event shows it.} one {Shown by # upcoming event.} other {Shown by # upcoming events.}}",
+      "original": "Original card (lime ticket)",
+      "edited": "Edited design, saved on {date}",
+      "replace": "Replace with an editable design",
+      "replaceHint": "The original card is not set field by field. Start from an editable design: nothing changes for participants until you save, and the original card can be restored.",
+      "restore": "Restore the original card",
+      "restoreTitle": "Restore the original card?",
+      "restoreBody": "Every card without a custom design goes back to the original lime ticket at once, including cards already sent: their link shows the current card. The current design is not kept.",
+      "confirmTitle": "Replace the standard card?",
+      "confirmBody": "{count, plural, =0 {The new card applies at once to every event without a custom card.} one {The cards of # upcoming event change at once, including cards already sent: their link shows the new card.} other {The cards of # upcoming events change at once, including cards already sent: their link shows the new card.}}",
+      "before": "Before",
+      "after": "After",
+      "confirm": "Replace the standard card",
+      "cancel": "Cancel"
+    },
+    "detail": {
+      "audit": "See in the audit log",
+      "duplicate": "Duplicate as a draft",
+      "noContact": "No contact given.",
+      "contact": "Contact"
+    },
+    "done": {
+      "saved": "Template saved.",
+      "sent": "Sent to the organizer: they get an email and a notification.",
+      "withdrawn": "Request withdrawn. You can edit the draft and send it again.",
+      "assigned": "Template assigned: the events appear under “Used by”.",
+      "unassigned": "Template removed: the event’s cards show the standard card again.",
+      "duplicated": "Copy created: it is a new private draft.",
+      "restored": "Original card restored on every standard card.",
+      "standardSaved": "Standard card saved: cards already show it."
     }
   },
   "myEvents": {
@@ -2552,7 +2722,8 @@
       "support": "support requests",
       "followUps": "follow-ups",
       "dataRequests": "data requests",
-      "dataRequestsDue": "data requests due"
+      "dataRequestsDue": "data requests due",
+      "cardRequests": "cards to prepare"
     },
     "capacity": {
       "almostFull": "Your event is almost full",
@@ -3409,16 +3580,40 @@
     "admin": {
       "title": "Requests",
       "empty": "No request waiting.",
-      "artwork": "Organizer artwork",
+      "artwork": "Organizer’s artwork",
       "brief": "Brief: HEC designs it",
       "submitted": "Received",
       "inProgress": "In preparation",
       "checksPassed": "Checks passed",
       "openTemplate": "Open the template",
       "create": "Create the template from this artwork",
-      "templateName": "Organizer artwork",
-      "file": "{width} × {height} px · {format} · {size} MB",
-      "briefLine": "#{first} · #{second} · {note}"
+      "summary": "{count, plural, =0 {No open request} one {# open request, soonest event first} other {# open requests, soonest event first}}",
+      "stageRequest": "Step 1 of 4: request received",
+      "stageDraft": "Step 2 of 4: draft in preparation",
+      "event": "Event: {when}",
+      "eventSoon": "Event soon",
+      "openOption": "See the option of the event {event}",
+      "openOrganizer": "See the organizer {name}",
+      "openFile": "Open the artwork at full size",
+      "noBleedNext": "Ask the organizer for a file with bleed (1311 × 1819 px), or keep this one if a thin white edge at the cut is acceptable.",
+      "plate": "Plate: {style}",
+      "dateShown": "Date and time shown",
+      "dateHidden": "No date or time",
+      "freeLine": "Free line: “{text}”",
+      "qr": "QR {size} mm",
+      "logo": "Logo sent",
+      "noLogo": "No logo sent",
+      "openLogo": "Open the logo",
+      "colors": "Colours",
+      "copyColor": "Copy {code}",
+      "copied": "Code copied",
+      "note": "Ideas",
+      "noNote": "No ideas added.",
+      "createHint": "Creates a private draft: the organizer is not told, and can no longer replace their file.",
+      "createFromBrief": "Create the template",
+      "createFromBriefHint": "Opens a new template with their colours. The request becomes “In preparation” when you save.",
+      "previous": "Previous requests",
+      "next": "Next requests"
     }
   },
   "report": {
@@ -4343,7 +4538,11 @@
         "changes_requested": "Changes requested on the template",
         "approved": "Card template approved",
         "assigned": "Card template assigned",
-        "resend_requested": "Card resend requested"
+        "resend_requested": "Card resend requested",
+        "duplicated": "Card template duplicated",
+        "restored": "Original standard card restored",
+        "unassigned": "Card template removed from an event",
+        "review_withdrawn": "Template review request withdrawn"
       },
       "card_artwork": {
         "submitted": "Card artwork submitted",

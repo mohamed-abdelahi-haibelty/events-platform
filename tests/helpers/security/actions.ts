@@ -126,6 +126,8 @@ export function matrixActions(ids: {
         name: "Fixture",
         config: DEFAULT_CARD_DESIGN,
       }),
+      duplicateCardTemplateAction: adminOnly({ templateId: otherId }),
+      restoreStandardCardAction: adminOnly({}),
     }),
     ...actionCases("features/cards/artwork-actions", artwork, {
       submitCardArtworkAction: tenant({
@@ -142,6 +144,9 @@ export function matrixActions(ids: {
       sendCardTemplateForReviewAction: adminOnly({ eventId, templateId: otherId }),
       decideCardTemplateAction: tenant({ eventId, reviewId: otherId, decision: "approve" }),
       assignCardTemplateAction: adminOnly({ eventId, templateId: otherId }),
+      assignCardTemplateToEventsAction: adminOnly({ eventIds: [eventId], templateId: otherId }),
+      unassignCardTemplateAction: adminOnly({ eventId, templateId: otherId }),
+      withdrawCardTemplateReviewAction: adminOnly({ templateId: otherId }),
       resendCardsAction: tenant(eventInput),
     }),
     ...actionCases("features/checkin/actions", checkin, {

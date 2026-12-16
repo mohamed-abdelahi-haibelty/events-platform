@@ -37,21 +37,44 @@ Reduced motion and unavailable storage leave the stamp static.
 
 ## Template workflow
 
-- **Admin → Templates** lists the shared standard template and organizer-owned custom
-  templates. The editor previews French and Arabic sample cards, with and without QR.
-  It supports the palette, background artwork, orientation, logo placement and size,
-  field groups, a custom line, and the QR position, frame and size. The versioned
-  schema enforces 4.5:1 text/background contrast, an always-visible participant
-  name, an opaque text surface over artwork, a minimum 128 px QR plate, and a
-  four-module quiet zone around black modules on white.
+- **Admin → Templates** opens on what is left to do: the organizers' open requests
+  (briefs and artwork, soonest event first; they count in the admin queue
+  `cardRequests` and the sidebar), then the custom designs. Designs sent back with
+  changes come first, then the latest touched; tabs filter by stage (changes
+  requested, draft, with the organizer, approved), search covers the design and the
+  organizer name, and paging is keyset in both directions. The shared standard card
+  sits beside the list.
+- **Editor.** Three groups: who it is for (name, organizer), visual identity
+  (palettes, the brief's colours, four colour fields with their contrast ratio and a
+  one-press fix, background artwork), and layout (folded on a new design: orientation,
+  logo, fields, custom line, QR). The preview follows every change in French or
+  Arabic, with or without QR, on sample data, long names, or one of the organizer's
+  next events, scaled or at real size; on phones it opens in a sheet. Unsaved changes
+  are marked, can be discarded, and leaving asks first. The versioned schema enforces
+  4.5:1 text/background contrast, an always-visible participant name, an opaque text
+  surface over artwork, a minimum 128 px QR plate, and a four-module quiet zone around
+  black modules on white.
+- **From a brief.** "Create the template" on a brief opens the editor with the brief's
+  colours and note. Saving the first draft moves the brief to `in_progress` and links
+  it, so another administrator sees the work has started (a second claim is refused).
+- **Managing a design.** **Withdraw** takes back a design sent by mistake while the
+  organizer has not answered (`card_template.review_withdrawn`); the draft can then be
+  edited and sent again. **Remove from the event** puts the standard card back on that
+  event (`card_template.unassigned`), without email. **Duplicate** copies a design as a
+  new private draft for the same organizer (`card_template.duplicated`). An approved
+  design can be assigned to several of the organizer's events at once, all or none;
+  replacing another design asks first.
+- **Standard card.** Its page shows the live card first. Editing is a deliberate step,
+  and saving asks for confirmation with the card before and after, since it changes
+  every card without a custom design at once. **Restore the original card** puts the
+  lime ticket back (`card_template.restored`).
 - **Send for review** locks the saved draft and sends the event organizer a notice.
   The organizer opens **Options → Custom card** to preview real event titles,
   dates, venue and logo with sample participant data. The owner may approve or
   request changes with a comment. Each new submission has a fresh review ID so a
   stale tab cannot approve another revision.
 - **Approve** records the review, approves and assigns the design and queues the
-  confirmation in one transaction. Admins can assign an approved design to another
-  active-option event of the same organizer. The standard card has the Events.mr
+  confirmation in one transaction. The standard card has the Events.mr
   and organizer logos. Custom cards carry the organizer’s logo and palette.
 - **Notify registrants** is an explicit one-time request per event. The email links
   to the private card. The first batch queues up to 200 messages, and the existing

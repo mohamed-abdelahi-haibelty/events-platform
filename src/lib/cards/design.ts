@@ -51,7 +51,7 @@ function luminance(color: string) {
   return 0.2126 * linear(0) + 0.7152 * linear(2) + 0.0722 * linear(4);
 }
 
-function contrast(a: string, b: string) {
+export function contrast(a: string, b: string) {
   const first = luminance(a);
   const second = luminance(b);
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);

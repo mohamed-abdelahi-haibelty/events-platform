@@ -304,6 +304,10 @@ export const CARD_DESIGN = {
   customLineMax: 100,
   reviewsPerHour: 20,
   pageSize: 30,
+  /** Organizers offered for a new design; the page filters them as one types. */
+  organizerLimit: 1000,
+  /** Accent under this ratio against the background is hard to see (a hint only). */
+  accentHint: 3,
 } as const;
 
 /** Bulk card updates share the free plan's existing outbox budget. */

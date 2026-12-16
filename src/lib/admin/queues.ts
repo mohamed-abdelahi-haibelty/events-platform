@@ -1,6 +1,8 @@
-import { and, count, countDistinct, eq, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
+import { and, count, countDistinct, eq, inArray, isNotNull, lte, ne, or, sql } from "drizzle-orm";
 
 import type { Database } from "@/db";
+import { cardArtworkSubmissions } from "@/db/schema/card-artwork-submissions";
+import { cardTemplateReviews } from "@/db/schema/card-template-reviews";
 import { eventClaims } from "@/db/schema/claims";
 import { events } from "@/db/schema/events";
 import { optionRequests } from "@/db/schema/options";
@@ -20,6 +22,7 @@ export const ADMIN_QUEUE_KEYS = [
   "moderation",
   "claims",
   "options",
+  "cardRequests",
   "support",
   "followUps",
   "dataRequests",
@@ -35,6 +38,7 @@ type AdminQueue = {
     | "/admin/moderation"
     | "/admin/events"
     | "/admin/options"
+    | "/admin/templates"
     | "/admin/support"
     | "/admin/data-requests"
     | null;
@@ -97,6 +101,34 @@ export const ADMIN_QUEUES: readonly AdminQueue[] = [
         .from(optionRequests)
         .where(inArray(optionRequests.status, ["requested", "quoted", "accepted", "paid"]));
       return row?.value ?? 0;
+    },
+  },
+  {
+    // Custom cards to prepare: organizer files and briefs nobody has started, and
+    // designs the organizer sent back with changes. Cancelled events drop out.
+    key: "cardRequests",
+    path: "/admin/templates",
+    count: async (db) => {
+      const [[requests], [changes]] = await Promise.all([
+        db
+          .select({ value: count() })
+          .from(cardArtworkSubmissions)
+          .innerJoin(events, eq(events.id, cardArtworkSubmissions.eventId))
+          .where(
+            and(eq(cardArtworkSubmissions.status, "submitted"), ne(events.status, "cancelled")),
+          ),
+        db
+          .select({ value: count() })
+          .from(cardTemplateReviews)
+          .innerJoin(events, eq(events.id, cardTemplateReviews.eventId))
+          .where(
+            and(
+              eq(cardTemplateReviews.status, "changes_requested"),
+              ne(events.status, "cancelled"),
+            ),
+          ),
+      ]);
+      return (requests?.value ?? 0) + (changes?.value ?? 0);
     },
   },
   {

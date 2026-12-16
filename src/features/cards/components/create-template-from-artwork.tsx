@@ -21,9 +21,13 @@ export function CreateTemplateFromArtwork({ submissionId }: { submissionId: stri
       router.push({ pathname: "/admin/templates", query: { edit: templateId } }),
   });
   return (
-    <form {...form.formProps} className="grid gap-2">
+    <form {...form.formProps} className="grid gap-2 lg:justify-items-end">
       <FormAlert message={form.formError} />
-      <Button {...form.submitProps} className="w-fit">
+      <Button
+        {...form.submitProps}
+        size="md"
+        className="h-auto min-h-11 w-fit max-w-full py-2 whitespace-normal"
+      >
         {t("admin.create")}
       </Button>
     </form>
