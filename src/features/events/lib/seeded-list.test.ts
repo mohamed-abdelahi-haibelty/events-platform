@@ -52,8 +52,17 @@ describe("claimState", () => {
   });
 
   it("names where a row leads: the waiting claim, the organizer's event, or the editor", () => {
-    expect(seededDestination({ organizerId: null, pendingClaimId: cursor.id })).toBe("claim");
-    expect(seededDestination({ organizerId: cursor.id, pendingClaimId: null })).toBe("moderation");
-    expect(seededDestination({ organizerId: null, pendingClaimId: null })).toBe("editor");
+    expect(
+      seededDestination({ organizerId: null, pendingClaimId: cursor.id, status: "published" }),
+    ).toBe("claim");
+    expect(
+      seededDestination({ organizerId: cursor.id, pendingClaimId: null, status: "published" }),
+    ).toBe("moderation");
+    expect(
+      seededDestination({ organizerId: null, pendingClaimId: null, status: "published" }),
+    ).toBe("editor");
+    expect(
+      seededDestination({ organizerId: null, pendingClaimId: null, status: "cancelled" }),
+    ).toBe("closed");
   });
 });

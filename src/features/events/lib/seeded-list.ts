@@ -63,11 +63,16 @@ export function claimState(event: { organizerId: string | null; pendingClaimId: 
     : ("unclaimed" satisfies ClaimState);
 }
 
-/** Where a row opens: the claim waiting on it, the organizer's event, or the editor. */
+/**
+ * Where a row opens: the claim waiting on it, the organizer's event, or the editor, which
+ * only shows a cancelled or archived event.
+ */
 export function seededDestination(event: {
   organizerId: string | null;
   pendingClaimId: string | null;
-}): "claim" | "moderation" | "editor" {
+  status: string;
+}): "claim" | "moderation" | "editor" | "closed" {
   if (event.pendingClaimId) return "claim";
-  return event.organizerId ? "moderation" : "editor";
+  if (event.organizerId) return "moderation";
+  return event.status === "cancelled" || event.status === "archived" ? "closed" : "editor";
 }

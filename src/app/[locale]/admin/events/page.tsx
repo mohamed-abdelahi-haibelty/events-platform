@@ -76,6 +76,7 @@ export default async function AdminSeededEventsPage({
     claim: t("action.claim"),
     moderation: t("action.moderation"),
     editor: t("action.editor"),
+    closed: t("action.moderation"),
   };
   const href = (changes: Parameters<typeof seededListQuery>[1]) => ({
     pathname: "/admin/events" as const,

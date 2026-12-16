@@ -103,7 +103,7 @@ test("journey: an administrator adds an event that links to its website; its org
   await shot(page, "ar-admin-event-history");
   await page.goto(`/fr/admin/events/${eventId}?step=review`);
   await page.getByRole("button", { name: s.publish.button }).click();
-  await expect(page.getByText(e.banner.published)).toBeVisible();
+  await expect(page.getByText(s.editor.publishedBanner)).toBeVisible();
   const slug = await readSlug(eventId);
 
   // The public page states the source, shows "visit the website" and offers the claim.

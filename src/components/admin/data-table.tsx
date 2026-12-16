@@ -99,7 +99,7 @@ export function LinkPills({
   return (
     <nav aria-label={label} className={cn(showLabel && "flex flex-wrap items-center gap-2")}>
       {showLabel ? (
-        <span aria-hidden className="w-14 shrink-0 text-xs font-semibold text-muted-foreground">
+        <span aria-hidden className="w-24 shrink-0 text-xs font-semibold text-muted-foreground">
           {label}
         </span>
       ) : null}

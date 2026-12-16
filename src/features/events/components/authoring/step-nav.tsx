@@ -14,18 +14,20 @@ import { cn } from "@/lib/utils";
 
 import { type MissingByStep, stepProgress, stepState } from "../../lib/editor-steps";
 import { EDITOR_STEPS, type EditorStep } from "../../schemas";
-import { useEditorHref } from "./editor-area";
+import { useEditorArea, useEditorHref } from "./editor-area";
 import { StepMarker } from "./step-marker";
 
 /** The step names (navigation, overview checklist, review). */
 export function useStepLabels(): Record<EditorStep, string> {
   const t = useTranslations("eventEditor.steps");
+  // The team publishes; only an organizer sends the listing for review.
+  const admin = useEditorArea() === "admin";
   return {
     basics: t("basics"),
     schedule: t("schedule"),
     registration: t("registration"),
     details: t("details"),
-    review: t("review"),
+    review: admin ? t("reviewAdmin") : t("review"),
   };
 }
 

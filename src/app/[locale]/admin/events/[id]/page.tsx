@@ -77,7 +77,7 @@ export default async function AdminEditEventPage({
         area="admin"
         adminMeta={
           facts ? (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               {facts.pendingClaimId ? (
                 <span className="flex flex-wrap items-center gap-2">
                   <Badge variant="warning">{t("list.claim.pending")}</Badge>

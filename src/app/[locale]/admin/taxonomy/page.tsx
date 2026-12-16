@@ -133,7 +133,7 @@ export default async function AdminTaxonomyPage({
   };
   const actions = (entry: Entry) =>
     entry.mergedIntoId ? null : (
-      <span className="flex flex-wrap gap-2">
+      <span className="flex flex-wrap gap-2 lg:flex-nowrap">
         <Link
           href={href({ edit: entry.id })}
           className={ACTION}
@@ -417,8 +417,8 @@ export default async function AdminTaxonomyPage({
                         </span>
                       </TableCell>
                     ))}
-                    <TableCell className="px-3 py-3 text-muted-foreground">
-                      <bdi>{entry.slug}</bdi>
+                    <TableCell className="px-3 py-3 whitespace-normal text-muted-foreground">
+                      <bdi className="wrap-anywhere">{entry.slug}</bdi>
                     </TableCell>
                     <TableCell className="px-3 py-3 tabular-nums">
                       {number(entry.position)}

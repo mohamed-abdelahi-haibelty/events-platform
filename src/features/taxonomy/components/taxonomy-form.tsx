@@ -80,7 +80,7 @@ export function TaxonomyForm({
     <div className="flex flex-col gap-4">
       <form {...form.formProps} method="post" className="grid gap-3 sm:grid-cols-2">
         {fields.map((name) => (
-          <div key={name} className="grid gap-1">
+          <div key={name} className="grid content-start gap-1">
             <label {...form.labelProps(name)} className="text-sm font-semibold">
               {labels[name]}
             </label>

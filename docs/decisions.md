@@ -1852,3 +1852,21 @@ The data-request page opened on the intake form, which pushed the queue below th
 although its job is never missing a 30-day deadline. The queue now comes first, ordered
 and worded by time left, with the intake in a side sheet. A request in progress had a
 check mark, which read as done; it now has its own hourglass tone.
+
+## 2026-12-16: An added event is managed from its own page, and lists say what a row does
+
+An event added by the team could be published from its editor but not taken down: an
+administrator had to find it in the moderation first. Its page now offers unpublish and
+cancel through the moderation's own action, so the rules, the notices to registrants and
+the audit entries stay in one place. The team's cards moved from the last step to every
+step, because source and button are not a step of the listing.
+
+Progress used to mean "how far the reader is", which showed 0 % on a complete live event
+opened at its first step. It keeps that meaning for an organizer's first draft and means
+"how complete the listing is" everywhere else. On a live event every save is public at
+once, so saving is the main button and moving on is named "Enregistrer et continuer" when
+there are changes.
+
+In the taxonomy, a duplicate slug answered "this information changed, reload the page".
+Reloading never helped, so it has its own error. The merge preview no longer needs a
+button: choosing the target is enough, and the confirmation names both entries.

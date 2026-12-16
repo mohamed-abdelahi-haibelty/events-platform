@@ -1657,7 +1657,8 @@
       "schedule": "Date et lieu",
       "registration": "Inscription",
       "details": "Programme et plus",
-      "review": "Vérifier et envoyer"
+      "review": "Vérifier et envoyer",
+      "reviewAdmin": "Vérifier"
     },
     "previous": "Retour",
     "continue": "Continuer",
@@ -2044,7 +2045,7 @@
         "unclaimed": "Non revendiqués",
         "claimed": "Revendiqués"
       },
-      "filters": "Filtrer par revendication",
+      "filters": "Revendication",
       "action": {
         "claim": "Examiner la revendication",
         "moderation": "Voir l'événement",

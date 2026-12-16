@@ -1657,7 +1657,8 @@
       "schedule": "Date and place",
       "registration": "Registration",
       "details": "Programme and more",
-      "review": "Review and send"
+      "review": "Review and send",
+      "reviewAdmin": "Check"
     },
     "previous": "Back",
     "continue": "Continue",
@@ -2044,7 +2045,7 @@
         "unclaimed": "Unclaimed",
         "claimed": "Claimed"
       },
-      "filters": "Filter by claim",
+      "filters": "Claim",
       "action": {
         "claim": "Review the claim",
         "moderation": "View the event",
