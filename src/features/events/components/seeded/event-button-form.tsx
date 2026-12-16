@@ -13,6 +13,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { eventButtonSchema } from "../../button-schemas";
 import type { CtaMode, CtaSettings } from "../../lib/cta-settings";
 import { setEventButtonAction } from "../../seeded-actions";
+import { useTeamCard } from "./use-team-card";
 
 const MODES: readonly CtaMode[] = ["register", "external_link", "contact", "none"];
 
@@ -49,19 +50,24 @@ export function EventButtonForm({
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<CtaMode>(initial.ctaMode);
-  const [saved, setSaved] = useState(false);
   const form = useActionForm({
     schema: eventButtonSchema,
     action: setEventButtonAction,
     onSuccess: () => {
-      setSaved(true);
+      card.onSaved();
       router.refresh();
     },
   });
+  const card = useTeamCard("button", () => form.submit());
   return (
     <form
       {...form.formProps}
-      onChange={() => setSaved(false)}
+      onSubmit={(event) => {
+        if (!card.onSubmit) return form.formProps.onSubmit(event);
+        event.preventDefault();
+        card.onSubmit();
+      }}
+      onChange={card.onChange}
       className="flex flex-col gap-4 rounded-lg bg-card p-4 lg:p-6"
     >
       <input type="hidden" name="eventId" value={eventId} />
@@ -133,13 +139,17 @@ export function EventButtonForm({
         <p className="rounded-md bg-brand-sky p-3 text-small font-medium">{note}</p>
       ) : null}
       <FormAlert message={form.formError} />
-      <p role="status" className="text-small font-semibold text-success empty:hidden">
-        {saved ? labels.saved : ""}
-      </p>
-      <Button {...form.submitProps} variant="secondary" className="lg:self-start">
-        <CheckIcon aria-hidden />
-        {form.pending ? labels.saving : labels.save}
-      </Button>
+      {card.alone ? (
+        <>
+          <p role="status" className="text-small font-semibold text-success empty:hidden">
+            {card.saved ? labels.saved : ""}
+          </p>
+          <Button {...form.submitProps} variant="secondary" className="lg:self-start">
+            <CheckIcon aria-hidden />
+            {form.pending ? labels.saving : labels.save}
+          </Button>
+        </>
+      ) : null}
     </form>
   );
 }

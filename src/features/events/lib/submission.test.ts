@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { deriveEventDays } from "./days";
-import { submissionIssues, type SubmissionCandidate } from "./submission";
+import { missingFields, submissionIssues, type SubmissionCandidate } from "./submission";
 
 const now = new Date("2026-11-16T12:00Z");
 const startsAt = new Date("2026-11-28T16:00Z");
@@ -97,4 +97,15 @@ test("capacity lowered below the registered count", () => {
   expect(submissionIssues(complete({ capacity: 10, registeredCount: 11 }), now)).toContain(
     "capacity_below_count",
   );
+});
+
+test("each missing item names the field to mark, in the listing's language", () => {
+  expect(missingFields(["missing_title", "missing_city", "starts_in_past"], "ar")).toEqual([
+    "translations.ar.title",
+    "cityId",
+  ]);
+  expect(missingFields(["missing_sponsor_contact"], "fr")).toEqual([
+    "sponsorContactName",
+    "sponsorContactEmail",
+  ]);
 });

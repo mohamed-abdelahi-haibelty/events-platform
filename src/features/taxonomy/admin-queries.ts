@@ -33,6 +33,23 @@ export async function listAdminTaxonomy(kind: TaxonomyKind) {
 }
 export type AdminTaxonomyItem = Awaited<ReturnType<typeof listAdminTaxonomy>>[number];
 
+/** How many entries each list holds, for its tab. */
+export async function countAdminTaxonomy(): Promise<Record<TaxonomyKind, number>> {
+  const access = await requireAdmin();
+  if (!access.ok) throw new AppError(access.code);
+  const { db } = await import("@/db");
+  const count = (kind: TaxonomyKind) => {
+    const { table } = taxonomyTables[kind];
+    return db.$count(table, eq(table.isDeleted, false));
+  };
+  const [domain, event_type, city] = await Promise.all([
+    count("domain"),
+    count("event_type"),
+    count("city"),
+  ]);
+  return { domain, event_type, city };
+}
+
 export async function getAdminTaxonomyMerge(input: Parameters<typeof readTaxonomyMerge>[1]) {
   const access = await requireAdmin();
   if (!access.ok) throw new AppError(access.code);

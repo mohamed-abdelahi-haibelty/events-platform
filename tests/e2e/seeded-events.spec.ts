@@ -75,7 +75,22 @@ test("journey: an administrator adds an event that links to its website; its org
   const eventId = /events\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
   await expect(page.getByText(s.editor.draftBanner)).toBeVisible();
 
-  // The rest of the steps are the organizer editor's (tested there); then the review.
+  // Everything is on one page: what is missing is marked on its field and listed with a
+  // link, and one bar saves the sections and the team's cards together.
+  await expect(page.getByText(e.fieldMissing).first()).toBeVisible();
+  const bar = page.getByRole("button", { name: e.saveChanges });
+  await page.getByLabel(e.basics.summary).fill("Une soirée de chant au théâtre.");
+  await page.getByLabel(s.source.sourceUrl).fill("https://poster.example.org/affiche");
+  await expect(page.getByText(e.save.unsaved)).toBeVisible();
+  await bar.click();
+  await expect(page.getByText(e.save.saved)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(e.basics.summary)).toHaveValue("Une soirée de chant au théâtre.");
+  await expect(page.getByLabel(s.source.sourceUrl)).toHaveValue(
+    "https://poster.example.org/affiche",
+  );
+
+  // The rest of the fields are the organizer editor's (tested there).
   await completeAddedEvent(eventId);
   await page.goto(`/fr/admin/events/${eventId}?step=review`);
   await expect(page.getByLabel(s.source.sourceLabel, { exact: true })).toHaveValue(
@@ -83,13 +98,13 @@ test("journey: an administrator adds an event that links to its website; its org
   );
   // The main button: "Visit the website" needs its address.
   await page.getByRole("radio", { name: new RegExp(s.button.modes.external_link) }).check();
-  await page.getByRole("button", { name: s.button.save }).click();
+  await bar.click();
   await expect(page.getByText(fr.validation.required)).toBeVisible();
   await page.getByLabel(s.button.ctaUrl).fill("https://tickets.example.org");
-  await page.getByRole("button", { name: s.button.save }).click();
-  await expect(page.getByText(s.button.saved)).toBeVisible();
-  // The page refreshes after saving; audit once the button is usable again.
-  await expect(page.getByRole("button", { name: s.button.save })).toBeEnabled();
+  await page.keyboard.press("ControlOrMeta+s");
+  await expect(page.getByText(e.save.saved)).toBeVisible();
+  // The page refreshes after saving; audit once the bar is usable again.
+  await expect(bar).toBeEnabled();
   await check(page, "fr-admin-review");
   await expect(page.getByRole("list", { name: fr.admin.eventReview.history })).toContainText(
     fr.auditLog.actions.event.button_changed,

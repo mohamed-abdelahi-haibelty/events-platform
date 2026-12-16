@@ -57,3 +57,19 @@ export function submissionIssues(event: SubmissionCandidate, now: Date): Submiss
   };
   return [...REQUIRED_ISSUES.filter((issue) => missing[issue]), ...validateEvent(event)];
 }
+
+/** The editor's field each missing item is entered in, to mark it there. */
+export function missingFields(issues: readonly SubmissionIssue[], contentLocale: Locale) {
+  const fields: Partial<Record<SubmissionIssue, readonly string[]>> = {
+    missing_title: [`translations.${contentLocale}.title`],
+    missing_summary: [`translations.${contentLocale}.summary`],
+    missing_description: [`translations.${contentLocale}.description`],
+    missing_domain: ["domainId"],
+    missing_type: ["eventTypeId"],
+    missing_city: ["cityId"],
+    missing_venue: ["venueName"],
+    missing_sponsor_contact: ["sponsorContactName", "sponsorContactEmail"],
+    paid_capacity_required: ["capacity"],
+  };
+  return issues.flatMap((issue) => fields[issue] ?? []);
+}

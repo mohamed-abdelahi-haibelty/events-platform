@@ -362,7 +362,7 @@ describe("the main button", () => {
 
 describe("the list of added events", () => {
   test("upcoming soonest first, past most recent first, searchable by title, with tab counts", async () => {
-    const { countSeededEvents, getSeededFacts, listSeededEvents } =
+    const { countSeededEvents, getNextSeededEvent, getSeededFacts, listSeededEvents } =
       await import("@/features/events/seeded-queries");
     const { parseSeededListParams } = await import("@/features/events/lib/seeded-list");
     const day = 86_400_000;
@@ -421,6 +421,10 @@ describe("the list of added events", () => {
       registeredCount: 0,
       pendingClaimId: expect.any(String) as string,
     });
+
+    // The next event the team still manages, by date.
+    await expect(getNextSeededEvent(soon)).resolves.toBe(later.id);
+    await expect(getNextSeededEvent(later)).resolves.toBeNull();
 
     state.caller = { kind: "user", userId: organizer.ownerUserId };
     await expect(getSeededFacts(old.id)).rejects.toMatchObject({ code: "FORBIDDEN" });

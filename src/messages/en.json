@@ -970,8 +970,7 @@
       "dates": "Dates",
       "venue": "Venue",
       "audience": "Audience",
-      "organizer": "Organizer",
-      "source": "Source"
+      "organizer": "Organizer"
     },
     "timeRange": "{start} – {end}",
     "dayLine": "{date} · {start} – {end}",
@@ -1672,7 +1671,8 @@
       "unsaved": "Unsaved changes.",
       "saving": "Saving…",
       "saved": "Saved.",
-      "error": "Not saved: correct the fields shown."
+      "error": "Not saved: correct the fields shown.",
+      "none": "No changes to save."
     },
     "confirmChange": {
       "title": "Change the date or venue?",
@@ -1967,7 +1967,11 @@
     "stepMissing": "{count, plural, one {# to complete} other {# to complete}}",
     "stepMinutes": "about {minutes, number} min",
     "progressWhole": "Listing {percent, number}% complete",
-    "saveAndContinue": "Save and continue"
+    "saveAndContinue": "Save and continue",
+    "fieldMissing": "To complete",
+    "contents": "Listing contents",
+    "sectionTeam": "Source and button",
+    "sectionPreview": "Preview"
   },
   "seededEvents": {
     "source": {
@@ -2014,14 +2018,12 @@
     },
     "editor": {
       "backToList": "Back to added events",
-      "draftBanner": "Draft: saved automatically. Publish it once it is complete.",
+      "draftBanner": "Draft: only the team sees it. Save your changes, then publish it once it is complete.",
       "publishedBanner": "Live: every save is public at once. Changing the date or venue needs a confirmation.",
-      "missingCount": "{count, plural, one {# item is missing before publishing.} other {# items are missing before publishing.}}",
       "addedBy": "Added by {name} on {date}",
       "formerMember": "a former team member",
       "sourceLine": "Source: {source}",
-      "toPanels": "Source, button and history",
-      "panels": "Team settings"
+      "next": "Next event"
     },
     "list": {
       "title": "Events added by HEC",
@@ -3623,7 +3625,7 @@
     "nameAr": "Arabic name",
     "nameEn": "English name",
     "slug": "URL identifier",
-    "slugHint": "Leave blank to generate the identifier automatically.",
+    "slugHint": "Lower-case letters without accents, digits and hyphens (e.g. arts-et-culture). Leave empty to create it from the name.",
     "position": "Display order",
     "active": "Offered in lists",
     "inactive": "Inactive",
@@ -3670,7 +3672,7 @@
     "mergeFinal": "This is permanent: “{source}” disappears in favour of “{target}”.",
     "sourceUnavailable": "This entry was already merged or deleted.",
     "usageEvents": "Events: {events}",
-    "search": "Search a name",
+    "search": "Search a name or identifier",
     "searchButton": "Search",
     "sort": "Sort",
     "sortOrder": "Display order",
@@ -3681,7 +3683,14 @@
       "saved": "“{name}” is saved.",
       "merged": "“{source}” is merged into “{target}”.",
       "deleted": "The entry is deleted."
-    }
+    },
+    "searchPlaceholder": "E.g. Music",
+    "slugPreview": "Will be:",
+    "cancel": "Cancel the change",
+    "translation": "Translation",
+    "allEntries": "All",
+    "toTranslate": "To translate",
+    "emptyTranslated": "Every name is translated."
   },
   "adminSupport": {
     "list": {

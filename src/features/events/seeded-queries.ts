@@ -1,6 +1,18 @@
 import "server-only";
 
-import { and, asc, desc, eq, exists, ilike, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 
 import { user } from "@/db/schema/auth";
 import { eventClaims } from "@/db/schema/claims";
@@ -153,6 +165,26 @@ export async function getSeededFacts(eventId: string) {
     .where(and(eq(events.id, eventId), isNotNull(events.sourceLabel)))
     .limit(1);
   return row ?? null;
+}
+
+/** The added event that comes after this one by date, still the team's to manage. */
+export async function getNextSeededEvent(event: { id: string; startsAt: Date }) {
+  const db = await adminDb();
+  const [next] = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(
+      and(
+        isNotNull(events.sourceLabel),
+        isNull(events.organizerId),
+        timeCondition("upcoming"),
+        inArray(events.status, ["draft", "published"]),
+        sql`(${events.startsAt}, ${events.id}) > (${event.startsAt.toISOString()}::timestamptz, ${event.id}::uuid)`,
+      ),
+    )
+    .orderBy(asc(events.startsAt), asc(events.id))
+    .limit(1);
+  return next?.id ?? null;
 }
 
 /** What each tab lists for the chosen time (the claims queue: at any time), and the total. */

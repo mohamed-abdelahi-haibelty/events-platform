@@ -2,16 +2,7 @@
 
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import {
-  createContext,
-  type ReactNode,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/lib/i18n/navigation";
@@ -19,34 +10,8 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { EDITOR_STEPS, type EditorStep } from "../../schemas";
 import type { FillStep, MissingByStep } from "../../lib/editor-steps";
 import { useEditorHref } from "./editor-area";
+import { SectionsContext, type SaveState, useSections } from "./sections";
 import { StepNav } from "./step-nav";
-
-export type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
-
-/** What a section of the step tells the page: how to save it and whether it must. */
-export type SectionHandle = { save: (quiet: boolean) => Promise<boolean>; isDirty: () => boolean };
-
-type StepPageApi = {
-  autosave: boolean;
-  register: (key: string, handle: SectionHandle) => () => void;
-  report: (key: string, state: SaveState) => void;
-};
-
-const StepPageContext = createContext<StepPageApi | null>(null);
-
-export function useStepPage() {
-  const api = use(StepPageContext);
-  if (!api) throw new Error("A section is rendered outside its step page");
-  return api;
-}
-
-/** One line for the whole step: the most pressing state among its sections. */
-function overall(states: Iterable<SaveState>): SaveState {
-  const all = new Set(states);
-  for (const state of ["error", "saving", "dirty", "saved"] as const)
-    if (all.has(state)) return state;
-  return "idle";
-}
 
 /**
  * One step of the editor: its sections (each saved on its own, automatically for a
@@ -60,6 +25,7 @@ export function StepPage({
   autosave,
   missing = {},
   whole = false,
+  missingFields,
   aside,
   children,
 }: {
@@ -70,6 +36,8 @@ export function StepPage({
   missing?: MissingByStep;
   /** The progress judges every step (see `StepNav`). */
   whole?: boolean;
+  /** Required fields still empty, marked beside their labels. */
+  missingFields?: readonly string[];
   /** The status banner and share panel: above the steps on phones, under them from xl. */
   aside?: ReactNode;
   children: ReactNode;
@@ -77,41 +45,8 @@ export function StepPage({
   const t = useTranslations("eventEditor");
   const router = useRouter();
   const href = useEditorHref();
-  const sections = useRef(new Map<string, SectionHandle>());
-  const [states, setStates] = useState<Record<string, SaveState>>({});
-  const [busy, setBusy] = useState(false);
-
-  const register = useCallback((key: string, handle: SectionHandle) => {
-    sections.current.set(key, handle);
-    return () => void sections.current.delete(key);
-  }, []);
-  const report = useCallback(
-    (key: string, state: SaveState) =>
-      setStates((current) => (current[key] === state ? current : { ...current, [key]: state })),
-    [],
-  );
-  const api = useMemo(() => ({ autosave, register, report }), [autosave, register, report]);
-
-  // Unsaved changes: the browser asks before closing or reloading the page.
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if ([...sections.current.values()].some((section) => section.isDirty()))
-        event.preventDefault();
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
-
-  /** Saves every section with changes; true when all of them are saved. */
-  async function saveAll() {
-    setBusy(true);
-    let saved = true;
-    // A snapshot: the sections present now (the map may change while saving).
-    for (const section of [...sections.current.values()])
-      if (section.isDirty()) saved = (await section.save(false)) && saved;
-    setBusy(false);
-    return saved;
-  }
+  const { api, state, busy } = useSections(autosave, missingFields);
+  const { saveAll } = api;
 
   async function leave(to: EditorStep) {
     if (await saveAll()) router.push(href(eventId, to));
@@ -120,7 +55,6 @@ export function StepPage({
   const index = EDITOR_STEPS.indexOf(step);
   const previous = EDITOR_STEPS[index - 1];
   const next = EDITOR_STEPS[index + 1] ?? "review";
-  const state = overall(Object.values(states));
   const status: Record<SaveState, string> = {
     // The draft banner already says it saves itself: the line is for changes only.
     idle: "",
@@ -131,7 +65,7 @@ export function StepPage({
   };
 
   return (
-    <StepPageContext value={api}>
+    <SectionsContext value={api}>
       {/* Wide screens: the step beside a sticky column with the steps and the banner. */}
       <div className="flex flex-col gap-3 xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
         <div className="flex flex-col gap-3 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-1">
@@ -195,6 +129,6 @@ export function StepPage({
           </div>
         </div>
       </div>
-    </StepPageContext>
+    </SectionsContext>
   );
 }

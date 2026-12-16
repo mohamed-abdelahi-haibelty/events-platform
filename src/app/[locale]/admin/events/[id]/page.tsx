@@ -21,7 +21,7 @@ import {
 import { getEventForOwner } from "@/features/events/queries";
 import { editorStepOf } from "@/features/events/lib/editor-steps";
 import { decisionsForEvent } from "@/features/events/lib/moderation";
-import { getSeededFacts } from "@/features/events/seeded-queries";
+import { getNextSeededEvent, getSeededFacts } from "@/features/events/seeded-queries";
 import type { Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import { getAppFormatter } from "@/lib/i18n/format";
@@ -38,7 +38,7 @@ const searchSchema = z.object({
 });
 
 /**
- * An added event in the step editor. Once claimed it belongs to its organizer: the
+ * An added event on one page (`EventEditor` with `area="admin"`). Once claimed it belongs to its organizer: the
  * administrator's view is then the moderation review (any event, any status).
  */
 export default async function AdminEditEventPage({
@@ -61,10 +61,11 @@ export default async function AdminEditEventPage({
   if (!event) return null;
   await connection();
   const t = await getTranslations("seededEvents");
-  const [source, button, facts] = await Promise.all([
+  const [source, button, facts, nextId] = await Promise.all([
     getSourceLabels(),
     getButtonLabels(),
     getSeededFacts(event.id),
+    getNextSeededEvent(event),
   ]);
   return (
     <EditorMessagesProvider>
@@ -77,7 +78,7 @@ export default async function AdminEditEventPage({
         area="admin"
         adminMeta={
           facts ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <>
               {facts.pendingClaimId ? (
                 <span className="flex flex-wrap items-center gap-2">
                   <Badge variant="warning">{t("list.claim.pending")}</Badge>
@@ -103,56 +104,53 @@ export default async function AdminEditEventPage({
               {event.sourceLabel ? (
                 <span dir="auto">{t("editor.sourceLine", { source: event.sourceLabel })}</span>
               ) : null}
-              <a
-                href="#listing-admin"
-                className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4"
-              >
-                {t("editor.toPanels")}
-              </a>
-            </div>
+            </>
           ) : null
         }
-        adminPanels={
-          <section
-            id="listing-admin"
-            aria-labelledby="listing-admin-title"
-            className="mt-3 flex scroll-mt-4 flex-col gap-3"
-          >
-            <h2 id="listing-admin-title" className="font-display text-h3">
-              {t("editor.panels")}
-            </h2>
-            <div className="grid gap-3 xl:grid-cols-2 xl:items-start">
-              <SeededDetailsForm
-                eventId={event.id}
-                initial={{
-                  sourceLabel: event.sourceLabel ?? "",
-                  sourceUrl: event.sourceUrl ?? "",
-                  organizerName: event.organizerName ?? "",
-                  organizerWebsiteUrl: event.organizerWebsiteUrl ?? "",
-                }}
-                labels={{
-                  title: t("source.title"),
-                  fields: source,
-                  save: t("source.save"),
-                  saving: t("source.saving"),
-                  saved: t("source.saved"),
-                }}
-              />
-              <EventButtonForm
-                eventId={event.id}
-                initial={{
-                  ctaMode: event.ctaMode,
-                  ctaUrl: event.ctaUrl,
-                  contactEmail: event.contactEmail,
-                  contactPhone: event.contactPhone,
-                }}
-                labels={button}
-                note={t("button.seededRegisterNote")}
-              />
-              <SeededEventDecisions event={event} locale={locale} />
-              <SeededEventHistory eventId={event.id} locale={locale} />
-            </div>
-          </section>
+        adminCards={
+          <>
+            <SeededDetailsForm
+              eventId={event.id}
+              initial={{
+                sourceLabel: event.sourceLabel ?? "",
+                sourceUrl: event.sourceUrl ?? "",
+                organizerName: event.organizerName ?? "",
+                organizerWebsiteUrl: event.organizerWebsiteUrl ?? "",
+              }}
+              labels={{
+                title: t("source.title"),
+                fields: source,
+                save: t("source.save"),
+                saving: t("source.saving"),
+                saved: t("source.saved"),
+              }}
+            />
+            <EventButtonForm
+              eventId={event.id}
+              initial={{
+                ctaMode: event.ctaMode,
+                ctaUrl: event.ctaUrl,
+                contactEmail: event.contactEmail,
+                contactPhone: event.contactPhone,
+              }}
+              labels={button}
+              note={t("button.seededRegisterNote")}
+            />
+          </>
+        }
+        adminRail={
+          <>
+            <SeededEventDecisions event={event} locale={locale} />
+            <SeededEventHistory eventId={event.id} locale={locale} />
+          </>
+        }
+        next={
+          nextId
+            ? {
+                href: { pathname: "/admin/events/[id]", params: { id: nextId } },
+                label: t("editor.next"),
+              }
+            : null
         }
       />
     </EditorMessagesProvider>
@@ -176,7 +174,7 @@ async function SeededEventDecisions({
     "";
   return (
     <Card className="gap-3 p-3 lg:p-4">
-      <h3 className="text-body font-bold">{t("takeDown")}</h3>
+      <h2 className="text-body font-bold">{t("takeDown")}</h2>
       <FormMessagesProvider>
         <EventDecisionForm
           eventId={event.id}
@@ -225,7 +223,7 @@ async function SeededEventHistory({ eventId, locale }: { eventId: string; locale
   const format = getAppFormatter({ locale });
   return (
     <Card className="gap-3 p-3 lg:p-4">
-      <h3 className="text-body font-bold">{t("history")}</h3>
+      <h2 className="text-body font-bold">{t("history")}</h2>
       <Timeline
         label={t("history")}
         empty={t("historyEmpty")}

@@ -9,9 +9,13 @@ import { Button } from "@/components/ui/button";
 import { reportError } from "@/lib/errors/report";
 import { useRouter } from "@/lib/i18n/navigation";
 
+import { useSectionsPage } from "../authoring/sections";
 import { publishSeededEventAction } from "../../seeded-actions";
 
-/** Publishes an added event directly (no moderation queue), once it is complete. */
+/**
+ * Publishes an added event directly (no moderation queue), once it is complete. Changes
+ * on the page are saved first, so what goes online is what is on screen.
+ */
 export function PublishSeededButton({
   eventId,
   complete,
@@ -24,6 +28,7 @@ export function PublishSeededButton({
   const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const page = useSectionsPage();
   const [error, setError] = useState<string>();
   return (
     <div className="flex flex-col gap-3">
@@ -35,6 +40,7 @@ export function PublishSeededButton({
           setError(undefined);
           startTransition(async () => {
             try {
+              if (page && !(await page.saveAll())) return;
               const result = await publishSeededEventAction({ eventId }, locale);
               if (result.ok) router.refresh();
               else setError(result.error.message);
