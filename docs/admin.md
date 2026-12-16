@@ -21,18 +21,40 @@ handler calls `requireAdmin()` itself: the layout is not the boundary.
 | Sensitive-action log                                    | `/admin/audit-log`, `/admin/audit-log/[id]`                                      | Built  |
 
 The sidebar lists built sections only; each later section adds its entry in
-`src/app/[locale]/admin/layout.tsx` when it exists. The sidebar is wrapped in
+`src/app/[locale]/admin/layout.tsx` when it exists. Its links and counters are wrapped in
 `<Suspense>` (with the same links, without the current-page marker, as the fallback)
 because review pages have request-time parameters and the current-page marker reads the URL.
+On a phone the sections sit in a **Sections** menu (with the total of waiting items); the
+menu element itself stays outside the Suspense boundaries, so a menu opened while the
+counters stream in stays open.
+
+**Reaching the console.** An administrator signs in straight to `/admin`
+(`signInFallback` in `src/features/auth/lib/destination.ts`; a local `next` still wins).
+Across the site, the header pill that reads **Organisateurs** for everyone else reads
+**Administration** and links to `/admin`, the header menu and account menu start with
+**Administration** and the total of waiting items (`countPending` in
+`src/lib/admin/pending.ts`, which leaves out the reminders), and so does the account
+sidebar. Inside the console the account tile opens the same menu, starting with **Voir le
+site** (the languages are on the site: a switcher in the console would share the public
+pages' first-load chunk and push their initial JavaScript over budget).
+
+**Irreversible decisions take two steps.** A decision with consequences for someone else
+(refuse, suspend or reinstate an organizer, refuse a name change; return, unpublish or
+cancel an event) first opens a confirmation in the panel: what happens, who is told, the
+reason box (focused) and **Retour**. An empty reason gets its own message. Approve and
+publish stay one tap. After a decision, and on a review page with no decision left, a link
+leads to the next item of the queue (`getNextOrganizerToReview`,
+`getNextEventToModerate`). The event review shows one summary of the checks still to tick
+instead of one error per box.
 
 ## Building blocks
 
-| Block           | File                                      | Use                                                                                                                             |
-| --------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable`     | `src/components/admin/data-table.tsx`     | Server-rendered queue: status tabs, GET search form, sort links, table on desktop, tappable list on a phone, keyset "next page" |
-| `DecisionPanel` | `src/components/admin/decision-panel.tsx` | Reason box plus one button per allowed decision; the feature's schema decides when the reason is required                       |
-| `Timeline`      | `src/components/admin/timeline.tsx`       | An entity's audit entries: what, who, when, and the reason                                                                      |
-| `StatusBadge`   | `src/components/status-badge.tsx`         | Shared status pill (icon + text); `approved` and `suspended` were added                                                         |
+| Block           | File                                      | Use                                                                                                                                |
+| --------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable`     | `src/components/admin/data-table.tsx`     | Server-rendered queue: status tabs, GET search form, sort links, table on desktop, tappable list on a phone, keyset "next page"    |
+| `DecisionPanel` | `src/components/admin/decision-panel.tsx` | Reason box plus one button per allowed decision; a choice with `confirm` opens a second step first; optional link to the next item |
+| `Timeline`      | `src/components/admin/timeline.tsx`       | An entity's audit entries: what, who, when, and the reason                                                                         |
+| `StatusBadge`   | `src/components/status-badge.tsx`         | Shared status pill (icon + text); `approved` and `suspended` were added                                                            |
 
 Queue URLs are parsed by a pure function (see `parseReviewQueueParams`); unknown values
 fall back to the defaults. Cursors are `src/lib/keyset-cursor.ts` (timestamp with

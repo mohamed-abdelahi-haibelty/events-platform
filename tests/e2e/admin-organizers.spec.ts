@@ -39,6 +39,8 @@ test("journey: an organizer applies, an administrator approves, the organizer ge
   await authenticate(page, "admin", "fr");
   await page.goto("/fr/admin");
   await expect(page.getByText(fr.admin.queues.organizers)).toBeVisible();
+  // On a phone the console's sections sit in the "Sections" menu.
+  await page.getByRole("button", { name: fr.adminSidebar.sections }).click();
   await page
     .getByRole("navigation", { name: fr.navigation.adminLabel })
     .getByRole("link", { name: fr.navigation.organizers })
@@ -61,13 +63,19 @@ test("journey: an organizer applies, an administrator approves, the organizer ge
   await noOverflow(page);
   await page.screenshot({ path: `${SCREENS}/fr-360-review.png`, fullPage: true });
 
-  // Refusing needs a reason: the empty box is refused before any request.
-  const reason = page.getByLabel(fr.admin.review.reasonOnReject);
+  // Refusing is confirmed in a second step with its consequence; the empty reason is
+  // refused before any request, and "Retour" leaves the step without deciding.
+  await page.getByRole("button", { name: fr.admin.review.reject }).click();
+  await expect(page.getByText(fr.admin.review.confirmStep.reject.consequence)).toBeVisible();
+  const reason = page.getByLabel(fr.admin.review.decisionReason);
+  await expect(reason).toBeFocused();
   await expect(async () => {
     await page.getByRole("button", { name: fr.admin.review.reject }).click();
     await expect(reason).toHaveAttribute("aria-invalid", "true", { timeout: 1_000 });
   }).toPass({ timeout: 20_000 });
-  await expect(reason).toBeFocused();
+  await expect(page.getByText(fr.admin.review.reasonMissing)).toBeVisible();
+  await page.getByRole("button", { name: fr.admin.review.cancelConfirm, exact: true }).click();
+  await expect(reason).toHaveCount(0);
   expect(await readOrganizer(applicantEmail)).toMatchObject({ status: "pending" });
 
   await page.getByRole("button", { name: fr.admin.review.approve }).click();
@@ -90,7 +98,7 @@ test("journey: an organizer applies, an administrator approves, the organizer ge
   await page.goto(page.url().replace("/fr/", "/ar/"));
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(badge("approved")).toHaveText(ar.admin.status.approved);
-  await expect(page.getByLabel(ar.admin.review.reasonRequired)).toBeVisible();
+  await expect(page.getByRole("button", { name: ar.admin.review.suspend })).toBeVisible();
   await expectNoAccessibilityViolations(page);
   await noOverflow(page);
   await page.screenshot({ path: `${SCREENS}/ar-360-review.png`, fullPage: true });

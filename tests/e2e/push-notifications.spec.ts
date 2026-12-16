@@ -198,7 +198,9 @@ test.describe("web push in Chromium", () => {
       await disableQuietHours(email);
 
       await admin.goto(`/fr/admin/moderation/${second.id}`);
-      await admin.getByLabel(review.reason).fill(reason);
+      // Returning is confirmed in a second step, with the reason.
+      await admin.getByRole("button", { name: review.return }).click();
+      await admin.getByLabel(review.decisionReason).fill(reason);
       await admin.getByRole("button", { name: review.return }).click();
       await expect(admin.getByText(review.noDecision)).toBeVisible();
       const url = `/fr/organizer/events/${second.id}`;

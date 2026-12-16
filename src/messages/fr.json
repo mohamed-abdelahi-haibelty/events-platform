@@ -63,7 +63,9 @@
     "myRegistrations": "Mes inscriptions",
     "createEvent": "Créer un événement",
     "accountMenu": "Mon compte",
-    "myOrganizerRequest": "Ma demande organisateur"
+    "myOrganizerRequest": "Ma demande organisateur",
+    "administration": "Administration",
+    "viewSite": "Voir le site"
   },
   "adminSidebar": {
     "label": "Administration",
@@ -78,7 +80,8 @@
     "dataRequests": "Données personnelles",
     "taxonomy": "Référentiels",
     "accounts": "Comptes",
-    "auditLog": "Journal"
+    "auditLog": "Journal",
+    "sections": "Sections"
   },
   "organizerSidebar": {
     "badge": "Organisateur · <bdi>{name}</bdi>",
@@ -118,7 +121,8 @@
     "detailWithCity": "Mon compte · {city}",
     "settings": "Paramètres",
     "myEvents": "Mes événements",
-    "organizerRequest": "Ma demande organisateur"
+    "organizerRequest": "Ma demande organisateur",
+    "administration": "Administration"
   },
   "actions": {
     "continue": "Continuer",
@@ -1288,8 +1292,6 @@
       "documentHint": "Lien sécurisé valable 5 minutes. Chaque consultation est enregistrée.",
       "noDocuments": "Aucun justificatif joint.",
       "decision": "Décision",
-      "reasonOnReject": "Motif (obligatoire en cas de refus)",
-      "reasonRequired": "Motif (obligatoire)",
       "reasonPlaceholder": "Ex. Justificatif illisible, merci de renvoyer le registre de commerce.",
       "approve": "Vérifier et activer",
       "reject": "Refuser",
@@ -1311,7 +1313,29 @@
         "approve": "Accepter le nouveau nom",
         "refuse": "Refuser",
         "refuseReason": "Motif du refus (lu par l'organisateur)",
-        "done": "Décision enregistrée."
+        "done": "Décision enregistrée.",
+        "confirmRefuse": {
+          "title": "Refuser le nom « {name} » ?",
+          "consequence": "L'organisateur garde son nom actuel et lit votre motif."
+        }
+      },
+      "decisionReason": "Motif (obligatoire)",
+      "reasonMissing": "Indiquez le motif avant de confirmer.",
+      "cancelConfirm": "Retour",
+      "nextRequest": "Demande suivante",
+      "confirmStep": {
+        "reject": {
+          "title": "Refuser « {name} » ?",
+          "consequence": "Le demandeur reçoit ce motif par e-mail et peut corriger puis renvoyer sa demande."
+        },
+        "suspend": {
+          "title": "Suspendre « {name} » ?",
+          "consequence": "L'organisateur n'a plus accès à son espace organisateur. Le motif reste dans l'historique."
+        },
+        "reinstate": {
+          "title": "Réactiver « {name} » ?",
+          "consequence": "L'organisateur retrouve son espace organisateur. Le motif reste dans l'historique."
+        }
       }
     },
     "audit": {
@@ -1373,7 +1397,6 @@
       "pastDate": "Attention : cette date est passée.",
       "qualityNote": "La modération vérifie l'existence de l'organisateur, la date et le lieu. Elle ne juge pas la qualité.",
       "decision": "Décision",
-      "reason": "Motif (obligatoire pour renvoyer, dépublier ou annuler)",
       "reasonPlaceholder": "Ex. L'adresse indiquée est introuvable, merci de la préciser.",
       "publish": "Publier",
       "return": "Renvoyer",
@@ -1393,7 +1416,26 @@
       "system": "Système",
       "unknownActor": "Compte supprimé",
       "administrator": "Administrateur",
-      "preview": "Aperçu de la fiche publique"
+      "preview": "Aperçu de la fiche publique",
+      "decisionReason": "Motif (obligatoire)",
+      "reasonMissing": "Indiquez le motif avant de confirmer.",
+      "cancelConfirm": "Retour",
+      "nextEvent": "Événement suivant",
+      "checksMissing": "{count, plural, one {Cochez le contrôle pour publier.} other {Cochez les # contrôles pour publier.}}",
+      "confirmStep": {
+        "return": {
+          "title": "Renvoyer « {title} » à l'organisateur ?",
+          "consequence": "L'organisateur reçoit ce motif par e-mail et peut corriger puis renvoyer l'événement."
+        },
+        "unpublish": {
+          "title": "Dépublier « {title} » ?",
+          "consequence": "La fiche quitte le calendrier public. Le motif reste dans l'historique."
+        },
+        "cancel": {
+          "title": "Annuler « {title} » ?",
+          "consequence": "Chaque inscrit confirmé est prévenu par e-mail et par notification. Cette décision est définitive."
+        }
+      }
     },
     "eventAudit": {
       "submitted": "Envoyé pour vérification",

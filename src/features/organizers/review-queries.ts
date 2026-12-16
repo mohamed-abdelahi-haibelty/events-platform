@@ -11,7 +11,11 @@ import { ADMIN, ORGANIZER } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import type { KeysetCursor } from "@/lib/keyset-cursor";
 
-import { REVIEW_STATUSES, type ReviewQueueParams } from "./lib/review-queue";
+import {
+  REVIEW_STATUSES,
+  parseReviewQueueParams,
+  type ReviewQueueParams,
+} from "./lib/review-queue";
 import type { OrganizerStatus } from "./lib/status";
 
 // Administrator reads for organizer verification. Each one authorizes on its own call
@@ -213,4 +217,10 @@ export async function listPendingNameRequests() {
     .where(eq(organizerNameRequests.status, "pending"))
     .orderBy(asc(organizerNameRequests.createdAt), asc(organizerNameRequests.id))
     .limit(ADMIN.pageSize);
+}
+
+/** The oldest pending application other than `currentId`, to continue the queue. */
+export async function getNextOrganizerToReview(currentId: string) {
+  const page = await listOrganizerQueue(parseReviewQueueParams({}));
+  return page.rows.find((row) => row.id !== currentId)?.id ?? null;
 }

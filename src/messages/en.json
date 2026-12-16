@@ -63,7 +63,9 @@
     "myRegistrations": "My registrations",
     "createEvent": "Create an event",
     "accountMenu": "My account",
-    "myOrganizerRequest": "My organizer application"
+    "myOrganizerRequest": "My organizer application",
+    "administration": "Administration",
+    "viewSite": "View the site"
   },
   "adminSidebar": {
     "label": "Administration",
@@ -78,7 +80,8 @@
     "dataRequests": "Personal data",
     "taxonomy": "Reference data",
     "accounts": "Accounts",
-    "auditLog": "Audit log"
+    "auditLog": "Audit log",
+    "sections": "Sections"
   },
   "organizerSidebar": {
     "badge": "Organizer · <bdi>{name}</bdi>",
@@ -118,7 +121,8 @@
     "detailWithCity": "My account · {city}",
     "settings": "Settings",
     "myEvents": "My events",
-    "organizerRequest": "My organizer application"
+    "organizerRequest": "My organizer application",
+    "administration": "Administration"
   },
   "actions": {
     "continue": "Continue",
@@ -1288,8 +1292,6 @@
       "documentHint": "Secure link valid for 5 minutes. Every view is logged.",
       "noDocuments": "No documents attached.",
       "decision": "Decision",
-      "reasonOnReject": "Reason (required to refuse)",
-      "reasonRequired": "Reason (required)",
       "reasonPlaceholder": "E.g. The document is unreadable, please send the trade register again.",
       "approve": "Verify and activate",
       "reject": "Refuse",
@@ -1311,7 +1313,29 @@
         "approve": "Accept the new name",
         "refuse": "Refuse",
         "refuseReason": "Reason for refusing (read by the organizer)",
-        "done": "Decision saved."
+        "done": "Decision saved.",
+        "confirmRefuse": {
+          "title": "Refuse the name “{name}”?",
+          "consequence": "The organizer keeps their current name and reads your reason."
+        }
+      },
+      "decisionReason": "Reason (required)",
+      "reasonMissing": "Enter the reason before confirming.",
+      "cancelConfirm": "Back",
+      "nextRequest": "Next application",
+      "confirmStep": {
+        "reject": {
+          "title": "Refuse “{name}”?",
+          "consequence": "The applicant receives this reason by email and can correct and resubmit the application."
+        },
+        "suspend": {
+          "title": "Suspend “{name}”?",
+          "consequence": "The organizer loses access to their organizer workspace. The reason stays in the history."
+        },
+        "reinstate": {
+          "title": "Reactivate “{name}”?",
+          "consequence": "The organizer gets their organizer workspace back. The reason stays in the history."
+        }
       }
     },
     "audit": {
@@ -1373,7 +1397,6 @@
       "pastDate": "Warning: this date has passed.",
       "qualityNote": "Moderation checks that the organizer, the date and the venue exist. It does not judge quality.",
       "decision": "Decision",
-      "reason": "Reason (required to return, unpublish or cancel)",
       "reasonPlaceholder": "E.g. The address given cannot be found, please make it more precise.",
       "publish": "Publish",
       "return": "Return",
@@ -1393,7 +1416,26 @@
       "system": "System",
       "unknownActor": "Deleted account",
       "administrator": "Administrator",
-      "preview": "Public page preview"
+      "preview": "Public page preview",
+      "decisionReason": "Reason (required)",
+      "reasonMissing": "Enter the reason before confirming.",
+      "cancelConfirm": "Back",
+      "nextEvent": "Next event",
+      "checksMissing": "{count, plural, one {Tick the check to publish.} other {Tick all # checks to publish.}}",
+      "confirmStep": {
+        "return": {
+          "title": "Send “{title}” back to the organizer?",
+          "consequence": "The organizer receives this reason by email and can correct and resubmit the event."
+        },
+        "unpublish": {
+          "title": "Unpublish “{title}”?",
+          "consequence": "The page leaves the public calendar. The reason stays in the history."
+        },
+        "cancel": {
+          "title": "Cancel “{title}”?",
+          "consequence": "Every confirmed registrant is told by email and notification. This decision is final."
+        }
+      }
     },
     "eventAudit": {
       "submitted": "Sent for review",

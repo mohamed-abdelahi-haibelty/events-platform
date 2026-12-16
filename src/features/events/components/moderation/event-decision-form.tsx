@@ -1,7 +1,14 @@
 "use client";
 
-import { DecisionPanel, type DecisionChoice } from "@/components/admin/decision-panel";
+import { useState } from "react";
+
+import {
+  DecisionPanel,
+  type DecisionChoice,
+  type DecisionLabels,
+} from "@/components/admin/decision-panel";
 import { ADMIN } from "@/lib/config";
+import type { Href } from "@/lib/i18n/navigation";
 
 import { decideEventAction } from "../../moderation-actions";
 import { eventDecisionSchema } from "../../schemas";
@@ -23,12 +30,21 @@ export function EventDecisionForm({
   choices,
   checks,
   labels,
+  next,
 }: {
   eventId: string;
   choices: readonly DecisionChoice[];
-  checks: { title: string; hint: string; items: readonly ModerationCheck[] } | null;
-  labels: { reason: string; reasonPlaceholder: string; pending: string; done: string };
+  checks: {
+    title: string;
+    hint: string;
+    /** One line for every unticked check ("Cochez les 3 contrôles pour publier."). */
+    missing: string;
+    items: readonly ModerationCheck[];
+  } | null;
+  labels: DecisionLabels;
+  next: { href: Href; label: string } | null;
 }) {
+  const [checked, setChecked] = useState(0);
   return (
     <DecisionPanel
       schema={eventDecisionSchema}
@@ -36,10 +52,16 @@ export function EventDecisionForm({
       target={{ eventId }}
       choices={choices}
       labels={labels}
+      next={next}
       reasonMaxLength={ADMIN.reasonMaxLength}
       fields={(form) =>
         checks ? (
-          <fieldset className="flex flex-col gap-2">
+          <fieldset
+            className="flex flex-col gap-2"
+            onChange={(event) =>
+              setChecked(event.currentTarget.querySelectorAll("input:checked").length)
+            }
+          >
             <legend className="mb-1 text-xs font-bold tracking-[0.04em] uppercase">
               {checks.title}
             </legend>
@@ -62,14 +84,20 @@ export function EventDecisionForm({
                     ) : null}
                   </span>
                 </label>
-                <p
-                  {...form.errorProps(item.name)}
-                  className="ms-9 text-sm text-destructive empty:hidden"
-                >
+                {/* Announced with its box; the visible summary is below the list. */}
+                <p {...form.errorProps(item.name)} className="sr-only">
                   {form.fieldError(item.name)}
                 </p>
               </div>
             ))}
+            {checks.items.some((item) => form.fieldError(item.name)) ? (
+              <p className="flex flex-wrap gap-x-2 text-sm font-semibold text-destructive">
+                <span>{checks.missing}</span>
+                <span className="tabular-nums" dir="ltr">
+                  {checked}/{checks.items.length}
+                </span>
+              </p>
+            ) : null}
           </fieldset>
         ) : null
       }

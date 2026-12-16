@@ -51,6 +51,8 @@ test("journey: an administrator adds an event that links to its website; its org
   await page.setViewportSize({ width: 360, height: 800 });
   await authenticate(page, "admin", "fr");
   await page.goto("/fr/admin");
+  // On a phone the console's sections sit in the "Sections" menu.
+  await page.getByRole("button", { name: fr.adminSidebar.sections }).click();
   await page
     .getByRole("navigation", { name: fr.navigation.adminLabel })
     .getByRole("link", { name: fr.adminSidebar.events })

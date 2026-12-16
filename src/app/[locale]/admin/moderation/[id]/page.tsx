@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ExternalLinkIcon, InfoIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon, InfoIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -20,7 +20,11 @@ import {
   type ModerationCheck,
 } from "@/features/events/components/moderation/event-decision-form";
 import { decisionsForEvent, type EventDecision } from "@/features/events/lib/moderation";
-import { getEventForModeration, listEventTimeline } from "@/features/events/moderation-queries";
+import {
+  getEventForModeration,
+  getNextEventToModerate,
+  listEventTimeline,
+} from "@/features/events/moderation-queries";
 import { previewOf } from "@/features/events/preview";
 import { getReviewLabels } from "@/features/organizers/components/review-labels";
 import { localizedName } from "@/features/taxonomy/lib/names";
@@ -55,7 +59,11 @@ export default async function AdminEventReviewPage({
 }: PageProps<"/[locale]/admin/moderation/[id]">) {
   const { id } = await params;
   const locale = (await getLocale()) as Locale;
-  const [event, timeline] = await Promise.all([getEventForModeration(id), listEventTimeline(id)]);
+  const [event, timeline, nextId] = await Promise.all([
+    getEventForModeration(id),
+    listEventTimeline(id),
+    getNextEventToModerate(id, locale),
+  ]);
   if (!event) notFound();
   // "Is the date still ahead?" is a request-time question.
   await connection();
@@ -152,6 +160,27 @@ export default async function AdminEventReviewPage({
           })
         : null;
   const isPublic = event.status === "published" || event.status === "cancelled";
+  // Returning, unpublishing and cancelling need a reason and a second press.
+  const confirmations: Partial<Record<EventDecision, { title: string; consequence: string }>> = {
+    return: {
+      title: t("confirmStep.return.title", { title }),
+      consequence: t("confirmStep.return.consequence"),
+    },
+    unpublish: {
+      title: t("confirmStep.unpublish.title", { title }),
+      consequence: t("confirmStep.unpublish.consequence"),
+    },
+    cancel: {
+      title: t("confirmStep.cancel.title", { title }),
+      consequence: t("confirmStep.cancel.consequence"),
+    },
+  };
+  const next = nextId
+    ? {
+        href: { pathname: "/admin/moderation/[id]" as const, params: { id: nextId } },
+        label: t("nextEvent"),
+      }
+    : null;
 
   return (
     <div className="flex flex-col gap-gutter lg:gap-4">
@@ -191,27 +220,47 @@ export default async function AdminEventReviewPage({
           <section className="flex flex-col gap-2">
             <h2 className="text-body font-bold">{t("decision")}</h2>
             {decisions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("noDecision")}</p>
+              <div className="flex flex-col gap-1">
+                <p className="text-sm text-muted-foreground">{t("noDecision")}</p>
+                {next ? (
+                  <Link
+                    href={next.href}
+                    className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                  >
+                    {next.label}
+                    <ArrowRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
+                  </Link>
+                ) : null}
+              </div>
             ) : (
               <FormMessagesProvider>
                 <EventDecisionForm
                   eventId={event.id}
                   checks={
                     decisions.includes("publish")
-                      ? { title: t("checks"), hint: t("checksHint"), items: checks }
+                      ? {
+                          title: t("checks"),
+                          hint: t("checksHint"),
+                          missing: t("checksMissing", { count: checks.length }),
+                          items: checks,
+                        }
                       : null
                   }
                   choices={decisions.map((decision) => ({
                     value: decision,
                     label: decisionLabels[decision],
                     tone: decision === "publish" || decision === "confirm" ? "approve" : "reject",
+                    confirm: confirmations[decision],
                   }))}
                   labels={{
-                    reason: t("reason"),
+                    reason: t("decisionReason"),
                     reasonPlaceholder: t("reasonPlaceholder"),
                     pending: t("pending"),
                     done: t("done"),
+                    reasonMissing: t("reasonMissing"),
+                    back: t("cancelConfirm"),
                   }}
+                  next={next}
                 />
               </FormMessagesProvider>
             )}

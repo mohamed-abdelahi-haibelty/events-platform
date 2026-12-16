@@ -38,7 +38,8 @@ for example `/fr/inscriptions`, `/fr/profil`, `/fr/a-propos`, `/fr/confidentiali
 From `lg` (1024 px) the header becomes the design's top bar: logo, a pill navigation
 (**Événements** → calendar, **Pour vous** → the calendar's For-you view
 `?view=for-you`; `EventsNavItems` reads the query to mark the right one,
-**Organisateurs** → the become-organizer page), the FR · ع · EN switcher,
+**Organisateurs** → the become-organizer page; for an administrator **Administration** →
+`/admin`), the FR · ع · EN switcher,
 the information menu and the account button. The account button (`AccountButton`) reads
 the session per request inside `<Suspense>`: signed out it is "Se connecter" (sign-in);
 signed in it shows the person's initials and first name and opens the **account menu**
@@ -143,12 +144,15 @@ sidebar of white tiles:
   Options et factures, Modèles de carte, Accompagnement, Données personnelles,
   Référentiels, Comptes, Journal, each queue with its waiting items in a lime pill
   (`getAdminQueueCounts`, the same counts as the dashboard's queues, read live); and from
-  `lg` a last tile with the administrator's initials, name and role. Support and
-  personal-data requests stay two entries until they share one requests page. The
-  `<Suspense>` fallback is the same sidebar without counters or current marker.
+  `lg` a last tile with the administrator's initials, name and role, which opens the
+  account menu (Voir le site, profile, sign-out). On a phone: one bar
+  with the mascot, the badge and a **Sections** menu (total of waiting items) holding the
+  same links and tile. Support and personal-data requests stay two entries until they
+  share one requests page. The `<Suspense>` fallback is the same links without counters
+  or current marker.
 
-Both reuse `WorkspaceSidebar` (logo tile + badge), `WorkspaceNav` (44 px rows, current
-page in ink, `count` pill) and, for the admin, `WorkspacePersonTile`.
+Both reuse `WorkspaceSidebar` (logo tile + badge) and `WorkspaceNav` (44 px rows, current
+page in ink, `count` pill).
 
 Beside the organizer sidebar, the event pages follow their 1440 px designs with `lg:`
 classes only (phones and tablets keep their markup). Titles are 30 px (`text-display`,
@@ -251,7 +255,7 @@ All in `src/components/shell/`:
 - `BottomBar`: the floating ink bar (68 px, radius 24, 12 px from the edges, current
   item in a lime pill), hidden from `lg`. Content above it needs 100 px bottom padding
   (`pb-25`), which the layouts apply.
-- `WorkspaceSidebar`, `WorkspaceNav`, `WorkspacePersonTile`: the organizer and admin
+- `WorkspaceSidebar`, `WorkspaceNav`: the organizer and admin
   sidebar tiles (see [workspace sidebars](#workspace-sidebars-built)).
 - `NavLink`: marks itself `aria-current="page"` on its own page, and `aria-current="true"`
   on the pages of its section (`section`, minus `sectionExcept`) and of `sectionAlso`;

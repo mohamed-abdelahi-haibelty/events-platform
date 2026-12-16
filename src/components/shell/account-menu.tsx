@@ -2,9 +2,11 @@ import {
   CalendarDaysIcon,
   ChevronDownIcon,
   FileCheckIcon,
+  HouseIcon,
   LogOutIcon,
   PlusIcon,
   SettingsIcon,
+  ShieldCheckIcon,
   TicketIcon,
   UserIcon,
 } from "lucide-react";
@@ -21,6 +23,10 @@ export type AccountMenuPerson = {
   organizer: boolean;
   /** An organizer request that is not approved: the menu links to its page. */
   organizerRequest?: boolean;
+  /** A platform administrator: the menu starts with the console and its waiting items. */
+  admin?: { pending: number } | undefined;
+  /** Under the name in the tile ("Administrateur"). */
+  role?: string | undefined;
 };
 
 export type AccountMenuLabels = {
@@ -32,6 +38,10 @@ export type AccountMenuLabels = {
   /** "Ma demande organisateur", shown with `person.organizerRequest`. */
   organizerRequest?: string;
   settings: string;
+  /** "Administration", shown with `person.admin` outside the console. */
+  administration?: string;
+  /** "Voir le site", the first item inside the console. */
+  viewSite?: string;
   signOut: string;
   /** Shown when the sign-out code cannot load (offline). */
   signOutFailed: string;
@@ -51,12 +61,28 @@ export function AccountMenu({
   person,
   labels,
   variant,
+  inConsole = false,
 }: {
   person: AccountMenuPerson;
   labels: AccountMenuLabels;
   variant: "bar" | "tile";
+  /** In the admin console: the menu leads back to the site instead of to the console. */
+  inConsole?: boolean;
 }) {
-  type Item = { href: Href; label: string; icon: ReactNode };
+  type Item = { href: Href; label: string; icon: ReactNode; count?: number };
+  const adminItems: Item[] =
+    inConsole && labels.viewSite
+      ? [{ href: "/", label: labels.viewSite, icon: <HouseIcon aria-hidden /> }]
+      : person.admin && labels.administration
+        ? [
+            {
+              href: "/admin",
+              label: labels.administration,
+              icon: <ShieldCheckIcon aria-hidden />,
+              count: person.admin.pending,
+            },
+          ]
+        : [];
   const organizerItems: Item[] = person.organizer
     ? [
         {
@@ -72,6 +98,7 @@ export function AccountMenu({
       ]
     : [];
   const items: Item[] = [
+    ...adminItems,
     ...organizerItems,
     { href: "/registrations", label: labels.myRegistrations, icon: <TicketIcon aria-hidden /> },
     ...(person.organizerRequest && labels.organizerRequest
@@ -109,9 +136,17 @@ export function AccountMenu({
           {person.initials || <UserIcon className="size-4" />}
         </span>
         <span
-          className={cn("truncate", variant === "bar" ? "max-w-32" : "min-w-0 flex-1 text-start")}
+          className={cn(
+            "flex flex-col truncate",
+            variant === "bar" ? "max-w-32" : "min-w-0 flex-1 text-start",
+          )}
         >
-          <bdi>{person.firstName}</bdi>
+          <bdi className="truncate">{person.firstName}</bdi>
+          {person.role && variant === "tile" ? (
+            <span className="truncate text-xs font-medium text-muted-foreground">
+              {person.role}
+            </span>
+          ) : null}
         </span>
         {hint ? <span className="sr-only">{hint}</span> : null}
         <ChevronDownIcon
@@ -133,7 +168,15 @@ export function AccountMenu({
             <li key={item.label}>
               <Link href={item.href} className={ITEM}>
                 {item.icon}
-                {item.label}
+                <span className="flex-1">{item.label}</span>
+                {item.count ? (
+                  <>
+                    {" "}
+                    <span className="min-w-9 rounded-full bg-accent px-1.75 py-px text-center text-xs font-bold text-accent-foreground">
+                      {item.count}
+                    </span>
+                  </>
+                ) : null}
               </Link>
             </li>
           ))}

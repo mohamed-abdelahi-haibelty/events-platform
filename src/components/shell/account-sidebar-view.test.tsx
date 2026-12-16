@@ -23,6 +23,7 @@ const LABELS = {
   settings: "Paramètres",
   myEvents: "Mes événements",
   organizerRequest: "Ma demande organisateur",
+  administration: "Administration",
 };
 let items = accountDestinations(LABELS, false);
 
@@ -78,6 +79,19 @@ describe("AccountSidebarView", () => {
     const current = links.filter((link) => link.getAttribute("aria-current"));
     expect(current.map((link) => link.textContent)).toEqual(["Ma demande organisateur"]);
     pathname = "/registrations";
+  });
+
+  it("starts with the console and its waiting items for an administrator", () => {
+    items = accountDestinations(LABELS, false, false, 3);
+    renderSidebar();
+    const links = within(screen.getByRole("navigation", { name: "Mon compte" })).getAllByRole(
+      "link",
+    );
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Administration 3", "/admin"],
+      ["Mes inscriptions", "/registrations"],
+      ["Paramètres", "/profile"],
+    ]);
   });
 
   it("marks Paramètres on every settings page, and only it", () => {

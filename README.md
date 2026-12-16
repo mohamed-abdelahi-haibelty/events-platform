@@ -75,6 +75,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > document links, approve/refuse (reason required)/suspend/reinstate with the decision in
 > the audit log and an email to the applicant, a daily admin summary email and 90-day
 > retention of rejected applications' documents (see [administrator console](docs/admin.md)).
+> Administrators sign in to the console and reach it from the site's header and menus
+> (**Administration**, with the number of items waiting); refusing, suspending, returning,
+> unpublishing and cancelling ask for confirmation, and each review leads to the next item.
 > Event authoring is built: an approved organizer lists their events in upcoming, drafts
 > and past tabs, opens each on its overview (a checklist before publication, then the next
 > step: share, check in, report), creates

@@ -55,6 +55,7 @@ export const getAccountSummary = cache(async (locale: Locale) => {
       cityAr: cities.nameAr,
       cityEn: cities.nameEn,
       organizerStatus: organizers.status,
+      role: user.role,
     })
     .from(user)
     .leftJoin(cities, sql`${cities.id}::text = ${user.cityId}`)
@@ -78,6 +79,8 @@ export const getAccountSummary = cache(async (locale: Locale) => {
             locale,
           ),
     organizer: row.organizerStatus === "approved",
+    /** A platform administrator: the shell offers the console. */
+    admin: row.role === "admin",
     organizerRequest:
       row.organizerStatus === null || row.organizerStatus === "approved"
         ? null

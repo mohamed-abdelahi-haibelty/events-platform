@@ -11,7 +11,11 @@ import { ADMIN, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
 import type { KeysetCursor } from "@/lib/keyset-cursor";
 
-import type { ModerationQueueParams, ModerationTab } from "./lib/moderation-queue";
+import {
+  parseModerationQueueParams,
+  type ModerationQueueParams,
+  type ModerationTab,
+} from "./lib/moderation-queue";
 import { readEditorEvent } from "./queries";
 
 // Administrator reads for event moderation. Each one authorizes on its own call (a layout
@@ -179,4 +183,10 @@ export async function getEventForModeration(eventId: string) {
 /** The event's audit entries, newest first, with the actor's display name. */
 export async function listEventTimeline(eventId: string) {
   return listAuditTimeline("event", eventId);
+}
+
+/** The next event waiting for a decision other than `currentId`, in the queue's order. */
+export async function getNextEventToModerate(currentId: string, locale: Locale) {
+  const page = await listModerationQueue(parseModerationQueueParams({}), locale);
+  return page.rows.find((row) => row.id !== currentId)?.id ?? null;
 }
