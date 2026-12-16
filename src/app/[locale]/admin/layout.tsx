@@ -1,5 +1,5 @@
 import { PrivateDocument } from "@/components/shell/private-document";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { AreaGuard } from "@/components/shell/area-guard";
 import { LoadingRegion, TextTileSkeleton } from "@/components/shell/skeletons";
 import {
@@ -26,7 +26,7 @@ import type { NavItem } from "@/components/shell/nav-items";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { getAccountMenuLabels } from "@/components/shell/account-button";
 import { ShellMenus } from "@/components/shell/shell-menus";
-import { BrandLogo } from "@/components/brand-logo";
+import { Logo } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Link } from "@/lib/i18n/navigation";
 import { countPending } from "@/lib/admin/pending";
@@ -107,34 +107,85 @@ function adminItems(labels: SidebarLabels, counts: Partial<Record<QueuePath, num
   ];
 }
 
+/** The live counters and the signed-in administrator, read once per request. */
+const loadConsole = cache(async (locale: Locale) => {
+  const actor = await requireAdmin();
+  if (!actor.ok) return null;
+  const [queues, person, menuLabels] = await Promise.all([
+    getAdminQueueCounts(),
+    getAccountSummary(locale),
+    getAccountMenuLabels(true),
+  ]);
+  return { ...countPending(queues), person, menuLabels };
+});
+
+/** The account tile and the languages; administrators only. */
+async function ConsoleTile({ locale, role }: { locale: Locale; role?: string }) {
+  const data = await loadConsole(locale);
+  if (!data?.person) return null;
+  const { person, menuLabels } = data;
+  return (
+    <div className="flex flex-col gap-2 lg:gap-3">
+      <AccountMenu
+        variant="tile"
+        inConsole
+        person={{
+          firstName: person.fullName,
+          initials: person.initials,
+          organizer: person.organizer,
+          role,
+        }}
+        labels={menuLabels}
+      />
+      <LanguageSwitcher />
+    </div>
+  );
+}
+
+async function LiveCounts({
+  labels,
+  locale,
+  children,
+}: {
+  labels: SidebarLabels;
+  locale: Locale;
+  children: (items: NavItem[], total: number) => ReactNode;
+}) {
+  const data = await loadConsole(locale);
+  return children(adminItems(labels, data?.byPath ?? {}), data?.total ?? 0);
+}
+
+function TotalPill({ total }: { total: number }) {
+  if (!total) return null;
+  return (
+    <>
+      {" "}
+      <span className="min-w-7 rounded-full bg-accent px-1.5 py-px text-center text-xs font-bold text-accent-foreground">
+        {total}
+      </span>
+    </>
+  );
+}
+
 /**
  * The console's navigation. From `lg`: the start-side sidebar (logo with the
  * "Administration" badge, the sections, the account tile and the languages). On a
  * phone: one bar with the logo and a "Sections" menu holding the same links, so the
- * page starts at the top of the screen.
+ * page starts at the top of the screen. The menu itself is outside every Suspense
+ * boundary: only its counters and links stream in, so a menu opened early stays open.
  */
-function AdminSidebar({
-  labels,
-  counts = {},
-  total = 0,
-  footer,
-  withoutCurrent = false,
-}: {
-  labels: SidebarLabels;
-  counts?: Partial<Record<QueuePath, number>>;
-  total?: number;
-  footer?: ReactNode;
-  withoutCurrent?: boolean;
-}) {
-  const items = adminItems(labels, counts);
+function AdminNavigation({ labels, locale }: { labels: SidebarLabels; locale: Locale }) {
+  // Review pages have request-time parameters: the URL-aware links need Suspense.
+  const plainItems = adminItems(labels, {});
   return (
     <>
       <div className="relative flex items-center justify-between gap-2 rounded-lg bg-card p-2 ps-3.5 lg:hidden">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex shrink-0 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <BrandLogo label={labels.appName} logoSize={28} />
+          {/* The mascot alone: with the badge and the menu, the wordmark does not fit at 360 px. */}
+          <Logo label={labels.appName} size={28} />
         </Link>
         <span className="me-auto inline-flex items-center rounded-full bg-brand-peach px-2.5 py-0.75 text-xs font-bold text-foreground">
           {labels.admin}
@@ -143,67 +194,53 @@ function AdminSidebar({
           <summary role="button" className={SECTIONS_BUTTON}>
             <MenuIcon aria-hidden className="size-4.5" />
             {labels.sections}
-            {total ? (
-              <>
-                {" "}
-                <span className="min-w-7 rounded-full bg-accent px-1.5 py-px text-center text-xs font-bold text-accent-foreground">
-                  {total}
-                </span>
-              </>
-            ) : null}
+            <Suspense fallback={null}>
+              <LiveCounts labels={labels} locale={locale}>
+                {(_, total) => <TotalPill total={total} />}
+              </LiveCounts>
+            </Suspense>
           </summary>
-          <div className="absolute inset-x-0 top-full z-40 mt-2 flex flex-col gap-2 rounded-lg bg-card p-2 shadow-popover">
-            <WorkspaceNav label={labels.admin} items={items} withoutCurrent={withoutCurrent} flat />
-            {footer}
+          {/* No colour transitions in the panel: a closed menu's content is not rendered, so
+              a transition started there (the current page changing) would never finish. */}
+          <div className="absolute inset-x-0 top-full z-40 mt-2 flex flex-col gap-2 rounded-lg bg-card p-2 shadow-popover [&_a]:transition-none">
+            <Suspense
+              fallback={
+                <WorkspaceNav label={labels.admin} items={plainItems} withoutCurrent flat />
+              }
+            >
+              <LiveCounts labels={labels} locale={locale}>
+                {(items) => <WorkspaceNav label={labels.admin} items={items} flat />}
+              </LiveCounts>
+              {/* Without the role line: the badge already says it. */}
+              <ConsoleTile locale={locale} />
+            </Suspense>
           </div>
         </details>
       </div>
-      <WorkspaceSidebar
-        label={labels.admin}
-        badge={labels.admin}
-        items={items}
-        footer={footer}
-        withoutCurrent={withoutCurrent}
-        className="hidden lg:flex lg:w-62 lg:shrink-0"
-      />
-    </>
-  );
-}
-
-/** The sidebar with live counters and the signed-in administrator; administrators only. */
-async function LiveAdminSidebar({ labels, locale }: { labels: SidebarLabels; locale: Locale }) {
-  const actor = await requireAdmin();
-  if (!actor.ok) return <AdminSidebar labels={labels} />;
-  const [queues, person, menuLabels] = await Promise.all([
-    getAdminQueueCounts(),
-    getAccountSummary(locale),
-    getAccountMenuLabels(true),
-  ]);
-  const { total, byPath } = countPending(queues);
-  return (
-    <AdminSidebar
-      labels={labels}
-      counts={byPath}
-      total={total}
-      footer={
-        person ? (
-          <div className="flex flex-col gap-2 lg:gap-3">
-            <AccountMenu
-              variant="tile"
-              inConsole
-              person={{
-                firstName: person.fullName,
-                initials: person.initials,
-                organizer: person.organizer,
-                role: labels.role,
-              }}
-              labels={menuLabels}
+      <Suspense
+        fallback={
+          <WorkspaceSidebar
+            label={labels.admin}
+            badge={labels.admin}
+            items={plainItems}
+            withoutCurrent
+            className="hidden lg:flex lg:w-62 lg:shrink-0"
+          />
+        }
+      >
+        <LiveCounts labels={labels} locale={locale}>
+          {(items) => (
+            <WorkspaceSidebar
+              label={labels.admin}
+              badge={labels.admin}
+              items={items}
+              footer={<ConsoleTile locale={locale} role={labels.role} />}
+              className="hidden lg:flex lg:w-62 lg:shrink-0"
             />
-            <LanguageSwitcher />
-          </div>
-        ) : null
-      }
-    />
+          )}
+        </LiveCounts>
+      </Suspense>
+    </>
   );
 }
 
@@ -238,10 +275,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
 
   return (
     <div className="flex w-full flex-1 flex-col gap-gutter px-gutter py-3 lg:flex-row lg:items-start lg:gap-4 lg:px-6 lg:py-5">
-      {/* Review pages have request-time parameters: the URL-aware sidebar needs Suspense. */}
-      <Suspense fallback={<AdminSidebar labels={labels} withoutCurrent />}>
-        <LiveAdminSidebar labels={labels} locale={locale} />
-      </Suspense>
+      <AdminNavigation labels={labels} locale={locale} />
       <MainContent className="min-w-0 px-0 pb-8 md:px-0 lg:px-0 lg:[&_h1]:text-display lg:[&_header+p]:font-medium">
         <Suspense
           fallback={

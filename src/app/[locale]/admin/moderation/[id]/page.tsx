@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ExternalLinkIcon, InfoIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon, InfoIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -220,7 +220,18 @@ export default async function AdminEventReviewPage({
           <section className="flex flex-col gap-2">
             <h2 className="text-body font-bold">{t("decision")}</h2>
             {decisions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("noDecision")}</p>
+              <div className="flex flex-col gap-1">
+                <p className="text-sm text-muted-foreground">{t("noDecision")}</p>
+                {next ? (
+                  <Link
+                    href={next.href}
+                    className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                  >
+                    {next.label}
+                    <ArrowRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
+                  </Link>
+                ) : null}
+              </div>
             ) : (
               <FormMessagesProvider>
                 <EventDecisionForm

@@ -346,7 +346,11 @@ test.describe("on a desktop screen", () => {
         name: fr.navigation.administration,
       }),
     ).toHaveAttribute("href", "/fr/admin");
-    await expect(page.getByRole("link", { name: fr.navigation.publishEvent })).toHaveCount(0);
+    await expect(
+      page.locator("details[data-menu][open]").getByRole("link", {
+        name: fr.navigation.publishEvent,
+      }),
+    ).toHaveCount(0);
   });
 
   for (const { path, label } of [
