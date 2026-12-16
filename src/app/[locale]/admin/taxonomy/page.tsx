@@ -1,13 +1,15 @@
-import { MergeIcon, PencilIcon } from "lucide-react";
+import { PlusIcon, SearchIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
+
 import { LinkPills } from "@/components/admin/data-table";
-import { FormSelect } from "@/components/form-select";
+import { SortSelect } from "@/components/admin/sort-select";
 import { FormMessagesProvider } from "@/components/forms/form-messages-provider";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -19,9 +21,13 @@ import {
 import { landingPath } from "@/features/events/lib/seo-canonical";
 import { getAdminTaxonomyMerge, listAdminTaxonomy } from "@/features/taxonomy/admin-queries";
 import { MergeConfirmation } from "@/features/taxonomy/components/merge-confirmation";
+import { MergeTarget } from "@/features/taxonomy/components/merge-target";
 import { TaxonomyForm } from "@/features/taxonomy/components/taxonomy-form";
+import { selectTaxonomy } from "@/features/taxonomy/lib/admin-list";
 import { TAXONOMY_KINDS } from "@/features/taxonomy/lib/merge";
 import { taxonomyKindSchema } from "@/features/taxonomy/schemas";
+import { LOCALES, type Locale } from "@/lib/config";
+import { contentProps } from "@/lib/i18n/content-language";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { getPathname, Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -34,179 +40,348 @@ const paramsSchema = z.object({
     .union([z.uuid(), z.literal("new")])
     .optional()
     .catch(undefined),
+  q: z.string().trim().min(1).max(120).optional().catch(undefined),
+  sort: z.literal("usage").optional().catch(undefined),
+  // What was just done, and to which entry: the list says so and marks it.
+  done: z.enum(["saved", "merged", "deleted"]).optional().catch(undefined),
+  entry: z.uuid().optional().catch(undefined),
+});
+
+const ACTION = buttonVariants({
+  variant: "secondary",
+  size: "md",
+  className: "relative h-11 px-4",
 });
 
 export async function generateMetadata() {
   return { title: (await getTranslations("adminTaxonomy"))("title") };
 }
 
+/**
+ * The trilingual vocabularies (domains, event types, cities). The interface language's
+ * name leads each row; adding, editing and merging open in place of the list's controls.
+ */
 export default async function AdminTaxonomyPage({
   searchParams,
 }: PageProps<"/[locale]/admin/taxonomy">) {
-  const { kind, edit, merge, target } = paramsSchema.parse(await searchParams);
+  const params = paramsSchema.parse(await searchParams);
+  const { kind, edit, merge, target, q, sort } = params;
   const t = await getTranslations("adminTaxonomy");
   const [items, locale, preview] = await Promise.all([
     listAdminTaxonomy(kind),
-    getLocale(),
+    getLocale() as Promise<Locale>,
     merge && target ? getAdminTaxonomyMerge({ kind, sourceId: merge, targetId: target }) : null,
   ]);
+  type Entry = (typeof items)[number];
   const tabs = { domain: t("domain"), event_type: t("event_type"), city: t("city") };
+  const addLabel = { domain: t("addDomain"), event_type: t("addType"), city: t("addCity") }[kind];
   const { number } = getAppFormatter({ locale });
   const item = items.find((entry) => entry.id === edit && !entry.mergedIntoId);
-  const href = (query: Record<string, string> = {}) => ({
+  const href = (query: Record<string, string | undefined> = {}) => ({
     pathname: "/admin/taxonomy" as const,
-    query: { kind, ...query },
+    query: Object.fromEntries(
+      Object.entries<string | undefined>({ kind, ...query }).filter(
+        (pair): pair is [string, string] => typeof pair[1] === "string",
+      ),
+    ),
   });
-  const name = (entry: Pick<(typeof items)[number], "nameFr" | "nameEn" | "nameAr">) =>
-    locale === "ar" ? entry.nameAr : locale === "en" ? entry.nameEn : entry.nameFr;
+  type Names = Pick<Entry, "nameFr" | "nameEn" | "nameAr">;
+  const nameIn = (entry: Names, code: Locale) =>
+    code === "ar" ? entry.nameAr : code === "en" ? entry.nameEn : entry.nameFr;
+  const name = (entry: Names) => nameIn(entry, locale);
+  // The interface language first, on a phone as on a desktop.
+  const languages = [locale, ...LOCALES.filter((code) => code !== locale)];
+  const languageColumns: Record<Locale, string> = {
+    fr: t("columns.nameFr"),
+    ar: t("columns.nameAr"),
+    en: t("columns.nameEn"),
+  };
+  const byId = new Map(items.map((entry) => [entry.id, entry]));
   const source = items.find((entry) => entry.id === merge && !entry.mergedIntoId);
   const isEditing = edit === "new" || item !== undefined;
+  const working = Boolean(source) || isEditing;
   const targets = items.filter(
     (entry) => entry.id !== merge && entry.isActive && !entry.mergedIntoId,
   );
   const url = (slug: string) =>
     getPathname({ locale, href: landingPath(kind === "event_type" ? "type" : kind, slug) });
+  const shown = selectTaxonomy(items, { q, sort });
+  const marked = source?.id ?? item?.id ?? params.entry;
+
+  const doneEntry = params.entry ? byId.get(params.entry) : undefined;
+  const doneInto = doneEntry?.mergedIntoId ? byId.get(doneEntry.mergedIntoId) : undefined;
+  const notice =
+    params.done === "deleted"
+      ? t("done.deleted")
+      : params.done === "saved" && doneEntry
+        ? t("done.saved", { name: name(doneEntry) })
+        : params.done === "merged" && doneEntry && doneInto
+          ? t("done.merged", { source: name(doneEntry), target: name(doneInto) })
+          : null;
+  // Two different states: a merged entry is gone for good, an inactive one can come back.
+  const state = (entry: Entry) => {
+    const into = entry.mergedIntoId ? byId.get(entry.mergedIntoId) : undefined;
+    if (entry.mergedIntoId)
+      return (
+        <Badge variant="muted" className="max-w-full">
+          <span className="truncate">
+            {into ? t("mergedInto", { name: name(into) }) : t("merged")}
+          </span>
+        </Badge>
+      );
+    return entry.isActive ? null : <Badge variant="featured">{t("inactive")}</Badge>;
+  };
+  const actions = (entry: Entry) =>
+    entry.mergedIntoId ? null : (
+      <span className="flex flex-wrap gap-2">
+        <Link
+          href={href({ edit: entry.id })}
+          className={ACTION}
+          aria-label={t("editNamed", { name: name(entry) })}
+        >
+          {t("edit")}
+        </Link>
+        <Link
+          href={href({ merge: entry.id })}
+          className={cn(ACTION, "bg-transparent underline underline-offset-4")}
+          aria-label={t("mergeNamed", { name: name(entry) })}
+        >
+          {t("merge")}
+        </Link>
+      </span>
+    );
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <PageHeader title={t("title")} />
+        <PageHeader
+          title={t("title")}
+          className="flex-wrap"
+          action={
+            working ? null : (
+              <Link href={href({ edit: "new" })} className={buttonVariants({ size: "md" })}>
+                <PlusIcon aria-hidden />
+                {addLabel}
+              </Link>
+            )
+          }
+        />
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
-      {/* On a desktop the tabs sit on the page, unless a form needs the tile. */}
-      <Card className={cn("gap-3 p-3", !source && !isEditing && "lg:bg-transparent lg:p-0")}>
-        <LinkPills
-          onPage={!source && !isEditing}
-          label={t("title")}
-          links={TAXONOMY_KINDS.map((key) => ({
-            label: tabs[key],
-            current: kind === key,
-            href: href({ kind: key }),
-          }))}
-        />
-        {source ? (
-          <section className="grid gap-3">
-            <h2 className="font-bold wrap-anywhere">{t("mergeNamed", { name: name(source) })}</h2>
-            <form method="get" className="grid gap-2">
-              <input type="hidden" name="kind" value={kind} />
-              <input type="hidden" name="merge" value={source.id} />
-              <label htmlFor="taxonomy-target" className="text-sm font-semibold">
-                {t("target")}
-              </label>
-              <FormSelect
-                control={{ name: "target", id: "taxonomy-target" }}
-                options={targets.map((entry) => ({ value: entry.id, label: name(entry) }))}
-                defaultValue={target}
-                placeholder={t("chooseTarget")}
-                required
-              />
-              <Button type="submit" variant="secondary" className="min-h-11 justify-self-start">
-                {t("preview")}
-              </Button>
-            </form>
-            {target && !preview ? <p role="alert">{t("mergeUnavailable")}</p> : null}
-            {preview ? (
-              <section className="grid gap-2 rounded-md bg-muted p-3">
-                <h3 className="font-bold">{t("preview")}</h3>
+      {notice ? (
+        <p role="status" className="rounded-md bg-success/10 p-3 text-sm font-semibold">
+          {notice}
+        </p>
+      ) : null}
+      {merge && !source ? (
+        <p role="alert" className="rounded-md bg-warning/15 p-3 text-sm font-semibold">
+          {t("sourceUnavailable")}
+        </p>
+      ) : null}
+      {source ? (
+        <Card className="gap-3 p-3 lg:p-4">
+          <h2 className="text-body font-bold wrap-anywhere">
+            {t("mergeNamed", { name: name(source) })}
+          </h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            {t("mergeIntro", { name: name(source) })}
+          </p>
+          <MergeTarget
+            key={target ?? "none"}
+            kind={kind}
+            sourceId={source.id}
+            target={targets.some((entry) => entry.id === target) ? target : undefined}
+            options={targets.map((entry) => ({ value: entry.id, label: name(entry) }))}
+            labels={{
+              target: t("target"),
+              placeholder: t("chooseTarget"),
+              pending: t("pending"),
+            }}
+          />
+          {target && !preview ? (
+            <p role="alert" className="text-sm font-semibold text-destructive">
+              {t("mergeUnavailable")}
+            </p>
+          ) : null}
+          {preview ? (
+            <section className="grid gap-2 rounded-md bg-muted p-3">
+              <h3 className="font-bold">{t("preview")}</h3>
+              <p className="text-sm">
+                {t("moving", {
+                  events: number(preview.source.eventCount),
+                  interests: number(preview.source.interestCount),
+                })}
+              </p>
+              {kind === "city" ? (
                 <p className="text-sm">
-                  {t("moving", {
-                    events: number(preview.source.eventCount),
-                    interests: number(preview.source.interestCount),
+                  {t("otherReferences", {
+                    profiles: number(preview.source.profileCount),
+                    organizers: number(preview.source.organizerCount),
                   })}
                 </p>
-                {kind === "city" ? (
-                  <p className="text-sm">
-                    {t("otherReferences", {
-                      profiles: number(preview.source.profileCount),
-                      organizers: number(preview.source.organizerCount),
-                    })}
-                  </p>
-                ) : null}
-                <p className="text-sm">{t("redirect")}</p>
-                <dl className="grid gap-1 text-sm">
-                  <dt className="font-semibold">{t("oldUrl")}</dt>
-                  <dd className="wrap-anywhere" dir="ltr">
-                    {url(preview.source.slug)}
-                  </dd>
-                  <dt className="font-semibold">{t("newUrl")}</dt>
-                  <dd className="wrap-anywhere" dir="ltr">
-                    {url(preview.target.slug)}
-                  </dd>
-                </dl>
-                <FormMessagesProvider>
-                  <MergeConfirmation
-                    kind={kind}
-                    sourceId={source.id}
-                    targetId={preview.target.id}
-                    confirm={t("confirmMerge")}
-                    pending={t("pending")}
-                  />
-                </FormMessagesProvider>
-              </section>
-            ) : null}
-            <Link href={href()} className="inline-flex min-h-11 items-center underline">
-              {t("back")}
-            </Link>
-          </section>
-        ) : isEditing ? (
-          <>
-            <h2 className="font-bold">{item ? t("edit") : t("add")}</h2>
-            <FormMessagesProvider>
-              <TaxonomyForm
-                key={item?.id ?? kind}
-                item={item}
-                kind={kind}
-                labels={{
-                  nameFr: t("nameFr"),
-                  nameAr: t("nameAr"),
-                  nameEn: t("nameEn"),
-                  slug: t("slug"),
-                  slugHint: t("slugHint"),
-                  position: t("position"),
-                  active: t("active"),
-                  save: t("save"),
-                  add: t("add"),
-                  pending: t("pending"),
-                  remove: t("remove"),
-                  confirmRemove: t("confirmRemove"),
-                }}
-              />
-            </FormMessagesProvider>
-            <Link href={href()} className="inline-flex min-h-11 items-center underline">
-              {t("back")}
-            </Link>
-          </>
-        ) : (
-          <Link
-            href={href({ edit: "new" })}
-            className="inline-flex min-h-11 items-center self-start font-semibold underline"
-          >
-            {t("add")}
+              ) : null}
+              <p className="text-sm">{t("redirect")}</p>
+              <dl className="grid gap-1 text-sm">
+                <dt className="font-semibold">{t("oldUrl")}</dt>
+                <dd className="wrap-anywhere" dir="ltr">
+                  {url(preview.source.slug)}
+                </dd>
+                <dt className="font-semibold">{t("newUrl")}</dt>
+                <dd className="wrap-anywhere" dir="ltr">
+                  {url(preview.target.slug)}
+                </dd>
+              </dl>
+              <p className="text-sm font-bold text-destructive">
+                {t("mergeFinal", { source: name(source), target: name(preview.target) })}
+              </p>
+              <FormMessagesProvider>
+                <MergeConfirmation
+                  kind={kind}
+                  sourceId={source.id}
+                  targetId={preview.target.id}
+                  confirm={t("confirmMerge", {
+                    source: name(source),
+                    target: name(preview.target),
+                  })}
+                  pending={t("pending")}
+                />
+              </FormMessagesProvider>
+            </section>
+          ) : null}
+          <Link href={href()} className="inline-flex min-h-11 items-center self-start underline">
+            {t("back")}
           </Link>
-        )}
-      </Card>
-      {items.length === 0 ? (
-        <p>{t("empty")}</p>
+        </Card>
+      ) : isEditing ? (
+        <Card className="gap-3 p-3 lg:p-4">
+          <h2 className="text-body font-bold wrap-anywhere">
+            {item ? t("editNamed", { name: name(item) }) : addLabel}
+          </h2>
+          <FormMessagesProvider>
+            <TaxonomyForm
+              key={item?.id ?? kind}
+              item={item}
+              kind={kind}
+              arabicClassName={contentProps("ar").className}
+              labels={{
+                nameFr: t("nameFr"),
+                nameAr: t("nameAr"),
+                nameEn: t("nameEn"),
+                slug: t("slug"),
+                slugHint: t("slugHint"),
+                slugLocked: t("slugLocked"),
+                position: t("position"),
+                positionHint: t("positionHint"),
+                active: t("active"),
+                activeHint: t("activeHint"),
+                save: t("save"),
+                add: t("add"),
+                pending: t("pending"),
+                remove: t("remove"),
+                removeConsequence: t("removeConsequence"),
+                removeBlocked: t("removeBlocked"),
+                confirmRemove: t("confirmRemove"),
+              }}
+            />
+          </FormMessagesProvider>
+          <Link href={href()} className="inline-flex min-h-11 items-center self-start underline">
+            {t("back")}
+          </Link>
+        </Card>
+      ) : (
+        // Hidden while a form is open: changing list would drop what was typed.
+        <Card className="gap-3 p-3 lg:bg-transparent lg:p-0">
+          <LinkPills
+            onPage
+            label={t("title")}
+            links={TAXONOMY_KINDS.map((key) => ({
+              label: tabs[key],
+              current: kind === key,
+              href: href({ kind: key }),
+            }))}
+          />
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+            <form
+              action={getPathname({ href: "/admin/taxonomy", locale })}
+              method="get"
+              role="search"
+              className="flex gap-2"
+            >
+              <input type="hidden" name="kind" value={kind} />
+              {sort ? <input type="hidden" name="sort" value={sort} /> : null}
+              <label htmlFor="taxonomy-search" className="sr-only">
+                {t("search")}
+              </label>
+              <Input
+                id="taxonomy-search"
+                type="search"
+                name="q"
+                dir="auto"
+                defaultValue={q ?? ""}
+                placeholder={t("search")}
+                className="h-11 lg:w-72 lg:bg-card"
+              />
+              <button
+                type="submit"
+                className={buttonVariants({ variant: "icon", className: "bg-muted lg:bg-card" })}
+                aria-label={t("searchButton")}
+              >
+                <SearchIcon aria-hidden />
+              </button>
+            </form>
+            <SortSelect
+              label={t("sort")}
+              value={sort ?? "order"}
+              options={[
+                { value: "order", label: t("sortOrder"), href: href({ q }) },
+                { value: "usage", label: t("sortUsage"), href: href({ q, sort: "usage" }) },
+              ]}
+            />
+          </div>
+        </Card>
+      )}
+      {shown.length === 0 ? (
+        <Card className="items-center gap-2 p-6 text-center">
+          <p className="text-sm font-semibold text-muted-foreground">
+            {q ? t("emptySearch", { query: q }) : t("empty")}
+          </p>
+          {q ? (
+            <Link
+              href={href({ sort })}
+              className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+            >
+              {t("seeAll")}
+            </Link>
+          ) : null}
+        </Card>
       ) : (
         <>
-          {/* Desktop: the three languages side by side, as in the mockup. */}
+          {/* Desktop: the three languages side by side. */}
           <Card className="hidden px-3 py-2 lg:flex">
             <Table className="text-sm">
               <caption className="sr-only">{t("caption")}</caption>
               <TableHeader>
                 <TableRow>
-                  {(
-                    [
-                      [t("columns.nameFr"), "fr"],
-                      [t("columns.slug"), undefined],
-                      [t("columns.nameAr"), "ar"],
-                      [t("columns.nameEn"), "en"],
-                      [t("columns.events"), undefined],
-                      [t("columns.interests"), undefined],
-                    ] as const
-                  ).map(([label, lang]) => (
+                  {languages.map((code) => (
+                    <TableHead
+                      key={code}
+                      lang={code}
+                      className={cn(
+                        "h-auto px-3 py-2.5 text-xs tracking-normal normal-case",
+                        code === "ar" && contentProps("ar").className,
+                      )}
+                    >
+                      {languageColumns[code]}
+                    </TableHead>
+                  ))}
+                  {[
+                    t("columns.slug"),
+                    t("columns.position"),
+                    t("columns.events"),
+                    ...(kind === "domain" ? [t("columns.interests")] : []),
+                  ].map((label) => (
                     <TableHead
                       key={label}
-                      lang={lang}
                       className="h-auto px-3 py-2.5 text-xs tracking-normal normal-case"
                     >
                       {label}
@@ -218,99 +393,80 @@ export default async function AdminTaxonomyPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {items.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell className="px-3 py-3 font-bold">
-                      <span className="flex items-center gap-1.5">
-                        <span lang="fr">{entry.nameFr}</span>
-                        {entry.mergedIntoId || !entry.isActive ? (
-                          <span className="rounded-full bg-brand-peach px-2.5 py-0.5 text-xs">
-                            {entry.mergedIntoId ? t("merged") : t("inactive")}
-                          </span>
-                        ) : null}
-                      </span>
-                    </TableCell>
-                    <TableCell className="px-3 py-3">
+                {shown.map((entry) => (
+                  <TableRow
+                    key={entry.id}
+                    aria-current={entry.id === marked ? "true" : undefined}
+                    className={entry.id === marked ? "bg-accent/30" : undefined}
+                  >
+                    {languages.map((code, index) => (
+                      <TableCell
+                        key={code}
+                        className={cn("px-3 py-3 whitespace-normal", index === 0 && "font-bold")}
+                      >
+                        <span className="flex flex-col items-start gap-1">
+                          <bdi
+                            {...contentProps(
+                              code,
+                              code === "ar" ? "text-body wrap-anywhere" : "wrap-anywhere",
+                            )}
+                          >
+                            {nameIn(entry, code)}
+                          </bdi>
+                          {index === 0 ? state(entry) : null}
+                        </span>
+                      </TableCell>
+                    ))}
+                    <TableCell className="px-3 py-3 text-muted-foreground">
                       <bdi>{entry.slug}</bdi>
                     </TableCell>
-                    <TableCell className="px-3 py-3">
-                      <bdi lang="ar" dir="rtl">
-                        {entry.nameAr}
-                      </bdi>
-                    </TableCell>
-                    <TableCell className="px-3 py-3" lang="en">
-                      {entry.nameEn}
+                    <TableCell className="px-3 py-3 tabular-nums">
+                      {number(entry.position)}
                     </TableCell>
                     <TableCell className="px-3 py-3 tabular-nums">
                       {number(entry.eventCount)}
                     </TableCell>
-                    <TableCell className="px-3 py-3 tabular-nums">
-                      {number(entry.interestCount)}
-                    </TableCell>
-                    <TableCell className="px-3 py-3">
-                      {!entry.mergedIntoId ? (
-                        <span className="flex gap-1.5">
-                          <Link
-                            href={href({ edit: entry.id })}
-                            className={buttonVariants({ variant: "icon", className: "bg-muted" })}
-                            aria-label={t("editNamed", { name: name(entry) })}
-                          >
-                            <PencilIcon aria-hidden className="size-4.5" />
-                          </Link>
-                          <Link
-                            href={href({ merge: entry.id })}
-                            className={buttonVariants({ variant: "icon", className: "bg-muted" })}
-                            aria-label={t("mergeNamed", { name: name(entry) })}
-                          >
-                            <MergeIcon aria-hidden className="size-4.5" />
-                          </Link>
-                        </span>
-                      ) : null}
-                    </TableCell>
+                    {kind === "domain" ? (
+                      <TableCell className="px-3 py-3 tabular-nums">
+                        {number(entry.interestCount)}
+                      </TableCell>
+                    ) : null}
+                    <TableCell className="px-3 py-3">{actions(entry)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </Card>
           <ul className="grid gap-2 lg:hidden">
-            {items.map((entry) => (
+            {shown.map((entry) => (
               <li key={entry.id}>
-                <Card className="gap-1 p-3">
-                  <h2 dir="auto" className="font-bold wrap-anywhere">
-                    {name(entry)}
-                  </h2>
+                <Card
+                  className={cn(
+                    "gap-1.5 p-3",
+                    entry.id === marked && "outline-2 outline-offset-2 outline-ring",
+                  )}
+                >
+                  <h2 {...contentProps(locale, "font-bold wrap-anywhere")}>{name(entry)}</h2>
+                  {state(entry)}
+                  <p className="flex flex-wrap gap-x-2 text-sm">
+                    {languages.slice(1).map((code) => (
+                      <bdi key={code} {...contentProps(code, "wrap-anywhere")}>
+                        {nameIn(entry, code)}
+                      </bdi>
+                    ))}
+                  </p>
                   <p className="text-sm wrap-anywhere text-muted-foreground">
-                    <bdi>{entry.slug}</bdi> ·{" "}
-                    {entry.mergedIntoId
-                      ? t("merged")
-                      : entry.isActive
-                        ? t("active")
-                        : t("inactive")}
+                    <bdi>{entry.slug}</bdi>
                   </p>
-                  <p className="text-sm">
-                    {t("usage", {
-                      events: number(entry.eventCount),
-                      interests: number(entry.interestCount),
-                    })}
+                  <p className="text-sm text-muted-foreground">
+                    {kind === "domain"
+                      ? t("usage", {
+                          events: number(entry.eventCount),
+                          interests: number(entry.interestCount),
+                        })
+                      : t("usageEvents", { events: number(entry.eventCount) })}
                   </p>
-                  {!entry.mergedIntoId ? (
-                    <div className="flex flex-wrap gap-4">
-                      <Link
-                        href={href({ edit: entry.id })}
-                        className="inline-flex min-h-11 items-center self-start underline"
-                        aria-label={t("editNamed", { name: name(entry) })}
-                      >
-                        {t("edit")}
-                      </Link>
-                      <Link
-                        href={href({ merge: entry.id })}
-                        className="inline-flex min-h-11 items-center underline"
-                        aria-label={t("mergeNamed", { name: name(entry) })}
-                      >
-                        {t("merge")}
-                      </Link>
-                    </div>
-                  ) : null}
+                  {actions(entry)}
                 </Card>
               </li>
             ))}

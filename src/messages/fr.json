@@ -215,7 +215,9 @@
     "SPONSOR_INQUIRY_UNAVAILABLE": "Cet événement ne reçoit pas de demandes de sponsoring pour le moment.",
     "SUPPORT_STATUS_INVALID": "Cette demande ne peut pas passer à ce statut.",
     "ORGANIZER_NAME_PENDING": "Une demande de changement de nom attend déjà la réponse de l'équipe.",
-    "ORGANIZER_NAME_UNCHANGED": "Saisissez un nom différent du nom actuel."
+    "ORGANIZER_NAME_UNCHANGED": "Saisissez un nom différent du nom actuel.",
+    "TAXONOMY_SLUG_TAKEN": "Cet identifiant URL est déjà pris, peut-être par une entrée supprimée. Choisissez-en un autre.",
+    "TAXONOMY_LIST_FULL": "Cette liste a atteint sa taille maximale. Fusionnez ou supprimez des entrées avant d'en ajouter."
   },
   "pages": {
     "about": {
@@ -3594,7 +3596,7 @@
     "domain": "Domaines",
     "event_type": "Types d’événement",
     "city": "Villes",
-    "add": "Ajouter une entrée",
+    "add": "Ajouter",
     "edit": "Modifier",
     "editNamed": "Modifier {name}",
     "back": "Retour à la liste",
@@ -3604,8 +3606,8 @@
     "nameEn": "Nom en anglais",
     "slug": "Identifiant URL",
     "slugHint": "Laissez vide pour générer automatiquement l’identifiant.",
-    "position": "Position",
-    "active": "Actif",
+    "position": "Ordre d’affichage",
+    "active": "Proposée dans les listes",
     "inactive": "Inactif",
     "merged": "Fusionné",
     "save": "Enregistrer",
@@ -3618,13 +3620,13 @@
     "target": "Entrée de destination",
     "chooseTarget": "Choisir une entrée active",
     "preview": "Aperçu de la fusion",
-    "mergeUnavailable": "Cette fusion est indisponible.",
+    "mergeUnavailable": "Cette entrée n’est plus disponible : elle a été désactivée, fusionnée ou supprimée. Choisissez-en une autre.",
     "moving": "Événements à déplacer : {events} · Centres d’intérêt : {interests}",
     "otherReferences": "Autres références : {profiles} profils et {organizers} organisateurs.",
     "redirect": "L’ancienne adresse redirigera définitivement vers la nouvelle.",
     "oldUrl": "Ancienne adresse",
     "newUrl": "Nouvelle adresse",
-    "confirmMerge": "Confirmer la fusion",
+    "confirmMerge": "Fusionner {source} dans {target}",
     "subtitle": "Domaines, types et villes en français, arabe et anglais.",
     "caption": "Entrées et leurs noms dans les trois langues",
     "columns": {
@@ -3634,7 +3636,33 @@
       "nameEn": "English",
       "events": "Événements",
       "interests": "Intérêts",
-      "actions": "Actions"
+      "actions": "Actions",
+      "position": "Ordre"
+    },
+    "addDomain": "Ajouter un domaine",
+    "addType": "Ajouter un type",
+    "addCity": "Ajouter une ville",
+    "slugLocked": "Verrouillé : l’entrée a déjà servi et son adresse est publique.",
+    "positionHint": "Les plus petits nombres s’affichent en premier.",
+    "activeHint": "Désactivée, l’entrée n’est plus proposée dans les formulaires. Les événements qui l’utilisent la gardent.",
+    "removeConsequence": "L’entrée disparaît des listes. Elle n’a jamais servi : aucun événement ne change.",
+    "removeBlocked": "Une entrée qui a déjà servi ne peut pas être supprimée : désactivez-la ou fusionnez-la.",
+    "mergedInto": "Fusionné → {name}",
+    "mergeIntro": "Tout ce qui utilise « {name} » passera à l’entrée choisie.",
+    "mergeFinal": "Action définitive : « {source} » disparaît au profit de « {target} ».",
+    "sourceUnavailable": "Cette entrée a déjà été fusionnée ou supprimée.",
+    "usageEvents": "Événements : {events}",
+    "search": "Rechercher un nom",
+    "searchButton": "Rechercher",
+    "sort": "Trier",
+    "sortOrder": "Ordre d’affichage",
+    "sortUsage": "Les plus utilisées",
+    "emptySearch": "Aucune entrée pour « {query} ».",
+    "seeAll": "Voir toute la liste",
+    "done": {
+      "saved": "« {name} » est enregistrée.",
+      "merged": "« {source} » est fusionnée dans « {target} ».",
+      "deleted": "L’entrée est supprimée."
     }
   },
   "adminSupport": {

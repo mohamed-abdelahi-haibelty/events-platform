@@ -215,7 +215,9 @@
     "SPONSOR_INQUIRY_UNAVAILABLE": "This event is not taking sponsorship inquiries at the moment.",
     "SUPPORT_STATUS_INVALID": "This request cannot move to that status.",
     "ORGANIZER_NAME_PENDING": "A name change request is already waiting for the team's answer.",
-    "ORGANIZER_NAME_UNCHANGED": "Enter a name different from the current one."
+    "ORGANIZER_NAME_UNCHANGED": "Enter a name different from the current one.",
+    "TAXONOMY_SLUG_TAKEN": "This URL identifier is already taken, maybe by a deleted entry. Choose another.",
+    "TAXONOMY_LIST_FULL": "This list has reached its maximum size. Merge or delete entries before adding one."
   },
   "pages": {
     "about": {
@@ -3594,7 +3596,7 @@
     "domain": "Domains",
     "event_type": "Event types",
     "city": "Cities",
-    "add": "Add an entry",
+    "add": "Add",
     "edit": "Edit",
     "editNamed": "Edit {name}",
     "back": "Back to list",
@@ -3604,8 +3606,8 @@
     "nameEn": "English name",
     "slug": "URL identifier",
     "slugHint": "Leave blank to generate the identifier automatically.",
-    "position": "Position",
-    "active": "Active",
+    "position": "Display order",
+    "active": "Offered in lists",
     "inactive": "Inactive",
     "merged": "Merged",
     "save": "Save",
@@ -3618,13 +3620,13 @@
     "target": "Destination entry",
     "chooseTarget": "Choose an active entry",
     "preview": "Merge preview",
-    "mergeUnavailable": "This merge is unavailable.",
+    "mergeUnavailable": "That entry is no longer available: it was turned off, merged or deleted. Choose another.",
     "moving": "Events to move: {events} · Interests: {interests}",
     "otherReferences": "Other references: {profiles} profiles and {organizers} organizers.",
     "redirect": "The old address will permanently redirect to the new one.",
     "oldUrl": "Old address",
     "newUrl": "New address",
-    "confirmMerge": "Confirm merge",
+    "confirmMerge": "Merge {source} into {target}",
     "subtitle": "Domains, types and cities in French, Arabic and English.",
     "caption": "Entries and their names in the three languages",
     "columns": {
@@ -3634,7 +3636,33 @@
       "nameEn": "English",
       "events": "Events",
       "interests": "Interests",
-      "actions": "Actions"
+      "actions": "Actions",
+      "position": "Order"
+    },
+    "addDomain": "Add a domain",
+    "addType": "Add a type",
+    "addCity": "Add a city",
+    "slugLocked": "Locked: this entry has been used and its address is public.",
+    "positionHint": "Smaller numbers show first.",
+    "activeHint": "When off, the entry is no longer offered in forms. Events that use it keep it.",
+    "removeConsequence": "The entry leaves the lists. It was never used, so no event changes.",
+    "removeBlocked": "An entry that has been used cannot be deleted: turn it off or merge it.",
+    "mergedInto": "Merged → {name}",
+    "mergeIntro": "Everything that uses “{name}” will move to the entry you choose.",
+    "mergeFinal": "This is permanent: “{source}” disappears in favour of “{target}”.",
+    "sourceUnavailable": "This entry was already merged or deleted.",
+    "usageEvents": "Events: {events}",
+    "search": "Search a name",
+    "searchButton": "Search",
+    "sort": "Sort",
+    "sortOrder": "Display order",
+    "sortUsage": "Most used",
+    "emptySearch": "No entry for “{query}”.",
+    "seeAll": "See the whole list",
+    "done": {
+      "saved": "“{name}” is saved.",
+      "merged": "“{source}” is merged into “{target}”.",
+      "deleted": "The entry is deleted."
     }
   },
   "adminSupport": {

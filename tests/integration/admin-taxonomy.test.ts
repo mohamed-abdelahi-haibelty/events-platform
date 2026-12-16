@@ -54,6 +54,18 @@ test("admin taxonomy stores three names, generates unique slugs, and edits unuse
   );
 });
 
+test("a slug already taken, even by a deleted entry, is named as such", async () => {
+  const admin = await createUser(db, { role: "admin" });
+  const first = await saveTaxonomy(db, admin.id, { ...values, slug: "musique" });
+  await expect(saveTaxonomy(db, admin.id, { ...values, slug: "musique" })).rejects.toMatchObject({
+    code: "TAXONOMY_SLUG_TAKEN",
+  });
+  await deleteTaxonomy(db, admin.id, { kind: "domain", id: first.id });
+  await expect(saveTaxonomy(db, admin.id, { ...values, slug: "musique" })).rejects.toMatchObject({
+    code: "TAXONOMY_SLUG_TAKEN",
+  });
+});
+
 test("once referenced, a slug and item are protected even after the event changes category", async () => {
   const admin = await createUser(db, { role: "admin" });
   const item = await saveTaxonomy(db, admin.id, { ...values, kind: "event_type" });

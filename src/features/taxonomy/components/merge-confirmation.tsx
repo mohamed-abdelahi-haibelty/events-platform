@@ -33,7 +33,11 @@ export function MergeConfirmation({
     schema: mergeTaxonomySchema,
     action: mergeTaxonomyAction,
     readValues: () => ({ kind, sourceId, targetId }),
-    onSuccess: () => router.replace({ pathname: "/admin/taxonomy", query: { kind } }),
+    onSuccess: () =>
+      router.replace({
+        pathname: "/admin/taxonomy",
+        query: { kind, done: "merged", entry: sourceId },
+      }),
   });
   return (
     <form {...form.formProps} method="post" className="grid gap-2">

@@ -52,7 +52,7 @@ test("on a desktop screen the admin pages use the full width and the mockup tabl
   await expect(firstRow.getByRole("link", { name: /^Fusionner / })).toBeVisible();
   await expectNoAccessibilityViolations(page);
 
-  // Arabic: the same table, right to left.
+  // Arabic: the same table, right to left, with the interface language's names first.
   await page.goto("/ar/admin/taxonomy");
   await expect(page.getByRole("heading", { level: 1, name: ar.adminTaxonomy.title })).toBeVisible();
   const arEntries = page.getByRole("table", { name: ar.adminTaxonomy.caption });
@@ -60,6 +60,6 @@ test("on a desktop screen the admin pages use the full width and the mockup tabl
     box(arEntries.getByRole("columnheader", { name: ar.adminTaxonomy.columns.nameFr })),
     box(arEntries.getByRole("columnheader", { name: ar.adminTaxonomy.columns.nameAr })),
   ]);
-  expect(french.x).toBeGreaterThan(arabic.x);
+  expect(arabic.x).toBeGreaterThan(french.x);
   await expectNoAccessibilityViolations(page);
 });
