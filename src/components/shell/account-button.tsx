@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { getAdminPending } from "@/features/admin/queries";
 import { getAccountSummary } from "@/features/profile/queries";
 import type { Locale } from "@/lib/config";
 
@@ -20,6 +21,8 @@ export async function getAccountMenuLabels(withHint: boolean): Promise<AccountMe
     myRegistrations: t("myRegistrations"),
     organizerRequest: t("myOrganizerRequest"),
     settings: t("settings"),
+    administration: t("administration"),
+    viewSite: t("viewSite"),
     signOut: tAuth("signOut"),
     signOutFailed: tErrors("UNEXPECTED"),
   };
@@ -29,6 +32,7 @@ export async function getAccountMenuLabels(withHint: boolean): Promise<AccountMe
 export async function AccountButton() {
   const [t, locale] = await Promise.all([getTranslations("navigation"), getLocale()]);
   const summary = await getAccountSummary(locale as Locale);
+  const pending = summary?.admin ? await getAdminPending() : null;
   // An account without a name yet (before onboarding) shows the plain "Compte" label.
   const name = summary?.firstName.trim();
   return (
@@ -39,6 +43,7 @@ export async function AccountButton() {
           initials: summary.initials,
           organizer: summary.organizer,
           organizerRequest: summary.organizerRequest !== null,
+          admin: pending ? { pending: pending.total } : undefined,
         }
       }
       labels={{

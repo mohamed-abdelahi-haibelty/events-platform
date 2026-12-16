@@ -1,9 +1,15 @@
-import { CalendarDaysIcon, FileCheckIcon, SettingsIcon, TicketIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  FileCheckIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  TicketIcon,
+} from "lucide-react";
 
 import type { NavItem } from "./nav-items";
 
 export type AccountDestinationLabels = Record<
-  "registrations" | "settings" | "myEvents" | "organizerRequest",
+  "registrations" | "settings" | "myEvents" | "organizerRequest" | "administration",
   string
 >;
 
@@ -12,14 +18,25 @@ export type AccountDestinationLabels = Record<
  * every settings page (profile, interests, notifications, preferences, data), whose
  * sections are tabs on the page. An approved organizer also finds their events; someone
  * whose organizer request is not approved finds its page ("Ma demande organisateur"),
- * which is not a setting.
+ * which is not a setting. An administrator finds the console first, with its waiting items.
  */
 export function accountDestinations(
   labels: AccountDestinationLabels,
   organizer: boolean,
   organizerRequest = false,
+  adminPending: number | null = null,
 ): NavItem[] {
   return [
+    ...(adminPending === null
+      ? []
+      : [
+          {
+            href: "/admin" as const,
+            label: labels.administration,
+            icon: <ShieldCheckIcon aria-hidden />,
+            count: adminPending,
+          },
+        ]),
     ...(organizer
       ? [
           {

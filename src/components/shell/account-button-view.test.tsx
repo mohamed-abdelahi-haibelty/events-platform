@@ -81,4 +81,19 @@ describe("AccountButtonView", () => {
       "/profile",
     ]);
   });
+
+  it("starts with the console and its waiting items for an administrator", () => {
+    render(
+      <AccountButtonView
+        person={{ firstName: "Sara", initials: "SA", organizer: false, admin: { pending: 4 } }}
+        labels={{ signIn: "Se connecter", menu: { ...MENU, administration: "Administration" } }}
+      />,
+    );
+    const links = screen.getAllByRole("link", { hidden: true });
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Administration 4", "/admin"],
+      ["Mes inscriptions", "/registrations"],
+      ["Paramètres", "/profile"],
+    ]);
+  });
 });

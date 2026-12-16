@@ -1,4 +1,4 @@
-import { MenuIcon, PlusIcon, UserIcon } from "lucide-react";
+import { MenuIcon, UserIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 import { AccountButton, AccountButtonPlaceholder } from "./account-button";
 import { EventsNavItems, EventsNavList } from "./events-nav-items";
 import { ShellMenus } from "./shell-menus";
-import { NavLink } from "./nav-link";
 import { HeaderHomeLink } from "./header-home-link";
+import { LiveRoleMenuLink, LiveRolePill, RoleMenuLink, RolePill } from "./role-links";
 
 const NAV_PILL_CLASSES =
   "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors duration-180 ease-out-soft hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground motion-reduce:transition-none";
@@ -21,7 +21,7 @@ const NAV_PILL_CLASSES =
 /**
  * Header of the participant-facing areas. Mobile: the logo with the wordmark and an
  * account button (the bottom bar carries the navigation). Desktop (`lg`): the top bar
- * with the navigation pills (Événements · Pour vous · Organisateurs), the language
+ * with the navigation pills (Événements · Pour vous · Organisateurs, or Administration for an administrator), the language
  * switcher and the account button ("Se connecter", or the person's avatar and first
  * name, opening the account menu). The account button reads the session per request
  * inside `<Suspense>` behind a neutral placeholder. The signed-in area adds the
@@ -34,6 +34,11 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
   const actions = await getTranslations("actions");
 
   const eventsLabels = { events: t("events"), forYou: t("forYou") };
+  const roleLabels = {
+    organizers: t("organizers"),
+    publishEvent: t("publishEvent"),
+    administration: t("administration"),
+  };
 
   return (
     <header className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pt-3.5 pb-2.5 lg:px-8 lg:py-3.5">
@@ -47,9 +52,9 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
             <EventsNavItems className={NAV_PILL_CLASSES} labels={eventsLabels} />
           </Suspense>
           <li>
-            <NavLink href="/become-organizer" className={NAV_PILL_CLASSES}>
-              {t("organizers")}
-            </NavLink>
+            <Suspense fallback={<RolePill className={NAV_PILL_CLASSES} labels={roleLabels} />}>
+              <LiveRolePill className={NAV_PILL_CLASSES} labels={roleLabels} />
+            </Suspense>
           </li>
         </ul>
       </nav>
@@ -66,13 +71,9 @@ export async function SiteHeader({ bell }: { bell?: ReactNode } = {}) {
             <MenuIcon aria-hidden className="size-5" />
           </summary>
           <div className="absolute end-0 z-40 mt-2 w-64 rounded-lg bg-card p-4 shadow-popover">
-            <Link
-              href="/become-organizer"
-              className="mb-2 flex min-h-11 items-center gap-2 rounded-sm text-small font-bold hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              <PlusIcon aria-hidden className="size-4.5" />
-              {t("publishEvent")}
-            </Link>
+            <Suspense fallback={<RoleMenuLink labels={roleLabels} />}>
+              <LiveRoleMenuLink labels={roleLabels} />
+            </Suspense>
             <nav aria-label={t("informationLabel")}>
               <ul>
                 <li>

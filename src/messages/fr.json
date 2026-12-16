@@ -63,7 +63,9 @@
     "myRegistrations": "Mes inscriptions",
     "createEvent": "Créer un événement",
     "accountMenu": "Mon compte",
-    "myOrganizerRequest": "Ma demande organisateur"
+    "myOrganizerRequest": "Ma demande organisateur",
+    "administration": "Administration",
+    "viewSite": "Voir le site"
   },
   "adminSidebar": {
     "label": "Administration",
@@ -118,7 +120,8 @@
     "detailWithCity": "Mon compte · {city}",
     "settings": "Paramètres",
     "myEvents": "Mes événements",
-    "organizerRequest": "Ma demande organisateur"
+    "organizerRequest": "Ma demande organisateur",
+    "administration": "Administration"
   },
   "actions": {
     "continue": "Continuer",

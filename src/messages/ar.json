@@ -63,7 +63,9 @@
     "myRegistrations": "تسجيلاتي",
     "createEvent": "إنشاء فعالية",
     "accountMenu": "حسابي",
-    "myOrganizerRequest": "طلبي كمنظّم"
+    "myOrganizerRequest": "طلبي كمنظّم",
+    "administration": "الإدارة",
+    "viewSite": "عرض الموقع"
   },
   "adminSidebar": {
     "label": "الإدارة",
@@ -118,7 +120,8 @@
     "detailWithCity": "حسابي · {city}",
     "settings": "الإعدادات",
     "myEvents": "فعالياتي",
-    "organizerRequest": "طلبي كمنظّم"
+    "organizerRequest": "طلبي كمنظّم",
+    "administration": "الإدارة"
   },
   "actions": {
     "continue": "متابعة",

@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { getAdminPending } from "@/features/admin/queries";
 import { getAccountSummary } from "@/features/profile/queries";
 import type { Locale } from "@/lib/config";
 
@@ -11,6 +12,7 @@ export async function AccountSidebar() {
   const t = await getTranslations("accountSidebar");
   const locale = (await getLocale()) as Locale;
   const person = await getAccountSummary(locale);
+  const pending = person?.admin ? await getAdminPending() : null;
   return (
     <AccountSidebarView
       label={t("label")}
@@ -20,9 +22,11 @@ export async function AccountSidebar() {
           settings: t("settings"),
           myEvents: t("myEvents"),
           organizerRequest: t("organizerRequest"),
+          administration: t("administration"),
         },
         person?.organizer ?? false,
         Boolean(person?.organizerRequest),
+        pending ? pending.total : null,
       )}
       person={
         person && {

@@ -63,7 +63,9 @@
     "myRegistrations": "My registrations",
     "createEvent": "Create an event",
     "accountMenu": "My account",
-    "myOrganizerRequest": "My organizer application"
+    "myOrganizerRequest": "My organizer application",
+    "administration": "Administration",
+    "viewSite": "View the site"
   },
   "adminSidebar": {
     "label": "Administration",
@@ -118,7 +120,8 @@
     "detailWithCity": "My account · {city}",
     "settings": "Settings",
     "myEvents": "My events",
-    "organizerRequest": "My organizer application"
+    "organizerRequest": "My organizer application",
+    "administration": "Administration"
   },
   "actions": {
     "continue": "Continue",

@@ -1,10 +1,12 @@
 import "server-only";
 
 import { and, desc, eq } from "drizzle-orm";
+import { cache } from "react";
 import { z } from "zod";
 
 import { auditLog } from "@/db/schema/audit";
 import { user } from "@/db/schema/auth";
+import { countPending } from "@/lib/admin/pending";
 import { countAdminQueues } from "@/lib/admin/queues";
 import { requireAdmin } from "@/lib/authz";
 import { ADMIN } from "@/lib/config";
@@ -17,6 +19,17 @@ export async function getAdminQueueCounts() {
   const { db } = await import("@/db");
   return countAdminQueues(db);
 }
+
+/**
+ * The work waiting for the signed-in administrator, each item once (the shell's
+ * "Administration" links); `null` for anyone else. Memoised for one request.
+ */
+export const getAdminPending = cache(async () => {
+  const actor = await requireAdmin();
+  if (!actor.ok) return null;
+  const { db } = await import("@/db");
+  return countPending(await countAdminQueues(db));
+});
 
 const metadataSchema = z.object({ reason: z.string().optional() });
 
