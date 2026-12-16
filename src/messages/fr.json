@@ -73,7 +73,7 @@
     "dashboard": "Tableau de bord",
     "organizers": "Organisateurs",
     "moderation": "Modération",
-    "events": "Événements",
+    "events": "Événements ajoutés",
     "options": "Options et factures",
     "templates": "Modèles de carte",
     "support": "Accompagnement",
@@ -2003,19 +2003,19 @@
     },
     "list": {
       "title": "Événements ajoutés par HEC",
-      "intro": "Pour amorcer le catalogue ; chaque fiche indique sa source et peut être revendiquée.",
+      "intro": "Publiés par l'équipe à partir d'une source publique, en attendant que leur organisateur les reprenne.",
       "add": "Ajouter un événement",
       "caption": "Événements ajoutés par l'équipe",
       "columns": {
         "event": "Événement",
-        "source": "Source",
-        "button": "Bouton public",
         "claim": "Revendication",
-        "registered": "Inscrits"
+        "registered": "Inscrits",
+        "status": "Statut",
+        "action": "À faire"
       },
       "claim": {
         "unclaimed": "Non revendiqué",
-        "pending": "En cours",
+        "pending": "À examiner",
         "claimed": "Revendiqué"
       },
       "empty": "Aucun événement ajouté pour le moment.",
@@ -2023,11 +2023,31 @@
       "next": "Page suivante",
       "tabs": {
         "all": "Tous",
-        "pending": "Revendications à examiner",
+        "pending": "À examiner",
         "unclaimed": "Non revendiqués",
         "claimed": "Revendiqués"
       },
-      "filters": "Filtrer par revendication"
+      "filters": "Filtrer par revendication",
+      "action": {
+        "claim": "Examiner la revendication",
+        "moderation": "Voir l'événement",
+        "editor": "Modifier"
+      },
+      "registrations": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
+      "when": "Période",
+      "upcoming": "À venir",
+      "past": "Passés",
+      "search": "Rechercher un titre",
+      "searchButton": "Rechercher",
+      "emptyTab": {
+        "all": "Aucun événement à venir.",
+        "pending": "Aucune revendication à examiner.",
+        "unclaimed": "Aucun événement à venir sans organisateur.",
+        "claimed": "Aucun événement à venir déjà repris par son organisateur."
+      },
+      "emptyPast": "Aucun événement passé dans cette vue.",
+      "emptySearch": "Aucun titre ne contient « {query} » dans cette vue.",
+      "seeAll": "Voir tous les événements ajoutés"
     },
     "new": {
       "title": "Ajouter un événement",

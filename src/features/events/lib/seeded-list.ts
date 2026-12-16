@@ -6,7 +6,17 @@ import { encodeKeysetCursor, parseKeysetCursor, type KeysetCursor } from "@/lib/
  */
 export const SEEDED_TABS = ["all", "pending", "unclaimed", "claimed"] as const;
 export type SeededTab = (typeof SEEDED_TABS)[number];
-export type SeededListParams = { tab: SeededTab; cursor: KeysetCursor | null };
+/** Upcoming events (soonest first) or past ones (most recent first). */
+export const SEEDED_WHEN = ["upcoming", "past"] as const;
+export type SeededWhen = (typeof SEEDED_WHEN)[number];
+export const SEEDED_SEARCH_MAX = 120;
+export type SeededListParams = {
+  tab: SeededTab;
+  when: SeededWhen;
+  /** Part of a title, in any language. */
+  q: string | null;
+  cursor: KeysetCursor | null;
+};
 
 function first(value: unknown): string | null {
   const item = Array.isArray(value) ? value[0] : value;
@@ -19,8 +29,12 @@ export function parseSeededListParams(searchParams: unknown): SeededListParams {
     typeof searchParams === "object" && searchParams !== null ? searchParams : {}
   ) as Record<string, unknown>;
   const tab = first(raw.tab);
+  const when = first(raw.when);
+  const q = first(raw.q)?.trim() ?? "";
   return {
     tab: SEEDED_TABS.find((item) => item === tab) ?? "all",
+    when: SEEDED_WHEN.find((item) => item === when) ?? "upcoming",
+    q: q && q.length <= SEEDED_SEARCH_MAX ? q : null,
     cursor: parseKeysetCursor(first(raw.cursor)),
   };
 }
@@ -33,6 +47,8 @@ export function seededListQuery(
   const next = { ...current, cursor: null, ...changes };
   return {
     ...(next.tab === "all" ? {} : { tab: next.tab }),
+    ...(next.when === "upcoming" ? {} : { when: next.when }),
+    ...(next.q ? { q: next.q } : {}),
     ...(next.cursor ? { cursor: encodeKeysetCursor(next.cursor) } : {}),
   };
 }
@@ -45,4 +61,13 @@ export function claimState(event: { organizerId: string | null; pendingClaimId: 
   return event.pendingClaimId
     ? ("pending" satisfies ClaimState)
     : ("unclaimed" satisfies ClaimState);
+}
+
+/** Where a row opens: the claim waiting on it, the organizer's event, or the editor. */
+export function seededDestination(event: {
+  organizerId: string | null;
+  pendingClaimId: string | null;
+}): "claim" | "moderation" | "editor" {
+  if (event.pendingClaimId) return "claim";
+  return event.organizerId ? "moderation" : "editor";
 }

@@ -73,7 +73,7 @@
     "dashboard": "Dashboard",
     "organizers": "Organizers",
     "moderation": "Moderation",
-    "events": "Events",
+    "events": "Added events",
     "options": "Options and invoices",
     "templates": "Card templates",
     "support": "Support",
@@ -2003,19 +2003,19 @@
     },
     "list": {
       "title": "Events added by HEC",
-      "intro": "To seed the catalogue; each page states its source and can be claimed.",
+      "intro": "Published by the team from a public source, until their organizer takes them over.",
       "add": "Add an event",
       "caption": "Events added by the team",
       "columns": {
         "event": "Event",
-        "source": "Source",
-        "button": "Public button",
         "claim": "Claim",
-        "registered": "Registered"
+        "registered": "Registered",
+        "status": "Status",
+        "action": "To do"
       },
       "claim": {
         "unclaimed": "Unclaimed",
-        "pending": "Pending",
+        "pending": "To review",
         "claimed": "Claimed"
       },
       "empty": "No added events yet.",
@@ -2023,11 +2023,31 @@
       "next": "Next page",
       "tabs": {
         "all": "All",
-        "pending": "Claims to review",
+        "pending": "To review",
         "unclaimed": "Unclaimed",
         "claimed": "Claimed"
       },
-      "filters": "Filter by claim"
+      "filters": "Filter by claim",
+      "action": {
+        "claim": "Review the claim",
+        "moderation": "View the event",
+        "editor": "Edit"
+      },
+      "registrations": "{count, plural, =0 {no registrations} one {# registration} other {# registrations}}",
+      "when": "Period",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "search": "Search a title",
+      "searchButton": "Search",
+      "emptyTab": {
+        "all": "No upcoming events.",
+        "pending": "No claims to review.",
+        "unclaimed": "No upcoming events without an organizer.",
+        "claimed": "No upcoming events taken over by their organizer."
+      },
+      "emptyPast": "No past events in this view.",
+      "emptySearch": "No title contains “{query}” in this view.",
+      "seeAll": "See every added event"
     },
     "new": {
       "title": "Add an event",
