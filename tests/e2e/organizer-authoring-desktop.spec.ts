@@ -81,7 +81,10 @@ test("on a desktop screen the event form and the card design follow the design",
   // A new event: the form beside the steps ahead, the free-publication note under them.
   await page.goto("/fr/organizer/events/new");
   const ahead = page.getByRole("list", { name: e.stepsLabel });
-  await expectSideBySide(page.getByText(e.basics.title, { exact: true }), ahead);
+  await expectSideBySide(
+    page.getByText(e.basics.title, { exact: true }),
+    page.getByRole("heading", { name: e.stepsLabel, exact: true }),
+  );
   await expect(ahead.getByRole("listitem")).toHaveCount(5);
   const [list, note] = await Promise.all([box(ahead), box(page.getByText(e.freeNote))]);
   expect(list.y + list.height).toBeLessThanOrEqual(note.y);
