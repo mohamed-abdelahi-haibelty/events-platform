@@ -32,6 +32,8 @@ export const adminDataRequestSchema = z.object({
     .max(PRIVACY.detailsMaxLength)
     .optional()
     .transform((value) => value || undefined),
+  /** Records a second request of the same kind while one is open. */
+  another: z.boolean().optional(),
 });
 
 export const dataRequestStartSchema = z.object({ requestId: z.uuid() });

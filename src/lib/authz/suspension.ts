@@ -58,14 +58,14 @@ export async function changeUserAdministration(
       throw new AppError("FORBIDDEN");
 
     const suspended = isAccountSuspended(target);
+    // Someone else decided first: say what the account is now, not just "impossible".
+    if (decision === "suspend" && suspended) throw new AppError("ACCOUNT_ALREADY_SUSPENDED");
+    if (decision === "reactivate" && !suspended) throw new AppError("ACCOUNT_NOT_SUSPENDED");
     if (
-      (decision === "suspend" && suspended) ||
-      (decision === "reactivate" && !suspended) ||
       (decision === "grant_admin" && target.role === "admin") ||
       (decision === "revoke_admin" && target.role !== "admin")
-    ) {
-      throw new AppError("INVALID_TRANSITION");
-    }
+    )
+      throw new AppError("ACCOUNT_ROLE_CHANGED");
     if (
       target.role === "admin" &&
       !suspended &&

@@ -1,3 +1,4 @@
+import { DownloadIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
@@ -43,6 +44,7 @@ const paramsSchema = z.object({
   status: z.enum(DATA_REQUEST_STATUSES).optional().catch(undefined),
   q: z.string().trim().min(1).max(254).optional().catch(undefined),
   cursor: z.string().max(200).optional().catch(undefined),
+  back: z.literal("1").optional().catch(undefined),
 });
 type Params = z.infer<typeof paramsSchema>;
 
@@ -60,7 +62,11 @@ export default async function AdminDataRequestsPage({
   const status = params.status ?? "active";
   const t = await getTranslations("adminPrivacy.list");
   const [page, counts, locale, labels] = await Promise.all([
-    listDataRequests({ kind: params.kind ?? null, status, search: params.q ?? null }, cursor),
+    listDataRequests(
+      { kind: params.kind ?? null, status, search: params.q ?? null },
+      cursor,
+      params.back === "1",
+    ),
     countDataRequests(),
     getLocale() as Promise<Locale>,
     getDataRequestLabels(),
@@ -71,7 +77,7 @@ export default async function AdminDataRequestsPage({
   const closedView = status === "closed";
 
   const href = (change: Partial<Params>) => {
-    const next = { ...params, cursor: undefined, ...change };
+    const next = { ...params, cursor: undefined, back: undefined, ...change };
     const query = Object.fromEntries(
       Object.entries(next).filter(
         (entry): entry is [string, string] => typeof entry[1] === "string",
@@ -83,7 +89,29 @@ export default async function AdminDataRequestsPage({
     pathname: "/admin/data-requests/[id]",
     params: { id: row.id },
   });
-  const who = (row: DataRequestRow) => row.email ?? t("erased");
+  // An erased account has no address left: the request's own reference tells them apart.
+  const who = (row: DataRequestRow) =>
+    row.email ? (
+      <bdi dir="ltr">{row.email}</bdi>
+    ) : (
+      t("erasedRef", { ref: row.id.slice(-8).toUpperCase() })
+    );
+  // Deleting an account cannot be undone, so it never looks like a download.
+  const kindIcons = { access: DownloadIcon, rectification: PencilIcon, deletion: Trash2Icon };
+  const kind = (row: DataRequestRow) => {
+    const Icon = kindIcons[row.kind];
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-1.5",
+          row.kind === "deletion" && "font-bold text-destructive",
+        )}
+      >
+        <Icon aria-hidden className="size-4 shrink-0" />
+        {labels.kinds[row.kind]}
+      </span>
+    );
+  };
   const channels: Record<DataRequestRow["channel"], string> = {
     account: t("channels.account"),
     email: t("channels.email"),
@@ -148,7 +176,6 @@ export default async function AdminDataRequestsPage({
           <Link
             href={rowHref(row)}
             className={cn("truncate font-bold underline-offset-4 hover:underline", ROW_LINK)}
-            dir="ltr"
           >
             {who(row)}
           </Link>
@@ -156,7 +183,7 @@ export default async function AdminDataRequestsPage({
         </span>
       ),
     },
-    { key: "kind", header: t("columns.kind"), cell: (row) => labels.kinds[row.kind] },
+    { key: "kind", header: t("columns.kind"), cell: kind },
     { key: "status", header: t("columns.status"), cell: badges },
     { key: "due", header: closedView ? t("columns.closed") : t("columns.due"), cell: due },
   ];
@@ -255,6 +282,10 @@ export default async function AdminDataRequestsPage({
                   email: t("form.email"),
                   kind: t("form.kind"),
                   channel: t("form.channel"),
+                  kindPlaceholder: t("form.kindPlaceholder"),
+                  channelPlaceholder: t("form.channelPlaceholder"),
+                  clock: t("form.clock"),
+                  another: t("form.another"),
                   details: t("form.details"),
                   detailsHint: t("form.detailsHint"),
                   submit: t("form.submit"),
@@ -265,6 +296,9 @@ export default async function AdminDataRequestsPage({
         />
         <p className="max-w-3xl text-sm text-muted-foreground">{t("intro")}</p>
       </div>
+      <h2 className="font-display text-h3">
+        {closedView ? t("closedHeading") : t("queueHeading")}
+      </h2>
       <DataTable
         caption={t("caption")}
         columns={columns}
@@ -272,15 +306,18 @@ export default async function AdminDataRequestsPage({
         rowKey={(row) => row.id}
         rowHref={rowHref}
         mobile={{
-          title: (row) => <span dir="ltr">{who(row)}</span>,
+          title: who,
+          // Two fixed lines: what it is, then how long is left, always at the same end.
           subtitle: (row) => (
-            <span className="flex flex-col gap-1.5">
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="flex flex-col gap-1.5 pt-1">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                {kind(row)}
                 {badges(row)}
-                <span>{labels.kinds[row.kind]}</span>
               </span>
-              {due(row)}
-              <span className="text-xs">{received(row)}</span>
+              <span className="flex items-end justify-between gap-3">
+                <span className="min-w-0">{received(row)}</span>
+                <span className="shrink-0 text-end text-sm [&>span]:items-end">{due(row)}</span>
+              </span>
             </span>
           ),
         }}
@@ -308,7 +345,13 @@ export default async function AdminDataRequestsPage({
             : null
         }
         pagination={{
-          firstHref: cursor ? href({}) : null,
+          firstHref: page.previous ? href({}) : null,
+          previous: page.previous
+            ? {
+                href: href({ cursor: encodeKeysetCursor(page.previous), back: "1" }),
+                label: t("previous"),
+              }
+            : null,
           nextHref: page.next ? href({ cursor: encodeKeysetCursor(page.next) }) : null,
           firstLabel: t("first"),
           nextLabel: t("next"),

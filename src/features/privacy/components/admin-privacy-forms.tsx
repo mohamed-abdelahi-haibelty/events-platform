@@ -46,6 +46,12 @@ export function NewDataRequestForm({
     email: string;
     kind: string;
     channel: string;
+    kindPlaceholder: string;
+    channelPlaceholder: string;
+    /** When the legal clock starts, and that the person is told. */
+    clock: string;
+    /** Confirms a second open request of the same kind. */
+    another: string;
     details: string;
     detailsHint: string;
     submit: string;
@@ -70,10 +76,20 @@ export function NewDataRequestForm({
         />
       </FormField>
       <FormField form={form} name="kind" label={labels.kind}>
-        <FormSelect control={form.controlProps("kind")} options={kinds} required />
+        <FormSelect
+          control={form.controlProps("kind")}
+          options={kinds}
+          placeholder={labels.kindPlaceholder}
+          required
+        />
       </FormField>
       <FormField form={form} name="channel" label={labels.channel}>
-        <FormSelect control={form.controlProps("channel")} options={channels} required />
+        <FormSelect
+          control={form.controlProps("channel")}
+          options={channels}
+          placeholder={labels.channelPlaceholder}
+          required
+        />
       </FormField>
       <div>
         <FormField form={form} name="details" label={labels.details} hint={labels.detailsHint}>
@@ -86,7 +102,18 @@ export function NewDataRequestForm({
         </FormField>
       </div>
       <div className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">{labels.clock}</p>
         <FormAlert message={form.formError} />
+        {form.errorCode === "DATA_REQUEST_EXISTS" ? (
+          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+            <input
+              {...form.controlProps("another")}
+              type="checkbox"
+              className="size-6 shrink-0 accent-success"
+            />
+            {labels.another}
+          </label>
+        ) : null}
         <Button {...form.submitProps} size="md">
           {labels.submit}
         </Button>

@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { user } from "@/db/schema/auth";
@@ -82,6 +82,20 @@ export const createDataRequestForUserAction = createSafeAction({
       kickOutbox();
       await refreshCounts(outcome.cancelledEventIds);
       return ok({ id: outcome.requestId });
+    }
+    if (!input.another) {
+      const [open] = await db
+        .select({ id: dataRequests.id })
+        .from(dataRequests)
+        .where(
+          and(
+            eq(dataRequests.userId, person.id),
+            eq(dataRequests.kind, input.kind),
+            ne(dataRequests.status, "closed"),
+          ),
+        )
+        .limit(1);
+      if (open) return fail("DATA_REQUEST_EXISTS");
     }
     const created = await service.createDataRequest(db, {
       userId: person.id,

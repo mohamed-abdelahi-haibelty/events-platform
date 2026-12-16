@@ -71,6 +71,7 @@ export function useActionForm<Output>({
   const idPrefix = useId();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
+  const [errorCode, setErrorCode] = useState<string>();
   const [pending, startTransition] = useTransition();
 
   const fieldId = (name: string) => `${idPrefix}-${name}`;
@@ -162,6 +163,7 @@ export function useActionForm<Output>({
         const releaseReload = holdReload();
         try {
           const result = await action(values, locale);
+          setErrorCode(result.ok ? undefined : result.error.code);
           if (result.ok) {
             showErrors({}, undefined, focus);
             onSuccess?.(result.data);
@@ -195,6 +197,8 @@ export function useActionForm<Output>({
     pending,
     /** Shown in the alert region above the submit button. */
     formError,
+    /** The code behind `formError`, for a form that offers a way past one refusal. */
+    errorCode,
     fieldError: (name: string): string | undefined => fieldErrors[name],
     validateFields,
     clearFixedErrors,

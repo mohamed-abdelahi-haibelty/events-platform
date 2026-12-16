@@ -14,7 +14,7 @@ type PageHeaderProps = {
 export function PageHeader({ title, titleClassName, action, className }: PageHeaderProps) {
   return (
     <header className={cn("flex items-center justify-between gap-3", className)}>
-      <h1 className={cn("font-display text-h1", titleClassName)}>{title}</h1>
+      <h1 className={cn("font-display text-h1 text-balance", titleClassName)}>{title}</h1>
       {action ? <div className="shrink-0">{action}</div> : null}
     </header>
   );

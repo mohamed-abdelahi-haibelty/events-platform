@@ -217,7 +217,11 @@
     "ORGANIZER_NAME_PENDING": "A name change request is already waiting for the team's answer.",
     "ORGANIZER_NAME_UNCHANGED": "Enter a name different from the current one.",
     "TAXONOMY_SLUG_TAKEN": "This URL identifier is already taken, maybe by a deleted entry. Choose another.",
-    "TAXONOMY_LIST_FULL": "This list has reached its maximum size. Merge or delete entries before adding one."
+    "TAXONOMY_LIST_FULL": "This list has reached its maximum size. Merge or delete entries before adding one.",
+    "ACCOUNT_ALREADY_SUSPENDED": "This account is already suspended. Reload the page to see the decision.",
+    "ACCOUNT_NOT_SUSPENDED": "This account is not suspended: it is already active. Reload the page.",
+    "ACCOUNT_ROLE_CHANGED": "This account's role was already changed. Reload the page to see the current role.",
+    "DATA_REQUEST_EXISTS": "This person already has an open request of this kind. Find it in the list, or confirm to record another."
   },
   "pages": {
     "about": {
@@ -3510,20 +3514,20 @@
     }
   },
   "adminAccounts": {
-    "title": "Accounts and roles",
+    "title": "Accounts",
     "detail": "Account details",
     "name": "Name",
     "email": "Email address",
     "phone": "Phone",
-    "role": "Role",
+    "role": "Access",
     "status": "Status",
     "admin": "Administrator",
-    "participant": "Participant",
+    "participant": "Standard access",
     "active": "Active",
     "suspended": "Suspended",
-    "allRoles": "All roles",
+    "allRoles": "All access",
     "allStatuses": "All statuses",
-    "search": "Name, email, phone or organizer",
+    "search": "Search by name, email, phone or organizer",
     "searchButton": "Search",
     "first": "First page",
     "next": "Next page",
@@ -3534,7 +3538,6 @@
     "complete": "Complete",
     "incomplete": "Incomplete",
     "registrations": "Registrations",
-    "events": "Events",
     "organizer": "Organizer",
     "timeline": "History",
     "emptyTimeline": "No actions recorded.",
@@ -3562,7 +3565,6 @@
     "roleCard": "Platform role",
     "back": "Back",
     "reasonMissing": "Give the reason before confirming.",
-    "reasonInternal": "Reason (kept in the history, not sent to the person)",
     "reasonOrganizer": "Reason (shared with the organizer)",
     "confirmSuspend": "Suspend {name}'s account?",
     "suspendEffect": "The person can no longer sign in: their sessions end at once and an email tells them. Their registrations and events stay in place.",
@@ -3579,7 +3581,7 @@
     "suspendedSince": "Suspended on {date} by {actor}",
     "suspendedReason": "Reason: {reason}",
     "admins": "Administrators",
-    "participants": "Participants",
+    "participants": "Standard access",
     "organizers": "Organizers",
     "organizerOf": "Organizer: <bdi>{name}</bdi> ({status})",
     "noName": "No name",
@@ -3590,7 +3592,22 @@
     "newest": "Newest first",
     "oldest": "Oldest first",
     "emptyFor": "No account for “{query}” with these filters.",
-    "clearFilters": "Clear the search and filters"
+    "clearFilters": "Clear the search and filters",
+    "searchPlaceholder": "E.g. Aïcha or 36 00 00 01",
+    "previous": "Previous page",
+    "range": "{from, number}–{to, number} of {total, number}",
+    "openLog": "See in the log",
+    "copyEmail": "Copy the email address",
+    "copyPhone": "Copy the phone number",
+    "copied": "Copied",
+    "eventsCreated": "Events created",
+    "reasonAccess": "Reason for the account decision (kept in the history, not sent to the person)",
+    "reasonRole": "Reason for the role change (kept in the history, not sent to the person)",
+    "groups": {
+      "identity": "Identity",
+      "status": "Status",
+      "activity": "Activity"
+    }
   },
   "adminTaxonomy": {
     "title": "Reference data",
@@ -3833,7 +3850,7 @@
   "adminPrivacy": {
     "list": {
       "title": "Data requests",
-      "intro": "Data downloads, corrections and deletions asked for by participants, to handle before the 30-day legal time limit.",
+      "intro": "Data downloads, corrections and deletions asked for by participants. Each request must be closed within 30 days; it turns orange 5 days before its due date.",
       "record": "Record a request received by email or phone",
       "form": {
         "email": "Account address",
@@ -3841,7 +3858,11 @@
         "channel": "Received by",
         "details": "What the person asks",
         "detailsHint": "Optional. For a correction: the event, the field and the right value.",
-        "submit": "Record the request"
+        "submit": "Record the request",
+        "kindPlaceholder": "Choose the kind",
+        "channelPlaceholder": "Choose the channel",
+        "clock": "The 30-day limit starts when you record it, and the person gets a confirmation email.",
+        "another": "Record another request anyway"
       },
       "channels": {
         "email": "Email",
@@ -3861,7 +3882,6 @@
         "closed": "Closed"
       },
       "manual": "Manual decision",
-      "erased": "Erased account",
       "first": "First",
       "next": "Next",
       "recordButton": "Record a request",
@@ -3891,7 +3911,11 @@
         "clear": "No requests to handle.",
         "closed": "{count, plural, =0 {No closed requests} one {# closed request, most recent first} other {# closed requests, most recent first}}",
         "search": "Requests whose address contains “{query}”"
-      }
+      },
+      "erasedRef": "Erased account · ref. {ref}",
+      "previous": "Previous",
+      "queueHeading": "Request queue",
+      "closedHeading": "Closed requests"
     },
     "detail": {
       "title": "Data request",
@@ -3988,13 +4012,20 @@
       "applying": "Applying…",
       "applyBeforeExport": "Apply your filters first: the export uses the filters shown in the list.",
       "export": "Export as CSV",
-      "exportHint": "At most {max, number} entries, with the applied filters. The export itself is recorded in the log."
+      "exportHint": "At most {max, number} entries, with the applied filters. The export itself is recorded in the log.",
+      "actorHint": "Part of the name is enough.",
+      "entityHint": "Part of the title or name is enough.",
+      "clearFrom": "Clear the start date",
+      "clearTo": "Clear the end date",
+      "presets": "Quick periods",
+      "exportEmpty": "Nothing to export with these filters."
     },
     "columns": {
-      "when": "Date",
       "action": "Action",
       "actor": "Actor",
-      "entity": "Item"
+      "entity": "Item",
+      "whenZone": "Date (Nouakchott time)",
+      "when": "Date"
     },
     "caption": "Log entries",
     "empty": "No entry matches these filters.",
@@ -4193,6 +4224,18 @@
       "entity": "item",
       "from": "start date",
       "to": "end date"
+    },
+    "previous": "Previous",
+    "presets": {
+      "today": "Today",
+      "week": "Last 7 days",
+      "month": "Last 30 days"
+    },
+    "entityGroups": {
+      "people": "People and organizers",
+      "events": "Events",
+      "cards": "Cards",
+      "taxonomy": "Taxonomy"
     }
   },
   "install": {

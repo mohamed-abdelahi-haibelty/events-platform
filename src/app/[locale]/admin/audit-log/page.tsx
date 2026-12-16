@@ -10,8 +10,9 @@ import { AuditFilterForm } from "@/features/audit/components/audit-filter-form";
 import { getAuditWording } from "@/features/audit/components/describe";
 import { AUDIT_FAMILY_KEYS } from "@/features/audit/lib/families";
 import {
-  AUDIT_ENTITY_TYPES,
+  AUDIT_ENTITY_GROUPS,
   auditFilterQuery,
+  auditPresets,
   ignoredAuditParams,
   parseAuditFilters,
 } from "@/features/audit/lib/filters";
@@ -36,7 +37,7 @@ export default async function AdminAuditLogPage({
   const ignored = ignoredAuditParams(params);
   const cursor = parseKeysetCursor(typeof params.cursor === "string" ? params.cursor : null);
   const locale = (await getLocale()) as Locale;
-  const page = await listAuditLog(filters, cursor, locale);
+  const page = await listAuditLog(filters, cursor, locale, params.back === "1");
   const t = await getTranslations("auditLog");
   const [wording, messages] = await Promise.all([getAuditWording(locale), getMessages()]);
   const format = getAppFormatter({ locale });
@@ -102,7 +103,7 @@ export default async function AdminAuditLogPage({
       </span>
     ) : null;
   const columns: DataTableColumn<AuditEntry>[] = [
-    { key: "when", header: t("columns.when"), cell: when },
+    { key: "when", header: t("columns.whenZone"), cell: when },
     {
       key: "action",
       header: t("columns.action"),
@@ -121,6 +122,21 @@ export default async function AdminAuditLogPage({
     { key: "actor", header: t("columns.actor"), cell: actor },
     { key: "entity", header: t("columns.entity"), cell: item },
   ];
+  const groupNames: Record<keyof typeof AUDIT_ENTITY_GROUPS, string> = {
+    people: t("entityGroups.people"),
+    events: t("entityGroups.events"),
+    cards: t("entityGroups.cards"),
+    taxonomy: t("entityGroups.taxonomy"),
+  };
+  const entityTypes = (Object.keys(groupNames) as (keyof typeof groupNames)[]).flatMap((group) =>
+    AUDIT_ENTITY_GROUPS[group].map((type) => ({
+      value: type,
+      label: wording.entityType(type),
+      group: groupNames[group],
+    })),
+  );
+  const presets = auditPresets(new Date());
+  const [newest, oldest] = [page.rows[0], page.rows.at(-1)];
   const exportQuery = new URLSearchParams({ ...query, locale }).toString();
   const chipLabel: Record<string, (value: string) => string> = {
     family: (value) => familyLabel(value),
@@ -185,11 +201,13 @@ export default async function AdminAuditLogPage({
               ...AUDIT_FAMILY_KEYS.map((family) => ({ value: family, label: familyLabel(family) })),
               { value: "other", label: familyLabel("other") },
             ]}
-            entityTypes={AUDIT_ENTITY_TYPES.map((type) => ({
-              value: type,
-              label: wording.entityType(type),
-            }))}
-            exportHref={`/api/admin/audit-log/export?${exportQuery}`}
+            entityTypes={entityTypes}
+            presets={[
+              { label: t("presets.today"), ...presets.today },
+              { label: t("presets.week"), ...presets.week },
+              { label: t("presets.month"), ...presets.month },
+            ]}
+            exportHref={page.rows.length ? `/api/admin/audit-log/export?${exportQuery}` : null}
           />
         </NextIntlClientProvider>
       </Card>
@@ -229,7 +247,17 @@ export default async function AdminAuditLogPage({
         empty={empty}
         emptyAction={chips.length ? { href: "/admin/audit-log", label: t("clearAll") } : null}
         pagination={{
-          firstHref: cursor ? href({}) : null,
+          firstHref: page.previous ? href({}) : null,
+          previous: page.previous
+            ? {
+                href: href({ cursor: encodeKeysetCursor(page.previous), back: "1" }),
+                label: t("previous"),
+              }
+            : null,
+          position:
+            newest && oldest
+              ? format.dateTimeRange(oldest.createdAt, newest.createdAt, "eventCardDate")
+              : null,
           nextHref: page.next ? href({ cursor: encodeKeysetCursor(page.next) }) : null,
           firstLabel: t("first"),
           nextLabel: t("next"),

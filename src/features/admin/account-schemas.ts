@@ -7,6 +7,8 @@ export const accountListSchema = z.object({
   status: z.enum(["active", "suspended"]).optional().catch(undefined),
   sort: z.enum(["newest", "oldest"]).optional().catch(undefined),
   cursor: z.uuid().optional().catch(undefined),
+  /** "1": the page before `cursor` instead of the one after it. */
+  back: z.literal("1").optional().catch(undefined),
 });
 
 export const accountDecisionSchema = z.object({

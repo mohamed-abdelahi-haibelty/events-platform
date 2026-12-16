@@ -39,3 +39,27 @@ export function parseKeysetCursor(value: string | null | undefined): KeysetCurso
     return null;
   }
 }
+
+/** A page of a list: after `cursor`, or before it when the reader goes back. */
+export type KeysetPosition = { cursor: KeysetCursor | null; back: boolean };
+
+/**
+ * Cuts a page from rows read with one extra (`size + 1`). Going back, the rows were read
+ * in the reverse order from the cursor, so they are turned round; the page that was left
+ * is then always next.
+ */
+export function keysetPage<Row>(
+  read: readonly Row[],
+  size: number,
+  { cursor, back }: { cursor: unknown; back: boolean },
+): { rows: Row[]; hasPrevious: boolean; hasNext: boolean } {
+  const more = read.length > size;
+  const rows = read.slice(0, size);
+  const backward = back && Boolean(cursor);
+  if (backward) rows.reverse();
+  return {
+    rows,
+    hasPrevious: backward ? more : Boolean(cursor),
+    hasNext: backward || more,
+  };
+}

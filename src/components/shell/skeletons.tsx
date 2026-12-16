@@ -76,3 +76,39 @@ export function SignInRequiredSkeleton() {
     </Card>
   );
 }
+
+/**
+ * Stands for an admin list: title, filter pills, search, then rows (a two-line list on a
+ * phone, a table on a desktop), so the page does not jump when the rows arrive.
+ */
+export function AdminListSkeleton() {
+  return (
+    <LoadingRegion>
+      <div aria-hidden className="flex flex-col gap-4">
+        <PageHeaderSkeleton />
+        <Skeleton className="h-4 w-full max-w-xl rounded-full" />
+        <Card className="gap-3 p-3 lg:bg-transparent lg:p-0">
+          <div className="flex gap-2 overflow-hidden">
+            {["w-24", "w-32", "w-28", "w-28"].map((width, index) => (
+              <Skeleton key={index} className={`h-11 shrink-0 rounded-full lg:h-10 ${width}`} />
+            ))}
+          </div>
+          <Skeleton className="h-11 w-full lg:w-80" />
+          <div className="flex flex-col divide-y divide-border lg:rounded-lg lg:bg-card lg:px-6 lg:py-3">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div key={index} className="flex items-center gap-6 py-4">
+                <span className="flex flex-1 flex-col gap-2 lg:flex-2">
+                  <Skeleton className="h-4 w-2/3 rounded-full" />
+                  <Skeleton className="h-3 w-1/3 rounded-full" />
+                </span>
+                <Skeleton className="hidden h-4 flex-1 rounded-full lg:block" />
+                <Skeleton className="hidden h-4 flex-1 rounded-full lg:block" />
+                <Skeleton className="hidden h-6 w-20 rounded-full lg:block" />
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+    </LoadingRegion>
+  );
+}

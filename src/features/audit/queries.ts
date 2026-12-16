@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, gte, inArray, lt, sql, type SQL } from "drizzle-orm";
+import { type SQL, and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Database } from "@/db";
@@ -17,7 +17,7 @@ import { listEventTitles } from "@/features/events/event-titles";
 import { requireAdmin } from "@/lib/authz";
 import { AUDIT, type Locale } from "@/lib/config";
 import { AppError } from "@/lib/errors/app-error";
-import type { KeysetCursor } from "@/lib/keyset-cursor";
+import { keysetPage, type KeysetCursor } from "@/lib/keyset-cursor";
 
 import { AUDIT_FAMILIES, OTHER_AUDIT_ACTIONS } from "./lib/families";
 import { auditDayRange, type AuditFilters } from "./lib/filters";
@@ -101,17 +101,30 @@ const entryColumns = {
   createdAt: auditLog.createdAt,
   cursorAt,
 };
-async function readPage(db: Database, where: SQL[], cursor: KeysetCursor | null, size: number) {
+async function readPage(
+  db: Database,
+  where: SQL[],
+  cursor: KeysetCursor | null,
+  size: number,
+  back = false,
+) {
+  const backward = back && cursor !== null;
   const before = cursor
     ? [
-        sql`(${auditLog.createdAt}, ${auditLog.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`,
+        backward
+          ? sql`(${auditLog.createdAt}, ${auditLog.id}) > (${cursor.at}::timestamptz, ${cursor.id}::uuid)`
+          : sql`(${auditLog.createdAt}, ${auditLog.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`,
       ]
     : [];
   return db
     .select(entryColumns)
     .from(auditLog)
     .where(and(...where, ...before))
-    .orderBy(desc(auditLog.createdAt), desc(auditLog.id))
+    .orderBy(
+      ...(backward
+        ? [asc(auditLog.createdAt), asc(auditLog.id)]
+        : [desc(auditLog.createdAt), desc(auditLog.id)]),
+    )
     .limit(size);
 }
 type EntryRow = Awaited<ReturnType<typeof readPage>>[number];
@@ -215,17 +228,20 @@ export async function listAuditLog(
   filters: AuditFilters,
   cursor: KeysetCursor | null,
   locale: Locale,
+  /** Read the page before `cursor` instead of the one after it. */
+  back = false,
 ) {
   await authorize();
   const { db } = await import("@/db");
   const where = await conditions(db, filters);
-  if (!where) return { rows: [], next: null };
-  const rows = await readPage(db, where, cursor, AUDIT.pageSize + 1);
-  const page = await withNames(db, rows.slice(0, AUDIT.pageSize), locale);
-  const last = page.at(-1);
+  if (!where) return { rows: [], previous: null, next: null };
+  const read = await readPage(db, where, cursor, AUDIT.pageSize + 1, back);
+  const page = keysetPage(read, AUDIT.pageSize, { cursor, back });
+  const at = (row: EntryRow | undefined) => (row ? { at: row.cursorAt, id: row.id } : null);
   return {
-    rows: page,
-    next: rows.length > AUDIT.pageSize && last ? { at: last.cursorAt, id: last.id } : null,
+    rows: await withNames(db, page.rows, locale),
+    previous: page.hasPrevious ? at(page.rows[0]) : null,
+    next: page.hasNext ? at(page.rows.at(-1)) : null,
   };
 }
 
