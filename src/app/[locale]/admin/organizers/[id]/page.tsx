@@ -271,7 +271,9 @@ export default async function AdminOrganizerReviewPage({
                 ))}
               </ul>
             )}
-            <p className="text-xs text-muted-foreground">{t("documentHint")}</p>
+            {review.documents.length > 0 ? (
+              <p className="text-xs text-muted-foreground">{t("documentHint")}</p>
+            ) : null}
           </section>
 
           {review.nameRequest ? (

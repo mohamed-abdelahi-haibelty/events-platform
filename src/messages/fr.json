@@ -1356,7 +1356,6 @@
     },
     "moderation": {
       "title": "Modération des événements",
-      "subtitle": "{count, plural, =0 {Aucun événement n'attend de décision.} one {# événement attend une décision.} other {# événements attendent une décision.}}",
       "caption": "Événements à modérer",
       "filters": "Filtrer par statut",
       "tabs": {
@@ -1372,34 +1371,52 @@
       "columns": {
         "event": "Événement",
         "organizer": "Organisateur",
-        "date": "Date",
+        "date": "Date de l'événement",
         "city": "Ville",
-        "reason": "Motif",
-        "status": "Statut"
+        "reason": "À vérifier",
+        "status": "Statut",
+        "sent": "Envoyé",
+        "updated": "Dernier changement"
       },
       "reasons": {
-        "submitted": "Nouveau",
+        "submitted": "Nouvel événement",
         "changed": "Date ou lieu modifié"
       },
       "online": "En ligne",
       "noOrganizer": "Sans organisateur",
       "empty": "Aucun événement ici.",
       "first": "Première page",
-      "next": "Page suivante"
+      "next": "Page suivante",
+      "subtitles": {
+        "review": "{count, plural, =0 {Aucun événement n'attend de décision.} one {# événement attend une décision. Vérifiez l'organisateur, la date et le lieu.} other {# événements attendent une décision. Vérifiez l'organisateur, la date et le lieu.}}",
+        "published": "{count, plural, =0 {Aucun événement publié.} one {# événement publié.} other {# événements publiés.}}",
+        "rejected": "{count, plural, =0 {Aucun événement renvoyé.} one {# événement renvoyé à son organisateur.} other {# événements renvoyés à leur organisateur.}}",
+        "cancelled": "{count, plural, =0 {Aucun événement annulé.} one {# événement annulé.} other {# événements annulés.}}",
+        "archived": "{count, plural, =0 {Aucun événement dépublié.} one {# événement dépublié.} other {# événements dépubliés.}}"
+      },
+      "urgency": {
+        "soon": "Commence dans moins de {hours} h",
+        "started": "Déjà commencé"
+      },
+      "sentAgo": "envoyé {ago}",
+      "sort": "Ordre",
+      "sorts": {
+        "waiting": "Plus anciens envois d'abord",
+        "soonest": "Commence bientôt d'abord"
+      }
     },
     "eventReview": {
       "back": "Retour à la modération",
       "submitted": "Envoyé le {date} par {name}",
       "changed": "Date ou lieu modifié le {date}",
       "checks": "Contrôles",
-      "checksHint": "Cochez chaque point après l'avoir vérifié.",
+      "checksHint": "La modération vérifie que l'organisateur, la date et le lieu existent, pas la qualité. Cochez chaque point après l'avoir vérifié.",
       "checkOrganizer": "L'organisateur existe",
       "checkDate": "La date est plausible",
       "checkVenue": "Le lieu existe",
       "online": "Événement en ligne",
       "noVenue": "Lieu non renseigné",
       "pastDate": "Attention : cette date est passée.",
-      "qualityNote": "La modération vérifie l'existence de l'organisateur, la date et le lieu. Elle ne juge pas la qualité.",
       "decision": "Décision",
       "reasonPlaceholder": "Ex. L'adresse indiquée est introuvable, merci de la préciser.",
       "publish": "Publier",
@@ -1411,7 +1428,6 @@
       "done": "Décision enregistrée.",
       "noDecision": "Aucune décision possible dans cet état.",
       "currentReason": "Motif communiqué à l'organisateur",
-      "organizer": "Organisateur",
       "noOrganizer": "Cet événement n'a pas d'organisateur.",
       "openOrganizer": "Voir la vérification",
       "publicPage": "Voir la fiche publique",
@@ -1439,7 +1455,11 @@
           "title": "Annuler « {title} » ?",
           "consequence": "Chaque inscrit confirmé est prévenu par e-mail et par notification. Cette décision est définitive."
         }
-      }
+      },
+      "openMap": "Voir le lieu sur la carte",
+      "previewInert": "Non cliquable",
+      "toDecision": "Décider",
+      "listingSettings": "Réglages de la fiche (bouton principal)"
     },
     "eventAudit": {
       "submitted": "Envoyé pour vérification",

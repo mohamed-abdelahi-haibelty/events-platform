@@ -497,6 +497,8 @@ export const ADMIN = {
   summaryMaxRecipients: 50,
   /** Administrative actions that can enqueue a suspension email, per hour and administrator. */
   accountSuspensionsPerHour: 20,
+  /** An event waiting for moderation and starting within this many hours is flagged. */
+  urgentStartHours: 48,
 } as const;
 
 /** Administrator overview (`/admin`): aggregates only, never a person. */

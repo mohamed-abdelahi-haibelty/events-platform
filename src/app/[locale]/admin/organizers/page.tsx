@@ -54,6 +54,7 @@ export default async function AdminOrganizersPage({
     rejected: t("tabs.rejected"),
     suspended: t("tabs.suspended"),
   };
+  const sortLabels = { oldest: t("oldest"), newest: t("newest") };
   const href = (changes: Parameters<typeof reviewQueueQuery>[1]) => ({
     pathname: "/admin/organizers" as const,
     query: reviewQueueQuery(params, changes),
@@ -169,7 +170,7 @@ export default async function AdminOrganizersPage({
           value: params.sort,
           options: REVIEW_SORTS.map((sort) => ({
             value: sort,
-            label: t(sort),
+            label: sortLabels[sort],
             href: href({ sort }),
           })),
         }}

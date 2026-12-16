@@ -1,4 +1,6 @@
+import { AlarmClockIcon, CalendarClockIcon, SparklesIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
@@ -10,9 +12,11 @@ import {
 } from "@/features/events/components/authoring/own-event-list";
 import { reviewReason } from "@/features/events/lib/moderation";
 import {
+  MODERATION_SORTS,
   MODERATION_TABS,
   moderationQueueQuery,
   parseModerationQueueParams,
+  startUrgency,
 } from "@/features/events/lib/moderation-queue";
 import {
   countModerationTabs,
@@ -21,13 +25,30 @@ import {
 } from "@/features/events/moderation-queries";
 import { localizedName } from "@/features/taxonomy/lib/names";
 import { listCities } from "@/features/taxonomy/queries";
-import type { Locale } from "@/lib/config";
+import { ADMIN, DEFAULT_TIME_ZONE, type Locale } from "@/lib/config";
 import { getAppFormatter } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.moderation");
   return { title: t("title") };
+}
+
+/** Why an event waits: its own tones, not an organizer status's. */
+function ReasonBadge({ reason, label }: { reason: "submitted" | "changed"; label: string }) {
+  const Icon = reason === "submitted" ? SparklesIcon : CalendarClockIcon;
+  return (
+    <span
+      className={
+        reason === "submitted"
+          ? "inline-flex h-6 w-fit shrink-0 items-center gap-1 rounded-full bg-brand-sky px-2.5 text-xs font-bold whitespace-nowrap"
+          : "inline-flex h-6 w-fit shrink-0 items-center gap-1 rounded-full bg-brand-peach px-2.5 text-xs font-bold whitespace-nowrap"
+      }
+    >
+      <Icon aria-hidden className="size-3.5" />
+      {label}
+    </span>
+  );
 }
 
 export default async function AdminModerationPage({
@@ -41,6 +62,10 @@ export default async function AdminModerationPage({
     countModerationTabs(),
   ]);
   const [statuses, cities] = await Promise.all([eventStatusLabels(), listCities()]);
+  // Waiting times and the "starts soon" flag are relative to the request.
+  await connection();
+  const now = new Date();
+  const isReview = params.tab === "review";
   const t = await getTranslations("admin.moderation");
   const cityName = new Map(cities.map((city) => [city.id, localizedName(city, locale)]));
   const tabs = {
@@ -50,6 +75,16 @@ export default async function AdminModerationPage({
     cancelled: t("tabs.cancelled"),
     archived: t("tabs.archived"),
   };
+  const format = getAppFormatter({ locale, timeZone: DEFAULT_TIME_ZONE });
+  const count = counts[params.tab];
+  const subtitles = {
+    review: t("subtitles.review", { count }),
+    published: t("subtitles.published", { count }),
+    rejected: t("subtitles.rejected", { count }),
+    cancelled: t("subtitles.cancelled", { count }),
+    archived: t("subtitles.archived", { count }),
+  };
+  const sortLabels = { waiting: t("sorts.waiting"), soonest: t("sorts.soonest") };
   const reasons = { submitted: t("reasons.submitted"), changed: t("reasons.changed") };
   const href = (changes: Parameters<typeof moderationQueueQuery>[1]) => ({
     pathname: "/admin/moderation" as const,
@@ -71,11 +106,25 @@ export default async function AdminModerationPage({
       status: row.status,
       recheckPending: row.recheckRequestedAt !== null,
     });
-    return params.tab === "review" && reason ? (
-      <StatusBadge status={reason === "submitted" ? "pending" : "draft"} label={reasons[reason]} />
+    return isReview && reason ? (
+      <ReasonBadge reason={reason} label={reasons[reason]} />
     ) : (
       <StatusBadge status={EVENT_BADGE[row.status]} label={statuses[row.status]} />
     );
+  };
+  const urgencyLabels = {
+    soon: t("urgency.soon", { hours: String(ADMIN.urgentStartHours) }),
+    started: t("urgency.started"),
+  };
+  // Only a waiting event is urgent: a published one has already been decided.
+  const urgency = (row: ModerationRow) => {
+    const flag = isReview ? startUrgency(row.startsAt, now) : null;
+    return flag ? (
+      <span className="inline-flex items-center gap-1 text-xs font-bold text-destructive">
+        <AlarmClockIcon aria-hidden className="size-3.5" />
+        {urgencyLabels[flag]}
+      </span>
+    ) : null;
   };
   const columns: DataTableColumn<ModerationRow>[] = [
     {
@@ -96,25 +145,39 @@ export default async function AdminModerationPage({
       key: "date",
       header: t("columns.date"),
       cell: (row) => (
-        <time dateTime={row.startsAt.toISOString()} className="tabular-nums">
-          {date(row)}
+        <span className="flex flex-col gap-0.5">
+          <time dateTime={row.startsAt.toISOString()} className="tabular-nums">
+            {date(row)}
+          </time>
+          {urgency(row)}
+        </span>
+      ),
+    },
+    {
+      key: "waiting",
+      header: isReview ? t("columns.sent") : t("columns.updated"),
+      cell: (row) => (
+        <time
+          dateTime={row.waitingSince.toISOString()}
+          title={format.dateTime(row.waitingSince, "adminDateTime")}
+        >
+          {format.relativeTime(row.waitingSince, now)}
         </time>
       ),
     },
     { key: "city", header: t("columns.city"), cell: city },
     {
       key: "state",
-      header: params.tab === "review" ? t("columns.reason") : t("columns.status"),
+      header: isReview ? t("columns.reason") : t("columns.status"),
       cell: state,
     },
   ];
-  const format = getAppFormatter({ locale, timeZone: "UTC" });
 
   return (
     <div className="flex flex-col gap-gutter lg:gap-4">
       <div className="flex flex-col gap-1">
         <PageHeader title={t("title")} />
-        <p className="text-sm text-muted-foreground">{t("subtitle", { count: counts.review })}</p>
+        <p className="text-sm text-muted-foreground">{subtitles[params.tab]}</p>
       </div>
       <DataTable
         caption={t("caption")}
@@ -127,7 +190,19 @@ export default async function AdminModerationPage({
           subtitle: (row) => (
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               {state(row)}
-              <span>{[organizer(row), date(row), city(row)].filter(Boolean).join(" · ")}</span>
+              {urgency(row)}
+              <span>
+                {[
+                  organizer(row),
+                  date(row),
+                  city(row),
+                  isReview
+                    ? t("sentAgo", { ago: format.relativeTime(row.waitingSince, now) })
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
             </span>
           ),
         }}
@@ -140,6 +215,19 @@ export default async function AdminModerationPage({
             count: format.number(counts[tab], "integer"),
           })),
         }}
+        {...(isReview
+          ? {
+              sort: {
+                label: t("sort"),
+                value: params.sort,
+                options: MODERATION_SORTS.map((sort) => ({
+                  value: sort,
+                  label: sortLabels[sort],
+                  href: href({ sort }),
+                })),
+              },
+            }
+          : {})}
         search={{
           action: `/${locale}/admin/moderation`,
           label: t("searchLabel"),

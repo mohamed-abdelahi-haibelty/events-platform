@@ -402,6 +402,17 @@ describe("queue and re-check", () => {
     expect(search.rows.map((entry) => entry.title)).toEqual(["Benchmark Live"]);
   });
 
+  test("the review tab can put the soonest start first, with each row's waiting time", async () => {
+    const later = await submitted("Festival", { submittedAt: inDays(-3), startsAt: inDays(30) });
+    const soon = await submitted("Concert", { submittedAt: inDays(-1), startsAt: inDays(1) });
+    const first = await listModerationQueue(parseModerationQueueParams({ sort: "soonest" }), "fr");
+    expect(first.rows.map((entry) => entry.id)).toEqual([soon.id, later.id]);
+    // The waiting time stays the moment the event entered the queue, whatever the order.
+    expect(first.rows[0]?.waitingSince.getTime()).toBe(
+      (await row(soon.id))?.submittedAt?.getTime(),
+    );
+  });
+
   test("confirming a re-check keeps the event published and leaves the review tab", async () => {
     const event = await submitted("Benchmark Live", {
       status: "published",
