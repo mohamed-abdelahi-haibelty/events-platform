@@ -41,6 +41,13 @@ export function StepMarker({ state, number }: { state: StepState; number: number
 export function UpcomingSteps({ minutes }: { minutes: Record<FillStep, number> }) {
   const t = useTranslations("eventEditor");
   const tSteps = useTranslations("eventEditor.steps");
+  const labels: Record<(typeof EDITOR_STEPS)[number], string> = {
+    basics: tSteps("basics"),
+    schedule: tSteps("schedule"),
+    registration: tSteps("registration"),
+    details: tSteps("details"),
+    review: tSteps("review"),
+  };
   return (
     <ol aria-label={t("stepsLabel")} className="flex flex-col gap-0.5">
       {EDITOR_STEPS.map((entry, index) => (
@@ -48,7 +55,7 @@ export function UpcomingSteps({ minutes }: { minutes: Record<FillStep, number> }
           <StepMarker state="upcoming" number={entry === "review" ? null : index + 1} />
           <span className="flex min-w-0 flex-col">
             <span className="font-semibold">
-              {tSteps(entry)}
+              {labels[entry]}
               {entry === "details" ? (
                 <span className="font-normal text-muted-foreground"> {t("optional")}</span>
               ) : null}
