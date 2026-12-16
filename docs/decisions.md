@@ -1789,3 +1789,16 @@ reminders are an exception, decided by the owner. They are bounded: one a day pe
 life, none once the organizer has asked for the option, even if that request was closed
 on the phone, and none on the day itself, when the agency could no longer set it up. The
 push follows the "Options and cards" notification setting.
+
+## 2026-12-16: The editor's progress counts only complete steps
+
+The step list used to tick every step behind the organizer and fill the bar by position,
+so the review showed 100 % and four ticked steps above a list of missing items, with the
+send button disabled. A step now counts only when the submission rules find nothing
+missing in it; one left incomplete shows how many items it lacks. The rules are the
+same ones that allow sending, so the bar and the button always agree. Steps ahead stay
+neutral (the organizer has not reached them), and the Registration and Programme steps,
+which require nothing, are ticked once passed.
+
+On wide screens the steps moved from a row above the form, which wrapped onto two
+lines, to a sticky column beside it, where the status banner already was.

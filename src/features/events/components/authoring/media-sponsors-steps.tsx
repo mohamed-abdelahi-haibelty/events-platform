@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -26,6 +27,7 @@ export function MediaSection({
   initial,
 }: StepProps<{ coverPublicId: string | null; websiteUrl: string }>) {
   const t = useTranslations("eventEditor.media");
+  const tUploader = useTranslations("media.uploader");
   const [cover, setCover] = useState(initial.coverPublicId);
   return (
     <StepForm
@@ -48,6 +50,15 @@ export function MediaSection({
                 form.changed();
               }}
               name="coverPublicId"
+              // The shape the poster will take on the listing, until there is one.
+              placeholder={
+                <div className="grid aspect-video w-full max-w-100 place-items-center rounded-md bg-muted text-muted-foreground">
+                  <div className="flex flex-col items-center gap-2 text-small">
+                    <ImageIcon aria-hidden className="size-8" strokeWidth={1.5} />
+                    {tUploader("empty")}
+                  </div>
+                </div>
+              }
             />
             <p className="mt-1 text-small text-muted-foreground">{t("coverHint")}</p>
           </div>

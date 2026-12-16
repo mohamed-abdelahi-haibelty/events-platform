@@ -21,17 +21,37 @@ export function editorStepOf(param: string | undefined): EditorStep {
   return FORMER_STEPS[param] ?? "basics";
 }
 
+/** Missing required items per step, from the submission rules (absent means none). */
+export type MissingByStep = Partial<Record<FillStep, number>>;
+
 /**
- * Where the organizer is: step number, share of the steps already behind them, and the
- * minutes still ahead (this step included), from a per-step estimate.
+ * Where the organizer is: step number, share of the steps behind them with nothing
+ * missing, and the minutes still ahead (this step included), from a per-step estimate.
+ * A step left with missing items does not count, so the review is only at 100 % when
+ * the listing can be sent.
  */
-export function stepProgress(step: EditorStep) {
+export function stepProgress(step: EditorStep, missing: MissingByStep = {}) {
   const total = FILL_STEPS.length;
-  if (step === "review") return { index: total, total, percent: 100, minutesLeft: 0 };
-  const at = FILL_STEPS.indexOf(step);
+  const at = step === "review" ? total : FILL_STEPS.indexOf(step);
+  const done = FILL_STEPS.slice(0, at).filter((entry) => !missing[entry]).length;
   const minutesLeft = FILL_STEPS.slice(at).reduce(
     (sum, entry) => sum + EVENT_AUTHORING.stepMinutes[entry],
     0,
   );
-  return { index: at + 1, total, percent: Math.round((at / total) * 100), minutesLeft };
+  return {
+    index: Math.min(at + 1, total),
+    total,
+    percent: Math.round((done / total) * 100),
+    minutesLeft,
+  };
+}
+
+export type StepState = "done" | "missing" | "current" | "upcoming";
+
+/** How a step shows in the progress: done (ticked) or missing only once it is behind. */
+export function stepState(entry: EditorStep, step: EditorStep, missing: MissingByStep = {}) {
+  if (entry === step) return "current" satisfies StepState;
+  if (entry === "review" || EDITOR_STEPS.indexOf(entry) > EDITOR_STEPS.indexOf(step))
+    return "upcoming" satisfies StepState;
+  return (missing[entry] ? "missing" : "done") satisfies StepState;
 }

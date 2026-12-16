@@ -78,8 +78,8 @@ else. The repository and deployment keep the technical name `events-platform`.
 > Event authoring is built: an approved organizer lists their events in upcoming, drafts
 > and past tabs, opens each on its overview (a checklist before publication, then the next
 > step: share, check in, report), creates
-> a draft from its name and dates, completes it in a four-step editor that shows its
-> progress, gives an example in every field and saves itself, previews the public page and
+> a draft from its name and dates, completes it in a four-step editor that shows what
+> is still missing in each step, gives an example in every field and saves itself, previews the public page and
 > sends it for review; submitted events wait in the
 > admin moderation count. Published events can be edited (date or venue changes need a
 > confirmation), cancelled with a reason, and any event duplicated (see

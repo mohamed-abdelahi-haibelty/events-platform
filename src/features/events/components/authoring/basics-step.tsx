@@ -144,13 +144,16 @@ export function BasicsSection({
           ) : (
             <p className="flex flex-wrap items-center gap-x-2 text-small text-muted-foreground">
               <input type="hidden" name="contentLocale" value={main} />
-              {t.rich("writtenIn", {
-                language: () => (
-                  <span lang={main} className="font-semibold text-foreground">
-                    {languages[main]}
-                  </span>
-                ),
-              })}
+              {/* One span: the row's gap would otherwise split the sentence before its stop. */}
+              <span>
+                {t.rich("writtenIn", {
+                  language: () => (
+                    <span lang={main} className="font-semibold text-foreground">
+                      {languages[main]}
+                    </span>
+                  ),
+                })}
+              </span>
               <Button
                 type="button"
                 variant="ghost"

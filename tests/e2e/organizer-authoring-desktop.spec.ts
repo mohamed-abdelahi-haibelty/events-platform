@@ -54,28 +54,38 @@ test("on a desktop screen the event form and the card design follow the design",
   await page.goto(`/fr/organizer/events/${event.id}?step=registration`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Atelier d’écriture");
   await expect(page.getByRole("link", { name: e.backToList })).toBeHidden();
+  // The side column: the steps listed down it, then the banner and the share panel.
+  const stepsNav = page.getByRole("navigation", { name: e.stepsLabel });
   await expectSideBySide(
-    page.getByRole("navigation", { name: e.stepsLabel }),
-    page.getByText(e.banner.published),
+    page.getByRole("heading", { name: e.registration.sectionTitle }),
+    stepsNav,
   );
-  const [nav, share] = await Promise.all([
-    box(page.getByRole("navigation", { name: e.stepsLabel })),
+  const [nav, banner, share] = await Promise.all([
+    box(stepsNav),
+    box(page.getByText(e.banner.published)),
     box(page.getByRole("heading", { name: e.share.title })),
   ]);
-  expect(nav.x + nav.width).toBeLessThanOrEqual(share.x);
+  expect(nav.y + nav.height).toBeLessThanOrEqual(banner.y);
+  expect(Math.abs(nav.x - share.x)).toBeLessThanOrEqual(32);
+  const stepItems = stepsNav.getByRole("listitem");
+  await expect(stepItems).toHaveCount(5);
+  // One step per line.
+  const [first, second] = await Promise.all([box(stepItems.nth(0)), box(stepItems.nth(1))]);
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
   await expectSideBySide(
     page.getByRole("heading", { level: 1 }),
     page.getByRole("link", { name: e.overview }),
   );
   await expectNoAccessibilityViolations(page);
 
-  // A new event: the form beside the free-publication note.
+  // A new event: the form beside the steps ahead, the free-publication note under them.
   await page.goto("/fr/organizer/events/new");
-  await expectSideBySide(
-    page.getByText(e.basics.title, { exact: true }),
-    page.getByText(e.freeNote),
-  );
-  await expect(page.getByRole("list", { name: e.stepsLabel }).getByRole("listitem")).toHaveCount(5);
+  const ahead = page.getByRole("list", { name: e.stepsLabel });
+  await expectSideBySide(page.getByText(e.basics.title, { exact: true }), ahead);
+  await expect(ahead.getByRole("listitem")).toHaveCount(5);
+  const [list, note] = await Promise.all([box(ahead), box(page.getByText(e.freeNote))]);
+  expect(list.y + list.height).toBeLessThanOrEqual(note.y);
+  expect(Math.abs(list.x - note.x)).toBeLessThanOrEqual(32);
   await expectNoAccessibilityViolations(page);
 
   // The custom card: the five steps on one row, the visual beside the preview.

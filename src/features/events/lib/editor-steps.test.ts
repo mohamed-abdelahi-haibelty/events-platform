@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { EDITOR_STEPS, editorStepOf, stepProgress } from "./editor-steps";
+import { EDITOR_STEPS, editorStepOf, stepProgress, stepState } from "./editor-steps";
 
 test("the editor has four steps before the review", () => {
   expect(EDITOR_STEPS).toEqual(["basics", "schedule", "registration", "details", "review"]);
@@ -26,7 +26,7 @@ describe("editorStepOf", () => {
 });
 
 describe("stepProgress", () => {
-  test("counts finished steps and the minutes still ahead", () => {
+  test("with nothing missing, counts the steps behind and the minutes still ahead", () => {
     expect(stepProgress("basics")).toEqual({ index: 1, total: 4, percent: 0, minutesLeft: 12 });
     expect(stepProgress("schedule")).toEqual({ index: 2, total: 4, percent: 25, minutesLeft: 8 });
     expect(stepProgress("registration")).toEqual({
@@ -37,5 +37,30 @@ describe("stepProgress", () => {
     });
     expect(stepProgress("details")).toEqual({ index: 4, total: 4, percent: 75, minutesLeft: 3 });
     expect(stepProgress("review")).toEqual({ index: 4, total: 4, percent: 100, minutesLeft: 0 });
+  });
+
+  test("a step behind with missing items does not count as done", () => {
+    const missing = { basics: 5, schedule: 2 };
+    expect(stepProgress("registration", missing).percent).toBe(0);
+    expect(stepProgress("details", missing).percent).toBe(25);
+    // The review is never 100 % while something is missing.
+    expect(stepProgress("review", missing).percent).toBe(50);
+    expect(stepProgress("review", { details: 1 }).percent).toBe(75);
+  });
+});
+
+describe("stepState", () => {
+  test("ticks only the steps behind with nothing missing", () => {
+    const missing = { basics: 3 };
+    expect(stepState("basics", "schedule", missing)).toBe("missing");
+    expect(stepState("schedule", "schedule", missing)).toBe("current");
+    expect(stepState("registration", "schedule", missing)).toBe("upcoming");
+    expect(stepState("schedule", "review", missing)).toBe("done");
+    expect(stepState("basics", "review", missing)).toBe("missing");
+    expect(stepState("review", "review", missing)).toBe("current");
+  });
+
+  test("a step ahead stays upcoming even with missing items", () => {
+    expect(stepState("schedule", "basics", { schedule: 2 })).toBe("upcoming");
   });
 });
