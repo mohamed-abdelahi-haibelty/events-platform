@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon, CircleAlertIcon, SendIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -12,15 +12,10 @@ import {
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-import {
-  type FillStep,
-  type MissingByStep,
-  stepProgress,
-  type StepState,
-  stepState,
-} from "../../lib/editor-steps";
+import { type MissingByStep, stepProgress, stepState } from "../../lib/editor-steps";
 import { EDITOR_STEPS, type EditorStep } from "../../schemas";
 import { useEditorHref } from "./editor-area";
+import { StepMarker } from "./step-marker";
 
 /** The step names (navigation, overview checklist, review). */
 export function useStepLabels(): Record<EditorStep, string> {
@@ -32,32 +27,6 @@ export function useStepLabels(): Record<EditorStep, string> {
     details: t("details"),
     review: t("review"),
   };
-}
-
-/** The round marker of a step: tick, missing count, or its number. */
-function StepMarker({ state, number }: { state: StepState; number: number | null }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums",
-        state === "done" && "bg-brand-lime text-foreground",
-        state === "missing" && "bg-brand-peach text-foreground",
-        state === "current" && "bg-primary text-primary-foreground",
-        state === "upcoming" && "bg-muted text-muted-foreground",
-      )}
-    >
-      {state === "done" ? (
-        <CheckIcon className="size-4" strokeWidth={3} />
-      ) : state === "missing" ? (
-        <CircleAlertIcon className="size-4" />
-      ) : number === null ? (
-        <SendIcon className="size-3.5 rtl:-scale-x-100" />
-      ) : (
-        number
-      )}
-    </span>
-  );
 }
 
 /**
@@ -197,36 +166,5 @@ export function StepNav({
         })}
       </ol>
     </nav>
-  );
-}
-
-/**
- * The steps ahead of a new event, for the side column of the create page: each with
- * its estimate, the review last. Nothing to click yet: the draft does not exist.
- */
-export function UpcomingSteps({ minutes }: { minutes: Record<FillStep, number> }) {
-  const t = useTranslations("eventEditor");
-  const labels = useStepLabels();
-  return (
-    <ol aria-label={t("stepsLabel")} className="flex flex-col gap-0.5">
-      {EDITOR_STEPS.map((entry, index) => (
-        <li key={entry} className="flex min-h-11 items-center gap-3 py-1.5 text-small">
-          <StepMarker state="upcoming" number={entry === "review" ? null : index + 1} />
-          <span className="flex min-w-0 flex-col">
-            <span className="font-semibold">
-              {labels[entry]}
-              {entry === "details" ? (
-                <span className="font-normal text-muted-foreground"> {t("optional")}</span>
-              ) : null}
-            </span>
-            {entry === "review" ? null : (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {t("stepMinutes", { minutes: minutes[entry] })}
-              </span>
-            )}
-          </span>
-        </li>
-      ))}
-    </ol>
   );
 }

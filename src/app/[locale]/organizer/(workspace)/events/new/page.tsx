@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { saveEventDraftAction } from "@/features/events/actions";
 import { CreateEventForm } from "@/features/events/components/authoring/create-event-form";
 import { EditorMessagesProvider } from "@/features/events/components/authoring/editor-messages-provider";
-import { UpcomingSteps } from "@/features/events/components/authoring/step-nav";
+import { UpcomingSteps } from "@/features/events/components/authoring/step-marker";
 import { EDITOR_STEPS, type EditorStep, FILL_STEPS } from "@/features/events/lib/editor-steps";
 import { getOrganizerForUser } from "@/features/organizers/queries";
 import { EVENT_AUTHORING, type Locale } from "@/lib/config";
