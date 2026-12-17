@@ -9,13 +9,37 @@ Event staff grants and account administration screens are planned.
 
 `/fr/connexion`, `/ar/sign-in` and `/en/sign-in` ask for an email and a managed
 Turnstile challenge. The next screen accepts a six-digit code, valid for ten minutes
-and three attempts. Codes are hashed in the verification table, single-use and sent
-immediately through `sendNow`. New or incomplete accounts complete a profile and then
-choose optional private interests before returning to their destination. Completed
-accounts go directly to their destination. See [profiles](profile.md) for onboarding,
-preferences, email changes and validation. Authentication emails use the saved account language, including before profile
-completion. Sign-up records the initial language. Requests return the
-same result for new and existing addresses. Provider failures return `EMAIL_DELAYED`.
+and three attempts.
+
+The screen (`src/features/auth/components/sign-in-form.tsx`, layout in
+`src/app/[locale]/(auth)/layout.tsx`):
+
+- **Brand.** On phones a compact ink tile with the mascot and "one account, every event"
+  sits above the form, and the three benefits (`AuthBenefits`) follow it; from `lg` the
+  same content is the left brand panel. The title says sign-in, and the line under it
+  says the same code creates a new account.
+- **Address step.** The email field has a mail icon and a placeholder. On blur, an address
+  one or two letters away from a common provider (`gmial.com`) gets a "Did you mean …?"
+  link that fixes it (`suggestEmail` in `src/features/auth/lib/email-suggestion.ts`).
+- **Security check.** The sign-in widget uses Turnstile's `interaction-only` appearance:
+  it stays hidden unless Cloudflare needs the person to act. The send button is never
+  disabled for it; pressed before the token arrives, it shows "Security check…" and sends
+  as soon as the token does. A failed challenge or a blocked script shows an alert with a
+  retry, which renders a fresh challenge.
+- **Code step.** The code card replaces the address step, which shrinks to a chip with
+  the address and a "Change" button. The card names the address the code went to. Under
+  it are a hint to check spam and the Promotions tab, and the resend link with its
+  60-second countdown.
+- **Refusals and success.** A refused or expired code tints the six boxes, shakes them
+  (unless reduced motion is on) and selects the digits so typing replaces them; the tint
+  clears as soon as the digits change. A successful code shows the mascot and "Your
+  workspace is ready." for under a second, then opens the destination. Codes are hashed in the verification table, single-use and sent
+  immediately through `sendNow`. New or incomplete accounts complete a profile and then
+  choose optional private interests before returning to their destination. Completed
+  accounts go directly to their destination. See [profiles](profile.md) for onboarding,
+  preferences, email changes and validation. Authentication emails use the saved account language, including before profile
+  completion. Sign-up records the initial language. Requests return the
+  same result for new and existing addresses. Provider failures return `EMAIL_DELAYED`.
 
 Code entry uses six borderless boxes driven by one accessible text input. The active
 box has a lime background and an ink caret; filled boxes have no outline. Focus moves

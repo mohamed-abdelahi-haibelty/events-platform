@@ -1946,3 +1946,23 @@ Organizers can resend a pending invitation (owner decision, 2026-12-17) instead 
 revoking and inviting again. A resend sends at most one email a minute per invitation,
 shares the invitation rate limit, and is audited only when an email was queued. An
 accepted or revoked invitation cannot be resent.
+
+## 2026-12-17: Sign-in shows the brand on phones and one step at a time
+
+A design review of sign-in (27/40) found the phone, where most participants are, got a
+bare form while the brand panel was desktop-only. Phones now get a compact ink tile with
+the mascot and promise, and the benefits under the form. The code step replaces the
+address step instead of stacking under it.
+
+The sign-in Turnstile widget uses `interaction-only`: a visible Cloudflare box and a
+send button disabled until it answered made the page look broken, above all on slow
+connections. The check itself is unchanged; the organizer and sponsor forms keep the
+visible widget.
+
+Form errors are a destructive tint everywhere instead of a solid red block, so an
+ordinary typo does not outweigh the primary action. French copy now writes "e-mail" and
+the typographic apostrophe throughout (owner decision, 2026-12-17).
+
+The code still does not submit itself after the sixth digit. The review suggested it,
+but an earlier decision keeps the explicit confirmation: every submission spends one of
+the three attempts, and editing a pasted code must not spend them.

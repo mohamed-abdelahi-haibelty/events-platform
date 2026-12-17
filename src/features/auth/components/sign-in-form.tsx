@@ -287,7 +287,6 @@ export function SignInForm({ siteKey, next }: { siteKey: string; next: string })
             <VerificationCodeInput
               {...verify.controlProps("code")}
               aria-invalid={codeRefused || undefined}
-              autoSubmit
             />
             <p {...verify.errorProps("code")} className="text-small text-destructive empty:hidden">
               {verify.fieldError("code")}
