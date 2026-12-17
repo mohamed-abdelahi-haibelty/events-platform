@@ -1,6 +1,5 @@
 "use client";
 
-import { Tabs } from "@base-ui/react/tabs";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { getPlatform, isStandalone, type Platform } from "@/lib/pwa/platform";
@@ -20,7 +19,11 @@ const platformTab: Record<Platform, PlatformTab> = {
 };
 const subscribeToHydration = () => () => {};
 
-/** The install page on a phone: one tab per kind of device, opened on this one. */
+/**
+ * The install page on a phone: one tab per kind of device, opened on this one. A small
+ * hand-written tab list (roles, roving focus, arrow keys mirrored in RTL) keeps the
+ * page's initial JavaScript within its budget.
+ */
 export function InstallGuideTabs({
   labels,
   guideHref,
@@ -54,36 +57,71 @@ export function InstallGuideTabs({
   return (
     <>
       {standalone ? <p role="status">{labels.appAlreadyInstalled}</p> : null}
-      <Tabs.Root value={selected} onValueChange={setSelected} className="flex flex-col gap-3">
-        <Tabs.List
+      <div className="flex flex-col gap-3">
+        <div
+          role="tablist"
           aria-label={labels.platforms}
           className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-card p-1 sm:grid-cols-4"
+          onKeyDown={(event) => {
+            const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+            const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key];
+            const index = platforms.indexOf(selected);
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? platforms.length - 1
+                  : step === undefined
+                    ? null
+                    : (index + step + platforms.length) % platforms.length;
+            if (next === null) return;
+            event.preventDefault();
+            const tab = platforms[next] ?? selected;
+            setSelected(tab);
+            document.getElementById(`install-tab-${tab}`)?.focus();
+          }}
         >
           {platforms.map((tab) => (
-            <Tabs.Tab
+            <button
               key={tab}
-              value={tab}
+              id={`install-tab-${tab}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === selected}
+              aria-controls={`install-panel-${tab}`}
+              tabIndex={tab === selected ? 0 : -1}
+              data-active={tab === selected ? "" : undefined}
+              onClick={() => setSelected(tab)}
               className="relative inline-flex h-10.5 w-full cursor-pointer items-center justify-center rounded-full px-2 text-small font-bold whitespace-nowrap text-muted-foreground transition-colors duration-180 outline-none after:absolute after:-inset-y-0.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-active:bg-primary data-active:text-primary-foreground data-active:hover:text-primary-foreground"
             >
               {labels[tab]}
-            </Tabs.Tab>
+            </button>
           ))}
-        </Tabs.List>
-        {platforms.map((tab) => (
-          <Tabs.Panel key={tab} value={tab} className="rounded-lg bg-card p-4 outline-none">
-            <InstallWalkthrough
-              // The visitor's own device sets the details: iPad toolbar on top, the
-              // in-app browser's name, Safari or Chrome to escape to.
-              guide={guideFor(tab, device, platformTab[platform] === tab ? platform : undefined)}
-              labels={labels}
-              guideHref={guideHref}
-              trigger="install_page"
-              classes={classes}
-              reserveNativeSpace
-            />
-          </Tabs.Panel>
-        ))}
-      </Tabs.Root>
+        </div>
+        <div
+          id={`install-panel-${selected}`}
+          role="tabpanel"
+          aria-labelledby={`install-tab-${selected}`}
+          tabIndex={0}
+          className="rounded-lg bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <InstallWalkthrough
+            key={selected}
+            // The visitor's own device sets the details: iPad toolbar on top, the
+            // in-app browser's name, Safari or Chrome to escape to.
+            guide={guideFor(
+              selected,
+              device,
+              platformTab[platform] === selected ? platform : undefined,
+            )}
+            labels={labels}
+            guideHref={guideHref}
+            trigger="install_page"
+            classes={classes}
+            reserveNativeSpace
+          />
+        </div>
+      </div>
     </>
   );
 }
