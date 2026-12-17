@@ -19,7 +19,7 @@ describe("verification-code email", () => {
     expect(email.html).toContain("http://localhost:3000/fr/confidentialite");
     expect(email.html).toContain("http://localhost:3000/email/logo.png");
     expect(email.text).toContain("482 913");
-    expect(email.text).toContain("Ignorez simplement cet email");
+    expect(email.text).toContain("Ignorez simplement cet e-mail");
     expect(email.text).not.toMatch(/<[a-z]/i);
   });
 
@@ -78,7 +78,7 @@ describe("organizer-application-received email", () => {
   test.each([
     [
       "fr",
-      "Demande d'organisateur reçue : Comedy Pod",
+      "Demande d’organisateur reçue : Comedy Pod",
       "http://localhost:3000/fr/profil/organisateur",
     ],
     ["ar", "تم استلام طلب المنظّم: Comedy Pod", "http://localhost:3000/ar/profile/organizer"],

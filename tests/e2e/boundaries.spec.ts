@@ -47,7 +47,7 @@ for (const { path, title, link, calendar } of NOT_FOUND) {
 }
 
 for (const { locale, title, retry } of [
-  { locale: "fr", title: "Quelque chose n'a pas fonctionné", retry: "Réessayer" },
+  { locale: "fr", title: "Quelque chose n’a pas fonctionné", retry: "Réessayer" },
   { locale: "ar", title: "حدث خلل ما", retry: "إعادة المحاولة" },
 ] as const) {
   test(`a failing page shows the translated error boundary and nothing technical (${locale})`, async ({

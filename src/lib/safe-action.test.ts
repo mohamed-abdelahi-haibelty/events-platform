@@ -116,7 +116,7 @@ describe("createSafeAction", () => {
       ok: false,
       error: {
         code: "UNEXPECTED",
-        message: "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+        message: "Une erreur inattendue s’est produite. Réessayez dans un instant.",
       },
     });
     expect(JSON.stringify(result)).not.toContain("connection terminated");

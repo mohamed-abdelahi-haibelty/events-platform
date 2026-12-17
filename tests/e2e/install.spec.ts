@@ -216,7 +216,7 @@ test("on a desktop screen the guide offers a code for the phone and both phone g
   await expect(page.getByText("Scannez avec votre téléphone")).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "iPhone et iPad" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Android" })).toBeVisible();
-  await expect(page.getByText("J-3 et J-1, par email.")).toBeVisible();
+  await expect(page.getByText("J-3 et J-1, par e-mail.")).toBeVisible();
   // The per-device tabs are the phone layout.
   await expect(page.getByRole("tablist")).toBeHidden();
   await expectNoAccessibilityViolations(page);
