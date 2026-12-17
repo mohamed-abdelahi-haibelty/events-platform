@@ -75,21 +75,23 @@ export default async function ScanEventPage({
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <Link
-        href="/scan"
-        aria-label={actions("back")}
-        className={buttonVariants({ variant: "icon" })}
-      >
-        <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
-      </Link>
-      <div>
-        <h1 className="font-display text-h1">
-          <bdi>{event.title}</bdi>
-        </h1>
-        <p className="text-small text-muted-foreground">
-          {t("day", { day: format.number(day), total: format.number(days.length) })}
-          {selectedDay.id === todayDayId && <> · {t("dayToday")}</>}
-        </p>
+      <div className="flex items-start gap-2">
+        <Link
+          href="/scan"
+          aria-label={actions("back")}
+          className={buttonVariants({ variant: "icon", className: "shrink-0" })}
+        >
+          <ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />
+        </Link>
+        <div className="min-w-0">
+          <h1 className="font-display text-h2 wrap-break-word">
+            <bdi>{event.title}</bdi>
+          </h1>
+          <p className="text-small text-muted-foreground">
+            {t("day", { day: format.number(day), total: format.number(days.length) })}
+            {selectedDay.id === todayDayId && <> · {t("dayToday")}</>}
+          </p>
+        </div>
       </div>
       {days.length > 1 && (
         <nav aria-label={t("dayChoice")} className="flex gap-2 overflow-x-auto pb-1">

@@ -34,20 +34,25 @@ export function ScanDeviceStatus({
         >
           {online ? t("online") : t("offline")}
         </span>
-        <span data-testid="scan-queue-count">{t("queued", { count: pending })}</span>
+        {manifest?.lastSync ? (
+          <span data-testid="scan-ready" className="text-muted-foreground">
+            {t("offlineReady", {
+              count: format.number(manifest.count),
+              time: time(manifest.lastSync),
+            })}
+          </span>
+        ) : online && !problem ? (
+          <span role="status">{t("preparing")}</span>
+        ) : (
+          <span>{t("offlineUnprepared")}</span>
+        )}
+        <span
+          data-testid="scan-queue-count"
+          className={pending > 0 ? "font-semibold" : "text-muted-foreground"}
+        >
+          {t("queued", { count: pending })}
+        </span>
       </div>
-      {manifest?.lastSync ? (
-        <p data-testid="scan-ready">
-          {t("offlineReady", {
-            count: format.number(manifest.count),
-            time: time(manifest.lastSync),
-          })}
-        </p>
-      ) : online && !problem ? (
-        <p role="status">{t("preparing")}</p>
-      ) : (
-        <p>{t("offlineUnprepared")}</p>
-      )}
 
       {problem && (
         <Card className="items-start gap-2 p-3">
