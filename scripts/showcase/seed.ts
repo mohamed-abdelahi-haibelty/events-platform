@@ -421,6 +421,13 @@ export async function seedShowcase(db: Database, groups: TesterEmails[], now = n
   const first = groups[0];
   if (!first) throw new Error("At least one tester group is required");
   const tax = await taxonomy(db);
+  // Database clock, as `email_outbox.created_at` uses: every email queued from here on is
+  // the seed's own (cards, cancellations, capacity notices) and is never sent.
+  const { rows: clock } = await db.execute<{ startedAt: string }>(
+    sql`select clock_timestamp()::text as "startedAt"`,
+  );
+  const seedStartedAt = clock[0]?.startedAt;
+  if (!seedStartedAt) throw new Error("The database clock did not answer");
 
   const testers = await upsertPeople(
     db,
@@ -658,8 +665,10 @@ export async function seedShowcase(db: Database, groups: TesterEmails[], now = n
       ]);
   }
 
-  // Demo accounts never receive mail: their queued notices are closed as suppressed,
-  // exactly what the staging allow-list would do, so the queue holds only real testers.
+  // The seed's own emails are never sent: testers would otherwise receive a card or a
+  // cancellation for each seeded registration, flushed by their next action. Demo
+  // accounts never receive mail either (rows from earlier seeds included), exactly what
+  // the staging allow-list would do. Mail that testers trigger themselves still goes out.
   await db
     .update(emailOutbox)
     .set({ status: "suppressed" })
@@ -667,6 +676,7 @@ export async function seedShowcase(db: Database, groups: TesterEmails[], now = n
       and(
         eq(emailOutbox.status, "queued"),
         or(
+          sql`${emailOutbox.createdAt} >= ${seedStartedAt}::timestamptz`,
           like(emailOutbox.toAddress, "%@example.test"),
           like(emailOutbox.toAddress, "%.example.com"),
         ),

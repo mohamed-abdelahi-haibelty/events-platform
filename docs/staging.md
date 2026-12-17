@@ -42,6 +42,9 @@ printf '%s' "a@x.com,b@y.com,…" | vercel env add EMAIL_ALLOWLIST preview --sen
 
 then redeploy staging (below). Demo accounts use `example.test` addresses: their queued
 notices are closed as suppressed, so they never bounce against the `events.mr` sender.
+Every email the showcase seed queues while it runs (the testers' registration cards and
+cancellation for the seeded registrations, capacity notices) is suppressed the same way,
+so a reseed sends testers nothing; mail they trigger themselves afterwards goes out.
 
 ## Demo data
 
