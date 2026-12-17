@@ -21,6 +21,8 @@ import { getPathname, Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const badges = { invited: "pending", active: "approved", revoked: "suspended" } as const;
+/** Agents who can scan come first, then pending invitations, then ended access. */
+const statusOrder = { active: 0, invited: 1, revoked: 2 } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("scanner");
@@ -65,10 +67,7 @@ export default async function ScanAgentsPage({
             locale,
             href: { pathname: "/scan/[eventId]", params: { eventId: id } },
           })}
-          className={cn(
-            buttonVariants({ variant: "secondary" }),
-            "lg:h-11 lg:bg-primary lg:px-4 lg:text-primary-foreground",
-          )}
+          className={cn(buttonVariants(), "self-start lg:h-11 lg:px-4")}
         >
           <ScanLineIcon aria-hidden />
           {t("open")}
@@ -92,68 +91,89 @@ export default async function ScanAgentsPage({
             </p>
           ) : (
             <ul className="flex flex-col gap-2 lg:order-1 lg:gap-0 lg:rounded-lg lg:bg-card lg:px-4.5 lg:py-2">
-              {view.staff.map(({ id: staffId, email, status, invitedAt }) => (
-                <li key={staffId} className="lg:border-b lg:border-muted lg:last:border-b-0">
-                  <Card className="gap-2 px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:rounded-none lg:bg-transparent lg:px-3">
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <bdi className="min-w-0 break-all">{email}</bdi>
-                        <StatusBadge status={badges[status]} label={statusLabels[status]} />
+              {view.staff
+                .toSorted((a, b) => statusOrder[a.status] - statusOrder[b.status])
+                .map(({ id: staffId, email, status, invitedAt }) => (
+                  <li
+                    key={staffId}
+                    className={cn(
+                      "lg:border-b lg:border-muted lg:last:border-b-0",
+                      status === "revoked" && "text-muted-foreground",
+                    )}
+                  >
+                    <Card className="gap-2 px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:rounded-none lg:bg-transparent lg:px-3">
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <bdi className="min-w-0 break-all">{email}</bdi>
+                          <StatusBadge status={badges[status]} label={statusLabels[status]} />
+                        </div>
+                        {status === "invited" && (
+                          <p className="text-small text-muted-foreground">
+                            {t("invitedOn", {
+                              date: format.dateTime(invitedAt, "emailDateTime"),
+                            })}
+                          </p>
+                        )}
                       </div>
-                      {status === "invited" && (
-                        <p className="text-small text-muted-foreground">
-                          {t("invitedOn", {
-                            date: format.dateTime(invitedAt, "emailDateTime"),
-                          })}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-2 lg:shrink-0">
-                      {status === "invited" && (
-                        <ResendInviteButton
-                          eventId={id}
-                          staffId={staffId}
-                          labels={{
-                            button: t("resend"),
-                            done: t("resent"),
-                            unreachable: t("unreachable"),
-                          }}
-                        />
-                      )}
-                      {status !== "revoked" && (
-                        <RevokeAgentButton
-                          eventId={id}
-                          staffId={staffId}
-                          labels={{
-                            button: t("revoke"),
-                            title: t("revokeTitle", { email }),
-                            text: t("revokeText"),
-                            confirm: t("revokeConfirm"),
-                            pending: t("revokePending"),
-                            keep: t("keep"),
-                            done: t("revokeDone"),
-                            unreachable: t("unreachable"),
-                          }}
-                        />
-                      )}
-                    </div>
-                  </Card>
-                </li>
-              ))}
+                      <div className="flex flex-wrap gap-2 lg:shrink-0">
+                        {status === "invited" && (
+                          <ResendInviteButton
+                            eventId={id}
+                            staffId={staffId}
+                            labels={{
+                              button: t("resend"),
+                              done: t("resent"),
+                              unreachable: t("unreachable"),
+                            }}
+                          />
+                        )}
+                        {status !== "revoked" && (
+                          <RevokeAgentButton
+                            eventId={id}
+                            staffId={staffId}
+                            labels={{
+                              button: t("revoke"),
+                              title: t("revokeTitle", { email }),
+                              text: t("revokeText"),
+                              confirm: t("revokeConfirm"),
+                              pending: t("revokePending"),
+                              keep: t("keep"),
+                              done: t("revokeDone"),
+                              unreachable: t("unreachable"),
+                            }}
+                          />
+                        )}
+                      </div>
+                    </Card>
+                  </li>
+                ))}
             </ul>
           )}
         </FormMessagesProvider>
       </div>
-      {view.next && (
-        <Link
-          href={{
-            pathname: "/organizer/events/[id]/scan-agents",
-            params: { id },
-            query: { before: view.next },
-          }}
-        >
-          {t("older")}
-        </Link>
+      {(view.next || cursor.success) && (
+        <nav aria-label={t("pages")} className="flex flex-wrap gap-x-4 gap-y-2 text-small">
+          {cursor.success && (
+            <Link
+              href={{ pathname: "/organizer/events/[id]/scan-agents", params: { id } }}
+              className="font-semibold underline underline-offset-4"
+            >
+              {t("newest")}
+            </Link>
+          )}
+          {view.next && (
+            <Link
+              className="font-semibold underline underline-offset-4"
+              href={{
+                pathname: "/organizer/events/[id]/scan-agents",
+                params: { id },
+                query: { before: view.next },
+              }}
+            >
+              {t("older")}
+            </Link>
+          )}
+        </nav>
       )}
     </div>
   );

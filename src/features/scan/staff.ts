@@ -193,7 +193,7 @@ export async function resendScanAgentInvite(
       { locale, dedupeKey: `scan-agent:${grant.id}:resend:${minute}`, priority: "notice" },
     );
     // A resend inside the same minute sends nothing, so there is nothing to record.
-    if (!queued) return ok({ queued });
+    if (!queued) return ok<{ queued: boolean }>({ queued: false });
     await writeAudit(tx, {
       actorId: actor.userId,
       actorRole: actor.role,
@@ -202,7 +202,7 @@ export async function resendScanAgentInvite(
       entityId: grant.id,
       metadata: { relatedId: eventId },
     });
-    return ok({ queued });
+    return ok<{ queued: boolean }>({ queued: true });
   });
 }
 

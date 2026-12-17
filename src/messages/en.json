@@ -402,7 +402,9 @@
     "inviteSent": "Invitation sent",
     "resend": "Resend invitation",
     "resent": "Invitation sent again",
-    "invitedOn": "Invited on {date}"
+    "invitedOn": "Invited on {date}",
+    "newest": "Back to recent invitations",
+    "pages": "Invitation pages"
   },
   "email": {
     "accountSuspended": {

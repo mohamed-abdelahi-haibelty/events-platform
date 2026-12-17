@@ -402,7 +402,9 @@
     "inviteSent": "أُرسلت الدعوة",
     "resend": "إعادة إرسال الدعوة",
     "resent": "أُعيد إرسال الدعوة",
-    "invitedOn": "دُعي في {date}"
+    "invitedOn": "دُعي في {date}",
+    "newest": "العودة إلى الدعوات الأحدث",
+    "pages": "صفحات الدعوات"
   },
   "email": {
     "accountSuspended": {
