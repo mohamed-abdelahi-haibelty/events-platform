@@ -3,13 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { type LanguageOption, LanguageLinks } from "./language-links";
 
 /** The FR · ع · EN switcher from the design: keeps the current page, remembers the choice. */
-export async function LanguageSwitcher({
-  className,
-  tone,
-}: {
-  className?: string;
-  tone?: "card" | "ink";
-}) {
+export async function LanguageSwitcher({ className }: { className?: string }) {
   const t = await getTranslations("languageSwitcher");
   const languages = [
     { locale: "fr", short: t("fr.short"), name: t("fr.name") },
@@ -22,7 +16,6 @@ export async function LanguageSwitcher({
       label={t("label")}
       languages={languages}
       {...(className === undefined ? {} : { className })}
-      {...(tone === undefined ? {} : { tone })}
     />
   );
 }

@@ -44,7 +44,8 @@ export default async function AuthLayout({ children }: LayoutProps<"/[locale]">)
           </h2>
           <AuthBenefits className="hidden lg:flex" />
         </div>
-        <LanguageSwitcher tone="ink" className="hidden self-start lg:block" />
+        {/* The switcher's ink tone is CSS only: it ships on every page, under a JS budget. */}
+        <LanguageSwitcher className="hidden self-start lg:block [&_a:not([aria-current])]:text-primary-foreground [&_a:not([aria-current])]:hover:bg-primary-foreground/15 [&_ul]:bg-primary-foreground/10" />
       </aside>
       <div className="flex flex-1 flex-col lg:justify-center">
         <MainContent className="max-w-lg pt-6 pb-6 lg:flex-none lg:px-9 lg:py-12">
