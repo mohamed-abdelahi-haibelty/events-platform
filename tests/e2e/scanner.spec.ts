@@ -206,6 +206,18 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     await page.getByRole("button", { name: t.invite }).click();
     const grant = page.getByRole("listitem").filter({ hasText: email });
     await expect(grant).toContainText(t.active);
+    await expect(page.getByText(t.inviteSent)).toBeVisible();
+    const pendingEmail = `pending-${browserName}-${Date.now()}@example.test`;
+    await page.getByRole("textbox", { name: t.email }).fill(pendingEmail);
+    await page.getByRole("button", { name: t.invite }).click();
+    const pendingGrant = page.getByRole("listitem").filter({ hasText: pendingEmail });
+    await expect(pendingGrant).toContainText(t.invited);
+    await pendingGrant.getByRole("button", { name: t.resend }).click();
+    await expect(page.getByText(t.resent)).toBeVisible();
+    const agents = page.getByRole("list").filter({ has: pendingGrant });
+    await expect(agents.getByRole("listitem").first()).toContainText(email);
+    await fitsPhone(page);
+    await capture(page, "agents-list");
     const settings = messages.notifications.settings;
     await agent.goto(locale === "fr" ? "/fr/profil/notifications" : "/ar/profile/notifications");
     const invitations = agent.getByRole("switch", { name: new RegExp(settings.scanInvite) });
@@ -240,6 +252,8 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
       await capture(agent, "push-offer");
       await offer.getByRole("button", { name: messages.notifications.sheet.notNow }).click();
     }
+    await expect(agent.getByRole("button", { name: t.cameraStart })).toBeEnabled();
+    await capture(agent, "scanner-start");
     await agent.getByRole("button", { name: t.cameraStart }).click();
     await expect(agent.getByText(t.aim, { exact: true })).toBeVisible();
     await fitsPhone(agent);
@@ -256,6 +270,7 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     await showCode(agent, token);
     await expect(agent.getByRole("heading", { name: t.alreadyUsed })).toBeVisible();
     await expect(agent.getByTestId("scan-result")).toContainText(messages.checkIn.method.qr);
+    await expect(agent.getByTestId("scan-result")).toContainText("Aïcha Ba");
     await fitsPhone(agent);
     await capture(agent, "used");
     await agent.getByRole("button", { name: t.next }).click();
@@ -276,6 +291,9 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     await capture(agent, "manual");
 
     await grant.getByRole("button", { name: t.revoke }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await capture(page, "revoke-dialog");
+    await page.getByRole("dialog").getByRole("button", { name: t.revokeConfirm }).click();
     await expect(grant).toContainText(t.revoked);
     await agent.evaluate(() => window.dispatchEvent(new Event("online")));
     await expect(agent.getByText(t.offlineAccess)).toBeVisible();

@@ -17,6 +17,7 @@ import {
   expireScannerManifests,
   openScannerScope,
   readDeviceState,
+  readRegistrationNames,
   ScannerAccessChanged,
   type DeviceScope,
 } from "../device-store";
@@ -27,6 +28,8 @@ type DeviceView = {
   manifest: ScannerManifest | null;
   pending: QueuedScan[];
   rejected: QueuedScan[];
+  /** Names of the rejected scans' registrations, when this device's list has them. */
+  names: Record<string, string>;
   eventQueueCount: number;
 };
 
@@ -70,12 +73,25 @@ export function useScanDevice(eventId: string, accountId: string | undefined) {
         const state = await readDeviceState(current);
         const pending = state.queue.filter((entry) => entry.state.kind === "pending");
         const rejected = state.queue.filter((entry) => entry.state.kind === "rejected");
-        const eventQueueCount = state.manifest?.canDiscard
-          ? await countEventQueue(eventId)
-          : state.queue.length;
+        const [eventQueueCount, names] = await Promise.all([
+          state.manifest?.canDiscard ? countEventQueue(eventId) : state.queue.length,
+          rejected.length
+            ? readRegistrationNames(
+                current,
+                rejected.map((entry) => entry.registrationId),
+              )
+            : {},
+        ]);
         if (!active || scope !== current) return;
         pendingCount = pending.length;
-        setView({ scope: current, manifest: state.manifest, pending, rejected, eventQueueCount });
+        setView({
+          scope: current,
+          manifest: state.manifest,
+          pending,
+          rejected,
+          names,
+          eventQueueCount,
+        });
         clearTimeout(expiryTimer);
         if (state.manifest) {
           expiryTimer = setTimeout(
@@ -186,12 +202,15 @@ export function useScanDevice(eventId: string, accountId: string | undefined) {
 
   const onQueued = useCallback(() => wake.current?.("scan"), []);
   const retry = useCallback(() => wake.current?.("retry"), []);
+  /** Resolves to whether the scans were deleted; a failure shows as the device problem. */
   async function discard() {
-    if (!view?.manifest?.canDiscard) return;
+    if (!view?.manifest?.canDiscard) return false;
     try {
       await discardDeviceScans(view.scope, eventId, view.manifest.cursor);
+      return true;
     } catch (error) {
       setProblem(error instanceof ScannerNetworkError ? "network" : "storage");
+      return false;
     }
   }
 

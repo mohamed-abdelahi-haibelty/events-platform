@@ -1,7 +1,11 @@
 # QR scanning and offline check-in
 
 Open **Options → Scan agents** on a QR-enabled event to invite agents by email and open
-the scanner. An invitation binds to the account that verifies the address. Agents see
+the scanner. An invitation binds to the account that verifies the address. The list
+shows agents who can scan first, then pending invitations with the date they were sent
+and a **Resend invitation** button (one email a minute at most, sharing the invitation
+rate limit, audited as `scan_agent.reinvited`), then revoked access. Revoking asks for
+confirmation and says the agent's scanner stops once it is online. Agents see
 appointed, published events from 24 hours before start until 24 hours after end and can
 check in registrations for the current event day. Organizers manage attendance
 corrections, walk-ins and exports.
@@ -9,19 +13,23 @@ corrections, walk-ins and exports.
 ## At the door
 
 - Open the event scanner while connected and wait for **Ready for offline use** with the
-  registrant count and last update time. The camera uses the native QR detector when
+  registrant count and last update time (until then it shows **Preparing the scanner…**
+  and the camera button stays disabled). The camera uses the native QR detector when
   available and falls back to the bundled QR decoder. Once prepared, the event address
   can reopen from the installed service worker shell without a connection.
 - Camera responses use the signature, event, current day, the saved registration
   status and the local used-set. A signed card missing from the saved list receives
-  **Valid · to be confirmed**. The scanner saves accepted attempts before showing a
+  **Entry confirmed · to be checked**, in the valid colour with a line saying it is
+  checked on reconnection: amber and the clock only mean **Already used**, which shows
+  the registrant's name from the saved list so the door can compare. The scanner saves accepted attempts before showing a
   positive result. Offline manual search works with names in the same list and saves
   its check-ins in the same queue. Online manual search also supports consented phone
   numbers.
 - The status shows connectivity, waiting scans and when the list last synced. Sync
-  runs in the background. Review **Needs attention** with the organizer if the
-  server rejects an attempt. An organizer can explicitly discard unresolved scans for
-  the event on the device. Successful scans and duplicates leave the local queue.
+  runs in the background. Review **Needs attention** (name, time and reason) with
+  the organizer if the server rejects an attempt. An organizer can explicitly discard
+  unresolved scans for the event on the device, from **This device** at the foot of the
+  scanner, after a confirmation. Successful scans and duplicates leave the local queue.
 - The organizer's event overview shows the duplicate count. The CSV and XLSX exports
   include a duplicate count per registrant for events with scanning or recorded
   duplicates. Attendance still counts once per registration and day.

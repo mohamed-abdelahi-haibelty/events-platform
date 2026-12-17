@@ -290,6 +290,7 @@ export function matrixActions(ids: {
     ...actionCases("features/scan/staff-actions", staff, {
       inviteScanAgentAction: tenant({ eventId, email: contact }),
       revokeScanAgentAction: tenant({ eventId, staffId }),
+      resendScanAgentInviteAction: tenant({ eventId, staffId }),
     }),
     ...actionCases("features/sponsors/actions", sponsors, {
       submitSponsorInquiryAction: publicAction,

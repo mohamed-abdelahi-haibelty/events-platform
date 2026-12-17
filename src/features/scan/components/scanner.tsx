@@ -21,7 +21,9 @@ import { ScannerAccessChanged } from "../device-store";
 import { createScanDebounce } from "../lib/debounce";
 import { type PixelReader, warmDecoder } from "../lib/decoder";
 import { Camera } from "./camera";
+import { modeTabClass, modeTabsClass } from "./mode-tabs";
 import { OfflineManualSearch } from "./offline-manual-search";
+import { ScanDiscard } from "./scan-discard";
 import { ScanDeviceStatus } from "./scan-device-status";
 import { ScanResult, type VisibleScanResult } from "./scan-result";
 import { useScanDevice } from "./use-scan-device";
@@ -215,9 +217,48 @@ export function Scanner({
       void validate({ method: "qr", token });
   }
 
+  const countTiles = (
+    <dl className={`grid gap-2 ${days.length > 1 ? "grid-cols-3" : "grid-cols-2"}`}>
+      <div className="rounded-md bg-brand-lime px-3 py-2">
+        <dt className="text-small font-semibold">{t("present")}</dt>
+        <dd className="font-display text-h2 tabular-nums" data-testid="scan-present">
+          {format.number(counts.present)}
+        </dd>
+      </div>
+      <div className="rounded-md bg-card px-3 py-2">
+        <dt className="text-small">{t("registered")}</dt>
+        <dd className="font-display text-h3 tabular-nums">{format.number(counts.registered)}</dd>
+      </div>
+      {days.length > 1 && (
+        <div className="rounded-md bg-card px-3 py-2">
+          <dt className="text-small">{t("total")}</dt>
+          <dd className="font-display text-h3 tabular-nums">{format.number(counts.total)}</dd>
+        </div>
+      )}
+    </dl>
+  );
+
+  const soundToggle = manualMode ? null : (
+    <Button
+      type="button"
+      variant="icon"
+      aria-label={t("feedback")}
+      title={t("feedback")}
+      aria-pressed={feedback}
+      onClick={() => setFeedback((enabled) => !enabled)}
+    >
+      {feedback ? <Volume2Icon aria-hidden /> : <VolumeXIcon aria-hidden />}
+    </Button>
+  );
+
   return (
     <div className="flex flex-col gap-3">
-      <ScanDeviceStatus online={online} device={device} timeZone={timeZone} />
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <ScanDeviceStatus online={online} device={device} timeZone={timeZone} />
+        </div>
+        {useServerManual ? null : soundToggle}
+      </div>
       {online && offlineReader && (
         <Button
           type="button"
@@ -229,33 +270,33 @@ export function Scanner({
         </Button>
       )}
       {online && navigation}
-      {online && !manualMode && camera === 0 ? beforeScan : null}
       {showLocalMode && manifest?.cursor && (
-        <nav aria-label={t("mode")} className="flex flex-wrap gap-2">
-          <Button
+        <nav aria-label={t("mode")} className={modeTabsClass}>
+          <button
             type="button"
             aria-pressed={!manualMode}
-            variant={manualMode ? "secondary" : "default"}
+            className={modeTabClass(!manualMode)}
             onClick={() => {
               setManualMode(false);
               setResult(null);
             }}
           >
             {t("cameraTab")}
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
             aria-pressed={manualMode}
-            variant={manualMode ? "default" : "secondary"}
+            className={modeTabClass(manualMode)}
             onClick={() => {
               setManualMode(true);
               setResult(null);
             }}
           >
             {t("manualTab")}
-          </Button>
+          </button>
         </nav>
       )}
+      {useServerManual ? null : countTiles}
       {useServerManual ? (
         manualContent
       ) : (
@@ -272,17 +313,6 @@ export function Scanner({
             )
           ) : (
             <>
-              <div className="flex justify-end">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-pressed={feedback}
-                  onClick={() => setFeedback((enabled) => !enabled)}
-                >
-                  {feedback ? <Volume2Icon aria-hidden /> : <VolumeXIcon aria-hidden />}
-                  {t("feedback")}
-                </Button>
-              </div>
               <div hidden={result !== null}>
                 {camera > 0 && canScan ? (
                   <Camera
@@ -294,7 +324,7 @@ export function Scanner({
                   />
                 ) : (
                   <Card className="items-center gap-3 p-5 text-center">
-                    <p>{t("cameraHint")}</p>
+                    <p>{canScan || !online ? t("cameraHint") : t("preparing")}</p>
                     <Button type="button" onClick={startCamera} disabled={!canScan}>
                       <CameraIcon aria-hidden />
                       {t("cameraStart")}
@@ -314,27 +344,11 @@ export function Scanner({
               onContinue={continueScanning}
             />
           )}
-          <dl className={`grid gap-2 ${days.length > 1 ? "grid-cols-3" : "grid-cols-2"}`}>
-            <div className="rounded-md bg-brand-lime p-2.5">
-              <dt className="text-xs">{t("present")}</dt>
-              <dd className="font-display text-h2 tabular-nums" data-testid="scan-present">
-                {format.number(counts.present)}
-              </dd>
-            </div>
-            <div className="rounded-md bg-card p-2.5">
-              <dt className="text-xs">{t("registered")}</dt>
-              <dd className="font-display text-h2 tabular-nums">
-                {format.number(counts.registered)}
-              </dd>
-            </div>
-            {days.length > 1 && (
-              <div className="rounded-md bg-card p-2.5">
-                <dt className="text-xs">{t("total")}</dt>
-                <dd className="font-display text-h2 tabular-nums">{format.number(counts.total)}</dd>
-              </div>
-            )}
-          </dl>
+          {online && !manualMode && camera === 0 ? beforeScan : null}
         </>
+      )}
+      {online && manifest?.canDiscard && view && view.eventQueueCount > 0 && (
+        <ScanDiscard discard={device.discard} />
       )}
     </div>
   );

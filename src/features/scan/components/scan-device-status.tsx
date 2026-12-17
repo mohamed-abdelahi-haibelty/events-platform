@@ -19,7 +19,7 @@ export function ScanDeviceStatus({
   const t = useTranslations("scanner");
   const errors = useTranslations("errors");
   const format = useFormatter();
-  const { view, problem, duplicates, retry, discard } = device;
+  const { view, problem, duplicates, retry } = device;
   const manifest = view?.manifest;
   const pending = view?.pending.length ?? 0;
   const rejected = view?.rejected ?? [];
@@ -34,18 +34,25 @@ export function ScanDeviceStatus({
         >
           {online ? t("online") : t("offline")}
         </span>
-        <span data-testid="scan-queue-count">{t("queued", { count: pending })}</span>
+        {manifest?.lastSync ? (
+          <span data-testid="scan-ready" className="text-muted-foreground">
+            {t("offlineReady", {
+              count: format.number(manifest.count),
+              time: time(manifest.lastSync),
+            })}
+          </span>
+        ) : online && !problem ? (
+          <span role="status">{t("preparing")}</span>
+        ) : (
+          <span>{t("offlineUnprepared")}</span>
+        )}
+        <span
+          data-testid="scan-queue-count"
+          className={pending > 0 ? "font-semibold" : "text-muted-foreground"}
+        >
+          {t("queued", { count: pending })}
+        </span>
       </div>
-      {manifest?.lastSync ? (
-        <p data-testid="scan-ready">
-          {t("offlineReady", {
-            count: format.number(manifest.count),
-            time: time(manifest.lastSync),
-          })}
-        </p>
-      ) : (
-        <p>{t("offlineUnprepared")}</p>
-      )}
 
       {problem && (
         <Card className="items-start gap-2 p-3">
@@ -79,6 +86,12 @@ export function ScanDeviceStatus({
               (scan) =>
                 scan.state.kind === "rejected" && (
                   <li key={scan.clientUuid}>
+                    {view?.names[scan.registrationId] ? (
+                      <>
+                        <bdi className="font-semibold">{view.names[scan.registrationId]}</bdi>
+                        {" · "}
+                      </>
+                    ) : null}
                     {t("rejectedAt", {
                       time: time(scan.scannedAt),
                       reason: errors(scan.state.code),
@@ -88,18 +101,6 @@ export function ScanDeviceStatus({
             )}
           </ul>
         </Card>
-      )}
-      {online && manifest?.canDiscard && view && view.eventQueueCount > 0 && (
-        <Button
-          type="button"
-          variant="secondary"
-          className="self-start"
-          onClick={() => {
-            if (window.confirm(t("discardConfirm"))) void discard();
-          }}
-        >
-          {t("discard")}
-        </Button>
       )}
     </div>
   );

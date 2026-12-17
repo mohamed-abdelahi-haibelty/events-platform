@@ -43,15 +43,17 @@ export async function getScanAgents(eventId: string, before: string | undefined,
         email: eventStaff.email,
         userId: eventStaff.userId,
         revokedAt: eventStaff.revokedAt,
+        createdAt: eventStaff.createdAt,
       })
       .from(eventStaff)
       .where(and(eq(eventStaff.eventId, eventId), before ? lt(eventStaff.id, before) : undefined))
       .orderBy(desc(eventStaff.id))
       .limit(PAGE_SIZE + 1),
   ]);
-  const staff = rows.slice(0, PAGE_SIZE).map(({ id, email, userId, revokedAt }) => ({
+  const staff = rows.slice(0, PAGE_SIZE).map(({ id, email, userId, revokedAt, createdAt }) => ({
     id,
     email,
+    invitedAt: createdAt,
     status: revokedAt ? ("revoked" as const) : userId ? ("active" as const) : ("invited" as const),
   }));
   return { title, staff, next: rows.length > PAGE_SIZE ? staff.at(-1)?.id : undefined };
@@ -147,6 +149,60 @@ export async function inviteScanAgent(
       ]);
     }
     return ok({ id: grant.id });
+  });
+}
+
+/**
+ * Sends a pending invitation's email again (an agent lost it or it went to spam). Only an
+ * invitation nobody has accepted yet; at most one email a minute for the same invitation.
+ */
+export async function resendScanAgentInvite(
+  db: Database,
+  {
+    eventId,
+    staffId,
+    actor,
+    locale,
+    now = new Date(),
+  }: { eventId: string; staffId: string; actor: Identity; locale: Locale; now?: Date },
+) {
+  const { enqueue } = await import("@/lib/email/outbox");
+  return db.transaction(async (tx) => {
+    if (!(await scanOptionEvent(tx, eventId))) return fail("OPTION_NOT_ACTIVE");
+    const [grant] = await tx
+      .select({ id: eventStaff.id, email: eventStaff.email })
+      .from(eventStaff)
+      .where(
+        and(
+          eq(eventStaff.id, staffId),
+          eq(eventStaff.eventId, eventId),
+          isNull(eventStaff.revokedAt),
+          isNull(eventStaff.userId),
+        ),
+      )
+      .limit(1);
+    if (!grant) return fail("NOT_FOUND");
+    const title = await getTitle(tx, eventId, locale);
+    if (!title) return fail("NOT_FOUND");
+    const minute = Math.floor(now.getTime() / 60_000);
+    const { queued } = await enqueue(
+      tx,
+      "scan-agent-invited",
+      grant.email,
+      { eventId, eventTitle: title },
+      { locale, dedupeKey: `scan-agent:${grant.id}:resend:${minute}`, priority: "notice" },
+    );
+    // A resend inside the same minute sends nothing, so there is nothing to record.
+    if (!queued) return ok<{ queued: boolean }>({ queued: false });
+    await writeAudit(tx, {
+      actorId: actor.userId,
+      actorRole: actor.role,
+      action: "scan_agent.reinvited",
+      entityType: "event_staff",
+      entityId: grant.id,
+      metadata: { relatedId: eventId },
+    });
+    return ok<{ queued: boolean }>({ queued: true });
   });
 }
 

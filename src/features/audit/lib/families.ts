@@ -75,7 +75,7 @@ export const AUDIT_FAMILIES = {
     "card_artwork.replaced",
     "card_artwork.withdrawn",
   ],
-  scan_agents: ["scan_agent.invited", "scan_agent.revoked"],
+  scan_agents: ["scan_agent.invited", "scan_agent.reinvited", "scan_agent.revoked"],
 } as const;
 
 export type AuditFamily = keyof typeof AUDIT_FAMILIES;

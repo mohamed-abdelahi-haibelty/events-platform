@@ -152,6 +152,7 @@ export async function getAuditWording(locale: Locale) {
     "card_artwork.replaced": t("actions.card_artwork.replaced"),
     "card_artwork.withdrawn": t("actions.card_artwork.withdrawn"),
     "scan_agent.invited": t("actions.scan_agent.invited"),
+    "scan_agent.reinvited": t("actions.scan_agent.reinvited"),
     "scan_agent.revoked": t("actions.scan_agent.revoked"),
     "support_request.created": t("actions.support_request.created"),
     "support_request.status_changed": t("actions.support_request.status_changed"),

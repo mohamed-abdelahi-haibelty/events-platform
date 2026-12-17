@@ -306,6 +306,24 @@ const CASES: { action: string; run: () => Promise<unknown> }[] = [
     },
   },
   {
+    action: "scan_agent.reinvited",
+    run: async () => {
+      asOwner();
+      const { inviteScanAgent, resendScanAgentInvite } = await import("@/features/scan/staff");
+      const email = "agent@example.test";
+      const invited = await inviteScanAgent(db, { eventId, email, actor: owner(), locale: "fr" });
+      if (!invited.ok) throw new Error(invited.code);
+      expectOk(
+        await resendScanAgentInvite(db, {
+          eventId,
+          staffId: invited.value.id,
+          actor: owner(),
+          locale: "fr",
+        }),
+      );
+    },
+  },
+  {
     action: "scan_agent.revoked",
     run: async () => {
       asOwner();

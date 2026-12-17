@@ -82,6 +82,7 @@ describe("local scan decision", () => {
       outcome: "already_used",
       at: local.at,
       method: "qr",
+      name: "Aïcha Ba",
     });
     expect(
       decideLocalScan(
@@ -89,5 +90,18 @@ describe("local scan decision", () => {
         { verified },
       ),
     ).toEqual({ outcome: "valid", name: "Aïcha Ba", provisional: false });
+  });
+
+  it("names the person on a repeat so the door can compare, and stays nameless when unknown", () => {
+    const local = { dayId: "today", at: "2026-11-21T10:00:00Z", method: "manual" } as const;
+    expect(
+      decideLocalScan({ ...facts, registration: { ...registration, used: [local] } }, { verified }),
+    ).toEqual({ outcome: "already_used", at: local.at, method: "manual", name: "Aïcha Ba" });
+    expect(decideLocalScan({ ...facts, registration: undefined, local }, { verified })).toEqual({
+      outcome: "already_used",
+      at: local.at,
+      method: "manual",
+      name: null,
+    });
   });
 });
