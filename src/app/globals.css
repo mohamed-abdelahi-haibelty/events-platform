@@ -96,6 +96,9 @@
   /* Elevation: tiles are flat; only floating bars and popovers get a shadow. */
   --shadow-sticky: 0 -8px 20px rgb(24 24 27 / 0.06);
   --shadow-popover: 0 8px 24px rgb(24 24 27 / 0.12);
+  /* The install demo's phone and its finger. */
+  --shadow-device: 0 12px 28px rgb(24 24 27 / 0.18);
+  --shadow-finger: 0 4px 10px rgb(24 24 27 / 0.3);
 
   /* Motion: fast 180ms (hover lift, press), base 550ms (entrances), slow 1000ms (bars). */
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -487,6 +490,92 @@
 }
 [dir="rtl"] .top-progress::after {
   animation-direction: reverse;
+}
+/*
+ * Install demo: a finger glides onto the control, presses it (ripple, tinted control),
+ * then lifts. One loop lasts one step (3.4 s), so every step replays a single tap. With
+ * reduced motion the resting state shows the finger on the tinted control.
+ */
+@keyframes install-scene {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes install-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes install-drop {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+@keyframes install-finger {
+  0% {
+    opacity: 0;
+    transform: translate(34px, 52px);
+  }
+  16% {
+    opacity: 1;
+  }
+  38% {
+    transform: translate(0, 0) scale(1);
+  }
+  46% {
+    transform: scale(0.78);
+  }
+  56%,
+  84% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes install-ripple {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  48% {
+    opacity: 0.8;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes install-press {
+  0%,
+  40%,
+  100% {
+    background-color: transparent;
+  }
+  48%,
+  84% {
+    background-color: var(--brand-sky);
+  }
+}
+@keyframes install-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@theme inline {
+  --animate-install-scene: install-scene 450ms var(--ease-out-soft) both;
+  --animate-install-sheet: install-sheet 500ms var(--ease-out-soft) both;
+  --animate-install-drop: install-drop 400ms var(--ease-out-soft) both;
+  --animate-install-finger: install-finger 3.4s var(--ease-out-soft) infinite;
+  --animate-install-ripple: install-ripple 3.4s ease-out infinite;
+  --animate-install-press: install-press 3.4s ease-out infinite;
+  --animate-install-progress: install-progress 3.4s linear both;
 }
 @theme inline {
   --animate-card-in: card-in 550ms var(--ease-out-soft) both;

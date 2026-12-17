@@ -9,10 +9,12 @@ import { LazyToaster } from "@/components/shell/lazy-toaster";
 import { OfflineBanner } from "@/components/shell/offline-banner";
 import { SkipLink } from "@/components/shell/skip-link";
 import { InstallRuntime } from "@/features/install/components/install-runtime";
+import { getInstallGuideLabels } from "@/features/install/lib/labels";
 import { PWA } from "@/lib/config";
 import { arabic } from "@/lib/fonts/arabic";
 import { latinFontVariables } from "@/lib/fonts/latin";
 import { getDirection } from "@/lib/i18n/direction";
+import { getPathname } from "@/lib/i18n/navigation";
 import { routing } from "@/lib/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -67,6 +69,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             <InstallRuntime
               celebration={tInstall("celebration")}
               offlineTip={tInstall("offlineTip")}
+              guide={await getInstallGuideLabels()}
+              guideHref={getPathname({ locale, href: "/install" })}
             />
             <PwaRuntime
               labels={{

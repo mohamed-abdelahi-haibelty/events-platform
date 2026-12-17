@@ -30,12 +30,15 @@ async function captureNativePrompt(page: Page) {
     .toBe(true);
 }
 
-function installSheet(page: Page) {
-  return page.getByRole("dialog", { name: "Installer l’application" });
+function installSheet(page: Page, name = "Installer l’application") {
+  return page.getByRole("dialog", { name });
 }
 
 for (const locale of ["fr", "ar"] as const) {
-  test(`the public guide works in ${locale} at 360 px`, async ({ page, browserName }, testInfo) => {
+  test(`the menu opens the animated guide in ${locale} at 360 px`, async ({
+    page,
+    browserName,
+  }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     const title = locale === "fr" ? "Installer l’application" : "تثبيت التطبيق";
@@ -43,6 +46,34 @@ for (const locale of ["fr", "ar"] as const) {
     await page.locator("header summary").filter({ visible: true }).click();
     await page.getByRole("link", { name: title }).click();
     await expect(page.locator("header details[open]")).toHaveCount(0);
+    const sheet = installSheet(page, title);
+    await expect(sheet).toBeVisible();
+    // A phone stays on its page: the guide plays in the dialog, no link to copy.
+    await expect(page).toHaveURL(/\/(a-propos|about)$/);
+    const demo = sheet.getByRole("img");
+    const first = browserName === "webkit" ? "ios-share" : "android-menu";
+    await expect(demo).toHaveAttribute("data-scene", first);
+    if (browserName === "webkit") await expect(demo).toHaveAttribute("data-toolbar", "bottom");
+    await sheet
+      .getByRole("button", { name: locale === "fr" ? "Étape suivante" : "الخطوة التالية" })
+      .click();
+    await expect(demo).toHaveAttribute(
+      "data-scene",
+      browserName === "webkit" ? "ios-add-row" : "android-install-row",
+    );
+    await expectNoAccessibilityViolations(page, { exclude: BASE_UI_FOCUS_GUARDS });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+    await sheet.getByRole("button", { name: locale === "fr" ? "Compris" : "فهمت" }).click();
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test(`the public guide works in ${locale} at 360 px`, async ({ page, browserName }, testInfo) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const title = locale === "fr" ? "Installer l’application" : "تثبيت التطبيق";
+    await page.goto(`/${locale}/install`);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
@@ -77,7 +108,9 @@ for (const locale of ["fr", "ar"] as const) {
     await android.click();
     await expect(android).toHaveAttribute("aria-selected", "true");
     await page.evaluate(() => document.fonts.ready);
-    const button = page.getByRole("tabpanel").getByRole("button");
+    const button = page
+      .getByRole("tabpanel")
+      .getByRole("button", { name: locale === "fr" ? "Installer" : "تثبيت", exact: true });
     await expect(button).toHaveCount(0);
     const faq = page.locator("main dl");
     const initial = await faq.boundingBox();
@@ -89,9 +122,16 @@ for (const locale of ["fr", "ar"] as const) {
   });
 }
 
-test("WhatsApp gets the external-browser guide on arrival", async ({ browser, page }) => {
+test("WhatsApp gets a one-tap way out to the real browser on arrival", async ({
+  browser,
+  page,
+  browserName,
+}) => {
   const ua = await page.evaluate(() => navigator.userAgent);
-  const context = await browser.newContext({ userAgent: `${ua} WhatsApp/2.24.22` });
+  const context = await browser.newContext({
+    userAgent: `${ua} WhatsApp/2.24.22`,
+    reducedMotion: "reduce",
+  });
   try {
     const embedded = await context.newPage();
     await embedded.goto("/fr/install");
@@ -100,7 +140,16 @@ test("WhatsApp gets the external-browser guide on arrival", async ({ browser, pa
       "true",
     );
     await expect(embedded.getByText(/Dans WhatsApp/)).toBeVisible();
-    await expect(embedded.getByRole("button", { name: "Copier le lien" })).toBeVisible();
+    const escape = embedded.getByRole("link", {
+      name: browserName === "webkit" ? "Ouvrir dans Safari" : "Ouvrir dans Chrome",
+    });
+    await expect(escape).toHaveAttribute(
+      "href",
+      browserName === "webkit"
+        ? /^x-safari-https:\/\/[^/]+\/fr\/install$/
+        : /^intent:\/\/[^/]+\/fr\/install#Intent;scheme=https;package=com\.android\.chrome;/,
+    );
+    await expect(embedded.getByRole("button", { name: "Copier le lien" })).toHaveCount(0);
   } finally {
     await context.close();
   }

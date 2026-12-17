@@ -56,8 +56,9 @@ else. The repository and deployment keep the technical name `events-platform`.
 > free limit.
 > The site is an installable app: manifest and icons, a service worker that caches
 > build assets and visited public pages, a translated offline page, a "new version"
-> refresh prompt, and offline hooks cleared on sign-out. The header menu and localized
-> install guide explain setup on phones and computers, with quieter prompts after
+> refresh prompt, and offline hooks cleared on sign-out. On phones, an animated
+> step-by-step guide opens in place (with a one-tap way out of in-app browsers), and the
+> localized install page covers phones and computers, with quieter prompts after
 > registration, on a return visit, or before scanning. See [installable app](docs/pwa.md).
 > See [search and discovery](docs/seo.md) for thresholds and launch checks.
 > It also serves a designed

@@ -8,9 +8,8 @@ import { onInstallPromptAvailable } from "@/lib/pwa/install-prompt";
 import { getPlatform, isStandalone } from "@/lib/pwa/platform";
 import { recordInstallEvent } from "../lib/analytics";
 import { markOfferDismissed, markOfferShown, readOfferHistory } from "../lib/browser-state";
-import { installDevice } from "../lib/device";
+import { openInstallGuide } from "../lib/guide-request";
 import { shouldOffer } from "../lib/prompt-state";
-import type { GuideLabels } from "./install-guide";
 import type { NativeInstallLabels } from "./native-install-sheet";
 
 const NativeInstallSheet = dynamic(
@@ -18,17 +17,11 @@ const NativeInstallSheet = dynamic(
   { ssr: false },
 );
 
-const GuideSheet = dynamic(() => import("./guide-sheet").then((module) => module.GuideSheet), {
-  ssr: false,
-});
-
-export function InstallOffer({
-  labels,
-  href,
-}: {
-  labels: NativeInstallLabels & GuideLabels & { gotIt: string };
-  href: string;
-}) {
+/**
+ * The offer after a first registration: Chromium's one-tap install sheet, or on other
+ * browsers the animated guide (the dialog the root layout hosts).
+ */
+export function InstallOffer({ labels }: { labels: NativeInstallLabels }) {
   const [variant, setVariant] = useState<InstallVariant | null>(null);
 
   useEffect(() => {
@@ -48,8 +41,16 @@ export function InstallOffer({
       const candidate = next === "desktop_hint" ? "native_prompt" : next;
       if (candidate === "native_prompt" && !nativeAvailable) return;
       markOfferShown();
-      setVariant(candidate);
       recordInstallEvent("install_offer_shown", { variant: candidate, trigger: "registration" });
+      if (candidate === "native_prompt") setVariant(candidate);
+      else
+        openInstallGuide({
+          trigger: "registration",
+          onClose: () => {
+            markOfferDismissed();
+            recordInstallEvent("install_offer_dismissed", {});
+          },
+        });
     }
 
     offer(false);
@@ -68,19 +69,6 @@ export function InstallOffer({
     recordInstallEvent("install_offer_dismissed", {});
   }
 
-  if (variant === "ios_guide" || variant === "open_in_browser_guide") {
-    return (
-      <div data-install-sheet>
-        <GuideSheet
-          variant={variant}
-          device={installDevice()}
-          labels={labels}
-          href={href}
-          onClose={dismiss}
-        />
-      </div>
-    );
-  }
   if (variant !== "native_prompt") return null;
   return (
     <div data-install-sheet>

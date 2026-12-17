@@ -8,7 +8,7 @@ import { getPlatform, isStandalone } from "@/lib/pwa/platform";
 import { recordInstallEvent } from "../lib/analytics";
 import { markOfferDismissed, markOfferShown, readOfferHistory } from "../lib/browser-state";
 import { shouldOffer } from "../lib/prompt-state";
-import { Link } from "@/lib/i18n/navigation";
+import { InstallLink } from "@/components/pwa/install-link";
 
 export function InstallBannerClient({
   trigger,
@@ -51,9 +51,9 @@ export function InstallBannerClient({
         <DownloadIcon aria-hidden className="size-5 shrink-0" />
         {description}
       </p>
-      <Link href="/install" prefetch={false} className={buttonClasses.install}>
+      <InstallLink trigger={trigger} className={buttonClasses.install}>
         {install}
-      </Link>
+      </InstallLink>
       <button
         type="button"
         className={buttonClasses.dismiss}

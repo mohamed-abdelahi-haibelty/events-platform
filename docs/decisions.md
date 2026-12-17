@@ -1978,3 +1978,17 @@ the typographic apostrophe throughout (owner decision, 2026-12-17).
 The code still does not submit itself after the sixth digit. The review suggested it,
 but an earlier decision keeps the explicit confirmation: every submission spends one of
 the three attempts, and editing a pasted code must not spend them.
+
+## 2026-12-17: Install by watching, not by copying a link
+
+The owner found the install flow confusing: on phones the menu sent visitors to a page
+of written steps, and in-app browsers were told to copy a link and open Safari
+themselves. Install buttons now open an animated guide in place, a drawn phone screen
+with a finger tapping each control, adapted to the device (iPhone, iPad, Android,
+in-app browser) (owner request, 2026-12-17).
+
+In-app browsers get a one-tap **Open in Safari / Chrome** button instead of the copy
+link. It relies on `x-safari-https://` (iOS 17+) and Chrome's `intent://`; some apps
+block the switch, so the demo of the manual menu stays under the button. The labels
+ride with every page from the root layout (about 2 KB of text) so any button can open
+the dialog; its code is loaded on first open.
