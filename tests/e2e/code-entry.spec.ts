@@ -29,6 +29,9 @@ for (const locale of ["fr", "ar"] as const) {
     await expect(code).toBeVisible();
     await expect(code).toBeFocused();
     await expect(code).toHaveAttribute("autocomplete", "one-time-code");
+    // The first complete code sends itself; later corrections wait for the button.
+    await pasteCode(code, "000000");
+    await expect(page.locator("form").last().getByRole("alert")).toBeVisible();
     for (const text of ["482 913", "482\u00a0913", "\u2066482 913\u2069"]) {
       await code.fill("");
       await pasteCode(code, text);

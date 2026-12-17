@@ -8,19 +8,44 @@ import { AUTH } from "@/lib/config";
 type CodeInputProps = Pick<
   ComponentProps<typeof Input>,
   "id" | "name" | "aria-invalid" | "aria-describedby"
-> & { "data-field": string };
+> & {
+  "data-field": string;
+  /**
+   * Sends the form the first time the code is complete (typed, pasted or autofilled).
+   * Later corrections are sent with the button, so edits never spend attempts.
+   */
+  autoSubmit?: boolean;
+};
 
 /** One native field keeps selection, autofill and keyboard editing in digit order. */
-export function VerificationCodeInput(props: CodeInputProps) {
+export function VerificationCodeInput({ autoSubmit = false, ...props }: CodeInputProps) {
   const [value, setValue] = useState("");
   const [active, setActive] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const caret = useRef<number | null>(null);
+  const submitted = useRef(false);
+  const invalid = Boolean(props["aria-invalid"]);
+  // The boxes show a refusal until the person edits the refused digits.
+  const [refusal, setRefusal] = useState({ invalid, value: invalid ? value : null });
+  if (refusal.invalid !== invalid) setRefusal({ invalid, value: invalid ? value : null });
+  const showRefusal = invalid && refusal.value === value;
 
   // This field mounts only after the user successfully requests a code.
   useEffect(() => {
     input.current?.focus();
   }, []);
+
+  // A refused code is selected whole, so typing the right one replaces it.
+  useEffect(() => {
+    if (invalid) input.current?.select();
+  }, [invalid]);
+
+  // Runs after the commit, so the form reads the complete value.
+  useEffect(() => {
+    if (!autoSubmit || submitted.current || value.length !== AUTH.codeLength) return;
+    submitted.current = true;
+    input.current?.form?.requestSubmit();
+  }, [autoSubmit, value]);
 
   useLayoutEffect(() => {
     if (caret.current === null) return;
@@ -37,11 +62,21 @@ export function VerificationCodeInput(props: CodeInputProps) {
 
   return (
     <div className="relative" dir="ltr">
-      <div aria-hidden="true" className="grid grid-cols-6 gap-2">
+      <div
+        aria-hidden="true"
+        key={showRefusal ? "refused" : "open"}
+        className={`grid grid-cols-6 gap-2 ${showRefusal ? "motion-safe:animate-shake" : ""}`}
+      >
         {Array.from({ length: AUTH.codeLength }, (_, index) => (
           <span
             key={index}
-            className={`relative flex h-16 items-center justify-center rounded-sm font-display text-h1 ${active === index ? "bg-accent" : "bg-input"}`}
+            className={`relative flex h-16 items-center justify-center rounded-sm font-display text-h1 tabular-nums transition-colors ${
+              showRefusal
+                ? "bg-destructive/10 text-destructive ring-2 ring-destructive"
+                : active === index
+                  ? "bg-accent"
+                  : "bg-input"
+            }`}
           >
             {value[index]}
             {active === index ? (

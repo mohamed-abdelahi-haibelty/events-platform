@@ -44,7 +44,7 @@ test("a new visitor signs up, completes the profile, answers and is registered",
   await page.locator('form button[type="submit"]').click();
   await expect(page.locator('input[name="code"]')).toBeVisible();
   await page.locator('input[name="code"]').fill(await readSignInCode(email));
-  await page.locator("form").last().locator('button[type="submit"]').click();
+  // The complete code sends itself.
   await expect(page).toHaveURL(new RegExp(`/fr/evenements/${event.slug}/inscription$`));
 
   // A new account: the profile is completed here, in one step.

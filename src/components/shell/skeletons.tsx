@@ -28,15 +28,18 @@ export async function LoadingRegion({ children }: { children: React.ReactNode })
   );
 }
 
-/** Email field and action within the same white form tile as the sign-in screen. */
+/** Title, intro, then the email field and action in the sign-in screen's white tile. */
 export function SignInSkeleton() {
   return (
     <LoadingRegion>
-      <PageHeaderSkeleton />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-[1lh] w-40 font-display text-display lg:text-stat" />
+        <Skeleton className="h-[2lh] w-full text-body" />
+      </div>
       <Card aria-hidden className="gap-3 p-5">
-        <Skeleton className="h-4 w-24 rounded-full" />
+        <Skeleton className="h-4 w-28 rounded-full" />
         <Skeleton className="h-12 w-full" />
-        <Skeleton tone="ink" className="h-12 w-full rounded-full" />
+        <Skeleton tone="ink" className="h-13.5 w-full rounded-full" />
       </Card>
     </LoadingRegion>
   );

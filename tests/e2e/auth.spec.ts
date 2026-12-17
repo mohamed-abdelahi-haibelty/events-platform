@@ -32,7 +32,7 @@ for (const locale of ["fr", "ar", "en"] as const) {
     await expectNoAccessibilityViolations(page);
     await page.screenshot({ path: `/tmp/hec-auth-screens/${locale}-code.png` });
     await page.locator('input[name="code"]').fill(await readSignInCode(email));
-    await page.locator("form").last().locator('button[type="submit"]').click();
+    // The complete code sends itself.
     await expect(page).toHaveURL(new RegExp(locale === "fr" ? "/bienvenue" : "/welcome"));
     await expectNoAccessibilityViolations(page);
     await page.screenshot({ path: `/tmp/hec-auth-screens/${locale}-welcome.png` });
@@ -50,7 +50,7 @@ for (const locale of ["fr", "ar", "en"] as const) {
     await page.locator('form button[type="submit"]').click();
     await expect(page.locator('input[name="code"]')).toBeVisible();
     await page.locator('input[name="code"]').fill(await readSignInCode(email));
-    await page.locator("form").last().locator('button[type="submit"]').click();
+    // The complete code sends itself.
     await expect(page).toHaveURL(new RegExp(locale === "fr" ? "/profil" : "/profile"));
   });
 }
@@ -113,7 +113,7 @@ test("sign-in returns a new account to its intended protected page", async ({ pa
   await page.locator('form button[type="submit"]').click();
   await expect(page.locator('input[name="code"]')).toBeVisible();
   await page.locator('input[name="code"]').fill(await readSignInCode(email));
-  await page.locator("form").last().locator('button[type="submit"]').click();
+  // The complete code sends itself.
   await expect(page).toHaveURL(/\/en\/welcome/);
   await completeOnboarding(page);
   await expect(page).toHaveURL(/\/en\/registrations\?source=direct$/);

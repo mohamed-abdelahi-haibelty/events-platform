@@ -18,6 +18,8 @@ type LanguageLinksProps = {
   label: string;
   languages: readonly LanguageOption[];
   className?: string;
+  /** `ink` sits on the dark brand panel: a translucent track and light links. */
+  tone?: "card" | "ink";
 };
 
 // Plain class strings, not `cn`: the class merger and its Tailwind configuration weigh
@@ -25,20 +27,26 @@ type LanguageLinksProps = {
 const LINK_CLASSES =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 text-small lg:min-w-14 font-bold transition-colors duration-180 ease-out-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none motion-reduce:transition-none";
 const CURRENT_CLASSES = "bg-accent text-accent-foreground";
-const OTHER_CLASSES = "hover:bg-muted";
+const TONES = {
+  card: { track: "bg-card", other: "hover:bg-muted" },
+  ink: {
+    track: "bg-primary-foreground/10",
+    other: "text-primary-foreground hover:bg-primary-foreground/15",
+  },
+} as const;
 
 /**
  * One link per language to the current page in that language. Following a link stores
  * the choice in the locale cookie, so later visits to `/` open in that language.
  */
-export function LanguageLinks({ label, languages, className }: LanguageLinksProps) {
+export function LanguageLinks({ label, languages, className, tone = "card" }: LanguageLinksProps) {
   const currentLocale = useLocale();
   const pathname = usePathname();
   const params = useParams();
 
   return (
     <nav aria-label={label} className={className}>
-      <ul className="flex gap-0.5 rounded-full bg-card p-1">
+      <ul className={`flex gap-0.5 rounded-full p-1 ${TONES[tone].track}`}>
         {languages.map(({ locale, short, name }) => {
           const isCurrent = locale === currentLocale;
           return (
@@ -49,7 +57,7 @@ export function LanguageLinks({ label, languages, className }: LanguageLinksProp
                 locale={locale}
                 lang={locale}
                 aria-current={isCurrent ? "true" : undefined}
-                className={`${LINK_CLASSES} ${isCurrent ? CURRENT_CLASSES : OTHER_CLASSES}`}
+                className={`${LINK_CLASSES} ${isCurrent ? CURRENT_CLASSES : TONES[tone].other}`}
               >
                 <span aria-hidden>{short}</span>
                 <span className="sr-only">{name}</span>
