@@ -181,7 +181,7 @@ else. The repository and deployment keep the technical name `events-platform`.
 > stub) in every language, operated by HEC; see [brand assets](docs/design-system.md#brand-assets).
 >
 > QR scanning is built for connected and offline use. Organizers invite event-specific
-> agents, prepare a scanner on each device and see duplicates in the event overview
+> agents (and resend a pending invitation), prepare a scanner on each device and see duplicates in the event overview
 > and registrant exports. The scanner validates locally, keeps an IndexedDB queue
 > across reloads and syncs when the connection returns. See [QR scanning](docs/scanning.md).
 >

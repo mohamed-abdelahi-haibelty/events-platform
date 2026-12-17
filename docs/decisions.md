@@ -1929,3 +1929,20 @@ The standard card keeps its editor rather than a separate "draft and publish" fl
 page shows the live card first, saving asks for confirmation with the card before and
 after, and the original lime ticket can be restored in one step. Drafting a standard
 card nobody can review would add a state without a reviewer.
+
+## 2026-12-17: The door sees names on repeats, and pending invitations can be resent
+
+An offline entry for a card missing from the device list used the same amber and clock as
+"Already used", so a valid guest could be turned away. Provisional entries now keep the
+valid colour with a line saying they are checked on reconnection; amber means only
+"Already used".
+
+"Already used" now shows the registrant's name (owner decision, 2026-12-17). The device
+list already holds names for valid scans, and without one the agent cannot tell whether
+the person in front of them is the registrant or someone holding a copy of the card.
+Scans refused at sync show the name too.
+
+Organizers can resend a pending invitation (owner decision, 2026-12-17) instead of
+revoking and inviting again. A resend sends at most one email a minute per invitation,
+shares the invitation rate limit, and is audited only when an email was queued. An
+accepted or revoked invitation cannot be resent.
