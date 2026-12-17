@@ -35,10 +35,30 @@ and a data-free shell for [offline scanning](scanning.md).
 
 ## Install experience
 
-The header menu and `/install` explain how to install from Chrome, Safari, or a
-desktop browser. The guide selects the relevant tab on the visitor's device and lets
-them choose the others. In-app browser instructions use known user-agent markers,
-with generic instructions and a public copy link when the host app is unknown.
+Every install button (header menu, home tile, calendar and scanner banners, the
+registration offer) goes through `InstallLink` or `openInstallGuide`:
+
+- Chromium with a captured prompt: the browser's own one-tap install.
+- A phone or tablet without one: the **animated guide** opens in a bottom sheet on the
+  current page. A drawn phone screen shows each step (Safari's Share button, the Add to
+  Home Screen row, the Add button; or Chrome's ⋮ menu, Install app, Install) with a
+  finger tapping the control, then the app icon landing on a home screen. Steps play by
+  themselves every 3.4 s, can be paused or stepped through, and stay on a still frame
+  under reduced motion.
+- An in-app browser (WhatsApp, Facebook, Instagram, TikTok…): an **Open in Safari** /
+  **Open in Chrome** button leaves for the real browser on `/install` (iOS 17+
+  `x-safari-https://`, Android Chrome `intent://` with the page as fallback), and the
+  demo shows the app's ⋯ menu → Open in browser for apps that block the switch. No link
+  to copy.
+- A computer, or the installed app: the `/install` page.
+
+The dialog is hosted once by `InstallRuntime` in the root layout
+(`install-guide-host.tsx`), so its labels come with every page (about 2 KB of text) and
+its code loads only when it opens. The step model is `lib/guide-steps.ts`; the drawn
+screens and controls are `components/install-demo.tsx`.
+
+On a phone, `/install` shows the same demo inline, one tab per kind of device, opened
+on the visitor's own.
 
 On a computer, `/install` shows a dark header with a QR code to the same guide (drawn on
 the server with `qrPath`, no client code), the iPhone and Android steps side by side, three
@@ -52,8 +72,9 @@ shows an inline banner from the second browser session. The scanner shows the
 banner before the camera or manual entry starts. The permanent guide stays
 available throughout the quiet period.
 
-Chromium's captured event is consumed from the user's click. iPhone and iPad show
-their respective Share toolbar positions, with a mirrored illustration in Arabic.
+Chromium's captured event is consumed from the user's click. iPhone shows Safari's
+toolbar at the bottom; iPad and other iOS browsers at the top. The drawn screens mirror
+in Arabic.
 An installed window records a standalone launch and offers a one-time tip about
 opening a card while online. PostHog records offer shown, accepted, dismissed,
 installation, and standalone launch. The automatic offer records only the variant
@@ -148,8 +169,9 @@ leaving the page. A new sign-in clears the previous scanner’s private display 
 
 ## Testing
 
-- Install (`tests/e2e/install.spec.ts`): French and Arabic at 360 px, the desktop
-  layout with its QR code, platform guides, WhatsApp, second-session timing, registration, dismissal, launch and the
+- Install (`tests/e2e/install.spec.ts`): the animated guide from the menu and the page
+  in French and Arabic at 360 px, the desktop layout with its QR code, platform guides,
+  the WhatsApp way out, second-session timing, registration, dismissal, launch and the
   offline tip. The monitoring suite exercises the PostHog funnel.
 - Unit: route matcher, cacheable responses, router navigations, worker messages, reporter,
   reload guard, platform detection, install prompt, explicit cache and sign-out cleanup.

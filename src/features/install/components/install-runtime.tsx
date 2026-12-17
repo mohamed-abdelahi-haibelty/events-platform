@@ -11,13 +11,19 @@ import {
   markOfflineTipShown,
   markStandaloneLaunch,
 } from "../lib/browser-state";
+import { InstallGuideHost } from "./install-guide-host";
+import type { GuideDialogLabels } from "./install-guide-dialog";
 
 export function InstallRuntime({
   celebration,
   offlineTip,
+  guide,
+  guideHref,
 }: {
   celebration: string;
   offlineTip: string;
+  guide: GuideDialogLabels;
+  guideHref: string;
 }) {
   useEffect(() => {
     const stop = captureInstallPrompt();
@@ -40,5 +46,5 @@ export function InstallRuntime({
       window.removeEventListener("appinstalled", installed);
     };
   }, [celebration, offlineTip]);
-  return null;
+  return <InstallGuideHost labels={guide} guideHref={guideHref} />;
 }

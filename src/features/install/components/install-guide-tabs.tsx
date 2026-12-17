@@ -3,41 +3,33 @@
 import { Tabs } from "@base-ui/react/tabs";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { hasInstallPrompt, onInstallPromptAvailable } from "@/lib/pwa/install-prompt";
 import { getPlatform, isStandalone, type Platform } from "@/lib/pwa/platform";
-import { recordInstallEvent } from "../lib/analytics";
-import { markOfferDismissed, markOfferShown } from "../lib/browser-state";
 import { installDevice } from "../lib/device";
-import { requestNativeInstall } from "../lib/native-prompt";
-import { IosGuide, OpenInBrowserGuide, type GuideLabels } from "./install-guide";
+import { guideFor, type GuideKind } from "../lib/guide-steps";
+import { InstallWalkthrough, type WalkthroughLabels } from "./install-walkthrough";
 
-const platforms = ["android", "ios", "desktop", "inApp"] as const;
+const platforms = ["android", "ios", "desktop", "inApp"] as const satisfies GuideKind[];
 type PlatformTab = (typeof platforms)[number];
 const platformTab: Record<Platform, PlatformTab> = {
   "android-chromium": "android",
   "android-other": "android",
   "ios-safari": "ios",
-  "ios-other": "inApp",
+  "ios-other": "ios",
   "in-app": "inApp",
   desktop: "desktop",
 };
 const subscribeToHydration = () => () => {};
 
+/** The install page on a phone: one tab per kind of device, opened on this one. */
 export function InstallGuideTabs({
   labels,
-  href,
-  buttonClasses,
+  guideHref,
+  classes,
 }: {
-  labels: GuideLabels &
-    Record<PlatformTab, string> & {
-      platforms: string;
-      androidStep: string;
-      desktopStep: string;
-      install: string;
-      appAlreadyInstalled: string;
-    };
-  href: string;
-  buttonClasses: { install: string; copy: string };
+  labels: WalkthroughLabels &
+    Record<PlatformTab, string> & { platforms: string; appAlreadyInstalled: string };
+  guideHref: string;
+  classes: { primary: string };
 }) {
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
@@ -52,49 +44,12 @@ export function InstallGuideTabs({
   const selected = selection ?? platformTab[platform];
   const [installed, setInstalled] = useState(false);
   const standalone = installed || (hydrated && isStandalone());
-  const [native, setNative] = useState(false);
 
   useEffect(() => {
-    if (isStandalone()) return;
-    const stop = onInstallPromptAvailable(() => setNative(true));
     const onInstalled = () => setInstalled(true);
     window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      stop();
-      window.removeEventListener("appinstalled", onInstalled);
-    };
+    return () => window.removeEventListener("appinstalled", onInstalled);
   }, []);
-
-  const canInstall = native && !standalone;
-  // The browser can announce its prompt after paint. Keep the button's space so
-  // showing it does not move the FAQ or replace the page's LCP candidate.
-  const nativeButton = (
-    <button
-      type="button"
-      className={canInstall ? buttonClasses.install : `${buttonClasses.install} invisible`}
-      disabled={!canInstall}
-      onClick={async () => {
-        if (!hasInstallPrompt()) {
-          setNative(false);
-          return;
-        }
-        markOfferShown();
-        recordInstallEvent("install_offer_shown", {
-          variant: "native_prompt",
-          trigger: "install_page",
-        });
-        const outcome = await requestNativeInstall();
-        setNative(false);
-        if (outcome === "accepted") recordInstallEvent("install_offer_accepted", {});
-        if (outcome === "dismissed") {
-          markOfferDismissed();
-          recordInstallEvent("install_offer_dismissed", {});
-        }
-      }}
-    >
-      {labels.install}
-    </button>
-  );
 
   return (
     <>
@@ -104,36 +59,30 @@ export function InstallGuideTabs({
           aria-label={labels.platforms}
           className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-card p-1 sm:grid-cols-4"
         >
-          {platforms.map((platform) => (
+          {platforms.map((tab) => (
             <Tabs.Tab
-              key={platform}
-              value={platform}
+              key={tab}
+              value={tab}
               className="relative inline-flex h-10.5 w-full cursor-pointer items-center justify-center rounded-full px-2 text-small font-bold whitespace-nowrap text-muted-foreground transition-colors duration-180 outline-none after:absolute after:-inset-y-0.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-active:bg-primary data-active:text-primary-foreground data-active:hover:text-primary-foreground"
             >
-              {labels[platform]}
+              {labels[tab]}
             </Tabs.Tab>
           ))}
         </Tabs.List>
-        <Tabs.Panel value="android" className="flex-1 rounded-lg bg-card p-4 outline-none">
-          <p>{labels.androidStep}</p>
-          {nativeButton}
-        </Tabs.Panel>
-        <Tabs.Panel value="ios" className="flex-1 rounded-lg bg-card p-4 outline-none">
-          <IosGuide labels={labels} tablet={device.tablet} />
-        </Tabs.Panel>
-        <Tabs.Panel value="desktop" className="flex-1 rounded-lg bg-card p-4 outline-none">
-          <p>{labels.desktopStep}</p>
-          {nativeButton}
-        </Tabs.Panel>
-        <Tabs.Panel value="inApp" className="flex-1 rounded-lg bg-card p-4 outline-none">
-          <OpenInBrowserGuide
-            labels={labels}
-            browser={device.browser}
-            ios={device.ios}
-            href={href}
-            copyClassName={buttonClasses.copy}
-          />
-        </Tabs.Panel>
+        {platforms.map((tab) => (
+          <Tabs.Panel key={tab} value={tab} className="rounded-lg bg-card p-4 outline-none">
+            <InstallWalkthrough
+              // The visitor's own device sets the details: iPad toolbar on top, the
+              // in-app browser's name, Safari or Chrome to escape to.
+              guide={guideFor(tab, device, platformTab[platform] === tab ? platform : undefined)}
+              labels={labels}
+              guideHref={guideHref}
+              trigger="install_page"
+              classes={classes}
+              reserveNativeSpace
+            />
+          </Tabs.Panel>
+        ))}
       </Tabs.Root>
     </>
   );

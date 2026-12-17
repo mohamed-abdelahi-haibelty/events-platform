@@ -293,11 +293,7 @@ export default async function RegistrationPage({
 
 async function RegistrationInstallOffer() {
   const t = await getTranslations("install");
-  const locale = await getLocale();
   return (
-    <InstallOffer
-      labels={{ ...(await getInstallLabels()), description: t("registration") }}
-      href={getPathname({ locale, href: "/install" })}
-    />
+    <InstallOffer labels={{ ...(await getInstallLabels()), description: t("registration") }} />
   );
 }

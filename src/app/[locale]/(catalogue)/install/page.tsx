@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { InstallGuideTabs } from "@/features/install/components/install-guide-tabs";
-import { getInstallLabels } from "@/features/install/lib/labels";
+import { getInstallGuideLabels } from "@/features/install/lib/labels";
 import { getPathname } from "@/lib/i18n/navigation";
 import { qrPath } from "@/lib/qr/matrix";
 import { absoluteUrl, buildMetadata } from "@/lib/seo/metadata";
@@ -103,7 +103,10 @@ export default async function InstallPage() {
       </header>
       <div className="hidden grid-cols-2 gap-4 lg:grid">
         <PhoneSteps title={t("ios")} steps={[t("iosSharePhone"), t("iosAdd"), t("iosConfirm")]} />
-        <PhoneSteps title={t("android")} steps={[t("androidStep")]} />
+        <PhoneSteps
+          title={t("android")}
+          steps={[t("androidMenu"), t("androidInstall"), t("androidConfirm")]}
+        />
       </div>
       <div className="hidden grid-cols-3 gap-4 lg:grid">
         <Feature
@@ -130,20 +133,15 @@ export default async function InstallPage() {
       </p>
       <div className="lg:hidden">
         <InstallGuideTabs
-          href={href}
-          buttonClasses={{
-            install: buttonVariants({ className: "mt-3" }),
-            copy: buttonVariants({ variant: "secondary" }),
-          }}
+          guideHref={href}
+          classes={{ primary: buttonVariants({ className: "w-full" }) }}
           labels={{
-            ...(await getInstallLabels()),
+            ...(await getInstallGuideLabels()),
             platforms: t("platforms"),
             android: t("android"),
             ios: t("ios"),
             desktop: t("desktop"),
             inApp: t("inApp"),
-            androidStep: t("androidStep"),
-            desktopStep: t("desktopStep"),
             appAlreadyInstalled: t("appAlreadyInstalled"),
           }}
         />
