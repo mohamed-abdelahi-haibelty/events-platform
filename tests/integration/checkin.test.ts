@@ -550,6 +550,67 @@ describe("scan staff", () => {
       await db.select({ action: auditLog.action }).from(auditLog).orderBy(auditLog.action),
     ).toEqual([{ action: "scan_agent.invited" }, { action: "scan_agent.revoked" }]);
   });
+
+  test("resends only a pending invitation, at most one email a minute, and audits it", async () => {
+    const { inviteScanAgent, resendScanAgentInvite, revokeScanAgent } =
+      await import("@/features/scan/staff");
+    const { emailOutbox } = await import("@/db/schema/email");
+    const email = "late-scan-agent@example.test";
+    await db.update(events).set({ qrEnabled: true }).where(eq(events.id, eventId));
+    const invited = await inviteScanAgent(db, { eventId, email, actor, locale: "fr" });
+    if (!invited.ok) throw new Error(invited.code);
+    const staffId = invited.value.id;
+    const now = new Date("2026-12-17T09:00:10Z");
+
+    await expect(
+      resendScanAgentInvite(db, { eventId, staffId, actor, locale: "fr", now }),
+    ).resolves.toEqual({ ok: true, value: { queued: true } });
+    await expect(
+      resendScanAgentInvite(db, {
+        eventId,
+        staffId,
+        actor,
+        locale: "fr",
+        now: new Date("2026-12-17T09:00:50Z"),
+      }),
+    ).resolves.toEqual({ ok: true, value: { queued: false } });
+    const sent = await db
+      .select({ template: emailOutbox.template, toAddress: emailOutbox.toAddress })
+      .from(emailOutbox);
+    expect(sent).toEqual([
+      { template: "scan-agent-invited", toAddress: email },
+      { template: "scan-agent-invited", toAddress: email },
+    ]);
+
+    const other = await createEvent(db, { qrEnabled: true });
+    await expect(
+      resendScanAgentInvite(db, { eventId: other.id, staffId, actor, locale: "fr", now }),
+    ).resolves.toEqual({ ok: false, code: "NOT_FOUND" });
+    await revokeScanAgent(db, { eventId, staffId, actor });
+    await expect(
+      resendScanAgentInvite(db, { eventId, staffId, actor, locale: "fr", now }),
+    ).resolves.toEqual({ ok: false, code: "NOT_FOUND" });
+
+    const agent = await createUser(db, { email: "accepted-agent@example.test" });
+    const { user } = await import("@/db/schema/auth");
+    await db.update(user).set({ emailVerified: true }).where(eq(user.id, agent.id));
+    const accepted = await inviteScanAgent(db, {
+      eventId,
+      email: "accepted-agent@example.test",
+      actor,
+      locale: "fr",
+    });
+    if (!accepted.ok) throw new Error(accepted.code);
+    await expect(
+      resendScanAgentInvite(db, { eventId, staffId: accepted.value.id, actor, locale: "fr", now }),
+    ).resolves.toEqual({ ok: false, code: "NOT_FOUND" });
+    expect(
+      await db
+        .select({ action: auditLog.action })
+        .from(auditLog)
+        .where(eq(auditLog.action, "scan_agent.reinvited")),
+    ).toEqual([{ action: "scan_agent.reinvited" }]);
+  });
 });
 
 describe("online QR validation", () => {

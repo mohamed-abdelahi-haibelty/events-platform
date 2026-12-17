@@ -8,10 +8,15 @@ import { FormMessagesProvider } from "@/components/forms/form-messages-provider"
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
-import { InviteAgentForm, RevokeAgentButton } from "@/features/scan/components/staff-form";
+import {
+  InviteAgentForm,
+  ResendInviteButton,
+  RevokeAgentButton,
+} from "@/features/scan/components/staff-form";
 import { redirectToOptions } from "@/features/organizers/option-redirect";
 import { getScanAgents } from "@/features/scan/staff";
 import type { Locale } from "@/lib/config";
+import { getAppFormatter } from "@/lib/i18n/format";
 import { getPathname, Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +43,7 @@ export default async function ScanAgentsPage({
   const view = await getScanAgents(id, cursor.data, locale);
   // Without the QR option the page does not exist: its owner is offered the option.
   if (!view) return redirectToOptions(id, "scan-agents");
+  const format = getAppFormatter({ locale });
   return (
     <div className="flex flex-col gap-4">
       <Link
@@ -73,35 +79,64 @@ export default async function ScanAgentsPage({
           <Card className="gap-3 px-4 py-3 lg:order-2 lg:bg-brand-sky lg:p-5 lg:[&_input]:bg-card">
             <h2 className="font-display text-h2 lg:text-[18px]">{t("inviteTitle")}</h2>
             <p className="lg:text-sm">{t("inviteHint")}</p>
-            <InviteAgentForm eventId={id} email={t("email")} invite={t("invite")} />
+            <InviteAgentForm
+              eventId={id}
+              email={t("email")}
+              invite={t("invite")}
+              sent={t("inviteSent")}
+            />
           </Card>
           {view.staff.length === 0 ? (
-            <p className="lg:order-1 lg:rounded-lg lg:bg-card lg:p-5">{t("noAgents")}</p>
+            <p className="lg:order-1 lg:rounded-lg lg:bg-card lg:p-5">
+              {t("noAgents", { open: t("open") })}
+            </p>
           ) : (
             <ul className="flex flex-col gap-2 lg:order-1 lg:gap-0 lg:rounded-lg lg:bg-card lg:px-4.5 lg:py-2">
-              {view.staff.map(({ id: staffId, email, status }) => (
+              {view.staff.map(({ id: staffId, email, status, invitedAt }) => (
                 <li key={staffId} className="lg:border-b lg:border-muted lg:last:border-b-0">
                   <Card className="gap-2 px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:rounded-none lg:bg-transparent lg:px-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <bdi className="min-w-0 break-all">{email}</bdi>
-                      <StatusBadge status={badges[status]} label={statusLabels[status]} />
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <bdi className="min-w-0 break-all">{email}</bdi>
+                        <StatusBadge status={badges[status]} label={statusLabels[status]} />
+                      </div>
+                      {status === "invited" && (
+                        <p className="text-small text-muted-foreground">
+                          {t("invitedOn", {
+                            date: format.dateTime(invitedAt, "emailDateTime"),
+                          })}
+                        </p>
+                      )}
                     </div>
-                    {status !== "revoked" && (
-                      <RevokeAgentButton
-                        eventId={id}
-                        staffId={staffId}
-                        labels={{
-                          button: t("revoke"),
-                          title: t("revokeTitle", { email }),
-                          text: t("revokeText"),
-                          confirm: t("revokeConfirm"),
-                          pending: t("revokePending"),
-                          keep: t("keep"),
-                          done: t("revokeDone"),
-                          unreachable: t("unreachable"),
-                        }}
-                      />
-                    )}
+                    <div className="flex flex-wrap gap-2 lg:shrink-0">
+                      {status === "invited" && (
+                        <ResendInviteButton
+                          eventId={id}
+                          staffId={staffId}
+                          labels={{
+                            button: t("resend"),
+                            done: t("resent"),
+                            unreachable: t("unreachable"),
+                          }}
+                        />
+                      )}
+                      {status !== "revoked" && (
+                        <RevokeAgentButton
+                          eventId={id}
+                          staffId={staffId}
+                          labels={{
+                            button: t("revoke"),
+                            title: t("revokeTitle", { email }),
+                            text: t("revokeText"),
+                            confirm: t("revokeConfirm"),
+                            pending: t("revokePending"),
+                            keep: t("keep"),
+                            done: t("revokeDone"),
+                            unreachable: t("unreachable"),
+                          }}
+                        />
+                      )}
+                    </div>
                   </Card>
                 </li>
               ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircleIcon } from "lucide-react";
+import { LoaderCircleIcon, SendIcon } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useState, useSyncExternalStore, useTransition } from "react";
 
@@ -20,7 +20,11 @@ import { Input } from "@/components/ui/input";
 import { reportError } from "@/lib/errors/report";
 import { useRouter } from "@/lib/i18n/navigation";
 
-import { inviteScanAgentAction, revokeScanAgentAction } from "../staff-actions";
+import {
+  inviteScanAgentAction,
+  resendScanAgentInviteAction,
+  revokeScanAgentAction,
+} from "../staff-actions";
 import { inviteScanAgentSchema } from "../schemas";
 
 const subscribe = () => () => undefined;
@@ -37,10 +41,13 @@ export function InviteAgentForm({
   eventId,
   email,
   invite,
+  sent,
 }: {
   eventId: string;
   email: string;
   invite: string;
+  /** Confirms the invitation once it is queued; the new row joins the list. */
+  sent: string;
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -49,6 +56,7 @@ export function InviteAgentForm({
     action: inviteScanAgentAction,
     onSuccess: () => {
       form.formProps.ref.current?.reset();
+      notify.success(sent);
       router.refresh();
     },
   });
@@ -74,6 +82,51 @@ export function InviteAgentForm({
         {invite}
       </Button>
     </form>
+  );
+}
+
+/** Sends a pending invitation's email again. */
+export function ResendInviteButton({
+  eventId,
+  staffId,
+  labels,
+}: {
+  eventId: string;
+  staffId: string;
+  labels: { button: string; done: string; unreachable: string };
+}) {
+  const locale = useLocale();
+  const hydrated = useHydrated();
+  const [pending, startTransition] = useTransition();
+
+  function resend() {
+    startTransition(async () => {
+      try {
+        const result = await resendScanAgentInviteAction({ eventId, staffId }, locale);
+        if (result.ok) notify.success(labels.done);
+        else notify.actionError(result.error);
+      } catch (failure) {
+        if (navigator.onLine) reportError(failure);
+        notify.error(labels.unreachable);
+      }
+    });
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      disabled={!hydrated || pending}
+      className="self-start lg:self-auto"
+      onClick={resend}
+    >
+      {pending ? (
+        <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />
+      ) : (
+        <SendIcon aria-hidden />
+      )}
+      {labels.button}
+    </Button>
   );
 }
 

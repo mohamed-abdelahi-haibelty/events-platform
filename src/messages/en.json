@@ -382,7 +382,7 @@
     "inviteHint": "Send an invitation by email. This access only allows attendance validation for this event.",
     "email": "Email address",
     "invite": "Send invitation",
-    "noAgents": "No scan agents.",
+    "noAgents": "No agents yet. You can scan yourself with “{open}”; invite agents to cover other entrances.",
     "invited": "Invited",
     "active": "Active",
     "revoked": "Revoked",
@@ -398,7 +398,11 @@
     "revokeConfirm": "Revoke access",
     "revokePending": "Revoking…",
     "revokeDone": "Access revoked",
-    "unreachable": "The server is not responding. Try again in a moment."
+    "unreachable": "The server is not responding. Try again in a moment.",
+    "inviteSent": "Invitation sent",
+    "resend": "Resend invitation",
+    "resent": "Invitation sent again",
+    "invitedOn": "Invited on {date}"
   },
   "email": {
     "accountSuspended": {
@@ -4563,6 +4567,7 @@
       },
       "scan_agent": {
         "invited": "Scan agent added",
+        "reinvited": "Scan agent invitation resent",
         "revoked": "Scan agent removed"
       },
       "support_request": {

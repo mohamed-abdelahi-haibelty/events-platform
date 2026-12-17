@@ -382,7 +382,7 @@
     "inviteHint": "Envoyez une invitation par e-mail. Cet accès permet uniquement de valider les entrées de cet événement.",
     "email": "Adresse e-mail",
     "invite": "Envoyer l’invitation",
-    "noAgents": "Aucun agent de scan.",
+    "noAgents": "Aucun agent pour l’instant. Vous pouvez scanner vous-même avec « {open} » ; invitez des agents pour tenir d’autres entrées.",
     "invited": "Invité",
     "active": "Actif",
     "revoked": "Révoqué",
@@ -398,7 +398,11 @@
     "revokeConfirm": "Révoquer l’accès",
     "revokePending": "Révocation…",
     "revokeDone": "Accès révoqué",
-    "unreachable": "Le serveur ne répond pas. Réessayez dans un instant."
+    "unreachable": "Le serveur ne répond pas. Réessayez dans un instant.",
+    "inviteSent": "Invitation envoyée",
+    "resend": "Renvoyer l’invitation",
+    "resent": "Invitation renvoyée",
+    "invitedOn": "Invité le {date}"
   },
   "email": {
     "accountSuspended": {
@@ -4563,6 +4567,7 @@
       },
       "scan_agent": {
         "invited": "Agent de scan ajouté",
+        "reinvited": "Invitation d’agent de scan renvoyée",
         "revoked": "Agent de scan retiré"
       },
       "support_request": {
