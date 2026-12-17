@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
 import type { InstallTrigger } from "@/lib/pwa/install-events";
@@ -9,7 +10,15 @@ import { recordInstallEvent } from "../lib/analytics";
 import { markOfferDismissed, markOfferShown } from "../lib/browser-state";
 import { escapeHref, type Guide } from "../lib/guide-steps";
 import { requestNativeInstall } from "../lib/native-prompt";
-import { InstallDemo, type DemoLabels } from "./install-demo";
+import type { DemoLabels } from "./install-demo";
+
+// Loaded after paint: the drawn screens are not needed for the first render of the
+// static install page, and its initial JavaScript is budgeted. The placeholder keeps
+// the demo's height (`DEMO_HEIGHT`), so nothing moves when it arrives.
+const InstallDemo = dynamic(() => import("./install-demo").then((module) => module.InstallDemo), {
+  ssr: false,
+  loading: () => <div aria-hidden className="min-h-[29rem]" />,
+});
 
 export type WalkthroughLabels = DemoLabels & {
   install: string;
@@ -98,8 +107,15 @@ export function InstallWalkthrough({
       ) : null}
       {guide.steps.length > 0 ? (
         <>
-          {guide.kind === "inApp" || native ? (
-            <p className="text-center text-small text-muted-foreground">{labels.manual}</p>
+          {guide.kind === "inApp" || native || (nativeKinds && reserveNativeSpace) ? (
+            // Kept (invisible) with the reserved button, so the page below never moves.
+            <p
+              className={`text-center text-small text-muted-foreground ${
+                guide.kind === "inApp" || native ? "" : "invisible"
+              }`}
+            >
+              {labels.manual}
+            </p>
           ) : null}
           <InstallDemo guide={guide} labels={labels} />
         </>

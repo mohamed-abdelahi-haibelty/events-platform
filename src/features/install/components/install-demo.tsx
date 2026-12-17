@@ -16,8 +16,16 @@ import {
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
 import type { DemoScene, Guide, StepCaption } from "../lib/guide-steps";
+
+/**
+ * Joins class names without the token-aware merger: the demo ships on the static
+ * install page, its classes never conflict, and the merger would weigh on its budget.
+ */
+const cn = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(" ");
+
+/** The demo's fixed height, shared with the placeholder shown while it loads. */
+export const DEMO_HEIGHT = "min-h-[29rem]";
 
 /** One step lasts one tap loop (`--animate-install-finger`). */
 export const STEP_MS = 3400;
@@ -394,7 +402,7 @@ export function InstallDemo({ guide, labels }: { guide: Guide; labels: DemoLabel
     labels.stepOf.replace("{current}", String(index + 1)).replace("{total}", String(total));
 
   return (
-    <figure className="flex flex-col items-center gap-3">
+    <figure className={cn("flex flex-col items-center gap-3", DEMO_HEIGHT)}>
       <div
         role="img"
         aria-label={caption}
