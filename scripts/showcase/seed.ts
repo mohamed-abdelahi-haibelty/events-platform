@@ -31,8 +31,39 @@ import { SHOWCASE_EVENTS, type ShowcaseEvent, type ShowcaseText } from "./events
 import { SHOWCASE_ORGANIZERS } from "./organizers";
 import { CITY_NAMES, FILLER_TEMPLATES, FIRST_NAMES, LAST_NAMES } from "./people";
 
-/** The tester's own accounts (Gmail aliases), given on the command line, never committed. */
+/** One tester's own accounts (Gmail aliases), given on the command line, never committed. */
 export type TesterEmails = { admin: string; organizer: string; agent: string; participant: string };
+
+/** Names per tester group, so admin lists tell the groups apart. */
+const TESTER_NAMES = [
+  {
+    admin: "Aminetou",
+    organizer: "Mariem Ahmed",
+    agent: "Cheikh Sy",
+    participant: "Mohamed Lemine",
+  },
+  {
+    admin: "Vatimetou",
+    organizer: "Ahmed Salem",
+    agent: "Oumar Ba",
+    participant: "Khadijetou Sidi",
+  },
+  {
+    admin: "Lalla",
+    organizer: "Aïcha Diallo",
+    agent: "Sidi Brahim",
+    participant: "Yacoub Mohamed",
+  },
+  {
+    admin: "Zeinabou",
+    organizer: "Moussa Kane",
+    agent: "Ely Cheikh",
+    participant: "Fatimetou Ahmed",
+  },
+] as const;
+
+/** Each tester organizer's event running this week: QR active, the scan agents' door. */
+const TESTER_LIVE_EVENT = ["rythmes", "startupweb", "livre", "salonagri"] as const;
 
 const ASSETS = "scripts/assets/showcase";
 const DEMO_USERS = 320;
@@ -170,32 +201,20 @@ function demoPeople(): Person[] {
   });
 }
 
-function testerPeople(emails: TesterEmails): Person[] {
+function testerPeople(emails: TesterEmails, group: number): Person[] {
   const base = { city: "nouakchott", locale: "fr" as const, birthDate: "1995-04-12" };
+  const names = TESTER_NAMES[group % TESTER_NAMES.length] ?? TESTER_NAMES[0];
+  const split = (full: string) => {
+    const [firstName = full, ...rest] = full.split(" ");
+    return { firstName, lastName: rest.join(" ") || "Admin" };
+  };
+  // Group 0 keeps +22236000001…4; group n uses +222360n0001…4.
+  const phone = (n: number) => `+222360${group}000${n}`;
   return [
-    {
-      ...base,
-      email: emails.admin,
-      firstName: "Aminetou",
-      lastName: "Admin",
-      role: "admin",
-      phone: "+22236000001",
-    },
-    {
-      ...base,
-      email: emails.organizer,
-      firstName: "Mariem",
-      lastName: "Ahmed",
-      phone: "+22236000002",
-    },
-    { ...base, email: emails.agent, firstName: "Cheikh", lastName: "Sy", phone: "+22236000003" },
-    {
-      ...base,
-      email: emails.participant,
-      firstName: "Mohamed",
-      lastName: "Lemine",
-      phone: "+22236000004",
-    },
+    { ...base, email: emails.admin, ...split(names.admin), role: "admin", phone: phone(1) },
+    { ...base, email: emails.organizer, ...split(names.organizer), phone: phone(2) },
+    { ...base, email: emails.agent, ...split(names.agent), phone: phone(3) },
+    { ...base, email: emails.participant, ...split(names.participant), phone: phone(4) },
   ];
 }
 
@@ -299,7 +318,7 @@ async function insertEvent(
 
 function fillerEvents(): ShowcaseEvent[] {
   const cityKeys = Object.keys(CITY_NAMES);
-  const orgs = SHOWCASE_ORGANIZERS.filter((o) => o.status === "approved" && o.owner === "demo");
+  const orgs = SHOWCASE_ORGANIZERS.filter((o) => o.status === "approved" && o.tester !== 0);
   return FILLER_TEMPLATES.map((t, i): ShowcaseEvent => {
     const city = cityKeys[(i * 5) % cityKeys.length] ?? "nouakchott";
     const names = CITY_NAMES[city] ?? { fr: city, ar: city };
@@ -390,26 +409,44 @@ async function checkInPeople(
   return done;
 }
 
-export async function seedShowcase(db: Database, emails: TesterEmails, now = new Date()) {
+/**
+ * Seeds the showcase for one or more tester groups. Each group is one person's four
+ * accounts; every group gets the same experience: its organizer owns an approved
+ * organization (`tester` in the organizer list), its scan agent has a door to that
+ * organization's live event and the live festival, and its participant has upcoming,
+ * live, attended and cancelled registrations. The first group's admin reviews the seeds.
+ */
+export async function seedShowcase(db: Database, groups: TesterEmails[], now = new Date()) {
   if (process.env.APP_ENV !== "preview") throw new Error("The showcase seed runs on staging only");
+  const first = groups[0];
+  if (!first) throw new Error("At least one tester group is required");
   const tax = await taxonomy(db);
 
-  const testers = await upsertPeople(db, testerPeople(emails), tax.cities);
-  const adminId = need(testers, emails.admin.toLowerCase());
-  const organizerId = need(testers, emails.organizer.toLowerCase());
-  const agentId = need(testers, emails.agent.toLowerCase());
-  const participantId = need(testers, emails.participant.toLowerCase());
+  const testers = await upsertPeople(
+    db,
+    groups.flatMap((g, i) => testerPeople(g, i)),
+    tax.cities,
+  );
+  const ids = (g: TesterEmails) => ({
+    admin: need(testers, g.admin.toLowerCase()),
+    organizer: need(testers, g.organizer.toLowerCase()),
+    agent: need(testers, g.agent.toLowerCase()),
+    participant: need(testers, g.participant.toLowerCase()),
+  });
+  const groupIds = groups.map(ids);
+  const { admin: adminId, organizer: organizerId } = ids(first);
 
   const demo = demoPeople();
   const demoIds = await upsertPeople(db, demo, tax.cities);
   const demoList = demo.map((p) => need(demoIds, p.email));
 
-  // Organizers: the tester owns Sahel Culture; demo accounts own the others.
+  // Organizers: each tester group's organizer owns one; demo accounts own the others.
   const orgs: Ids = new Map();
   const owners: Ids = new Map();
   for (const [index, o] of SHOWCASE_ORGANIZERS.entries()) {
-    const ownerId =
-      o.owner === "organizer" ? organizerId : (demoList[DEMO_USERS - 1 - index] ?? adminId);
+    const tester = o.tester === undefined ? undefined : groups[o.tester];
+    const testerOrganizerId = o.tester === undefined ? undefined : groupIds[o.tester]?.organizer;
+    const ownerId = testerOrganizerId ?? demoList[DEMO_USERS - 1 - index] ?? adminId;
     await db
       .insert(organizers)
       .values({
@@ -422,7 +459,7 @@ export async function seedShowcase(db: Database, emails: TesterEmails, now = new
         websiteUrl: o.websiteUrl,
         description: o.description,
         contactName: o.contactName,
-        contactEmail: o.owner === "organizer" ? emails.organizer : `contact@${o.key}.example.com`,
+        contactEmail: tester ? tester.organizer : `contact@${o.key}.example.com`,
         contactPhone: o.contactPhone,
         status: o.status,
         reviewedBy: o.status === "approved" ? adminId : null,
@@ -508,19 +545,19 @@ export async function seedShowcase(db: Database, emails: TesterEmails, now = new
     }),
   );
 
-  // The tester participant: upcoming, live, past (attended) and cancelled cards.
-  const mine = async (key: string) => {
-    const b = byKey.get(key);
-    if (!b) throw new Error(`Missing ${key}`);
-    const at = b.startsAt < now ? subDays(b.startsAt, 1) : now;
-    return registerForEvent(db, {
-      userId: participantId,
-      input: { eventId: b.id, answers: {}, consent: CONSENT },
-      now: at,
-    });
-  };
+  // Each tester participant: upcoming, live, past (attended) and cancelled cards.
   const sahelId = byKey.get("sahel26")?.id;
-  if (sahelId && !seeded.has(sahelId)) {
+  for (const { participant: participantId } of sahelId && !seeded.has(sahelId) ? groupIds : []) {
+    const mine = async (key: string) => {
+      const b = byKey.get(key);
+      if (!b) throw new Error(`Missing ${key}`);
+      const at = b.startsAt < now ? subDays(b.startsAt, 1) : now;
+      return registerForEvent(db, {
+        userId: participantId,
+        input: { eventId: b.id, answers: {}, consent: CONSENT },
+        now: at,
+      });
+    };
     await mine("sahel26");
     await mine("rythmes");
     await mine("hack26");
@@ -552,34 +589,42 @@ export async function seedShowcase(db: Database, emails: TesterEmails, now = new
     });
   }
 
-  // Scan agent: door access to the live festival and the next big one.
-  for (const key of ["rythmes", "sahel26"]) {
-    const b = byKey.get(key);
-    if (!b) continue;
-    await db
-      .insert(eventStaff)
-      .values({
-        eventId: b.id,
-        email: emails.agent.toLowerCase(),
-        userId: agentId,
-        role: "scan_agent",
-        invitedBy: organizerId,
-      })
-      .onConflictDoNothing();
+  // Scan agents: the live festival, the next big one, and their own organizer's live
+  // event (invited by the organizer who owns each event).
+  for (const [group, g] of groups.entries()) {
+    const keys = new Set(["rythmes", "sahel26", TESTER_LIVE_EVENT[group] ?? "rythmes"]);
+    for (const key of keys) {
+      const b = byKey.get(key);
+      if (!b) continue;
+      await db
+        .insert(eventStaff)
+        .values({
+          eventId: b.id,
+          email: g.agent.toLowerCase(),
+          userId: need(testers, g.agent.toLowerCase()),
+          role: "scan_agent",
+          invitedBy: need(owners, b.spec.organizer ?? ""),
+        })
+        .onConflictDoNothing();
+    }
   }
 
-  // Sponsors writing to the festival that seeks sponsors.
-  const sahel = byKey.get("sahel26");
-  if (sahel) {
+  // Sponsors writing to every event that seeks sponsors and belongs to a tester.
+  const sponsored = built.filter(
+    (b) =>
+      b.spec.seekingSponsors &&
+      SHOWCASE_ORGANIZERS.some((o) => o.key === b.spec.organizer && o.tester !== undefined),
+  );
+  for (const target of sponsored) {
     const has = await db
       .select({ id: sponsorInquiries.id })
       .from(sponsorInquiries)
-      .where(eq(sponsorInquiries.eventId, sahel.id))
+      .where(eq(sponsorInquiries.eventId, target.id))
       .limit(1);
     if (!has.length)
       await db.insert(sponsorInquiries).values([
         {
-          eventId: sahel.id,
+          eventId: target.id,
           name: "Ahmedou Ould Sidi",
           company: "Mauritel",
           email: "partenariats@example.com",
@@ -590,7 +635,7 @@ export async function seedShowcase(db: Database, emails: TesterEmails, now = new
           status: "new",
         },
         {
-          eventId: sahel.id,
+          eventId: target.id,
           name: "Khadija Mint Brahim",
           company: "Banque du Sahel",
           email: "communication@example.com",
@@ -601,7 +646,7 @@ export async function seedShowcase(db: Database, emails: TesterEmails, now = new
           status: "read",
         },
         {
-          eventId: sahel.id,
+          eventId: target.id,
           name: "سيدي محمد ولد أحمد",
           company: "شركة الصحراء للنقل",
           email: "transport@example.com",

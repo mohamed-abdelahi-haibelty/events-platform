@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-17: Staging seeds one full set of roles per tester
+
+The client's acceptance testers each test every role. Each person gets four Gmail "+"
+aliases of their own address, one per role, rather than one account holding every role:
+an account owns at most one organization and the interface follows one role at a time,
+so separate accounts show each role exactly as a real user sees it, and all four still
+reach the same inbox. The showcase seed takes up to four such groups and gives each the
+same experience: its own approved organization with an event running this week (QR
+scanning, sponsor messages), a door for its scan agent and registrations for its
+participant. Organization creation and review are tested from each person's plain
+address, which starts with no organization.
+
 ## 2026-12-15: An event page and "My registrations" answer when, where and how much first
 
 On a phone the event page showed the date below the fold, and the registrations list gave

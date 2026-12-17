@@ -1,7 +1,8 @@
 /**
  * Showcase organizers for the staging environment. Fictional: any resemblance to a real
- * organization is a coincidence. `owner: "organizer"` is the tester's organizer account;
- * the others belong to demo accounts that never receive email.
+ * organization is a coincidence. `tester: n` belongs to the organizer account of tester
+ * group n (when that group is given); the others belong to demo accounts that never
+ * receive email.
  */
 export type ShowcaseOrganizer = {
   key: string;
@@ -13,7 +14,8 @@ export type ShowcaseOrganizer = {
   contactPhone: string;
   websiteUrl: string | null;
   status: "approved" | "pending";
-  owner: "organizer" | "demo";
+  /** Tester group (0 = first) whose organizer account owns it; demo-owned when absent. */
+  tester?: number;
 };
 
 export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
@@ -28,7 +30,7 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22236112233",
     websiteUrl: null,
     status: "approved",
-    owner: "organizer",
+    tester: 0,
   },
   {
     key: "nouakchott-tech-hub",
@@ -41,7 +43,7 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22246223344",
     websiteUrl: null,
     status: "approved",
-    owner: "demo",
+    tester: 1,
   },
   {
     key: "coureurs-mauritanie",
@@ -54,7 +56,6 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22222334455",
     websiteUrl: null,
     status: "approved",
-    owner: "demo",
   },
   {
     key: "rire-club",
@@ -67,7 +68,6 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22236445566",
     websiteUrl: null,
     status: "approved",
-    owner: "demo",
   },
   {
     key: "street-food-fest",
@@ -80,7 +80,7 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22246556677",
     websiteUrl: null,
     status: "approved",
-    owner: "demo",
+    tester: 3,
   },
   {
     key: "ocean-vibes",
@@ -93,7 +93,6 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22222667788",
     websiteUrl: null,
     status: "approved",
-    owner: "demo",
   },
   {
     key: "campus-live",
@@ -106,7 +105,7 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22236778899",
     websiteUrl: null,
     status: "approved",
-    owner: "demo",
+    tester: 2,
   },
   {
     key: "jeunesse-verte",
@@ -119,7 +118,6 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22246889900",
     websiteUrl: null,
     status: "pending",
-    owner: "demo",
   },
   {
     key: "studio-atar",
@@ -132,6 +130,5 @@ export const SHOWCASE_ORGANIZERS: readonly ShowcaseOrganizer[] = [
     contactPhone: "+22222990011",
     websiteUrl: null,
     status: "pending",
-    owner: "demo",
   },
 ];
