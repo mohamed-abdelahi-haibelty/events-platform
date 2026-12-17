@@ -55,7 +55,7 @@ test("an unexpected failure is calm and carries no technical detail", async ({ p
   const body = await (await response).text();
   expect(body).not.toContain("demo failure");
   await expect(formAlert(page)).toHaveText(
-    "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+    "Une erreur inattendue s’est produite. Réessayez dans un instant.",
   );
 });
 

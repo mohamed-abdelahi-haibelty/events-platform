@@ -39,7 +39,7 @@
     "about": "À propos",
     "contact": "Contact",
     "privacy": "Confidentialité",
-    "terms": "Conditions d'utilisation",
+    "terms": "Conditions d’utilisation",
     "organizerLabel": "Espace organisateur",
     "adminLabel": "Administration",
     "adminDashboard": "Tableau de bord",
@@ -151,15 +151,15 @@
     "chooseTime": "Choisissez une heure.",
     "chooseDate": "Choisissez une date.",
     "mustAccept": "Vous devez accepter pour continuer.",
-    "mustCheck": "Cochez ce point après l'avoir vérifié.",
+    "mustCheck": "Cochez ce point après l’avoir vérifié.",
     "tooShort": "{min, plural, one {Au moins # caractère.} other {Au moins # caractères.}}",
     "tooLong": "{max, plural, one {Au plus # caractère.} other {Au plus # caractères.}}",
     "tooSmall": "La valeur doit être au moins {min, number, integer}.",
     "tooLarge": "La valeur doit être au plus {max, number, integer}.",
-    "invalid": "Cette valeur n'est pas valide.",
+    "invalid": "Cette valeur n’est pas valide.",
     "dateOrder": "La fin doit venir après le début.",
     "tooManyDays": "Un événement dure au plus 100 jours.",
-    "dayHours": "Choisissez des horaires compris dans l'événement, la fin après le début.",
+    "dayHours": "Choisissez des horaires compris dans l’événement, la fin après le début.",
     "paidCapacity": "Obligatoire pour une entrée payante.",
     "contactRequired": "Indiquez un e-mail ou un téléphone.",
     "optionCount": "Indiquez entre 2 et 30 choix.",
@@ -172,19 +172,19 @@
     "chooseEvent": "Choisissez un événement."
   },
   "errors": {
-    "UNEXPECTED": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+    "UNEXPECTED": "Une erreur inattendue s’est produite. Réessayez dans un instant.",
     "VALIDATION_FAILED": "Certains champs sont à corriger.",
     "UNAUTHENTICATED": "Connectez-vous pour continuer.",
-    "FORBIDDEN": "Vous n'avez pas accès à cette action.",
-    "ACCOUNT_SUSPENDED": "Votre compte est suspendu. Contactez l'équipe pour en savoir plus.",
+    "FORBIDDEN": "Vous n’avez pas accès à cette action.",
+    "ACCOUNT_SUSPENDED": "Votre compte est suspendu. Contactez l’équipe pour en savoir plus.",
     "ACCOUNT_DEACTIVATED": "Ce compte est en cours de suppression : il n’est plus possible de s’y connecter.",
     "FRESH_CODE_REQUIRED": "Pour continuer, saisissez un nouveau code reçu par e-mail.",
-    "CODE_INVALID": "Ce code n'est pas le bon. Vérifiez-le et réessayez.",
+    "CODE_INVALID": "Ce code n’est pas le bon. Vérifiez-le et réessayez.",
     "CODE_EXPIRED": "Ce code a expiré. Demandez-en un nouveau.",
     "RATE_LIMITED": "Trop de tentatives. Patientez un moment avant de réessayer.",
-    "EMAIL_DELAYED": "L'e-mail partira un peu plus tard. Vous le recevrez bientôt.",
+    "EMAIL_DELAYED": "L’e-mail partira un peu plus tard. Vous le recevrez bientôt.",
     "NOT_FOUND": "Introuvable. Il a peut-être été supprimé.",
-    "GONE": "Ce contenu n'est plus disponible.",
+    "GONE": "Ce contenu n’est plus disponible.",
     "EVENT_FULL": "Cet événement est complet.",
     "REGISTRATION_NOT_OPEN": "Les inscriptions ne sont pas encore ouvertes.",
     "REGISTRATION_CLOSED": "Les inscriptions sont closes.",
@@ -192,38 +192,38 @@
     "EVENT_CANCELLED": "Cet événement a été annulé.",
     "DRAFT_HAS_OPTION": "Une option de cet événement a déjà été réglée ou activée : le brouillon ne peut pas être supprimé. Écrivez à l’agence.",
     "PROFILE_INCOMPLETE": "Complétez votre profil pour vous inscrire.",
-    "QR_INVALID": "Ce code QR n'est pas valide.",
+    "QR_INVALID": "Ce code QR n’est pas valide.",
     "QR_WRONG_EVENT": "Ce code QR est pour un autre événement.",
     "QR_ALREADY_USED": "Ce code QR a déjà été scanné.",
     "REGISTRATION_CANCELLED": "Cette inscription a été annulée.",
-    "NOT_EVENT_DAY": "Cet événement n'a pas lieu aujourd'hui.",
-    "INVALID_TRANSITION": "Cette action n'est pas possible pour le moment.",
-    "OPTION_NOT_ACTIVE": "Cette option n'est pas activée pour cet événement.",
-    "ORGANIZER_NOT_APPROVED": "Votre espace organisateur n'est pas encore validé.",
+    "NOT_EVENT_DAY": "Cet événement n’a pas lieu aujourd’hui.",
+    "INVALID_TRANSITION": "Cette action n’est pas possible pour le moment.",
+    "OPTION_NOT_ACTIVE": "Cette option n’est pas activée pour cet événement.",
+    "ORGANIZER_NOT_APPROVED": "Votre espace organisateur n’est pas encore validé.",
     "CONFLICT": "Ces informations ont changé entre-temps. Rechargez la page et réessayez.",
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
-    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté.",
+    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n’est pas accepté.",
     "BOT_CHECK_FAILED": "La vérification a échoué. Réessayez.",
-    "ORGANIZER_EXISTS": "Vous avez déjà une demande d'organisateur : retrouvez-la dans « Ma demande organisateur ».",
+    "ORGANIZER_EXISTS": "Vous avez déjà une demande d’organisateur : retrouvez-la dans « Ma demande organisateur ».",
     "EVENT_NOT_EDITABLE": "Cet événement ne peut pas être modifié dans son état actuel.",
-    "EVENT_INCOMPLETE": "Il manque des informations : complétez les étapes indiquées avant d'envoyer.",
-    "CONFIRMATION_REQUIRED": "Confirmez le changement de date ou de lieu pour l'enregistrer.",
-    "CAPACITY_BELOW_REGISTERED": "La capacité ne peut pas être inférieure au nombre d'inscrits.",
-    "REGISTRATION_WINDOW_CONFLICT": "La période d'inscription doit se terminer au plus tard à la fin de l'événement.",
-    "TRANSLATION_EXISTS": "Une traduction dans cette langue existe déjà : supprimez-la d'abord dans « Traductions » (étape 4).",
+    "EVENT_INCOMPLETE": "Il manque des informations : complétez les étapes indiquées avant d’envoyer.",
+    "CONFIRMATION_REQUIRED": "Confirmez le changement de date ou de lieu pour l’enregistrer.",
+    "CAPACITY_BELOW_REGISTERED": "La capacité ne peut pas être inférieure au nombre d’inscrits.",
+    "REGISTRATION_WINDOW_CONFLICT": "La période d’inscription doit se terminer au plus tard à la fin de l’événement.",
+    "TRANSLATION_EXISTS": "Une traduction dans cette langue existe déjà : supprimez-la d’abord dans « Traductions » (étape 4).",
     "EVENT_NOT_CLAIMABLE": "Cette fiche ne peut pas ou plus être revendiquée.",
     "CLAIM_PENDING": "Vous avez déjà une revendication en cours pour cette fiche.",
-    "ORGANIZER_REQUIRED": "Créez d'abord votre profil d'organisateur pour revendiquer une fiche.",
+    "ORGANIZER_REQUIRED": "Créez d’abord votre profil d’organisateur pour revendiquer une fiche.",
     "QUESTION_CHANGE_REFUSED": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des questions facultatives ou des choix, et archiver une question, mais pas supprimer ni changer ce qui a déjà reçu des réponses.",
     "EXPORT_TOO_LARGE": "Cet export est trop volumineux : affinez les filtres.",
     "SPONSOR_INQUIRY_UNAVAILABLE": "Cet événement ne reçoit pas de demandes de sponsoring pour le moment.",
     "SUPPORT_STATUS_INVALID": "Cette demande ne peut pas passer à ce statut.",
-    "ORGANIZER_NAME_PENDING": "Une demande de changement de nom attend déjà la réponse de l'équipe.",
+    "ORGANIZER_NAME_PENDING": "Une demande de changement de nom attend déjà la réponse de l’équipe.",
     "ORGANIZER_NAME_UNCHANGED": "Saisissez un nom différent du nom actuel.",
     "TAXONOMY_SLUG_TAKEN": "Cet identifiant URL est déjà pris, peut-être par une entrée supprimée. Choisissez-en un autre.",
-    "TAXONOMY_LIST_FULL": "Cette liste a atteint sa taille maximale. Fusionnez ou supprimez des entrées avant d'en ajouter.",
+    "TAXONOMY_LIST_FULL": "Cette liste a atteint sa taille maximale. Fusionnez ou supprimez des entrées avant d’en ajouter.",
     "ACCOUNT_ALREADY_SUSPENDED": "Ce compte est déjà suspendu. Rechargez la page pour voir la décision.",
-    "ACCOUNT_NOT_SUSPENDED": "Ce compte n'est pas suspendu : il est déjà actif. Rechargez la page.",
+    "ACCOUNT_NOT_SUSPENDED": "Ce compte n’est pas suspendu : il est déjà actif. Rechargez la page.",
     "ACCOUNT_ROLE_CHANGED": "Le rôle de ce compte a déjà été changé. Rechargez la page pour voir le rôle actuel.",
     "DATA_REQUEST_EXISTS": "Cette personne a déjà une demande de ce type en cours. Cherchez-la dans la liste, ou confirmez pour en enregistrer une autre."
   },
@@ -251,7 +251,7 @@
     },
     "contact": {
       "title": "Contact",
-      "body": "Les coordonnées de l'équipe seront publiées ici avant le lancement."
+      "body": "Les coordonnées de l’équipe seront publiées ici avant le lancement."
     },
     "privacy": {
       "title": "Politique de confidentialité",
@@ -267,8 +267,8 @@
       "rightsAction": "Gérer mes données"
     },
     "terms": {
-      "title": "Conditions d'utilisation",
-      "body": "Les conditions d'utilisation seront publiées ici avant le lancement."
+      "title": "Conditions d’utilisation",
+      "body": "Les conditions d’utilisation seront publiées ici avant le lancement."
     },
     "accountDeleted": {
       "title": "Compte désactivé",
@@ -277,8 +277,8 @@
     }
   },
   "boundary": {
-    "title": "Quelque chose n'a pas fonctionné",
-    "message": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+    "title": "Quelque chose n’a pas fonctionné",
+    "message": "Une erreur inattendue s’est produite. Réessayez dans un instant.",
     "retry": "Réessayer"
   },
   "notFound": {
@@ -300,14 +300,14 @@
       "cancel": "Annuler",
       "retry": "Réessayer",
       "hint": "JPEG, PNG ou WebP, {maxMegabytes} Mo maximum.",
-      "preparing": "Préparation de l'image…",
+      "preparing": "Préparation de l’image…",
       "uploading": "Envoi en cours : {percent} %",
-      "progressLabel": "Progression de l'envoi",
+      "progressLabel": "Progression de l’envoi",
       "uploaded": "Image envoyée.",
       "removed": "Image retirée.",
       "cancelled": "Envoi annulé.",
-      "networkFailed": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez.",
-      "previewAlt": "Aperçu de l'image envoyée",
+      "networkFailed": "L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.",
+      "previewAlt": "Aperçu de l’image envoyée",
       "empty": "Aucune image"
     },
     "documents": {
@@ -318,8 +318,8 @@
       "cancelled": "Envoi annulé.",
       "cancel": "Annuler",
       "uploading": "Envoi du document…",
-      "progressLabel": "Progression de l'envoi",
-      "networkFailed": "La connexion a été interrompue. Réessayez d'ajouter le document.",
+      "progressLabel": "Progression de l’envoi",
+      "networkFailed": "La connexion a été interrompue. Réessayez d’ajouter le document.",
       "remove": "Retirer {name}",
       "limitReached": "{max, plural, one {# document maximum.} other {# documents maximum.}}"
     }
@@ -452,53 +452,53 @@
       "title": "Votre code de connexion",
       "preview": "Valable {minutes, number, integer} minutes. Ne le partagez avec personne.",
       "intro": "Recopiez-le dans l’application pour vous connecter.",
-      "ignore": "Vous n’avez rien demandé ? Ignorez simplement cet email : sans ce code, personne ne peut se connecter à votre compte.",
+      "ignore": "Vous n’avez rien demandé ? Ignorez simplement cet e-mail : sans ce code, personne ne peut se connecter à votre compte.",
       "validity": "Valable {minutes, number, integer} minutes",
       "expires": "jusqu’à {time, time, emailTime}",
       "securityTitle": "Ne partagez jamais ce code.",
-      "security": "L’équipe HEC ne vous le demandera jamais, ni par téléphone, ni par WhatsApp, ni par email.",
+      "security": "L’équipe HEC ne vous le demandera jamais, ni par téléphone, ni par WhatsApp, ni par e-mail.",
       "requested": "Demandé le {date, date, emailDateTime} pour",
-      "reason": "Vous recevez cet email parce qu’un code de connexion a été demandé pour cette adresse."
+      "reason": "Vous recevez cet e-mail parce qu’un code de connexion a été demandé pour cette adresse."
     },
     "organizerApplicationReceived": {
-      "subject": "Demande d'organisateur reçue : {name}",
-      "label": "Demande d'organisateur",
-      "preview": "L'équipe {appName} vérifie votre demande.",
+      "subject": "Demande d’organisateur reçue : {name}",
+      "label": "Demande d’organisateur",
+      "preview": "L’équipe {appName} vérifie votre demande.",
       "title": "Demande reçue",
-      "intro": "Merci ! L'équipe vérifie {name} et ses justificatifs.",
-      "next": "L'équipe répond en général sous {hours, number} h. Vous recevrez un email dès que votre compte organisateur est validé.",
+      "intro": "Merci ! L’équipe vérifie {name} et ses justificatifs.",
+      "next": "L’équipe répond en général sous {hours, number} h. Vous recevrez un e-mail dès que votre compte organisateur est validé.",
       "action": "Voir ma demande organisateur",
-      "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
+      "reason": "Vous recevez cet e-mail car vous avez demandé à publier des événements avec {appName}."
     },
     "organizerApproved": {
       "subject": "Votre compte organisateur est vérifié : {name}",
       "label": "Compte organisateur",
       "preview": "Vous pouvez maintenant préparer vos événements sur {appName}.",
       "title": "Compte vérifié",
-      "intro": "Bonne nouvelle ! L'équipe a vérifié {name}. Votre espace organisateur est ouvert.",
+      "intro": "Bonne nouvelle ! L’équipe a vérifié {name}. Votre espace organisateur est ouvert.",
       "action": "Ouvrir mon espace",
-      "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
+      "reason": "Vous recevez cet e-mail car vous avez demandé à publier des événements avec {appName}."
     },
     "organizerRejected": {
-      "subject": "Votre demande d'organisateur n'a pas été acceptée : {name}",
-      "label": "Demande d'organisateur",
-      "preview": "L'équipe {appName} vous explique pourquoi et comment renvoyer votre demande.",
+      "subject": "Votre demande d’organisateur n’a pas été acceptée : {name}",
+      "label": "Demande d’organisateur",
+      "preview": "L’équipe {appName} vous explique pourquoi et comment renvoyer votre demande.",
       "title": "Demande refusée",
-      "intro": "L'équipe a examiné la demande de {name} et ne peut pas la valider pour le moment.",
+      "intro": "L’équipe a examiné la demande de {name} et ne peut pas la valider pour le moment.",
       "reasonTitle": "Motif",
       "next": "Vous pouvez corriger votre demande et la renvoyer.",
       "action": "Corriger ma demande",
-      "reason": "Vous recevez cet email car vous avez demandé à publier des événements avec {appName}."
+      "reason": "Vous recevez cet e-mail car vous avez demandé à publier des événements avec {appName}."
     },
     "adminSummary": {
       "subject": "{count, plural, one {# élément à traiter} other {# éléments à traiter}} sur {appName}",
       "label": "Résumé du jour",
-      "preview": "Les files d'attente de l'administration ont du travail.",
-      "title": "À traiter aujourd'hui",
-      "intro": "Voici les files d'attente qui attendent une décision.",
+      "preview": "Les files d’attente de l’administration ont du travail.",
+      "title": "À traiter aujourd’hui",
+      "intro": "Voici les files d’attente qui attendent une décision.",
       "queue": "{label} : {count}",
       "action": "Ouvrir la console",
-      "reason": "Vous recevez cet email car vous administrez {appName}. Il n'est envoyé que les jours où il y a quelque chose à traiter."
+      "reason": "Vous recevez cet e-mail car vous administrez {appName}. Il n’est envoyé que les jours où il y a quelque chose à traiter."
     },
     "usageReport": {
       "backupFailed": "La dernière sauvegarde de la base de données a échoué.",
@@ -511,14 +511,14 @@
       "row": "{label} : {used, number, ::precision-integer-or-two-fraction} sur {limit, number} ({percent} %)",
       "warningRow": "À surveiller : {label} : {used, number, ::precision-integer-or-two-fraction} sur {limit, number} ({percent} %)",
       "unavailable": "{label} : relevé indisponible cette semaine",
-      "vercel": "Vercel ne publie pas sa consommation par API sur l'offre actuelle : consultez son tableau de bord.",
+      "vercel": "Vercel ne publie pas sa consommation par API sur l’offre actuelle : consultez son tableau de bord.",
       "action": "Ouvrir la console",
-      "reason": "Vous recevez cet email car vous administrez {appName}. Il est envoyé chaque lundi.",
+      "reason": "Vous recevez cet e-mail car vous administrez {appName}. Il est envoyé chaque lundi.",
       "metrics": {
         "neonCompute": "Neon, calcul (CU-heures)",
         "neonStorage": "Neon, stockage (Go)",
         "cloudinaryCredits": "Cloudinary, crédits",
-        "resendMonthly": "Resend, emails ce mois",
+        "resendMonthly": "Resend, e-mails ce mois",
         "sentryErrors": "Sentry, erreurs reçues ce mois",
         "posthogEvents": "PostHog, événements ce mois"
       }
@@ -528,36 +528,36 @@
       "label": "Événement publié",
       "preview": "« {title} » est visible sur {appName}. Partagez-le.",
       "title": "Événement publié",
-      "intro": "Bonne nouvelle ! L'équipe a vérifié « {title} ». Il est maintenant visible dans le calendrier.",
+      "intro": "Bonne nouvelle ! L’équipe a vérifié « {title} ». Il est maintenant visible dans le calendrier.",
       "action": "Voir la fiche publique",
       "shareIntro": "Partagez-le pour attirer du monde :",
       "whatsapp": "WhatsApp",
       "facebook": "Facebook",
       "telegram": "Telegram",
       "x": "X",
-      "reason": "Vous recevez cet email car vous avez envoyé cet événement sur {appName}."
+      "reason": "Vous recevez cet e-mail car vous avez envoyé cet événement sur {appName}."
     },
     "eventReturned": {
       "subject": "Votre événement est à corriger : {title}",
       "label": "Événement à corriger",
-      "preview": "L'équipe {appName} vous explique ce qu'il faut corriger avant publication.",
+      "preview": "L’équipe {appName} vous explique ce qu’il faut corriger avant publication.",
       "title": "Événement renvoyé",
-      "intro": "L'équipe a vérifié « {title} » et ne peut pas le publier pour le moment.",
+      "intro": "L’équipe a vérifié « {title} » et ne peut pas le publier pour le moment.",
       "reasonTitle": "Motif",
       "next": "Corrigez la fiche puis renvoyez-la : elle sera vérifiée à nouveau.",
-      "action": "Corriger l'événement",
-      "reason": "Vous recevez cet email car vous avez envoyé cet événement sur {appName}."
+      "action": "Corriger l’événement",
+      "reason": "Vous recevez cet e-mail car vous avez envoyé cet événement sur {appName}."
     },
     "claimReceived": {
       "subject": "Revendication reçue : {title}",
       "label": "Revendication de fiche",
-      "preview": "L'équipe {appName} vérifie votre lien avec cet événement.",
+      "preview": "L’équipe {appName} vérifie votre lien avec cet événement.",
       "title": "Revendication reçue",
-      "intro": "Merci ! L'équipe vérifie la revendication de « {title} » par {name}.",
-      "next": "Vous recevrez un email dès qu'elle est examinée. Une fois acceptée, vous gérez la fiche depuis votre espace organisateur.",
-      "nextPendingOrganizer": "Votre compte organisateur doit d'abord être vérifié : la revendication sera examinée ensuite, et vous recevrez un email.",
+      "intro": "Merci ! L’équipe vérifie la revendication de « {title} » par {name}.",
+      "next": "Vous recevrez un e-mail dès qu’elle est examinée. Une fois acceptée, vous gérez la fiche depuis votre espace organisateur.",
+      "nextPendingOrganizer": "Votre compte organisateur doit d’abord être vérifié : la revendication sera examinée ensuite, et vous recevrez un e-mail.",
       "action": "Voir ma revendication",
-      "reason": "Vous recevez cet email car vous avez revendiqué un événement sur {appName}."
+      "reason": "Vous recevez cet e-mail car vous avez revendiqué un événement sur {appName}."
     },
     "claimApproved": {
       "subject": "Revendication acceptée : {title}",
@@ -565,28 +565,28 @@
       "preview": "Vous gérez maintenant cet événement sur {appName}.",
       "title": "Revendication acceptée",
       "intro": "Bonne nouvelle ! « {title} » est maintenant dans votre espace organisateur : vous le gérez comme vos autres événements.",
-      "action": "Gérer l'événement",
-      "reason": "Vous recevez cet email car vous avez revendiqué un événement sur {appName}."
+      "action": "Gérer l’événement",
+      "reason": "Vous recevez cet e-mail car vous avez revendiqué un événement sur {appName}."
     },
     "claimRejected": {
       "subject": "Revendication non acceptée : {title}",
       "label": "Revendication de fiche",
-      "preview": "L'équipe {appName} vous explique pourquoi.",
+      "preview": "L’équipe {appName} vous explique pourquoi.",
       "title": "Revendication refusée",
-      "intro": "L'équipe a examiné votre revendication de « {title} » et ne peut pas l'accepter.",
+      "intro": "L’équipe a examiné votre revendication de « {title} » et ne peut pas l’accepter.",
       "reasonTitle": "Motif",
-      "superseded": "La fiche a été confiée à un autre organisateur, dont le lien avec l'événement a été vérifié.",
-      "next": "Si vous pensez qu'il s'agit d'une erreur, répondez via la page Contact.",
-      "reason": "Vous recevez cet email car vous avez revendiqué un événement sur {appName}."
+      "superseded": "La fiche a été confiée à un autre organisateur, dont le lien avec l’événement a été vérifié.",
+      "next": "Si vous pensez qu’il s’agit d’une erreur, répondez via la page Contact.",
+      "reason": "Vous recevez cet e-mail car vous avez revendiqué un événement sur {appName}."
     },
     "registrationCard": {
       "subject": "Inscription confirmée : {title}",
       "label": "Inscription confirmée",
       "preview": "Votre place pour « {title} » est réservée.",
       "title": "Votre place est réservée",
-      "intro": "Votre inscription à « {title} » est confirmée. Retrouvez l'événement et ses informations pratiques sur sa page.",
-      "action": "Voir l'événement",
-      "reason": "Vous recevez cet email car vous avez demandé une inscription à cet événement sur {appName}.",
+      "intro": "Votre inscription à « {title} » est confirmée. Retrouvez l’événement et ses informations pratiques sur sa page.",
+      "action": "Voir l’événement",
+      "reason": "Vous recevez cet e-mail car vous avez demandé une inscription à cet événement sur {appName}.",
       "cardSubject": "Votre carte pour {title}",
       "cardPreview": "{date} à {time}. Votre carte pour « {title} » : présentez-la à l’entrée.",
       "cardTitle": "C’est fait, {name} !",
@@ -606,7 +606,7 @@
       "action": "Voir d’autres événements",
       "mistake": "Annulé par erreur ? Vous pouvez vous réinscrire tant qu’il reste des places :",
       "registerAgain": "page de l’événement",
-      "reason": "Vous recevez cet email parce que votre inscription à {title} a été annulée depuis votre compte."
+      "reason": "Vous recevez cet e-mail parce que votre inscription à {title} a été annulée depuis votre compte."
     },
     "eventCancelled": {
       "label": "Événement annulé",
@@ -616,7 +616,7 @@
       "intro": "« {title} », prévu le {date}, est annulé.",
       "body": "Vous n’avez rien à faire : votre inscription est close et votre carte n’est plus valable.",
       "action": "Voir d’autres événements",
-      "reason": "Vous recevez cet email parce que vous étiez inscrit·e à {title}."
+      "reason": "Vous recevez cet e-mail parce que vous étiez inscrit·e à {title}."
     },
     "reminder": {
       "label": "Rappel",
@@ -778,20 +778,18 @@
   },
   "auth": {
     "title": "Connexion",
-    "intro": "Un seul compte pour tous les événements. Pas de mot de passe.",
-    "email": "Adresse email",
+    "intro": "Recevez un code à 6 chiffres par e-mail. Pas encore de compte ? Ce même code le crée.",
+    "email": "Adresse e-mail",
     "send": "Recevoir le code",
     "sending": "Envoi en cours…",
     "codeTitle": "Entrez le code",
     "code": "Code à 6 chiffres",
-    "sent": "Un code vous a été envoyé. Il est valable 10 minutes.",
+    "sent": "Code envoyé à <address>{email}</address>. Il est valable 10 minutes.",
     "verify": "Valider",
     "verifying": "Vérification…",
     "resend": "Renvoyer le code",
     "cooldown": "Renvoyer dans {seconds} s",
-    "changeEmail": "Changer d’email",
-    "terms": "Conditions d’utilisation",
-    "privacy": "Politique de confidentialité",
+    "changeEmail": "Modifier",
     "signOut": "Se déconnecter",
     "signOutAll": "Se déconnecter partout",
     "ready": "Votre espace est prêt.",
@@ -800,9 +798,13 @@
     "benefitRegistration": "Inscription en un clic, profil prérempli",
     "benefitCard": "Votre carte d’entrée, même hors connexion",
     "benefitPrivacy": "Pas de mot de passe, pas de données vendues",
-    "legalPrefix": "En continuant, vous acceptez les",
-    "legalJoin": "et la",
-    "desktopIntro": "Recevez un code à 6 chiffres par email."
+    "emailPlaceholder": "nom@exemple.com",
+    "suggestion": "Vouliez-vous dire <fix>{email}</fix> ?",
+    "checking": "Vérification de sécurité…",
+    "checkFailed": "La vérification de sécurité n’a pas abouti. Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "help": "Rien reçu ? Regardez dans vos spams et l’onglet Promotions.",
+    "legal": "En continuant, vous acceptez les <terms>Conditions d’utilisation</terms> et la <privacy>Politique de confidentialité</privacy>."
   },
   "developerCredit": {
     "prefix": "Conçu et développé par",
@@ -822,7 +824,7 @@
     "birthDate": "Date de naissance",
     "phone": "Téléphone",
     "city": "Ville",
-    "email": "Email vérifié",
+    "email": "E-mail vérifié",
     "chooseCity": "Choisir une ville",
     "chooseDate": "Choisir une date",
     "save": "Enregistrer",
@@ -839,15 +841,15 @@
     "snapshotNote": "Les changements s’appliquent aux futures inscriptions uniquement. Les informations déjà partagées avec les organisateurs restent inchangées.",
     "preferences": "Préférences",
     "language": "Langue préférée",
-    "reminders": "Rappels par email",
+    "reminders": "Rappels par e-mail",
     "remindersHint": "Recevoir des rappels avant les événements auxquels vous êtes inscrit.",
-    "changeEmail": "Changer d’email",
-    "newEmail": "Nouvelle adresse email",
+    "changeEmail": "Changer d’e-mail",
+    "newEmail": "Nouvelle adresse e-mail",
     "sendCode": "Envoyer un code",
     "code": "Code de vérification",
-    "confirmEmail": "Confirmer le nouvel email",
+    "confirmEmail": "Confirmer le nouvel e-mail",
     "codeSent": "Saisissez le code envoyé à votre nouvelle adresse. Il expire dans 10 minutes.",
-    "emailChanged": "Adresse email mise à jour.",
+    "emailChanged": "Adresse e-mail mise à jour.",
     "profileLink": "Profil",
     "interestsLink": "Centres d’intérêt",
     "preferencesLink": "Préférences",
@@ -1001,7 +1003,7 @@
     "programme": "Programme",
     "schedule": "Jours et horaires",
     "organizedBy": "Organisé par",
-    "cardNote": "Votre carte arrive dans votre compte et par email. Elle marche sans connexion.",
+    "cardNote": "Votre carte arrive dans votre compte et par e-mail. Elle marche sans connexion.",
     "organizerWebsite": "Site de l’organisateur",
     "organizerPage": "Page de l’organisateur",
     "newTab": "(nouvel onglet)",
@@ -1133,7 +1135,7 @@
     "steps": {
       "label": "Les étapes de votre demande",
       "account": "Votre compte",
-      "accountHint": "Connexion par email",
+      "accountHint": "Connexion par e-mail",
       "organization": "Votre organisation",
       "organizationHint": "Cette étape",
       "review": "Vérification par notre équipe",
@@ -1143,8 +1145,8 @@
     "stepOne": "Votre organisation",
     "stepTwo": "Contact et justificatifs",
     "stepProgress": "Étape {step, number} sur {total, number} · {title}",
-    "name": "Nom de l'organisation",
-    "organizationType": "Type d'organisation",
+    "name": "Nom de l’organisation",
+    "organizationType": "Type d’organisation",
     "chooseType": "Choisir un type",
     "types": {
       "company": "Entreprise",
@@ -1160,12 +1162,12 @@
     "descriptionHint": "Ce que fait votre organisation et les événements que vous organisez (au moins {min, number} caractères).",
     "website": "Site web (facultatif)",
     "websiteHint": "Une adresse commençant par https://.",
-    "logo": "Logo de l'organisation (facultatif)",
-    "contactEmail": "Email de contact public",
+    "logo": "Logo de l’organisation (facultatif)",
+    "contactEmail": "E-mail de contact public",
     "contactPhone": "Téléphone de contact public",
     "contactHint": "Affichés sur votre page organisateur et vos événements une fois votre compte validé.",
     "documents": "Justificatifs",
-    "documentsHint": "Ajoutez 1 à {max, number} documents qui montrent que votre organisation existe : récépissé ou statuts d'association, registre de commerce, lettre officielle de votre établissement, ou pièce d'identité du responsable si vous êtes un particulier. Photo ou PDF, {megabytes, number} Mo maximum chacun. Seule l'équipe de vérification les voit.",
+    "documentsHint": "Ajoutez 1 à {max, number} documents qui montrent que votre organisation existe : récépissé ou statuts d’association, registre de commerce, lettre officielle de votre établissement, ou pièce d’identité du responsable si vous êtes un particulier. Photo ou PDF, {megabytes, number} Mo maximum chacun. Seule l’équipe de vérification les voit.",
     "attachedDocument": "Document {number, number} ({format})",
     "declaration": "Je certifie que ces informations sont exactes et que je suis autorisé(e) à représenter cette organisation.",
     "next": "Continuer",
@@ -1177,17 +1179,17 @@
     "reason": "Motif",
     "pending": {
       "title": "Demande envoyée",
-      "body": "Notre équipe vérifie {name}. Vous recevrez un email dès que votre compte est actif.",
+      "body": "Notre équipe vérifie {name}. Vous recevrez un e-mail dès que votre compte est actif.",
       "received": "Demande reçue",
       "review": "Vérification en cours",
       "reviewBody": "Justificatifs examinés par notre équipe",
       "active": "Compte actif",
       "activeBody": "Vous pourrez publier vos événements",
-      "titleReviewing": "Demande en cours d'examen"
+      "titleReviewing": "Demande en cours d’examen"
     },
     "rejected": {
       "title": "Demande à corriger",
-      "body": "La demande pour {name} n'a pas été acceptée. Corrigez-la puis renvoyez-la : elle sera vérifiée à nouveau.",
+      "body": "La demande pour {name} n’a pas été acceptée. Corrigez-la puis renvoyez-la : elle sera vérifiée à nouveau.",
       "action": "Modifier et renvoyer",
       "kept": "Vos réponses et vos documents sont conservés : corrigez ce qui est indiqué, puis renvoyez la demande."
     },
@@ -1206,14 +1208,14 @@
       "upcoming": "À venir"
     },
     "wait": "Réponse en général sous {hours, number} h",
-    "waitBody": "Vous recevrez un email dès que l'équipe a vérifié votre demande, même si elle doit être corrigée.",
+    "waitBody": "Vous recevrez un e-mail dès que l’équipe a vérifié votre demande, même si elle doit être corrigée.",
     "help": "Une question ? Écrivez-nous à <link>{email}</link>.",
     "summary": "Voir ma demande",
     "summaryDocuments": "{count, plural, one {# justificatif} other {# justificatifs}}",
     "summaryDocumentsLabel": "Justificatifs",
-    "summaryNote": "Vous pourrez la modifier si l'équipe vous demande une correction.",
+    "summaryNote": "Vous pourrez la modifier si l’équipe vous demande une correction.",
     "chip": {
-      "pending": "En cours d'examen",
+      "pending": "En cours d’examen",
       "rejected": "À corriger",
       "suspended": "Suspendu"
     }
@@ -1234,22 +1236,22 @@
     },
     "contactHint": "Affichés sur votre page organisateur et sur vos événements, pour que les participants vous joignent.",
     "verifiedName": "Nom vérifié",
-    "verifiedNameHint": "L'équipe a vérifié ce nom : il porte le badge « Organisateur vérifié ». Un nouveau nom est vérifié avant d'être affiché.",
+    "verifiedNameHint": "L’équipe a vérifié ce nom : il porte le badge « Organisateur vérifié ». Un nouveau nom est vérifié avant d’être affiché.",
     "requestNameChange": "Demander un changement de nom",
     "newName": "Nouveau nom",
     "nameReason": "Pourquoi ce changement ?",
-    "nameReasonHint": "Par exemple : nouveau nom officiel, faute de frappe. Lu par l'équipe uniquement.",
+    "nameReasonHint": "Par exemple : nouveau nom officiel, faute de frappe. Lu par l’équipe uniquement.",
     "sendNameRequest": "Envoyer la demande",
     "sendingNameRequest": "Envoi…",
     "cancelNameRequest": "Annuler",
-    "namePending": "Changement demandé : « {name} ». Votre page garde le nom actuel jusqu'à la réponse de l'équipe.",
-    "nameRequestSent": "Demande envoyée. L'équipe répond en général sous {hours, number} h.",
-    "nameRefused": "Le changement de nom « {name} » n'a pas été accepté. Motif : {reason}",
+    "namePending": "Changement demandé : « {name} ». Votre page garde le nom actuel jusqu’à la réponse de l’équipe.",
+    "nameRequestSent": "Demande envoyée. L’équipe répond en général sous {hours, number} h.",
+    "nameRefused": "Le changement de nom « {name} » n’a pas été accepté. Motif : {reason}",
     "descriptionCount": "{count} / {max, number} caractères",
     "unsaved": "Modifications non enregistrées",
     "reset": "Annuler les modifications",
     "preview": "Aperçu de votre page",
-    "previewHint": "Mis à jour pendant la saisie. Rien n'est publié avant « Enregistrer »."
+    "previewHint": "Mis à jour pendant la saisie. Rien n’est publié avant « Enregistrer »."
   },
   "admin": {
     "overview": {
@@ -1274,8 +1276,8 @@
     },
     "organizers": {
       "title": "Vérification des organisateurs",
-      "subtitle": "Vérifiez l'organisation et ses justificatifs, puis activez ou refusez.",
-      "caption": "Demandes d'organisateur",
+      "subtitle": "Vérifiez l’organisation et ses justificatifs, puis activez ou refusez.",
+      "caption": "Demandes d’organisateur",
       "filters": "Filtrer par statut",
       "tabs": {
         "pending": "En attente",
@@ -1284,10 +1286,10 @@
         "suspended": "Suspendus"
       },
       "sort": "Ordre",
-      "oldest": "Plus anciennes d'abord",
-      "newest": "Plus récentes d'abord",
+      "oldest": "Plus anciennes d’abord",
+      "newest": "Plus récentes d’abord",
       "searchLabel": "Rechercher un organisateur",
-      "searchPlaceholder": "Nom de l'organisateur",
+      "searchPlaceholder": "Nom de l’organisateur",
       "searchSubmit": "Rechercher",
       "columns": {
         "name": "Organisateur",
@@ -1308,7 +1310,7 @@
       "back": "Retour à la file",
       "submitted": "Demande envoyée le {date} par {name}",
       "website": "Site web",
-      "contactEmail": "Email de contact",
+      "contactEmail": "E-mail de contact",
       "contactPhone": "Téléphone de contact",
       "city": "Ville",
       "type": "Type",
@@ -1316,7 +1318,7 @@
       "presentation": "Présentation",
       "applicant": "Compte demandeur",
       "applicantName": "Nom",
-      "applicantEmail": "Email vérifié",
+      "applicantEmail": "E-mail vérifié",
       "applicantPhone": "Téléphone",
       "documents": "Justificatifs",
       "document": "Justificatif {number}",
@@ -1343,11 +1345,11 @@
         "reason": "Raison donnée",
         "approve": "Accepter le nouveau nom",
         "refuse": "Refuser",
-        "refuseReason": "Motif du refus (lu par l'organisateur)",
+        "refuseReason": "Motif du refus (lu par l’organisateur)",
         "done": "Décision enregistrée.",
         "confirmRefuse": {
           "title": "Refuser le nom « {name} » ?",
-          "consequence": "L'organisateur garde son nom actuel et lit votre motif."
+          "consequence": "L’organisateur garde son nom actuel et lit votre motif."
         }
       },
       "decisionReason": "Motif (obligatoire)",
@@ -1361,11 +1363,11 @@
         },
         "suspend": {
           "title": "Suspendre « {name} » ?",
-          "consequence": "L'organisateur n'a plus accès à son espace organisateur. Le motif reste dans l'historique."
+          "consequence": "L’organisateur n’a plus accès à son espace organisateur. Le motif reste dans l’historique."
         },
         "reinstate": {
           "title": "Réactiver « {name} » ?",
-          "consequence": "L'organisateur retrouve son espace organisateur. Le motif reste dans l'historique."
+          "consequence": "L’organisateur retrouve son espace organisateur. Le motif reste dans l’historique."
         }
       },
       "documentMeta": "{format} · déposé le {date}",
@@ -1395,12 +1397,12 @@
         "archived": "Dépubliés"
       },
       "searchLabel": "Rechercher un événement",
-      "searchPlaceholder": "Titre de l'événement",
+      "searchPlaceholder": "Titre de l’événement",
       "searchSubmit": "Rechercher",
       "columns": {
         "event": "Événement",
         "organizer": "Organisateur",
-        "date": "Date de l'événement",
+        "date": "Date de l’événement",
         "city": "Ville",
         "reason": "À vérifier",
         "status": "Statut",
@@ -1430,8 +1432,8 @@
       "sentAgo": "envoyé {ago}",
       "sort": "Ordre",
       "sorts": {
-        "waiting": "Plus anciens envois d'abord",
-        "soonest": "Commence bientôt d'abord"
+        "waiting": "Plus anciens envois d’abord",
+        "soonest": "Commence bientôt d’abord"
       }
     },
     "eventReview": {
@@ -1439,25 +1441,25 @@
       "submitted": "Envoyé le {date} par {name}",
       "changed": "Date ou lieu modifié le {date}",
       "checks": "Contrôles",
-      "checksHint": "La modération vérifie que l'organisateur, la date et le lieu existent, pas la qualité. Cochez chaque point après l'avoir vérifié.",
-      "checkOrganizer": "L'organisateur existe",
+      "checksHint": "La modération vérifie que l’organisateur, la date et le lieu existent, pas la qualité. Cochez chaque point après l’avoir vérifié.",
+      "checkOrganizer": "L’organisateur existe",
       "checkDate": "La date est plausible",
       "checkVenue": "Le lieu existe",
       "online": "Événement en ligne",
       "noVenue": "Lieu non renseigné",
       "pastDate": "Attention : cette date est passée.",
       "decision": "Décision",
-      "reasonPlaceholder": "Ex. L'adresse indiquée est introuvable, merci de la préciser.",
+      "reasonPlaceholder": "Ex. L’adresse indiquée est introuvable, merci de la préciser.",
       "publish": "Publier",
       "return": "Renvoyer",
       "confirm": "Confirmer les changements",
       "unpublish": "Dépublier",
-      "cancel": "Annuler l'événement",
+      "cancel": "Annuler l’événement",
       "pending": "Enregistrement…",
       "done": "Décision enregistrée.",
       "noDecision": "Aucune décision possible dans cet état.",
-      "currentReason": "Motif communiqué à l'organisateur",
-      "noOrganizer": "Cet événement n'a pas d'organisateur.",
+      "currentReason": "Motif communiqué à l’organisateur",
+      "noOrganizer": "Cet événement n’a pas d’organisateur.",
       "openOrganizer": "Voir la vérification",
       "publicPage": "Voir la fiche publique",
       "history": "Historique",
@@ -1473,12 +1475,12 @@
       "checksMissing": "{count, plural, one {Cochez le contrôle pour publier.} other {Cochez les # contrôles pour publier.}}",
       "confirmStep": {
         "return": {
-          "title": "Renvoyer « {title} » à l'organisateur ?",
-          "consequence": "L'organisateur reçoit ce motif par e-mail et peut corriger puis renvoyer l'événement."
+          "title": "Renvoyer « {title} » à l’organisateur ?",
+          "consequence": "L’organisateur reçoit ce motif par e-mail et peut corriger puis renvoyer l’événement."
         },
         "unpublish": {
           "title": "Dépublier « {title} » ?",
-          "consequence": "La fiche quitte le calendrier public. Le motif reste dans l'historique."
+          "consequence": "La fiche quitte le calendrier public. Le motif reste dans l’historique."
         },
         "cancel": {
           "title": "Annuler « {title} » ?",
@@ -1496,16 +1498,16 @@
       "submitted": "Envoyé pour vérification",
       "withdrawn": "Envoi retiré",
       "published": "Publié",
-      "returned": "Renvoyé à l'organisateur",
+      "returned": "Renvoyé à l’organisateur",
       "recheckConfirmed": "Changements confirmés",
       "unpublished": "Dépublié",
       "cancelled": "Annulé",
       "duplicated": "Créé par duplication",
       "datesChanged": "Date modifiée",
       "venueChanged": "Lieu modifié",
-      "seeded": "Ajouté par l'équipe",
+      "seeded": "Ajouté par l’équipe",
       "buttonChanged": "Bouton principal modifié",
-      "claimed": "Revendiqué par l'organisateur",
+      "claimed": "Revendiqué par l’organisateur",
       "other": "Action enregistrée"
     },
     "dashboard": {
@@ -1573,21 +1575,21 @@
       },
       "operations": {
         "title": "Fonctionnement",
-        "emailSentToday": "E-mails envoyés aujourd'hui",
-        "emailQueued": "E-mails en file d'attente",
+        "emailSentToday": "E-mails envoyés aujourd’hui",
+        "emailQueued": "E-mails en file d’attente",
         "oldestQueued": "Plus ancien en attente",
         "minutes": "{count, plural, one {# minute} other {# minutes}}",
         "lastCron": "Tâches automatiques de la nuit (rappels, nettoyage)",
         "cronSummary": "{at} · {steps, number} étapes, {failed, plural, =0 {aucun échec} one {# échec} other {# échecs}}",
         "cronNever": "Pas encore exécutées",
-        "cronFailed": "Étapes en échec : {steps}. Prévenez l'équipe technique.",
+        "cronFailed": "Étapes en échec : {steps}. Prévenez l’équipe technique.",
         "optionsActive": "Options payantes actives",
         "duplicateScans": "Cartes scannées deux fois ({period})",
-        "hint": "Rien à faire tant qu'aucune étape n'échoue et que les e-mails partent. Une carte scannée deux fois a été refusée à l'entrée la seconde fois."
+        "hint": "Rien à faire tant qu’aucune étape n’échoue et que les e-mails partent. Une carte scannée deux fois a été refusée à l’entrée la seconde fois."
       },
       "todo": {
         "title": "À traiter",
-        "clear": "Tout est à jour : rien n'attend de décision.",
+        "clear": "Tout est à jour : rien n’attend de décision.",
         "nothingElse": "Rien en attente :"
       },
       "inPeriod": "Sur {period}",
@@ -1611,7 +1613,7 @@
       "cancelled": "Annulé",
       "archived": "Archivé"
     },
-    "empty": "Vous n'avez pas encore d'événement.",
+    "empty": "Vous n’avez pas encore d’événement.",
     "emptyFilter": "Aucun événement avec ce statut.",
     "create": "Créer un événement",
     "registered": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
@@ -1656,7 +1658,7 @@
     "results": "{count, plural, one {# résultat} other {# résultats}} pour « {q} »",
     "attention": {
       "rejected": "{count, plural, one {Un événement est revenu de la vérification : corrigez-le et renvoyez-le.} other {# événements sont revenus de la vérification : corrigez-les et renvoyez-les.}}",
-      "submitted": "{count, plural, one {Un événement attend} other {# événements attendent}} la vérification de l'équipe HEC (organisateur, date, lieu).",
+      "submitted": "{count, plural, one {Un événement attend} other {# événements attendent}} la vérification de l’équipe HEC (organisateur, date, lieu).",
       "see": "Voir"
     },
     "capacity": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}} sur {capacity, number}",
@@ -1669,17 +1671,17 @@
     }
   },
   "eventEditor": {
-    "metaTitle": "Modifier l'événement",
+    "metaTitle": "Modifier l’événement",
     "newTitle": "Nouvel événement",
-    "newIntro": "Le nom et la date créent un brouillon. Ensuite : {steps, number} étapes (environ {minutes, number} min), puis l'envoi pour vérification.",
-    "freeNote": "Publier est gratuit. L'équipe HEC vérifie la fiche avant sa mise en ligne.",
+    "newIntro": "Le nom et la date créent un brouillon. Ensuite : {steps, number} étapes (environ {minutes, number} min), puis l’envoi pour vérification.",
+    "freeNote": "Publier est gratuit. L’équipe HEC vérifie la fiche avant sa mise en ligne.",
     "creating": "Création du brouillon…",
     "cancelNew": "Annuler",
     "backToList": "Retour à mes événements",
     "stepsLabel": "Étapes",
     "stepOf": "Étape {index, number} sur {total, number} · {label}",
     "steps": {
-      "basics": "L'essentiel",
+      "basics": "L’essentiel",
       "schedule": "Date et lieu",
       "registration": "Inscription",
       "details": "Programme et plus",
@@ -1699,7 +1701,7 @@
     },
     "confirmChange": {
       "title": "Changer la date ou le lieu ?",
-      "text": "L'événement est en ligne : les inscrits verront le changement et l'équipe HEC vérifiera de nouveau la fiche.",
+      "text": "L’événement est en ligne : les inscrits verront le changement et l’équipe HEC vérifiera de nouveau la fiche.",
       "cancel": "Annuler",
       "confirm": "Confirmer le changement"
     },
@@ -1707,8 +1709,8 @@
     "chooseDate": "Choisir une date",
     "basics": {
       "contentLocale": "Langue du texte",
-      "contentLocaleHint": "La langue du texte saisi ci-dessus. Les traductions se font à l'étape 4.",
-      "title": "Nom de l'événement",
+      "contentLocaleHint": "La langue du texte saisi ci-dessus. Les traductions se font à l’étape 4.",
+      "title": "Nom de l’événement",
       "summary": "Résumé",
       "summaryHint": "Une ou deux phrases, affichées sous le titre.",
       "description": "Description",
@@ -1716,11 +1718,11 @@
       "type": "Type",
       "choose": "Choisir",
       "sectionTitle": "Présentation",
-      "titleHint": "Court et précis : c'est ce que le public voit en premier.",
-      "titleExample": "Ex. : Forum de l'emploi de Nouakchott 2027",
+      "titleHint": "Court et précis : c’est ce que le public voit en premier.",
+      "titleExample": "Ex. : Forum de l’emploi de Nouakchott 2027",
       "summaryExample": "Ex. : Rencontrez 40 entreprises qui recrutent et déposez votre CV sur place.",
-      "descriptionHint": "Ce qui attend les participants, pourquoi venir, ce qu'il faut apporter.",
-      "descriptionExample": "Ex. : Au programme : stands des entreprises, ateliers CV et entretiens express. Apportez plusieurs CV imprimés et une pièce d'identité.",
+      "descriptionHint": "Ce qui attend les participants, pourquoi venir, ce qu’il faut apporter.",
+      "descriptionExample": "Ex. : Au programme : stands des entreprises, ateliers CV et entretiens express. Apportez plusieurs CV imprimés et une pièce d’identité.",
       "typeHint": "Le format : forum, atelier, festival…",
       "domainHint": "Le thème principal, pour la recherche.",
       "writtenIn": "Texte écrit en <language></language>.",
@@ -1730,7 +1732,7 @@
       "start": "Début",
       "end": "Fin",
       "days": "{count, plural, =0 {Jours} one {# jour} other {# jours}}",
-      "daysHint": "Facultatif : un intitulé ou des horaires propres à un jour. Sinon, chaque jour reprend l'heure de début et de fin.",
+      "daysHint": "Facultatif : un intitulé ou des horaires propres à un jour. Sinon, chaque jour reprend l’heure de début et de fin.",
       "day": "Jour {index, number} · {date}",
       "defaultHours": "{start}–{end}",
       "dayLabel": "Intitulé du jour (facultatif)",
@@ -1747,7 +1749,7 @@
       "endTime": "Heure de fin",
       "multiDay": "Sur plusieurs jours",
       "multiDayHint": "Ajoute une date de fin, et des horaires par jour si besoin.",
-      "pastStart": "Cette date est passée : l'événement ne pourra pas être envoyé avec cette date.",
+      "pastStart": "Cette date est passée : l’événement ne pourra pas être envoyé avec cette date.",
       "proposedEnd": "Fin proposée {hours, plural, one {# heure} other {# heures}} après le début. Modifiable.",
       "timesLocal": "Heures de Nouakchott.",
       "timesZone": "Heures du fuseau {zone}.",
@@ -1757,15 +1759,15 @@
       "addressHint": "Pour aider les participants à trouver le lieu.",
       "addressExample": "Avenue Gamal Abdel Nasser, Tevragh Zeina",
       "mapLocation": "Position sur la carte (facultatif)",
-      "mapLocationHint": "Dans Google Maps, ouvrez le lieu, copiez le lien de la barre d'adresse et collez-le ici. Des coordonnées fonctionnent aussi.",
+      "mapLocationHint": "Dans Google Maps, ouvrez le lieu, copiez le lien de la barre d’adresse et collez-le ici. Des coordonnées fonctionnent aussi.",
       "mapLocationExample": "https://www.google.com/maps/@18.0861,-15.9785,17z"
     },
     "programme": {
-      "intro": "Facultatif, mais utile : qui est attendu et comment se déroule l'événement. Sur plusieurs jours, listez les moments jour après jour : la fiche les regroupe par date.",
+      "intro": "Facultatif, mais utile : qui est attendu et comment se déroule l’événement. Sur plusieurs jours, listez les moments jour après jour : la fiche les regroupe par date.",
       "item": "Activité {index, number}",
-      "moveUp": "Monter l'activité {index, number}",
-      "moveDown": "Descendre l'activité {index, number}",
-      "remove": "Supprimer l'activité {index, number}",
+      "moveUp": "Monter l’activité {index, number}",
+      "moveDown": "Descendre l’activité {index, number}",
+      "remove": "Supprimer l’activité {index, number}",
       "time": "Heure",
       "title": "Titre",
       "speaker": "Intervenant (facultatif)",
@@ -1780,64 +1782,64 @@
       "empty": "Pas encore de programme.",
       "titleExample": "Accueil des participants",
       "speakerExample": "Aïcha Mint Ahmed, directrice des ressources humaines",
-      "descriptionExample": "Café et retrait des badges à l'entrée."
+      "descriptionExample": "Café et retrait des badges à l’entrée."
     },
     "registration": {
-      "period": "Période d'inscription",
+      "period": "Période d’inscription",
       "opens": "Ouverture",
       "opensHint": "Sans date, les inscriptions ouvrent dès la publication.",
       "closes": "Fermeture",
-      "closesHint": "Sans date, les inscriptions ferment au début de l'événement.",
+      "closesHint": "Sans date, les inscriptions ferment au début de l’événement.",
       "entry": "Entrée",
       "free": "Gratuite",
       "paid": "Payante",
       "price": "Prix",
-      "priceHint": "Tel qu'affiché sur la fiche, par exemple « 500 MRU ».",
+      "priceHint": "Tel qu’affiché sur la fiche, par exemple « 500 MRU ».",
       "limit": "Limiter la capacité",
       "limitPaid": "Obligatoire pour une entrée payante",
       "limitFree": "Facultatif pour une entrée gratuite",
       "capacity": "Nombre de places",
-      "showCount": "Afficher le nombre d'inscrits",
+      "showCount": "Afficher le nombre d’inscrits",
       "showCountHint": "Visible sur la fiche publique",
       "sectionTitle": "Entrée et places",
-      "periodHint": "Facultatif : sans dates, les inscriptions ouvrent à la publication et ferment au début de l'événement.",
+      "periodHint": "Facultatif : sans dates, les inscriptions ouvrent à la publication et ferment au début de l’événement.",
       "priceExample": "500 MRU",
       "capacityExample": "100"
     },
     "media": {
       "cover": "Affiche",
       "coverHint": "Format paysage 16:9 (par exemple 1600 × 900). Les bords peuvent être recadrés.",
-      "website": "Site web de l'organisateur",
+      "website": "Site web de l’organisateur",
       "websiteHint": "Facultatif. Adresse commençant par https://.",
       "sectionTitle": "Affiche et site web",
       "sectionIntro": "Facultatif, mais une affiche rend la fiche bien plus visible.",
       "websiteExample": "https://www.exemple.mr",
       "websiteAdmin": "Site affiché sur la fiche",
-      "websiteAdminHint": "Facultatif. Remplace le site de l'organisateur indiqué dans la source."
+      "websiteAdminHint": "Facultatif. Remplace le site de l’organisateur indiqué dans la source."
     },
     "sponsors": {
       "seeking": "Je cherche des sponsors",
       "seekingHint": "Mention et contact sur la fiche",
       "contactName": "Contact sponsors",
       "contactEmail": "E-mail du contact",
-      "contactHint": "Reçoit les demandes des sponsors ; l'adresse n'est pas affichée.",
+      "contactHint": "Reçoit les demandes des sponsors ; l’adresse n’est pas affichée.",
       "sectionTitle": "Sponsors (facultatif)",
       "contactNameExample": "Mohamed Ould Ahmed",
       "contactEmailExample": "sponsors@exemple.mr"
     },
     "cancel": {
-      "button": "Annuler l'événement",
+      "button": "Annuler l’événement",
       "title": "Annuler cet événement ?",
       "text": "La fiche restera visible, marquée comme annulée. Cette action est définitive.",
-      "reason": "Motif de l'annulation",
-      "reasonHint": "Gardé dans le journal de l'équipe HEC.",
-      "confirm": "Je confirme l'annulation de l'événement.",
+      "reason": "Motif de l’annulation",
+      "reasonHint": "Gardé dans le journal de l’équipe HEC.",
+      "confirm": "Je confirme l’annulation de l’événement.",
       "pending": "Annulation…",
       "submit": "Annuler définitivement"
     },
     "submit": "Envoyer pour vérification",
     "submitting": "Envoi…",
-    "submitNote": "L'équipe HEC vérifie l'organisateur, la date et le lieu. Vous êtes prévenu par e-mail.",
+    "submitNote": "L’équipe HEC vérifie l’organisateur, la date et le lieu. Vous êtes prévenu par e-mail.",
     "submitBlocked": "Complétez les éléments manquants pour pouvoir envoyer.",
     "withdraw": "Retirer de la vérification",
     "duplicate": "Dupliquer",
@@ -1848,45 +1850,45 @@
       "missing": "Éléments manquants",
       "complete": "La fiche est complète.",
       "preview": "Aperçu de la fiche",
-      "previewNote": "Aperçu : la fiche telle qu'elle apparaîtra une fois publiée.",
+      "previewNote": "Aperçu : la fiche telle qu’elle apparaîtra une fois publiée.",
       "missingCount": "{count, plural, one {Il manque # élément avant l'envoi.} other {Il manque # éléments avant l'envoi.}}",
       "completeNext": "Compléter la fiche",
       "missingLive": "{count, plural, one {Il manque # élément à cette fiche en ligne.} other {Il manque # éléments à cette fiche en ligne.}}",
       "previewLive": "La fiche telle que le public la voit."
     },
     "issues": {
-      "missing_title": "Ajoutez le nom de l'événement dans la langue de la fiche.",
+      "missing_title": "Ajoutez le nom de l’événement dans la langue de la fiche.",
       "missing_summary": "Ajoutez un résumé.",
       "missing_description": "Ajoutez une description.",
       "missing_domain": "Choisissez un domaine.",
       "missing_type": "Choisissez un type.",
       "invalid": "Vérifiez les informations de cette étape.",
       "missing_city": "Choisissez une ville.",
-      "missing_venue": "Indiquez le lieu, ou marquez l'événement en ligne.",
-      "starts_in_past": "Le début de l'événement est passé.",
+      "missing_venue": "Indiquez le lieu, ou marquez l’événement en ligne.",
+      "starts_in_past": "Le début de l’événement est passé.",
       "dates": "Vérifiez les dates et les jours.",
       "paid_capacity_required": "Indiquez le nombre de places : obligatoire pour une entrée payante.",
-      "capacity_below_count": "La capacité est inférieure au nombre d'inscrits.",
-      "registration_after_end": "Les inscriptions doivent fermer avant la fin de l'événement.",
-      "registration_date_order": "L'ouverture des inscriptions doit précéder leur fermeture.",
-      "missing_sponsor_contact": "Indiquez le nom et l'e-mail du contact sponsors."
+      "capacity_below_count": "La capacité est inférieure au nombre d’inscrits.",
+      "registration_after_end": "Les inscriptions doivent fermer avant la fin de l’événement.",
+      "registration_date_order": "L’ouverture des inscriptions doit précéder leur fermeture.",
+      "missing_sponsor_contact": "Indiquez le nom et l’e-mail du contact sponsors."
     },
     "banner": {
       "draft": "Brouillon : enregistré automatiquement. Envoyez-le quand il est complet.",
-      "rejected": "L'équipe HEC a refusé cette fiche. Corrigez-la puis renvoyez-la.",
-      "submitted": "En cours de vérification par l'équipe HEC. Retirez-la pour la modifier.",
+      "rejected": "L’équipe HEC a refusé cette fiche. Corrigez-la puis renvoyez-la.",
+      "submitted": "En cours de vérification par l’équipe HEC. Retirez-la pour la modifier.",
       "published": "Cet événement est en ligne. Changer la date ou le lieu demande une confirmation.",
       "publicPage": "Voir la fiche publique",
       "cancelled": "Cet événement est annulé.",
       "archived": "Cet événement est archivé.",
-      "reason": "Motif de l'équipe HEC : {reason}"
+      "reason": "Motif de l’équipe HEC : {reason}"
     },
     "share": {
       "title": "Partagez votre événement",
       "intro": "Il est en ligne. Envoyez le lien, partagez-le sur WhatsApp ou imprimez le QR code sur vos affiches.",
       "link": "Lien de la fiche publique",
       "whatsapp": "Partager sur WhatsApp",
-      "qrLabel": "QR code du lien de l'événement",
+      "qrLabel": "QR code du lien de l’événement",
       "qrCaption": "À imprimer : il ouvre la fiche publique.",
       "download": "Télécharger le QR code"
     },
@@ -1897,7 +1899,7 @@
       "fields": {
         "first_name": "Prénom",
         "last_name": "Nom",
-        "email": "Email",
+        "email": "E-mail",
         "phone": "Téléphone",
         "city": "Ville",
         "birth_date": "Date de naissance"
@@ -1935,16 +1937,16 @@
       "presets": {
         "studentForum": "Modèle « Forum étudiant »",
         "studentForumHint": "Niveau d’études, filière et programmes d’intérêt, avec le téléphone et la ville.",
-        "title": "Partir d'un modèle",
+        "title": "Partir d’un modèle",
         "suggested": "Suggéré",
         "conference": "Modèle « Conférence »",
-        "conferenceHint": "Organisation, fonction et comment la personne a connu l'événement, avec l'e-mail.",
+        "conferenceHint": "Organisation, fonction et comment la personne a connu l’événement, avec l’e-mail.",
         "workshop": "Modèle « Atelier ou formation »",
-        "workshopHint": "Niveau dans le domaine et attentes, avec l'e-mail.",
+        "workshopHint": "Niveau dans le domaine et attentes, avec l’e-mail.",
         "hackathon": "Modèle « Concours ou hackathon »",
-        "hackathonHint": "Nom de l'équipe et compétences, avec l'e-mail.",
+        "hackathonHint": "Nom de l’équipe et compétences, avec l’e-mail.",
         "general": "Modèle « Général »",
-        "generalHint": "Organisation et comment la personne a connu l'événement."
+        "generalHint": "Organisation et comment la personne a connu l’événement."
       },
       "lockedNote": "Des personnes sont déjà inscrites : vous pouvez modifier les textes, ajouter des choix ou des questions facultatives et archiver une question. Les réponses déjà reçues restent valables.",
       "preview": "Aperçu participant",
@@ -1952,14 +1954,14 @@
       "register": "S’inscrire",
       "summary": "Le participant répond à {questions, plural, =0 {aucune question} one {# question} other {# questions}} : {fields, plural, one {# information vient} other {# informations viennent}} de son profil.",
       "sectionTitle": "Questions aux participants",
-      "sectionIntro": "Le prénom, le nom et le téléphone viennent du profil. N'ajoutez des questions que si vous en avez besoin.",
+      "sectionIntro": "Le prénom, le nom et le téléphone viennent du profil. N’ajoutez des questions que si vous en avez besoin.",
       "showArchived": "Voir les questions archivées ({count, number})",
       "hideArchived": "Masquer les questions archivées"
     },
     "overview": "Tableau de bord de l’événement",
     "start": "Créer le brouillon",
     "timesNote": "Heures de Nouakchott. Tout reste modifiable ensuite.",
-    "languageGuess": "Langue du texte : {language}. Vous pourrez la changer à l'étape 1.",
+    "languageGuess": "Langue du texte : {language}. Vous pourrez la changer à l’étape 1.",
     "toReview": "Vérifier la fiche",
     "optional": "(facultatif)",
     "chooseStep": "{current} : choisir une étape",
@@ -2002,9 +2004,9 @@
       "sourceLabel": "Source",
       "sourceLabelHint": "Affichée sur la fiche : « affiche officielle », « communiqué de presse »…",
       "sourceUrl": "Lien vers la source",
-      "organizerName": "Nom de l'organisateur",
-      "organizerNameHint": "S'il n'a pas de compte, ce nom est affiché jusqu'à la revendication.",
-      "organizerWebsiteUrl": "Site de l'organisateur",
+      "organizerName": "Nom de l’organisateur",
+      "organizerNameHint": "S’il n’a pas de compte, ce nom est affiché jusqu’à la revendication.",
+      "organizerWebsiteUrl": "Site de l’organisateur",
       "save": "Enregistrer la source",
       "saving": "Enregistrement…",
       "saved": "Source enregistrée."
@@ -2013,9 +2015,9 @@
       "title": "Bouton principal",
       "hint": "Ce que fait le bouton de la fiche publique.",
       "modes": {
-        "register": "S'inscrire sur la plateforme",
+        "register": "S’inscrire sur la plateforme",
         "external_link": "Visiter le site",
-        "contact": "Contacter l'organisateur",
+        "contact": "Contacter l’organisateur",
         "none": "Aucun bouton"
       },
       "modeHints": {
@@ -2027,32 +2029,32 @@
       "ctaUrl": "Adresse du site",
       "contactEmail": "E-mail de contact",
       "contactPhone": "Téléphone de contact",
-      "contactHint": "Au moins l'un des deux.",
+      "contactHint": "Au moins l’un des deux.",
       "save": "Enregistrer le bouton",
       "saving": "Enregistrement…",
       "saved": "Bouton enregistré.",
-      "seededRegisterNote": "Tant que la fiche n'est pas revendiquée, l'équipe gère les inscriptions et n'en voit que le nombre."
+      "seededRegisterNote": "Tant que la fiche n’est pas revendiquée, l’équipe gère les inscriptions et n’en voit que le nombre."
     },
     "publish": {
       "button": "Publier la fiche",
       "pending": "Publication…",
-      "note": "Publiée directement, sans passer par la modération. L'action est journalisée.",
+      "note": "Publiée directement, sans passer par la modération. L’action est journalisée.",
       "blocked": "Complétez les éléments manquants pour publier."
     },
     "editor": {
       "backToList": "Retour aux événements ajoutés",
-      "draftBanner": "Brouillon : seule l'équipe le voit. Enregistrez vos changements, puis publiez-le quand il est complet.",
+      "draftBanner": "Brouillon : seule l’équipe le voit. Enregistrez vos changements, puis publiez-le quand il est complet.",
       "publishedBanner": "En ligne : chaque enregistrement est public aussitôt. Changer la date ou le lieu demande une confirmation.",
       "addedBy": "Ajouté par {name} le {date}",
-      "formerMember": "un ancien membre de l'équipe",
+      "formerMember": "un ancien membre de l’équipe",
       "sourceLine": "Source : {source}",
       "next": "Événement suivant"
     },
     "list": {
       "title": "Événements ajoutés par HEC",
-      "intro": "Publiés par l'équipe à partir d'une source publique, en attendant que leur organisateur les reprenne.",
+      "intro": "Publiés par l’équipe à partir d’une source publique, en attendant que leur organisateur les reprenne.",
       "add": "Ajouter un événement",
-      "caption": "Événements ajoutés par l'équipe",
+      "caption": "Événements ajoutés par l’équipe",
       "columns": {
         "event": "Événement",
         "claim": "Revendication",
@@ -2077,7 +2079,7 @@
       "filters": "Revendication",
       "action": {
         "claim": "Examiner la revendication",
-        "moderation": "Voir l'événement",
+        "moderation": "Voir l’événement",
         "editor": "Modifier"
       },
       "registrations": "{count, plural, =0 {aucun inscrit} one {# inscrit} other {# inscrits}}",
@@ -2105,7 +2107,7 @@
     "page": {
       "metaTitle": "Revendiquer une fiche",
       "title": "Revendiquer cette fiche",
-      "subtitle": "Ajoutée par l'équipe HEC",
+      "subtitle": "Ajoutée par l’équipe HEC",
       "verify": "Après vérification, vous gérez la fiche et voyez les inscrits qui ont accepté le partage.",
       "organization": "Organisation",
       "organizerStatus": {
@@ -2113,20 +2115,20 @@
         "pending": "en attente de vérification"
       },
       "pendingOrganizerNote": "Votre compte organisateur est en cours de vérification : la revendication sera examinée une fois votre compte validé.",
-      "message": "Votre lien avec l'événement",
+      "message": "Votre lien avec l’événement",
       "messageHint": "Expliquez qui vous êtes pour cet événement (organisateur, producteur, salle…).",
       "evidence": "Justificatif (facultatif)",
-      "evidenceHint": "Contrat, courrier officiel, capture de la billetterie… Image ou PDF, visible uniquement par l'équipe.",
+      "evidenceHint": "Contrat, courrier officiel, capture de la billetterie… Image ou PDF, visible uniquement par l’équipe.",
       "submit": "Envoyer la revendication",
       "sending": "Envoi…",
       "pendingTitle": "Revendication en cours",
-      "pendingText": "Vous avez revendiqué cette fiche le {date}. L'équipe l'examine.",
-      "applyTitle": "Créez d'abord votre profil d'organisateur",
+      "pendingText": "Vous avez revendiqué cette fiche le {date}. L’équipe l’examine.",
+      "applyTitle": "Créez d’abord votre profil d’organisateur",
       "applyText": "Revendiquer une fiche demande un compte organisateur. Remplissez votre demande : vous reviendrez ici pour revendiquer la fiche, qui sera examinée avec votre compte.",
       "applyAction": "Devenir organisateur",
       "suspendedText": "Votre compte organisateur est suspendu : vous ne pouvez pas revendiquer de fiche.",
       "closedTitle": "Cette fiche ne peut plus être revendiquée",
-      "closedText": "Elle a déjà un organisateur, ou n'est plus publiée.",
+      "closedText": "Elle a déjà un organisateur, ou n’est plus publiée.",
       "back": "Retour à la fiche"
     },
     "review": {
@@ -2142,16 +2144,16 @@
       "openEvidence": "Ouvrir",
       "newTab": "(nouvel onglet)",
       "noEvidence": "Aucun justificatif joint.",
-      "reasonGiven": "Motif communiqué à l'organisateur",
+      "reasonGiven": "Motif communiqué à l’organisateur",
       "decision": "Décision",
       "transferNote": "{count, plural, =0 {En transférant, l'organisateur gère la fiche comme celles qu'il a créées.} one {En transférant, l'organisateur gère la fiche et voit le # inscrit qui a accepté le partage.} other {En transférant, l'organisateur gère la fiche et voit les # inscrits qui ont accepté le partage.}}",
-      "organizerFirst": "Le compte de cet organisateur n'est pas vérifié : vérifiez-le d'abord, la fiche ne peut être transférée qu'à un organisateur vérifié.",
-      "alreadyClaimed": "Cette fiche a déjà un organisateur : la revendication ne peut qu'être refusée.",
+      "organizerFirst": "Le compte de cet organisateur n’est pas vérifié : vérifiez-le d’abord, la fiche ne peut être transférée qu’à un organisateur vérifié.",
+      "alreadyClaimed": "Cette fiche a déjà un organisateur : la revendication ne peut qu’être refusée.",
       "othersRefused": "{count, plural, one {L'autre revendication en cours sur cette fiche sera refusée.} other {Les # autres revendications en cours sur cette fiche seront refusées.}}",
-      "switchToRegister": "Passer le bouton à « S'inscrire sur la plateforme »",
-      "switchHint": "Sinon, le bouton actuel est conservé ; l'organisateur pourra demander à le changer.",
+      "switchToRegister": "Passer le bouton à « S’inscrire sur la plateforme »",
+      "switchHint": "Sinon, le bouton actuel est conservé ; l’organisateur pourra demander à le changer.",
       "reason": "Motif (obligatoire pour refuser)",
-      "reasonPlaceholder": "Ex. Aucun lien vérifiable avec l'événement.",
+      "reasonPlaceholder": "Ex. Aucun lien vérifiable avec l’événement.",
       "approve": "Transférer la fiche",
       "reject": "Refuser",
       "pending": "Enregistrement…",
@@ -2192,7 +2194,7 @@
     "fields": {
       "first_name": "Prénom",
       "last_name": "Nom",
-      "email": "Email",
+      "email": "E-mail",
       "phone": "Téléphone",
       "city": "Ville",
       "birth_date": "Date de naissance"
@@ -2692,7 +2694,7 @@
     "pending": "Annulation…",
     "offline": "Vous êtes hors connexion. Reconnectez-vous pour annuler.",
     "doneTitle": "Inscription annulée",
-    "doneBody": "Votre place est libérée et votre carte ne fonctionne plus. Un email de confirmation vous est envoyé.",
+    "doneBody": "Votre place est libérée et votre carte ne fonctionne plus. Un e-mail de confirmation vous est envoyé.",
     "again": "S’inscrire à nouveau",
     "close": "Fermer",
     "link": "Annuler mon inscription",
@@ -2702,7 +2704,7 @@
     "already": "Cette inscription est déjà annulée."
   },
   "remindersOff": {
-    "pageTitle": "Rappels par email",
+    "pageTitle": "Rappels par e-mail",
     "done": {
       "title": "Rappels désactivés",
       "body": "Vous ne recevrez plus de rappels avant vos événements. Vos inscriptions et vos cartes ne changent pas."
@@ -2800,7 +2802,7 @@
     "changedDate": "Nouvelle date : {date} à {time}.",
     "changedVenue": "Nouveau lieu : {venue}.",
     "cancelledTitle": "{title} est annulé",
-    "cancelledBody": "Votre inscription est annulée. Détails dans l’email.",
+    "cancelledBody": "Votre inscription est annulée. Détails dans l’e-mail.",
     "forYouTitle": "{count, plural, one {# événement pour vous ce week-end} other {# événements pour vous ce week-end}}",
     "forYouBody": "Découvrez-les dans le calendrier.",
     "actionCard": "Ouvrir ma carte",
@@ -2841,18 +2843,18 @@
     "seeAll": "Tout voir",
     "sheet": {
       "operationsTitle": "Activer les notifications ?",
-      "operationsEmailNote": "Vous continuerez à recevoir les messages importants par email.",
+      "operationsEmailNote": "Vous continuerez à recevoir les messages importants par e-mail.",
       "organizerText": "Recevez les décisions de modération, les alertes de capacité et les rappels utiles à vos événements. Trois au plus par jour, jamais la nuit.",
       "scannerText": "Recevez vos invitations et un rappel le matin pour ouvrir le scanner. Trois au plus par jour, jamais la nuit.",
       "title": "Un rappel le jour J ?",
       "text": "Activez les notifications pour être prévenu·e le matin de l’événement et en cas de changement d’horaire ou d’annulation. Trois au plus par jour, jamais la nuit.",
       "enable": "Activer les notifications",
       "notNow": "Pas maintenant",
-      "emailNote": "Vous recevez déjà votre carte et vos rappels par email.",
+      "emailNote": "Vous recevez déjà votre carte et vos rappels par e-mail.",
       "enabled": "Notifications activées. Réglez-les dans votre compte.",
       "declinedTitle": "Notifications désactivées",
-      "declined": "Tout fonctionne : vous recevez vos cartes et rappels par email.",
-      "failed": "Impossible d’activer les notifications sur cet appareil. L’email reste actif."
+      "declined": "Tout fonctionne : vous recevez vos cartes et rappels par e-mail.",
+      "failed": "Impossible d’activer les notifications sur cet appareil. L’e-mail reste actif."
     },
     "ios": {
       "title": "Sur iPhone, une étape avant",
@@ -2863,15 +2865,15 @@
       "understood": "J’ai compris"
     },
     "settings": {
-      "intro": "Choisissez ce que vous recevez sur cet appareil. L’email reste toujours actif.",
+      "intro": "Choisissez ce que vous recevez sur cet appareil. L’e-mail reste toujours actif.",
       "deviceOn": "Activées sur cet appareil",
       "deviceOff": "Désactivées sur cet appareil",
       "deviceOffHint": "Recevez sur cet appareil les notifications que vous activez.",
       "operationsCategories": "Types de notifications",
       "since": "{label} · depuis le {date}",
       "disable": "Désactiver",
-      "unsupported": "Ce navigateur ne reçoit pas de notifications. L’email reste actif.",
-      "unavailable": "Les notifications ne sont pas disponibles pour le moment. L’email reste actif.",
+      "unsupported": "Ce navigateur ne reçoit pas de notifications. L’e-mail reste actif.",
+      "unavailable": "Les notifications ne sont pas disponibles pour le moment. L’e-mail reste actif.",
       "registrations": "Mes inscriptions",
       "eventDay": "Jour J et veille",
       "eventDayHint": "Le matin, avec votre carte",
@@ -2913,7 +2915,7 @@
       "noDevices": "Aucun appareil pour l’instant.",
       "blockedTitle": "Bloquées par le navigateur",
       "blockedText": "Tout fonctionne sans elles. Pour les réactiver : icône à gauche de l’adresse → Autorisations → Notifications → Autoriser.",
-      "emailNote": "L’email reste le canal principal : cartes, rappels et confirmations arrivent toujours par email."
+      "emailNote": "L’e-mail reste le canal principal : cartes, rappels et confirmations arrivent toujours par e-mail."
     }
   },
   "registrants": {
@@ -2973,7 +2975,7 @@
       "status": "Statut",
       "source": "Provenance",
       "checkIn": "Présence",
-      "email": "Email",
+      "email": "E-mail",
       "phone": "Téléphone",
       "city": "Ville",
       "birthDate": "Date de naissance"
@@ -3175,7 +3177,7 @@
       "firstName": "Prénom",
       "lastName": "Nom",
       "phone": "Téléphone (facultatif)",
-      "email": "Email (facultatif)",
+      "email": "E-mail (facultatif)",
       "emailPlaceholder": "nom@exemple.com",
       "questions": "Questions obligatoires",
       "consent": "Ces informations sont recueillies sur place par l’organisateur, selon la politique de confidentialité.",
@@ -4375,7 +4377,7 @@
       "title": "Filtrer",
       "actor": "Auteur (nom, e-mail ou identifiant)",
       "actorPlaceholder": "Nom ou nom@exemple.mr",
-      "entityType": "Type d'élément",
+      "entityType": "Type d’élément",
       "anyEntity": "Tous les types",
       "entity": "Élément (nom ou identifiant)",
       "from": "Du",
@@ -4384,14 +4386,14 @@
       "apply": "Appliquer",
       "reset": "Réinitialiser",
       "entityPlaceholder": "Titre, nom ou identifiant",
-      "family": "Famille d'actions",
+      "family": "Famille d’actions",
       "anyFamily": "Toutes les actions",
       "toggle": "Filtres",
       "toggleActive": "Filtres ({count, number})",
       "applying": "Application…",
-      "applyBeforeExport": "Appliquez d'abord vos filtres : l'export reprend les filtres affichés dans la liste.",
+      "applyBeforeExport": "Appliquez d’abord vos filtres : l’export reprend les filtres affichés dans la liste.",
       "export": "Exporter en CSV",
-      "exportHint": "Au plus {max, number} entrées, avec les filtres appliqués. L'export est lui-même consigné au journal.",
+      "exportHint": "Au plus {max, number} entrées, avec les filtres appliqués. L’export est lui-même consigné au journal.",
       "actorHint": "Une partie du nom suffit.",
       "entityHint": "Une partie du titre ou du nom suffit.",
       "clearFrom": "Effacer la date de début",
@@ -4436,21 +4438,21 @@
       "check_in": "Présence",
       "event_staff": "Agent de scan",
       "event_claim": "Revendication",
-      "option_request": "Demande d'option",
+      "option_request": "Demande d’option",
       "card_template": "Modèle de carte",
       "card_artwork_submission": "Visuel de carte",
       "data_request": "Demande sur les données",
-      "support_request": "Demande d'accompagnement",
-      "organizer_document": "Document d'organisateur",
+      "support_request": "Demande d’accompagnement",
+      "organizer_document": "Document d’organisateur",
       "domain": "Domaine",
-      "event_type": "Type d'événement",
+      "event_type": "Type d’événement",
       "city": "Ville"
     },
     "detail": {
       "title": "Entrée du journal",
       "back": "Retour au journal",
       "when": "Date",
-      "code": "Code de l'action",
+      "code": "Code de l’action",
       "family": "Famille",
       "noFamily": "Autre action",
       "actor": "Auteur",
@@ -4476,8 +4478,8 @@
         "created": "Demande sur les données personnelles enregistrée",
         "started": "Demande sur les données prise en charge",
         "closed": "Demande sur les données close",
-        "data_viewed": "Données d'un demandeur consultées",
-        "snapshot_corrected": "Données d'inscription corrigées"
+        "data_viewed": "Données d’un demandeur consultées",
+        "snapshot_corrected": "Données d’inscription corrigées"
       },
       "check_in": {
         "manual": "Présence validée à la main",
@@ -4499,18 +4501,18 @@
       },
       "organizer": {
         "approved": "Organisateur vérifié",
-        "rejected": "Demande d'organisateur refusée",
+        "rejected": "Demande d’organisateur refusée",
         "suspended": "Organisateur suspendu",
         "reinstated": "Organisateur rétabli",
-        "application_submitted": "Demande d'organisateur envoyée",
-        "application_resubmitted": "Demande d'organisateur renvoyée",
-        "renamed": "Nom de l'organisateur modifié",
+        "application_submitted": "Demande d’organisateur envoyée",
+        "application_resubmitted": "Demande d’organisateur renvoyée",
+        "renamed": "Nom de l’organisateur modifié",
         "name_change_requested": "Changement de nom demandé",
         "name_change_refused": "Changement de nom refusé"
       },
       "event": {
         "published": "Événement publié",
-        "returned": "Événement renvoyé à l'organisateur",
+        "returned": "Événement renvoyé à l’organisateur",
         "unpublished": "Événement dépublié",
         "recheck_confirmed": "Modification de date ou de lieu validée",
         "submitted": "Événement soumis à la modération",
@@ -4518,11 +4520,11 @@
         "cancelled": "Événement annulé",
         "duplicated": "Événement dupliqué",
         "draft_deleted": "Brouillon supprimé",
-        "dates_changed": "Dates de l'événement modifiées",
-        "venue_changed": "Lieu de l'événement modifié",
+        "dates_changed": "Dates de l’événement modifiées",
+        "venue_changed": "Lieu de l’événement modifié",
         "seeded": "Événement ajouté par la plateforme",
         "claimed": "Événement transféré à son organisateur",
-        "button_changed": "Bouton de l'événement modifié"
+        "button_changed": "Bouton de l’événement modifié"
       },
       "claim": {
         "approved": "Revendication acceptée",
@@ -4535,18 +4537,18 @@
         "paid": "Paiement enregistré",
         "activated": "Option activée",
         "deactivated": "Option désactivée",
-        "cancelled": "Demande d'option annulée",
+        "cancelled": "Demande d’option annulée",
         "contacted": "Appel à l’organisateur noté",
         "deal_updated": "Accord d’une option modifié"
       },
       "organizer_document": {
-        "viewed": "Justificatif d'organisateur consulté"
+        "viewed": "Justificatif d’organisateur consulté"
       },
       "claim_evidence": {
         "viewed": "Justificatif de revendication consulté"
       },
       "option_invoice": {
-        "viewed": "Facture d'option consultée"
+        "viewed": "Facture d’option consultée"
       },
       "card_template": {
         "created": "Modèle de carte créé",
@@ -4573,12 +4575,12 @@
         "revoked": "Agent de scan retiré"
       },
       "support_request": {
-        "created": "Demande d'accompagnement envoyée",
-        "status_changed": "Statut de la demande d'accompagnement modifié",
-        "assigned": "Demande d'accompagnement attribuée",
+        "created": "Demande d’accompagnement envoyée",
+        "status_changed": "Statut de la demande d’accompagnement modifié",
+        "assigned": "Demande d’accompagnement attribuée",
         "follow_up_set": "Relance planifiée",
         "internal_notes_updated": "Notes internes modifiées",
-        "public_note_updated": "Message à l'organisateur modifié"
+        "public_note_updated": "Message à l’organisateur modifié"
       },
       "taxonomy": {
         "created": "Entrée de classement ajoutée",
@@ -4594,26 +4596,26 @@
     "summaryFiltered": "Filtré par :",
     "removeFilter": "Retirer le filtre {filter}",
     "clearAll": "Retirer tous les filtres",
-    "emptyAll": "Aucune action sensible n'a encore été enregistrée.",
-    "emptyEmail": "Aucun compte n'utilise l'adresse {email}, ou ce compte n'a rien fait de sensible.",
+    "emptyAll": "Aucune action sensible n’a encore été enregistrée.",
+    "emptyEmail": "Aucun compte n’utilise l’adresse {email}, ou ce compte n’a rien fait de sensible.",
     "ignored": "{count, plural, one {Ce filtre n'a pas pu être appliqué} other {Ces filtres n'ont pas pu être appliqués}} : {fields}. Vérifiez la valeur saisie.",
     "chips": {
       "actor": "Auteur : {value}",
       "entity": "Élément : {value}",
       "from": "Depuis le {value}",
-      "to": "Jusqu'au {value}"
+      "to": "Jusqu’au {value}"
     },
     "fields": {
       "family": "famille",
       "actor": "auteur",
-      "entityType": "type d'élément",
+      "entityType": "type d’élément",
       "entity": "élément",
       "from": "date de début",
       "to": "date de fin"
     },
     "previous": "Précédentes",
     "presets": {
-      "today": "Aujourd'hui",
+      "today": "Aujourd’hui",
       "week": "7 derniers jours",
       "month": "30 derniers jours"
     },
@@ -4653,7 +4655,7 @@
     "featureOfflineTitle": "Carte hors connexion",
     "featureOfflineBody": "Même sans réseau à l’entrée.",
     "featureRemindersTitle": "Rappels",
-    "featureRemindersBody": "J-3 et J-1, par email.",
+    "featureRemindersBody": "J-3 et J-1, par e-mail.",
     "featureLanguagesTitle": "3 langues",
     "featureLanguagesBody": "Français, العربية, English.",
     "browserSafari": "Ouvrez ce lien dans Safari pour installer l’application.",

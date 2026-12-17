@@ -17,7 +17,7 @@ export function FormAlert({
   return (
     <div role="alert" aria-live="assertive" className={cn("empty:hidden", className)}>
       {message ? (
-        <p className="flex items-start gap-2.5 rounded-md bg-destructive px-3.5 py-3 text-small font-medium text-destructive-foreground">
+        <p className="flex items-start gap-2.5 rounded-md bg-destructive/10 px-3.5 py-3 text-small font-medium text-destructive">
           <CircleAlertIcon aria-hidden className="mt-0.5 size-4.5 shrink-0" />
           {message}
         </p>

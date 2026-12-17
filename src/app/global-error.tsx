@@ -14,8 +14,8 @@ import "./globals.css";
 const DICTIONARY = {
   fr: {
     dir: "ltr",
-    title: "Quelque chose n'a pas fonctionné",
-    message: "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+    title: "Quelque chose n’a pas fonctionné",
+    message: "Une erreur inattendue s’est produite. Réessayez dans un instant.",
     retry: "Réessayer",
   },
   ar: {

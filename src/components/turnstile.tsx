@@ -13,6 +13,7 @@ type TurnstileAPI = {
       action: string;
       language: string;
       size: string;
+      appearance: Appearance;
       callback: (token: string) => void;
       "expired-callback": () => void;
       "error-callback": () => void;
@@ -20,23 +21,33 @@ type TurnstileAPI = {
   ): string;
   remove(id: string): void;
 };
+type Appearance = "always" | "interaction-only";
+
 declare global {
   interface Window {
     turnstile?: TurnstileAPI;
   }
 }
 
-/** Cloudflare Turnstile widget; the server checks the token against the same `action`. */
+/**
+ * Cloudflare Turnstile widget; the server checks the token against the same `action`.
+ * `interaction-only` keeps the widget hidden unless Cloudflare needs the person to act,
+ * so the form owns the waiting state; `onError` reports a challenge or script failure.
+ */
 export function Turnstile({
   siteKey,
   locale,
   action,
   onToken,
+  onError,
+  appearance = "always",
 }: {
   siteKey: string;
   locale: Locale;
   action: TurnstileAction;
   onToken: (token: string) => void;
+  onError?: () => void;
+  appearance?: Appearance;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -48,19 +59,24 @@ export function Turnstile({
       language: locale,
       action,
       size: "flexible",
+      appearance,
       callback: onToken,
       "expired-callback": () => onToken(""),
-      "error-callback": () => onToken(""),
+      "error-callback": () => {
+        onToken("");
+        onError?.();
+      },
     });
     return () => api.remove(id);
-  }, [ready, siteKey, locale, action, onToken]);
+  }, [ready, siteKey, locale, action, onToken, onError, appearance]);
   return (
     <>
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         onReady={() => setReady(true)}
+        {...(onError ? { onError } : {})}
       />
-      <div ref={container} className="min-h-16" />
+      <div ref={container} className={appearance === "always" ? "min-h-16" : "empty:hidden"} />
     </>
   );
 }

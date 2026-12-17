@@ -166,7 +166,7 @@ describe("QuestionsStep", () => {
 
   it("suggests the template that fits the event's type first", () => {
     renderStep({ typeSlug: "atelier-formation" });
-    const templates = screen.getByText("Partir d'un modèle").parentElement?.querySelector("ul");
+    const templates = screen.getByText("Partir d’un modèle").parentElement?.querySelector("ul");
     const first = templates?.querySelector("li button");
     expect(first?.textContent).toMatch(/Atelier ou formation.*Suggéré/);
   });

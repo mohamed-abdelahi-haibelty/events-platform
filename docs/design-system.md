@@ -119,18 +119,19 @@ styles in a feature.
 
 Shared components in `src/components/`:
 
-| Component          | Use                                                                                                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Logo`             | The ticket mascot as inline SVG. `size`, `withWordmark`, `variant` (`default`, `celebrate`), `motion` (`none`, `idle`, `bob`, `pop`), `label` (defaults to `APP_NAME`) |
-| `EventCard`        | `featured`, `tile` (half width, accent tone) and `row`. The whole card is one link; pass the cover image as `cover`                                                    |
-| `DateBadge`        | Lime day/month badge                                                                                                                                                   |
-| `EmptyState`       | Mascot, one sentence, one action                                                                                                                                       |
-| `PageHeader`       | The page's single `h1`, with an optional end-side action                                                                                                               |
-| `SectionHeading`   | Section `h2` with an optional "see all" link                                                                                                                           |
-| `LanguageSwitcher` | FR · ع · EN pill: links to the current page in each language, current one lime. Server Component; see [internationalisation](i18n.md#language-switcher)                |
-| `StatusBadge`      | `confirmed`, `present`, `absent`, `cancelled`, `pending`, `published`, `rejected`, always with a visible label                                                         |
-| `Stat`             | Key figure on an ink or lime tile                                                                                                                                      |
-| `DateField`        | The date field everywhere: native date input until hydration, then a 44 px trigger opening the shadcn date picker (44 px days, Western digits, mirrored in Arabic)     |
+| Component          | Use                                                                                                                                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Logo`             | The ticket mascot as inline SVG. `size`, `withWordmark`, `variant` (`default`, `celebrate`), `motion` (`none`, `idle`, `bob`, `pop`), `label` (defaults to `APP_NAME`)                                                                 |
+| `EventCard`        | `featured`, `tile` (half width, accent tone) and `row`. The whole card is one link; pass the cover image as `cover`                                                                                                                    |
+| `DateBadge`        | Lime day/month badge                                                                                                                                                                                                                   |
+| `EmptyState`       | Mascot, one sentence, one action                                                                                                                                                                                                       |
+| `PageHeader`       | The page's single `h1`, with an optional end-side action                                                                                                                                                                               |
+| `SectionHeading`   | Section `h2` with an optional "see all" link                                                                                                                                                                                           |
+| `LanguageSwitcher` | FR · ع · EN pill: links to the current page in each language, current one lime. On the dark brand panel, the sign-in layout restyles it with CSS classes only. Server Component; see [internationalisation](i18n.md#language-switcher) |
+| `FormAlert`        | A form's error region: a destructive tint (`bg-destructive/10`, destructive text) with an icon, never a solid red block                                                                                                                |
+| `StatusBadge`      | `confirmed`, `present`, `absent`, `cancelled`, `pending`, `published`, `rejected`, always with a visible label                                                                                                                         |
+| `Stat`             | Key figure on an ink or lime tile                                                                                                                                                                                                      |
+| `DateField`        | The date field everywhere: native date input until hydration, then a 44 px trigger opening the shadcn date picker (44 px days, Western digits, mirrored in Arabic)                                                                     |
 
 Components never contain user-visible text of their own: labels arrive as props, so
 they can be translated (lint rejects text between JSX tags and in `aria-label`, `alt`,
