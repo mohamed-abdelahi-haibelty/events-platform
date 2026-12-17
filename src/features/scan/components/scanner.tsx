@@ -22,6 +22,7 @@ import { createScanDebounce } from "../lib/debounce";
 import { type PixelReader, warmDecoder } from "../lib/decoder";
 import { Camera } from "./camera";
 import { OfflineManualSearch } from "./offline-manual-search";
+import { ScanDiscard } from "./scan-discard";
 import { ScanDeviceStatus } from "./scan-device-status";
 import { ScanResult, type VisibleScanResult } from "./scan-result";
 import { useScanDevice } from "./use-scan-device";
@@ -294,7 +295,7 @@ export function Scanner({
                   />
                 ) : (
                   <Card className="items-center gap-3 p-5 text-center">
-                    <p>{t("cameraHint")}</p>
+                    <p>{canScan || !online ? t("cameraHint") : t("preparing")}</p>
                     <Button type="button" onClick={startCamera} disabled={!canScan}>
                       <CameraIcon aria-hidden />
                       {t("cameraStart")}
@@ -335,6 +336,9 @@ export function Scanner({
             )}
           </dl>
         </>
+      )}
+      {online && manifest?.canDiscard && view && view.eventQueueCount > 0 && (
+        <ScanDiscard discard={device.discard} />
       )}
     </div>
   );

@@ -338,7 +338,7 @@
     "needsAttentionHelp": "Ces entrées ont été refusées à la synchronisation. Vérifiez-les avec l’organisateur.",
     "rejectedAt": "{time} · {reason}",
     "discard": "Supprimer les scans de cet appareil",
-    "discardConfirm": "Supprimer les scans non synchronisés et les scans à vérifier de cet événement sur cet appareil ?",
+    "discardConfirm": "Les scans non synchronisés et les scans à vérifier de cet événement seront supprimés de cet appareil. Ils ne seront pas comptés.",
     "manualName": "Nom de la personne inscrite",
     "manualNoMatches": "Aucun nom correspondant dans la liste enregistrée.",
     "manualValidate": "Valider l’entrée",
@@ -387,7 +387,18 @@
     "active": "Actif",
     "revoked": "Révoqué",
     "revoke": "Révoquer",
-    "older": "Voir les invitations précédentes"
+    "older": "Voir les invitations précédentes",
+    "preparing": "Préparation du scanner…",
+    "keep": "Annuler",
+    "deviceSection": "Cet appareil",
+    "discardTitle": "Supprimer les scans de cet appareil ?",
+    "discardDone": "Scans supprimés de cet appareil",
+    "revokeTitle": "Révoquer l’accès de {email} ?",
+    "revokeText": "Son scanner s’arrête dès qu’il est connecté. Vous pourrez l’inviter à nouveau.",
+    "revokeConfirm": "Révoquer l’accès",
+    "revokePending": "Révocation…",
+    "revokeDone": "Accès révoqué",
+    "unreachable": "Le serveur ne répond pas. Réessayez dans un instant."
   },
   "email": {
     "accountSuspended": {

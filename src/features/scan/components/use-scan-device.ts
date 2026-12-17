@@ -202,12 +202,15 @@ export function useScanDevice(eventId: string, accountId: string | undefined) {
 
   const onQueued = useCallback(() => wake.current?.("scan"), []);
   const retry = useCallback(() => wake.current?.("retry"), []);
+  /** Resolves to whether the scans were deleted; a failure shows as the device problem. */
   async function discard() {
-    if (!view?.manifest?.canDiscard) return;
+    if (!view?.manifest?.canDiscard) return false;
     try {
       await discardDeviceScans(view.scope, eventId, view.manifest.cursor);
+      return true;
     } catch (error) {
       setProblem(error instanceof ScannerNetworkError ? "network" : "storage");
+      return false;
     }
   }
 

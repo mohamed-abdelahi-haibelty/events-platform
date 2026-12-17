@@ -19,7 +19,7 @@ export function ScanDeviceStatus({
   const t = useTranslations("scanner");
   const errors = useTranslations("errors");
   const format = useFormatter();
-  const { view, problem, duplicates, retry, discard } = device;
+  const { view, problem, duplicates, retry } = device;
   const manifest = view?.manifest;
   const pending = view?.pending.length ?? 0;
   const rejected = view?.rejected ?? [];
@@ -43,6 +43,8 @@ export function ScanDeviceStatus({
             time: time(manifest.lastSync),
           })}
         </p>
+      ) : online && !problem ? (
+        <p role="status">{t("preparing")}</p>
       ) : (
         <p>{t("offlineUnprepared")}</p>
       )}
@@ -94,18 +96,6 @@ export function ScanDeviceStatus({
             )}
           </ul>
         </Card>
-      )}
-      {online && manifest?.canDiscard && view && view.eventQueueCount > 0 && (
-        <Button
-          type="button"
-          variant="secondary"
-          className="self-start"
-          onClick={() => {
-            if (window.confirm(t("discardConfirm"))) void discard();
-          }}
-        >
-          {t("discard")}
-        </Button>
       )}
     </div>
   );

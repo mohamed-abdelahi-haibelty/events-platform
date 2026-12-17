@@ -8,7 +8,7 @@ import { FormMessagesProvider } from "@/components/forms/form-messages-provider"
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
-import { InviteAgentForm, RevokeAgentForm } from "@/features/scan/components/staff-form";
+import { InviteAgentForm, RevokeAgentButton } from "@/features/scan/components/staff-form";
 import { redirectToOptions } from "@/features/organizers/option-redirect";
 import { getScanAgents } from "@/features/scan/staff";
 import type { Locale } from "@/lib/config";
@@ -87,7 +87,20 @@ export default async function ScanAgentsPage({
                       <StatusBadge status={badges[status]} label={statusLabels[status]} />
                     </div>
                     {status !== "revoked" && (
-                      <RevokeAgentForm eventId={id} staffId={staffId} label={t("revoke")} />
+                      <RevokeAgentButton
+                        eventId={id}
+                        staffId={staffId}
+                        labels={{
+                          button: t("revoke"),
+                          title: t("revokeTitle", { email }),
+                          text: t("revokeText"),
+                          confirm: t("revokeConfirm"),
+                          pending: t("revokePending"),
+                          keep: t("keep"),
+                          done: t("revokeDone"),
+                          unreachable: t("unreachable"),
+                        }}
+                      />
                     )}
                   </Card>
                 </li>
