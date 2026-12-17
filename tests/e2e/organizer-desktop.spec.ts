@@ -204,7 +204,7 @@ test("on a desktop screen the scan agents list sits beside the invitation", asyn
   await page.goto(`/fr/organizer/events/${event.id}/scan-agents`);
   await expect(page.getByRole("link", { name: fr.scanner.backToOptions })).toBeHidden();
   await expectSideBySide(
-    page.getByText(fr.scanner.noAgents),
+    page.getByText(fr.scanner.noAgents.replace("{open}", fr.scanner.open)),
     page.getByRole("heading", { level: 2, name: fr.scanner.inviteTitle }).locator(".."),
   );
   await expectNoAccessibilityViolations(page);
