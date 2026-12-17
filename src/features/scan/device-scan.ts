@@ -65,6 +65,13 @@ export async function scanOnDevice({
   if (saved.outcome === "cancelled")
     return { decision: { outcome: "invalid", code: "REGISTRATION_CANCELLED" } };
   if (saved.outcome === "already_used" && saved.used)
-    return { decision: { outcome: "already_used", at: saved.used.at, method: saved.used.method } };
+    return {
+      decision: {
+        outcome: "already_used",
+        at: saved.used.at,
+        method: saved.used.method,
+        name: registration?.name ?? null,
+      },
+    };
   return { decision, clientUuid };
 }

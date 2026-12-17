@@ -156,6 +156,19 @@ export function readDeviceState(scope: DeviceScope) {
   });
 }
 
+/** The names of the given registrations in this device's list, for scans to review. */
+export function readRegistrationNames(scope: DeviceScope, registrationIds: readonly string[]) {
+  return withDb(async (db) => {
+    const store = db.transaction("manifest").objectStore("manifest");
+    const entries = await Promise.all(
+      [...new Set(registrationIds)].map((id) => store.get(entryKey(scope, id))),
+    );
+    return Object.fromEntries(
+      entries.flatMap((entry) => (entry ? [[entry.id, entry.name] as const] : [])),
+    ) as Record<string, string>;
+  });
+}
+
 export function readScanFacts(scope: DeviceScope, registrationId: string, dayId: string) {
   return withDb(async (db) => {
     const tx = db.transaction(["meta", "manifest", "checkins_local"]);

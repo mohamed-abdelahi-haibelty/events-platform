@@ -5,7 +5,7 @@ import type { VerifyResult } from "@/lib/qr/token";
 export type LocalScanDecision =
   | { outcome: "valid"; provisional: boolean; name: string | null }
   | { outcome: "invalid"; code: SyncRejection }
-  | ({ outcome: "already_used" } & Pick<ManifestUse, "at" | "method">);
+  | ({ outcome: "already_used"; name: string | null } & Pick<ManifestUse, "at" | "method">);
 
 export function decideLocalScan(
   facts: {
@@ -41,6 +41,7 @@ export function decideLocalScan(
       outcome: "already_used",
       at: used?.at ?? decision.original.at.toISOString(),
       method: decision.original.method,
+      name: registration?.name ?? null,
     };
   return { outcome: "invalid", code: DECISION_CODES[decision.outcome] };
 }

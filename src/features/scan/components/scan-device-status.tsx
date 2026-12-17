@@ -79,6 +79,12 @@ export function ScanDeviceStatus({
               (scan) =>
                 scan.state.kind === "rejected" && (
                   <li key={scan.clientUuid}>
+                    {view?.names[scan.registrationId] ? (
+                      <>
+                        <bdi className="font-semibold">{view.names[scan.registrationId]}</bdi>
+                        {" · "}
+                      </>
+                    ) : null}
                     {t("rejectedAt", {
                       time: time(scan.scannedAt),
                       reason: errors(scan.state.code),
