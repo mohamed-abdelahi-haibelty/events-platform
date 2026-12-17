@@ -49,20 +49,37 @@ notices are closed as suppressed, so they never bounce against the `events.mr` s
 Arabic: 9 organizations (7 approved with logos, 2 pending), 33 hand-written events and 48
 generated ones across 14 cities, 320 demo participants, about 2,900 registrations made
 through the real registration service, check-ins on past days, active and requested QR
-options, a scan-agent grant and sponsor messages. The catalogue leans on lively events
+options, scan-agent grants and sponsor messages for each tester group. The catalogue leans on lively events
 (concerts, DJ nights, comedy, food festivals, games, sport, fireworks) so the interface
 is judged with colourful content. Every event has its own cover, never reused: 81
 public-domain photos (`scripts/assets/showcase/CREDITS.md`) uploaded once to
 `preview/event_cover/showcase-*`. An asset that already exists is not re-uploaded, so a
 changed image needs a new file name.
 
-The command needs the four tester accounts (admin, organizer, scan agent, participant),
-given on the command line and never committed:
+The command takes one to four **tester groups**, given on the command line and never
+committed. A group is one person's four accounts (admin, organizer, scan agent,
+participant), usually Gmail "+" aliases of their own address (`name+admin@gmail.com`,
+`name+org@…`, `name+agent@…`, `name+client@…`), which all reach the same inbox. Groups
+are separated by `;`:
 
 ```sh
 APP_ENV=preview DATABASE_URL=… DATABASE_URL_UNPOOLED=… NEXT_PUBLIC_APP_URL=https://staging.events.mr \
-SHOWCASE_EMAILS=admin@x,organizer@x,agent@x,participant@x pnpm db:seed-showcase
+SHOWCASE_EMAILS="a+admin@x,a+org@x,a+agent@x,a+client@x;b+admin@y,b+org@y,b+agent@y,b+client@y" \
+pnpm db:seed-showcase
 ```
+
+Every group gets the same experience, so several people can test every role at once:
+
+| Account     | What it has                                                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Admin       | The admin area: two pending organizations, a submitted event, a paid-option request                                                                                                                                      |
+| Organizer   | Its own approved organization (groups 1–4: Sahel Culture, Nouakchott Tech Hub, Campus Live, Street Food Fest) with an event running this week (QR scanning active, sponsor messages), past events with check-ins, drafts |
+| Scan agent  | The door of the live festival, the next big festival and its own organizer's live event                                                                                                                                  |
+| Participant | Upcoming, live, attended and cancelled registrations                                                                                                                                                                     |
+
+An account owns at most one organization, so organization creation and review are
+tested from a fresh account: the person's plain address (also in the allow-list)
+creates an organization, then their admin account approves or rejects it.
 
 It refuses any `APP_ENV` other than `preview`. Re-running keeps existing rows.
 

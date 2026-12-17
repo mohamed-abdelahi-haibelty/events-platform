@@ -2,10 +2,11 @@
  * Staging showcase: realistic French and Arabic events, organizers, registrations and
  * check-ins, with real public-domain photos. Runs against the staging database only.
  *
- *   SHOWCASE_EMAILS=admin@x,organizer@x,agent@x,participant@x pnpm db:seed-showcase
+ *   SHOWCASE_EMAILS="admin@x,organizer@x,agent@x,participant@x;admin@y,…" pnpm db:seed-showcase
  *
- * The four addresses are the tester's own accounts (for example Gmail "+" aliases); they
- * are given on the command line and never committed. Safe to re-run: existing rows stay.
+ * Each group of four addresses is one tester's own accounts (for example Gmail "+"
+ * aliases); groups are separated by ";" (up to four). They are given on the command line
+ * and never committed. Safe to re-run: existing rows stay.
  */
 import "../src/db/load-env";
 
@@ -20,10 +21,22 @@ import { seedShowcase, uploadShowcaseMedia } from "./showcase/seed";
 
 async function main() {
   if (process.env.APP_ENV !== "preview") throw new Error("Set APP_ENV=preview (staging only).");
-  const [admin, organizer, agent, participant] = z
-    .array(z.email())
-    .length(4)
-    .parse((process.env.SHOWCASE_EMAILS ?? "").split(",").map((v) => v.trim()));
+  const groups = z
+    .array(z.array(z.email()).length(4))
+    .min(1)
+    .max(4)
+    .parse(
+      (process.env.SHOWCASE_EMAILS ?? "")
+        .split(";")
+        .filter((group) => group.trim())
+        .map((group) => group.split(",").map((v) => v.trim())),
+    )
+    .map(([admin = "", organizer = "", agent = "", participant = ""]) => ({
+      admin,
+      organizer,
+      agent,
+      participant,
+    }));
   const media = await uploadShowcaseMedia(credentialsFromEnv());
   console.info(`Media: ${media.uploaded} uploaded, ${media.total - media.uploaded} already there.`);
   const pool = new Pool({
@@ -32,12 +45,7 @@ async function main() {
     connectionTimeoutMillis: 10_000,
   });
   try {
-    const result = await seedShowcase(drizzle({ client: pool, schema }), {
-      admin: admin ?? "",
-      organizer: organizer ?? "",
-      agent: agent ?? "",
-      participant: participant ?? "",
-    });
+    const result = await seedShowcase(drizzle({ client: pool, schema }), groups);
     console.info(
       `Showcase seeded: ${result.events} events, ${result.registered} registrations, ${result.checkedIn} check-ins.`,
     );
