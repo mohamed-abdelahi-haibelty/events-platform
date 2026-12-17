@@ -291,6 +291,7 @@ test("an invited agent scans a valid, used and invalid card, and loses access on
     await capture(agent, "manual");
 
     await grant.getByRole("button", { name: t.revoke }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
     await capture(page, "revoke-dialog");
     await page.getByRole("dialog").getByRole("button", { name: t.revokeConfirm }).click();
     await expect(grant).toContainText(t.revoked);

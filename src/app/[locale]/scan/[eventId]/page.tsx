@@ -11,6 +11,7 @@ import { getCheckInScreen, normalizeCheckInQuery } from "@/features/checkin/quer
 import { AutomaticPushOffer } from "@/features/notifications/components/automatic-push-offer";
 import { InstallBanner } from "@/features/install/components/install-banner";
 import { Scanner } from "@/features/scan/components/scanner";
+import { modeTabClass, modeTabsClass } from "@/features/scan/components/mode-tabs";
 import { scannerMessages } from "@/features/scan/components/scan-messages";
 import { getScanScreen } from "@/features/scan/queries";
 import { getAppFormatter } from "@/lib/i18n/format";
@@ -51,11 +52,11 @@ export default async function ScanEventPage({
   const paramsFor = { eventId };
   const accountId = "accountId" in screen ? screen.accountId : screen.userId;
   const modeNavigation = (
-    <nav aria-label={t("mode")} className="flex flex-wrap gap-2">
+    <nav aria-label={t("mode")} className={modeTabsClass}>
       <Link
         href={{ pathname: "/scan/[eventId]", params: paramsFor, query: { day: selectedDay.id } }}
         aria-current={manual ? undefined : "page"}
-        className={buttonVariants({ variant: manual ? "secondary" : "default", size: "md" })}
+        className={modeTabClass(!manual)}
       >
         {t("cameraTab")}
       </Link>
@@ -66,7 +67,7 @@ export default async function ScanEventPage({
           query: { day: selectedDay.id, tab: "manual" },
         }}
         aria-current={manual ? "page" : undefined}
-        className={buttonVariants({ variant: manual ? "default" : "secondary", size: "md" })}
+        className={modeTabClass(!!manual)}
       >
         {t("manualTab")}
       </Link>

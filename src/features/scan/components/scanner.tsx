@@ -21,6 +21,7 @@ import { ScannerAccessChanged } from "../device-store";
 import { createScanDebounce } from "../lib/debounce";
 import { type PixelReader, warmDecoder } from "../lib/decoder";
 import { Camera } from "./camera";
+import { modeTabClass, modeTabsClass } from "./mode-tabs";
 import { OfflineManualSearch } from "./offline-manual-search";
 import { ScanDiscard } from "./scan-discard";
 import { ScanDeviceStatus } from "./scan-device-status";
@@ -252,7 +253,12 @@ export function Scanner({
 
   return (
     <div className="flex flex-col gap-3">
-      <ScanDeviceStatus online={online} device={device} timeZone={timeZone} />
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <ScanDeviceStatus online={online} device={device} timeZone={timeZone} />
+        </div>
+        {useServerManual ? null : soundToggle}
+      </div>
       {online && offlineReader && (
         <Button
           type="button"
@@ -263,40 +269,32 @@ export function Scanner({
           {t("retry")}
         </Button>
       )}
-      {online && navigation && (
-        <div className="flex items-start justify-between gap-2">
-          {navigation}
-          {useServerManual ? null : soundToggle}
-        </div>
-      )}
+      {online && navigation}
       {showLocalMode && manifest?.cursor && (
-        <div className="flex items-start justify-between gap-2">
-          <nav aria-label={t("mode")} className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              aria-pressed={!manualMode}
-              variant={manualMode ? "secondary" : "default"}
-              onClick={() => {
-                setManualMode(false);
-                setResult(null);
-              }}
-            >
-              {t("cameraTab")}
-            </Button>
-            <Button
-              type="button"
-              aria-pressed={manualMode}
-              variant={manualMode ? "default" : "secondary"}
-              onClick={() => {
-                setManualMode(true);
-                setResult(null);
-              }}
-            >
-              {t("manualTab")}
-            </Button>
-          </nav>
-          {online && navigation ? null : soundToggle}
-        </div>
+        <nav aria-label={t("mode")} className={modeTabsClass}>
+          <button
+            type="button"
+            aria-pressed={!manualMode}
+            className={modeTabClass(!manualMode)}
+            onClick={() => {
+              setManualMode(false);
+              setResult(null);
+            }}
+          >
+            {t("cameraTab")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={manualMode}
+            className={modeTabClass(manualMode)}
+            onClick={() => {
+              setManualMode(true);
+              setResult(null);
+            }}
+          >
+            {t("manualTab")}
+          </button>
+        </nav>
       )}
       {useServerManual ? null : countTiles}
       {useServerManual ? (
